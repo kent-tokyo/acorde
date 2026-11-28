@@ -166,6 +166,8 @@ a wedge/note collision in this example, while Acorde used more inter-staff space
 
 - `crates/render-svg/tests/fixtures/wolf_italian_serenade_pizz_excerpt.musicxml`: measures 636–643 from Hugo Wolf, *Italian Serenade*, OpenScore/StringQuartets revision `2614b0b2958dd1ce3f52e172a43e5f4d0e29570f`, `scores/Wolf,_Hugo/Italian_Serenade/sq8812200.mxl` (CC0-1.0). Initial attributes are copied from measure 1 for this isolated regression excerpt.
 
+- `crates/render-svg/tests/fixtures/openscore_lieder_stanford_ask_me_no_more_m1-5.musicxml`: measures 1–5 of Stanford, *A Cycle of Songs*, Op. 68 No. 9 "Ask me no more", OpenScore/Lieder revision `38c5db510224d9facdc4b08d741fc788cfb58ea8`, `scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/9_Ask_me_no_more/lc6794671.mxl` (CC0-1.0), exported to MusicXML by MuseScore 4.7.5 for the v3 print holdout (#499). Header, credits and default/relative positions were removed. Regression for #521: the piano's "Andante espressivo" caption is wider than every bar it overlaps. SHA-256 `94266d66829270d01e2a14e85537ac71e50643404087ed09fffe4d5622047538`.
+
 `issue_476_harmony.musicxml` is a self-authored C, G7, B-flat minor over D,
 and F-sharp 7 over C-sharp probe. `issue_476_musescore475.mscz` was generated
 from it by MuseScore Studio 4.7.5 (revision 3654226). The app wrote the archive

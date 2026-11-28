@@ -1773,6 +1773,26 @@ fn arpeggio_numbers_join_matching_staves_and_keep_separate_rolls_separate() {
 }
 
 #[test]
+fn caption_wider_than_its_bars_crosses_barlines_instead_of_failing() {
+    // Stanford, Op. 68 No. 9, measures 1-5 (OpenScore Lieder, CC0), issue #521.
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/openscore_lieder_stanford_ask_me_no_more_m1-5.musicxml"
+    ))
+    .unwrap();
+    let config = PrintConfig {
+        measures_per_system: 8,
+        ..Default::default()
+    };
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    let captions = output
+        .pages
+        .iter()
+        .map(|page| page.matches("data-text=\"Andante espressivo").count())
+        .sum::<usize>();
+    assert_eq!(captions, 2, "choir and piano captions are both drawn");
+}
+
+#[test]
 fn opening_tempo_spans_bars_without_widening_the_opening_measure() {
     let mut score = vocal_score("la", 4);
     let plain = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
