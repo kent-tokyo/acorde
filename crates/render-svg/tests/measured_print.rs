@@ -63,7 +63,9 @@ fn explicit_lyric_sides_are_drawn_outside_their_staff() {
     };
     assert!(bounds("Above").1 < ys[0]);
     assert!(bounds("Below").0 > *ys.last().unwrap());
-    assert!(bounds("Above").0 >= 16.0 * 4.0 - 0.1);
+    // Exterior text may use up to 6 mm of the 16 mm top margin; staff lines may not.
+    assert!(bounds("Above").0 >= 10.0 * 4.0 - 0.1);
+    assert!(ys[0] >= 16.0 * 4.0 - 0.1);
     let highest_head = doc
         .descendants()
         .filter(|n| n.attribute("class") == Some("acorde-notehead"))
@@ -1249,7 +1251,7 @@ fn repeated_rehearsal_directions_are_all_printed() {
 }
 
 #[test]
-fn continued_volta_stays_within_top_margin_on_each_page() {
+fn continued_volta_stays_within_exterior_ink_limit_on_each_page() {
     use acorde_core::VoltaBracket;
     let mut score = Score::new("Volta", 120, 4, 4, 0, 8);
     let measures = &mut score.parts[0].staves[0].measures;
@@ -1296,8 +1298,9 @@ fn continued_volta_stays_within_top_margin_on_each_page() {
             .map(|pair| pair[1])
             .fold(f32::INFINITY, f32::min);
         let page_top = index as f32 * 297.0 * 4.0;
+        // 16 mm margin less the 6 mm allowed for ink outside the staves.
         assert!(
-            top - page_top >= 16.0 * 4.0,
+            top - page_top >= 10.0 * 4.0,
             "page {}, bracket top {}",
             index + 1,
             (top - page_top) / 4.0
@@ -3004,6 +3007,49 @@ fn authored_cross_staff_tuplets_do_not_inflate_staff_spacing_or_reappear_when_hi
                     );
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn measured_systems_share_room_between_staggered_ink() {
+    // Four staves (voice, viola, piano). Before systems were spaced from their
+    // ink skylines this fixture needed 15 pages at four measures per system.
+    let score = acorde_io::parse_mxl(include_bytes!(
+        "../../../tests/fixtures/openscore_lieder_brahms_gestillte_sehnsucht.mxl"
+    ))
+    .unwrap();
+    let config = PrintConfig {
+        measures_per_system: 4,
+        ..Default::default()
+    };
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    assert!(output.pages.len() <= 13, "{} pages", output.pages.len());
+    assert!(
+        output
+            .layout
+            .pages
+            .iter()
+            .any(|page| page.systems.len() >= 3)
+    );
+    let space = 1.8 * 4.0;
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        let mut ys: Vec<f32> = doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+            .map(|n| n.attribute("y1").unwrap().parse().unwrap())
+            .collect();
+        ys.sort_by(f32::total_cmp);
+        ys.dedup_by(|a, b| (*a - *b).abs() < 0.01);
+        // Five lines per staff and four staves per system.
+        let systems: Vec<_> = ys.chunks(20).map(|s| (s[0], s[s.len() - 1])).collect();
+        for pair in systems.windows(2) {
+            let distance = pair[1].0 - pair[0].1;
+            assert!(
+                distance >= 7.0 * space - 0.05,
+                "systems {distance} units apart"
+            );
         }
     }
 }

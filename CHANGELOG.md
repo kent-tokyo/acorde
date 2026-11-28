@@ -6,6 +6,55 @@
   is computed once per staff instead of once per system row (#506). Output is
   unchanged; 10,000 measures render in under 1 s instead of about 80 s.
 
+- Record the v3 final print holdout as a fail (#499). Acorde could not render
+  one of 24 inputs (`DirectionTooWide`) and drew one hairpin fewer than the
+  source on two others; one input failed in MuseScore conversion. The cohort
+  now counts as development data.
+
+- In measured print, let ink outside the outer staves extend up to 6 mm into
+  the top and bottom margins; staff lines stay inside them. On 18 retired
+  development inputs at eight measures per system, pages fall from 183 to 171
+  (Verovio: 156, ratio 1.096), with no new collision candidates (#498).
+
+- Add `assess_arrangement` behind the new `unstable-arrangement` feature of `acorde-core`.
+  It counts melody masking, semitone clashes, parallel fifths and octaves, out-of-range
+  notes and bass leaps in a finished arrangement, with a frozen baseline for the
+  arrangement corpus v1. See [arrangement assessment](docs/arrangement-assessment.md).
+- Add `suggest_arrangements` and `replay_arrangement` behind the same feature: one request
+  and result shape for the six arrangement proposal engines, with optional assessment
+  limits that set candidates aside. See [arrangement suggestions](docs/arrangement-suggestions.md).
+- Add `suggest_reharmonizations` and `apply_reharmonizations` behind the same feature: find
+  secondary-dominant, tritone-substitution and two-five candidates inside an editable range,
+  with locks and melody-fit ranking. See [reharmonization](docs/reharmonization.md).
+- Add `compose_melody` behind the same feature: an eight-bar period or sentence from a key,
+  chords and an optional motif, with strong beats on chord tones, phrase endings on dominant
+  and tonic degrees, and a report of what was met. A `ternary` form writes A-B-A′ over 24 bars:
+  a contrasting B section and an A′ that restates A's first phrase and ornaments its
+  consequent. See [melody composition](docs/melody-composition.md).
+
+- Score Acorde's parallel fifth/octave flags and music21's figured-bass
+  checker against Luke Dahn's list of consecutives in 41 Bach chorales. On the
+  20 held-out chorales, run once, both cover 9 of 24 labels; most misses are
+  measure-numbering offsets between the list and the corpus files (#502).
+
+- Compare Acorde's cadence candidates with a pinned music21 10.5.2 recipe at
+  the same Mozart onsets, through the common label evaluator. On the 18
+  reserved movements, scored once, Acorde has F1 0.122 and the music21 recipe
+  0.176; both find authentic cadences only (#502).
+
+- Add an opt-in key-path local-key estimator,
+  `estimate_local_key_path_with_aarden_essen_profile` and
+  `analyze-local-keys --method path`. On a new frozen 16-work When in Rome
+  holdout it does not reach music21 (2,548 versus 2,576 exact labels); the
+  window method stays the default (#501).
+- Space measured print systems from the ink skylines of neighboring systems
+  instead of each system's tallest ink. Systems stay at least 7 staff spaces
+  apart, and a system that ends a page keeps its full reservation. On 18
+  OpenScore scores at four measures per system, pages fall from 248 to 234
+  (Verovio: 156), with no new text collisions (#498).
+- In measured print, place a hairpin 1.5 staff spaces from noteheads whose
+  stems point away from it, instead of 4 (#498).
+
 ## 2.0.1 - 2026-11-23
 
 - Add opt-in performer editions and rhythm engraving, with score replay and

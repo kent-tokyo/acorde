@@ -1296,6 +1296,20 @@ unbounded reflow. These repairs remain under qualification. The reflow bound is 
 silently excluded from the visual gate. Crowded directions may move outside the
 grand staff while retaining their source part and temporal ownership.
 
+## Final holdout v3 selection (#499)
+
+A [third 24-input selection](../benchmarks/print/parity-holdout-selection-v3.json) is
+disjoint from v1 and v2. Its piano inputs come from three DCMLab corpora that neither
+earlier cohort used (Grieg, Tchaikovsky, Dvořák). Vocal, chamber and part inputs come
+from the same pinned OpenScore revisions, excluding every v1 and v2 work and the
+matching imported fixtures. [`select_final_v3.py`](../benchmarks/print/select_final_v3.py)
+reproduces it from blob-less clones; it reads tree listings and selected blob sizes only.
+[All 24 source hashes](archive/print-parity-holdout-source-hashes-v3.json) are verified.
+The [protocol](../benchmarks/print/parity-holdout-protocol-v3.json) fixes Verovio 6.4.1,
+A4 margins, a 1.8 mm staff space and eight measures per system. Score contents and
+renderings are unopened. The cohort runs once, after the candidate freeze and after
+#498 closes; selection is not an evaluation result.
+
 ## Retired-cohort development rerun (candidate v41)
 
 The [v41 rerun](archive/print-parity-development-v41.json) produced all 24 Acorde
@@ -1584,3 +1598,85 @@ hold a third system at the present staff size and spacing. A local trial reducin
 the initial gap for scores with at least three staves from 6 to 4.5 staff spaces
 still produced 13 pages; the trial was reverted. The remaining page-use gap
 requires source-aware ink and inter-staff geometry review.
+
+## Exterior ink in the top and bottom margins (#498)
+
+Measured print kept all ink inside the 16 mm top and bottom margins. The first
+system on a page therefore reserved its tallest ink below the top margin, and
+the last system reserved its lowest ink above the bottom margin. Verovio keeps
+its staves inside the same margins but lets ink outside the staves extend into
+them. In a run allowing up to 16 measures per system, Verovio's first staff line
+sat a median 4.5 staff spaces below the top margin on the Wolf quartet, against
+7.1 for Acorde.
+
+Measured print now keeps staff lines inside the configured margins and lets ink
+outside the outer staves use up to 6 mm of the top and bottom margins
+(`EXTERIOR_INK_MARGIN_MM`). Ink stays at least 10 mm from the page edge with
+the default margins, above the page number. Text and glyph sizes, the staff
+space and the inter-staff gaps are unchanged.
+
+The [measurement](archive/print-page-use-498-v1.json) used 18 of the 24 retired
+inputs: the 6 chamber, 6 vocal and 6 piano scores. It used A4, a 1.8 mm staff
+space, at most eight measures per system, encoded print breaks stripped for both
+engines, and Verovio 6.4.1.
+
+| Candidate | Acorde pages | Verovio pages | Ratio |
+| --- | ---: | ---: | ---: |
+| main at 446f6d83 | 183 | 156 | 1.173 |
+| Exterior ink in margins | 171 | 156 | 1.096 |
+
+The Brahms song (`lc6302395`) fell from 13 to 12 pages and the Wolf quartet
+(`sq8812200`) from 35 to 31. No input gained a page. Missing-mark shortfalls,
+text/notation, text/text, text/curve, lyric and dynamic screens stayed at zero
+for every input.
+
+The margin screen counts 932 elements past the nominal margins after the
+change, against 183 before. Before, all 183 were page numbers, which sit in the
+bottom margin by design. After, 171 are page numbers. The other 761 are ink
+outside the staves: noteheads and ledger lines above the staff, slurs, stems,
+measure numbers, articulations, rehearsal marks and first-page titles. All of
+them lie between 10.45 mm and 284.69 mm from the top edge, within the 6 mm
+allowance. No staff line is in a margin.
+
+The six extracted-part inputs still need a MuseScore-prepared input and were
+not rerun. This is development evidence on retired inputs; the v3 holdout has
+not been opened.
+
+## Final holdout v3 result (#499): fail
+
+The v3 cohort was run once on 2026-11-28, after #498 closed, from commit
+aac0e629 (origin/main). The [candidate freeze](archive/print-parity-freeze-v3.json)
+was written before any source was fetched. It holds the selection hash (matching
+the protocol), 416 source-file hashes, the release `print_mxl`, `measured_print`
+and CLI binaries, the Tuffy font, Verovio 6.4.1 and MuseScore 4.7.5
+([`freeze_print_holdout.py`](../scripts/freeze_print_holdout.py)). All 24 fetched
+sources matched their pinned blob hashes. [Preparation](archive/print-parity-holdout-v3-preparation.json)
+and the [evaluation](archive/print-parity-holdout-v3-evaluation.json) each ran once
+without changes to the scripts or their invocations. The evaluation file in the
+repository is a compact copy
+([`compact_print_holdout_evaluation.py`](../scripts/compact_print_holdout_evaluation.py)):
+candidate lists are reduced to counts, and the full file's sha256 is recorded.
+
+Result against the print gate: **fail**.
+
+- `vocal-lc6794671`: Acorde produced no output. `print_mxl` stopped with
+  `DirectionTooWide` (a direction wider than the available system width), after
+  135 import diagnostics. Verovio rendered it on 9 pages
+  ([row](archive/print-parity-holdout-v3-vocal-lc6794671.json)).
+- `vocal-lc6570310` and `vocal-lc6425416`: Acorde drew one hairpin fewer than the
+  source in each. These are unexplained missing marks until reviewed.
+- `piano-op08n08`: MuseScore aborted during conversion ("mutex lock failed",
+  exit -6) and wrote no MusicXML, so neither engine was evaluated. This is a
+  preparation failure, not an Acorde result.
+
+On the 22 inputs that both engines rendered, Acorde had no element past the page edge, no pitched-event
+import differences, staff space 1.7993–1.8007 mm, one text/notation candidate
+(`piano-op37a05`) and two text/curve candidates. Elements in the margins ranged
+from 11 to 59 on piano and vocal inputs and from 72 to 1,509 on chamber and part
+inputs; these include the 6 mm exterior-ink allowance and page numbers. Acorde used
+605 pages to Verovio's 399 on those 22 rows. Encoded breaks are kept, so page
+counts are reported but are not a gate criterion. The blind visual review was not
+run, because the gate had already failed.
+
+Following the run rule, the v3 cohort now retires to development. A later final
+claim needs a new untouched cohort and a new freeze.
