@@ -97,6 +97,30 @@ const MAX_MEASURES: usize = 10_000;
 const MAX_STAVES: usize = 32;
 const MAX_NOTES_PER_VOICE: usize = 50_000;
 const MAX_SOURCE_VOICE_NUMBER: u32 = 1_000_000;
+/// Sum the beats/beat-type pairs of a composite or multiple time signature into one meter
+/// of the same length, such as 3/8 + 2/8 + 3/4 = 11/8. `None` when a beat type is not a
+/// power of two or the result does not fit the model.
+fn combine_time_signatures(parts: &[(u32, u32)]) -> Option<TimeSignature> {
+    if parts.is_empty()
+        || parts
+            .iter()
+            .any(|&(beats, beat_type)| beats == 0 || !beat_type.is_power_of_two())
+    {
+        return None;
+    }
+    let denominator = parts.iter().map(|&(_, beat_type)| beat_type).max()?;
+    let numerator = parts.iter().try_fold(0u32, |total, &(beats, beat_type)| {
+        total.checked_add(beats.checked_mul(denominator / beat_type)?)
+    })?;
+    Some(TimeSignature {
+        numerator: u8::try_from(numerator).ok()?,
+        denominator: u8::try_from(denominator).ok()?,
+    })
+}
+
+/// First synthetic number given to a `<voice>` that is a name, not a number.
+const NAMED_VOICE_BASE: u32 = 900_000;
+const MAX_NAMED_VOICES: usize = 64;
 const MAX_DEPTH: usize = 64;
 type ParsedPartSymbol = (PartGroupSymbol, Option<usize>, Option<usize>);
 
@@ -633,6 +657,12 @@ pub(crate) fn parse_musicxml_collecting(
     let mut note_relative_y: Option<f64> = None;
     let mut note_chord = false;
     let mut note_voice = 1u32;
+    // Beats/beat-type pairs of the open `<time>`; more than one is a multiple signature.
+    let mut pending_time_parts: Vec<(u32, u32)> = Vec::new();
+    let mut pending_time_beats: Option<(u32, bool)> = None;
+    let mut pending_time_composite = false;
+    // `<voice>` is a string in MusicXML; names that are not numbers get synthetic numbers.
+    let mut named_voices: HashMap<(usize, String), u32> = HashMap::new();
     let mut note_staff = 1usize;
     let mut note_is_grace = false;
     let mut note_grace_slash = false;
@@ -3070,12 +3100,54 @@ pub(crate) fn parse_musicxml_collecting(
                         current_divisions = current_text.parse().unwrap_or(480);
                     }
                     "beats" => {
+                        // Composite beats (`3+2`) are summed.
+                        let text = current_text.trim();
+                        let sum = text
+                            .split('+')
+                            .map(|part| part.trim().parse::<u32>().ok())
+                            .try_fold(0u32, |total, part| total.checked_add(part?));
+                        pending_time_beats = sum.map(|sum| (sum, text.contains('+')));
                         current_time.numerator = current_text.parse().unwrap_or(4);
                     }
                     "beat-type" => {
                         current_time.denominator = current_text.parse().unwrap_or(4);
+                        if let (Some((beats, composite)), Ok(beat_type)) = (
+                            pending_time_beats.take(),
+                            current_text.trim().parse::<u32>(),
+                        ) && pending_time_parts.len() < 16
+                        {
+                            pending_time_composite |= composite;
+                            pending_time_parts.push((beats, beat_type));
+                        }
                     }
                     "time" => {
+                        if pending_time_composite || pending_time_parts.len() > 1 {
+                            let source = pending_time_parts
+                                .iter()
+                                .map(|(beats, beat_type)| format!("{beats}/{beat_type}"))
+                                .collect::<Vec<_>>()
+                                .join("+");
+                            let combined = combine_time_signatures(&pending_time_parts);
+                            if let Some(time) = &combined {
+                                current_time = time.clone();
+                            }
+                            let mut diagnostic = crate::Diagnostic::warning(
+                                "musicxml.composite-time-signature",
+                                if combined.is_some() {
+                                    "a composite or multiple time signature is imported as one meter with the same measure length"
+                                } else {
+                                    "a composite or multiple time signature cannot be represented"
+                                },
+                            );
+                            diagnostic.source_location = Some(format!(
+                                "/score-partwise/measure[{current_measure_number}]/attributes/time"
+                            ));
+                            diagnostic.preserved_value = Some(source);
+                            tolerated.push(diagnostic);
+                        }
+                        pending_time_parts.clear();
+                        pending_time_beats = None;
+                        pending_time_composite = false;
                         current_time_symbol = match pending_time_symbol.take().as_deref() {
                             Some("common")
                                 if current_time.numerator == 4 && current_time.denominator == 4 =>
@@ -3438,9 +3510,39 @@ pub(crate) fn parse_musicxml_collecting(
                     "backup" => in_backup = false,
                     "forward" => in_forward = false,
                     "voice" if in_note => {
-                        note_voice = current_text.trim().parse::<u32>().map_err(|_| {
-                            Error::Xml("MusicXML voice number must be a positive integer".into())
-                        })?;
+                        let text = current_text.trim();
+                        note_voice = match text.parse::<i64>() {
+                            Ok(number) => u32::try_from(number).unwrap_or(0),
+                            Err(_) if !text.is_empty() => {
+                                let pi = part_index.unwrap_or(0);
+                                let next = named_voices.keys().filter(|(p, _)| *p == pi).count();
+                                if next >= MAX_NAMED_VOICES {
+                                    return Err(Error::Xml(format!(
+                                        "MusicXML part has more than {MAX_NAMED_VOICES} named voices"
+                                    )));
+                                }
+                                let key = (pi, text.to_owned());
+                                if let Some(&number) = named_voices.get(&key) {
+                                    number
+                                } else {
+                                    let number = NAMED_VOICE_BASE + next as u32;
+                                    named_voices.insert(key, number);
+                                    let mut diagnostic = crate::Diagnostic::warning(
+                                        "musicxml.named-voice",
+                                        "a <voice> that is not a number is imported as a numbered voice; its name is not kept",
+                                    );
+                                    diagnostic.source_location = Some(format!(
+                                        "/score-partwise/measure[{current_measure_number}]/note/voice"
+                                    ));
+                                    diagnostic.preserved_value = Some(text.to_owned());
+                                    tolerated.push(diagnostic);
+                                    number
+                                }
+                            }
+                            Err(_) => {
+                                return Err(Error::Xml("MusicXML voice must not be empty".into()));
+                            }
+                        };
                         if note_voice == 0 || note_voice > MAX_SOURCE_VOICE_NUMBER {
                             return Err(Error::Xml(format!(
                                 "MusicXML voice number must be between 1 and {MAX_SOURCE_VOICE_NUMBER}"
@@ -3855,7 +3957,9 @@ pub(crate) fn parse_musicxml_collecting(
                                         voice_index,
                                     );
                                 }
-                                let mut drop_chord_member = false;
+                                // A <chord/> member on another staff than its chord head
+                                // becomes its own note at the chord's onset on that staff.
+                                let mut split_chord_member = false;
                                 // Cue notes take time in MusicXML (their <duration> moves the
                                 // cursor, and a later <backup> counts it) even though the model
                                 // gives them none; see the voice cursor below.
@@ -3882,18 +3986,21 @@ pub(crate) fn parse_musicxml_collecting(
                                     } else if staff != target_staff_index {
                                         let mut diagnostic = crate::Diagnostic::warning(
                                             "musicxml.chord-staff-mismatch",
-                                            "a <chord/> member sits on another staff than its chord (cross-staff chord); the member is not imported",
+                                            "a <chord/> member sits on another staff than its chord (cross-staff chord); it is imported as a separate note at the same onset on its own staff",
                                         );
                                         diagnostic.source_location = Some(format!(
                                             "/score-partwise/measure[{current_measure_number}]/note"
                                         ));
                                         tolerated.push(diagnostic);
-                                        drop_chord_member = true;
+                                        split_chord_member = true;
                                     }
                                     start
                                 } else {
                                     measure_cursor_ticks
                                 };
+                                // From here on a split member is placed like a chord head,
+                                // except that it leaves the measure cursor where it is.
+                                let note_chord = note_chord && !split_chord_member;
                                 let next_cursor = note_start
                                     .checked_add(duration_ticks)
                                     .ok_or_else(|| Error::Xml("MusicXML cursor overflow".into()))?;
@@ -4026,10 +4133,7 @@ pub(crate) fn parse_musicxml_collecting(
                                 if !note.is_rest && note_parenthesized {
                                     note.set_parenthesized(0, true);
                                 }
-                                if note_chord && drop_chord_member {
-                                    // Reported above; the member cannot join a chord on another
-                                    // staff or voice.
-                                } else if note_chord {
+                                if note_chord {
                                     let last = voice.last_mut().ok_or_else(|| {
                                         Error::Xml("MusicXML chord has no preceding note".into())
                                     })?;
@@ -4269,7 +4373,9 @@ pub(crate) fn parse_musicxml_collecting(
                                             model_next_cursor
                                         },
                                     );
-                                    measure_cursor_ticks = next_cursor;
+                                    if !split_chord_member {
+                                        measure_cursor_ticks = next_cursor;
+                                    }
                                     measure_content_ticks =
                                         measure_content_ticks.max(if detached_measure_rest {
                                             duration_ticks
@@ -5459,7 +5565,7 @@ mod tests {
 
     #[test]
     fn invalid_or_unrepresentable_source_voice_numbers_are_rejected() {
-        for voice in ["0", "-1", "bad", "1000001"] {
+        for voice in ["0", "-1", "", "1000001"] {
             let xml = format!(
                 "<score-partwise><part-list><score-part id=\"P1\"/></part-list><part id=\"P1\"><measure><note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>{voice}</voice></note></measure></part></score-partwise>"
             );

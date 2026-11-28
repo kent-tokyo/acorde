@@ -403,9 +403,10 @@ fn push_invalid_numeric_value_diagnostic(
             value.parse::<u32>().is_ok()
         }
         "divisions" | "duration" => value.parse::<u32>().is_ok_and(|number| number > 0),
-        "voice" => value
-            .parse::<u32>()
-            .is_ok_and(|number| (1..=1_000_000).contains(&number)),
+        // A voice name that is not a number is imported (`musicxml.named-voice`).
+        "voice" => value.parse::<i64>().map_or(!value.is_empty(), |number| {
+            (1..=1_000_000).contains(&number)
+        }),
         "staff" | "staves" => value
             .parse::<u16>()
             .is_ok_and(|number| (1..=32).contains(&number)),
