@@ -208,6 +208,8 @@ pub(super) fn parse_abc_with_grouping_diagnostics(
     let mut pending_slur_start = false;
     let mut grace_group_active = false;
     let mut voice_ids: Vec<String> = Vec::new();
+    // Per part: the `stem=up`/`stem=down` a `V:` field gave, if any.
+    let mut voice_stems: Vec<Option<bool>> = Vec::new();
     let mut grouping = None;
     let mut grouping_diagnostics = Vec::new();
     let mut part_states = vec![AbcPartParseState::new(score.settings.key_signature.clone())];
@@ -303,6 +305,7 @@ pub(super) fn parse_abc_with_grouping_diagnostics(
                 pending_slur_start: &mut pending_slur_start,
                 grace_group_active: &mut grace_group_active,
                 voice_ids: &mut voice_ids,
+                voice_stems: &mut voice_stems,
             },
         )? {
             while part_states.len() <= current_part_index {
@@ -432,6 +435,20 @@ pub(super) fn parse_abc_with_grouping_diagnostics(
         }
     }
 
+    // `V: stem=up|down` fixes the stem direction of every pitched note in that voice.
+    for (part, direction) in score.parts.iter_mut().zip(&voice_stems) {
+        let Some(up) = *direction else { continue };
+        for note in part
+            .staves
+            .iter_mut()
+            .flat_map(|staff| &mut staff.measures)
+            .flat_map(|measure| measure.voices.iter_mut().flatten())
+            .filter(|note| !note.is_rest)
+        {
+            note.stem_up = Some(up);
+        }
+    }
+
     if let Some((directive, line, source)) = grouping {
         let result = directive
             .flatten()
@@ -509,6 +526,7 @@ struct AbcHeaderContext<'a> {
     pending_slur_start: &'a mut bool,
     grace_group_active: &'a mut bool,
     voice_ids: &'a mut Vec<String>,
+    voice_stems: &'a mut Vec<Option<bool>>,
 }
 
 fn parse_abc_header_line(line: &str, context: AbcHeaderContext<'_>) -> Result<bool, Error> {
@@ -531,6 +549,7 @@ fn parse_abc_header_line(line: &str, context: AbcHeaderContext<'_>) -> Result<bo
         pending_slur_start,
         grace_group_active,
         voice_ids,
+        voice_stems,
     } = context;
     let field = &line[0..1];
     let value = line[2..].trim();
@@ -668,6 +687,17 @@ fn parse_abc_header_line(line: &str, context: AbcHeaderContext<'_>) -> Result<bo
                 if let Some(short) = abc_voice_property(value, &["subname", "snm"]) {
                     part.short_name = short;
                 }
+            }
+            if let Some(stem) = abc_voice_property(value, &["stem"]) {
+                let direction = match stem.to_ascii_lowercase().as_str() {
+                    "up" => Some(true),
+                    "down" => Some(false),
+                    _ => None,
+                };
+                if voice_stems.len() <= *current_part_index {
+                    voice_stems.resize(*current_part_index + 1, None);
+                }
+                voice_stems[*current_part_index] = direction;
             }
         }
         _ => {}

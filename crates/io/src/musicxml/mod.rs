@@ -47,6 +47,8 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
     let mut degree_context: Option<(Vec<String>, Option<String>, Option<String>)> = None;
     // Staff count declared by `<staves>` for the current part, if any.
     let mut declared_staves: Option<u16> = None;
+    // The model keeps one key per measure, so a key change after a note in it is lost.
+    let mut measure_has_note = false;
     loop {
         match reader.read_event() {
             Ok(quick_xml::events::Event::Start(event)) => {
@@ -57,6 +59,18 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                 }
                 if name == "measure" {
                     figured_bass_groups_in_measure = 0;
+                    measure_has_note = false;
+                }
+                if name == "note" {
+                    measure_has_note = true;
+                }
+                if name == "key" && measure_has_note {
+                    let mut diagnostic = crate::Diagnostic::warning(
+                        "musicxml.mid-measure-key",
+                        "a key change after the first note of a measure replaces that measure's key; the earlier key of the measure is lost",
+                    );
+                    diagnostic.source_location = Some(format!("/{}", path.join("/")));
+                    diagnostics.push(diagnostic);
                 }
                 if name == "figured-bass" {
                     figured_bass_groups_in_measure += 1;
@@ -180,6 +194,18 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
             Ok(quick_xml::events::Event::Text(event)) => {
                 let value = String::from_utf8_lossy(event.as_ref());
                 push_invalid_numeric_value_diagnostic(&path, value.trim(), &mut diagnostics);
+                if value.trim() == "maxima"
+                    && path.last().map(String::as_str) == Some("type")
+                    && path.iter().rev().nth(1).map(String::as_str) == Some("note")
+                {
+                    let mut diagnostic = crate::Diagnostic::warning(
+                        "musicxml.unsupported-note-type",
+                        "a maxima is imported as a longa, half its length",
+                    );
+                    diagnostic.source_location = Some(format!("/{}", path.join("/")));
+                    diagnostic.preserved_value = Some("maxima".to_string());
+                    diagnostics.push(diagnostic);
+                }
                 if path.last().map(String::as_str) == Some("measure-repeat")
                     && value.trim().parse::<u8>().is_ok_and(|count| count > 1)
                 {
@@ -336,7 +362,31 @@ fn push_unsupported_notation_diagnostic(path: &[String], diagnostics: &mut Vec<c
             | ("direction-type", "bracket")
             | ("notations", "non-arpeggiate")
             | ("harmony", "frame")
+            | (
+                "articulations",
+                "detached-legato" | "spiccato" | "stress" | "unstress" | "soft-accent"
+            )
+            | (
+                "harmonic",
+                "artificial" | "base-pitch" | "touching-pitch" | "sounding-pitch"
+            )
     );
+    // Dynamics beyond the model's range are imported as the nearest supported one.
+    let clamped = match (parent.as_str(), name.as_str()) {
+        ("dynamics", "ppppp" | "pppppp") => Some("pppp"),
+        ("dynamics", "fffff" | "ffffff") => Some("ffff"),
+        ("dynamics", "rf") => Some("rfz"),
+        _ => None,
+    };
+    if let Some(nearest) = clamped {
+        let mut diagnostic = crate::Diagnostic::warning(
+            "musicxml.approximated-dynamic",
+            format!("MusicXML dynamic '{name}' is imported as '{nearest}'"),
+        );
+        diagnostic.source_location = Some(format!("/{}", path.join("/")));
+        diagnostic.preserved_value = Some(name.clone());
+        diagnostics.push(diagnostic);
+    }
     if unsupported {
         let mut diagnostic = crate::Diagnostic::warning(
             format!("musicxml.unsupported-element.{name}"),
@@ -403,9 +453,10 @@ fn push_invalid_numeric_value_diagnostic(
             value.parse::<u32>().is_ok()
         }
         "divisions" | "duration" => value.parse::<u32>().is_ok_and(|number| number > 0),
-        "voice" => value
-            .parse::<u32>()
-            .is_ok_and(|number| (1..=1_000_000).contains(&number)),
+        // A voice name that is not a number is imported (`musicxml.named-voice`).
+        "voice" => value.parse::<i64>().map_or(!value.is_empty(), |number| {
+            (1..=1_000_000).contains(&number)
+        }),
         "staff" | "staves" => value
             .parse::<u16>()
             .is_ok_and(|number| (1..=32).contains(&number)),

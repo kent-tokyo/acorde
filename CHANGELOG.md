@@ -2,9 +2,39 @@
 
 ## [Unreleased]
 
+- MusicXML import gives a note inside nested tuplet brackets the length its
+  `<duration>` says when its `<time-modification>` names one level only; such
+  notes no longer change length on round-trip (#509).
+- MusicXML import names more values it cannot keep (#511): `maxima`
+  (`musicxml.unsupported-note-type`), a key change after the first note of a
+  measure (`musicxml.mid-measure-key`), `ppppp`/`pppppp`/`fffff`/`ffffff`/`rf`
+  (`musicxml.approximated-dynamic`), the articulations `detached-legato`,
+  `spiccato`, `stress`, `unstress` and `soft-accent`, harmonic details
+  (`artificial`, `base-pitch`, `touching-pitch`, `sounding-pitch`), and marks
+  on a chord member its chord lacks. An `<unpitched/>` note without a display
+  position now stays unpitched on B4 instead of becoming a pitched C4.
+- MusicXML import keeps a `<chord/>` member written on another staff than its
+  chord: it becomes a note at the chord's onset on its own staff (still
+  reported as `musicxml.chord-staff-mismatch`) instead of being dropped, so
+  every note of a chord spanning staves round-trips at one onset (#508).
+- MusicXML import accepts a `<voice>` that is a name, not a number
+  (`musicxml.named-voice`), and composite or multiple time signatures such as
+  `3+2/8` or `3/8 + 2/8 + 3/4`, which import as one meter of the same length
+  (`musicxml.composite-time-signature`). Both files of the test suite that
+  failed to open now import (#510).
+- ABC import reads the `stem=up` / `stem=down` voice modifier of a `V:` field
+  and sets `stem_up` on every pitched note of that voice. `stem=auto` or no
+  modifier keeps automatic direction (#519).
+- Add `acorde_soundfont::load_with_limit` and `load_materialized_with_limit`, so
+  hosts can load SoundFonts above the 64 MiB default (`MAX_ASSET_BYTES`). The
+  host limit is clamped to `MAX_ASSET_BYTES_HARD_CAP` (1 GiB); `load` and
+  `load_materialized` keep the 64 MiB default (#507).
 - Render SVG in time linear in the measure count again: a staff's lyric baseline
   is computed once per staff instead of once per system row (#506). Output is
   unchanged; 10,000 measures render in under 1 s instead of about 80 s.
+- MusicXML export writes every measure covered by a multi-measure rest;
+  `<multiple-rest>` stays a display hint on the first one (#505). Before, the
+  covered measures were dropped, so saving and reopening shortened the score.
 
 - Measured print no longer fails with `DirectionTooWide` when a direction is
   wider than every bar it overlaps; as a last resort it may cross barlines
