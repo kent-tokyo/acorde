@@ -9,6 +9,8 @@
 //! separate module, as it was when every file was its own binary.
 #![allow(clippy::duplicate_mod)]
 
+#[path = "abc_voice_stems.rs"]
+mod abc_voice_stems;
 #[path = "accordion_dynamics.rs"]
 mod accordion_dynamics;
 #[path = "accordion_response.rs"]

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- ABC import reads the `stem=up` / `stem=down` voice modifier of a `V:` field
+  and sets `stem_up` on every pitched note of that voice. `stem=auto` or no
+  modifier keeps automatic direction (#519).
 - Add `acorde_soundfont::load_with_limit` and `load_materialized_with_limit`, so
   hosts can load SoundFonts above the 64 MiB default (`MAX_ASSET_BYTES`). The
   host limit is clamped to `MAX_ASSET_BYTES_HARD_CAP` (1 GiB); `load` and
