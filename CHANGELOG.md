@@ -29,6 +29,10 @@
   hosts can load SoundFonts above the 64 MiB default (`MAX_ASSET_BYTES`). The
   host limit is clamped to `MAX_ASSET_BYTES_HARD_CAP` (1 GiB); `load` and
   `load_materialized` keep the 64 MiB default (#507).
+- Render SVG in time linear in the measure count again: a staff's lyric baseline
+  is computed once per staff instead of once per system row (#506). Output is
+  unchanged; 10,000 measures render in under 1 s instead of about 80 s.
+
 - Measured print no longer fails with `DirectionTooWide` when a direction is
   wider than every bar it overlaps; as a last resort it may cross barlines
   (#521).
