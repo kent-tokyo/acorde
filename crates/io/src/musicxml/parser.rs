@@ -663,6 +663,13 @@ pub(crate) fn parse_musicxml_collecting(
     let mut hairpin_records: Vec<HairpinRecord> = Vec::new();
     // Stops read before their start (written later in the file, but later in time).
     let mut early_hairpin_stops: Vec<(usize, u16, (usize, f64))> = Vec::new();
+    // Where each waiting start was written: (measure index, quarter-note offset).
+    let mut staff_hairpin_start_positions: HashMap<(usize, u16), (usize, f64)> = HashMap::new();
+    // For a waiting start, the first later note on another staff of the part. When a
+    // stop arrives before any note of the start's own staff (a wedge written for the
+    // lower staff of a piano voice that stays on the upper staff), the start falls back
+    // to this note instead of attaching after its own stop and being lost.
+    let mut staff_hairpin_fallbacks: HashMap<(usize, u16), NoteAddr> = HashMap::new();
     // The latest note of each (staff, voice), where a wedge stop lands.
     let mut last_voice_notes: HashMap<(usize, usize), NoteAddr> = HashMap::new();
     let mut last_staff_voice: HashMap<usize, usize> = HashMap::new();
@@ -2095,6 +2102,8 @@ pub(crate) fn parse_musicxml_collecting(
                             }
                         }
                         early_hairpin_stops.clear();
+                        staff_hairpin_start_positions.clear();
+                        staff_hairpin_fallbacks.clear();
                         // Wedges still open at the end of the part have no stop to pair with.
                         let mut unterminated = open_hairpin_voices
                             .drain()
@@ -2795,8 +2804,23 @@ pub(crate) fn parse_musicxml_collecting(
                         pending_section_break = false;
                         let wedge_number =
                             std::mem::replace(&mut pending_direction_wedge_number, 1);
+                        let wedge_position = (
+                            part_index
+                                .and_then(|pi| score.parts[pi].staves.first())
+                                .map_or(0, |staff| staff.measures.len().saturating_sub(1)),
+                            pending_direction_position_beats.unwrap_or_else(|| {
+                                f64::from(measure_cursor_ticks)
+                                    / f64::from(current_divisions.max(1))
+                            }),
+                        );
                         match pending_direction_wedge.take() {
                             Some(Some(kind)) => {
+                                staff_hairpin_start_positions.insert(
+                                    (pending_direction_staff, wedge_number),
+                                    wedge_position,
+                                );
+                                staff_hairpin_fallbacks
+                                    .remove(&(pending_direction_staff, wedge_number));
                                 // A second start of the same number before the first reaches a
                                 // note replaces it.
                                 if staff_hairpin_starts
@@ -2822,35 +2846,74 @@ pub(crate) fn parse_musicxml_collecting(
                             // end of the part.
                             Some(None) => {
                                 let key = (pending_direction_staff, wedge_number);
-                                let position = (
-                                    part_index
-                                        .and_then(|pi| score.parts[pi].staves.first())
-                                        .map_or(0, |staff| staff.measures.len().saturating_sub(1)),
-                                    pending_direction_position_beats.unwrap_or_else(|| {
-                                        f64::from(measure_cursor_ticks)
-                                            / f64::from(current_divisions.max(1))
-                                    }),
-                                );
-                                match open_hairpin_voices.remove(&key) {
-                                    Some((voice, record)) => {
-                                        let latest = last_voice_notes.get(&(key.0, voice));
-                                        match (part_index, latest) {
-                                            (Some(pi), Some(address))
-                                                if *address != hairpin_records[record].start
-                                                    && address.staff
-                                                        == hairpin_records[record].start.staff =>
-                                            {
-                                                hairpin_records[record].end = Some(address.clone());
-                                                if let Some(note) =
-                                                    note_at_mut(&mut score.parts[pi], address)
-                                                {
-                                                    note.hairpin_end = true;
-                                                }
-                                            }
-                                            _ => hairpin_records[record].stop = Some(position),
+                                let position = wedge_position;
+                                let mut fallback_stopped = false;
+                                // The start never reached a note of its own staff before this
+                                // stop: begin it on the first note written after it on another
+                                // staff of the part.
+                                if let Some((kind, above)) = staff_hairpin_starts.remove(&key) {
+                                    staff_hairpin_start_positions.remove(&key);
+                                    if let (Some(pi), Some(start)) =
+                                        (part_index, staff_hairpin_fallbacks.remove(&key))
+                                    {
+                                        if let Some(note) =
+                                            note_at_mut(&mut score.parts[pi], &start)
+                                            && note.hairpin_start.is_none()
+                                        {
+                                            note.hairpin_start = Some(kind);
+                                            note.hairpin_above = above;
                                         }
+                                        // End on the start voice's latest note, or by time
+                                        // when that is the start note itself.
+                                        let latest = last_voice_notes
+                                            .get(&(start.staff, start.voice))
+                                            .filter(|address| **address != start)
+                                            .cloned();
+                                        if let Some(end) = &latest
+                                            && let Some(note) =
+                                                note_at_mut(&mut score.parts[pi], end)
+                                        {
+                                            note.hairpin_end = true;
+                                        }
+                                        hairpin_records.push(HairpinRecord {
+                                            stop: latest.is_none().then_some(position),
+                                            start,
+                                            end: latest,
+                                            kind,
+                                            number: wedge_number,
+                                            above,
+                                        });
+                                        fallback_stopped = true;
+                                    } else {
+                                        staff_hairpin_starts.insert(key, (kind, above));
                                     }
-                                    None => early_hairpin_stops.push((key.0, key.1, position)),
+                                }
+                                if !fallback_stopped {
+                                    match open_hairpin_voices.remove(&key) {
+                                        Some((voice, record)) => {
+                                            let latest = last_voice_notes.get(&(key.0, voice));
+                                            match (part_index, latest) {
+                                                (Some(pi), Some(address))
+                                                    if *address
+                                                        != hairpin_records[record].start
+                                                        && address.staff
+                                                            == hairpin_records[record]
+                                                                .start
+                                                                .staff =>
+                                                {
+                                                    hairpin_records[record].end =
+                                                        Some(address.clone());
+                                                    if let Some(note) =
+                                                        note_at_mut(&mut score.parts[pi], address)
+                                                    {
+                                                        note.hairpin_end = true;
+                                                    }
+                                                }
+                                                _ => hairpin_records[record].stop = Some(position),
+                                            }
+                                        }
+                                        None => early_hairpin_stops.push((key.0, key.1, position)),
+                                    }
                                 }
                             }
                             None => {}
@@ -4066,6 +4129,10 @@ pub(crate) fn parse_musicxml_collecting(
                                             if let Some((kind, above)) = staff_hairpin_starts
                                                 .remove(&(direction_staff, number))
                                             {
+                                                staff_hairpin_start_positions
+                                                    .remove(&(direction_staff, number));
+                                                staff_hairpin_fallbacks
+                                                    .remove(&(direction_staff, number));
                                                 if note.hairpin_start.is_none() {
                                                     note.hairpin_start = Some(kind);
                                                     note.hairpin_above = above;
@@ -4157,6 +4224,7 @@ pub(crate) fn parse_musicxml_collecting(
                                         note.dynamic_above = note_inline_dynamic_above.take();
                                     }
                                     note.hidden = note_hidden;
+                                    let can_fallback_start = !note.is_rest && !note.is_grace;
                                     voice.push(note);
                                     let address = NoteAddr {
                                         part: pi,
@@ -4165,6 +4233,22 @@ pub(crate) fn parse_musicxml_collecting(
                                         voice: voice_index,
                                         note: voice.len() - 1,
                                     };
+                                    if can_fallback_start {
+                                        let onset = (
+                                            address.measure,
+                                            f64::from(note_start)
+                                                / f64::from(current_divisions.max(1)),
+                                        );
+                                        for (key, written) in &staff_hairpin_start_positions {
+                                            if staff_hairpin_starts.contains_key(key)
+                                                && !position_after(*written, onset)
+                                            {
+                                                staff_hairpin_fallbacks
+                                                    .entry(*key)
+                                                    .or_insert_with(|| address.clone());
+                                            }
+                                        }
+                                    }
                                     // A zero-time cue note leaves the model voice where it was, so
                                     // the next note in this voice is placed after a gap rest at
                                     // its real time instead of drifting earlier.
@@ -5228,6 +5312,62 @@ mod tests {
             parse_musicxml(&crate::serialize_musicxml(&score).expect("serializes wedges"))
                 .expect("reimports wedges");
         assert_wedges(&restored);
+    }
+
+    #[test]
+    fn wedge_for_other_staff_stopped_before_its_notes_starts_on_next_note() {
+        // Issue #522: a wedge written for the lower staff whose voice stays on the upper
+        // staff until after the stop used to attach after its own stop and be lost.
+        let n = |step: &str, octave: u8, staff: u8| {
+            format!(
+                "<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><staff>{staff}</staff></note>"
+            )
+        };
+        let wedge = |kind: &str, staff: u8| {
+            format!(
+                "<direction><direction-type><wedge type=\"{kind}\" number=\"1\"/></direction-type><staff>{staff}</staff></direction>"
+            )
+        };
+        let xml = format!(
+            r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><staves>2</staves><time><beats>4</beats><beat-type>4</beat-type></time><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>{}{}{}{}{}{}</measure></part></score-partwise>"#,
+            n("C", 2, 2),
+            wedge("crescendo", 2),
+            n("C", 4, 1),
+            n("E", 4, 1),
+            wedge("stop", 2),
+            n("G", 2, 2),
+        );
+        let mut tolerated = Vec::new();
+        let score = parse_musicxml_collecting(&xml, &mut tolerated).expect("parses");
+        assert!(
+            tolerated
+                .iter()
+                .all(|d| d.code != "musicxml.unterminated-hairpin"),
+            "{tolerated:?}"
+        );
+        let wedges = score
+            .spanners
+            .iter()
+            .filter(|s| s.kind == NotationSpannerKind::HairpinCrescendo)
+            .collect::<Vec<_>>();
+        assert_eq!(wedges.len(), 1, "{:?}", score.spanners);
+        let note = |address: &NoteAddr| {
+            &score.parts[0].staves[address.staff].measures[address.measure].voices[address.voice]
+                [address.note]
+        };
+        assert_eq!(note(&wedges[0].start).pitches[0].step, Step::C);
+        assert_eq!(note(&wedges[0].start).pitches[0].octave, 4);
+        assert_eq!(note(&wedges[0].end).pitches[0].step, Step::E);
+        let flagged = score
+            .parts
+            .iter()
+            .flat_map(|p| &p.staves)
+            .flat_map(|s| &s.measures)
+            .flat_map(|m| &m.voices)
+            .flatten()
+            .filter(|n| n.hairpin_start.is_some())
+            .count();
+        assert_eq!(flagged, 1);
     }
 
     #[test]

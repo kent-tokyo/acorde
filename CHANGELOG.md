@@ -6,6 +6,13 @@
   is computed once per staff instead of once per system row (#506). Output is
   unchanged; 10,000 measures render in under 1 s instead of about 80 s.
 
+- Measured print no longer fails with `DirectionTooWide` when a direction is
+  wider than every bar it overlaps; as a last resort it may cross barlines
+  (#521).
+- MusicXML import keeps a wedge written for one staff of a part when its stop
+  comes before any note on that staff; it now starts on the next note of the
+  part instead of being dropped (#522).
+
 - Record the v3 final print holdout as a fail (#499). Acorde could not render
   one of 24 inputs (`DirectionTooWide`) and drew one hairpin fewer than the
   source on two others; one input failed in MuseScore conversion. The cohort
