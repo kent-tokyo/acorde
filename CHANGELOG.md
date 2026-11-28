@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Render SVG in time linear in the measure count again: a staff's lyric baseline
+  is computed once per staff instead of once per system row (#506). Output is
+  unchanged; 10,000 measures render in under 1 s instead of about 80 s.
+
 - Measured print no longer fails with `DirectionTooWide` when a direction is
   wider than every bar it overlaps; as a last resort it may cross barlines
   (#521).
