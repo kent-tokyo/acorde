@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- MusicXML import gives a note inside nested tuplet brackets the length its
+  `<duration>` says when its `<time-modification>` names one level only; such
+  notes no longer change length on round-trip (#509).
+- MusicXML import names more values it cannot keep (#511): `maxima`
+  (`musicxml.unsupported-note-type`), a key change after the first note of a
+  measure (`musicxml.mid-measure-key`), `ppppp`/`pppppp`/`fffff`/`ffffff`/`rf`
+  (`musicxml.approximated-dynamic`), the articulations `detached-legato`,
+  `spiccato`, `stress`, `unstress` and `soft-accent`, harmonic details
+  (`artificial`, `base-pitch`, `touching-pitch`, `sounding-pitch`), and marks
+  on a chord member its chord lacks. An `<unpitched/>` note without a display
+  position now stays unpitched on B4 instead of becoming a pitched C4.
 - MusicXML import keeps a `<chord/>` member written on another staff than its
   chord: it becomes a note at the chord's onset on its own staff (still
   reported as `musicxml.chord-staff-mismatch`) instead of being dropped, so

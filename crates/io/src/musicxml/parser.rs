@@ -118,6 +118,49 @@ fn combine_time_signatures(parts: &[(u32, u32)]) -> Option<TimeSignature> {
     })
 }
 
+/// The tuplet ratio that makes a note of `nominal_beats` last `duration_ticks`, when the
+/// written `(actual, normal)` ratio misses the duration by a whole division or more (a
+/// nested tuplet that writes one level only) and a ratio that fits the model exists.
+/// Otherwise the written ratio.
+fn tuplet_ratio_from_duration(
+    nominal_beats: f64,
+    written: (u8, u8),
+    duration_ticks: u32,
+    divisions: u32,
+) -> (u8, u8) {
+    if duration_ticks == 0 || divisions == 0 || nominal_beats.is_nan() || nominal_beats <= 0.0 {
+        return written;
+    }
+    // Exporters round a tuplet's duration to whole divisions; only a difference of a
+    // whole division or more means the written ratio is not the sounding one.
+    let written_ticks =
+        nominal_beats * f64::from(divisions) * f64::from(written.1) / f64::from(written.0);
+    if (written_ticks - f64::from(duration_ticks)).abs() < 1.0 {
+        return written;
+    }
+    // nominal / sounding = actual / normal. Nominal beats are dyadic, so scale to integers.
+    let mut scale = 1u64;
+    while (nominal_beats * scale as f64).fract() != 0.0 {
+        if scale >= 1 << 12 {
+            return written;
+        }
+        scale *= 2;
+    }
+    let actual = (nominal_beats * scale as f64) as u64 * u64::from(divisions);
+    let normal = u64::from(duration_ticks) * scale;
+    let gcd = {
+        let (mut a, mut b) = (actual, normal);
+        while b != 0 {
+            (a, b) = (b, a % b);
+        }
+        a.max(1)
+    };
+    match (u8::try_from(actual / gcd), u8::try_from(normal / gcd)) {
+        (Ok(actual), Ok(normal)) if actual > 0 && normal > 0 => (actual, normal),
+        _ => written,
+    }
+}
+
 /// First synthetic number given to a `<voice>` that is a name, not a number.
 const NAMED_VOICE_BASE: u32 = 900_000;
 const MAX_NAMED_VOICES: usize = 64;
@@ -671,6 +714,9 @@ pub(crate) fn parse_musicxml_collecting(
     let mut note_tuplet_actual: Option<u8> = None;
     let mut note_tuplet_normal: Option<u8> = None;
     let mut note_tuplet_boundary: Option<TupletBoundary> = None;
+    // Tuplet brackets open at the current note, and the stops the current note gives.
+    let mut open_tuplets = 0u8;
+    let mut note_tuplet_stops = 0u8;
     let mut note_tuplet_display: Option<acorde_core::TupletDisplay> = None;
     let mut in_time_modification = false;
     let mut note_trill_line_start = false;
@@ -1249,6 +1295,11 @@ pub(crate) fn parse_musicxml_collecting(
                             &mut note_tuplet_boundary,
                             attr_str(e, b"type").as_deref(),
                         );
+                        match attr_str(e, b"type").as_deref() {
+                            Some("start") => open_tuplets = open_tuplets.saturating_add(1),
+                            Some("stop") => note_tuplet_stops = note_tuplet_stops.saturating_add(1),
+                            _ => {}
+                        }
                         if let Some(display) = tuplet_display(e, notations_hidden) {
                             note_tuplet_display = Some(display);
                         }
@@ -1532,6 +1583,21 @@ pub(crate) fn parse_musicxml_collecting(
                         pending_part_abbreviation_hidden = hidden;
                     }
                 }
+                if tag == "unpitched" && in_note {
+                    // No display-step/octave: MusicXML draws it on the middle staff line.
+                    // The staff is not known yet, so use the treble middle line.
+                    note_is_unpitched = true;
+                    note_step = Step::B;
+                    note_octave = 4;
+                    let mut diagnostic = crate::Diagnostic::warning(
+                        "musicxml.unpitched-default-position",
+                        "an <unpitched/> note without display-step/display-octave is placed on B4 (the treble middle line)",
+                    );
+                    diagnostic.source_location = Some(format!(
+                        "/score-partwise/measure[{current_measure_number}]/note/unpitched"
+                    ));
+                    tolerated.push(diagnostic);
+                }
                 if in_dynamics {
                     match musicxml_dynamic(&tag) {
                         Some(dynamic) if in_note => note_inline_dynamic = Some(dynamic),
@@ -1592,6 +1658,11 @@ pub(crate) fn parse_musicxml_collecting(
                             &mut note_tuplet_boundary,
                             attr_str(e, b"type").as_deref(),
                         );
+                        match attr_str(e, b"type").as_deref() {
+                            Some("start") => open_tuplets = open_tuplets.saturating_add(1),
+                            Some("stop") => note_tuplet_stops = note_tuplet_stops.saturating_add(1),
+                            _ => {}
+                        }
                         if let Some(display) = tuplet_display(e, notations_hidden) {
                             note_tuplet_display = Some(display);
                         }
@@ -3818,6 +3889,9 @@ pub(crate) fn parse_musicxml_collecting(
                         if !note_is_grace && !note_chord {
                             figured_bass_offset_beats = 0.0;
                         }
+                        let tuplet_nested = open_tuplets >= 2;
+                        open_tuplets = open_tuplets.saturating_sub(note_tuplet_stops);
+                        note_tuplet_stops = 0;
                         if let Some(pi) = part_index {
                             let requested_staff_index = note_staff.saturating_sub(1);
                             let staff_count = score.parts[pi].staves.len();
@@ -4146,6 +4220,19 @@ pub(crate) fn parse_musicxml_collecting(
                                     // the canonical note stores the chord as one event.
                                     for (index, mark) in pending_articulations.drain(..).enumerate()
                                     {
+                                        if !matches!(mark, Articulation::Tremolo(_))
+                                            && !last.articulations.contains(&mark)
+                                        {
+                                            let mut diagnostic = crate::Diagnostic::warning(
+                                                "musicxml.chord-member-articulation",
+                                                "an articulation or technical mark on a <chord/> member that its chord does not carry is not imported",
+                                            );
+                                            diagnostic.source_location = Some(format!(
+                                                "/score-partwise/measure[{current_measure_number}]/note/notations"
+                                            ));
+                                            diagnostic.preserved_value = Some(format!("{mark:?}"));
+                                            tolerated.push(diagnostic);
+                                        }
                                         if matches!(mark, Articulation::Tremolo(_))
                                             && !last.articulations.contains(&mark)
                                         {
@@ -4211,6 +4298,19 @@ pub(crate) fn parse_musicxml_collecting(
                                         && actual_notes > 0
                                         && normal_notes > 0
                                     {
+                                        // Inside nested tuplet brackets, <time-modification>
+                                        // may give one level only; <duration> holds the real
+                                        // length.
+                                        let (actual_notes, normal_notes) = if !tuplet_nested {
+                                            (actual_notes, normal_notes)
+                                        } else {
+                                            tuplet_ratio_from_duration(
+                                                note.duration.beats(note.dot_count),
+                                                (actual_notes, normal_notes),
+                                                duration_ticks,
+                                                current_divisions,
+                                            )
+                                        };
                                         note.tuplet = Some(TupletInfo {
                                             actual_notes,
                                             normal_notes,
