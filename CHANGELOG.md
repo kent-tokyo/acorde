@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Add `acorde_soundfont::load_with_limit` and `load_materialized_with_limit`, so
+  hosts can load SoundFonts above the 64 MiB default (`MAX_ASSET_BYTES`). The
+  host limit is clamped to `MAX_ASSET_BYTES_HARD_CAP` (1 GiB); `load` and
+  `load_materialized` keep the 64 MiB default (#507).
 - Measured print no longer fails with `DirectionTooWide` when a direction is
   wider than every bar it overlaps; as a last resort it may cross barlines
   (#521).

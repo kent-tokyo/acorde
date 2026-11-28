@@ -27,7 +27,11 @@ pub use full_sf2::render_offline_wav_full_sf2;
 pub const PLAYBACK_CONTRACT_VERSION: u16 = 1;
 /// Version of the provider capability/decoder/renderer adapter contract.
 pub const PROVIDER_CONTRACT_VERSION: u16 = 1;
+/// Default byte limit used by [`load`] and [`load_materialized`].
 pub const MAX_ASSET_BYTES: usize = 64 * 1024 * 1024;
+/// Hard upper bound for a host-supplied limit passed to [`load_with_limit`]
+/// or [`load_materialized_with_limit`]. Larger limits are clamped to this value.
+pub const MAX_ASSET_BYTES_HARD_CAP: usize = 1024 * 1024 * 1024;
 pub const MAX_PRESETS: usize = 16_384;
 /// Maximum number of provider-materialized zones retained in one snapshot.
 pub const MAX_MATERIALIZED_ZONES: usize = 65_536;
@@ -1320,8 +1324,27 @@ pub enum Error {
 }
 
 /// Load only the bounded, path-independent metadata needed by a renderer.
+///
+/// Assets above [`MAX_ASSET_BYTES`] are rejected with [`Error::TooLarge`]. Hosts
+/// that accept larger banks can use [`load_with_limit`].
 pub fn load(data: &[u8], provider_version: impl Into<String>) -> Result<SoundFontAsset, Error> {
-    if data.len() > MAX_ASSET_BYTES {
+    load_with_limit(data, provider_version, MAX_ASSET_BYTES)
+}
+
+fn effective_asset_limit(max_bytes: usize) -> usize {
+    max_bytes.min(MAX_ASSET_BYTES_HARD_CAP)
+}
+
+/// Like [`load`], with a host-chosen byte limit.
+///
+/// `max_bytes` is clamped to [`MAX_ASSET_BYTES_HARD_CAP`]. Assets above the
+/// effective limit are rejected with [`Error::TooLarge`].
+pub fn load_with_limit(
+    data: &[u8],
+    provider_version: impl Into<String>,
+    max_bytes: usize,
+) -> Result<SoundFontAsset, Error> {
+    if data.len() > effective_asset_limit(max_bytes) {
         return Err(Error::TooLarge(data.len()));
     }
     if data.len() < 12 || &data[0..4] != b"RIFF" || &data[8..12] != b"sfbk" {
@@ -1379,7 +1402,18 @@ pub fn load_materialized(
     data: &[u8],
     provider_version: impl Into<String>,
 ) -> Result<MaterializedSoundFontAsset, Error> {
-    let asset = load(data, provider_version)?;
+    load_materialized_with_limit(data, provider_version, MAX_ASSET_BYTES)
+}
+
+/// Like [`load_materialized`], with a host-chosen byte limit.
+///
+/// `max_bytes` is clamped to [`MAX_ASSET_BYTES_HARD_CAP`].
+pub fn load_materialized_with_limit(
+    data: &[u8],
+    provider_version: impl Into<String>,
+    max_bytes: usize,
+) -> Result<MaterializedSoundFontAsset, Error> {
+    let asset = load_with_limit(data, provider_version, max_bytes)?;
     let (zones, diagnostics) = parse_materialized_zones(data, asset.format)?;
     asset.materialize_zones(zones, diagnostics)
 }
@@ -3428,6 +3462,57 @@ mod tests {
             metadata.decode_sample_region(data),
             Err(Error::UnsupportedCompression(SampleCompression::Vorbis))
         );
+    }
+
+    fn padded_upright_piano(total_at_least: usize) -> Vec<u8> {
+        let mut data =
+            include_bytes!("../../../tests/fixtures/UprightPianoKW-small-20190703.sf2").to_vec();
+        let pad = total_at_least.saturating_sub(data.len() + 8) + 1;
+        let pad = pad + (pad & 1);
+        data.extend(b"JUNK");
+        data.extend((pad as u32).to_le_bytes());
+        data.resize(data.len() + pad, 0);
+        let riff_len = (data.len() - 8) as u32;
+        data[4..8].copy_from_slice(&riff_len.to_le_bytes());
+        data
+    }
+
+    #[test]
+    fn host_limit_admits_assets_above_the_default_limit() {
+        let data = padded_upright_piano(MAX_ASSET_BYTES + 1);
+        assert!(data.len() > MAX_ASSET_BYTES);
+        assert_eq!(load(&data, "p"), Err(Error::TooLarge(data.len())));
+        assert!(matches!(
+            load_materialized(&data, "p"),
+            Err(Error::TooLarge(n)) if n == data.len()
+        ));
+        let limit = 128 * 1024 * 1024;
+        let asset = load_with_limit(&data, "p", limit).expect("host limit");
+        assert_eq!(asset.format, SoundFontFormat::Sf2);
+        let materialized =
+            load_materialized_with_limit(&data, "p", limit).expect("host limit materialized");
+        assert!(!materialized.zones().is_empty());
+    }
+
+    #[test]
+    fn host_limit_is_enforced_and_clamped_to_the_hard_cap() {
+        let small = include_bytes!("../../../tests/fixtures/UprightPianoKW-small-20190703.sf2");
+        assert_eq!(
+            load_with_limit(small, "p", small.len() - 1),
+            Err(Error::TooLarge(small.len()))
+        );
+        assert!(matches!(
+            load_materialized_with_limit(small, "p", small.len() - 1),
+            Err(Error::TooLarge(_))
+        ));
+        assert!(load_with_limit(small, "p", usize::MAX).is_ok());
+        // The hard cap applies even when the host asks for more.
+        assert_eq!(effective_asset_limit(usize::MAX), MAX_ASSET_BYTES_HARD_CAP);
+        assert_eq!(
+            effective_asset_limit(MAX_ASSET_BYTES_HARD_CAP + 1),
+            MAX_ASSET_BYTES_HARD_CAP
+        );
+        assert_eq!(effective_asset_limit(MAX_ASSET_BYTES), MAX_ASSET_BYTES);
     }
 
     #[test]
