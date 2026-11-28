@@ -1254,6 +1254,7 @@ pub(crate) fn resolve(
                     })
                     .map(|&(_, l, r, _, _)| (l - width - CLEARANCE, r + CLEARANCE))
                     .collect();
+                let mut unbarred_blocked = blocked.clone();
                 for &(bar_row, bar_left, bar_right, bar_top, bar_bottom) in &barlines {
                     if bar_row == row
                         && y + metrics.bottom_mm + CLEARANCE > bar_top
@@ -1276,7 +1277,9 @@ pub(crate) fn resolve(
                             && y + metrics.bottom_mm + CLEARANCE > top
                             && y + metrics.top_mm - CLEARANCE < bottom
                         {
-                            blocked.push((a.min(b) - width - CLEARANCE, a.max(b) + CLEARANCE));
+                            let lane = (a.min(b) - width - CLEARANCE, a.max(b) + CLEARANCE);
+                            blocked.push(lane);
+                            unbarred_blocked.push(lane);
                         }
                     }
                 }
@@ -1307,6 +1310,18 @@ pub(crate) fn resolve(
                         minimum_left,
                         row_widths[row] - 0.25 * SPACE - width,
                         ordinary_blocked,
+                    )
+                })
+                .or_else(|| {
+                    // A direction wider than every bar it overlaps (a long
+                    // tempo caption pushed between the staves of a dense
+                    // system) may cross barlines, as engraved captions do,
+                    // instead of failing the whole score.
+                    crate::render::nearest_text_gap(
+                        left,
+                        minimum_left,
+                        row_widths[row] - 0.25 * SPACE - width,
+                        unbarred_blocked,
                     )
                 });
                 if let Some(next) = next {
