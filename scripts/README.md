@@ -15,6 +15,7 @@ their header comment names under `target/wasm-profiles/`.
 # Contracts checked in CI (no external tools needed)
 python3 -B scripts/validate_interoperability_manifest.py
 python3 -B scripts/validate_print_corpus.py --check-only
+python3 -B scripts/check_doc_links.py
 
 # Unit tests for the evidence scripts (some modules also need mido or music21)
 python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
@@ -33,6 +34,7 @@ them with the `wasm-pack` commands in the `wasm` job of
 | --- | --- |
 | `validate_interoperability_manifest.py` | **CI.** Validate the external-interoperability corpus contract. |
 | `validate_print_corpus.py` | **CI.** Validate print fixtures and deterministic logical-layout reports. |
+| `check_doc_links.py` | **CI.** Check relative links and heading anchors in tracked Markdown. |
 | `check-wasm-playback-profile.mjs` | **CI.** Check full, viewer, and playback-only WASM packages. |
 | `check-wasm-arrangement-plan.mjs` | **CI.** Check arrangement-plan replay through WASM. |
 | `check-wasm-arrangement-plan-shuffle.mjs` | **CI.** Check seeded arrangement-plan selection through WASM. |
@@ -51,9 +53,11 @@ See [engraving parity](../docs/engraving-parity.md) and the
 | `export_verovio_pages.mjs` | Render every page with a pinned Verovio package. |
 | `compare_print_corpus.py` | Measure Acorde print pages against Verovio on the same MusicXML. |
 | `bench_print_parity.mjs` | Time both engines in isolated processes on the same input. |
+| `freeze_print_holdout.py` | One-off script that wrote the v3 print-holdout freeze; its paths are pinned to that run. |
 | `fetch_print_holdout.py` | Fetch and verify pinned print-holdout sources. |
 | `prepare_print_holdout.py` | Prepare shared MusicXML for the holdout after a candidate freeze. |
 | `evaluate_print_holdout.py` | Evaluate every prepared holdout input, keeping both engines' failures. |
+| `compact_print_holdout_evaluation.py` | Write a compact archive copy of a holdout evaluation. |
 | `normalize_print_staff_size.py` | Make an equal-staff-size input for a separate comparison. |
 | `check_print_variants.py` | Screen default/A4 and matched-size/Letter print configurations. |
 | `audit_print_margins.py` | Classify A4 margin crossings in measured development SVGs. |
@@ -87,8 +91,9 @@ fetch → freeze → prepare → preflight → score, and must not read labels b
 | Earlier key sets | `compare_bcmh_keys.py`, `compare_beethoven_keys.py`, `compare_mozart_keys.py`, `adapt_beethoven_key_report.py` |
 | Harmony (BCMH) | `compare_bcmh_harmony_music21.py`, `compare_bcmh_vertical_harmony.py`, `adapt_bcmh_harmony_report.py` |
 | Harmony (When in Rome) | `fetch_wir_harmony_holdout.py`, `freeze_wir_harmony_holdout.py`, `prepare_wir_harmony_inputs.py`, `compare_wir_harmony_music21.py`, `adapt_wir_harmony_report.py` |
-| Local key | `freeze_wir_local_key_holdout.py`, `freeze_wir_local_key_protocol.py`, `preflight_wir_local_key_holdout.py`, `score_wir_local_key_holdout.py`, `compare_wir_local_keys_music21.py`, `diagnose_wir_local_keys.py` |
-| Cadence (Mozart, development only) | `fetch_mozart_cadence_development.py`, `freeze_mozart_cadence.py`, `prepare_mozart_cadence_inputs.py`, `preflight_mozart_cadence_inputs.py`, `project_mozart_cadence_development.py`, `mozart_cadence_positions.py`, `score_mozart_cadence_acorde_development.py`, `diagnose_mozart_cadence_sonorities.py`, `diagnose_mozart_cadence_transition_rules.py` |
+| Local key | `freeze_wir_local_key_holdout.py`, `freeze_wir_local_key_protocol.py`, `preflight_wir_local_key_holdout.py`, `score_wir_local_key_holdout.py`, `compare_wir_local_keys_music21.py`, `diagnose_wir_local_keys.py`, `diagnose_wir_local_key_path.py`, `freeze_wir_local_key_holdout_v2.py`, `freeze_wir_local_key_protocol_v2.py`, `score_wir_local_key_holdout_v2.py`, `adapt_wir_local_key_report.py` |
+| Cadence (Mozart) | `fetch_mozart_cadence_development.py`, `freeze_mozart_cadence.py`, `prepare_mozart_cadence_inputs.py`, `preflight_mozart_cadence_inputs.py`, `project_mozart_cadence_development.py`, `mozart_cadence_positions.py`, `score_mozart_cadence_acorde_development.py`, `diagnose_mozart_cadence_sonorities.py`, `diagnose_mozart_cadence_transition_rules.py`, `compare_mozart_cadence_tools.py`, `adapt_mozart_cadence_report.py`, `freeze_mozart_cadence_protocol.py`, `project_mozart_cadence_holdout.py` |
+| Voice leading (Bach chorales) | `freeze_voice_leading_dahn_labels.py`, `compare_voice_leading_dahn.py`, `adapt_voice_leading_dahn_report.py`, `freeze_voice_leading_protocol.py` |
 
 ## Interchange evidence
 
