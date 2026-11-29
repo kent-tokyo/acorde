@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     Duration, KeySignature, MelodicInsertionKind, MelodicInsertionOptions, MelodicInsertionSource,
     Note, Pitch, Score, Step, insert_melodic_notes, to_playback_events,

@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     ChordalPadMeterGroupSection, ChordalPadOptions, ChordalPadPattern, ChordalPadPatternSection,
     ChordalPadVoicing, Clef, Duration, Measure, MeasureLength, Note, Part, Pitch,

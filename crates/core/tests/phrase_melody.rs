@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     CountermelodyDevelopmentKind, MelodyAnticipationEdit, NoteAddr, PhraseMelodyError,
     PhraseMelodyRequest, arrange_phrase_melody, replay_phrase_melody, validate,

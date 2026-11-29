@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     Barline, Duration, EnsembleMelodyRequest, Note, Pitch, Score, TieSourceLocation, VoltaBracket,
     arrange_ensemble_with_melody, measure_sequence,

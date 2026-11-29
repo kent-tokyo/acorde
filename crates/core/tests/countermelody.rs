@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     CountermelodyOptions, Duration, Note, Pitch, PositionedAccordionChord, Score,
     arrange_countermelody, to_playback_events,

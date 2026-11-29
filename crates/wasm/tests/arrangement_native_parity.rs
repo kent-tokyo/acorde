@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 //! Compare browser bindings with recorded native release executions, not with
 //! another call to core compiled inside the same WASM module.
 #![cfg(not(all(

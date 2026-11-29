@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::*;
 
 fn fixture() -> (Score, SectionedAccordionOptions) {

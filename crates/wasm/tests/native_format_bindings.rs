@@ -1,4 +1,5 @@
 #![cfg(all(feature = "musicxml", feature = "mei", feature = "midi"))]
+#![cfg(feature = "unstable-arrangement")]
 
 use acorde_wasm as bindings;
 use serde_json::Value;

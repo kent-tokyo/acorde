@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     AccordionBassMode, BeatFraction, ChordCadenceKind, ChordCadenceTarget, ChordColorKind,
     ChordColorTarget, ChordKeyRegion, ChordPlan, ChordPlanEntry, ChordPlanOrigin,

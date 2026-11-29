@@ -1669,6 +1669,7 @@ fn chord_name_pitch(name: &str) -> Option<Pitch> {
 /// Spell a chord written outside the score at `measure_index` of `staff` as [`transpose`]
 /// spells chord symbols there: from the key in force at that measure to its transposed key.
 /// Returns None for an unsupported root or slash-bass spelling.
+#[cfg(feature = "unstable-arrangement")]
 pub(crate) fn transpose_chord_symbol_at(
     score: &Score,
     staff: &Staff,

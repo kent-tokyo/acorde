@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     HarmonyRootPolicy, HarmonyVoicingEdge, HarmonyVoicingError, HarmonyVoicingNode,
     HarmonyVoicingRequest, RootVoicingDecision, plan_harmony_voicings,

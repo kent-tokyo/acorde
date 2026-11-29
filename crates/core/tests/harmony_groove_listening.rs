@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 #[path = "../../../tests/fixtures/arrangement/harmony_groove_listening.rs"]
 mod fixture;
 #[test]

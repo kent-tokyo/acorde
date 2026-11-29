@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     BeatFraction, ChordPlan, ChordPlanEntry, ChordPlanOrigin, ChordPlanPosition, ChordSymbol,
     Duration, KeySignature, MelodicInsertionContext, MelodicInsertionKind, MelodicInsertionOptions,

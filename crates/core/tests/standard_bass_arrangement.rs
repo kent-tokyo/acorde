@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::model::arrange::{AccordionBassMode, PositionedAccordionChord};
 use acorde_core::model::standard_bass::StandardBassRealization;
 use acorde_core::model::standard_bass::{

@@ -43,6 +43,7 @@ impl HarmonyPitchClass {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum HarmonyToneRole {
     Root,
     Third,
@@ -55,6 +56,7 @@ pub enum HarmonyToneRole {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum HarmonyToneOrigin {
     Kind,
     Added,
@@ -62,6 +64,7 @@ pub enum HarmonyToneOrigin {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ExpandedHarmonyTone {
     /// Compound degree is retained: 9 differs from 2 even at the same pitch class.
     pub degree: u8,
@@ -97,6 +100,7 @@ pub struct ExpandedHarmony {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum HarmonyExpansionError {
     #[error("invalid chord root")]
     InvalidRoot,

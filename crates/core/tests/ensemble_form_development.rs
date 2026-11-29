@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     CountermelodyDevelopmentKind, EnsembleFormDevelopmentError, EnsembleFormDevelopmentRequest,
     EnsembleFormProposalRequest, EnsembleRole, FormProposalBoundary,

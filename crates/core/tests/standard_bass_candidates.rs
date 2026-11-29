@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::model::standard_bass::{
     StandardBassChordButton, StandardBassNoteButton, StandardBassProfile, StandardBassRealization,
     StandardBassRequest, standard_bass_candidates, standard_bass_double_chord_candidates,

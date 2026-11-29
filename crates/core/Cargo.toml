@@ -25,3 +25,11 @@ unstable-arrangement = []
 
 [lints]
 workspace = true
+
+[[example]]
+name = "free_bass_json"
+required-features = ["unstable-arrangement"]
+
+[[example]]
+name = "stage678_benchmark"
+required-features = ["unstable-arrangement"]

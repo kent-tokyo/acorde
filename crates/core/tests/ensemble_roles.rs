@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     BassLineOptions, BassLinePattern, ChordalPadOptions, ChordalPadPattern, ChordalPadVoicing,
     CountermelodyOptions, Duration, Dynamic, EnsembleRole, EnsembleRoleOptions,

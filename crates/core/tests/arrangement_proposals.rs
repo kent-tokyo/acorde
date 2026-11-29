@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     ArrangementProposalRequest, ArrangementRegionRequest, ChordProposalRequest, Duration,
     EnsembleRole, EnsembleRoleOptions, EnsembleRoleSection, Note, Pitch, Score,

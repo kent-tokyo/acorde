@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 #[allow(dead_code)]
 #[path = "../../../tests/fixtures/arrangement/rhythm_section_listening.rs"]
 mod listening;

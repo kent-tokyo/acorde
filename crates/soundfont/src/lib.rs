@@ -2258,6 +2258,7 @@ pub struct PlaybackConfig {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct SampleVoiceParameters {
     pub playback_rate_ratio: f32,
     pub gain: f32,
@@ -2269,6 +2270,7 @@ pub struct SampleVoiceParameters {
 }
 
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub enum SampleAction {
     Start {
         voice_id: u64,
