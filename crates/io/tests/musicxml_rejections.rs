@@ -44,18 +44,6 @@ fn malformed_musicxml_is_rejected_with_its_defect() {
         ),
         (
             part(
-                time,
-                &format!(
-                    "{}{}<backup><duration>2</duration></backup>{}",
-                    note(C4),
-                    note(C4),
-                    note(C4)
-                ),
-            ),
-            "voice cursor moves backward",
-        ),
-        (
-            part(
                 &format!("{time}<staves>2</staves><part-symbol>zigzag</part-symbol>"),
                 &note(C4),
             ),

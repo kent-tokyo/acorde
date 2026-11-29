@@ -941,6 +941,22 @@ pub(crate) fn resolve(
                 number("data-print-top")?,
                 number("data-print-bottom")?,
             );
+            // A tuplet over notes moved onto another staff of the part is drawn
+            // at that staff; reserve it there, or it moves with the gap it grows.
+            let staff = (0..refs.len())
+                .filter(|&s| refs[s].0 == part)
+                .min_by(|&a, &b| {
+                    let distance = |s: usize| {
+                        let center = (top + bottom) / 2.0;
+                        (tops[row][s] - center)
+                            .max(center - bottoms[row][s])
+                            .max(0.0)
+                    };
+                    distance(a)
+                        .total_cmp(&distance(b))
+                        .then_with(|| (a != staff).cmp(&(b != staff)))
+                })
+                .unwrap_or(staff);
             let mut shift = if under {
                 (bottoms[row][staff] + CLEARANCE - top).max(0.0)
             } else {

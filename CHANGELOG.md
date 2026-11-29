@@ -37,6 +37,16 @@
   the six Lieder fall from 41 to 39 pages (Verovio 6.4.1: 35) and the total from
   724 to 722 (Verovio: 727), with no new text or notehead overlap candidates.
 
+- MusicXML import keeps a note that starts before the previous note of its numbered voice
+  ends (an overlapping `<backup>`) at its written time in a spare voice
+  (`musicxml.recovered-overlapping-voice`) instead of refusing the file, and imports a
+  hidden member of a visible chord as a hidden note in a spare voice
+  (`musicxml.hidden-chord-member`) instead of drawing it with the chord.
+- Measured print reserves a tuplet number at the staff its notes are drawn on, and a slur
+  no longer arcs over notes of its voice drawn on another staff. A Chaminade song whose
+  piano right hand starts on the left-hand staff failed with `InvalidSystemHeight`
+  because each reflow pass widened the grand staff.
+
 ## 3.0.0 - 2026-11-29
 
 Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extensible-public-types-and-experimental-arrangement-apis).

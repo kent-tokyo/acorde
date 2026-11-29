@@ -1709,6 +1709,9 @@ fn fixture_manifest_sha256_matches_checked_in_files() {
             "issue_476_musescore475_lesson.musicxml" => {
                 include_bytes!("../../../tests/fixtures/issue_476_musescore475_lesson.musicxml")
             }
+            "openscore_lieder_chaminade_chanson_de_neige.mxl" => include_bytes!(
+                "../../../tests/fixtures/openscore_lieder_chaminade_chanson_de_neige.mxl"
+            ),
             other => panic!("manifest fixture has no embedded test mapping: {other}"),
         };
         let actual = Sha256::digest(bytes)
