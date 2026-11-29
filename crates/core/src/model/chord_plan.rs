@@ -766,4 +766,83 @@ mod tests {
         }
         assert_eq!(changes, vec![(0.0, "C"), (1.0, "G")]);
     }
+
+    /// Each option the score cannot satisfy is refused with its code before any analysis.
+    #[test]
+    fn unsatisfiable_options_are_refused_with_a_code() {
+        let mut score = Score::new("options", 120, 4, 4, 0, 1);
+        score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol = Some(symbol("C", "major"));
+        let analyze = ChordPlanExtractionMode::AnalyzeWrittenAccompaniment;
+        for (code, options) in [
+            (
+                "staff-unavailable",
+                ChordPlanExtractionOptions {
+                    part: 2,
+                    ..Default::default()
+                },
+            ),
+            (
+                "staff-unavailable",
+                ChordPlanExtractionOptions {
+                    staff: 1,
+                    ..Default::default()
+                },
+            ),
+            (
+                "source-limit",
+                ChordPlanExtractionOptions {
+                    source_reference: Some("x".repeat(2049)),
+                    ..Default::default()
+                },
+            ),
+            (
+                "voice-required",
+                ChordPlanExtractionOptions {
+                    mode: analyze,
+                    ..Default::default()
+                },
+            ),
+            (
+                "invalid-voices",
+                ChordPlanExtractionOptions {
+                    voices: vec![4],
+                    ..Default::default()
+                },
+            ),
+            (
+                "invalid-voices",
+                ChordPlanExtractionOptions {
+                    voices: vec![1, 1],
+                    ..Default::default()
+                },
+            ),
+            (
+                "invalid-voices",
+                ChordPlanExtractionOptions {
+                    mode: analyze,
+                    voices: vec![0, 1],
+                    ..Default::default()
+                },
+            ),
+        ] {
+            let result = extract_chord_plan(&score, &options);
+            assert!(result.plan.is_none(), "{code}");
+            assert_eq!(
+                result
+                    .diagnostics
+                    .iter()
+                    .map(|d| d.code.as_str())
+                    .collect::<Vec<_>>(),
+                [code]
+            );
+        }
+        score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol = None;
+        let result = extract_chord_plan(&score, &ChordPlanExtractionOptions::default());
+        assert!(result.plan.is_none());
+        assert!(
+            result.diagnostics.iter().any(|d| d.code == "no-chords"),
+            "{:?}",
+            result.diagnostics
+        );
+    }
 }
