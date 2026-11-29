@@ -6183,6 +6183,16 @@ fn measured_columns(
                 .enumerate()
                 .filter_map(|(index, voice)| (!voice.is_empty()).then_some(index))
                 .collect();
+            // Below a staff whose barline does not continue to the next staff, a syllable
+            // may cross the bar line: it only has to clear the neighbouring bar's syllables.
+            let below = if staff_index + 1 < part.staves.len() {
+                Some((part_index, staff_index + 1))
+            } else {
+                (part_index + 1 < score.parts.len()).then_some((part_index + 1, 0))
+            };
+            let lyrics_cross_barline = below.is_none_or(|next| {
+                !barline_staves_connected(score, (part_index, staff_index), next)
+            });
             for (voice_index, voice) in bar.voices.iter().enumerate() {
                 let mut lane = Vec::new();
                 let mut beat = 0.0;
@@ -6246,15 +6256,25 @@ fn measured_columns(
                         let minimum_offset = authored_offset + voice_offset.min(0.0);
                         let maximum_offset = authored_offset + voice_offset.max(0.0);
                         lane.push((beat, note, minimum_offset, maximum_offset));
-                        let text_width = note_annotation_width_u(note);
-                        if beat < 1e-9 && text_width > 0.0 {
-                            text_lead = text_lead.max(text_width / 2.0 - minimum_offset);
+                        if beat < 1e-9 {
+                            let lyric =
+                                note_below_lyric_text_u(note).filter(|_| lyrics_cross_barline);
+                            let text_width = note_annotation_width_inner_u(note, lyric.is_none());
+                            if text_width > 0.0 {
+                                text_lead = text_lead.max(text_width / 2.0 - minimum_offset);
+                            }
+                            if let Some((width, _)) = lyric {
+                                // Half a hyphen gap from the bar line; the lead adds 1.0.
+                                text_lead = text_lead.max(
+                                    width / 2.0 + LYRIC_HYPHEN_GAP_U / 2.0 - 1.0 - minimum_offset,
+                                );
+                            }
                         }
                     }
                     grace_width = 0.0;
                     beat += note.beats();
                 }
-                lanes.push(lane);
+                lanes.push((lane, lyrics_cross_barline));
             }
         }
     }
@@ -6308,10 +6328,12 @@ fn measured_columns(
             .filter_map(|(i, bounds)| bounds.map(|b| (i, b)))
             .collect();
         for (position, &(from, (_, right))) in occupied.iter().enumerate() {
+            // Neighbouring ink on one staff keeps a third of a space of white
+            // between it, a common minimum for the shortest notes.
             let (end, needed) = occupied
                 .get(position + 1)
                 .map_or((total_beats, right + 0.5), |&(to, (left, _))| {
-                    (onsets[to], right + left + clef_extra[to] + 0.5)
+                    (onsets[to], right + left + clef_extra[to] + 0.35)
                 });
             let span = end - onsets[from];
             if span <= 0.0 {
@@ -6328,7 +6350,7 @@ fn measured_columns(
     }
     // Text in one lyric/annotation lane constrains the distance to the next event
     // in that voice, not the intervening piano notes on another staff.
-    for lane in lanes {
+    for (lane, lyrics_cross_barline) in lanes {
         for (position, &(beat, note, _, maximum_offset)) in lane.iter().enumerate() {
             let Some(from) = onsets.iter().position(|onset| (*onset - beat).abs() < 1e-9) else {
                 continue;
@@ -6349,11 +6371,22 @@ fn measured_columns(
                         .fold(0.0_f32, f32::max),
                 ),
                 None => {
-                    let width = note_annotation_width_u(note);
-                    (
-                        total_beats,
-                        width / 2.0 + 0.5 + if width > 0.0 { maximum_offset } else { 0.0 },
-                    )
+                    let lyric = note_below_lyric_text_u(note).filter(|_| lyrics_cross_barline);
+                    let width = note_annotation_width_inner_u(note, lyric.is_none());
+                    let mut needed =
+                        width / 2.0 + 0.5 + if width > 0.0 { maximum_offset } else { 0.0 };
+                    if let Some((width, hyphen)) = lyric {
+                        // Half the hyphen or word gap before the bar line, beyond the
+                        // measure padding that the column plan adds after the last event.
+                        let gap = if hyphen {
+                            LYRIC_HYPHEN_GAP_U
+                        } else {
+                            LYRIC_WORD_GAP_U
+                        };
+                        needed =
+                            needed.max(width / 2.0 + gap / 2.0 - MEASURE_PAD_U + maximum_offset);
+                    }
+                    (total_beats, needed)
                 }
             };
             if end <= beat {
@@ -8590,12 +8623,44 @@ fn reserve_annotation_lane(
 /// Conservative centered width for note-attached text. This is deliberately font-independent;
 /// host typography may still choose a wider font or apply a different shaping policy.
 fn note_annotation_width_u(note: &Note) -> f32 {
+    note_annotation_width_inner_u(note, true)
+}
+
+/// Glyph width (u, without padding) of a note's widest syllable set below the staff, and
+/// whether that lyric continues to the next syllable with a hyphen.
+fn note_below_lyric_text_u(note: &Note) -> Option<(f32, bool)> {
+    note.lyric
+        .iter()
+        .chain(note.additional_lyrics.iter().map(|entry| &entry.lyric))
+        .filter(|lyric| lyric.placement_above != Some(true))
+        .map(|lyric| {
+            (
+                lyric_width_u(&lyric.text) - LYRIC_WIDTH_PADDING_U,
+                matches!(lyric.syllabic.as_str(), "begin" | "middle"),
+            )
+        })
+        .reduce(|(w, h), (x, k)| (w.max(x), h || k))
+}
+
+fn note_annotation_width_inner_u(note: &Note, include_lyrics: bool) -> f32 {
     let mut width = 0.0_f32;
-    if let Some(lyric) = &note.lyric {
-        width = width.max(lyric_width_u(&lyric.text));
-    }
-    for entry in &note.additional_lyrics {
-        width = width.max(lyric_width_u(&entry.lyric.text));
+    if include_lyrics {
+        if let Some(lyric) = &note.lyric {
+            width = width.max(lyric_width_u(&lyric.text));
+        }
+        for entry in &note.additional_lyrics {
+            width = width.max(lyric_width_u(&entry.lyric.text));
+        }
+    } else {
+        // Lyrics set above the staff keep the padded estimate.
+        for lyric in note
+            .lyric
+            .iter()
+            .chain(note.additional_lyrics.iter().map(|entry| &entry.lyric))
+            .filter(|lyric| lyric.placement_above == Some(true))
+        {
+            width = width.max(lyric_width_u(&lyric.text));
+        }
     }
     if let Some(chord) = &note.chord_symbol {
         width = width.max(annotation_text_width_u(&chord.display_text()));
@@ -13593,7 +13658,7 @@ mod tests {
                     .filter(|(t, _)| **t >= beat - 1e-8 && **t < beat + step - 1e-8)
                     .map(|(_, g)| g.minimum_mm)
                     .sum();
-                assert!(gap >= 1.62 - 1e-5);
+                assert!(gap >= 1.47 - 1e-5);
                 beat += step;
             }
         }

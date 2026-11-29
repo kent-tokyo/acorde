@@ -491,6 +491,8 @@ pub(crate) fn resolve(
                 let Some((row, physical, _)) = owner else {
                     continue;
                 };
+                // Directions and dynamics placed later keep clear of the label and line.
+                ink_obstacles.push((row, left, right, top, bottom));
                 if place_above {
                     above[row][physical] =
                         above[row][physical].max((tops[row][physical] - top) / SPACE);
