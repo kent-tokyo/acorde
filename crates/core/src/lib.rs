@@ -4,26 +4,31 @@
 
 pub mod model;
 
+#[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_dynamics::{
     AccordionDynamicSchedule, AccordionDynamicSection, DynamicSectionedAccordionResult,
     arrange_sections_with_dynamics,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_response::{
     AccordionResponseFill, AccordionResponseOptions, ResponseFilledAccordionResult,
     arrange_with_response_fills, arrange_with_response_fills_readable_standard_bass,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_sections::{
     AccordionAccompanimentSection, AccordionMelodicSchedule, AccordionMelodicSection,
     MelodicSectionedAccordionResult, SectionedAccordionOptions, SectionedAccordionResult,
     arrange_sections_with_melodic_voices, arrange_with_sections,
     arrange_with_sections_readable_standard_bass,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_voicing::{
     AccordionVoicing, AccordionVoicingOptions, VoiceLedAccordionResult,
     VoiceLedSectionedAccordionResult, arrange_sections_with_voice_leading,
     arrange_with_voice_leading,
 };
 
+#[cfg(feature = "unstable-arrangement")]
 pub use model::arrange::{
     AccordionAnalysis, AccordionBassMode, AccordionDroneOptions, AccordionDroneResult,
     AccordionInversion, AccordionLossPolicy, AccordionMelodicVoice, AccordionPattern,
@@ -34,6 +39,7 @@ pub use model::arrange::{
     arrange_for_accordion, arrange_for_accordion_with_options, arrange_with_drone,
     arrange_with_explicit_chords, arrange_with_layers,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::arrange_presets::{
     AccordionLayerConfig, AccordionLayerResult, AccordionLayerShuffleOptions,
     AccordionPresetCapabilities, AccordionPresetConfig, AccordionPresetDescription,
@@ -50,6 +56,7 @@ pub use model::arrangement_assessment::{
     ArrangementAssessmentRequest, ArrangementFinding, ArrangementFindingKind, ArrangementPartRange,
     assess_arrangement,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::arrangement_plan::{
     ACCORDION_PLAN_CONTRACT_VERSION, ACCORDION_PLAN_ENGINE_VERSION, ACCORDION_PLAN_MAX_CHORDS,
     ACCORDION_PLAN_MAX_MEASURES, ACCORDION_PLAN_MAX_SECTIONS, ACCORDION_PLAN_MAX_SOURCE_NOTES,
@@ -57,12 +64,14 @@ pub use model::arrangement_plan::{
     AccordionPlanOrigin, AccordionPlanResult, AccordionPlanSection, arrange_accordion_plan,
     arrange_from_resolved_plan,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::arrangement_plan_shuffle::{
     ACCORDION_PLAN_SHUFFLE_CONTRACT_VERSION, ACCORDION_PLAN_SHUFFLE_MAX_ATTEMPTS,
     ACCORDION_PLAN_SHUFFLE_MAX_CHOICES, ACCORDION_PLAN_SHUFFLE_MAX_POOL,
     ACCORDION_PLAN_SHUFFLE_MAX_SECTIONS, AccordionPlanSectionChoices, AccordionPlanShuffleRequest,
     AccordionPlanShuffleResult, shuffle_accordion_plan,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::arrangement_proposals::{
     ARRANGEMENT_PROPOSAL_CONTRACT_VERSION, ArrangementProposalCandidate,
     ArrangementProposalDiagnostic, ArrangementProposalFeatures, ArrangementProposalReplayResult,
@@ -81,17 +90,20 @@ pub use model::authored_chords::{
     AuthoredChordAnnotation, AuthoredChordDiagnostic, AuthoredChordOptions, AuthoredChordResult,
     annotate_from_authored_chords,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::bass_line::{
     BassLineDiagnostic, BassLineMotionReport, BassLineOptions, BassLinePattern, BassLineResult,
     BassRhythmSection, BassRhythmSlot, BassRhythmTone, arrange_bass_line,
 };
 pub use model::change_hint::{ChangeHint, ChangeScope};
+#[cfg(feature = "unstable-arrangement")]
 pub use model::chord_plan::{
     BeatFraction, CHORD_PLAN_CONTRACT_VERSION, ChordPlan, ChordPlanCoverage, ChordPlanDiagnostic,
     ChordPlanEntry, ChordPlanExtractionMode, ChordPlanExtractionOptions, ChordPlanExtractionResult,
     ChordPlanOrigin, ChordPlanPosition, ChordPlanPresetResult, ChordPlanSource,
     chord_plan_to_preset_selection, extract_chord_plan,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::chord_proposals::{
     CHORD_PROPOSAL_CONTRACT_VERSION, CHORD_PROPOSAL_MAX_MEASURES, ChordCadenceKind,
     ChordCadenceTarget, ChordChangedSpan, ChordColorKind, ChordColorTarget, ChordKeyRegion,
@@ -100,6 +112,7 @@ pub use model::chord_proposals::{
     ResolvedChordProposal, SourceRangeViolation, arrange_from_chord_proposal, assess_chord_presets,
     suggest_chord_plans, suggest_chord_plans_at_positions, suggest_chord_plans_with_locks,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::chordal_pad::{
     ChordalPadDiagnostic, ChordalPadMeterGroupSection, ChordalPadMotionReport, ChordalPadOptions,
     ChordalPadPattern, ChordalPadPatternSection, ChordalPadResolvedVoicing, ChordalPadResult,
@@ -132,20 +145,24 @@ pub use model::commands::{
     ToggleSlurCmd, ToggleTieCmd, ToggleTrillLineCmd, TransposeStaffRegionCmd, TupletScalePolicy,
     UnrollRepeatsCmd, UpdateSpannerCmd, UpsertScoreViewCmd, command_key, command_label,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::countermelody::{
     CountermelodyDiagnostic, CountermelodyOptions, CountermelodyResult, arrange_countermelody,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::countermelody_development::{
     COUNTERMELODY_DEVELOPMENT_CONTRACT_VERSION, CountermelodyDevelopmentError,
     CountermelodyDevelopmentKind, CountermelodyDevelopmentRequest, CountermelodyDevelopmentResult,
     GeneratedMotifOrigin, MotifRhythmCell, ResolvedCountermelodyDevelopment,
     arrange_countermelody_development, replay_countermelody_development,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::cross_plan_form_proposals::{
     CROSS_PLAN_FORM_CONTRACT_VERSION, CrossPlanFormCandidate, CrossPlanFormError,
     CrossPlanFormRequest, CrossPlanFormResult, CrossPlanRejection, ResolvedCrossPlanForm,
     replay_cross_plan_form, suggest_cross_plan_forms,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::developed_form_proposals::{
     DEVELOPED_FORM_PROPOSAL_CONTRACT_VERSION, DevelopedFormAxisDistance,
     DevelopedFormProposalCandidate, DevelopedFormProposalError, DevelopedFormProposalResult,
@@ -154,17 +171,20 @@ pub use model::developed_form_proposals::{
 };
 pub use model::duration::Duration;
 pub use model::engine::{EngineHistory, HistoryConflict, HistoryRelation, ScoreEngine};
+#[cfg(feature = "unstable-arrangement")]
 pub use model::ensemble_form::{
     ENSEMBLE_FORM_CONTRACT_VERSION, ENSEMBLE_FORM_ENGINE_VERSION, EnsembleFormDiagnostic,
     EnsembleFormMeasure, EnsembleFormRequest, EnsembleFormResult, EnsembleFormSection, FormBass,
     FormHarmony, ResolvedEnsembleForm, arrange_ensemble_form, replay_ensemble_form,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::ensemble_form_development::{
     ENSEMBLE_FORM_DEVELOPMENT_CONTRACT_VERSION, EnsembleFormDevelopmentError,
     EnsembleFormDevelopmentRequest, EnsembleFormDevelopmentResult, ResolvedEnsembleFormDevelopment,
     arrange_ensemble_form_development, arrange_ensemble_form_development_with_phrase_joins,
     replay_ensemble_form_development,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::ensemble_form_inner_voices::{
     FORM_INNER_VOICES_CONTRACT_VERSION, FORM_INNER_VOICES_ENGINE_VERSION,
     FORM_INNER_VOICES_PERFORMANCE_CONTRACT_VERSION, FORM_INNER_VOICES_PERFORMANCE_ENGINE_VERSION,
@@ -174,21 +194,25 @@ pub use model::ensemble_form_inner_voices::{
     arrange_form_inner_voices_performance, replay_form_inner_voices,
     replay_form_inner_voices_performance,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::ensemble_form_proposals::{
     EnsembleFormProposalCandidate, EnsembleFormProposalRequest, EnsembleFormProposalResult,
     FORM_PROPOSAL_CONTRACT_VERSION, FormProposalBoundary, FormProposalError, ResolvedFormProposal,
     replay_ensemble_form_proposal, suggest_ensemble_form_proposals,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::ensemble_form_visits::{
     EnsembleFormPerformanceScoreResult, EnsembleFormVisitsRequest, EnsembleFormVisitsResult,
     FORM_VISITS_CONTRACT_VERSION, FORM_VISITS_ENGINE_VERSION, FormVisitVariation,
     ResolvedFormVisits, arrange_ensemble_form_visits, arrange_ensemble_form_visits_score,
     replay_ensemble_form_visits, replay_ensemble_form_visits_score,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::ensemble_melody::{
     EnsembleMelodyDiagnostic, EnsembleMelodyRequest, EnsembleMelodyResult, MelodyRoleSection,
     arrange_ensemble_with_melody,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::ensemble_roles::{
     EnsembleMeasureActivity, EnsembleRole, EnsembleRoleDiagnostic, EnsembleRoleOptions,
     EnsembleRolePart, EnsembleRoleResult, EnsembleRoleSection, arrange_ensemble_roles,
@@ -199,18 +223,21 @@ pub use model::fragment::{
     ScoreFragmentMeasureAttributes, ScoreFragmentSelection, ScoreFragmentVoice,
     extract_score_fragment,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::free_bass::{
     AccordionHandLimits, FreeBassDiagnostic, FreeBassOptions, FreeBassPitchMapping, FreeBassResult,
     split_for_free_bass,
 };
 pub use model::gm::{drum_name, program_name};
 pub use model::harmony::{detect_chord, roman_numeral, roman_numeral_figured};
+#[cfg(feature = "unstable-arrangement")]
 pub use model::harmony_arrangement::{
     HARMONY_ARRANGEMENT_CONTRACT_VERSION, HarmonyArrangementError, HarmonyArrangementNote,
     HarmonyArrangementRequest, HarmonyArrangementResult, HarmonyArrangementSpan,
     HarmonyContextFeature, HarmonyStaffRef, ResolvedHarmonyArrangement, arrange_harmony_voicings,
     replay_harmony_arrangement,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::harmony_comping::{
     HarmonyAnticipation, HarmonyAnticipationJoin, HarmonyAnticipationLead, HarmonyCompingAccent,
     HarmonyCompingFailure, HarmonyCompingOptions, HarmonyCompingPattern,
@@ -220,6 +247,7 @@ pub use model::harmony_expansion::{
     HARMONY_EXPANSION_MAX_DEGREES, HarmonyExpansionError, HarmonyPitchClass, HarmonyToneOrigin,
     HarmonyToneRole, expand_harmony,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::harmony_groove_proposals::{
     HARMONY_GROOVE_CONTRACT_VERSION, HarmonyGrooveAnticipation, HarmonyGrooveCandidate,
     HarmonyGrooveDifference, HarmonyGrooveError, HarmonyGrooveProfile, HarmonyGrooveQuality,
@@ -228,33 +256,39 @@ pub use model::harmony_groove_proposals::{
     ResolvedHarmonyGrooveArrangement, replay_harmony_groove_arrangement,
     suggest_harmony_groove_arrangements,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::harmony_groove_standard_bass::{
     HarmonyGrooveButtonDiagnostic, HarmonyGrooveButtonFailure, HarmonyGrooveButtonState,
     HarmonyGrooveStandardBassError, HarmonyGrooveStandardBassReport,
     screen_harmony_groove_standard_bass, screen_standard_bass_staves,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::harmony_voicing::{
     HARMONY_VOICING_CONTRACT_VERSION, HarmonyRootPolicy, HarmonyVoiceMotion, HarmonyVoicingEdge,
     HarmonyVoicingError, HarmonyVoicingNode, HarmonyVoicingRequest, HarmonyVoicingResult,
     HarmonyVoicingTransition, ResolvedHarmonyVoicing, RootVoicingDecision, VoicedHarmonyTone,
     plan_harmony_voicings,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::inner_voices::{
     INNER_VOICES_CONTRACT_VERSION, InnerVoiceLine, InnerVoicePattern, InnerVoicesError,
     InnerVoicesRequest, InnerVoicesResult, ResolvedInnerVoices, arrange_inner_voices,
     replay_inner_voices,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::inner_voices_performance::{
     INNER_VOICES_PERFORMANCE_CONTRACT_VERSION, INNER_VOICES_PERFORMANCE_ENGINE_VERSION,
     InnerVoiceRepeatJoin, InnerVoicesPerformanceError, InnerVoicesPerformanceResult,
     ResolvedInnerVoicesPerformance, arrange_inner_voices_performance,
     replay_inner_voices_performance,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::instrument_plan::{
     INSTRUMENT_PLAN_CONTRACT_VERSION, INSTRUMENT_PLAN_ENGINE_VERSION, InstrumentPartAssignment,
     InstrumentPartReport, InstrumentPlanError, InstrumentPlanRequest, InstrumentPlanResult,
     PartTechnique, ResolvedInstrumentPlan, plan_instruments, replay_instrument_plan,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::integrated_arrangement_proposals::{
     INTEGRATED_ARRANGEMENT_CONTRACT_VERSION, IntegratedArrangementAxisDistance,
     IntegratedArrangementCandidate, IntegratedArrangementError, IntegratedArrangementRejection,
@@ -262,6 +296,7 @@ pub use model::integrated_arrangement_proposals::{
     replay_integrated_arrangement, suggest_integrated_arrangements,
 };
 pub use model::interval::{Interval, IntervalQuality};
+#[cfg(feature = "unstable-arrangement")]
 pub use model::melodic_insert::{
     MelodicInsertion, MelodicInsertionCandidate, MelodicInsertionContext,
     MelodicInsertionContextResult, MelodicInsertionDiagnostic, MelodicInsertionKind,
@@ -295,6 +330,7 @@ pub use model::omr::{
     OmrMeasureProposal, OmrMeasureTarget, OmrNoteAnnotation, OmrNoteAnnotationProposal,
     OmrNoteTarget, OmrPage, OmrProposal, OmrRegion, OmrRhythmicEvent, OmrUnresolvedItem,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::phrase_harmony::{
     ModulationApproach, PHRASE_HARMONY_TARGET_CONTRACT_VERSION, PhraseHarmonicPace,
     PhraseHarmonyRequest, PhraseHarmonyResult, PhraseHarmonySection, PhraseHarmonyTargetCandidate,
@@ -303,6 +339,7 @@ pub use model::phrase_harmony::{
     ResolvedPhraseHarmonyTarget, SecondaryDominantTarget, TargetResolutionEvidence,
     replay_phrase_harmony_target, suggest_phrase_harmony, suggest_phrase_harmony_targets,
 };
+#[cfg(feature = "unstable-arrangement")]
 pub use model::phrase_melody::{
     MelodyAnticipationEdit, PHRASE_MELODY_CONTRACT_VERSION, PhraseMelodyError, PhraseMelodyRequest,
     PhraseMelodyResult, ResolvedPhraseMelody, arrange_phrase_melody, replay_phrase_melody,
@@ -371,6 +408,7 @@ pub use model::validate::{
 pub const SCORE_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     #[error("part index {0} out of range")]
     PartNotFound(usize),
@@ -416,6 +454,7 @@ pub enum Error {
     TabRoundTripSerialization(String),
 }
 
+#[cfg(feature = "unstable-arrangement")]
 pub use model::rhythm_section::{
     BassApproachDirection, BassGhostSound, RHYTHM_SECTION_CONTRACT_VERSION, ResolvedBassApproach,
     ResolvedRhythmBass, ResolvedRhythmSection, RhythmAttackRef, RhythmBassAttack, RhythmBassTone,
@@ -424,6 +463,7 @@ pub use model::rhythm_section::{
     arrange_rhythm_section, replay_rhythm_section,
 };
 
+#[cfg(feature = "unstable-arrangement")]
 pub use model::legacy_accompaniment::{
     LEGACY_ACCOMPANIMENT_CONTRACT_VERSION, LegacyAccompanimentError, LegacyAccompanimentPattern,
     LegacyAccompanimentRegion, LegacyAccompanimentRequest, LegacyAccompanimentResult,

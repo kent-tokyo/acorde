@@ -114,6 +114,7 @@ pub fn percussion_notehead_resource_id(note_head: &NoteHead) -> &'static str {
         NoteHead::Slash => "acorde-percussion-notehead-slash",
         NoteHead::Cross => "acorde-percussion-notehead-cross",
         NoteHead::Triangle => "acorde-percussion-notehead-triangle",
+        _ => "acorde-percussion-notehead",
     }
 }
 
@@ -169,6 +170,7 @@ pub struct SvgRenderConfig {
 /// (CSS `@font-face` in a browser). Symbols without a SMuFL mapping, plus stems, beams, barlines,
 /// ledger lines and slurs, stay vector. Spacing still uses the vector glyph metrics.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum SvgGlyphSource {
     #[default]
     Vector,
@@ -201,6 +203,7 @@ impl SvgGlyphSource {
 /// number of measures per system, while starting a new system before a dense measure would make
 /// the current row too narrow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SvgSystemBreakStrategy {
     /// Use the fixed [`SvgRenderOptions::measures_per_system`] count.
     FixedMeasureCount,
@@ -303,6 +306,7 @@ impl Deref for SvgRenderConfig {
 
 /// Lightweight browser-facing metadata for a rendered score.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct RenderMetadata {
     /// Version of the metadata contract, for forward-compatible browser hosts.
     pub contract_version: u32,
@@ -375,6 +379,7 @@ pub struct RenderedViewMetadata {
 
 /// Stable note-level semantic metadata that avoids forcing browser hosts to parse SVG elements.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct NoteSemanticMetadata {
     pub part: usize,
     pub staff: usize,
@@ -441,6 +446,7 @@ pub struct HarmonyRangeMetadata {
 
 /// A tablature position with a stable source address for browser editing hosts.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct TablaturePositionMetadata {
     pub part: usize,
     pub staff: usize,
@@ -453,7 +459,8 @@ pub struct TablaturePositionMetadata {
 }
 
 /// Typed tablature configuration for a rendered staff.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub struct TablatureStaffMetadata {
     pub part: usize,
     pub staff: usize,
@@ -468,7 +475,8 @@ pub struct TablatureStaffMetadata {
 }
 
 /// A tablature tuning or capo configuration that takes effect at a physical measure.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub struct TablatureChangeMetadata {
     pub part: usize,
     pub staff: usize,
@@ -481,6 +489,7 @@ pub struct TablatureChangeMetadata {
 
 /// A typed tablature connection for browser editing and playback hosts.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct TablatureTechniqueConnectionMetadata {
     pub start: NoteAddr,
     pub end: NoteAddr,
@@ -493,6 +502,7 @@ pub struct TablatureTechniqueConnectionMetadata {
 
 /// A measure-level styled text entry exposed to browser hosts without SVG parsing.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct TextAnnotation {
     pub part: usize,
     pub staff: usize,
@@ -522,6 +532,7 @@ pub struct HarpPedalDiagramMetadata {
 
 /// A score-level styled text entry exposed without requiring hosts to parse SVG or interchange XML.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct ScoreTextMetadata {
     pub style: TextStyle,
     pub text: String,
@@ -563,6 +574,7 @@ impl Default for MicrotoneMarkerCoverage {
 /// Hosts can use this before rendering or selecting a print resource. Unsupported
 /// notation still returns a typed [`RenderError`] during rendering.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct GlyphCoverage {
     pub contract_version: u32,
     pub resource_id: String,
@@ -615,6 +627,7 @@ pub fn glyph_coverage_for(source: &SvgGlyphSource) -> GlyphCoverage {
 
 /// The bounded notation capabilities checked by [`render_preflight`].
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RenderPreflightKind {
     UnsupportedClef,
     UnsupportedAccidental,
@@ -808,6 +821,7 @@ fn push_text_preflight_issue(
 /// Approximate interactive bounds for one stable [`acorde_core::NoteAddr`]. The box is
 /// centered on the note's anchor and is intended for hit testing/highlighting, not engraving.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AddressBounds {
     pub part: usize,
     pub staff: usize,
@@ -882,6 +896,7 @@ pub trait RenderAnnotation {
 
 /// Errors returned while validating host-provided render annotations.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RenderAnnotationError {
     EmptyProviderId,
     DuplicateProviderId(String),
@@ -946,6 +961,7 @@ impl Default for SvgRenderOptions {
 /// notation this renderer does not (yet) support. Never fails silently: unsupported notation or
 /// an accidental beyond double-sharp/double-flat is reported, not dropped or approximated.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RenderError {
     /// The score has no staves to render (no parts, or no parts with staves).
     EmptyScore,

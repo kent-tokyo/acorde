@@ -16,9 +16,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config: acorde_layout::PrintConfig = if let Some(path) = args.get(4) {
         serde_json::from_slice(&std::fs::read(path)?)?
     } else {
-        acorde_layout::PrintConfig {
-            measures_per_system: 8,
-            ..Default::default()
+        {
+            let mut value = acorde_layout::PrintConfig::default();
+            value.measures_per_system = 8;
+            value
         }
     };
     let font = std::fs::read(&args[2])?;

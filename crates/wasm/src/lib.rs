@@ -21,8 +21,10 @@ use wasm_bindgen::prelude::*;
 const MAX_SCORE_JSON_BYTES: usize = 16 * 1024 * 1024;
 const MAX_LAYOUT_JSON_BYTES: usize = 32 * 1024 * 1024;
 const MAX_OPTIONS_JSON_BYTES: usize = 64 * 1024;
+#[cfg(feature = "unstable-arrangement")]
 const MAX_CHORD_PLAN_JSON_BYTES: usize = 2 * 1024 * 1024;
 // Resolved harmony stores the original permissions and selected chord plan.
+#[cfg(feature = "unstable-arrangement")]
 const MAX_HARMONY_REPLAY_JSON_BYTES: usize = 8 * 1024 * 1024;
 const MAX_SMALL_JSON_BYTES: usize = 256 * 1024;
 #[cfg(feature = "soundfont")]
@@ -481,10 +483,11 @@ pub fn to_playback_events(
     let score = score_from_json(score_json)?;
     let muted_parts: Vec<usize> =
         parse_json(muted_parts_json, "muted_parts", MAX_SMALL_JSON_BYTES)?;
-    let options = acorde_core::PlaybackOptions {
-        bpm_override: if bpm == 0 { None } else { Some(bpm) },
-        muted_parts,
-        ..Default::default()
+    let options = {
+        let mut value = acorde_core::PlaybackOptions::default();
+        value.bpm_override = if bpm == 0 { None } else { Some(bpm) };
+        value.muted_parts = muted_parts;
+        value
     };
     let events = acorde_core::to_playback_events_bounded(&score, &options).map_err(js_err)?;
     serde_json::to_string(&events)
@@ -1484,6 +1487,7 @@ impl AnalysisCache {
 
 // ── Accordion arrangement ─────────────────────────────────────────────────────
 
+#[cfg(feature = "unstable-arrangement")]
 /// Rank a score's non-percussion parts by mean pitch for accordion arrangement.
 /// Returns JSON `{ candidates: [{part_index, name, mean_pitch}], ambiguous }`.
 /// `ambiguous` is true when the top two candidates' mean pitch is within 3
@@ -1496,6 +1500,7 @@ pub fn analyze_for_accordion(score_json: &str) -> Result<String, JsValue> {
         .map_err(|e| js_err(format!("analysis serialization failed: {e}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Arrange a score onto a 2-staff accordion part (treble = right hand,
 /// bass = left hand), reassigned to the Accordion GM program and
 /// octave-fit to its practical range. Returns JSON `{ score, notes }`
@@ -1521,6 +1526,7 @@ pub fn arrange_for_accordion(
         .map_err(|e| js_err(format!("arrange result serialization failed: {e}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Build a two-staff accordion arrangement from a melody and explicit positioned chords.
 /// Returns a versioned result with a score on success or structured diagnostics on failure.
 #[wasm_bindgen]
@@ -1536,6 +1542,7 @@ pub fn arrange_with_explicit_chords(
         .map_err(|error| js_err(format!("arrangement result serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Reduce selected source parts onto two accordion staves using an explicit loss policy.
 /// Returns a score or source-located diagnostics with no partial lossless output.
 #[wasm_bindgen]
@@ -1551,6 +1558,7 @@ pub fn arrange_for_accordion_with_options(
         .map_err(|error| js_err(format!("reduction result serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Split one polyphonic staff into a lossless free-bass candidate with explicit hand limits.
 #[wasm_bindgen]
 pub fn split_for_free_bass(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1560,6 +1568,7 @@ pub fn split_for_free_bass(score_json: &str, options_json: &str) -> Result<Strin
         .map_err(|error| js_err(format!("free-bass result serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Create a reviewable simplified arrangement from an explicitly selected melody voice.
 #[wasm_bindgen]
 pub fn arrange_standard_bass(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1570,6 +1579,7 @@ pub fn arrange_standard_bass(score_json: &str, options_json: &str) -> Result<Str
         .map_err(|error| js_err(format!("standard-bass arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Propose editorial harmony for the selected melody, then arrange; the result is marked as proposed.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_proposed_harmony(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1581,6 +1591,7 @@ pub fn arrange_standard_bass_proposed_harmony(score_json: &str, options_json: &s
         .map_err(|error| js_err(format!("proposed-harmony arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Arrange with the melody following explicit measure-range voice choices (phrases).
 #[wasm_bindgen]
 pub fn arrange_standard_bass_with_phrases(score_json: &str, options_json: &str, phrases_json: &str) -> Result<String, JsValue> {
@@ -1593,6 +1604,7 @@ pub fn arrange_standard_bass_with_phrases(score_json: &str, options_json: &str, 
         .map_err(|error| js_err(format!("phrase arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Create a simplified arrangement with explicit melody pitch choices for chords.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_with_pitch_selection(score_json: &str, options_json: &str, selections_json: &str) -> Result<String, JsValue> {
@@ -1605,6 +1617,7 @@ pub fn arrange_standard_bass_with_pitch_selection(score_json: &str, options_json
         .map_err(|error| js_err(format!("pitch-selected arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate a standard-bass arrangement and screen button attacks in playback order.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_screened(score_json: &str, options_json: &str, selections_json: &str, policy_json: &str) -> Result<String, JsValue> {
@@ -1619,6 +1632,7 @@ pub fn arrange_standard_bass_screened(score_json: &str, options_json: &str, sele
         .map_err(|error| js_err(format!("screened arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Search same-sounding button alternatives and screen playback-order movement.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_find_buttons(score_json: &str, options_json: &str, selections_json: &str, policy_json: &str) -> Result<String, JsValue> {
@@ -1634,6 +1648,7 @@ pub fn arrange_standard_bass_find_buttons(score_json: &str, options_json: &str, 
         .map_err(|error| js_err(format!("button search serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Search alternate button voicings with the same bass and chord pitch classes.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_find_voicings(score_json: &str, options_json: &str, selections_json: &str, policy_json: &str) -> Result<String, JsValue> {
@@ -1649,6 +1664,7 @@ pub fn arrange_standard_bass_find_voicings(score_json: &str, options_json: &str,
         .map_err(|error| js_err(format!("voicing search serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Validate positioned harmony against an explicit standard-bass profile.
 #[wasm_bindgen]
 pub fn profile_chord_plan(plan_json: &str, profile_json: &str, allow_omissions: bool, allow_additions: bool) -> Result<String, JsValue> {
@@ -1660,6 +1676,7 @@ pub fn profile_chord_plan(plan_json: &str, profile_json: &str, allow_omissions: 
         .map_err(|error| js_err(format!("profiled chord plan serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate simultaneous standard-bass actions with caller-supplied button labels.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_with_annotations(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1671,6 +1688,7 @@ pub fn arrange_standard_bass_with_annotations(score_json: &str, options_json: &s
         .map_err(|error| js_err(format!("annotated standard-bass arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate a bass-pulse preset using an explicit standard-bass button profile.
 #[wasm_bindgen]
 pub fn arrange_profiled_bass_pulse(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1681,6 +1699,7 @@ pub fn arrange_profiled_bass_pulse(score_json: &str, options_json: &str) -> Resu
         .map_err(|error| js_err(format!("profiled bass-pulse serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate a supported accompaniment pattern using an explicit standard-bass button profile.
 #[wasm_bindgen]
 pub fn arrange_profiled_accompaniment(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1691,6 +1710,7 @@ pub fn arrange_profiled_accompaniment(score_json: &str, options_json: &str) -> R
         .map_err(|error| js_err(format!("profiled accompaniment serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Realize an accordion solo or a phrase-sharing duet on the supplied buttons.
 #[wasm_bindgen]
 pub fn arrange_performer_edition(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1701,6 +1721,7 @@ pub fn arrange_performer_edition(score_json: &str, options_json: &str) -> Result
     serde_json::to_string(&result).map_err(|e| js_err(format!("performer edition serialization failed: {e}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Apply opt-in display beams, metric ties and polyphonic stem decisions to a score copy.
 #[wasm_bindgen]
 pub fn engrave_rhythm(score_json: &str, three_two: bool) -> Result<String, JsValue> {
@@ -1709,6 +1730,7 @@ pub fn engrave_rhythm(score_json: &str, three_two: bool) -> Result<String, JsVal
     serde_json::to_string(&engraved).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Patterns, meters and melody layers supported with explicit standard-bass buttons.
 #[wasm_bindgen]
 pub fn profiled_accompaniment_capabilities() -> Result<String, JsValue> {
@@ -1716,6 +1738,7 @@ pub fn profiled_accompaniment_capabilities() -> Result<String, JsValue> {
         .map_err(|error| js_err(format!("profiled accompaniment capabilities serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Re-arrange a standard-bass edition after transposing its melody and harmony; the profile is unchanged.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_transposed(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1726,6 +1749,7 @@ pub fn arrange_standard_bass_transposed(score_json: &str, options_json: &str) ->
         .map_err(|error| js_err(format!("transposed standard-bass serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Classify a bounded range of transpositions against an unchanged standard-bass profile.
 #[wasm_bindgen]
 pub fn evaluate_standard_bass_transpositions(score_json: &str, search_json: &str) -> Result<String, JsValue> {
@@ -1736,6 +1760,7 @@ pub fn evaluate_standard_bass_transpositions(score_json: &str, search_json: &str
         .map_err(|error| js_err(format!("transposition search serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate a simultaneous arrangement using explicit button rows and columns.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_located(score_json: &str, options_json: &str, instrument_json: &str) -> Result<String, JsValue> {
@@ -1748,6 +1773,7 @@ pub fn arrange_standard_bass_located(score_json: &str, options_json: &str, instr
         .map_err(|error| js_err(format!("located standard-bass arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate a located arrangement and screen expanded playback transitions.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_located_screened(score_json: &str, options_json: &str, instrument_json: &str, policy_json: &str) -> Result<String, JsValue> {
@@ -1762,6 +1788,7 @@ pub fn arrange_standard_bass_located_screened(score_json: &str, options_json: &s
         .map_err(|error| js_err(format!("screened located arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Select melody pitches, use located buttons and screen playback transitions.
 #[wasm_bindgen]
 pub fn arrange_standard_bass_located_selected_screened(score_json: &str, options_json: &str, selections_json: &str, instrument_json: &str, policy_json: &str) -> Result<String, JsValue> {
@@ -1778,6 +1805,7 @@ pub fn arrange_standard_bass_located_selected_screened(score_json: &str, options
         .map_err(|error| js_err(format!("selected located arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Search located button paths after selecting authored melody pitches.
 #[wasm_bindgen]
 pub fn find_located_standard_bass_path(score_json: &str, options_json: &str, selections_json: &str, instrument_json: &str, policy_json: &str, allow_voicing_changes: bool) -> Result<String, JsValue> {
@@ -1795,6 +1823,7 @@ pub fn find_located_standard_bass_path(score_json: &str, options_json: &str, sel
         .map_err(|error| js_err(format!("located button search serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Find simultaneous candidates with caller-supplied button rows and columns.
 #[wasm_bindgen]
 pub fn located_standard_bass_candidates(profile_json: &str, chord_json: &str, previous_json: &str, allow_omissions: bool, allow_additions: bool) -> Result<String, JsValue> {
@@ -1806,6 +1835,7 @@ pub fn located_standard_bass_candidates(profile_json: &str, chord_json: &str, pr
     serde_json::to_string(&result).map_err(|error| js_err(format!("located candidate serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Find simultaneous standard-bass button combinations for an explicit chord and instrument profile.
 /// Results are reviewable candidates, not a score or a physical-playability guarantee.
 #[wasm_bindgen]
@@ -1825,6 +1855,7 @@ pub fn standard_bass_chord_candidates(
         .map_err(|error| js_err(format!("standard-bass candidate serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Find one bass plus two chord buttons for a chord. Opt-in, capped, and reviewable only.
 #[wasm_bindgen]
 pub fn standard_bass_double_chord_candidates(
@@ -1843,6 +1874,7 @@ pub fn standard_bass_double_chord_candidates(
         .map_err(|error| js_err(format!("two-chord-button candidate serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Compose typed accompaniment, explicit harmony and melodic-voice layers.
 #[wasm_bindgen]
 pub fn arrange_with_layers(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1854,6 +1886,7 @@ pub fn arrange_with_layers(score_json: &str, options_json: &str) -> Result<Strin
         .map_err(|error| js_err(format!("layered arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Apply explicit accompaniment and melodic layers to ranges of written measures.
 #[wasm_bindgen]
 pub fn arrange_accordion_plan(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1864,6 +1897,7 @@ pub fn arrange_accordion_plan(score_json: &str, options_json: &str) -> Result<St
         .map_err(|error| js_err(format!("arrangement plan serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay a versioned measure-range plan against its matching source score.
 #[wasm_bindgen]
 pub fn arrange_from_resolved_plan(score_json: &str, config_json: &str) -> Result<String, JsValue> {
@@ -1874,6 +1908,7 @@ pub fn arrange_from_resolved_plan(score_json: &str, config_json: &str) -> Result
         .map_err(|error| js_err(format!("arrangement plan serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Select one realizable explicit measure-range plan from bounded section choices.
 #[wasm_bindgen]
 pub fn shuffle_accordion_plan(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -1884,6 +1919,7 @@ pub fn shuffle_accordion_plan(score_json: &str, request_json: &str) -> Result<St
         .map_err(|error| js_err(format!("arrangement plan shuffle serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate accompaniment changes and rests on explicit physical measure ranges.
 #[wasm_bindgen]
 pub fn arrange_with_sections(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1894,6 +1930,7 @@ pub fn arrange_with_sections(score_json: &str, options_json: &str) -> Result<Str
         .map_err(|error| js_err(format!("sectioned arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Apply measure-specific staff-local dynamics to the generated accompaniment.
 #[wasm_bindgen]
 pub fn arrange_sections_with_dynamics(
@@ -1910,6 +1947,7 @@ pub fn arrange_sections_with_dynamics(
         .map_err(|error| js_err(format!("dynamic section arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Select accompaniment and melodic harmony independently over written measures.
 #[wasm_bindgen]
 pub fn arrange_sections_with_melodic_voices(
@@ -1926,6 +1964,7 @@ pub fn arrange_sections_with_melodic_voices(
         .map_err(|error| js_err(format!("melodic section arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Add caller-selected chord-tone responses inside two-beat melody rests.
 #[wasm_bindgen]
 pub fn arrange_with_response_fills(
@@ -1942,6 +1981,7 @@ pub fn arrange_with_response_fills(
         .map_err(|error| js_err(format!("response fill serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Arrange sections with standard-bass chord and bass notes on separate staves.
 #[wasm_bindgen]
 pub fn arrange_with_sections_readable_standard_bass(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1951,6 +1991,7 @@ pub fn arrange_with_sections_readable_standard_bass(score_json: &str, options_js
         .map_err(|error| js_err(format!("sectioned arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Add selected responses with standard-bass chord and bass notes on separate staves.
 #[wasm_bindgen]
 pub fn arrange_with_response_fills_readable_standard_bass(score_json: &str, accompaniment_json: &str, response_json: &str) -> Result<String, JsValue> {
@@ -1961,6 +2002,7 @@ pub fn arrange_with_response_fills_readable_standard_bass(score_json: &str, acco
         .map_err(|error| js_err(format!("response fill serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Append a chordal accompaniment part to any supported multi-part score.
 #[wasm_bindgen]
 pub fn arrange_chordal_pad(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1971,6 +2013,7 @@ pub fn arrange_chordal_pad(score_json: &str, options_json: &str) -> Result<Strin
         .map_err(|error| js_err(format!("chordal pad serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Append an independent bass line to an existing score.
 #[wasm_bindgen]
 pub fn arrange_bass_line(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -1981,6 +2024,7 @@ pub fn arrange_bass_line(score_json: &str, options_json: &str) -> Result<String,
         .map_err(|error| js_err(format!("bass line serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Unfold visits and choose inner-voice pitches in playback order.
 #[wasm_bindgen]
 pub fn arrange_inner_voices_performance(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -1993,6 +2037,7 @@ pub fn arrange_inner_voices_performance(score_json: &str, request_json: &str) ->
         .map_err(|error| js_err(format!("inner-voice performance serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Rebuild visit-specific inner voices against the saved written source.
 #[wasm_bindgen]
 pub fn replay_inner_voices_performance(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2005,6 +2050,7 @@ pub fn replay_inner_voices_performance(score_json: &str, resolved_json: &str) ->
         .map_err(|error| js_err(format!("inner-voice performance replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Add two independently timed, chord-grounded inner voices.
 #[wasm_bindgen]
 pub fn arrange_inner_voices(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2017,6 +2063,7 @@ pub fn arrange_inner_voices(score_json: &str, request_json: &str) -> Result<Stri
         .map_err(|error| js_err(format!("inner voices serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Rebuild independently timed inner voices from a source-bound contract.
 #[wasm_bindgen]
 pub fn replay_inner_voices(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2038,6 +2085,7 @@ pub fn expand_harmony(chord_json: &str) -> Result<String, JsValue> {
     serde_json::to_string(&expanded).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Select ordered voices from interval-wide bass/melody context and transition edges.
 #[wasm_bindgen]
 pub fn plan_harmony_voicings(request_json: &str) -> Result<String, JsValue> {
@@ -2047,6 +2095,7 @@ pub fn plan_harmony_voicings(request_json: &str) -> Result<String, JsValue> {
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Derive bass and melody context from a score and append spelled harmony voices.
 #[wasm_bindgen]
 pub fn arrange_harmony_voicings(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2057,6 +2106,7 @@ pub fn arrange_harmony_voicings(score_json: &str, request_json: &str) -> Result<
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay a source-bound spelled harmony arrangement.
 #[wasm_bindgen]
 pub fn replay_harmony_arrangement(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2067,6 +2117,7 @@ pub fn replay_harmony_arrangement(score_json: &str, resolved_json: &str) -> Resu
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Select distinct plain, colored and rhythmic harmony arrangements.
 #[wasm_bindgen]
 pub fn suggest_harmony_groove_arrangements(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2077,6 +2128,7 @@ pub fn suggest_harmony_groove_arrangements(score_json: &str, request_json: &str)
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Reproduce a selected groove after revalidating the saved permissions.
 #[wasm_bindgen]
 pub fn replay_harmony_groove_arrangement(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2087,6 +2139,7 @@ pub fn replay_harmony_groove_arrangement(score_json: &str, resolved_json: &str) 
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay a harmony/groove candidate and screen its actual left-hand playback
 /// against caller-supplied standard-bass button pitches.
 #[wasm_bindgen]
@@ -2105,6 +2158,7 @@ pub fn screen_harmony_groove_standard_bass(
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Screen explicit left-hand staves of a score against actual button pitches.
 #[wasm_bindgen]
 pub fn screen_standard_bass_staves(score_json: &str, staves_json: &str, profile_json: &str) -> Result<String, JsValue> {
@@ -2115,6 +2169,7 @@ pub fn screen_standard_bass_staves(score_json: &str, staves_json: &str, profile_
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate explicitly voiced legacy accompaniment with written bounds.
 #[wasm_bindgen]
 pub fn arrange_legacy_accompaniment(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2124,6 +2179,7 @@ pub fn arrange_legacy_accompaniment(score_json: &str, request_json: &str) -> Res
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay a legacy accompaniment only against its original source score.
 #[wasm_bindgen]
 pub fn replay_legacy_accompaniment(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2133,6 +2189,7 @@ pub fn replay_legacy_accompaniment(score_json: &str, resolved_json: &str) -> Res
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate source-bound applied dominants and destination-key progressions.
 #[wasm_bindgen]
 pub fn suggest_phrase_harmony_targets(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2143,6 +2200,7 @@ pub fn suggest_phrase_harmony_targets(score_json: &str, request_json: &str) -> R
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay the selected target-key progression after checking the original permissions.
 #[wasm_bindgen]
 pub fn replay_phrase_harmony_target(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2153,6 +2211,7 @@ pub fn replay_phrase_harmony_target(score_json: &str, resolved_json: &str) -> Re
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate an exact shared kick/bass rhythm with saved approach targets.
 #[wasm_bindgen]
 pub fn arrange_rhythm_section(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2161,6 +2220,7 @@ pub fn arrange_rhythm_section(score_json: &str, request_json: &str) -> Result<St
     let result = acorde_core::arrange_rhythm_section(&score, &request).map_err(js_err)?;
     serde_json::to_string(&result).map_err(js_err)
 }
+#[cfg(feature = "unstable-arrangement")]
 /// Rebuild a source-bound shared rhythm after verifying its saved choices.
 #[wasm_bindgen]
 pub fn replay_rhythm_section(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2170,6 +2230,7 @@ pub fn replay_rhythm_section(score_json: &str, resolved_json: &str) -> Result<St
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Compose independently scheduled harmony, bass and countermelody parts.
 #[wasm_bindgen]
 pub fn arrange_ensemble_roles(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -2180,6 +2241,7 @@ pub fn arrange_ensemble_roles(score_json: &str, options_json: &str) -> Result<St
         .map_err(|error| js_err(format!("ensemble role serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Coordinate section textures, role entrances, phrase endings and dynamics.
 #[wasm_bindgen]
 pub fn arrange_ensemble_form(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2190,6 +2252,7 @@ pub fn arrange_ensemble_form(score_json: &str, request_json: &str) -> Result<Str
         .map_err(|error| js_err(format!("ensemble form serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay the saved form against its original source and generator version.
 #[wasm_bindgen]
 pub fn replay_ensemble_form(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2200,6 +2263,7 @@ pub fn replay_ensemble_form(score_json: &str, resolved_json: &str) -> Result<Str
         .map_err(|error| js_err(format!("ensemble form serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Regenerate a region in a source-bound form, keeping specified measures fixed.
 #[wasm_bindgen]
 pub fn regenerate_ensemble_form_region(score_json: &str, resolved_json: &str, treatment_json: &str, locks_json: &str) -> Result<String, JsValue> {
@@ -2211,6 +2275,7 @@ pub fn regenerate_ensemble_form_region(score_json: &str, resolved_json: &str, tr
     serde_json::to_string(&result).map_err(js_err)
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Assign named instruments to selected parts after playback-order screening.
 #[wasm_bindgen]
 pub fn plan_instruments(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2223,6 +2288,7 @@ pub fn plan_instruments(score_json: &str, request_json: &str) -> Result<String, 
         .map_err(|error| js_err(format!("instrument plan serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Recheck a saved instrument plan against its exact source score.
 #[wasm_bindgen]
 pub fn replay_instrument_plan(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2235,6 +2301,7 @@ pub fn replay_instrument_plan(score_json: &str, resolved_json: &str) -> Result<S
         .map_err(|error| js_err(format!("instrument plan replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Unfold a sectioned inner-voice form for playback and export.
 #[wasm_bindgen]
 pub fn arrange_form_inner_voices_performance(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2247,6 +2314,7 @@ pub fn arrange_form_inner_voices_performance(score_json: &str, request_json: &st
         .map_err(|error| js_err(format!("inner-voice form performance serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay a sectioned performance score against its original source.
 #[wasm_bindgen]
 pub fn replay_form_inner_voices_performance(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2259,6 +2327,7 @@ pub fn replay_form_inner_voices_performance(score_json: &str, resolved_json: &st
         .map_err(|error| js_err(format!("inner-voice form performance replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replace the chordal pad with two sectioned inner voices.
 #[wasm_bindgen]
 pub fn arrange_form_inner_voices(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2271,6 +2340,7 @@ pub fn arrange_form_inner_voices(score_json: &str, request_json: &str) -> Result
         .map_err(|error| js_err(format!("inner-voice form serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay a sectioned inner-voice form against its saved source.
 #[wasm_bindgen]
 pub fn replay_form_inner_voices(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2283,6 +2353,7 @@ pub fn replay_form_inner_voices(score_json: &str, resolved_json: &str) -> Result
         .map_err(|error| js_err(format!("inner-voice form replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Coordinate a source-rhythm countermelody with every written form section.
 #[wasm_bindgen]
 pub fn arrange_ensemble_form_development(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2295,6 +2366,7 @@ pub fn arrange_ensemble_form_development(score_json: &str, request_json: &str) -
         .map_err(|error| js_err(format!("ensemble form development serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Develop the form while bounding each adjacent countermelody phrase entry.
 #[wasm_bindgen]
 pub fn arrange_ensemble_form_development_with_phrase_joins(
@@ -2315,6 +2387,7 @@ pub fn arrange_ensemble_form_development_with_phrase_joins(
         .map_err(|error| js_err(format!("ensemble form phrase join serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay a form with rhythmic countermelody from its source-bound contract.
 #[wasm_bindgen]
 pub fn replay_ensemble_form_development(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2327,6 +2400,7 @@ pub fn replay_ensemble_form_development(score_json: &str, resolved_json: &str) -
         .map_err(|error| js_err(format!("ensemble form development replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Suggest distinct whole-piece treatments with section-specific entrances and textures.
 #[wasm_bindgen]
 pub fn suggest_ensemble_form_proposals(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2339,6 +2413,7 @@ pub fn suggest_ensemble_form_proposals(score_json: &str, request_json: &str) -> 
         .map_err(|error| js_err(format!("ensemble form proposal serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Rebuild a selected section-specific proposal from its source-bound contract.
 #[wasm_bindgen]
 pub fn replay_ensemble_form_proposal(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2351,6 +2426,7 @@ pub fn replay_ensemble_form_proposal(score_json: &str, resolved_json: &str) -> R
         .map_err(|error| js_err(format!("ensemble form proposal replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Select complete form variants with distinct source-rhythm treatments.
 #[wasm_bindgen]
 pub fn suggest_developed_form_proposals(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2363,6 +2439,7 @@ pub fn suggest_developed_form_proposals(score_json: &str, request_json: &str) ->
         .map_err(|error| js_err(format!("developed form proposal serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Rebuild a selected form and countermelody treatment from its saved contract.
 #[wasm_bindgen]
 pub fn replay_developed_form_proposal(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2375,6 +2452,7 @@ pub fn replay_developed_form_proposal(score_json: &str, resolved_json: &str) -> 
         .map_err(|error| js_err(format!("developed form proposal replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Select sectioned arrangements across different locked chord plans.
 #[wasm_bindgen]
 pub fn suggest_cross_plan_forms(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2387,6 +2465,7 @@ pub fn suggest_cross_plan_forms(score_json: &str, request_json: &str) -> Result<
         .map_err(|error| js_err(format!("cross-plan form serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Recheck a selected chord plan and form against the exact source score.
 #[wasm_bindgen]
 pub fn replay_cross_plan_form(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2399,6 +2478,7 @@ pub fn replay_cross_plan_form(score_json: &str, resolved_json: &str) -> Result<S
         .map_err(|error| js_err(format!("cross-plan form replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Realize a later repeat visit with a different generated ensemble texture.
 #[wasm_bindgen]
 pub fn arrange_ensemble_form_visits(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2409,6 +2489,7 @@ pub fn arrange_ensemble_form_visits(score_json: &str, request_json: &str) -> Res
         .map_err(|error| js_err(format!("ensemble form visits serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay visit-specific generated events from a saved source-bound contract.
 #[wasm_bindgen]
 pub fn replay_ensemble_form_visits(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2419,6 +2500,7 @@ pub fn replay_ensemble_form_visits(score_json: &str, resolved_json: &str) -> Res
         .map_err(|error| js_err(format!("ensemble form visits serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Export a repeat-unfolded score for visit-specific generated performance.
 #[wasm_bindgen]
 pub fn arrange_ensemble_form_visits_score(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2429,6 +2511,7 @@ pub fn arrange_ensemble_form_visits_score(score_json: &str, request_json: &str) 
         .map_err(|error| js_err(format!("ensemble form visits score serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Rebuild an unfolded performance score from its source-bound contract.
 #[wasm_bindgen]
 pub fn replay_ensemble_form_visits_score(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2439,6 +2522,7 @@ pub fn replay_ensemble_form_visits_score(score_json: &str, resolved_json: &str) 
         .map_err(|error| js_err(format!("ensemble form visits score serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Build a performance copy with independently scheduled source-melody rests.
 #[wasm_bindgen]
 pub fn arrange_ensemble_with_melody(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2449,6 +2533,7 @@ pub fn arrange_ensemble_with_melody(score_json: &str, request_json: &str) -> Res
         .map_err(|error| js_err(format!("ensemble melody serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Append a motif-derived countermelody part beneath a selected source melody.
 #[wasm_bindgen]
 pub fn arrange_countermelody(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -2459,6 +2544,7 @@ pub fn arrange_countermelody(score_json: &str, options_json: &str) -> Result<Str
         .map_err(|error| js_err(format!("countermelody serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Develop source motif rhythm and contour as imitation, inversion, answer or time scaling.
 #[wasm_bindgen]
 pub fn arrange_countermelody_development(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2471,6 +2557,7 @@ pub fn arrange_countermelody_development(score_json: &str, request_json: &str) -
         .map_err(|error| js_err(format!("countermelody development serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Rebuild a developed countermelody against the saved source-bound contract.
 #[wasm_bindgen]
 pub fn replay_countermelody_development(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2483,6 +2570,7 @@ pub fn replay_countermelody_development(score_json: &str, resolved_json: &str) -
         .map_err(|error| js_err(format!("countermelody development replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Move only explicitly permitted melody notes into preceding rests and develop a countermelody.
 #[wasm_bindgen]
 pub fn arrange_phrase_melody(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2495,6 +2583,7 @@ pub fn arrange_phrase_melody(score_json: &str, request_json: &str) -> Result<Str
         .map_err(|error| js_err(format!("phrase melody serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Rebuild a phrase melody from its saved source-bound settings.
 #[wasm_bindgen]
 pub fn replay_phrase_melody(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2507,6 +2596,7 @@ pub fn replay_phrase_melody(score_json: &str, resolved_json: &str) -> Result<Str
         .map_err(|error| js_err(format!("phrase melody replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Select bounded, source-bound arrangements across harmony, rhythm and melody techniques.
 #[wasm_bindgen]
 pub fn suggest_integrated_arrangements(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2519,6 +2609,7 @@ pub fn suggest_integrated_arrangements(score_json: &str, request_json: &str) -> 
         .map_err(|error| js_err(format!("integrated arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay one selected integrated arrangement with all source and budget checks.
 #[wasm_bindgen]
 pub fn replay_integrated_arrangement(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2531,6 +2622,7 @@ pub fn replay_integrated_arrangement(score_json: &str, resolved_json: &str) -> R
         .map_err(|error| js_err(format!("integrated arrangement replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Return a bounded set of distinct, replayable whole-score arrangements.
 #[wasm_bindgen]
 pub fn suggest_arrangement_proposals(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2541,6 +2633,7 @@ pub fn suggest_arrangement_proposals(score_json: &str, request_json: &str) -> Re
         .map_err(|error| js_err(format!("arrangement proposal serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Rebuild one selected proposal from its resolved, source-bound contract.
 #[wasm_bindgen]
 pub fn replay_arrangement_proposal(score_json: &str, resolved_json: &str) -> Result<String, JsValue> {
@@ -2551,6 +2644,7 @@ pub fn replay_arrangement_proposal(score_json: &str, resolved_json: &str) -> Res
         .map_err(|error| js_err(format!("arrangement proposal replay serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replace selected generated measures while preserving source and locks.
 #[wasm_bindgen]
 pub fn regenerate_arrangement_region(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2561,6 +2655,7 @@ pub fn regenerate_arrangement_region(score_json: &str, request_json: &str) -> Re
         .map_err(|error| js_err(format!("arrangement region serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Generate accompaniment sections and revoice only their free-bass block chords.
 #[wasm_bindgen]
 pub fn arrange_sections_with_voice_leading(score_json: &str, sections_json: &str, voicing_json: &str) -> Result<String, JsValue> {
@@ -2573,6 +2668,7 @@ pub fn arrange_sections_with_voice_leading(score_json: &str, sections_json: &str
         .map_err(|error| js_err(format!("voice-led sectioned arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Revoice free-bass block chords while preserving harmony, melody and rhythm.
 #[wasm_bindgen]
 pub fn arrange_with_voice_leading(score_json: &str, layers_json: &str, voicing_json: &str) -> Result<String, JsValue> {
@@ -2585,6 +2681,7 @@ pub fn arrange_with_voice_leading(score_json: &str, layers_json: &str, voicing_j
         .map_err(|error| js_err(format!("voice-led arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Sustain an explicitly selected bass note, with optional chord-based melodic layers.
 #[wasm_bindgen]
 pub fn arrange_with_drone(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -2595,6 +2692,7 @@ pub fn arrange_with_drone(score_json: &str, options_json: &str) -> Result<String
         .map_err(|error| js_err(format!("drone arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Compose arbitrary supported layers and return a versioned, replayable configuration.
 #[wasm_bindgen]
 pub fn arrange_accordion_layers(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -2605,6 +2703,7 @@ pub fn arrange_accordion_layers(score_json: &str, options_json: &str) -> Result<
         .map_err(|error| js_err(format!("layered arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay a versioned free layer configuration against the matching source score.
 #[wasm_bindgen]
 pub fn arrange_from_resolved_layers(
@@ -2618,6 +2717,7 @@ pub fn arrange_from_resolved_layers(
         .map_err(|error| js_err(format!("layered arrangement serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Select a compatible free layer combination with a decimal u64 seed.
 #[wasm_bindgen]
 pub fn shuffle_accordion_layers(
@@ -2631,6 +2731,7 @@ pub fn shuffle_accordion_layers(
         .map_err(|error| js_err(format!("layer shuffle result serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Describe stable accordion preset IDs, constraints and contract version.
 #[wasm_bindgen]
 pub fn accordion_preset_capabilities() -> Result<String, JsValue> {
@@ -2638,6 +2739,7 @@ pub fn accordion_preset_capabilities() -> Result<String, JsValue> {
         .map_err(|error| js_err(format!("preset capabilities serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Arrange a score from a chosen preset ID and explicit chord selection.
 /// Deterministically insert conservative passing or neighbor notes into a cloned score.
 #[wasm_bindgen]
@@ -2647,6 +2749,7 @@ pub fn insert_melodic_notes(score_json: &str, options_json: &str) -> Result<Stri
     serde_json::to_string(&acorde_core::insert_melodic_notes(&score, options)).map_err(|error| js_err(format!("melodic insertion result serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Evaluate explicit harmony and local keys, then apply the selected melodic insertions.
 #[wasm_bindgen]
 pub fn insert_melodic_notes_with_context(
@@ -2665,6 +2768,7 @@ pub fn insert_melodic_notes_with_context(
     .map_err(|error| js_err(format!("contextual melodic insertion serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 #[wasm_bindgen]
 pub fn arrange_accordion_preset(
     score_json: &str,
@@ -2680,6 +2784,7 @@ pub fn arrange_accordion_preset(
     .map_err(|error| js_err(format!("preset result serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Recreate a score from a resolved configuration, without sampling.
 #[wasm_bindgen]
 pub fn arrange_from_resolved_preset(
@@ -2693,6 +2798,7 @@ pub fn arrange_from_resolved_preset(
         .map_err(|error| js_err(format!("preset result serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Choose and arrange an eligible preset with a 64-bit decimal seed.
 #[wasm_bindgen]
 pub fn shuffle_accordion_preset(
@@ -2874,6 +2980,7 @@ pub fn annotate_authored_chords(
         .map_err(|error| js_err(format!("authored chord serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Extract exact source chord positions and a loss-aware preset selection.
 #[wasm_bindgen]
 pub fn extract_chord_plan(score_json: &str, options_json: &str) -> Result<String, JsValue> {
@@ -2884,6 +2991,7 @@ pub fn extract_chord_plan(score_json: &str, options_json: &str) -> Result<String
         .map_err(|error| js_err(format!("chord plan serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Suggest bounded, explicitly attributed chord plans from a canonical melody.
 #[wasm_bindgen]
 pub fn suggest_chord_plans(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2894,6 +3002,7 @@ pub fn suggest_chord_plans(score_json: &str, request_json: &str) -> Result<Strin
         .map_err(|error| js_err(format!("chord proposals serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Reharmonize while retaining selected zero-based source-plan entry indices.
 #[wasm_bindgen]
 pub fn suggest_chord_plans_at_positions(score_json: &str, request_json: &str, positions_json: &str) -> Result<String, JsValue> {
@@ -2906,6 +3015,7 @@ pub fn suggest_chord_plans_at_positions(score_json: &str, request_json: &str, po
         .map_err(|error| js_err(format!("positioned chord proposals serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Reharmonize while retaining selected zero-based source-plan entry indices.
 #[wasm_bindgen]
 pub fn suggest_chord_plans_with_locks(score_json: &str, request_json: &str, locks_json: &str) -> Result<String, JsValue> {
@@ -2917,6 +3027,7 @@ pub fn suggest_chord_plans_with_locks(score_json: &str, request_json: &str, lock
         .map_err(|error| js_err(format!("locked chord proposals serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Build harmonic-change positions from caller-authored phrase pacing.
 #[wasm_bindgen]
 pub fn suggest_phrase_harmony(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2927,6 +3038,7 @@ pub fn suggest_phrase_harmony(score_json: &str, request_json: &str) -> Result<St
         .map_err(|error| js_err(format!("phrase harmony serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Assess each proposed harmony against the strict built-in preset engine.
 #[wasm_bindgen]
 pub fn assess_chord_presets(score_json: &str, request_json: &str) -> Result<String, JsValue> {
@@ -2937,6 +3049,7 @@ pub fn assess_chord_presets(score_json: &str, request_json: &str) -> Result<Stri
         .map_err(|error| js_err(format!("chord preset assessment serialization failed: {error}")))
 }
 
+#[cfg(feature = "unstable-arrangement")]
 /// Replay a persisted chord proposal through an independently selected preset.
 #[wasm_bindgen]
 pub fn arrange_from_chord_proposal(
@@ -3095,13 +3208,15 @@ impl ScoreEngine {
             parse_json(start_json, "harmony range start", MAX_SMALL_JSON_BYTES)?;
         let end: Option<acorde_core::NoteAddr> =
             parse_json(end_json, "harmony range end", MAX_SMALL_JSON_BYTES)?;
-        let command = acorde_core::Command::SetHarmonyRange(acorde_core::SetHarmonyRangeCmd {
-            part_index: start.part,
-            staff_index: start.staff,
-            measure_index: start.measure,
-            voice: start.voice,
-            note_index: start.note,
-            end,
+        let command = acorde_core::Command::SetHarmonyRange({
+            let mut value = acorde_core::SetHarmonyRangeCmd::default();
+            value.part_index = start.part;
+            value.staff_index = start.staff;
+            value.measure_index = start.measure;
+            value.voice = start.voice;
+            value.note_index = start.note;
+            value.end = end;
+            value
         });
         let hint = self.inner.apply(command).map_err(js_err)?;
         serde_json::to_string(&hint).map_err(|e| js_err(format!("hint serialization failed: {e}")))
@@ -3140,16 +3255,18 @@ impl ScoreEngine {
     ) -> Result<String, JsValue> {
         let addr: acorde_core::NoteAddr =
             parse_json(note_json, "note placement address", MAX_SMALL_JSON_BYTES)?;
-        let command = acorde_core::Command::SetNotePlacement(acorde_core::SetNotePlacementCmd {
-            part_index: addr.part,
-            staff_index: addr.staff,
-            measure_index: addr.measure,
-            voice: addr.voice,
-            note_index: addr.note,
-            offset_x,
-            offset_y,
-            relative_x,
-            relative_y,
+        let command = acorde_core::Command::SetNotePlacement({
+            let mut value = acorde_core::SetNotePlacementCmd::default();
+            value.part_index = addr.part;
+            value.staff_index = addr.staff;
+            value.measure_index = addr.measure;
+            value.voice = addr.voice;
+            value.note_index = addr.note;
+            value.offset_x = offset_x;
+            value.offset_y = offset_y;
+            value.relative_x = relative_x;
+            value.relative_y = relative_y;
+            value
         });
         let hint = self.inner.apply(command).map_err(js_err)?;
         serde_json::to_string(&hint).map_err(|e| js_err(format!("hint serialization failed: {e}")))
@@ -3588,6 +3705,7 @@ mod tests {
         assert_eq!(output["quartets"].as_array().unwrap().len(), 3);
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn chord_plan_and_proposal_json_match_native_contracts() {
         let mut score = Score::new("chord plan JSON", 120, 4, 4, 0, 1);
@@ -3620,6 +3738,7 @@ mod tests {
         assert!(replay["arrangement"]["score"].is_object());
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn long_abc_melody_chord_proposals_replay_through_json_api() {
         for count in [129, 261] {
@@ -3839,30 +3958,19 @@ mod tests {
         grace.is_grace = true;
         score.parts[0].staves[0].measures[0].voices[2] = vec![grace, chord];
         score.parts[0].staves[0].measures[0].source_voice_numbers[2] = Some(7);
-        score.spanners.push(NotationSpanner {
-            id: "cross-staff-slur".into(),
-            kind: NotationSpannerKind::Slur,
-            start: NoteAddr {
+        score.spanners.push(NotationSpanner::new("cross-staff-slur", NotationSpannerKind::Slur, NoteAddr {
                 part: 0,
                 staff: 0,
                 measure: 0,
                 voice: 2,
                 note: 1,
-            },
-            end: NoteAddr {
+            }, NoteAddr {
                 part: 0,
                 staff: 0,
                 measure: 0,
                 voice: 2,
                 note: 1,
-            },
-            number: None,
-            line_type: None,
-            text: None,
-            placement: None,
-            ottava_size: None,
-            ottava_type: None,
-        });
+            }));
 
         let json = score_to_json(&score).expect("score serializes");
         let restored: Score = serde_json::from_str(&json).expect("score deserializes");
@@ -3908,46 +4016,45 @@ mod tests {
         engine
             .replace_score(&serde_json::to_string(&score).unwrap())
             .unwrap();
-        let chord = Command::SetChordSymbol(SetChordSymbolCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            chord: Some(ChordSymbol {
-                root: "C".into(),
-                kind: "major".into(),
-                bass: None,
-                placement: Some("above".into()),
-                extender: false,
-                harmonic_degree: None,
-                harmony_function: None,
-                harmony_type: None,
-                chord_ref: None,
-                written: None,
-                range_end: None,
-                degrees: Vec::new(),
-            }),
+        let chord = Command::SetChordSymbol({
+            let mut value = SetChordSymbolCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.chord = Some({
+                let mut value = ChordSymbol::default();
+                value.root = "C".into();
+                value.kind = "major".into();
+                value.placement = Some("above".into());
+                value
+            });
+            value
         });
-        let grace = Command::SetGrace(SetGraceCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            is_grace: true,
-            slash: true,
+        let grace = Command::SetGrace({
+            let mut value = SetGraceCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.is_grace = true;
+            value.slash = true;
+            value
         });
-        let cross_staff = Command::SetCrossStaff(SetCrossStaffCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            placement: Some(CrossStaff {
+        let cross_staff = Command::SetCrossStaff({
+            let mut value = SetCrossStaffCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.placement = Some(CrossStaff {
                 target_staff: 1,
                 target_voice: Some(1),
-            }),
+            });
+            value
         });
 
         for command in [chord, grace, cross_staff] {
@@ -3994,41 +4101,36 @@ mod tests {
         }
         score.parts[0].staves[0].measures[0].source_voice_numbers[0] = Some(7);
 
-        let spanner = NotationSpanner {
-            id: "wasm-cross-staff".into(),
-            kind: NotationSpannerKind::Slur,
-            start: NoteAddr {
+        let spanner = {
+            let mut value = NotationSpanner::new("wasm-cross-staff", NotationSpannerKind::Slur, NoteAddr {
                 part: 0,
                 staff: 0,
                 measure: 0,
                 voice: 0,
                 note: 0,
-            },
-            end: NoteAddr {
+            }, NoteAddr {
                 part: 0,
                 staff: 1,
                 measure: 0,
                 voice: 0,
                 note: 0,
-            },
-            number: Some(1),
-            line_type: None,
-            text: None,
-            placement: None,
-            ottava_size: None,
-            ottava_type: None,
+            });
+            value.number = Some(1);
+            value
         };
-        let insertion = Command::AddNote(AddNoteCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            position: 0,
-            pitch: Some(Pitch::new(Step::D, 4)),
-            duration: Duration::Quarter,
-            dot_count: 0,
-            is_rest: false,
-            tuplet: None,
+        let insertion = Command::AddNote({
+            let mut value = AddNoteCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.position = 0;
+            value.pitch = Some(Pitch::new(Step::D, 4));
+            value.duration = Duration::Quarter;
+            value.dot_count = 0;
+            value.is_rest = false;
+            value.tuplet = None;
+            value
         });
 
         let mut engine = ScoreEngine::new();
@@ -4060,13 +4162,15 @@ mod tests {
 
     #[test]
     fn tab_position_command_roundtrips_through_json() {
-        let command = acorde_core::Command::SetTabPosition(acorde_core::SetTabPositionCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            position: Some(acorde_core::TabPosition { string: 2, fret: 3 }),
+        let command = acorde_core::Command::SetTabPosition({
+            let mut value = acorde_core::SetTabPositionCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.position = Some(acorde_core::TabPosition { string: 2, fret: 3 });
+            value
         });
         let json = serde_json::to_string(&command).unwrap();
         let decoded: acorde_core::Command = serde_json::from_str(&json).unwrap();
@@ -4076,12 +4180,14 @@ mod tests {
     #[test]
     fn part_reorder_command_is_available_through_json_engine_api() {
         let mut engine = ScoreEngine::new();
-        let add = acorde_core::Command::AddPart(acorde_core::AddPartCmd {
-            name: "Flute".into(),
-            short_name: "Fl.".into(),
-            clefs: vec!["Treble".into()],
-            midi_channel: 1,
-            midi_program: 73,
+        let add = acorde_core::Command::AddPart({
+            let mut value = acorde_core::AddPartCmd::default();
+            value.name = "Flute".into();
+            value.short_name = "Fl.".into();
+            value.clefs = vec!["Treble".into()];
+            value.midi_channel = 1;
+            value.midi_program = 73;
+            value
         });
         engine.apply(&serde_json::to_string(&add).unwrap()).unwrap();
         let reorder =
@@ -4098,17 +4204,7 @@ mod tests {
         let mut engine = ScoreEngine::new();
         let score_text = acorde_core::Command::SetScoreText(acorde_core::SetScoreTextCmd {
             text_index: 0,
-            text: Some(acorde_core::StyledText {
-            enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "dolce".into(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            }),
+            text: Some(acorde_core::StyledText::new(acorde_core::TextStyle::Expression, "dolce")),
         });
         engine
             .apply(&serde_json::to_string(&score_text).unwrap())
@@ -4214,22 +4310,14 @@ mod tests {
 
     #[test]
     fn measure_text_command_is_available_through_json_engine_api() {
-        let command = acorde_core::Command::SetMeasureText(acorde_core::SetMeasureTextCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            text_index: 0,
-            text: Some(acorde_core::StyledText {
-            enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::RehearsalMark,
-                text: "A".to_owned(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            }),
+        let command = acorde_core::Command::SetMeasureText({
+            let mut value = acorde_core::SetMeasureTextCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.text_index = 0;
+            value.text = Some(acorde_core::StyledText::new(acorde_core::TextStyle::RehearsalMark, "A".to_owned()));
+            value
         });
         let command_json = serde_json::to_string(&command).unwrap();
         let mut engine = ScoreEngine::new();
@@ -4251,16 +4339,11 @@ mod tests {
     fn score_text_command_is_available_through_json_engine_api() {
         let command = acorde_core::Command::SetScoreText(acorde_core::SetScoreTextCmd {
             text_index: 0,
-            text: Some(acorde_core::StyledText {
-            enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "Prelude".to_owned(),
-                placement: None,
-                offset_x: Some(12.0),
-                offset_y: Some(-8.0),
-                relative_x: None,
-                relative_y: None,
+            text: Some({
+                let mut value = acorde_core::StyledText::new(acorde_core::TextStyle::Expression, "Prelude".to_owned());
+                value.offset_x = Some(12.0);
+                value.offset_y = Some(-8.0);
+                value
             }),
         });
         let command_json = serde_json::to_string(&command).unwrap();
@@ -4289,19 +4372,12 @@ mod tests {
             acorde_core::Duration::Whole,
         )];
         score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol =
-            Some(acorde_core::ChordSymbol {
-                root: "C".to_owned(),
-                kind: "major".to_owned(),
-                bass: None,
-                placement: None,
-                extender: true,
-                harmonic_degree: None,
-                harmony_function: None,
-                harmony_type: None,
-                chord_ref: None,
-                written: None,
-                range_end: None,
-                degrees: Vec::new(),
+            Some({
+                let mut value = acorde_core::ChordSymbol::default();
+                value.root = "C".to_owned();
+                value.kind = "major".to_owned();
+                value.extender = true;
+                value
             });
 
         let mut engine = ScoreEngine::new();
@@ -4343,17 +4419,7 @@ mod tests {
         let mut after = before.clone();
         after.metadata.title = "After".to_string();
         after.settings.tempo_bpm = 96;
-        after.texts.push(acorde_core::StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: acorde_core::TextStyle::Expression,
-            text: "Prelude".to_owned(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        });
+        after.texts.push(acorde_core::StyledText::new(acorde_core::TextStyle::Expression, "Prelude".to_owned()));
         let patches = acorde_core::score_patch(&before, &after);
         let json = serde_json::to_string(&patches).unwrap();
         let decoded: Vec<acorde_core::ScorePatch> = serde_json::from_str(&json).unwrap();
@@ -4366,16 +4432,18 @@ mod tests {
     #[test]
     fn stateless_command_boundary_returns_changed_score_and_hint() {
         let score = Score::default();
-        let command = acorde_core::Command::SetNotePlacement(acorde_core::SetNotePlacementCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            offset_x: Some(8.0),
-            offset_y: Some(-2.0),
-            relative_x: None,
-            relative_y: None,
+        let command = acorde_core::Command::SetNotePlacement({
+            let mut value = acorde_core::SetNotePlacementCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.offset_x = Some(8.0);
+            value.offset_y = Some(-2.0);
+            value.relative_x = None;
+            value.relative_y = None;
+            value
         });
         let result = apply_score_command(
             &serde_json::to_string(&score).unwrap(),
@@ -4399,12 +4467,14 @@ mod tests {
             vec![Note::new(Pitch::new(Step::C, 5), Duration::Whole)];
         score.parts[0].staves[1].measures[0].voices[0] =
             vec![Note::new(Pitch::new(Step::E, 3), Duration::Whole)];
-        let command = Command::ImplodeStaves(ImplodeStavesCmd {
-            part_index: 0,
-            source_staves: vec![0, 1],
-            target_staff: 0,
-            start_measure: 0,
-            end_measure: 0,
+        let command = Command::ImplodeStaves({
+            let mut value = ImplodeStavesCmd::default();
+            value.part_index = 0;
+            value.source_staves = vec![0, 1];
+            value.target_staff = 0;
+            value.start_measure = 0;
+            value.end_measure = 0;
+            value
         });
         let result = plan_structural_change(
             &serde_json::to_string(&score).unwrap(),
@@ -4726,6 +4796,7 @@ mod tests {
         assert_ne!(copied.id, original.id);
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn native_web_theory_and_score_helpers_use_the_same_json_contract() {
         let score = parse_abc("X:1\nT:Theory\nM:4/4\nL:1/4\nK:C\nCEGc|\n").unwrap();
@@ -4792,6 +4863,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn guided_accordion_json_matches_native_event_timing() {
         let mut score = acorde_core::Score::new("guided", 120, 4, 4, 0, 1);
@@ -4829,6 +4901,7 @@ mod tests {
         assert_eq!(web.generated_notes, native.generated_notes);
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn viewer_json_replays_reparsed_abc_and_keeps_repeated_chord_phase() {
         let abc = "X:1\nM:4/4\nL:1/4\nQ:1/4=60\nK:C\nC E G c|";
@@ -4878,6 +4951,7 @@ mod tests {
         assert_eq!(events(&replay_score), events(native.score.as_ref().unwrap()));
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn layered_accordion_json_matches_native_events_and_provenance() {
         let mut score = acorde_core::Score::new("layered", 120, 4, 4, 0, 1);
@@ -4923,6 +4997,7 @@ mod tests {
         assert_eq!(events(web.score.as_ref().unwrap()), events(native.score.as_ref().unwrap()));
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn preset_json_matches_native_seeded_selection_and_replay() {
         let mut score = acorde_core::Score::new("preset", 120, 4, 4, 0, 1);
@@ -4970,6 +5045,7 @@ mod tests {
         assert_eq!(capabilities.contract_version, web.contract_version);
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn standard_bass_chord_candidates_json_matches_native() {
         use acorde_core::model::standard_bass::{standard_bass_candidates, standard_bass_request_for_chord, StandardBassProfile, StandardBassCandidate};
@@ -4983,6 +5059,7 @@ mod tests {
         assert_eq!(actual[0].chord_button_id, "Em");
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn free_bass_json_preserves_events_and_required_instrument() {
         let mut score = acorde_core::Score::new("split", 90, 4, 4, 0, 1);
@@ -4996,6 +5073,7 @@ mod tests {
         assert!(result.requires_performer_review);
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[test]
     fn accordion_reduction_json_matches_native_provenance() {
         let mut score = acorde_core::Score::new("reduction", 120, 4, 4, 0, 1);
@@ -5162,7 +5240,11 @@ mod wasm_tests {
     #[wasm_bindgen_test]
     fn measured_print_browser_uses_supplied_font_and_preserves_verses() {
         let score = acorde_io::parse_mxl(include_bytes!("../../../tests/fixtures/openscore_lieder_aloha_oe.mxl")).unwrap();
-        let config = acorde_layout::PrintConfig { measures_per_system: 8, ..Default::default() };
+        let config = {
+            let mut value = acorde_layout::PrintConfig::default();
+            value.measures_per_system = 8;
+            value
+        };
         let font = include_bytes!("../../render-svg/tests/fixtures/Tuffy.ttf");
         let output = engrave_print_pages(&serde_json::to_string(&score).unwrap(),
             &serde_json::to_string(&config).unwrap(), font).unwrap();
@@ -5178,6 +5260,7 @@ mod wasm_tests {
             &serde_json::to_string(&config).unwrap(), &[]).is_err());
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn browser_chord_plan_proposals_replay_and_render() {
         let mut score = Score::new("chord proposals browser", 120, 4, 4, 0, 1);
@@ -5203,6 +5286,7 @@ mod wasm_tests {
         assert!(!to_playback_events_ex(&arranged, "{}").unwrap().is_empty());
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn browser_long_abc_chord_proposals_are_replayable() {
         let abc = format!("X:1\nM:4/4\nL:1/4\nK:C\n{}", "C D E F|".repeat(261));
@@ -5304,6 +5388,7 @@ mod wasm_tests {
         assert!(render_score_svg(&score_json, "{}").unwrap().contains("acorde-flag"));
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn layered_arrangement_renders_plays_and_exports_in_viewer() {
         let mut source = Score::new("layered browser", 120, 4, 4, 0, 1);
@@ -5334,10 +5419,12 @@ mod wasm_tests {
             source.parts[0].staves[0].measures[0].voices[0][0].pitches);
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     mod standard_bass_staves_fixture {
         include!("../../../tests/fixtures/arrangement/standard_bass_staves.rs");
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn browser_standard_bass_presets_preserve_playback_and_render_three_staves() {
         let baseline: std::collections::BTreeMap<String, Vec<(f64, f64, u8)>> =
@@ -5374,6 +5461,7 @@ mod wasm_tests {
         }
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn browser_nine_eight_preset_writes_bass_staff_and_playback() {
         let source = parse_abc("X:1\nM:9/8\nL:1/8\nK:C\nC3 C3 C3 |]").unwrap();
@@ -5397,6 +5485,7 @@ mod wasm_tests {
         }
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn preset_choose_shuffle_replay_and_render_in_viewer() {
         let mut source = Score::new("presets browser", 120, 4, 4, 0, 1);
@@ -5691,10 +5780,11 @@ mod wasm_tests {
                 value: 88,
             });
         let options = acorde_core::PlaybackOptions::default();
-        let request = acorde_core::OfflineRenderRequest {
-            sample_rate_hz: 48_000,
-            release_tail_millis: 100,
-            ..Default::default()
+        let request = {
+            let mut value = acorde_core::OfflineRenderRequest::default();
+            value.sample_rate_hz = 48_000;
+            value.release_tail_millis = 100;
+            value
         };
         let score_json = serde_json::to_string(&score).unwrap();
         let options_json = serde_json::to_string(&options).unwrap();
@@ -5741,15 +5831,14 @@ mod wasm_tests {
             normal_notes: 2,
         });
         score.parts[0].staves[0].measures[0].voices[0] = vec![note];
-        let command = acorde_core::Command::ScaleVoiceRange(acorde_core::ScaleVoiceRangeCmd {
-            part_index: 0,
-            staff_index: 0,
-            voice: 0,
-            start_measure: 0,
-            end_measure: 0,
-            scale: acorde_core::DurationScale::Half,
-            tuplet_policy: acorde_core::TupletScalePolicy::PreserveRatio,
-        });
+        let command = acorde_core::Command::ScaleVoiceRange(acorde_core::ScaleVoiceRangeCmd::new(
+            0,
+            0,
+            0,
+            0,
+            0,
+            acorde_core::DurationScale::Half,
+        ));
         let score_json = serde_json::to_string(&score).unwrap();
         let command_json = serde_json::to_string(&command).unwrap();
         let mut wasm: serde_json::Value =
@@ -5873,17 +5962,7 @@ mod wasm_tests {
         let mut score = Score::new("preflight", 120, 4, 4, 0, 1);
         score.parts[0].staves[0].measures[0]
             .texts
-            .push(acorde_core::StyledText {
-            enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "bad\u{1}".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            });
+            .push(acorde_core::StyledText::new(acorde_core::TextStyle::Expression, "bad\u{1}".to_string()));
         let score_json = serde_json::to_string(&score).unwrap();
         let report = render_preflight(&score_json).unwrap();
         assert!(report.contains("InvalidXmlCharacter"));

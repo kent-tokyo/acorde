@@ -14,6 +14,7 @@ pub const STRUCTURAL_CHANGE_PLAN_CONTRACT_VERSION: u32 = 1;
 /// The reason a structural command cannot safely be applied.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum StructuralChangeDiagnosticKind {
     Conflict,
     Unsupported,
@@ -30,6 +31,7 @@ pub struct StructuralChangeDiagnostic {
 
 /// The resulting editable voice structure for one physical measure.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct StructuralMeasureStructure {
     pub part: usize,
     pub staff: usize,
@@ -46,6 +48,7 @@ pub struct StructuralMeasureStructure {
 /// whose voice structure changes.  A false plan never exposes a partial score:
 /// it contains diagnostics only.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct StructuralChangePlan {
     pub contract_version: u32,
     pub command_key: String,

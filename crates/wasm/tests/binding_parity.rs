@@ -5,7 +5,9 @@
 //! Bindings return the native result serialized as JSON, so a browser host gets the same
 //! answer as a native caller.
 
-use serde_json::{Value, json};
+#[cfg(feature = "unstable-arrangement")]
+use serde_json::Value;
+use serde_json::json;
 
 fn score_json() -> String {
     acorde_wasm::parse_abc("X:1\nM:4/4\nL:1/4\nK:C\nC E G2 | z4 | F A c2 | z4 | G B d f | c4 |\n")
@@ -43,6 +45,7 @@ fn page_turn_plans_match_the_native_plan() {
     assert_eq!(bound, serde_json::to_string(&native).unwrap());
 }
 
+#[cfg(feature = "unstable-arrangement")]
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
 #[cfg_attr(not(target_arch = "wasm32"), test)]
 fn readable_standard_bass_sections_match_the_native_arrangement() {
@@ -73,6 +76,7 @@ fn readable_standard_bass_sections_match_the_native_arrangement() {
     assert_eq!(bound, native);
 }
 
+#[cfg(feature = "unstable-arrangement")]
 fn strip_ids(value: &mut Value) {
     match value {
         Value::Object(map) => {

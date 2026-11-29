@@ -4,6 +4,7 @@ use crate::{FontMetricsError, TextFont};
 use std::fmt::Write as _;
 
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum OutlineTextError {
     #[error("generated page XML is invalid: {0}")]
     Xml(#[from] roxmltree::Error),

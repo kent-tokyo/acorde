@@ -176,13 +176,15 @@ fn parse_mei_chord_member(event: &BytesStart<'_>) -> ChordDefinitionMember {
         }
         _ => None,
     };
-    ChordDefinitionMember {
-        id: attr(event, b"xml:id").or_else(|| attr(event, b"id")),
-        pitch,
-        tab_string: attr(event, b"tab.string").and_then(|value| value.parse::<u8>().ok()),
-        tab_course: attr(event, b"tab.course").and_then(|value| value.parse::<u8>().ok()),
-        tab_fret: attr(event, b"tab.fret").and_then(|value| value.parse::<u16>().ok()),
-        fingering: attr(event, b"tab.fing").and_then(|value| value.parse::<u8>().ok()),
+    {
+        let mut value = ChordDefinitionMember::default();
+        value.id = attr(event, b"xml:id").or_else(|| attr(event, b"id"));
+        value.pitch = pitch;
+        value.tab_string = attr(event, b"tab.string").and_then(|value| value.parse::<u8>().ok());
+        value.tab_course = attr(event, b"tab.course").and_then(|value| value.parse::<u8>().ok());
+        value.tab_fret = attr(event, b"tab.fret").and_then(|value| value.parse::<u16>().ok());
+        value.fingering = attr(event, b"tab.fing").and_then(|value| value.parse::<u8>().ok());
+        value
     }
 }
 
@@ -243,12 +245,14 @@ fn parse_mei_figured_bass_figure(value: &str, extender: bool) -> FiguredBassFigu
     } else {
         (remainder, prefix, None)
     };
-    FiguredBassFigure {
-        number: number.to_string(),
-        alter,
-        prefix,
-        suffix,
-        extender,
+    {
+        let mut value = FiguredBassFigure::default();
+        value.number = number.to_string();
+        value.alter = alter;
+        value.prefix = prefix;
+        value.suffix = suffix;
+        value.extender = extender;
+        value
     }
 }
 
@@ -2151,17 +2155,17 @@ pub fn parse_mei(text: &str) -> Result<Score, Error> {
                         if let Some(previous) = current_chord_definition.take() {
                             score.chord_definitions.push(previous);
                         }
-                        let definition = ChordDefinition {
-                            id: attr(&event, b"xml:id").or_else(|| attr(&event, b"id")),
-                            label: attr(&event, b"label"),
-                            kind: attr(&event, b"type"),
-                            fret_position: attr(&event, b"tab.pos")
+                        let definition = {
+                            let mut value = ChordDefinition::default();
+                            value.id = attr(&event, b"xml:id").or_else(|| attr(&event, b"id"));
+                            value.label = attr(&event, b"label");
+                            value.kind = attr(&event, b"type");
+                            value.fret_position = attr(&event, b"tab.pos")
                                 .or_else(|| attr(&event, b"pos"))
-                                .and_then(|value| value.parse::<u32>().ok()),
-                            tab_strings: attr(&event, b"tab.strings"),
-                            tab_courses: attr(&event, b"tab.courses"),
-                            members: Vec::new(),
-                            barres: Vec::new(),
+                                .and_then(|value| value.parse::<u32>().ok());
+                            value.tab_strings = attr(&event, b"tab.strings");
+                            value.tab_courses = attr(&event, b"tab.courses");
+                            value
                         };
                         current_chord_definition = Some(definition);
                     }
@@ -2172,14 +2176,16 @@ pub fn parse_mei(text: &str) -> Result<Score, Error> {
                     }
                     b"barre" => {
                         if let Some(definition) = current_chord_definition.as_mut() {
-                            definition.barres.push(ChordBarre {
-                                start_member: attr(&event, b"startid"),
-                                end_member: attr(&event, b"endid"),
-                                fret: attr(&event, b"fret")
+                            definition.barres.push({
+                                let mut value = ChordBarre::default();
+                                value.start_member = attr(&event, b"startid");
+                                value.end_member = attr(&event, b"endid");
+                                value.fret = attr(&event, b"fret")
                                     .or_else(|| attr(&event, b"tab.fret"))
-                                    .and_then(|value| value.parse::<u16>().ok()),
-                                label: attr(&event, b"label"),
-                                kind: attr(&event, b"type"),
+                                    .and_then(|value| value.parse::<u16>().ok());
+                                value.label = attr(&event, b"label");
+                                value.kind = attr(&event, b"type");
+                                value
                             });
                         }
                     }
@@ -2988,16 +2994,11 @@ pub fn parse_mei(text: &str) -> Result<Score, Error> {
                             .and_then(|staff| staff.measures.get_mut(measure_index))
                     {
                         // Words in a `<dynam>` (Verovio writes cresc. and dim. there).
-                        measure.texts.push(StyledText {
-                            enclosure: None,
-                            position_beats: None,
-                            style: TextStyle::Expression,
-                            text: text.to_string(),
-                            placement,
-                            offset_x: None,
-                            offset_y: None,
-                            relative_x: None,
-                            relative_y: None,
+                        measure.texts.push({
+                            let mut value =
+                                StyledText::new(TextStyle::Expression, text.to_string());
+                            value.placement = placement;
+                            value
                         });
                     }
                     match (dynam_anchor.take(), dynamic) {
@@ -3088,15 +3089,16 @@ pub fn parse_mei(text: &str) -> Result<Score, Error> {
                                     end_id: harm_end_id.take(),
                                     timestamp: harm_tstamp,
                                     end_timestamp: harm_tstamp2.clone(),
-                                    chord: ChordSymbol {
-                                        placement: harm_placement.clone(),
-                                        extender: harm_extender,
-                                        harmonic_degree: harm_degree.clone(),
-                                        harmony_function: harm_function.clone(),
-                                        harmony_type: harm_type.clone(),
-                                        chord_ref: harm_chord_ref.clone(),
-                                        written: None,
-                                        ..chord
+                                    chord: {
+                                        let mut value = chord;
+                                        value.placement = harm_placement.clone();
+                                        value.extender = harm_extender;
+                                        value.harmonic_degree = harm_degree.clone();
+                                        value.harmony_function = harm_function.clone();
+                                        value.harmony_type = harm_type.clone();
+                                        value.chord_ref = harm_chord_ref.clone();
+                                        value.written = None;
+                                        value
                                     },
                                     label: text.to_string(),
                                     staff: current_staff,
@@ -3105,17 +3107,10 @@ pub fn parse_mei(text: &str) -> Result<Score, Error> {
                             } else {
                                 score.parts[0].staves[current_staff].measures[measure_index]
                                     .texts
-                                    .push(StyledText {
-                                        enclosure: None,
-                                        position_beats: None,
-                                        style: TextStyle::ChordSymbol,
-                                        text: text.to_string(),
-                                        placement: None,
-                                        offset_x: None,
-                                        offset_y: None,
-                                        relative_x: None,
-                                        relative_y: None,
-                                    });
+                                    .push(StyledText::new(
+                                        TextStyle::ChordSymbol,
+                                        text.to_string(),
+                                    ));
                             }
                         }
                     }
@@ -3145,17 +3140,9 @@ pub fn parse_mei(text: &str) -> Result<Score, Error> {
                         if !text.is_empty() {
                             let measure =
                                 &mut score.parts[0].staves[current_staff].measures[measure_index];
-                            measure.texts.push(StyledText {
-                                enclosure: None,
-                                position_beats: None,
-                                style: TextStyle::FiguredBass,
-                                text,
-                                placement: None,
-                                offset_x: None,
-                                offset_y: None,
-                                relative_x: None,
-                                relative_y: None,
-                            });
+                            measure
+                                .texts
+                                .push(StyledText::new(TextStyle::FiguredBass, text));
                             if !figured_bass_figures.is_empty() {
                                 measure.figured_bass = figured_bass_figures.clone();
                             }
@@ -3198,16 +3185,10 @@ pub fn parse_mei(text: &str) -> Result<Score, Error> {
                                 .get_mut(staff)
                                 .and_then(|staff| staff.measures.get_mut(measure_index))
                         {
-                            measure.texts.push(StyledText {
-                                enclosure: None,
-                                position_beats: None,
-                                style,
-                                text: text.to_string(),
-                                placement,
-                                offset_x: None,
-                                offset_y: None,
-                                relative_x: None,
-                                relative_y: None,
+                            measure.texts.push({
+                                let mut value = StyledText::new(style, text.to_string());
+                                value.placement = placement;
+                                value
                             });
                         }
                     } else if let Some(measure_index) = current_measure {
@@ -3228,16 +3209,13 @@ pub fn parse_mei(text: &str) -> Result<Score, Error> {
                                 if measure.expression_text.is_none() {
                                     measure.expression_text = Some(text.to_string());
                                 } else {
-                                    measure.texts.push(StyledText {
-                                        enclosure: None,
-                                        position_beats: None,
-                                        style: TextStyle::Expression,
-                                        text: text.to_string(),
-                                        placement,
-                                        offset_x: None,
-                                        offset_y: None,
-                                        relative_x: None,
-                                        relative_y: None,
+                                    measure.texts.push({
+                                        let mut value = StyledText::new(
+                                            TextStyle::Expression,
+                                            text.to_string(),
+                                        );
+                                        value.placement = placement;
+                                        value
                                     });
                                 }
                             }
@@ -3706,17 +3684,9 @@ fn apply_pending_harm_symbols(
             .get_mut(pending.staff)
             .and_then(|staff| staff.measures.get_mut(pending.measure))
         {
-            measure.texts.push(StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: TextStyle::ChordSymbol,
-                text: pending.label,
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            });
+            measure
+                .texts
+                .push(StyledText::new(TextStyle::ChordSymbol, pending.label));
         }
     }
 }
@@ -4133,6 +4103,7 @@ fn mei_requested_accid(pitch: &Pitch, display: AccidentalDisplay) -> Option<Stri
         AccidentalDisplay::Cautionary => r#" func="caution""#,
         AccidentalDisplay::Parenthesized => r#" enclose="paren""#,
         AccidentalDisplay::Editorial => r#" func="edit""#,
+        _ => "",
     };
     let accid = match (pitch.alter, pitch.microtone_cents) {
         (0, 50) => "qs",
@@ -4670,6 +4641,7 @@ fn mei_staff_group_symbol(symbol: &PartGroupSymbol) -> &'static str {
         PartGroupSymbol::Brace => "brace",
         PartGroupSymbol::Line => "line",
         PartGroupSymbol::Bracket => "bracket",
+        _ => "none",
     }
 }
 
@@ -5025,6 +4997,7 @@ fn mei_beam_groups(states: &[BeamState], tuplets: &[(usize, usize)]) -> Vec<(usi
                 }
             }
             BeamState::None | BeamState::BeginEnd => start = None,
+            _ => start = None,
         }
     }
     groups.retain(|&(first, last)| {
@@ -5044,6 +5017,7 @@ fn mei_text_style_type(style: &TextStyle) -> Option<&'static str> {
         TextStyle::RehearsalMark => "acorde-rehearsal",
         TextStyle::Generic => "acorde-generic",
         TextStyle::ChordSymbol | TextStyle::FiguredBass => return None,
+        _ => "acorde-generic",
     })
 }
 
@@ -6049,6 +6023,7 @@ fn mei_barline(barline: Barline) -> &'static str {
         Barline::Dashed => "dashed",
         Barline::Dotted => "dotted",
         Barline::Normal => "single",
+        _ => "single",
     }
 }
 
@@ -6363,19 +6338,17 @@ mod tests {
         let note = &report.score.parts[0].staves[0].measures[0].voices[0][0];
         assert_eq!(
             note.chord_symbol,
-            Some(ChordSymbol {
-                root: "C".to_string(),
-                kind: "dominant".to_string(),
-                bass: Some("E".to_string()),
-                placement: Some("above".to_string()),
-                extender: false,
-                harmonic_degree: Some("V7".to_string()),
-                harmony_function: Some("D".to_string()),
-                harmony_type: Some("roman".to_string()),
-                chord_ref: Some("#harmonychordA".to_string()),
-                written: None,
-                range_end: None,
-                degrees: vec![
+            Some({
+                let mut value = ChordSymbol::default();
+                value.root = "C".to_string();
+                value.kind = "dominant".to_string();
+                value.bass = Some("E".to_string());
+                value.placement = Some("above".to_string());
+                value.harmonic_degree = Some("V7".to_string());
+                value.harmony_function = Some("D".to_string());
+                value.harmony_type = Some("roman".to_string());
+                value.chord_ref = Some("#harmonychordA".to_string());
+                value.degrees = vec![
                     ChordDegree {
                         value: 9,
                         alter: 1,
@@ -6391,7 +6364,8 @@ mod tests {
                         alter: 0,
                         kind: "subtract".to_string(),
                     },
-                ],
+                ];
+                value
             })
         );
         let serialized = serialize_mei(&report.score).expect("MEI structured harm serializes");
@@ -6922,16 +6896,10 @@ mod tests {
     #[test]
     fn typed_measure_texts_round_trip_as_dir() {
         let mut score = Score::new("texts", 120, 4, 4, 0, 1);
-        score.parts[0].staves[0].measures[0].texts.push(StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::Technique,
-            text: "pizz. & sul tasto".into(),
-            placement: Some("above".into()),
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
+        score.parts[0].staves[0].measures[0].texts.push({
+            let mut value = StyledText::new(TextStyle::Technique, "pizz. & sul tasto");
+            value.placement = Some("above".into());
+            value
         });
         let export = crate::serialize_mei_with_report(&score).expect("texts export");
         assert!(export.diagnostics.is_empty(), "{:?}", export.diagnostics);
@@ -7448,26 +7416,15 @@ mod tests {
         let measure = &report.score.parts[0].staves[0].measures[0];
         assert_eq!(
             measure.texts,
-            vec![StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: TextStyle::FiguredBass,
-                text: "6".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            }]
+            vec![StyledText::new(TextStyle::FiguredBass, "6".to_string())]
         );
         assert_eq!(
             measure.figured_bass,
-            vec![FiguredBassFigure {
-                number: "6".to_string(),
-                alter: None,
-                prefix: None,
-                suffix: None,
-                extender: true,
+            vec![{
+                let mut value = FiguredBassFigure::default();
+                value.number = "6".to_string();
+                value.extender = true;
+                value
             }]
         );
         let serialized = serialize_mei(&report.score).expect("MEI figured bass serializes");

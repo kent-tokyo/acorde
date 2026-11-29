@@ -60,19 +60,12 @@ pub(crate) fn parse_chord_label(value: &str) -> Option<ChordSymbol> {
     {
         return None;
     }
-    let mut symbol = ChordSymbol {
-        root: format!("{step}{accidental}"),
-        kind: kind.to_string(),
-        bass: bass.map(ToString::to_string),
-        placement: None,
-        extender: false,
-        harmonic_degree: None,
-        harmony_function: None,
-        harmony_type: None,
-        chord_ref: None,
-        written: None,
-        range_end: None,
-        degrees: Vec::new(),
+    let mut symbol = {
+        let mut value = ChordSymbol::default();
+        value.root = format!("{step}{accidental}");
+        value.kind = kind.to_string();
+        value.bass = bass.map(ToString::to_string);
+        value
     };
     let base = acorde_core::expand_harmony(&symbol).ok();
     symbol.degrees = degrees

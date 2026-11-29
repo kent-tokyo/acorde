@@ -10,6 +10,7 @@ use std::fmt;
 
 /// A structural error found by [`validate`].
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ValidationError {
     /// The score has no parts to validate.
     EmptyScore,
@@ -184,6 +185,7 @@ pub enum SpannerEndpoint {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum TablatureValidationReason {
     InvalidLineCount {
         lines: u8,
@@ -207,6 +209,7 @@ pub enum TablatureValidationReason {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum StaffPresentationValidationReason {
     InvalidLineCount { lines: u8 },
     InvalidLineDistance { line_distance: f32 },
@@ -214,6 +217,7 @@ pub enum StaffPresentationValidationReason {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum InstrumentDefinitionValidationReason {
     EmptyId,
     InvalidStaffCount {
@@ -229,12 +233,14 @@ pub enum InstrumentDefinitionValidationReason {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum InstrumentRangeKind {
     Written,
     Sounding,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum PercussionInstrumentValidationReason {
     EmptyId,
     DuplicateId { first: usize },
@@ -244,6 +250,7 @@ pub enum PercussionInstrumentValidationReason {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ScoreViewValidationReason {
     EmptyIdOrName,
     DuplicateId {
@@ -287,6 +294,7 @@ pub enum ScoreViewValidationReason {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ObjectStyleValidationReason {
     InvalidValue {
         property: super::score::ViewStyleProperty,
@@ -297,6 +305,7 @@ pub enum ObjectStyleValidationReason {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum GuitarBendCurveValidationReason {
     TooManyPoints { count: usize },
     RequiresBendTechnique,
@@ -307,6 +316,7 @@ pub enum GuitarBendCurveValidationReason {
 
 /// A non-fatal advisory warning found by [`validate`].
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ValidationWarning {
     /// A measure's beat count is less than the time signature (incomplete bar).
     IncompleteBar {

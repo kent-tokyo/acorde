@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 #[path = "../../../tests/fixtures/arrangement/form_development_v2.rs"]
 mod fixture;
 

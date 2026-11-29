@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 #[path = "../../../tests/fixtures/arrangement/inner_voice_repeat.rs"]
 mod fixture;
 

@@ -92,28 +92,34 @@ mod tests {
 
     #[test]
     fn fixed_obstacles_preserve_geometry_and_dominate_later_passes() {
-        let source = GlyphPlacement {
-            resource_key: "dynamic:0".into(),
-            metrics: GlyphMetrics {
-                advance_mm: 0.0,
-                left_mm: -2.0,
-                top_mm: -3.0,
-                width_mm: 4.0,
-                height_mm: 6.0,
-            },
-            x_mm: 10.0,
-            y_mm: 20.0,
-            priority: 1,
+        let source = {
+            let mut value = GlyphPlacement::default();
+            value.resource_key = "dynamic:0".into();
+            value.metrics = {
+                let mut value = GlyphMetrics::default();
+                value.advance_mm = 0.0;
+                value.left_mm = -2.0;
+                value.top_mm = -3.0;
+                value.width_mm = 4.0;
+                value.height_mm = 6.0;
+                value
+            };
+            value.x_mm = 10.0;
+            value.y_mm = 20.0;
+            value.priority = 1;
+            value
         };
 
         let mut owner = CollisionOwner::with_fixed_obstacles(std::slice::from_ref(&source));
         owner.push(
-            GlyphPlacement {
-                resource_key: "later".into(),
-                metrics: source.metrics,
-                x_mm: 10.0,
-                y_mm: 20.0,
-                priority: 1,
+            {
+                let mut value = GlyphPlacement::default();
+                value.resource_key = "later".into();
+                value.metrics = source.metrics;
+                value.x_mm = 10.0;
+                value.y_mm = 20.0;
+                value.priority = 1;
+                value
             },
             GlyphCollisionClass::Annotation,
             GlyphCollisionDirection::Down,

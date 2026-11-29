@@ -33,19 +33,36 @@ CLOSED_ENUMS = {
     "acorde_core::model::score::HarpPedalPosition",
     "acorde_core::model::validate::SpannerEndpoint",
     "acorde_core::model::notation::HairpinKind",
+    "acorde_analysis::key_profiles::KeyMode",
+    "acorde_analysis::neo_riemannian::ChromaticMediant",
+    "acorde_analysis::neo_riemannian::HexatonicSystem",
+    "acorde_analysis::neo_riemannian::TriadQuality",
+    "acorde_analysis::serial::RowForm",
+    "acorde_analysis::set_theory::SetOrientation",
 }
 
-# acorde-core modules that implement opt-in arrangement features. They are
-# candidates for the experimental tier proposed in #497.
+# Structs with fewer public fields than this are small value records, such as
+# addresses and ranges. They stay exhaustive so consumers can build them with a
+# literal (#496).
+SMALL_RECORD_FIELDS = 5
+
+# Records at or above the size limit that still stay exhaustive.
+EXHAUSTIVE_RECORDS = {
+    "acorde_core::model::score::NoteAddr",
+}
+
+# acorde-core modules behind the `unstable-arrangement` feature (#497). Their
+# items carry no SemVer promise. `harmony_expansion` stays stable because
+# acorde-io's chord labels use it.
 ARRANGEMENT_MODULE_PREFIXES = (
     "accordion_", "arrange", "bass_line", "chord_plan", "chord_proposals",
     "chordal_pad", "countermelody", "cross_plan_form_proposals",
     "developed_form_proposals", "ensemble_", "free_bass", "harmony_arrangement",
-    "harmony_comping", "harmony_expansion", "harmony_groove_", "harmony_voicing",
+    "harmony_comping", "harmony_groove_", "harmony_voicing",
     "inner_voices", "instrument_plan", "integrated_arrangement_proposals",
-    "legacy_accompaniment", "melodic_insert", "performer_edition",
+    "legacy_accompaniment", "melodic_insert", "melody_composition", "performer_edition",
     "phrase_harmony", "phrase_melody", "profiled_chord_plan", "rhythm_engraving",
-    "rhythm_section", "standard_bass",
+    "reharmonization", "rhythm_section", "standard_bass",
 )
 
 
@@ -86,7 +103,7 @@ def has_constructor(index: dict, item_impls: list) -> bool:
 def tier(path: list[str]) -> str:
     if len(path) > 2 and path[0] == "acorde_core" and path[1] == "model":
         if path[2].startswith(ARRANGEMENT_MODULE_PREFIXES):
-            return "experimental-candidate"
+            return "experimental"
     return "stable"
 
 
@@ -113,6 +130,8 @@ def classify(index: dict, item: dict, kind: str, full_path: str) -> tuple[str, d
     facts["public_fields"] = len(fields)
     if stripped or not fields:
         return "no-action", facts
+    if len(fields) < SMALL_RECORD_FIELDS or full_path in EXHAUSTIVE_RECORDS:
+        return "small-record", facts
     traits = trait_impls(index, impls)
     facts["default"] = "Default" in traits
     facts["constructor"] = has_constructor(index, impls)
@@ -160,6 +179,8 @@ def main(argv: list[str] | None = None) -> int:
     report = {
         "schema_version": 1,
         "closed_enums": sorted(CLOSED_ENUMS),
+        "small_record_fields": SMALL_RECORD_FIELDS,
+        "exhaustive_records": sorted(EXHAUSTIVE_RECORDS),
         "summary": [
             {"tier": t, "kind": k, "decision": d, "count": n}
             for (t, k, d), n in sorted(summary.items())

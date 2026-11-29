@@ -639,16 +639,10 @@ impl Reader<'_> {
         if let Some(text) = text.filter(|text| !text.is_empty()) {
             let measure = &mut measures[measure_index];
             if !measure.texts.iter().any(|existing| existing.text == text) {
-                measure.texts.push(StyledText {
-                    enclosure: None,
-                    position_beats: None,
-                    style: TextStyle::Generic,
-                    text,
-                    placement: Some("above".to_string()),
-                    offset_x: None,
-                    offset_y: None,
-                    relative_x: None,
-                    relative_y: None,
+                measure.texts.push({
+                    let mut value = StyledText::new(TextStyle::Generic, text);
+                    value.placement = Some("above".to_string());
+                    value
                 });
             }
         }

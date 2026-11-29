@@ -149,6 +149,7 @@ pub(crate) fn plan_tuplet_with_display(
             }
         }
         acorde_core::TupletNumberDisplay::None => {}
+        _ => {}
     }
 
     // digit() has a 2-space control-point box and a 0.34-space stroke.

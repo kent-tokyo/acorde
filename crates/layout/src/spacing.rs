@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 /// A boundary following one measured item. Required and forbidden are hard constraints.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum BreakConstraint {
     #[default]
     Allowed,
@@ -28,6 +29,7 @@ pub struct MeasuredSystem {
 }
 
 #[derive(Debug, thiserror::Error, PartialEq)]
+#[non_exhaustive]
 pub enum SpacingError {
     #[error("invalid measured width at index {index}")]
     InvalidMeasurement { index: usize },

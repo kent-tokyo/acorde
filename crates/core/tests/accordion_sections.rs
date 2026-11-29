@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     AccordionAccompanimentSection as Section, AccordionBassMode, AccordionMelodicSchedule,
     AccordionMelodicSection, AccordionMelodicVoice, AccordionPattern as Pattern, Barline, Duration,

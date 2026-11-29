@@ -47,6 +47,7 @@ pub(crate) fn clef_bottom_line(clef: &Clef) -> Result<i32, RenderError> {
         // instrument identity remains in the score's percussion metadata and is not inferred
         // from the display pitch.
         Clef::Percussion => Ok(diatonic_index(&Step::E, 4)),
+        _ => Ok(diatonic_index(&Step::E, 4)),
     }
 }
 

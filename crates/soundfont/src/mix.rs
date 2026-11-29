@@ -47,6 +47,7 @@ pub struct SidechainConfig {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct MixRenderReport {
     pub soundfont_sha256: String,
     pub manifest_sha256: String,
@@ -468,17 +469,15 @@ mod tests {
     fn input() -> (OfflineRenderManifest, usize) {
         let source = fixture::source();
         let arranged = arrange_rhythm_section(&source, &fixture::request(false)).unwrap();
-        let manifest = build_offline_render_manifest(
-            &arranged.score,
-            &PlaybackOptions::default(),
-            &OfflineRenderRequest {
-                sample_rate_hz: 22_050,
-                channels: 2,
-                release_tail_millis: 1_000,
-                ..Default::default()
-            },
-        )
-        .unwrap();
+        let manifest =
+            build_offline_render_manifest(&arranged.score, &PlaybackOptions::default(), &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 22_050;
+                value.channels = 2;
+                value.release_tail_millis = 1_000;
+                value
+            })
+            .unwrap();
         (manifest, arranged.kick_part)
     }
 
@@ -588,17 +587,15 @@ mod native_tests {
     fn input() -> (OfflineRenderManifest, usize) {
         let source = fixture::source();
         let arranged = arrange_rhythm_section(&source, &fixture::request(false)).unwrap();
-        let manifest = build_offline_render_manifest(
-            &arranged.score,
-            &PlaybackOptions::default(),
-            &OfflineRenderRequest {
-                sample_rate_hz: 8_000,
-                channels: 2,
-                release_tail_millis: 250,
-                ..Default::default()
-            },
-        )
-        .unwrap();
+        let manifest =
+            build_offline_render_manifest(&arranged.score, &PlaybackOptions::default(), &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 8_000;
+                value.channels = 2;
+                value.release_tail_millis = 250;
+                value
+            })
+            .unwrap();
         let mut manifest = manifest;
         for event in manifest.events.iter_mut().chain(
             manifest

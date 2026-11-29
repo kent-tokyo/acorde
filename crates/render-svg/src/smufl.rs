@@ -137,7 +137,8 @@ pub(crate) fn notehead(
         ),
         NoteHead::X => ("acorde-notehead acorde-notehead-x", '\u{E0A9}'), // noteheadXBlack
         NoteHead::Cross => ("acorde-notehead acorde-notehead-cross", '\u{E0AF}'), // noteheadPlusBlack
-        NoteHead::Slash => ("acorde-notehead acorde-notehead-slash", '\u{E101}'), // noteheadSlashHorizontalEnds
+        NoteHead::Slash => ("acorde-notehead acorde-notehead-slash", '\u{E101}'), // noteheadSlashHorizontalEnds,
+        _ => return None,
     };
     glyph(class, cp, cx, cy, space, true)
 }
@@ -166,6 +167,7 @@ pub(crate) fn rest(duration: &Duration, cx: f32, mid_y: f32, space: f32) -> Opti
         Duration::SixtyFourth => ("acorde-rest-short", '\u{E4E9}', mid_y),
         Duration::HundredTwentyEighth => ("acorde-rest-short", '\u{E4EA}', mid_y),
         Duration::Longa => return None,
+        _ => return None,
     };
     glyph(class, cp, cx, y, space, true)
 }

@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use std::collections::BTreeSet;
 
 use acorde_core::model::notation::{TupletBoundary, TupletInfo};

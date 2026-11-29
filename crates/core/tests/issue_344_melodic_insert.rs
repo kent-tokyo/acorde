@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     Duration, KeySignature, MelodicInsertionKind, MelodicInsertionOptions, MelodicInsertionSource,
     Note, Pitch, Score, Step, insert_melodic_notes, to_playback_events,
@@ -210,30 +211,18 @@ fn typed_spanners_styles_and_linked_views_keep_original_targets() {
         voice: 0,
         note,
     };
-    score.spanners.push(acorde_core::NotationSpanner {
-        id: "slur".into(),
-        kind: acorde_core::NotationSpannerKind::Slur,
-        start: address(0, 0),
-        end: address(0, 1),
-        number: None,
-        line_type: None,
-        text: None,
-        placement: None,
-        ottava_size: None,
-        ottava_type: None,
-    });
-    score.spanners.push(acorde_core::NotationSpanner {
-        id: "outside".into(),
-        kind: acorde_core::NotationSpannerKind::Slur,
-        start: address(1, 0),
-        end: address(1, 1),
-        number: None,
-        line_type: None,
-        text: None,
-        placement: None,
-        ottava_size: None,
-        ottava_type: None,
-    });
+    score.spanners.push(acorde_core::NotationSpanner::new(
+        "slur",
+        acorde_core::NotationSpannerKind::Slur,
+        address(0, 0),
+        address(0, 1),
+    ));
+    score.spanners.push(acorde_core::NotationSpanner::new(
+        "outside",
+        acorde_core::NotationSpannerKind::Slur,
+        address(1, 0),
+        address(1, 1),
+    ));
     score
         .object_style_overrides
         .push(acorde_core::ObjectStyleOverride {

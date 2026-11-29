@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 #![cfg(not(all(
     feature = "playback-only",
     not(any(feature = "full", feature = "viewer"))

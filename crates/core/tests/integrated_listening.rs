@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 #[path = "../../../tests/fixtures/arrangement/integrated_listening.rs"]
 mod fixture;
 

@@ -95,7 +95,13 @@ jobs:
         # The release type is derived from the workspace version. While main
         # still carries the last published version, any breaking change fails;
         # bump the major version in the same change to accept one.
-        run: cargo semver-checks --workspace --all-features
+        # Every feature except `unstable-*` (the tool's default heuristic), so items behind
+        # `unstable-arrangement` carry no SemVer promise. acorde-wasm's `full` feature turns
+        # that feature on, so its stable bindings are checked with explicit features.
+        run: |
+          cargo semver-checks --workspace --exclude acorde-wasm
+          cargo semver-checks -p acorde-wasm --only-explicit-features \
+            --features musicxml,midi,gp,mei,soundfont,omr,measured-print
 
   msrv:
     name: MSRV (Rust 1.89)

@@ -487,10 +487,11 @@ fn sparse_final_system_with_wide_key_signature_still_renders() {
 
 #[test]
 fn short_final_print_system_is_ragged_without_scaling_staff_lines() {
-    let config = PrintConfig {
-        measures_per_system: 4,
-        systems_per_page: Some(2),
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 4;
+        value.systems_per_page = Some(2);
+        value
     };
     let five_bars = Score::new("Piano", 120, 4, 4, 0, 5);
     let layout = compute_print_layout(&five_bars, &config).unwrap();
@@ -528,12 +529,13 @@ fn short_final_print_system_is_ragged_without_scaling_staff_lines() {
 #[test]
 fn physical_pages_preserve_asymmetric_left_margin_and_page_numbers() {
     let score = Score::new("Piano & Strings", 120, 4, 4, 0, 2);
-    let config = PrintConfig {
-        margin_left_mm: 20.0,
-        margin_right_mm: 10.0,
-        measures_per_system: 1,
-        systems_per_page: Some(1),
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.margin_left_mm = 20.0;
+        value.margin_right_mm = 10.0;
+        value.measures_per_system = 1;
+        value.systems_per_page = Some(1);
+        value
     };
     let layout = compute_print_layout(&score, &config).expect("print layout");
     assert_eq!(layout.pages.len(), 2);
@@ -686,14 +688,12 @@ fn openscore_five_staff_score_reserves_space_for_two_lyric_verses() {
         second_verse_y
     );
 
-    let density = compute_print_layout(
-        &import.score,
-        &PrintConfig {
-            measures_per_system: 7,
-            system_break_strategy: PrintSystemBreakStrategy::NotationDensity,
-            ..PrintConfig::default()
-        },
-    )
+    let density = compute_print_layout(&import.score, &{
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 7;
+        value.system_break_strategy = PrintSystemBreakStrategy::NotationDensity;
+        value
+    })
     .expect("A4 density layout");
     assert_eq!(density.pages.len(), 3);
     assert_eq!(
@@ -720,10 +720,11 @@ fn dense_piano_opening_gets_room_for_clef_key_and_meter() {
     );
     let bytes = std::fs::read(fixture).expect("pinned CC0 piano fixture");
     let import = acorde_io::parse_mxl_with_report(&bytes).expect("MXL import");
-    let config = PrintConfig {
-        measures_per_system: 4,
-        system_break_strategy: PrintSystemBreakStrategy::NotationDensity,
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 4;
+        value.system_break_strategy = PrintSystemBreakStrategy::NotationDensity;
+        value
     };
     let layout = compute_print_layout(&import.score, &config).expect("density layout");
     let systems = layout
@@ -806,14 +807,12 @@ fn quilter_prints_all_directions_with_clearance_between_grand_staves() {
         "/../../tests/fixtures/openscore_lieder_quilter_prelude.mxl"
     );
     let score = acorde_io::parse_mxl(&std::fs::read(fixture).unwrap()).unwrap();
-    let layout = compute_print_layout(
-        &score,
-        &PrintConfig {
-            measures_per_system: 4,
-            system_break_strategy: PrintSystemBreakStrategy::NotationDensity,
-            ..PrintConfig::default()
-        },
-    )
+    let layout = compute_print_layout(&score, &{
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 4;
+        value.system_break_strategy = PrintSystemBreakStrategy::NotationDensity;
+        value
+    })
     .unwrap();
     let pages = render_print_page_svgs(&score, &layout).unwrap();
     assert!(!pages.is_empty());
@@ -972,13 +971,11 @@ fn cut_time_change_inside_system_reserves_a_meter_column() {
         denominator: 2,
     });
     score.parts[0].staves[0].measures[1].time_symbol = Some(TimeSymbol::Cut);
-    let layout = compute_print_layout(
-        &score,
-        &PrintConfig {
-            measures_per_system: 2,
-            ..Default::default()
-        },
-    )
+    let layout = compute_print_layout(&score, &{
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 2;
+        value
+    })
     .unwrap();
     let pages = render_print_page_svgs(&score, &layout).unwrap();
     assert!(pages[0].contains(r#"class="acorde-time-sig-change""#));
@@ -1281,13 +1278,11 @@ fn print_interstaff_hairpin_clearance_crosses_system_breaks() {
         lower.measures.push(bar);
     }
     score.parts[0].staves.push(lower);
-    let layout = compute_print_layout(
-        &score,
-        &PrintConfig {
-            measures_per_system: 1,
-            ..PrintConfig::default()
-        },
-    )
+    let layout = compute_print_layout(&score, &{
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 1;
+        value
+    })
     .unwrap();
     let pages = render_print_page_svgs(&score, &layout).unwrap();
     let svg = pages.join("");
@@ -1357,9 +1352,10 @@ fn three_staff_webern_keeps_readable_staff_space_on_two_a4_pages() {
         "/../../tests/fixtures/openscore_lieder_webern_so_ich_traurig_bin.mxl"
     );
     let score = acorde_io::parse_mxl(&std::fs::read(fixture).unwrap()).unwrap();
-    let config = PrintConfig {
-        system_break_strategy: PrintSystemBreakStrategy::NotationDensity,
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.system_break_strategy = PrintSystemBreakStrategy::NotationDensity;
+        value
     };
     let layout = compute_print_layout(&score, &config).unwrap();
     let pages = render_print_page_svgs(&score, &layout).unwrap();
@@ -1397,9 +1393,10 @@ fn five_staff_aloha_does_not_gain_pages_from_three_staff_clearance() {
         "/../../tests/fixtures/openscore_lieder_aloha_oe.mxl"
     );
     let score = acorde_io::parse_mxl(&std::fs::read(fixture).unwrap()).unwrap();
-    let config = PrintConfig {
-        system_break_strategy: PrintSystemBreakStrategy::NotationDensity,
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.system_break_strategy = PrintSystemBreakStrategy::NotationDensity;
+        value
     };
     let layout = compute_print_layout(&score, &config).unwrap();
     assert_eq!(layout.pages.len(), 3);
@@ -1424,14 +1421,16 @@ fn five_staff_omr_without_lyrics_can_use_four_readable_a4_systems() {
     // The fixed Verovio comparison gives both engines this MusicXML conversion.
     let xml = acorde_io::serialize_musicxml(&import.score).unwrap();
     let score = acorde_io::parse_musicxml(&xml).unwrap();
-    let config = PrintConfig {
-        measures_per_system: 8,
-        system_break_strategy: PrintSystemBreakStrategy::NotationDensity,
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value.system_break_strategy = PrintSystemBreakStrategy::NotationDensity;
+        value
     };
-    let three_systems = PrintConfig {
-        systems_per_page: Some(3),
-        ..config.clone()
+    let three_systems = {
+        let mut value = config.clone();
+        value.systems_per_page = Some(3);
+        value
     };
     assert!(compute_print_layout(&score, &three_systems).is_ok());
     let layout = compute_print_layout(&score, &config).unwrap();
@@ -1486,10 +1485,11 @@ fn five_staff_lyrics_keep_conservative_density_with_eight_measure_cap() {
         "/../../tests/fixtures/openscore_lieder_aloha_oe.mxl"
     );
     let score = acorde_io::parse_mxl(&std::fs::read(fixture).unwrap()).unwrap();
-    let config = PrintConfig {
-        measures_per_system: 8,
-        system_break_strategy: PrintSystemBreakStrategy::NotationDensity,
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value.system_break_strategy = PrintSystemBreakStrategy::NotationDensity;
+        value
     };
     let layout = compute_print_layout(&score, &config).unwrap();
     let pages = render_print_page_svgs(&score, &layout).unwrap();

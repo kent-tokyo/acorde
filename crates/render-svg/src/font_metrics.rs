@@ -158,6 +158,7 @@ pub(crate) fn text_enclosure_bounds(
 
 /// A font or text run that cannot be measured faithfully.
 #[derive(Debug, thiserror::Error, PartialEq)]
+#[non_exhaustive]
 pub enum FontMetricsError {
     #[error("font exceeds the 16 MiB input limit ({bytes} bytes)")]
     FontTooLarge { bytes: usize },
@@ -182,6 +183,7 @@ pub enum FontMetricsError {
 /// Y grows downwards. Empty/whitespace-only runs have zero ink bounds and
 /// `has_ink == false`, but spaces can still have a nonzero advance.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub struct TextRunMetrics {
     pub advance_mm: f32,
     pub left_mm: f32,

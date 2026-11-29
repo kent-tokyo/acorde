@@ -37,6 +37,7 @@ use self::structural_commands::{apply_join_measures, apply_split_measure};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Command {
     AddNote(AddNoteCmd),
     AddPitch(AddPitchCmd),
@@ -148,7 +149,8 @@ pub enum Command {
     Batch(BatchCmd),
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct AddNoteCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -164,6 +166,7 @@ pub struct AddNoteCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AddPitchCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -174,6 +177,7 @@ pub struct AddPitchCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetDurationCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -204,6 +208,7 @@ pub struct RemoveSpannerCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct DeleteNoteCmd {
     pub note_id: String,
     pub part_index: usize,
@@ -228,6 +233,7 @@ pub struct SetTempoCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct NewScoreCmd {
     pub title: String,
     pub composer: String,
@@ -242,6 +248,7 @@ pub struct NewScoreCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AddHairpinCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -253,6 +260,7 @@ pub struct AddHairpinCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ToggleTieCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -262,6 +270,7 @@ pub struct ToggleTieCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetDynamicCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -272,6 +281,7 @@ pub struct SetDynamicCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetDynamicPlacementCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -282,6 +292,7 @@ pub struct SetDynamicPlacementCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetHiddenArticulationsCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -292,6 +303,7 @@ pub struct SetHiddenArticulationsCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ToggleArticulationCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -320,7 +332,8 @@ pub struct SetBarlineCmd {
     pub barline: Barline,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct AddPartCmd {
     pub name: String,
     pub short_name: String,
@@ -349,6 +362,7 @@ pub struct ReorderPartsCmd {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetMetadataCmd {
     pub title: Option<String>,
     pub composer: Option<String>,
@@ -376,7 +390,8 @@ pub struct SetNavigationMarkCmd {
     pub mark: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct SetChordSymbolCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -387,7 +402,8 @@ pub struct SetChordSymbolCmd {
 }
 
 /// Set or clear the end note of a chord-symbol continuation range.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct SetHarmonyRangeCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -422,7 +438,8 @@ pub struct SetTimedDynamicsCmd {
     pub dynamics: Vec<TimedDynamicDirection>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct SetGraceCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -435,6 +452,7 @@ pub struct SetGraceCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetOttavaCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -446,6 +464,7 @@ pub struct SetOttavaCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetLyricCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -556,6 +575,7 @@ pub struct SetTransposeCmd {
 
 /// Transpose one contiguous staff range through the validated written/concert boundary.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct TransposeStaffRegionCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -582,6 +602,7 @@ pub struct SetTempoRampAtMeasureCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct PasteVoiceCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -621,6 +642,7 @@ pub struct BatchCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AddPedalCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -635,6 +657,7 @@ pub struct AddPedalCmd {
 /// `measures` contains one `Vec<Note>` per measure to paste, starting at `target_measure`.
 /// The target voice of each measure is replaced entirely.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct PasteRangeCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -660,6 +683,7 @@ pub struct PasteScoreFragmentCmd {
 /// Collision policy for a score-fragment paste.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum ScoreFragmentPastePolicy {
     /// Replace every mapped destination lane, matching the v1/v2 behavior.
     #[default]
@@ -674,6 +698,7 @@ pub enum ScoreFragmentPastePolicy {
 /// Both note vectors and their imported MusicXML source voice numbers move
 /// together, preserving sparse-voice cursor semantics for later serialization.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ExchangeVoicesCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -715,7 +740,8 @@ pub struct JoinMeasuresCmd {
 /// It must contain `target_staff` exactly once and contain two to four staves.
 /// Every source secondary voice must be empty; this makes the operation lossless
 /// and gives a deterministic conflict policy.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct ImplodeStavesCmd {
     pub part_index: usize,
     pub source_staves: Vec<usize>,
@@ -731,6 +757,7 @@ pub struct ImplodeStavesCmd {
 /// Non-source targets must contain only rests in their primary voice and no
 /// secondary voices; otherwise the command fails before changing the score.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ExplodeVoicesCmd {
     pub part_index: usize,
     pub source_staff: usize,
@@ -747,6 +774,7 @@ pub struct ExplodeVoicesCmd {
 /// fresh note identities and only pitch-local tablature placement. This avoids
 /// duplicating directions, lyrics, or typed span endpoints during export.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ExplodeChordPitchesCmd {
     pub part_index: usize,
     pub source_staff: usize,
@@ -758,6 +786,7 @@ pub struct ExplodeChordPitchesCmd {
 /// Exact power-of-two duration scaling supported by the portable score model.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum DurationScale {
     Half,
     Double,
@@ -766,6 +795,7 @@ pub enum DurationScale {
 /// How duration scaling treats the notation ratio of existing tuplets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum TupletScalePolicy {
     /// Keep each `actual-notes:normal-notes` ratio while scaling written duration.
     #[default]
@@ -779,6 +809,7 @@ pub enum TupletScalePolicy {
 /// measures receive explicit trailing rests; overflow rejects the complete
 /// command before any score or history mutation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ScaleVoiceRangeCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -788,6 +819,28 @@ pub struct ScaleVoiceRangeCmd {
     pub scale: DurationScale,
     #[serde(default)]
     pub tuplet_policy: TupletScalePolicy,
+}
+
+impl ScaleVoiceRangeCmd {
+    /// Scales one voice over `start_measure..=end_measure`, preserving tuplet ratios.
+    pub fn new(
+        part_index: usize,
+        staff_index: usize,
+        voice: usize,
+        start_measure: usize,
+        end_measure: usize,
+        scale: DurationScale,
+    ) -> Self {
+        Self {
+            part_index,
+            staff_index,
+            voice,
+            start_measure,
+            end_measure,
+            scale,
+            tuplet_policy: TupletScalePolicy::default(),
+        }
+    }
 }
 
 /// Toggle slur_start on `start` note and slur_end on `end` note (cross-measure aware).
@@ -831,6 +884,7 @@ pub struct DeleteStaffCmd {
 
 /// Set (or clear) the tuplet info on an existing note.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetTupletCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -843,6 +897,7 @@ pub struct SetTupletCmd {
 
 /// Set or clear the stem direction on a note (override). `None` means auto.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetStemCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -854,6 +909,7 @@ pub struct SetStemCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetArpeggioCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -865,6 +921,7 @@ pub struct SetArpeggioCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetArpeggioNumberCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -875,6 +932,7 @@ pub struct SetArpeggioNumberCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetTupletDisplayCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -886,6 +944,7 @@ pub struct SetTupletDisplayCmd {
 
 /// Set (or clear) the technique-text annotation on a note ("pizz.", "arco", "con sord.", etc.).
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetTechniqueTextCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -897,6 +956,7 @@ pub struct SetTechniqueTextCmd {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetGlissandoCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -907,7 +967,8 @@ pub struct SetGlissandoCmd {
     pub end: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct SetCrossStaffCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -919,6 +980,7 @@ pub struct SetCrossStaffCmd {
 
 /// Set (or clear) the fingering number on a note (0 = open/thumb, 1–5 = fingers).
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetFingeringCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -932,6 +994,7 @@ pub struct SetFingeringCmd {
 /// Set all ordered fingering candidates on a note. The first value mirrors
 /// the legacy singular `fingering` field; an empty list clears both fields.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetFingeringsCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -943,6 +1006,7 @@ pub struct SetFingeringsCmd {
 
 /// Set (or clear) the string number on a note (1 = highest string).
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetStringNumberCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -954,7 +1018,8 @@ pub struct SetStringNumberCmd {
 }
 
 /// Set (or clear) the tablature string/fret position on a note.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct SetTabPositionCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -984,6 +1049,7 @@ pub struct SetStaffPresentationCmd {
 
 /// Set (or clear) the guitar playing technique on a note (bend, slide, hammer-on, pull-off).
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetGuitarTechniqueCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -996,6 +1062,7 @@ pub struct SetGuitarTechniqueCmd {
 
 /// Set (or clear) the MusicXML guitar bend amount in cents on a note.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetGuitarBendAlterCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1008,6 +1075,7 @@ pub struct SetGuitarBendAlterCmd {
 
 /// Replace the authored bend/hold/release curve on a note.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetGuitarBendCurveCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1031,7 +1099,8 @@ pub struct SetExpressionTextCmd {
 /// `text_index == texts.len()` with `Some(text)` appends an entry. An existing
 /// index with `Some(text)` replaces it; an existing index with `None` removes it.
 /// `None` at the end, or an index beyond the end, is rejected.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct SetMeasureTextCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1067,6 +1136,7 @@ pub struct SetObjectStyleOverridesCmd {
 
 /// Mark or unmark a note as a cue note (cue notes have zero beats).
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetCueCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1078,6 +1148,7 @@ pub struct SetCueCmd {
 
 /// Hide or show a note or rest; a hidden one keeps its time and sound but is not drawn.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetHiddenCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1089,6 +1160,7 @@ pub struct SetHiddenCmd {
 
 /// Mark or unmark a note as unpitched while retaining its display placement pitch.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetUnpitchedCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1100,6 +1172,7 @@ pub struct SetUnpitchedCmd {
 
 /// Set or clear a source instrument identifier attached to a note.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetInstrumentIdCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1110,7 +1183,8 @@ pub struct SetInstrumentIdCmd {
 }
 
 /// Set or clear MusicXML-compatible note placement offsets in tenths.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct SetNotePlacementCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1129,6 +1203,7 @@ pub struct SetNotePlacementCmd {
 
 /// Set the note head shape on a note.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SetNoteHeadCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1152,6 +1227,7 @@ pub struct RespellScoreToKeyCmd {}
 /// selection. Tie chains crossing the range boundary keep one spelling; see
 /// [`respell_staff_region`].
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct RespellStaffRegionCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1165,6 +1241,7 @@ pub struct RespellStaffRegionCmd {
 /// Move a note to its next enharmonic spelling (MuseScore's "Change enharmonic spelling", J);
 /// see [`Pitch::next_enharmonic`]. Sounding pitch, microtones, and tablature positions are kept.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct CycleEnharmonicSpellingCmd {
     pub part_index: usize,
     pub staff_index: usize,
@@ -1222,6 +1299,7 @@ pub struct UnrollRepeatsCmd {}
 /// tenor or alto clef staff), a slash bass below; each chord lasts until the next symbol and is
 /// tied across barlines it holds over. The target voice's content is replaced.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct RealizeChordSymbolsCmd {
     pub part_index: usize,
     pub staff_index: usize,

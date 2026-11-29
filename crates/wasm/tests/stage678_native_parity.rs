@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 //! Compare 8/16-bar browser results with a recorded native execution.
 #![cfg(not(all(
     feature = "playback-only",

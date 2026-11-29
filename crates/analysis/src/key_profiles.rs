@@ -61,6 +61,7 @@ pub struct WindowedKey {
 /// How consecutive analysis windows are placed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum WindowType {
     /// Every start position (music21 `overlap`).
     Overlap,

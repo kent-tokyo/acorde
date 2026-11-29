@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 #[path = "../../../tests/fixtures/arrangement/harmony_arrangement_source.rs"]
 mod fixture;
 use acorde_core::{

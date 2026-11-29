@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 /// Granularity of the change produced by a command.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ChangeScope {
     /// Score-level change: metadata, global tempo, add/delete part, new score.
     Global,

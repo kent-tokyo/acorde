@@ -97,6 +97,7 @@ fn close_implicit_mscx_beam_groups(voices: &mut [Vec<Note>; 4]) {
                         }
                     }
                 }
+                _ => {}
             }
         }
 
@@ -619,14 +620,11 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                                 "duplicate or excessive drum definitions".into(),
                             ));
                         }
-                        cur_drum = Some(acorde_core::PercussionInstrument {
-                            id: format!("mscx-drum-{key}"),
-                            name: None,
-                            midi_unpitched: Some(key),
-                            staff_position: None,
-                            notehead: None,
-                            preferred_voice: None,
-                            techniques: Vec::new(),
+                        cur_drum = Some({
+                            let mut value = acorde_core::PercussionInstrument::default();
+                            value.id = format!("mscx-drum-{key}");
+                            value.midi_unpitched = Some(key);
+                            value
                         });
                     }
                     "clef" if in_instrument => {
@@ -1502,46 +1500,35 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                         {
                             hidden_opening_tempos.insert(sid, bpm);
                         }
-                        let meas = Measure {
-                            number: cur_measure_num,
-                            time_sig: cur_time.clone(),
-                            time_sig_hidden: timesig_hidden,
-                            time_symbol: cur_time_symbol,
-                            key_sig: cur_key.clone(),
-                            clef: cur_clef_in_measure.clone(),
-                            mid_clefs,
-                            tempo: cur_tempo,
-                            metronome_mark: None,
-                            tempo_ramp_to: None,
-                            instrument_change: None,
-                            tablature_change: None,
-                            barline_left: cur_barline_left.clone(),
-                            barline_right: cur_barline_right.clone(),
-                            volta: cur_volta.clone(),
-                            tempo_text: None,
-                            rehearsal: cur_rehearsal.take(),
-                            navigation: cur_navigation.take(),
-                            expression_text: None,
-                            texts: std::mem::take(&mut cur_texts),
-                            figured_bass: std::mem::take(&mut cur_figured_bass),
-                            figured_bass_groups: Vec::new(),
-                            harp_pedal_diagrams: Vec::new(),
-                            channel_switches: std::mem::take(&mut cur_channel_switches),
-                            timed_pedals: Vec::new(),
-                            timed_dynamics: Vec::new(),
-                            multi_rest_count: None,
-                            system_break: cur_system_break,
-                            page_break: cur_page_break,
-                            section_break: cur_section_break,
-                            actual_length: cur_measure_len,
-                            measure_repeat: None,
-                            voices: [
+                        let meas = {
+                            let mut value = Measure::default();
+                            value.number = cur_measure_num;
+                            value.time_sig = cur_time.clone();
+                            value.time_sig_hidden = timesig_hidden;
+                            value.time_symbol = cur_time_symbol;
+                            value.key_sig = cur_key.clone();
+                            value.clef = cur_clef_in_measure.clone();
+                            value.mid_clefs = mid_clefs;
+                            value.tempo = cur_tempo;
+                            value.barline_left = cur_barline_left.clone();
+                            value.barline_right = cur_barline_right.clone();
+                            value.volta = cur_volta.clone();
+                            value.rehearsal = cur_rehearsal.take();
+                            value.navigation = cur_navigation.take();
+                            value.texts = std::mem::take(&mut cur_texts);
+                            value.figured_bass = std::mem::take(&mut cur_figured_bass);
+                            value.channel_switches = std::mem::take(&mut cur_channel_switches);
+                            value.system_break = cur_system_break;
+                            value.page_break = cur_page_break;
+                            value.section_break = cur_section_break;
+                            value.actual_length = cur_measure_len;
+                            value.voices = [
                                 std::mem::take(&mut cur_voices[0]),
                                 std::mem::take(&mut cur_voices[1]),
                                 std::mem::take(&mut cur_voices[2]),
                                 std::mem::take(&mut cur_voices[3]),
-                            ],
-                            source_voice_numbers: [None; 4],
+                            ];
+                            value
                         };
                         let mut meas = meas;
                         let staff_list = staff_measures.entry(sid).or_default();
@@ -1736,16 +1723,13 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                         }
                         // Without a root the chord cannot be a symbol; keep its text.
                         if harmony_root.is_none() && !harmony_name.trim().is_empty() {
-                            cur_texts.push(StyledText {
-                                enclosure: None,
-                                position_beats: None,
-                                style: TextStyle::ChordSymbol,
-                                text: harmony_name.trim().to_string(),
-                                placement: harmony_placement.clone(),
-                                offset_x: None,
-                                offset_y: None,
-                                relative_x: None,
-                                relative_y: None,
+                            cur_texts.push({
+                                let mut value = StyledText::new(
+                                    TextStyle::ChordSymbol,
+                                    harmony_name.trim().to_string(),
+                                );
+                                value.placement = harmony_placement.clone();
+                                value
                             });
                         }
                         in_harmony = false;
@@ -1773,17 +1757,10 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                     }
                     "Text" if in_text_element => {
                         if !mscx_text_value.trim().is_empty() {
-                            let styled = StyledText {
-                                enclosure: None,
-                                position_beats: None,
-                                style: mscx_text_style,
-                                text: mscx_text_value.trim().to_string(),
-                                placement: None,
-                                offset_x: None,
-                                offset_y: None,
-                                relative_x: None,
-                                relative_y: None,
-                            };
+                            let styled = StyledText::new(
+                                mscx_text_style,
+                                mscx_text_value.trim().to_string(),
+                            );
                             if mscx_text_is_score_level {
                                 score_texts.push(styled);
                             } else {
@@ -1795,16 +1772,14 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                     }
                     "StaffText" | "Expression" | "SystemText" if in_text_element => {
                         if !mscx_text_value.trim().is_empty() {
-                            let styled = StyledText {
-                                enclosure: None,
-                                position_beats: None,
-                                style: mscx_text_style,
-                                text: mscx_text_value.trim().to_string(),
-                                placement: None,
-                                offset_x: mscx_text_offset_x,
-                                offset_y: mscx_text_offset_y,
-                                relative_x: None,
-                                relative_y: None,
+                            let styled = {
+                                let mut value = StyledText::new(
+                                    mscx_text_style,
+                                    mscx_text_value.trim().to_string(),
+                                );
+                                value.offset_x = mscx_text_offset_x;
+                                value.offset_y = mscx_text_offset_y;
+                                value
                             };
                             if mscx_text_is_score_level {
                                 score_texts.push(styled);
@@ -1832,12 +1807,13 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                     }
                     "FiguredBassItem" if in_figured_bass_item => {
                         if !figured_bass_number.is_empty() {
-                            cur_figured_bass.push(FiguredBassFigure {
-                                number: figured_bass_number.clone(),
-                                alter: None,
-                                prefix: figured_bass_prefix.clone(),
-                                suffix: figured_bass_suffix.clone(),
-                                extender: figured_bass_extender,
+                            cur_figured_bass.push({
+                                let mut value = FiguredBassFigure::default();
+                                value.number = figured_bass_number.clone();
+                                value.prefix = figured_bass_prefix.clone();
+                                value.suffix = figured_bass_suffix.clone();
+                                value.extender = figured_bass_extender;
+                                value
                             });
                         }
                         in_figured_bass_item = false;
@@ -1860,17 +1836,7 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                                 })
                                 .collect::<Vec<_>>()
                                 .join(" ");
-                            cur_texts.push(StyledText {
-                                enclosure: None,
-                                position_beats: None,
-                                style: TextStyle::FiguredBass,
-                                text: display,
-                                placement: None,
-                                offset_x: None,
-                                offset_y: None,
-                                relative_x: None,
-                                relative_y: None,
-                            });
+                            cur_texts.push(StyledText::new(TextStyle::FiguredBass, display));
                         }
                         in_figured_bass = false;
                     }
@@ -3798,10 +3764,10 @@ fn resolve_cross_voice_slurs(score: &mut Score, ids: &[Vec<usize>], slurs: Vec<C
             voice: target_voice,
             note,
         };
-        score.spanners.push(NotationSpanner {
-            id: format!("mscx-slur-{part}-{staff}-{}-{}-{}-{target_staff}-{target_measure}-{target_voice}-{note}", raw.measure, raw.voice, raw.note),
-            kind: NotationSpannerKind::Slur, start, end, number: None, line_type: None,
-            text: None, placement: raw.location.placement, ottava_size: None, ottava_type: None,
+        score.spanners.push({
+            let mut value = NotationSpanner::new(format!("mscx-slur-{part}-{staff}-{}-{}-{}-{target_staff}-{target_measure}-{target_voice}-{note}", raw.measure, raw.voice, raw.note), NotationSpannerKind::Slur, start, end);
+            value.placement = raw.location.placement;
+            value
         });
     }
 }
@@ -3903,19 +3869,15 @@ fn mscx_chord_symbol(
         "m6" => "minor-sixth",
         other => other,
     };
-    ChordSymbol {
-        root,
-        kind: kind.to_string(),
-        bass: bass_tpc.map(mscx_tpc_to_note_name),
-        placement,
-        extender: false,
-        harmonic_degree: None,
-        harmony_function,
-        harmony_type: None,
-        chord_ref: None,
-        written: None,
-        range_end: None,
-        degrees,
+    {
+        let mut value = ChordSymbol::default();
+        value.root = root;
+        value.kind = kind.to_string();
+        value.bass = bass_tpc.map(mscx_tpc_to_note_name);
+        value.placement = placement;
+        value.harmony_function = harmony_function;
+        value.degrees = degrees;
+        value
     }
 }
 
@@ -5043,17 +5005,7 @@ mod tests {
         );
         assert_eq!(
             measure.texts,
-            vec![StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: TextStyle::FiguredBass,
-                text: "6 4".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            }]
+            vec![StyledText::new(TextStyle::FiguredBass, "6 4".to_string())]
         );
         assert!(loss_diagnostics(&xml).is_empty());
     }
@@ -5073,12 +5025,12 @@ mod tests {
         let measure = &score.parts[0].staves[0].measures[0];
         assert_eq!(
             measure.figured_bass,
-            vec![FiguredBassFigure {
-                number: "6".to_string(),
-                alter: None,
-                prefix: Some("sharp".to_string()),
-                suffix: Some("flat".to_string()),
-                extender: false,
+            vec![{
+                let mut value = FiguredBassFigure::default();
+                value.number = "6".to_string();
+                value.prefix = Some("sharp".to_string());
+                value.suffix = Some("flat".to_string());
+                value
             }]
         );
         assert_eq!(measure.texts[0].text, "#6b");
@@ -5581,19 +5533,13 @@ mod tests {
         let note = &score.parts[0].staves[0].measures[0].voices[0][0];
         assert_eq!(
             note.chord_symbol,
-            Some(ChordSymbol {
-                root: "A".to_string(),
-                kind: "dominant".to_string(),
-                bass: None,
-                placement: Some("below".to_string()),
-                extender: false,
-                harmonic_degree: None,
-                harmony_function: Some("D".to_string()),
-                harmony_type: None,
-                chord_ref: None,
-                written: None,
-                range_end: None,
-                degrees: vec![
+            Some({
+                let mut value = ChordSymbol::default();
+                value.root = "A".to_string();
+                value.kind = "dominant".to_string();
+                value.placement = Some("below".to_string());
+                value.harmony_function = Some("D".to_string());
+                value.degrees = vec![
                     ChordDegree {
                         value: 9,
                         alter: 1,
@@ -5609,7 +5555,8 @@ mod tests {
                         alter: 0,
                         kind: "subtract".to_string(),
                     },
-                ],
+                ];
+                value
             })
         );
     }
@@ -5761,17 +5708,10 @@ mod tests {
         assert!(report.diagnostics.is_empty());
         assert_eq!(
             report.score.parts[0].staves[0].measures[0].texts,
-            vec![acorde_core::StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: TextStyle::Expression,
-                text: "dolce".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            }]
+            vec![acorde_core::StyledText::new(
+                TextStyle::Expression,
+                "dolce".to_string()
+            )]
         );
     }
 
@@ -5786,20 +5726,12 @@ mod tests {
         );
         let report = crate::parse_mscx_with_report(&xml).expect("MSCX staff text parses");
         assert!(report.diagnostics.is_empty());
-        assert_eq!(
-            report.score.parts[0].staves[0].measures[0].texts[0],
-            StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: TextStyle::Generic,
-                text: "Chorus".to_string(),
-                placement: None,
-                offset_x: Some(-1.5),
-                offset_y: Some(2.25),
-                relative_x: None,
-                relative_y: None,
-            }
-        );
+        assert_eq!(report.score.parts[0].staves[0].measures[0].texts[0], {
+            let mut value = StyledText::new(TextStyle::Generic, "Chorus".to_string());
+            value.offset_x = Some(-1.5);
+            value.offset_y = Some(2.25);
+            value
+        });
     }
 
     #[test]

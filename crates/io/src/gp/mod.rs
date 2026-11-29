@@ -1049,16 +1049,10 @@ fn convert_beat(
         }
     }
     if let Some(text) = beat.text_at("FreeText").filter(|text| !text.is_empty()) {
-        measure.texts.push(StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::Generic,
-            text: text.to_string(),
-            placement: Some("above".to_string()),
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
+        measure.texts.push({
+            let mut value = StyledText::new(TextStyle::Generic, text.to_string());
+            value.placement = Some("above".to_string());
+            value
         });
     }
     for (element, code, reason) in [

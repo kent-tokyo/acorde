@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 #![cfg(not(all(
     feature = "playback-only",
     not(any(feature = "full", feature = "viewer"))
@@ -113,30 +114,24 @@ fn repeated_written_sections_and_endings_keep_absolute_playback_times() {
         numbers: Vec::new(),
     });
     bars[4].tempo = Some(150);
-    score.spanners.push(NotationSpanner {
-        id: "source-slur".into(),
-        kind: NotationSpannerKind::Slur,
-        start: NoteAddr {
+    score.spanners.push(NotationSpanner::new(
+        "source-slur",
+        NotationSpannerKind::Slur,
+        NoteAddr {
             part: 0,
             staff: 0,
             measure: 3,
             voice: 0,
             note: 0,
         },
-        end: NoteAddr {
+        NoteAddr {
             part: 0,
             staff: 0,
             measure: 4,
             voice: 0,
             note: 0,
         },
-        number: None,
-        line_type: None,
-        text: None,
-        placement: None,
-        ottava_size: None,
-        ottava_type: None,
-    });
+    ));
     let input = serde_json::to_string(&score).unwrap();
     let result: AccordionPlanResult =
         serde_json::from_str(&acorde_wasm::arrange_accordion_plan(&input, PLAN).unwrap()).unwrap();

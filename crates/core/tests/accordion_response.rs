@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::{
     AccordionBassMode, AccordionResponseOptions, Barline, Duration, Note, NoteAddr, Pitch,
     PositionedAccordionChord, Score, SectionedAccordionOptions, arrange_with_response_fills,

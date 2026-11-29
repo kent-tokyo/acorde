@@ -120,6 +120,7 @@ fn serialize_musicxml_inner(
                     PartGroupSymbol::Brace => "brace",
                     PartGroupSymbol::Line => "line",
                     PartGroupSymbol::Bracket => "bracket",
+                    _ => "none",
                 };
                 xml.push_str(&format!("    <part-group type=\"start\" number=\"{n}\">\n"));
                 xml.push_str(&format!("      <group-symbol>{sym}</group-symbol>\n"));
@@ -393,6 +394,7 @@ fn serialize_musicxml_inner(
                         PartGroupSymbol::Line => "line",
                         PartGroupSymbol::Bracket => "bracket",
                         PartGroupSymbol::Square => "square",
+                        _ => "none",
                     };
                     xml.push_str(&format!("        <part-symbol top-staff=\"{}\" bottom-staff=\"{}\">{symbol}</part-symbol>\n", group.first_staff + 1, group.last_staff + 1));
                 }
@@ -740,6 +742,7 @@ fn serialize_musicxml_inner(
                                             escape_xml(text)
                                         ));
                                     }
+                                    _ => {}
                                 }
                             }
                         }
@@ -1381,6 +1384,7 @@ fn serialize_note(
             BeamState::ForwardHook => Some("forward hook"),
             BeamState::BackwardHook => Some("backward hook"),
             BeamState::None | BeamState::BeginEnd => None,
+            _ => None,
         }
     });
     let tuplet_marks =
@@ -1548,6 +1552,7 @@ fn serialize_note(
                     NoteHead::Cross => "cross",
                     NoteHead::Triangle => "triangle",
                     NoteHead::Normal => "normal",
+                    _ => "normal",
                 };
                 let attrs = if parenthesized {
                     " parentheses=\"yes\""
@@ -2156,6 +2161,7 @@ fn serialize_visible_notations(
                 acorde_core::TupletNumberDisplay::Actual => " show-number=\"actual\"",
                 acorde_core::TupletNumberDisplay::Both => " show-number=\"both\"",
                 acorde_core::TupletNumberDisplay::None => " show-number=\"none\"",
+                _ => "",
             });
             if let Some(above) = display.above {
                 xml.push_str(if above {
@@ -2214,6 +2220,7 @@ fn serialize_visible_notations(
             | NotationSpannerKind::HairpinCrescendo
             | NotationSpannerKind::HairpinDecrescendo
             | NotationSpannerKind::Dashes => {}
+            _ => {}
         }
     }
     if note.slur_end && !typed_has(NotationSpannerKind::Slur) {
@@ -2276,6 +2283,7 @@ fn serialize_visible_notations(
                 | Articulation::Tap
                 | Articulation::LeftHandTap
                 | Articulation::Vibrato => {}
+                _ => {}
             }
         }
         if !tags.is_empty() {
@@ -2413,6 +2421,7 @@ fn serialize_visible_notations(
                 GuitarTechnique::PullOff => {
                     xml.push_str("            <pull-off type=\"start\" number=\"1\">P</pull-off>\n")
                 }
+                _ => {}
             }
         }
         xml.push_str("          </technical>\n");
@@ -2973,6 +2982,7 @@ fn push_accidental(xml: &mut String, pitch: &acorde_core::Pitch, display: Accide
         AccidentalDisplay::Cautionary => "cautionary",
         AccidentalDisplay::Parenthesized => "parentheses",
         AccidentalDisplay::Editorial => "editorial",
+        _ => "",
     };
     let name = match pitch.alter {
         ..=-2 => "flat-flat",
@@ -3033,101 +3043,102 @@ mod tests {
             ..start.clone()
         };
         score.spanners = vec![
-            NotationSpanner {
-                id: "slur-2".to_string(),
-                kind: NotationSpannerKind::Slur,
-                start: start.clone(),
-                end: end.clone(),
-                number: Some(2),
-                line_type: Some("dashed".to_string()),
-                text: None,
-                placement: Some("above".to_string()),
-                ottava_size: None,
-                ottava_type: None,
+            {
+                let mut value = NotationSpanner::new(
+                    "slur-2".to_string(),
+                    NotationSpannerKind::Slur,
+                    start.clone(),
+                    end.clone(),
+                );
+                value.number = Some(2);
+                value.line_type = Some("dashed".to_string());
+                value.placement = Some("above".to_string());
+                value
             },
-            NotationSpanner {
-                id: "gliss-3".to_string(),
-                kind: NotationSpannerKind::Glissando,
-                start,
-                end,
-                number: Some(3),
-                line_type: Some("wavy".to_string()),
-                text: Some("gliss.".to_string()),
-                placement: Some("below".to_string()),
-                ottava_size: None,
-                ottava_type: None,
+            {
+                let mut value = NotationSpanner::new(
+                    "gliss-3".to_string(),
+                    NotationSpannerKind::Glissando,
+                    start,
+                    end,
+                );
+                value.number = Some(3);
+                value.line_type = Some("wavy".to_string());
+                value.text = Some("gliss.".to_string());
+                value.placement = Some("below".to_string());
+                value
             },
-            NotationSpanner {
-                id: "slur-7".to_string(),
-                kind: NotationSpannerKind::Slur,
-                start: NoteAddr {
-                    part: 0,
-                    staff: 0,
-                    measure: 0,
-                    voice: 0,
-                    note: 0,
-                },
-                end: NoteAddr {
-                    part: 0,
-                    staff: 0,
-                    measure: 0,
-                    voice: 0,
-                    note: 1,
-                },
-                number: Some(7),
-                line_type: None,
-                text: None,
-                placement: Some("below".to_string()),
-                ottava_size: None,
-                ottava_type: None,
+            {
+                let mut value = NotationSpanner::new(
+                    "slur-7".to_string(),
+                    NotationSpannerKind::Slur,
+                    NoteAddr {
+                        part: 0,
+                        staff: 0,
+                        measure: 0,
+                        voice: 0,
+                        note: 0,
+                    },
+                    NoteAddr {
+                        part: 0,
+                        staff: 0,
+                        measure: 0,
+                        voice: 0,
+                        note: 1,
+                    },
+                );
+                value.number = Some(7);
+                value.placement = Some("below".to_string());
+                value
             },
-            NotationSpanner {
-                id: "pedal-4".to_string(),
-                kind: NotationSpannerKind::Pedal,
-                start: NoteAddr {
-                    part: 0,
-                    staff: 0,
-                    measure: 0,
-                    voice: 0,
-                    note: 0,
-                },
-                end: NoteAddr {
-                    part: 0,
-                    staff: 0,
-                    measure: 0,
-                    voice: 0,
-                    note: 1,
-                },
-                number: Some(4),
-                line_type: Some("yes".to_string()),
-                text: None,
-                placement: Some("below".to_string()),
-                ottava_size: None,
-                ottava_type: None,
+            {
+                let mut value = NotationSpanner::new(
+                    "pedal-4".to_string(),
+                    NotationSpannerKind::Pedal,
+                    NoteAddr {
+                        part: 0,
+                        staff: 0,
+                        measure: 0,
+                        voice: 0,
+                        note: 0,
+                    },
+                    NoteAddr {
+                        part: 0,
+                        staff: 0,
+                        measure: 0,
+                        voice: 0,
+                        note: 1,
+                    },
+                );
+                value.number = Some(4);
+                value.line_type = Some("yes".to_string());
+                value.placement = Some("below".to_string());
+                value
             },
-            NotationSpanner {
-                id: "ottava-5".to_string(),
-                kind: NotationSpannerKind::Ottava,
-                start: NoteAddr {
-                    part: 0,
-                    staff: 0,
-                    measure: 0,
-                    voice: 0,
-                    note: 0,
-                },
-                end: NoteAddr {
-                    part: 0,
-                    staff: 0,
-                    measure: 0,
-                    voice: 0,
-                    note: 1,
-                },
-                number: Some(5),
-                line_type: None,
-                text: None,
-                placement: Some("above".to_string()),
-                ottava_size: Some(15),
-                ottava_type: Some("down".to_string()),
+            {
+                let mut value = NotationSpanner::new(
+                    "ottava-5".to_string(),
+                    NotationSpannerKind::Ottava,
+                    NoteAddr {
+                        part: 0,
+                        staff: 0,
+                        measure: 0,
+                        voice: 0,
+                        note: 0,
+                    },
+                    NoteAddr {
+                        part: 0,
+                        staff: 0,
+                        measure: 0,
+                        voice: 0,
+                        note: 1,
+                    },
+                );
+                value.number = Some(5);
+                value.placement = Some("above".to_string());
+                value.ottava_size = Some(15);
+                value.ottava_type = Some("down".to_string());
+                value
             },
         ];
 
@@ -3182,17 +3193,15 @@ mod tests {
             voice: 0,
             note: 0,
         };
-        score.spanners.push(NotationSpanner {
-            id: "gliss-1".into(),
-            kind: NotationSpannerKind::Glissando,
-            start: start.clone(),
-            end: NoteAddr { note: 1, ..start },
-            number: Some(1),
-            line_type: None,
-            text: None,
-            placement: None,
-            ottava_size: None,
-            ottava_type: None,
+        score.spanners.push({
+            let mut value = NotationSpanner::new(
+                "gliss-1",
+                NotationSpannerKind::Glissando,
+                start.clone(),
+                NoteAddr { note: 1, ..start },
+            );
+            value.number = Some(1);
+            value
         });
         let mut engine = ScoreEngine::new();
         engine.replace_score(score);
@@ -3212,29 +3221,30 @@ mod tests {
             vec![Note::new(Pitch::new(Step::C, 4), Duration::Quarter)];
         score.parts[0].staves[1].measures[1].voices[1] =
             vec![Note::new(Pitch::new(Step::D, 3), Duration::Quarter)];
-        score.spanners.push(NotationSpanner {
-            id: "cross-staff-gliss".to_string(),
-            kind: NotationSpannerKind::Glissando,
-            start: NoteAddr {
-                part: 0,
-                staff: 0,
-                measure: 0,
-                voice: 0,
-                note: 0,
-            },
-            end: NoteAddr {
-                part: 0,
-                staff: 1,
-                measure: 1,
-                voice: 1,
-                note: 0,
-            },
-            number: Some(9),
-            line_type: Some("solid".to_string()),
-            text: Some("gliss.".to_string()),
-            placement: Some("above".to_string()),
-            ottava_size: None,
-            ottava_type: None,
+        score.spanners.push({
+            let mut value = NotationSpanner::new(
+                "cross-staff-gliss".to_string(),
+                NotationSpannerKind::Glissando,
+                NoteAddr {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 0,
+                },
+                NoteAddr {
+                    part: 0,
+                    staff: 1,
+                    measure: 1,
+                    voice: 1,
+                    note: 0,
+                },
+            );
+            value.number = Some(9);
+            value.line_type = Some("solid".to_string());
+            value.text = Some("gliss.".to_string());
+            value.placement = Some("above".to_string());
+            value
         });
 
         let xml = serialize_musicxml(&score).expect("serializes cross-staff span");

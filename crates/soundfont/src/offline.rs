@@ -301,10 +301,11 @@ mod tests {
         let mut score = Score::new("Tenuto", 120, 4, 4, 0, 1);
         score.parts[0].staves[0].measures[0].voices[0] =
             vec![Note::new(Pitch::new(Step::C, 4), Duration::Quarter)];
-        let request = OfflineRenderRequest {
-            sample_rate_hz: 8_000,
-            channels: 1,
-            ..Default::default()
+        let request = {
+            let mut value = OfflineRenderRequest::default();
+            value.sample_rate_hz = 8_000;
+            value.channels = 1;
+            value
         };
         let sf2 = include_bytes!("../../../tests/fixtures/UprightPianoKW-small-20190703.sf2");
         let plain = build_offline_render_manifest(&score, &PlaybackOptions::default(), &request)
@@ -333,15 +334,12 @@ mod tests {
             Note::rest(Duration::Quarter),
             Note::new(Pitch::new(Step::C, 4), Duration::Quarter),
         ];
-        let manifest = build_offline_render_manifest(
-            &score,
-            &PlaybackOptions::default(),
-            &OfflineRenderRequest {
-                sample_rate_hz: 8_000,
-                channels: 1,
-                ..OfflineRenderRequest::default()
-            },
-        )
+        let manifest = build_offline_render_manifest(&score, &PlaybackOptions::default(), &{
+            let mut value = OfflineRenderRequest::default();
+            value.sample_rate_hz = 8_000;
+            value.channels = 1;
+            value
+        })
         .expect("frame schedule");
         assert_eq!(manifest.frame_events[0].start_frame, 4_000);
         let wav = render_offline_wav(
@@ -380,16 +378,13 @@ mod tests {
         let mut score = Score::new("Release", 120, 4, 4, 0, 1);
         score.parts[0].staves[0].measures[0].voices[0] =
             vec![Note::new(Pitch::new(Step::C, 4), Duration::Quarter)];
-        let manifest = build_offline_render_manifest(
-            &score,
-            &PlaybackOptions::default(),
-            &OfflineRenderRequest {
-                sample_rate_hz: 8_000,
-                channels: 1,
-                release_tail_millis: 1_000,
-                ..OfflineRenderRequest::default()
-            },
-        )
+        let manifest = build_offline_render_manifest(&score, &PlaybackOptions::default(), &{
+            let mut value = OfflineRenderRequest::default();
+            value.sample_rate_hz = 8_000;
+            value.channels = 1;
+            value.release_tail_millis = 1_000;
+            value
+        })
         .unwrap();
         let wav = render_offline_wav(
             &manifest,
@@ -416,11 +411,12 @@ mod tests {
         release_note.pedal_end = true;
         score.parts[0].staves[0].measures[0].voices[0] =
             vec![note, Note::rest(Duration::Quarter), release_note];
-        let request = OfflineRenderRequest {
-            sample_rate_hz: 8_000,
-            channels: 1,
-            release_tail_millis: 1_000,
-            ..OfflineRenderRequest::default()
+        let request = {
+            let mut value = OfflineRenderRequest::default();
+            value.sample_rate_hz = 8_000;
+            value.channels = 1;
+            value.release_tail_millis = 1_000;
+            value
         };
         let manifest =
             build_offline_render_manifest(&score, &PlaybackOptions::default(), &request).unwrap();

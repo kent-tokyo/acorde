@@ -251,19 +251,18 @@ fn timed_pedals_reach_all_named_program_channels() {
     ))
     .unwrap();
     score.parts[0].staves[0].measures[0].timed_pedals = vec![
-        TimedPedalDirection {
-            position_beats: 0.0,
-            down: true,
-            number: 1,
-            hide_sign: false,
-            placement: None,
+        {
+            let mut value = TimedPedalDirection::default();
+            value.position_beats = 0.0;
+            value.down = true;
+            value.number = 1;
+            value
         },
-        TimedPedalDirection {
-            position_beats: 0.5,
-            down: false,
-            number: 1,
-            hide_sign: false,
-            placement: None,
+        {
+            let mut value = TimedPedalDirection::default();
+            value.position_beats = 0.5;
+            value.number = 1;
+            value
         },
     ];
     let bytes = acorde_io::serialize_midi(&score).unwrap();
@@ -307,9 +306,10 @@ fn region_inherits_the_last_channel_switch_in_played_prefix() {
     use midly::{MidiMessage, Smf, TrackEventKind};
     let xml = r#"<museScore version="4.70"><Score><Part id="1"><Staff id="1"/><Instrument id="violin"><Channel name="arco"><program value="40"/></Channel><Channel name="pizzicato"><program value="45"/></Channel></Instrument></Part><Staff id="1"><Measure><voice><StaffText><channelSwitch voice="0" name="pizzicato"/></StaffText><Chord><durationType>whole</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord></voice></Measure><Measure><voice><Chord><durationType>whole</durationType><Note><pitch>62</pitch><tpc>16</tpc></Note></Chord></voice></Measure></Staff></Score></museScore>"#;
     let score = parse_mscx(xml).unwrap();
-    let options = PlaybackOptions {
-        loop_region: Some((1, 1)),
-        ..Default::default()
+    let options = {
+        let mut value = PlaybackOptions::default();
+        value.loop_region = Some((1, 1));
+        value
     };
     let events = to_playback_events(&score, &options);
     assert_eq!(
@@ -349,9 +349,10 @@ fn region_after_repeat_inherits_the_final_played_switch() {
     bars[0].barline_left = Barline::RepeatStart;
     bars[1].barline_right = Barline::RepeatEnd;
     assert_eq!(acorde_core::measure_sequence(&score), vec![0, 1, 0, 1, 2]);
-    let options = PlaybackOptions {
-        loop_region: Some((2, 2)),
-        ..Default::default()
+    let options = {
+        let mut value = PlaybackOptions::default();
+        value.loop_region = Some((2, 2));
+        value
     };
     let events = to_playback_events(&score, &options);
     assert_eq!(

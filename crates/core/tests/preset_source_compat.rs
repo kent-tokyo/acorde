@@ -1,4 +1,5 @@
 //! Compile the v1.3.4 public preset struct literals from an external crate.
+#![cfg(feature = "unstable-arrangement")]
 
 use acorde_core::{
     AccordionBassMode, AccordionMelodicVoice, AccordionPresetCapabilities, AccordionPresetConfig,

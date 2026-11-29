@@ -29,13 +29,15 @@ fn pedal_offset_inside_note_is_independent_of_document_order() {
         written,
         &reparsed.parts[0].staves[0].measures[0].timed_pedals
     );
-    let options = PlaybackOptions {
-        bpm_override: Some(60),
-        ..Default::default()
+    let options = {
+        let mut value = PlaybackOptions::default();
+        value.bpm_override = Some(60);
+        value
     };
-    let request = OfflineRenderRequest {
-        sample_rate_hz: 8_000,
-        ..Default::default()
+    let request = {
+        let mut value = OfflineRenderRequest::default();
+        value.sample_rate_hz = 8_000;
+        value
     };
     let manifest = build_offline_render_manifest(&score, &options, &request).unwrap();
     let pedal: Vec<_> = manifest
@@ -66,14 +68,11 @@ fn lined_pedal_with_offsets_roundtrips_without_duplicate_controls() {
         score.parts[0].staves[0].measures[0].timed_pedals,
         restored.parts[0].staves[0].measures[0].timed_pedals
     );
-    let manifest = build_offline_render_manifest(
-        &restored,
-        &PlaybackOptions::default(),
-        &OfflineRenderRequest {
-            sample_rate_hz: 16_000,
-            ..Default::default()
-        },
-    )
+    let manifest = build_offline_render_manifest(&restored, &PlaybackOptions::default(), &{
+        let mut value = OfflineRenderRequest::default();
+        value.sample_rate_hz = 16_000;
+        value
+    })
     .unwrap();
     let pedals: Vec<_> = manifest
         .semantic_events
@@ -120,14 +119,11 @@ fn lined_repedal_in_one_measure_keeps_four_ordered_controls() {
         score.parts[0].staves[0].measures[0].timed_pedals,
         restored.parts[0].staves[0].measures[0].timed_pedals
     );
-    let manifest = build_offline_render_manifest(
-        &restored,
-        &PlaybackOptions::default(),
-        &OfflineRenderRequest {
-            sample_rate_hz: 16_000,
-            ..Default::default()
-        },
-    )
+    let manifest = build_offline_render_manifest(&restored, &PlaybackOptions::default(), &{
+        let mut value = OfflineRenderRequest::default();
+        value.sample_rate_hz = 16_000;
+        value
+    })
     .unwrap();
     let pedals: Vec<_> = manifest
         .semantic_events
@@ -161,14 +157,11 @@ fn webern_fixture_keeps_the_lined_resume_after_six_pedal_signs() {
         .map(|pedal| pedal.down)
         .collect();
     assert_eq!(pedals, [true, false, true, false, true, false, true, false]);
-    let manifest = build_offline_render_manifest(
-        &score,
-        &PlaybackOptions::default(),
-        &OfflineRenderRequest {
-            sample_rate_hz: 16_000,
-            ..Default::default()
-        },
-    )
+    let manifest = build_offline_render_manifest(&score, &PlaybackOptions::default(), &{
+        let mut value = OfflineRenderRequest::default();
+        value.sample_rate_hz = 16_000;
+        value
+    })
     .unwrap();
     let rendered = manifest
         .semantic_events
@@ -216,19 +209,18 @@ fn timed_pedal_follows_repeated_measures_in_midi_and_offline_playback() {
     measure.barline_right = Barline::RepeatEnd;
     measure.voices[0] = vec![Note::new(Pitch::new(Step::C, 4), Duration::Whole)];
     measure.timed_pedals = vec![
-        TimedPedalDirection {
-            position_beats: 0.0,
-            down: true,
-            number: 1,
-            hide_sign: false,
-            placement: None,
+        {
+            let mut value = TimedPedalDirection::default();
+            value.position_beats = 0.0;
+            value.down = true;
+            value.number = 1;
+            value
         },
-        TimedPedalDirection {
-            position_beats: 3.0,
-            down: false,
-            number: 1,
-            hide_sign: false,
-            placement: None,
+        {
+            let mut value = TimedPedalDirection::default();
+            value.position_beats = 3.0;
+            value.number = 1;
+            value
         },
     ];
     let midi = acorde_io::serialize_midi(&score).unwrap();
@@ -240,9 +232,10 @@ fn timed_pedal_follows_repeated_measures_in_midi_and_offline_playback() {
         .map(|c| (c.tick, c.value))
         .collect();
     assert_eq!(controls, vec![(0, 127), (1440, 0), (1920, 127), (3360, 0)]);
-    let request = OfflineRenderRequest {
-        sample_rate_hz: 8_000,
-        ..Default::default()
+    let request = {
+        let mut value = OfflineRenderRequest::default();
+        value.sample_rate_hz = 8_000;
+        value
     };
     let manifest =
         build_offline_render_manifest(&score, &PlaybackOptions::default(), &request).unwrap();

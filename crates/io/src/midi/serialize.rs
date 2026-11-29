@@ -71,9 +71,10 @@ fn serialize_midi_impl(score: &Score, seq: &[usize]) -> Result<Vec<u8>, Error> {
 
     let starts = measure_start_ticks(score, seq);
     let region = seq.iter().copied().min().zip(seq.iter().copied().max());
-    let options = acorde_core::PlaybackOptions {
-        loop_region: region,
-        ..Default::default()
+    let options = {
+        let mut value = acorde_core::PlaybackOptions::default();
+        value.loop_region = region;
+        value
     };
     let pauses: Vec<(u64, u64)> = acorde_core::playback_fermata_pauses(score, &options)
         .into_iter()

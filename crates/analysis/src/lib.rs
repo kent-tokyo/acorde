@@ -32,6 +32,7 @@ pub const ANALYSIS_SCHEMA_VERSION: u32 = 14;
 
 /// A chord label with source evidence and the rule that produced it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ChordLabel {
     pub address: NoteAddr,
     pub chord: ChordSymbol,
@@ -47,6 +48,7 @@ pub struct ChordLabel {
 
 /// Deterministic output of the chord-analysis pass.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AnalysisResult {
     pub schema_version: u32,
     /// Deterministic fingerprint of the canonical input score content.
@@ -70,6 +72,7 @@ pub struct AnalysisResult {
 
 /// One complete-analysis category that can change between two results.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum AnalysisCategory {
     Chords,
     Intervals,
@@ -92,6 +95,7 @@ pub struct AnalysisRegion {
 
 /// Dependency-aware refresh plan for a score edit.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AnalysisRefreshPlan {
     pub local_categories: Vec<AnalysisCategory>,
     pub global_categories: Vec<AnalysisCategory>,
@@ -137,15 +141,14 @@ pub fn analysis_refresh_plan(hint: &ChangeHint) -> AnalysisRefreshPlan {
             context_before: 1,
             context_after: 1,
         },
-        acorde_core::ChangeScope::Part(_) | acorde_core::ChangeScope::Global => {
-            AnalysisRefreshPlan {
-                local_categories: Vec::new(),
-                global_categories: all,
-                region: None,
-                context_before: 0,
-                context_after: 0,
-            }
-        }
+        // Part, global, and any future scopes refresh every category.
+        _ => AnalysisRefreshPlan {
+            local_categories: Vec::new(),
+            global_categories: all,
+            region: None,
+            context_before: 0,
+            context_after: 0,
+        },
     }
 }
 
@@ -198,6 +201,7 @@ pub struct AnalysisEditResult {
 
 /// One deterministic explanation attached to a source note address.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AnalysisProvenance {
     pub category: AnalysisCategory,
     pub rule_id: String,
@@ -423,6 +427,7 @@ pub trait AnalysisPass {
 
 /// Validation failures for a registered analysis pass set.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum AnalysisPassError {
     #[error("analysis pass ID must not be empty")]
     EmptyId,
@@ -465,6 +470,7 @@ pub fn run_analysis_passes(
 
 /// A deterministic key candidate ranked by duration-weighted diatonic pitch coverage.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct KeyEstimate {
     pub key: KeySignature,
     pub covered_pitches: usize,
@@ -482,6 +488,7 @@ pub struct KeyEstimate {
 
 /// Opt-in local key estimate for one physical measure and a centered measure window.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct LocalKeyEstimate {
     pub measure: usize,
     pub window_start: usize,
@@ -494,6 +501,7 @@ pub struct LocalKeyEstimate {
 
 /// A cadence transition inferred only from adjacent, explicitly labeled chords.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct CadenceCandidate {
     pub from: NoteAddr,
     pub to: NoteAddr,
@@ -505,6 +513,7 @@ pub struct CadenceCandidate {
 
 /// Supported cadence transition families.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum CadenceKind {
     Authentic,
     Plagal,
@@ -514,6 +523,7 @@ pub enum CadenceKind {
 
 /// Voice-leading observation for two adjacent voices at an aligned event.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct VoiceLeadingObservation {
     pub upper: NoteAddr,
     pub lower: NoteAddr,
@@ -546,6 +556,7 @@ pub struct QuartetNote {
 /// Voice order is source order (part, staff, voice), not pitch height. Chords,
 /// rests, unpitched notes, and malformed voice bars do not form quartet notes.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct VoiceLeadingQuartet {
     pub first_before: QuartetNote,
     pub first_after: QuartetNote,
@@ -566,6 +577,7 @@ pub struct VoiceLeadingQuartet {
 
 /// A typed SATB constraint finding with source addresses for UI selection.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SatbDiagnostic {
     pub upper: NoteAddr,
     pub lower: NoteAddr,
@@ -578,6 +590,7 @@ pub struct SatbDiagnostic {
 
 /// SATB constraint families reported by the deterministic pass.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum SatbDiagnosticKind {
     VoiceCrossing,
     WideSpacing,
@@ -586,6 +599,7 @@ pub enum SatbDiagnosticKind {
 
 /// User-facing seriousness of a SATB diagnostic.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum SatbSeverity {
     Error,
     Warning,
@@ -610,6 +624,7 @@ pub struct MotifOccurrence {
 
 /// A phrase boundary supported by an explicit rest at the end of a measure.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct PhraseBoundary {
     pub address: NoteAddr,
     pub reason: PhraseBoundaryReason,
@@ -620,12 +635,14 @@ pub struct PhraseBoundary {
 
 /// Evidence categories for phrase boundaries.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum PhraseBoundaryReason {
     RestTermination,
 }
 
 /// Hand-verified expected counts for one analysis benchmark fixture.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct BenchmarkExpectation {
     pub chords: usize,
     pub intervals: usize,
@@ -639,6 +656,7 @@ pub struct BenchmarkExpectation {
 
 /// Predicted category counts used by the benchmark report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct AnalysisCounts {
     pub chords: usize,
     pub intervals: usize,
@@ -652,6 +670,7 @@ pub struct AnalysisCounts {
 
 /// An analysis category that can be compared in a benchmark report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum BenchmarkCategory {
     Chords,
     Intervals,
@@ -665,6 +684,7 @@ pub enum BenchmarkCategory {
 
 /// A category-level benchmark mismatch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct BenchmarkFailure {
     pub category: BenchmarkCategory,
     pub expected: usize,
@@ -683,6 +703,7 @@ pub struct BenchmarkCase<'a> {
 
 /// Precision, recall, and explanation-completeness for one benchmark case.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct BenchmarkCaseReport {
     pub name: String,
     pub predicted: AnalysisCounts,
@@ -695,6 +716,7 @@ pub struct BenchmarkCaseReport {
 
 /// Aggregate results for a deterministic benchmark suite.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct BenchmarkSuiteReport {
     pub cases: Vec<BenchmarkCaseReport>,
     pub case_count: usize,
@@ -707,6 +729,7 @@ pub struct BenchmarkSuiteReport {
 
 /// A consecutive melodic interval with addresses for both source notes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct IntervalObservation {
     pub from: NoteAddr,
     pub to: NoteAddr,
@@ -770,6 +793,7 @@ pub struct VerticalTimelineIssue {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum VerticalTimelineIssueKind {
     MissingMeasure,
     DifferentStart,
@@ -2481,6 +2505,7 @@ pub fn analysis_cache_key(score: &Score) -> String {
 
 /// Errors returned when configuring the bounded analysis cache.
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum AnalysisCacheError {
     #[error("analysis cache capacity must be greater than zero")]
     ZeroCapacity,
@@ -4483,19 +4508,11 @@ mod tests {
         score.parts.push(part.clone());
         score.parts.push(part);
         let mut bass = Note::new(Pitch::new(Step::C, 3), Duration::Quarter);
-        bass.chord_symbol = Some(ChordSymbol {
-            root: "D".to_string(),
-            kind: "minor".to_string(),
-            bass: None,
-            placement: None,
-            extender: false,
-            harmonic_degree: None,
-            harmony_function: None,
-            harmony_type: None,
-            chord_ref: None,
-            written: None,
-            range_end: None,
-            degrees: Vec::new(),
+        bass.chord_symbol = Some({
+            let mut value = ChordSymbol::default();
+            value.root = "D".to_string();
+            value.kind = "minor".to_string();
+            value
         });
         score.parts[0].staves[0].measures[0].voices[0] = vec![bass];
         score.parts[1].staves[0].measures[0].voices[0] =
@@ -4750,11 +4767,12 @@ mod tests {
         first.set_pitch_ties(&[true, true, true], &[false, false, false]);
         let mut second = first.clone();
         second.set_pitch_ties(&[false, false, false], &[true, true, true]);
-        let source = acorde_core::TieSourceLocation {
-            measures: -1,
-            staves: -1,
-            fractions: Some("3/4".to_string()),
-            ..Default::default()
+        let source = {
+            let mut value = acorde_core::TieSourceLocation::default();
+            value.measures = -1;
+            value.staves = -1;
+            value.fractions = Some("3/4".to_string());
+            value
         };
         second.pitch_tie_sources = vec![Some(source); 3];
         score.parts[0].staves[0].measures[0].voices[0] = vec![
@@ -5070,19 +5088,14 @@ mod tests {
         let voice = &mut score.parts[0].staves[0].measures[0].voices[0];
         voice.clear();
         let mut note = Note::new(Pitch::new(Step::C, 4), Duration::Quarter);
-        note.chord_symbol = Some(ChordSymbol {
-            root: "F".to_owned(),
-            kind: "dominant".to_owned(),
-            bass: Some("A".to_owned()),
-            placement: None,
-            extender: false,
-            harmonic_degree: Some("4".to_owned()),
-            harmony_function: Some("D".to_owned()),
-            harmony_type: None,
-            chord_ref: None,
-            written: None,
-            range_end: None,
-            degrees: Vec::new(),
+        note.chord_symbol = Some({
+            let mut value = ChordSymbol::default();
+            value.root = "F".to_owned();
+            value.kind = "dominant".to_owned();
+            value.bass = Some("A".to_owned());
+            value.harmonic_degree = Some("4".to_owned());
+            value.harmony_function = Some("D".to_owned());
+            value
         });
         voice.push(note);
 
@@ -5107,19 +5120,11 @@ mod tests {
     fn chord_name_preserves_authored_degree_extensions() {
         use acorde_core::{ChordDegree, ChordSymbol};
 
-        let chord = ChordSymbol {
-            root: "C".to_owned(),
-            kind: "dominant".to_owned(),
-            bass: None,
-            placement: None,
-            extender: false,
-            harmonic_degree: None,
-            harmony_function: None,
-            harmony_type: None,
-            chord_ref: None,
-            written: None,
-            range_end: None,
-            degrees: vec![
+        let chord = {
+            let mut value = ChordSymbol::default();
+            value.root = "C".to_owned();
+            value.kind = "dominant".to_owned();
+            value.degrees = vec![
                 ChordDegree {
                     value: 9,
                     alter: 1,
@@ -5135,7 +5140,8 @@ mod tests {
                     alter: 0,
                     kind: "subtract".to_owned(),
                 },
-            ],
+            ];
+            value
         };
 
         assert_eq!(chord_name(&chord), "C7add#9b5no3");

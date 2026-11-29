@@ -1,3 +1,4 @@
+#![cfg(feature = "unstable-arrangement")]
 use acorde_core::model::notation::{TupletBoundary, TupletInfo};
 use acorde_core::model::score::MeasureLength;
 use acorde_core::*;

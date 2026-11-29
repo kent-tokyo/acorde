@@ -6,6 +6,57 @@ This page lists changes that can require consumer action. Release history is in
 otherwise, so stored score JSON remains readable. Rust consumers that use exhaustive `match` or
 struct literals must still update for added variants and fields.
 
+## v3.0.0: extensible public types and experimental arrangement APIs
+
+Public enums and public structs with five or more public fields are now `#[non_exhaustive]`
+(#496). The rules and the full list are in [API extensibility](api-extensibility.md).
+
+- A `match` on these enums outside the defining crate needs a wildcard arm (`_ => ...`). The
+  enums that stay exhaustive are `Step`, `IntervalQuality`, `HarpPedalPosition`,
+  `SpannerEndpoint` and `HairpinKind` in `acorde-core`, and `KeyMode`, `TriadQuality`,
+  `ChromaticMediant`, `HexatonicSystem`, `RowForm` and `SetOrientation` in `acorde-analysis`.
+- A struct literal for these structs no longer compiles, with or without `..Default::default()`.
+  Start from a constructor or `Default` and assign the fields you need:
+
+  ```rust
+  let mut text = StyledText::new(TextStyle::Expression, "dolce");
+  text.placement = Some("above".into());
+  ```
+
+  New constructors are `StyledText::new`, `NotationSpanner::new`, `MetronomeMark::new` and
+  `ScaleVoiceRangeCmd::new`.
+  `Default` is new on `ChordSymbol`, `FiguredBassFigure`, `FiguredBassGroup`, `ChordDefinition`,
+  `ChordDefinitionMember`, `ChordBarre`, `PercussionInstrument`, `Measure`, `TimedPedalDirection`,
+  `PlaybackEvent`, `OmrMeasureProposal`, the editing commands (`AddNoteCmd`, `AddPartCmd`,
+  `SetMeasureTextCmd` and others), and the layout glyph types (`GlyphMetrics`, `GlyphPlacement`,
+  `GlyphResourceDescriptor`). `Duration` defaults to `Quarter` and `TextStyle` to `Generic`.
+- Structs with fewer than five public fields, such as `TimeSignature`, `KeySignature`,
+  `TupletInfo` and `NoteAddr`, stay exhaustive and can still be built with literals.
+- `acorde_layout::SpanMark` gains `endpoints()` for code that only needs the first and last note.
+
+The arrangement modules of `acorde-core` are behind the `unstable-arrangement` cargo feature
+(#497): accordion and standard-bass arrangement, chord plans and proposals, ensemble forms,
+countermelodies, inner voices, harmony arrangement, comping and grooves, rhythm sections,
+performer editions, melodic insertion, phrase harmony and melody, and rhythm engraving. Enable the
+feature to keep using them:
+
+```toml
+acorde-core = { version = "3", features = ["unstable-arrangement"] }
+# or, through the umbrella crate
+acorde = { version = "3", features = ["unstable-arrangement"] }
+```
+
+These items carry no SemVer promise from 3.0: minor releases may change them, and the changelog
+notes each change. `expand_harmony` and the other `harmony_expansion` items stay stable.
+`acorde-wasm` enables the feature in its `full` (default) and `viewer` profiles, so the browser
+API is unchanged; other feature sets must name `unstable-arrangement` to keep the arrangement
+bindings. The CLI
+always includes the arrangement commands.
+
+Arrangement replay configs carry the crate version in their engine marker. Configs created by
+2.0.1 are rejected by 3.0.0; regenerate them from the original score and saved choices, and review
+the result. Do not edit version markers by hand. The minimum supported Rust version remains 1.89.
+
 ## v2.0.1: standard-bass screening errors
 
 `HarmonyGrooveStandardBassError` gains `InvalidStaffSelection`,

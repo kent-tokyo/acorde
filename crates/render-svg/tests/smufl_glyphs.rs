@@ -268,13 +268,11 @@ fn glyph_coverage_reports_the_selected_resource_id() {
         family: "Bravura".into(),
     });
     assert_eq!(smufl.resource_id, "smufl:Bravura");
-    assert_eq!(
-        smufl,
-        acorde_render_svg::GlyphCoverage {
-            resource_id: "smufl:Bravura".into(),
-            ..glyph_coverage()
-        }
-    );
+    assert_eq!(smufl, {
+        let mut value = glyph_coverage();
+        value.resource_id = "smufl:Bravura".into();
+        value
+    });
 }
 
 #[test]

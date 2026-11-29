@@ -30,7 +30,7 @@ pub const MAX_OMR_ANNOTATIONS: usize = 100_000;
 ///
 /// Hosts retain the pixel image themselves. Normalized geometry keeps this contract independent
 /// of DPI and allows a review UI to map source locations back onto a resized image.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Default)]
 pub struct OmrRegion {
     pub x: f32,
     pub y: f32,
@@ -65,7 +65,7 @@ pub struct OmrPage {
 }
 
 /// The canonical score lane to replace after a complete recognition pass.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Default)]
 pub struct OmrMeasureTarget {
     pub part_index: usize,
     pub staff_index: usize,
@@ -75,6 +75,7 @@ pub struct OmrMeasureTarget {
 
 /// A recognized note or rest. Chords are represented by several pitches with one duration.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct OmrRhythmicEvent {
     #[serde(default)]
     pub pitches: Vec<Pitch>,
@@ -169,7 +170,8 @@ impl OmrRhythmicEvent {
 }
 
 /// A complete, reviewable voice measure proposed by an OMR host.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct OmrMeasureProposal {
     pub target: OmrMeasureTarget,
     pub page_index: u32,
@@ -196,6 +198,7 @@ pub struct OmrNoteTarget {
 /// these canonical forms without guessing.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum OmrNoteAnnotation {
     Dynamic(Dynamic),
     Lyric {
@@ -240,6 +243,7 @@ impl OmrNoteAnnotation {
 
 /// A source-addressable annotation whose target is a note in a complete OMR measure proposal.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct OmrNoteAnnotationProposal {
     pub target: OmrNoteTarget,
     pub page_index: u32,
@@ -261,6 +265,7 @@ pub struct OmrUnresolvedItem {
 
 /// Provider-neutral recognition result supplied by a host.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct OmrProposal {
     pub contract_version: u32,
     #[serde(default)]
@@ -288,6 +293,7 @@ impl Default for OmrProposal {
 /// Typed reason why a proposal was withheld from automatic application.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum OmrDiagnosticKind {
     UnsupportedContractVersion,
     ProposalLimitExceeded,
