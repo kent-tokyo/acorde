@@ -5306,6 +5306,74 @@ mod tests {
         assert!(!score.spanners.iter().any(|span| span.id == "removed"));
     }
 
+    #[test]
+    fn deleting_part_remaps_spanners_and_undo_restores_them() {
+        let mut score = score_with_typed_spanner();
+        score.parts.push(score.parts[0].clone());
+        score.parts.push(score.parts[0].clone());
+        let on_part = |id: &str, part: usize| {
+            let mut spanner = score.spanners[0].clone();
+            spanner.id = id.into();
+            spanner.start.part = part;
+            spanner.end.part = part;
+            spanner
+        };
+        let removed = on_part("removed", 1);
+        let shifted = on_part("shifted", 2);
+        score.spanners.extend([removed, shifted]);
+        let original = score.spanners.clone();
+
+        let mut stack = CommandStack::new(8);
+        stack
+            .execute(
+                Command::DeletePart(DeletePartCmd { part_index: 1 }),
+                &mut score,
+            )
+            .unwrap();
+        let parts: Vec<_> = score
+            .spanners
+            .iter()
+            .map(|span| (span.id.as_str(), span.start.part, span.end.part))
+            .collect();
+        assert_eq!(parts, [("typed-glissando", 0, 0), ("shifted", 1, 1)]);
+        stack.undo(&mut score).unwrap();
+        assert_eq!(score.spanners, original);
+    }
+
+    #[test]
+    fn deleting_note_drops_its_spanners_and_shifts_later_ones() {
+        let mut score = score_with_typed_spanner();
+        let mut later = score.spanners[0].clone();
+        later.id = "later".into();
+        later.start.note = 2;
+        later.end.note = 3;
+        score.spanners.push(later);
+        let original = score.spanners.clone();
+        let note_id = score.parts[0].staves[0].measures[0].voices[0][1].id.clone();
+
+        let mut stack = CommandStack::new(8);
+        stack
+            .execute(
+                Command::DeleteNote(DeleteNoteCmd {
+                    note_id,
+                    part_index: 0,
+                    staff_index: 0,
+                    measure_index: 0,
+                    voice: 0,
+                }),
+                &mut score,
+            )
+            .unwrap();
+        let notes: Vec<_> = score
+            .spanners
+            .iter()
+            .map(|span| (span.id.as_str(), span.start.note, span.end.note))
+            .collect();
+        assert_eq!(notes, [("later", 1, 2)]);
+        stack.undo(&mut score).unwrap();
+        assert_eq!(score.spanners, original);
+    }
+
     fn insert_note_at(position: usize) -> Command {
         Command::AddNote(AddNoteCmd {
             part_index: 0,
@@ -7881,6 +7949,91 @@ mod tests {
             stack.redo(&mut score).expect("view redo applies");
         }
         assert_eq!(score.views, restored.views);
+    }
+
+    #[test]
+    fn score_view_refusals_name_the_defect() {
+        use crate::model::score::{ViewStaffKindOverride, ViewStaffRef};
+
+        let mut score = Score::template(ScoreTemplate::StringQuartet);
+        let measures = score.measure_count();
+        let base = ScoreView::linked_part("viola", "Viola", 2);
+        type Edit = Box<dyn Fn(&mut ScoreView)>;
+        let viola = ViewStaffRef { part: 2, staff: 0 };
+        let cases: Vec<(&str, Edit)> = vec![
+            ("must not be empty", Box::new(|v| v.name = " ".into())),
+            ("at least one part", Box::new(|v| v.parts.clear())),
+            ("more than once", Box::new(|v| v.parts.push(2))),
+            (
+                "measures per row",
+                Box::new(|v| v.layout.measures_per_row = Some(0)),
+            ),
+            (
+                "Staff",
+                Box::new(|v| {
+                    v.layout
+                        .hidden_staves
+                        .push(ViewStaffRef { part: 2, staff: 9 })
+                }),
+            ),
+            (
+                "Part",
+                Box::new(|v| {
+                    v.layout
+                        .hidden_staves
+                        .push(ViewStaffRef { part: 9, staff: 0 })
+                }),
+            ),
+            (
+                "at most once",
+                Box::new(move |v| {
+                    for kind in [StaffKind::Standard, StaffKind::Standard] {
+                        v.staff_kind_overrides
+                            .push(ViewStaffKindOverride { staff: viola, kind });
+                    }
+                }),
+            ),
+            (
+                "outside its selected parts",
+                Box::new(|v| {
+                    v.staff_kind_overrides.push(ViewStaffKindOverride {
+                        staff: ViewStaffRef { part: 0, staff: 0 },
+                        kind: StaffKind::Standard,
+                    })
+                }),
+            ),
+            (
+                "is out of range",
+                Box::new(move |v| v.layout.page_breaks.push(measures)),
+            ),
+            (
+                "non-empty key",
+                Box::new(|v| v.layout.style_overrides.push((" ".into(), "1".into()))),
+            ),
+            (
+                "at most 4096 bytes",
+                Box::new(|v| {
+                    v.layout
+                        .style_overrides
+                        .push(("staff-space".into(), "x".repeat(4097)))
+                }),
+            ),
+        ];
+        let original = score.clone();
+        for (defect, edit) in cases {
+            let mut view = base.clone();
+            edit(&mut view);
+            let error = apply_command(
+                &Command::UpsertScoreView(UpsertScoreViewCmd { view }),
+                &mut score,
+            )
+            .unwrap_err();
+            assert!(
+                format!("{error:?} {error}").contains(defect),
+                "{defect}: {error}"
+            );
+            assert_eq!(score.views, original.views, "{defect}");
+        }
     }
 
     #[test]

@@ -225,3 +225,49 @@ fn duet_requests_report_the_phrase_they_cannot_voice() {
         code("answer-motif", Some(3))
     );
 }
+
+/// A source with written chords keeps them: a request that would re-voice or replace them,
+/// a source whose references would need remapping, and a solo hand span over an octave are
+/// refused with a code before any part is written.
+#[test]
+fn solo_requests_that_would_change_the_written_harmony_are_refused() {
+    let source = parse_musicxml(SOURCE).unwrap();
+    let base: serde_json::Value = serde_json::from_str(SOLO).unwrap();
+    let refused = |source: &Score, edit: &dyn Fn(&mut serde_json::Value)| {
+        let mut request = base.clone();
+        edit(&mut request);
+        let options: PerformerEditionRequest = serde_json::from_value(request).unwrap();
+        let error = arrange_performer_edition(source, &options)
+            .err()
+            .unwrap_or_else(|| panic!("request must be refused"));
+        (error.code.to_string(), error.measure_index)
+    };
+    assert_eq!(
+        refused(&source, &|r| r["accompaniment"]["selection"]["inversion"] =
+            serde_json::json!("first")),
+        ("written-harmony".to_string(), Some(0))
+    );
+    let replaced = serde_json::json!([{
+        "measure_index": 5,
+        "offset_beats": 0.0,
+        "chord": {"root": "C", "kind": "major", "bass": null}
+    }]);
+    let (code, measure) = refused(&source, &move |r| {
+        r["accompaniment"]["selection"]["chords"] = replaced.clone()
+    });
+    assert_eq!(code, "written-harmony");
+    assert!(measure.is_some());
+    assert_eq!(
+        refused(&source, &|r| r["edition"]["max_right_hand_span"] =
+            serde_json::json!(13)),
+        ("hand-span".to_string(), None)
+    );
+    let mut linked = source.clone();
+    linked
+        .views
+        .push(acorde_core::ScoreView::linked_part("melody", "Melody", 0));
+    assert_eq!(
+        refused(&linked, &|_| {}),
+        ("linked-source".to_string(), None)
+    );
+}

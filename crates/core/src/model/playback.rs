@@ -5061,6 +5061,43 @@ mod tests {
     }
 
     #[test]
+    fn a_fermata_on_a_swung_note_holds_for_its_swung_length() {
+        let mut score = Score::new("T", 120, 4, 4, 0, 1);
+        let mut notes: Vec<Note> = [Step::C, Step::D, Step::E, Step::F]
+            .into_iter()
+            .map(|step| Note::new(Pitch::new(step, 4), Duration::Eighth))
+            .collect();
+        notes[1]
+            .articulations
+            .push(crate::model::notation::Articulation::Fermata);
+        notes.push(Note::rest(Duration::Half));
+        score.parts[0].staves[0].measures[0].voices[0] = notes;
+        let options = PlaybackOptions {
+            swing: Some(2.0 / 3.0),
+            fermata_multiplier: 2.0,
+            ..Default::default()
+        };
+        let times: Vec<f64> = to_playback_events(&score, &options)
+            .iter()
+            .map(|event| event.time_beats)
+            .collect();
+        // The swung pair is 2/3 + 1/3 of a beat; the fermata doubles the short 1/3 beat.
+        let expected = [0.0, 2.0 / 3.0, 4.0 / 3.0, 4.0 / 3.0 + 2.0 / 3.0];
+        assert_eq!(times.len(), expected.len(), "{times:?}");
+        for (time, expected) in times.iter().zip(expected) {
+            assert!((time - expected).abs() < 1e-9, "{times:?}");
+        }
+    }
+
+    #[test]
+    fn metronome_fields_left_out_take_their_documented_defaults() {
+        let config: MetronomeConfig = serde_json::from_str("{}").unwrap();
+        assert_eq!(config, MetronomeConfig::default());
+        let options: PlaybackOptions = serde_json::from_str("{}").unwrap();
+        assert_eq!(options, PlaybackOptions::default());
+    }
+
+    #[test]
     fn fermata_default_multiplier_is_1_5() {
         let mut score = Score::new("T", 120, 4, 4, 0, 1);
         let mut note = Note::new(Pitch::new(Step::C, 4), Duration::Quarter);

@@ -1922,6 +1922,30 @@ mod tests {
     }
 
     #[test]
+    fn gp7_free_text_and_second_lyric_line_read_with_their_xml_text() {
+        let input = GPIF.replacen(
+            "<Lyrics><Line>Hey</Line><Line /></Lyrics></Beat>",
+            "<Lyrics><Line>Hey</Line><Line>Ho</Line></Lyrics>\
+             <FreeText>Rit. &amp; <![CDATA[<fade>]]></FreeText></Beat>",
+            1,
+        );
+        assert_ne!(input, GPIF);
+        let score = parse_gp(&archive(&input)).expect("GP7 imports");
+        let measure = &score.parts[0].staves[0].measures[0];
+        assert_eq!(measure.texts.len(), 1);
+        assert_eq!(measure.texts[0].text, "Rit. & <fade>");
+        assert_eq!(measure.texts[0].placement.as_deref(), Some("above"));
+        let note = &measure.voices[0][0];
+        assert_eq!(
+            note.lyric.as_ref().map(|lyric| lyric.text.as_str()),
+            Some("Hey")
+        );
+        assert_eq!(note.additional_lyrics.len(), 1);
+        assert_eq!(note.additional_lyrics[0].verse, 2);
+        assert_eq!(note.additional_lyrics[0].lyric.text, "Ho");
+    }
+
+    #[test]
     fn gp7_clef_dynamic_duration_and_jump_names_map_to_the_model() {
         let first_bar = "<Bar id=\"0\"><Clef>G2</Clef>";
         for (clef, ottava, expected) in [

@@ -1901,4 +1901,182 @@ mod tests {
             [("la", "begin"), ("vi", "middle"), ("ta", "end")]
         );
     }
+
+    /// A minimal hand-built Guitar Pro 5.10 file: four bars, a guitar track with lyrics and
+    /// ottava beats, and a drum-kit track, with song directions and first/second endings.
+    fn gp5_file() -> Vec<u8> {
+        let mut data = Vec::new();
+        let version = b"FICHIER GUITAR PRO v5.10";
+        data.push(version.len() as u8);
+        data.extend_from_slice(version);
+        data.resize(31, 0);
+        let i32s = |data: &mut Vec<u8>, values: &[i32]| {
+            for value in values {
+                data.extend_from_slice(&value.to_le_bytes());
+            }
+        };
+        let int_byte_string = |data: &mut Vec<u8>, text: &str| {
+            data.extend_from_slice(&(text.len() as i32 + 1).to_le_bytes());
+            data.push(text.len() as u8);
+            data.extend_from_slice(text.as_bytes());
+        };
+        let fixed = |data: &mut Vec<u8>, text: &str, width: usize| {
+            data.push(text.len() as u8);
+            let mut field = text.as_bytes().to_vec();
+            field.resize(width, 0);
+            data.extend_from_slice(&field);
+        };
+        // Title, subtitle, artist, album, words, music, copyright, tab, instructions.
+        for text in [
+            "Song", "Live", "Band", "", "Poet", "Composer", "(c)", "", "",
+        ] {
+            int_byte_string(&mut data, text);
+        }
+        i32s(&mut data, &[0]); // notice lines
+        // Lyrics on track 1: one line from bar 1, then four empty lines.
+        i32s(&mut data, &[1, 1, 5]);
+        data.extend_from_slice(b"la-la");
+        for _ in 0..4 {
+            i32s(&mut data, &[0, 0]);
+        }
+        data.extend_from_slice(&[0; 19]); // RSE master settings
+        data.extend_from_slice(&[0; 28]); // page size and margins
+        data.extend_from_slice(&[0; 2]); // header/footer flags
+        for _ in 0..11 {
+            int_byte_string(&mut data, ""); // header/footer templates and tempo text
+        }
+        i32s(&mut data, &[132]); // tempo
+        data.push(0); // hide tempo
+        i32s(&mut data, &[0]); // key
+        data.push(0); // octave
+        for index in 0..64 {
+            i32s(&mut data, &[if index == 0 { 30 } else { 0 }]);
+            data.extend_from_slice(&[0; 8]);
+        }
+        // Directions: coda, double coda and segno; the coda and segno share bar 2.
+        let mut directions = [-1_i16; 19];
+        directions[0] = 2;
+        directions[1] = 3;
+        directions[2] = 2;
+        for bar in directions {
+            data.extend_from_slice(&bar.to_le_bytes());
+        }
+        data.extend_from_slice(&[0; 4]);
+        i32s(&mut data, &[4, 2]); // bars, tracks
+        // Master bars: 4/4, then first ending over bars 2 and 3 and a second ending at bar 4.
+        data.extend_from_slice(&[0x03, 4, 4, 0, 0, 0, 0, 0, 0, 0]);
+        for mask in [0b01, 0b01, 0b10] {
+            data.extend_from_slice(&[0, mask, 0, 0]);
+        }
+        let track = |data: &mut Vec<u8>, flags: u8, name: &str, tuning: [i32; 7], channel: i32| {
+            data.push(flags);
+            fixed(data, name, 40);
+            i32s(data, &[6]);
+            i32s(data, &tuning);
+            i32s(data, &[1, channel, 2, 24, 0]); // port, channel, fx, frets, capo
+            data.extend_from_slice(&[0; 4]); // colour
+            data.push(0x01); // tablature shown
+            data.extend_from_slice(&[0; 4]);
+            i32s(data, &[0]); // not the bass-clef instrument
+            data.extend_from_slice(&[0; 20 + 16 + 4]);
+            int_byte_string(data, "");
+            int_byte_string(data, "");
+        };
+        track(&mut data, 0, "Guitar", [64, 59, 55, 50, 45, 40, 0], 1);
+        track(&mut data, 0x01, "Drums", [0; 7], 10);
+        // One whole-note beat on the given strings and frets, with the beat's GP5 flags.
+        let beat = |data: &mut Vec<u8>, strings: &[(u8, i8)], flags2: i16| {
+            data.extend_from_slice(&[0, (-2_i8) as u8]);
+            data.push(
+                strings
+                    .iter()
+                    .fold(0, |mask, (string, _)| mask | 1 << (6 - string)),
+            );
+            for (_, fret) in strings {
+                data.extend_from_slice(&[0x20, 1, *fret as u8, 0]);
+            }
+            data.extend_from_slice(&flags2.to_le_bytes());
+        };
+        for ottava in [0x10_i16, 0x20, 0x40, 0x100] {
+            data.push(0);
+            i32s(&mut data, &[1]);
+            beat(&mut data, &[(1, 5)], ottava);
+            i32s(&mut data, &[0]);
+            data.push(0);
+            i32s(&mut data, &[1]);
+            beat(&mut data, &[(1, 27), (2, 28), (3, 32)], 0);
+            i32s(&mut data, &[0]);
+        }
+        data
+    }
+
+    #[test]
+    fn gp5_song_keeps_directions_endings_lyrics_ottavas_and_drum_keys() {
+        let data = gp5_file();
+        for end in 0..data.len() {
+            assert!(
+                crate::parse_gp_with_report(&data[..end]).is_err(),
+                "GP5 prefix of {end} bytes was accepted"
+            );
+        }
+        let report = crate::parse_gp_with_report(&data).expect("GP5 imports");
+        let score = &report.score;
+        assert_eq!(
+            (
+                score.metadata.title.as_str(),
+                score.metadata.movement_title.as_str(),
+                score.metadata.composer.as_str(),
+                score.metadata.lyricist.as_str()
+            ),
+            ("Song", "Live", "Composer", "Poet")
+        );
+        assert_eq!(score.settings.tempo_bpm, 132);
+        let guitar = &score.parts[0];
+        assert_eq!(guitar.midi_program, 30);
+        let bars = &guitar.staves[0].measures;
+        assert_eq!(bars[1].navigation.as_deref(), Some("Coda"));
+        let voltas: Vec<_> = bars
+            .iter()
+            .map(|bar| bar.volta.as_ref().map(|v| (v.number, v.kind.as_str())))
+            .collect();
+        assert_eq!(
+            voltas,
+            [
+                None,
+                Some((1, "begin")),
+                Some((1, "end")),
+                Some((2, "begin_end"))
+            ]
+        );
+        let ottavas: Vec<_> = bars
+            .iter()
+            .map(|bar| bar.voices[0][0].ottava_start)
+            .collect();
+        use acorde_core::OttavaKind::*;
+        assert_eq!(ottavas, [Some(Va8), Some(Vb8), Some(Ma15), Some(Mb15)]);
+        let lyric = |bar: usize| {
+            bars[bar].voices[0][0]
+                .lyric
+                .as_ref()
+                .map(|lyric| (lyric.text.clone(), lyric.syllabic.clone()))
+        };
+        assert_eq!(
+            (lyric(0), lyric(1)),
+            (
+                Some(("la".into(), "begin".into())),
+                Some(("la".into(), "end".into()))
+            )
+        );
+        let drums = &score.parts[1];
+        assert_eq!(drums.midi_channel, 9);
+        assert_eq!(drums.staves[0].clef, Clef::Percussion);
+        let hit = &drums.staves[0].measures[0].voices[0][0];
+        assert!(hit.is_unpitched);
+        let keys: Vec<i16> = hit.pitches.iter().map(Pitch::to_midi).collect();
+        assert_eq!(keys, [31, 42, 60]);
+        let codes: Vec<_> = report.diagnostics.iter().map(|d| d.code.as_str()).collect();
+        for code in ["gp.unsupported-direction", "gp.drum-kit"] {
+            assert!(codes.contains(&code), "{code} in {codes:?}");
+        }
+    }
 }

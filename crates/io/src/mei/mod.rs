@@ -7811,4 +7811,39 @@ mod tests {
             );
         }
     }
+
+    /// MEI allows `<octave/>` or `<octave> </octave>`; the loss reports for an element do not
+    /// depend on which form, or whether whitespace sits inside it.
+    #[test]
+    fn loss_reports_are_the_same_for_empty_and_whitespace_filled_elements() {
+        let fragments = [
+            ("<octave/>", "<octave> </octave>"),
+            (
+                r##"<barre startid="#nowhere"/>"##,
+                r##"<barre startid="#nowhere"> </barre>"##,
+            ),
+            ("<fb><f/></fb>", "<fb><f> </f></fb>"),
+            (r#"<pedal dir="down"/>"#, r#"<pedal dir="down"> </pedal>"#),
+            ("<harm/>", "<harm> </harm>"),
+            (
+                r#"<chordDef tab.pos="0"/>"#,
+                r#"<chordDef tab.pos="0"> </chordDef>"#,
+            ),
+        ];
+        let reports = |measure: &str| {
+            let xml = FIXTURE.replace("</staff>", &format!("</staff>{measure}"));
+            parse_mei_with_report(&xml)
+                .unwrap()
+                .diagnostics
+                .into_iter()
+                .map(|d| (d.code, d.source_location))
+                .collect::<Vec<_>>()
+        };
+        let plain = reports("");
+        for (fragment, padded) in fragments {
+            let empty = reports(fragment);
+            assert!(empty.len() > plain.len(), "{fragment} is reported");
+            assert_eq!(empty, reports(padded), "{fragment} vs {padded}");
+        }
+    }
 }

@@ -6832,4 +6832,142 @@ mod tests {
                 )))
         );
     }
+
+    /// Every node a page render tree exports names something that exists on its page; a node
+    /// whose page, block, resource, frame or spanner does not exist is refused by index.
+    #[test]
+    fn page_render_tree_refuses_nodes_that_name_nothing_on_the_page() {
+        let mut score = score_with_measures(2);
+        score.parts[0].staves[0].measures[0].voices[0] =
+            vec![Note::new(Pitch::new(Step::C, 4), Duration::Whole)];
+        score.parts[0].staves[0].measures[1].voices[0] =
+            vec![Note::new(Pitch::new(Step::D, 4), Duration::Whole)];
+        let spanner = serde_json::json!({
+            "id": "slur-1",
+            "kind": "Slur",
+            "start": {"part": 0, "staff": 0, "measure": 0, "voice": 0, "note": 0},
+            "end": {"part": 0, "staff": 0, "measure": 1, "voice": 0, "note": 0},
+        });
+        score
+            .spanners
+            .push(serde_json::from_value(spanner).expect("spanner deserializes"));
+        let config = PrintConfig {
+            publication: PublicationConfig {
+                header_text: Some("Header".into()),
+                image_resources: vec![PublicationImageResource {
+                    resource_key: "mark".into(),
+                    alt_text: "Mark".into(),
+                    placement: PublicationImagePlacement::MusicPages,
+                    x_mm: 160.0,
+                    y_mm: 10.0,
+                    width_mm: 20.0,
+                    height_mm: 10.0,
+                }],
+                frames: vec![PublicationFrame {
+                    placement: PublicationFramePlacement::EveryPage,
+                    x_mm: 5.0,
+                    y_mm: 5.0,
+                    width_mm: 200.0,
+                    height_mm: 287.0,
+                    stroke_width_mm: 0.5,
+                }],
+                ..PublicationConfig::default()
+            },
+            ..PrintConfig::default()
+        };
+        let layout = compute_print_layout(&score, &config).expect("layout");
+        let tree = layout
+            .export_page_render_trees(&score)
+            .expect("render trees")
+            .remove(0);
+        assert_eq!(tree.validate(&score), Ok(()));
+        let find = |kind: fn(&PageRenderAddress) -> bool| {
+            tree.nodes
+                .iter()
+                .position(|node| kind(&node.address))
+                .expect("node is exported")
+        };
+        let spanner = find(|a| matches!(a, PageRenderAddress::Spanner { .. }));
+        let block = find(|a| matches!(a, PageRenderAddress::Publication { .. }));
+        let resource = find(|a| matches!(a, PageRenderAddress::Resource { .. }));
+        let frame = find(|a| matches!(a, PageRenderAddress::Frame { .. }));
+        let tamper: [(usize, PageRenderAddress); 6] = [
+            (
+                spanner,
+                PageRenderAddress::Spanner {
+                    id: "missing".into(),
+                },
+            ),
+            (
+                block,
+                PageRenderAddress::Publication {
+                    page_index: 0,
+                    block_index: 9,
+                },
+            ),
+            (
+                block,
+                PageRenderAddress::Publication {
+                    page_index: 3,
+                    block_index: 0,
+                },
+            ),
+            (
+                resource,
+                PageRenderAddress::Resource {
+                    page_index: 0,
+                    resource_key: "other".into(),
+                },
+            ),
+            (
+                frame,
+                PageRenderAddress::Frame {
+                    page_index: 0,
+                    frame_index: 9,
+                },
+            ),
+            (
+                frame,
+                PageRenderAddress::Frame {
+                    page_index: 3,
+                    frame_index: 0,
+                },
+            ),
+        ];
+        for (node_index, address) in tamper {
+            let mut invalid = tree.clone();
+            invalid.nodes[node_index].address = address.clone();
+            assert_eq!(
+                invalid.validate(&score),
+                Err(PrintLayoutError::InvalidRenderTreeNode { node_index }),
+                "{address:?}"
+            );
+        }
+
+        // A linked view omits a spanner with an endpoint on a hidden staff.
+        let mut second = score.parts[0].staves[0].clone();
+        second.clef = Clef::Bass;
+        score.parts[0].staves.push(second);
+        score.spanners[0].end.staff = 1;
+        let mut view = ScoreView::linked_part("upper", "Upper", 0);
+        view.layout
+            .hidden_staves
+            .push(ViewStaffRef { part: 0, staff: 1 });
+        score.views.push(view);
+        let layout = compute_print_layout(&score, &config).expect("layout");
+        let all = layout.export_page_render_trees(&score).expect("trees");
+        let upper = layout
+            .export_page_render_trees_for_view(&score, "upper")
+            .expect("view trees");
+        let spanners = |trees: &[PageRenderTree]| {
+            trees
+                .iter()
+                .flat_map(|tree| &tree.nodes)
+                .filter(|node| matches!(node.address, PageRenderAddress::Spanner { .. }))
+                .count()
+        };
+        assert!(spanners(&all) > 0);
+        assert_eq!(spanners(&upper), 0);
+        assert!(upper.iter().all(|tree| tree.validate(&score).is_ok()));
+    }
 }

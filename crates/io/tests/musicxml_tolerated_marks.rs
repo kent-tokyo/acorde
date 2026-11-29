@@ -149,3 +149,20 @@ fn each_chord_member_keeps_its_string_and_fret() {
         [3, 2]
     );
 }
+
+/// Figured bass is read as display text. An empty one, or one with structure beyond figure
+/// numbers, prefixes and suffixes, is reported; a plain figure is not.
+#[test]
+fn figured_bass_beyond_display_text_is_reported() {
+    let code = "musicxml.unsupported-detail.figured-bass";
+    let with = |figured: &str| codes(&part("", &format!("{figured}{}", note("C", ""))));
+    for figured in [
+        "<figured-bass/>",
+        "<figured-bass><figure><prefix>sharp</prefix></figure></figured-bass>",
+        "<figured-bass><figure><figure-number>6</figure-number><extend type=\"start\"/></figure></figured-bass>",
+    ] {
+        assert!(with(figured).iter().any(|c| c == code), "{figured}");
+    }
+    let plain = "<figured-bass><figure><prefix>flat</prefix><figure-number>6</figure-number></figure></figured-bass>";
+    assert!(!with(plain).iter().any(|c| c == code), "{plain}");
+}
