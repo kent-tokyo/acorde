@@ -213,3 +213,70 @@ fn an_empty_measure_pair_stays_a_measure() {
     let score = crate::parse_musicxml(xml).unwrap();
     assert_eq!(score.parts[0].staves[0].measures.len(), 3);
 }
+
+/// A two-note MusicXML measure with `first` and `second` inside each note's `<notations>`, and
+/// `style` inside the second, whole-rest measure's `<measure-style>`.
+fn two_notes(first: &str, second: &str, style: &str) -> String {
+    let note = |step: &str, notations: &str| {
+        format!(
+            "<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>2</duration>\
+             <type>half</type><notations>{notations}</notations></note>"
+        )
+    };
+    format!(
+        r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>{}{}</measure><measure number="2"><attributes><measure-style>{style}</measure-style></attributes><note><rest measure="yes"/><duration>4</duration></note></measure></part></score-partwise>"#,
+        note("C", first),
+        note("D", second)
+    )
+}
+
+/// MusicXML lets these marks carry display text (`<hammer-on>H</hammer-on>`) or none; the text
+/// is only a label, so both read to the same mark.
+#[test]
+fn marks_with_and_without_display_text_read_alike() {
+    use acorde_core::GuitarTechnique;
+    for (label, text) in [("empty", None), ("labelled", Some("x"))] {
+        let mark = |name: &str, attributes: &str| match text {
+            None => format!("<{name} {attributes}/>"),
+            Some(text) => format!("<{name} {attributes}>{text}</{name}>"),
+        };
+        let cases = [
+            ("glissando", false, GuitarTechnique::Slide),
+            ("slide", false, GuitarTechnique::Slide),
+            ("hammer-on", true, GuitarTechnique::HammerOn),
+            ("pull-off", true, GuitarTechnique::PullOff),
+        ];
+        for (name, technical, technique) in cases {
+            let wrap = |inner: String| {
+                if technical {
+                    format!("<technical>{inner}</technical>")
+                } else {
+                    inner
+                }
+            };
+            let xml = two_notes(
+                &wrap(mark(name, r#"type="start" number="1""#)),
+                &wrap(mark(name, r#"type="stop" number="1""#)),
+                "",
+            );
+            let score = crate::parse_musicxml(&xml).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let notes = &score.parts[0].staves[0].measures[0].voices[0];
+            if name == "glissando" {
+                assert!(notes[0].glissando_start, "{label} {name}");
+            } else {
+                assert_eq!(notes[0].guitar_technique, Some(technique), "{label} {name}");
+            }
+        }
+        // The text of a measure repeat is its length; an empty one repeats one measure.
+        let repeat = match text {
+            None => r#"<measure-repeat type="start"/>"#.to_string(),
+            Some(_) => r#"<measure-repeat type="start">1</measure-repeat>"#.to_string(),
+        };
+        let score = crate::parse_musicxml(&two_notes("", "", &repeat)).unwrap();
+        assert_eq!(
+            score.parts[0].staves[0].measures[1].measure_repeat,
+            Some(1),
+            "{label} measure-repeat"
+        );
+    }
+}
