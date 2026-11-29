@@ -3601,6 +3601,44 @@ mod tests {
         }
     }
 
+    /// Each analysis subcommand accepts its options and reports on a real score, and each
+    /// `--profile` name selects the profile of the same name.
+    #[test]
+    fn cli_runs_each_analysis_report_with_its_options() {
+        use clap::ValueEnum;
+        for arg in KeyProfileArg::value_variants() {
+            let name = arg.to_possible_value().unwrap().get_name().to_string();
+            let profile = acorde_analysis::KeyProfile::from(*arg);
+            assert_eq!(
+                serde_json::to_value(profile).unwrap(),
+                serde_json::json!(name),
+                "{name}"
+            );
+        }
+        let motion = fixture("voice_leading_motion.musicxml");
+        let motion = motion.to_str().unwrap();
+        for args in [
+            vec!["analyze-features", motion],
+            vec!["analyze-set-classes", motion],
+            vec!["analyze-key-profile", motion, "--profile", "bellman-budge"],
+            vec!["analyze-key-profile", motion, "--window", "4"],
+            vec![
+                "analyze-key-profile",
+                motion,
+                "--window",
+                "4",
+                "--no-overlap",
+            ],
+            vec!["analyze-key-profile", motion, "--floating-radius", "1"],
+        ] {
+            invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        }
+        // Non-overlapping windows need a window size.
+        assert!(
+            Cli::try_parse_from(["acorde", "analyze-key-profile", motion, "--no-overlap"]).is_err()
+        );
+    }
+
     #[test]
     fn cli_engraves_rhythm_and_arranges_performer_editions() {
         let directory =
