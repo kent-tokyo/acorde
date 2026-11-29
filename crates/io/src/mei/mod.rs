@@ -7766,4 +7766,49 @@ mod tests {
                     .is_some_and(|value| value.contains("microtone_cents=25"))
         }));
     }
+
+    /// However many losses a file holds, the report stays bounded: it names the first
+    /// `MAX_MEI_DIAGNOSTICS` and then says once that it stopped.
+    #[test]
+    fn loss_reports_stop_at_the_limit_and_say_so_once() {
+        let copies = MAX_MEI_DIAGNOSTICS + 50;
+        for (label, layer, measure) in [
+            (
+                "editorial attribute",
+                r##"<note resp="#e" pname="c" oct="4" dur="4"/>"##,
+                "",
+            ),
+            ("unsupported empty element", "", "<zone/>"),
+            ("unsupported element", "", "<zone></zone>"),
+            ("figure child", "", "<fb><f>6<rend>x</rend></f></fb>"),
+            ("octave", "", "<octave/>"),
+            ("pedal", "", r#"<pedal dir="down"/>"#),
+            ("barre", "", r##"<barre startid="#nowhere"/>"##),
+            ("chordref", "", r##"<harm chordref="#nowhere">C</harm>"##),
+            ("harm without text", "", "<harm/>"),
+        ] {
+            let xml = FIXTURE
+                .replace(
+                    "<rest dur=\"2\"/>",
+                    &format!("<rest dur=\"2\"/>{}", layer.repeat(copies)),
+                )
+                .replace("</staff>", &format!("</staff>{}", measure.repeat(copies)));
+            let report = parse_mei_with_report(&xml).unwrap_or_else(|e| panic!("{label}: {e}"));
+            let truncated: Vec<_> = report
+                .diagnostics
+                .iter()
+                .filter(|d| d.code == "mei.unsupported-elements.truncated")
+                .collect();
+            assert_eq!(
+                truncated.len(),
+                1,
+                "{label}: {} diagnostics",
+                report.diagnostics.len()
+            );
+            assert!(
+                report.diagnostics.len() <= MAX_MEI_DIAGNOSTICS + 1,
+                "{label}"
+            );
+        }
+    }
 }
