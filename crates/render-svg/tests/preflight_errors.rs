@@ -81,3 +81,119 @@ fn preflight_issues_predict_the_render_error() {
         assert!(error.to_string().contains(message), "{location}: {error}");
     }
 }
+
+/// Each render error message names the value it refuses, so a host can show it as is.
+#[test]
+fn each_render_error_message_names_what_it_refuses() {
+    use acorde_render_svg::{RenderAnnotationError, RenderError};
+    let annotation = |error: RenderAnnotationError| RenderError::Annotation(error);
+    let cases = [
+        (RenderError::EmptyScore, "no staves"),
+        (RenderError::InvalidRow { row: 7 }, "row 7"),
+        (
+            RenderError::ViewResolution {
+                view_id: "viola".into(),
+                reason: "missing".into(),
+            },
+            "'viola': missing",
+        ),
+        (
+            RenderError::InvalidLayout {
+                reason: "rows".into(),
+            },
+            "invalid layout: rows",
+        ),
+        (
+            RenderError::InvalidOptions {
+                reason: "width".into(),
+            },
+            "options: width",
+        ),
+        (
+            RenderError::MeasureOverflow {
+                measure: 2,
+                required_units: 90,
+                available_units: 40,
+            },
+            "measure 3 needs 90",
+        ),
+        (RenderError::UnsupportedClef, "unsupported clef"),
+        (RenderError::UnsupportedAccidental { alter: 3 }, "alter=3"),
+        (
+            RenderError::InvalidTabPosition {
+                string: 9,
+                lines: 6,
+            },
+            "string 9 is outside the owning staff line range 1..=6",
+        ),
+        (RenderError::TabMetricsOverflow, "overflowed"),
+        (
+            RenderError::MeasureTextTooLarge { size: 99_999 },
+            "99999 bytes",
+        ),
+        (
+            RenderError::InvalidMeasureTextOffset { field: "offset_x" },
+            "offset offset_x",
+        ),
+        (
+            RenderError::InvalidNotePlacement {
+                field: "relative_y",
+            },
+            "offset relative_y",
+        ),
+        (
+            RenderError::InvalidXmlCharacter { codepoint: 0x1 },
+            "U+0001",
+        ),
+        (
+            annotation(RenderAnnotationError::EmptyProviderId),
+            "provider id is empty",
+        ),
+        (
+            annotation(RenderAnnotationError::DuplicateProviderId("p".into())),
+            "duplicate render annotation provider: p",
+        ),
+        (
+            annotation(RenderAnnotationError::EmptyAnnotationId),
+            "annotation id is empty",
+        ),
+        (
+            annotation(RenderAnnotationError::DuplicateAnnotationId("a".into())),
+            "duplicate render annotation: a",
+        ),
+        (
+            annotation(RenderAnnotationError::NonFiniteCoordinate { id: "a".into() }),
+            "a has a non-finite coordinate",
+        ),
+        (
+            annotation(RenderAnnotationError::TooManyAnnotations { count: 5000 }),
+            "limit: 5000",
+        ),
+        (
+            annotation(RenderAnnotationError::AnnotationTextTooLarge {
+                id: "a".into(),
+                size: 70_000,
+            }),
+            "a text exceeds limit: 70000 bytes",
+        ),
+        (
+            annotation(RenderAnnotationError::InvalidXmlCharacter {
+                id: "a".into(),
+                codepoint: 0xFFFE,
+            }),
+            "U+FFFE",
+        ),
+        (
+            annotation(RenderAnnotationError::InvalidCollisionMetrics { id: "a".into() }),
+            "a has invalid collision metrics",
+        ),
+        (
+            annotation(RenderAnnotationError::CollisionResolution { id: "a".into() }),
+            "a could not be collision-resolved",
+        ),
+    ];
+    for (error, expected) in cases {
+        let message = error.to_string();
+        assert!(message.contains(expected), "{error:?}: {message}");
+    }
+}
