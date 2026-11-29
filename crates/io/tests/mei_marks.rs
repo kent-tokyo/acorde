@@ -160,3 +160,21 @@ fn figured_bass_groups_mei_cannot_place_are_reported_per_bar() {
         Some("4")
     );
 }
+
+#[test]
+fn tempo_words_without_a_metronome_value_export_and_read_back_as_words() {
+    let mut score = one_bar_score(3);
+    score.parts[0].staves[0].measures[1].tempo_text = Some("Andante".into());
+    score.parts[0].staves[0].measures[2].tempo = Some(90);
+    let exported = acorde_io::serialize_mei(&score).unwrap();
+    assert!(
+        exported.contains(r#"<tempo staff="1" tstamp="1">Andante</tempo>"#),
+        "{exported}"
+    );
+    assert!(exported.contains(r#"<tempo mm="90"/>"#), "{exported}");
+    let reread = acorde_io::parse_mei(&exported).unwrap();
+    let bars = &reread.parts[0].staves[0].measures;
+    assert_eq!(bars[1].tempo_text.as_deref(), Some("Andante"));
+    assert_eq!(bars[1].tempo, None);
+    assert_eq!(bars[2].tempo, Some(90));
+}
