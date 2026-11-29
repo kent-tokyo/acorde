@@ -3101,6 +3101,46 @@ mod tests {
     }
 
     #[test]
+    fn each_inversion_puts_its_chord_tone_in_the_bass() {
+        let mut score = Score::new("inversions", 120, 4, 4, 0, 1);
+        score.parts[0].staves[0].measures[0].voices[0] = vec![note(Step::C, 5, Duration::Whole)];
+        let arrange = |inversion| {
+            let mut options = layered_options(AccordionPattern::HeldBassChord);
+            options.chords.truncate(1);
+            options.chords[0].chord.root = "F".to_string();
+            options.chords[0].chord.kind = "major".to_string();
+            options.inversion = Some(inversion);
+            arrange_with_layers(&score, options)
+        };
+        for (inversion, bass) in [
+            (AccordionInversion::Root, "F"),
+            (AccordionInversion::First, "A"),
+            (AccordionInversion::Second, "C"),
+            (AccordionInversion::Nearby, "F"),
+        ] {
+            let result = arrange(inversion);
+            assert!(
+                result.diagnostics.is_empty(),
+                "{inversion:?}: {:?}",
+                result.diagnostics
+            );
+            assert_eq!(
+                result.resolved_chords[0].chord.bass.as_deref(),
+                Some(bass),
+                "{inversion:?}"
+            );
+        }
+        // A triad has no fourth tone for a third inversion.
+        let result = arrange(AccordionInversion::Third);
+        assert!(result.score.is_none());
+        assert!(
+            format!("{:?}", result.diagnostics).contains("requested inversion has no chord tone"),
+            "{:?}",
+            result.diagnostics
+        );
+    }
+
+    #[test]
     fn supplied_jazz_sevenths_have_exact_pitch_classes_and_symbols() {
         let mut score = Score::new("sevenths", 120, 4, 4, 0, 1);
         score.parts[0].staves[0].measures[0].voices[0] = vec![note(Step::C, 5, Duration::Whole)];
