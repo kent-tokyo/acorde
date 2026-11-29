@@ -1905,6 +1905,12 @@ mod tests {
     /// A minimal hand-built Guitar Pro 5.10 file: four bars, a guitar track with lyrics and
     /// ottava beats, and a drum-kit track, with song directions and first/second endings.
     fn gp5_file() -> Vec<u8> {
+        gp5_file_with(&[], &[])
+    }
+
+    /// The same song; non-empty `effects` and `note_effects` are written as the beat and note
+    /// effects of the first guitar beat.
+    fn gp5_file_with(effects: &[u8], note_effects: &[u8]) -> Vec<u8> {
         let mut data = Vec::new();
         let version = b"FICHIER GUITAR PRO v5.10";
         data.push(version.len() as u8);
@@ -1985,29 +1991,145 @@ mod tests {
         track(&mut data, 0, "Guitar", [64, 59, 55, 50, 45, 40, 0], 1);
         track(&mut data, 0x01, "Drums", [0; 7], 10);
         // One whole-note beat on the given strings and frets, with the beat's GP5 flags.
-        let beat = |data: &mut Vec<u8>, strings: &[(u8, i8)], flags2: i16| {
-            data.extend_from_slice(&[0, (-2_i8) as u8]);
+        let beat = |data: &mut Vec<u8>,
+                    strings: &[(u8, i8)],
+                    flags2: i16,
+                    (effects, note_effects): (&[u8], &[u8])| {
+            let flags = if effects.is_empty() { 0 } else { 0x08 };
+            data.extend_from_slice(&[flags, (-2_i8) as u8]);
+            data.extend_from_slice(effects);
             data.push(
                 strings
                     .iter()
                     .fold(0, |mask, (string, _)| mask | 1 << (6 - string)),
             );
             for (_, fret) in strings {
-                data.extend_from_slice(&[0x20, 1, *fret as u8, 0]);
+                let note_flags = if note_effects.is_empty() { 0x20 } else { 0x28 };
+                data.extend_from_slice(&[note_flags, 1, *fret as u8, 0]);
+                data.extend_from_slice(note_effects);
             }
             data.extend_from_slice(&flags2.to_le_bytes());
         };
-        for ottava in [0x10_i16, 0x20, 0x40, 0x100] {
+        for (bar, ottava) in [0x10_i16, 0x20, 0x40, 0x100].into_iter().enumerate() {
             data.push(0);
             i32s(&mut data, &[1]);
-            beat(&mut data, &[(1, 5)], ottava);
+            let bar_effects: (&[u8], &[u8]) = if bar == 0 {
+                (effects, note_effects)
+            } else {
+                (&[], &[])
+            };
+            beat(&mut data, &[(1, 5)], ottava, bar_effects);
             i32s(&mut data, &[0]);
             data.push(0);
             i32s(&mut data, &[1]);
-            beat(&mut data, &[(1, 27), (2, 28), (3, 32)], 0);
+            beat(&mut data, &[(1, 27), (2, 28), (3, 32)], 0, (&[], &[]));
             i32s(&mut data, &[0]);
         }
         data
+    }
+
+    /// GP5 beat effects: vibrato, tapping, brush and pick strokes become notation; volume
+    /// swells, rasgueado, slap and whammy are reported as losses.
+    #[test]
+    fn gp5_beat_effects_mark_the_beat_or_are_reported() {
+        let effects = |flags: u8, flags2: u8, data: &[u8]| {
+            let mut bytes = vec![flags, flags2];
+            bytes.extend_from_slice(data);
+            let report = crate::parse_gp_with_report(&gp5_file_with(&bytes, &[]))
+                .expect("GP5 with beat effects imports");
+            let note = report.score.parts[0].staves[0].measures[0].voices[0][0].clone();
+            let codes: Vec<String> = report.diagnostics.iter().map(|d| d.code.clone()).collect();
+            (note, codes)
+        };
+        // Vibrato, tap (kind 1), an upstroke brush (up 1, down 0) and an upward pick stroke.
+        let (note, _) = effects(0x02 | 0x20 | 0x40, 0x02, &[1, 1, 0, 1]);
+        for articulation in [
+            Articulation::Vibrato,
+            Articulation::Tap,
+            Articulation::UpBow,
+        ] {
+            assert!(
+                note.articulations.contains(&articulation),
+                "{articulation:?}"
+            );
+        }
+        assert_eq!(note.arpeggiate, Some(false));
+        // A downstroke brush and a downward pick stroke.
+        let (note, _) = effects(0x40, 0x02, &[0, 1, 2]);
+        assert_eq!(note.arpeggiate, Some(true));
+        assert!(note.articulations.contains(&Articulation::DownBow));
+        // Volume swell, rasgueado, slap (kind 2) and a one-point whammy dive.
+        let mut whammy = vec![2, 1];
+        whammy.extend_from_slice(&0_i32.to_le_bytes());
+        whammy.extend_from_slice(&1_i32.to_le_bytes());
+        whammy.extend_from_slice(&[0; 9]);
+        let (note, codes) = effects(0x10 | 0x20, 0x01 | 0x04, &whammy);
+        assert!(note.articulations.is_empty());
+        for code in [
+            "gp.unsupported-volume-swell",
+            "gp.unsupported-rasgueado",
+            "gp.unsupported-tapping",
+            "gp.unsupported-whammy",
+        ] {
+            assert!(codes.iter().any(|c| c == code), "{code}: {codes:?}");
+        }
+    }
+
+    /// GP5 harmonics of every kind read as harmonics, and the non-natural ones are reported;
+    /// slide kinds beyond shift and legato are reported too.
+    #[test]
+    fn gp5_note_harmonic_kinds_and_unsupported_slides_are_reported() {
+        let import = |flags2: u8, data: &[u8]| {
+            let mut bytes = vec![0, flags2];
+            bytes.extend_from_slice(data);
+            let report = crate::parse_gp_with_report(&gp5_file_with(&[], &bytes))
+                .expect("GP5 with note effects imports");
+            let note = report.score.parts[0].staves[0].measures[0].voices[0][0].clone();
+            let codes: Vec<String> = report.diagnostics.iter().map(|d| d.code.clone()).collect();
+            (note, codes)
+        };
+        let (natural, codes) = import(0x10, &[1]);
+        assert!(natural.articulations.contains(&Articulation::Harmonic));
+        assert!(!codes.iter().any(|c| c == "gp.harmonic-type"));
+        // Artificial (kind 2, three more bytes) and tapped (kind 3, one more byte) harmonics.
+        for data in [&[2, 0, 0, 0][..], &[3, 12]] {
+            let (note, codes) = import(0x10, data);
+            assert!(
+                note.articulations.contains(&Articulation::Harmonic),
+                "{data:?}: {:?}",
+                note.articulations
+            );
+            assert!(codes.iter().any(|c| c == "gp.harmonic-type"), "{codes:?}");
+        }
+        // A slide-in from below (0x40 in GP5 numbering) is not one acorde draws.
+        let (_, codes) = import(0x08, &[0x40]);
+        assert!(
+            codes.iter().any(|c| c == "gp.unsupported-slide-type"),
+            "{codes:?}"
+        );
+    }
+
+    /// A GP5 grace note becomes a slashed grace before its beat, with its slide or hammer-on,
+    /// a dead grace as an X head, and an on-beat grace reported as moved before the beat.
+    #[test]
+    fn gp5_grace_notes_keep_their_transition_and_dead_heads() {
+        let grace = |transition: u8, grace_flags: u8| {
+            // Note-effect flags 0x10: fret 3, dynamic, transition, duration, GP5 flags.
+            let bytes = [0x10, 0, 3, 6, transition, 1, grace_flags];
+            let report = crate::parse_gp_with_report(&gp5_file_with(&[], &bytes))
+                .expect("GP5 with a grace note imports");
+            let voice = report.score.parts[0].staves[0].measures[0].voices[0].clone();
+            let codes: Vec<String> = report.diagnostics.iter().map(|d| d.code.clone()).collect();
+            (voice, codes)
+        };
+        let (voice, _) = grace(1, 0);
+        assert!(voice[0].is_grace && voice[0].grace_slash && !voice[1].is_grace);
+        assert_eq!(voice[0].tab_position.as_ref().map(|tab| tab.fret), Some(3));
+        assert_eq!(voice[0].guitar_technique, Some(GuitarTechnique::Slide));
+        let (voice, codes) = grace(3, 0x01 | 0x02);
+        assert_eq!(voice[0].guitar_technique, Some(GuitarTechnique::HammerOn));
+        assert_eq!(voice[0].note_head, NoteHead::X);
+        assert!(codes.iter().any(|c| c == "gp.on-beat-grace"), "{codes:?}");
     }
 
     #[test]
