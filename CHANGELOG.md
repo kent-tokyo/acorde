@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- MusicXML and MuseScore import read a mark written `<a></a>` like `<a/>`.
+  Dynamics (`<f></f>`), grace notes, repeat barlines, tuplets, lyric extenders,
+  staff groups and MIDI programs written that way were dropped or rejected.
+  An empty `<voice/>` is now rejected like `<voice></voice>`, and an empty
+  MuseScore `workTitle` keeps the default title in both forms.
 - MEI import and export keep dashed and dotted barlines (`dashed`, `dotted`),
   which export used to write as single barlines. MEI export reports a
   left-hand tap, which it writes as `tap`, under `/score/part/N/left-hand-taps`.

@@ -176,7 +176,7 @@ pub fn parse_mscz(data: &[u8]) -> Result<Score, Error> {
     parse_mscx(&mscx)
 }
 
-fn extract_mscx_bytes(data: &[u8]) -> Result<String, Error> {
+pub(crate) fn extract_mscx_bytes(data: &[u8]) -> Result<String, Error> {
     if data.len() < 4 {
         return Err(Error::Zip("data too short to be a ZIP file".into()));
     }
@@ -210,6 +210,33 @@ fn extract_mscx_bytes(data: &[u8]) -> Result<String, Error> {
     }
     extract_mscx(&mut archive)
 }
+
+/// Elements the reader handles as empty elements, so `<a></a>` reads like `<a/>`.
+const EMPTY_FORM_ELEMENTS: &[&[u8]] = &[
+    b"Arpeggio",
+    b"Bend",
+    b"HammerOn",
+    b"PullOff",
+    b"Slide",
+    b"Staff",
+    b"Tremolo",
+    b"acciaccatura",
+    b"appoggiatura",
+    b"bracket",
+    b"channelSwitch",
+    b"endTuplet",
+    b"grace16",
+    b"grace32",
+    b"grace4",
+    b"grace64",
+    b"grace8",
+    b"next",
+    b"offset",
+    b"prev",
+    b"program",
+    b"startRepeat",
+    b"voice",
+];
 
 /// Parse a MuseScore 3.x/.4.x .mscx XML string into a Score.
 pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
@@ -527,11 +554,11 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
 
     // Accumulated text for the current element
     let mut text = String::new();
-    let mut buf = Vec::new();
 
     loop {
-        buf.clear();
-        match reader.read_event_into(&mut buf) {
+        match crate::xml_events::read_event(&mut reader, xml.as_bytes(), |name| {
+            EMPTY_FORM_ELEMENTS.contains(&name)
+        }) {
             Ok(Event::Eof) => break,
             Err(e) => return Err(Error::Xml(e.to_string())),
             Ok(Event::DocType(_)) => {
@@ -1292,7 +1319,10 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                     // Metadata
                     "metaTag" if in_meta_tag => {
                         match meta_tag_name.as_str() {
-                            "workTitle" | "title" => metadata.title = t.to_string(),
+                            // An empty title keeps the default, as `<metaTag name="workTitle"/>` does.
+                            "workTitle" | "title" if !t.is_empty() => {
+                                metadata.title = t.to_string()
+                            }
                             "composer" => metadata.composer = t.to_string(),
                             "lyricist" => metadata.lyricist = t.to_string(),
                             "copyright" => metadata.copyright = t.to_string(),

@@ -437,6 +437,85 @@ fn apply_spanner_event(
     Ok(())
 }
 
+/// Elements the reader handles as empty elements, so `<a></a>` reads like `<a/>`.
+const EMPTY_FORM_ELEMENTS: &[&[u8]] = &[
+    b"accent",
+    b"arpeggiate",
+    b"backward",
+    b"beat-unit-dot",
+    b"breath-mark",
+    b"caesura",
+    b"chord",
+    b"coda",
+    b"cue",
+    b"dashes",
+    b"doit",
+    b"dot",
+    b"down",
+    b"down-bow",
+    b"elision",
+    b"ending",
+    b"extend",
+    b"falloff",
+    b"fermata",
+    b"forward",
+    b"glissando",
+    b"grace",
+    b"hammer-on",
+    b"harmonic",
+    b"instrument",
+    b"inverted-mordent",
+    b"inverted-turn",
+    b"measure-repeat",
+    b"mordent",
+    b"octave-shift",
+    b"open-string",
+    b"part-abbreviation",
+    b"part-group",
+    b"part-name",
+    b"part-symbol",
+    b"pedal",
+    b"per-minute",
+    b"plop",
+    b"print",
+    b"pull-off",
+    b"repeat",
+    b"rest",
+    b"scoop",
+    b"segno",
+    b"shake",
+    b"slide",
+    b"slur",
+    b"snap-pizzicato",
+    b"sound",
+    b"staccatissimo",
+    b"staccato",
+    b"stop",
+    b"stopped",
+    b"strong-accent",
+    b"tap",
+    b"tenuto",
+    b"tie",
+    b"tied",
+    b"tremolo",
+    b"trill-mark",
+    b"tuplet",
+    b"turn",
+    b"type",
+    b"unpitched",
+    b"up",
+    b"up-bow",
+    b"voice",
+    b"wavy-line",
+    b"wedge",
+];
+
+/// Whether `<name></name>` reads like `<name/>`: the elements above and the dynamics marks.
+fn is_empty_form(name: &[u8]) -> bool {
+    EMPTY_FORM_ELEMENTS.contains(&name)
+        || std::str::from_utf8(name).is_ok_and(|name| musicxml_dynamic(name).is_some())
+}
+
 pub fn parse_musicxml(xml: &str) -> Result<Score, Error> {
     parse_musicxml_collecting(xml, &mut Vec::new())
 }
@@ -930,9 +1009,8 @@ pub(crate) fn parse_musicxml_collecting(
     let mut part_group_barlines = false;
     let mut part_list_part_count: usize = 0;
 
-    let mut buf = Vec::new();
     loop {
-        match reader.read_event_into(&mut buf) {
+        match crate::xml_events::read_event(&mut reader, xml.as_bytes(), is_empty_form) {
             Ok(Event::Start(ref e)) => {
                 element_count += 1;
                 depth += 1;
@@ -1620,6 +1698,9 @@ pub(crate) fn parse_musicxml_collecting(
                 }
                 match tag.as_str() {
                     "part-symbol" => return Err(Error::Xml("empty part-symbol".into())),
+                    "voice" if in_note => {
+                        return Err(Error::Xml("MusicXML voice must not be empty".into()));
+                    }
                     "per-minute" if in_metronome => {
                         metronome_per_minute = Some(String::new());
                     }
@@ -4568,7 +4649,6 @@ pub(crate) fn parse_musicxml_collecting(
             }
             _ => {}
         }
-        buf.clear();
     }
 
     if score.parts.is_empty() {
