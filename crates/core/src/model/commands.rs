@@ -5306,6 +5306,74 @@ mod tests {
         assert!(!score.spanners.iter().any(|span| span.id == "removed"));
     }
 
+    #[test]
+    fn deleting_part_remaps_spanners_and_undo_restores_them() {
+        let mut score = score_with_typed_spanner();
+        score.parts.push(score.parts[0].clone());
+        score.parts.push(score.parts[0].clone());
+        let mut on_part = |id: &str, part: usize| {
+            let mut spanner = score.spanners[0].clone();
+            spanner.id = id.into();
+            spanner.start.part = part;
+            spanner.end.part = part;
+            spanner
+        };
+        let removed = on_part("removed", 1);
+        let shifted = on_part("shifted", 2);
+        score.spanners.extend([removed, shifted]);
+        let original = score.spanners.clone();
+
+        let mut stack = CommandStack::new(8);
+        stack
+            .execute(
+                Command::DeletePart(DeletePartCmd { part_index: 1 }),
+                &mut score,
+            )
+            .unwrap();
+        let parts: Vec<_> = score
+            .spanners
+            .iter()
+            .map(|span| (span.id.as_str(), span.start.part, span.end.part))
+            .collect();
+        assert_eq!(parts, [("typed-glissando", 0, 0), ("shifted", 1, 1)]);
+        stack.undo(&mut score).unwrap();
+        assert_eq!(score.spanners, original);
+    }
+
+    #[test]
+    fn deleting_note_drops_its_spanners_and_shifts_later_ones() {
+        let mut score = score_with_typed_spanner();
+        let mut later = score.spanners[0].clone();
+        later.id = "later".into();
+        later.start.note = 2;
+        later.end.note = 3;
+        score.spanners.push(later);
+        let original = score.spanners.clone();
+        let note_id = score.parts[0].staves[0].measures[0].voices[0][1].id.clone();
+
+        let mut stack = CommandStack::new(8);
+        stack
+            .execute(
+                Command::DeleteNote(DeleteNoteCmd {
+                    note_id,
+                    part_index: 0,
+                    staff_index: 0,
+                    measure_index: 0,
+                    voice: 0,
+                }),
+                &mut score,
+            )
+            .unwrap();
+        let notes: Vec<_> = score
+            .spanners
+            .iter()
+            .map(|span| (span.id.as_str(), span.start.note, span.end.note))
+            .collect();
+        assert_eq!(notes, [("later", 1, 2)]);
+        stack.undo(&mut score).unwrap();
+        assert_eq!(score.spanners, original);
+    }
+
     fn insert_note_at(position: usize) -> Command {
         Command::AddNote(AddNoteCmd {
             part_index: 0,
