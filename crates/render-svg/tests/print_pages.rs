@@ -1648,3 +1648,40 @@ fn each_print_error_message_names_what_it_refuses() {
         assert!(message.contains(expected), "{error:?}: {message}");
     }
 }
+
+/// A first page whose music starts inside the title block, or labelled systems without room
+/// for their labels, is refused rather than drawn overlapping.
+#[test]
+fn print_pages_refuse_titles_and_part_labels_without_room() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step};
+    let mut score = Score::new("Sonata", 120, 4, 4, 0, 2);
+    for measure in &mut score.parts[0].staves[0].measures {
+        measure.voices[0] = vec![Note::new(Pitch::new(Step::C, 5), Duration::Whole)];
+    }
+    let layout = compute_print_layout(&score, &PrintConfig::default()).unwrap();
+    assert!(render_print_page_svgs(&score, &layout).is_ok());
+
+    let mut crowded = layout.clone();
+    crowded.pages[0].publication.title = "Sonata".into();
+    crowded.pages[0].publication.is_title_page = false;
+    crowded.pages[0].systems[0].top_mm = 4.0;
+    match render_print_page_svgs(&score, &crowded) {
+        Err(PrintRenderError::UnsupportedResource { kind, .. }) => assert_eq!(kind, "title margin"),
+        other => panic!("{:?}", other.map(|pages| pages.len())),
+    }
+
+    let mut labelled = layout.clone();
+    labelled.pages[0].publication.part_labels = vec![
+        serde_json::from_value(serde_json::json!({
+            "part_index": 0, "name": "Violin", "short_name": "Vn."
+        }))
+        .unwrap(),
+    ];
+    labelled.pages[0].content_left_mm = 4.0;
+    match render_print_page_svgs(&score, &labelled) {
+        Err(PrintRenderError::UnsupportedResource { kind, .. }) => {
+            assert_eq!(kind, "part-label margin")
+        }
+        other => panic!("{:?}", other.map(|pages| pages.len())),
+    }
+}
