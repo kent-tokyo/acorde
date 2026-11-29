@@ -3,8 +3,11 @@
 
 Usage: prepare_print_holdout.py SELECTION SOURCES FREEZE OUT MUSESCORE
 The source hash/Git-blob inventory is verified before any score is parsed.
-MuseScore 4.7.5 exports MSCX and extracted parts. A known macOS teardown crash
-is recorded, never treated as a clean exporter exit or a fidelity pass.
+MuseScore exports MSCX (4.7.5 on macOS for v3, 3.2.3 on Linux for v4) and,
+for v3, extracted parts. A known macOS teardown crash is recorded, never treated
+as a clean exporter exit or a fidelity pass. With PRINT_HOLDOUT_PARTS=xml, a part
+is the selected <part> of the source MusicXML with the others removed, and with
+PRINT_BREAKS=stripped encoded system and page breaks are removed (both v4).
 """
 import base64
 import collections
@@ -15,10 +18,12 @@ import json
 import pathlib
 import subprocess
 import sys
+import os
+import platform
 import xml.etree.ElementTree as ET
 
 from audit_print_musicxml import xml_events
-from compare_print_corpus import source_root, ROOT
+from compare_print_corpus import source_root, strip_print_breaks, ROOT
 from fetch_print_holdout import validate_selection
 
 
@@ -26,10 +31,17 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def musescore(binary):
+    if platform.system() == "Darwin":
+        return ["arch", "-arm64", str(binary)]
+    return [str(binary)]
+
+
 def run_export(command, output, log):
     if output.exists():
         raise ValueError(f"refusing to reuse exporter output: {output}")
-    result = subprocess.run(command, capture_output=True, timeout=180)
+    result = subprocess.run(command, capture_output=True, timeout=180,
+                            env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     log.write_bytes(result.stdout + result.stderr)
     exists = output.is_file() and output.stat().st_size > 0
     known_teardown = result.returncode in (-6, 134) and b"mutex lock failed: Invalid argument" in result.stderr
@@ -78,9 +90,35 @@ def main():
                "source_sha256": sha(source), "source": str(source), "exports": []}
         shared = out / (name + ".musicxml")
         try:
-            if work["group"] == "part":
+            if work["group"] == "part" and os.environ.get("PRINT_HOLDOUT_PARTS") == "xml":
+                index = work["part_index"]
+                root = source_root(source)
+                if index >= len(root.findall("part")):
+                    raise ValueError("part index past the source's parts")
+                prepared = copy.deepcopy(root)
+                kept = prepared.findall("part")[index].get("id")
+                for i, part in enumerate(list(prepared.findall("part"))):
+                    if i != index:
+                        prepared.remove(part)
+                part_list = prepared.find("part-list")
+                for entry in list(part_list):
+                    if entry.tag == "score-part" and entry.get("id") != kept:
+                        part_list.remove(entry)
+                    elif entry.tag == "part-group":
+                        part_list.remove(entry)
+                ET.indent(prepared)
+                ET.ElementTree(prepared).write(shared, encoding="utf-8", xml_declaration=True)
+                row["part_index"] = index
+                row["part_name"] = part_list.find("score-part/part-name").text
+                expected = selected_events(root, index)
+                actual = xml_events(source_root(shared))
+                if expected != actual:
+                    raise ValueError("part extraction changed events")
+                row["pitched_event_audit"] = {"source": sum(expected.values()), "prepared": sum(actual.values()),
+                    "missing": [], "extra": []}
+            elif work["group"] == "part":
                 parts_json = out / (name + "-parts.json")
-                row["exports"].append(run_export(["arch", "-arm64", str(mscore), "--score-parts",
+                row["exports"].append(run_export([*musescore(mscore), "--score-parts",
                     "-o", str(parts_json), str(source)], parts_json, out / (name + "-parts.log")))
                 parts = json.loads(parts_json.read_text())
                 index = work["part_index"]
@@ -90,7 +128,7 @@ def main():
                 row["part_name"] = parts["parts"][index]
                 part_mscz = out / (name + ".mscz")
                 part_mscz.write_bytes(base64.b64decode(parts["partsBin"][index], validate=True))
-                row["exports"].append(run_export(["arch", "-arm64", str(mscore), "-o", str(shared), str(part_mscz)],
+                row["exports"].append(run_export([*musescore(mscore), "-o", str(shared), str(part_mscz)],
                     shared, out / (name + "-musicxml.log")))
                 prepared = source_root(shared)
                 expected = selected_events(source_root(source), index)
@@ -99,7 +137,7 @@ def main():
                     "missing": [{"event": e, "count": n} for e, n in (expected-actual).items()],
                     "extra": [{"event": e, "count": n} for e, n in (actual-expected).items()]}
             elif source.suffix == ".mscx":
-                row["exports"].append(run_export(["arch", "-arm64", str(mscore), "-o", str(shared), str(source)],
+                row["exports"].append(run_export([*musescore(mscore), "-o", str(shared), str(source)],
                     shared, out / (name + "-musicxml.log")))
                 prepared = source_root(shared)
                 original = ET.parse(source).getroot()
@@ -116,6 +154,12 @@ def main():
                     raise ValueError("MXL unpacking changed events")
             if prepared.tag != "score-partwise" or not prepared.findall("part"):
                 raise ValueError("expected nonempty partwise MusicXML")
+            if os.environ.get("PRINT_BREAKS") == "stripped":
+                # Verovio's default layout ignores encoded breaks; remove them
+                # from the one shared input so both engines choose their own.
+                prepared = source_root(shared)
+                row["removed_print_breaks"] = strip_print_breaks(prepared)
+                ET.ElementTree(prepared).write(shared, encoding="utf-8", xml_declaration=True)
             row.update(status="prepared", shared_input=str(shared), shared_input_sha256=sha(shared),
                        parts=len(prepared.findall("part")),
                        measures=[len(p.findall("measure")) for p in prepared.findall("part")])
