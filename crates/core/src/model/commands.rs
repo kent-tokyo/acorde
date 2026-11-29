@@ -5311,7 +5311,7 @@ mod tests {
         let mut score = score_with_typed_spanner();
         score.parts.push(score.parts[0].clone());
         score.parts.push(score.parts[0].clone());
-        let mut on_part = |id: &str, part: usize| {
+        let on_part = |id: &str, part: usize| {
             let mut spanner = score.spanners[0].clone();
             spanner.id = id.into();
             spanner.start.part = part;
