@@ -171,3 +171,40 @@ fn chord_members_take_octave_marks_and_a_short_final_bar_keeps_its_length() {
         Some(1.0)
     );
 }
+
+#[test]
+fn an_ending_abc_cannot_close_where_written_is_reported_and_one_it_can_is_not() {
+    let volta = |kind: &str| {
+        serde_json::from_value::<acorde_core::VoltaBracket>(
+            serde_json::json!({"number": 1, "kind": kind}),
+        )
+        .unwrap()
+    };
+    let volta_reports = |edit: &dyn Fn(&mut Score)| {
+        let mut score = tune("C8|D8|E8|F8|");
+        edit(&mut score);
+        acorde_io::serialize_abc_with_report(&score)
+            .unwrap()
+            .diagnostics
+            .into_iter()
+            .filter_map(|d| d.source_location)
+            .filter(|path| path.ends_with("/volta"))
+            .collect::<Vec<_>>()
+    };
+    // A one-bar ending in bar 2 closed by a plain barline: ABC would run it on.
+    assert_eq!(
+        volta_reports(&|score| {
+            score.parts[0].staves[0].measures[1].volta = Some(volta("begin_end"))
+        }),
+        ["/score/part/1/staff/1/measure/2/volta"]
+    );
+    // The same ending closed by a repeat barline reads back as written.
+    assert!(
+        volta_reports(&|score| {
+            let bar = &mut score.parts[0].staves[0].measures[1];
+            bar.volta = Some(volta("begin_end"));
+            bar.barline_right = acorde_core::Barline::RepeatEnd;
+        })
+        .is_empty()
+    );
+}
