@@ -116,3 +116,47 @@ fn figured_bass_texts_export_as_figures() {
     let exported = acorde_io::serialize_mei(&score).unwrap();
     assert!(exported.contains("<fb><f>6&lt;4</f></fb>"), "{exported}");
 }
+
+/// MEI keeps only one unextended figured-bass group at the start of a bar; any other group
+/// layout is reported once per bar under the part.
+#[test]
+fn figured_bass_groups_mei_cannot_place_are_reported_per_bar() {
+    let group = |position: f64, voice: usize, extend: Option<&str>| {
+        serde_json::from_value::<acorde_core::FiguredBassGroup>(serde_json::json!({
+            "voice": voice,
+            "position_beats": position,
+            "duration_beats": null,
+            "figures": [{"number": "6", "alter": null, "prefix": null, "suffix": null, "extender": false}],
+            "extend_types": [extend],
+        }))
+        .unwrap()
+    };
+    let report_for = |groups: Vec<Vec<acorde_core::FiguredBassGroup>>| {
+        let mut score = one_bar_score(groups.len());
+        for (measure, groups) in score.parts[0].staves[0].measures.iter_mut().zip(groups) {
+            measure.figured_bass = groups
+                .last()
+                .map(|group| group.figures.clone())
+                .unwrap_or_default();
+            measure.figured_bass_groups = groups;
+        }
+        acorde_io::serialize_mei_with_report(&score)
+            .unwrap()
+            .diagnostics
+            .into_iter()
+            .find(|d| d.source_location.as_deref() == Some("/score/part/1/figured-bass-groups"))
+            .and_then(|d| d.preserved_value)
+    };
+    assert_eq!(report_for(vec![vec![group(0.0, 0, Some("start"))]]), None);
+    assert_eq!(
+        report_for(vec![
+            vec![group(0.0, 0, None)],
+            vec![group(2.0, 0, None)],
+            vec![group(0.0, 1, None)],
+            vec![group(0.0, 0, Some("stop"))],
+            vec![group(0.0, 0, None), group(2.0, 0, None)],
+        ])
+        .as_deref(),
+        Some("4")
+    );
+}
