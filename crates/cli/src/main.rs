@@ -4060,4 +4060,48 @@ mod tests {
         assert!(parse_score(&applied).is_ok());
         std::fs::remove_dir_all(directory).unwrap();
     }
+
+    /// Conversion prints each import and export diagnostic, the fingering report runs under
+    /// each policy, and a performer edition the source cannot voice names the code and bar.
+    #[test]
+    fn cli_reports_conversion_losses_fingerings_and_edition_refusals() {
+        let dir = std::env::temp_dir().join(format!("acorde-cli-reports-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let rich = fixture("fragment_rich.musicxml");
+        let rich = rich.to_str().unwrap();
+        let midi = dir.join("rich.mid");
+        invoke(&["convert", rich, midi.to_str().unwrap()]).unwrap();
+        assert!(!parse_score(&midi).unwrap().parts.is_empty());
+        let import = parse_report(Path::new(rich)).unwrap();
+        let export = acorde_io::serialize_midi_with_report(&import.score).unwrap();
+        assert!(
+            !export.diagnostics.is_empty(),
+            "MIDI export reports what it drops, so convert prints it"
+        );
+        for policy in ["source-order", "lowest", "highest"] {
+            invoke(&["fingering-report", rich, "--policy", policy]).unwrap();
+        }
+        assert!(
+            invoke(&["fingering-report", rich, "--policy", "middle"])
+                .unwrap_err()
+                .contains("unknown fingering policy 'middle'")
+        );
+
+        let editions = fixture("arrangement/editions");
+        let mut request: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(editions.join("duet.json")).unwrap())
+                .unwrap();
+        request["edition"]["partner_measures"] = serde_json::json!([9]);
+        let request_path = dir.join("duet.json");
+        std::fs::write(&request_path, request.to_string()).unwrap();
+        let error = invoke(&[
+            "performer-edition",
+            editions.join("lantern-16.musicxml").to_str().unwrap(),
+            request_path.to_str().unwrap(),
+            dir.join("duet.musicxml").to_str().unwrap(),
+        ])
+        .unwrap_err();
+        assert!(error.starts_with("tie-handoff at measure 10: "), "{error}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }
