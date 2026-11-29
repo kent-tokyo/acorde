@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Analysis adds pitch-class set theory (`PitchClassSet`, `SetClass`): Forte
+  normal order, prime form, set-class names such as `3-11B` and `4-Z15A`,
+  interval vectors, Z partners and invariance. All results agree with
+  music21 10.5.2 on every one of the 4,095 non-empty sets. `chordify` reduces
+  a score to sounding slices and `analyze_set_classes` labels each one; the
+  CLI command is `acorde analyze-set-classes`. Slices agree with music21's
+  `chordify` on 4,758 of 4,758 slices in 60 Bach chorales
+  ([music21 parity](docs/music21-analysis-parity.md)).
 - MusicXML import gives a note inside nested tuplet brackets the length its
   `<duration>` says when its `<time-modification>` names one level only; such
   notes no longer change length on round-trip (#509).

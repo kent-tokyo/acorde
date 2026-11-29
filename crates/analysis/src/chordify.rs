@@ -1,0 +1,179 @@
+//! Score reduction to sounding slices (music21 `chordify` equivalent) and
+//! set-class labels for each slice.
+
+use super::{SetClass, sounding_transpose, vertical_measure_starts, written_staff_measure_events};
+use crate::set_theory::PitchClassSet;
+use acorde_core::{NoteAddr, Score};
+use serde::{Deserialize, Serialize};
+
+const EPSILON: f64 = 1e-7;
+
+/// A time span in which one unchanging group of notes sounds, across all
+/// parts, staves and voices.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SoundingSlice {
+    /// Physical measure of the first staff containing the slice start.
+    pub measure: usize,
+    /// Quarter-note beat from the start of that measure.
+    pub beat: f64,
+    /// Quarter-note offset from the start of the score.
+    pub offset: f64,
+    /// Length in quarter notes.
+    pub duration: f64,
+    /// Concert-pitch MIDI numbers, ascending, duplicates kept once.
+    pub midi: Vec<i16>,
+    /// Notes sounding in the slice, including tied continuations.
+    pub sources: Vec<NoteAddr>,
+}
+
+impl SoundingSlice {
+    pub fn pitch_class_set(&self) -> PitchClassSet {
+        PitchClassSet::from_pitch_classes(self.midi.iter().map(|&m| i32::from(m)))
+    }
+}
+
+/// The Forte set class of one sounding slice.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SetClassObservation {
+    pub slice: SoundingSlice,
+    /// music21-style name such as `3-11B`.
+    pub forte_class: String,
+    pub normal_order: Vec<u8>,
+    pub set_class: SetClass,
+}
+
+/// Splits the score at every note start and end and lists the notes
+/// sounding in each span. Rests and unpitched notes are omitted, so a span
+/// where nothing sounds yields no slice. Pitches are concert pitch;
+/// microtonal offsets are rounded. Staves are aligned by absolute written
+/// beats; repeats are not expanded.
+pub fn chordify(score: &Score) -> Vec<SoundingSlice> {
+    let starts = vertical_measure_starts(score);
+    let mut events: Vec<(f64, f64, i16, NoteAddr)> = Vec::new();
+    for (part_index, part) in score.parts.iter().enumerate() {
+        for (staff_index, staff) in part.staves.iter().enumerate() {
+            let staff_starts = &starts[part_index][staff_index];
+            for (measure_index, &offset) in
+                staff_starts.iter().enumerate().take(staff.measures.len())
+            {
+                for written in
+                    written_staff_measure_events(score, part_index, staff_index, measure_index)
+                {
+                    let note = written.note;
+                    if note.is_rest || note.is_unpitched || written.end - written.start <= EPSILON {
+                        continue;
+                    }
+                    let Some(transpose) = sounding_transpose(score, &written.address) else {
+                        continue;
+                    };
+                    for pitch in &note.pitches {
+                        let midi = (f64::from(pitch.to_midi_cents()) / 100.0).round() as i16
+                            + i16::from(transpose);
+                        events.push((
+                            offset + written.start,
+                            offset + written.end,
+                            midi,
+                            written.address.clone(),
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    let mut boundaries: Vec<f64> = events.iter().flat_map(|e| [e.0, e.1]).collect();
+    boundaries.sort_by(f64::total_cmp);
+    boundaries.dedup_by(|a, b| (*a - *b).abs() < EPSILON);
+    let reference: &[f64] = starts
+        .first()
+        .and_then(|part| part.first())
+        .map_or(&[], Vec::as_slice);
+    let mut slices = Vec::new();
+    for window in boundaries.windows(2) {
+        let (start, end) = (window[0], window[1]);
+        let active: Vec<_> = events
+            .iter()
+            .filter(|e| e.0 <= start + EPSILON && e.1 >= end - EPSILON)
+            .collect();
+        if active.is_empty() {
+            continue;
+        }
+        let mut midi: Vec<i16> = active.iter().map(|e| e.2).collect();
+        midi.sort_unstable();
+        midi.dedup();
+        let mut sources: Vec<NoteAddr> = active.iter().map(|e| e.3.clone()).collect();
+        sources.dedup();
+        let measure = reference
+            .iter()
+            .rposition(|&s| s <= start + EPSILON)
+            .unwrap_or(0);
+        let beat = start - reference.get(measure).copied().unwrap_or(0.0);
+        slices.push(SoundingSlice {
+            measure,
+            beat,
+            offset: start,
+            duration: end - start,
+            midi,
+            sources,
+        });
+    }
+    slices
+}
+
+/// Labels every sounding slice with its Forte set class and normal order.
+pub fn analyze_set_classes(score: &Score) -> Vec<SetClassObservation> {
+    chordify(score)
+        .into_iter()
+        .filter_map(|slice| {
+            let set = slice.pitch_class_set();
+            let set_class = set.set_class()?;
+            Some(SetClassObservation {
+                forte_class: set_class.forte_name(),
+                normal_order: set.normal_order(),
+                set_class,
+                slice,
+            })
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use acorde_core::{Duration, Note, Pitch, Step};
+
+    #[test]
+    fn slices_split_at_every_boundary_across_voices() {
+        let mut score = Score::new("slices", 120, 4, 4, 0, 1);
+        let measure = &mut score.parts[0].staves[0].measures[0];
+        measure.voices[0] = vec![
+            Note::new(Pitch::new(Step::C, 4), Duration::Half),
+            Note::rest(Duration::Half),
+        ];
+        let mut third = Note::new(Pitch::new(Step::E, 4), Duration::Quarter);
+        third.pitches.push(Pitch::new(Step::G, 4));
+        measure.voices[1] = vec![
+            Note::rest(Duration::Quarter),
+            third,
+            Note::new(Pitch::new(Step::B, 3), Duration::Half),
+        ];
+        let slices = chordify(&score);
+        let summary: Vec<_> = slices
+            .iter()
+            .map(|s| (s.beat, s.duration, s.midi.clone()))
+            .collect();
+        assert_eq!(
+            summary,
+            vec![
+                (0.0, 1.0, vec![60]),
+                (1.0, 1.0, vec![60, 64, 67]),
+                (2.0, 2.0, vec![59]),
+            ]
+        );
+        let classes: Vec<_> = analyze_set_classes(&score)
+            .into_iter()
+            .map(|o| o.forte_class)
+            .collect();
+        assert_eq!(classes, ["1-1", "3-11B", "1-1"]);
+    }
+}

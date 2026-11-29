@@ -1,5 +1,10 @@
 //! Deterministic, explainable music analysis over [`acorde_core::Score`].
 
+mod chordify;
+mod set_theory;
+pub use chordify::{SetClassObservation, SoundingSlice, analyze_set_classes, chordify};
+pub use set_theory::{PitchClassSet, SetClass, SetOrientation};
+
 use acorde_core::{
     ChangeHint, ChordSymbol, KeySignature, NoteAddr, Pitch, Score, Step, detect_chord,
     roman_numeral, roman_numeral_figured, transpose_fifths,

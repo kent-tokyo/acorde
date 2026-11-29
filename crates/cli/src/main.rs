@@ -338,6 +338,11 @@ enum Commands {
         /// Input score file
         input: PathBuf,
     },
+    /// Reduce the score to sounding slices and label each with its Forte set class as JSON
+    AnalyzeSetClasses {
+        /// Input score file
+        input: PathBuf,
+    },
     /// Estimate a local key for each physical measure from a centered window
     AnalyzeLocalKeys {
         /// Input score file
@@ -737,6 +742,7 @@ fn run(cli: &Cli) -> Result<(), String> {
         } => cmd_analyze_vertical(input, *infer_key, *arpeggiated_bars),
         Commands::AnalyzeCadences { input, infer_key } => cmd_analyze_cadences(input, *infer_key),
         Commands::AnalyzeVoiceLeading { input } => cmd_analyze_voice_leading(input),
+        Commands::AnalyzeSetClasses { input } => cmd_analyze_set_classes(input),
         Commands::AnalyzeLocalKeys {
             input,
             radius,
@@ -1280,6 +1286,18 @@ fn cmd_analyze_voice_leading(input: &Path) -> Result<(), String> {
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("voice-leading serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn cmd_analyze_set_classes(input: &Path) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let output = serde_json::json!({
+        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+        "set_classes": acorde_analysis::analyze_set_classes(&score),
+    });
+    let json = serde_json::to_string_pretty(&output)
+        .map_err(|error| format!("set-class serialization failed: {error}"))?;
     println!("{json}");
     Ok(())
 }
