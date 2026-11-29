@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `ValidationError` and `ValidationWarning` implement `Display`, with the same
+  1-based messages `acorde validate` prints; the CLI now uses them.
 - MusicXML import gives a note inside nested tuplet brackets the length its
   `<duration>` says when its `<time-modification>` names one level only; such
   notes no longer change length on round-trip (#509).
