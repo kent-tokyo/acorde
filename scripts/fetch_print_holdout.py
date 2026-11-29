@@ -30,7 +30,7 @@ def validate_selection(selection):
         path = PurePosixPath(work["path"])
         if path.is_absolute() or ".." in path.parts or path.suffix not in (".mxl", ".mscx"):
             raise ValueError("unsafe source path")
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", work["id"]):
+        if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", work["id"]) or ".." in work["id"]:
             raise ValueError("unsafe source id")
         for key in ("revision", "git_blob_sha1"):
             if not re.fullmatch(r"[0-9a-f]{40}", work[key]):
