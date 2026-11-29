@@ -16,7 +16,8 @@
 - ABC export reports octave and percussion clefs, which it writes as plain
   treble or bass clefs, under `/score/part/N/staff/M/clef`, and ottava lines,
   which it drops, under `/score/part/N/ottavas`.
-- Analysis adds 45 jSymbolic features computed as music21 computes them
+- Analysis adds 57 jSymbolic features (pitch, melodic, rhythm in seconds,
+  meter and texture) computed as music21 computes them
   (`extract_features`, CLI `acorde analyze-features`), neo-Riemannian triad
   transformations (`Triad`: P, L, R, N, S, chromatic and disjunct mediants,
   hexatonic cycles, shortest PLR path) and twelve-tone rows (`ToneRow`:

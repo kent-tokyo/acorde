@@ -2,12 +2,13 @@
 """Compare Acorde `analyze-features` with music21's jSymbolic extractors.
 
 A feature agrees on a score when both tools produce the same vector
-(tolerance 1e-9), or both decline to produce one (music21 raises
+(tolerance 1e-8), or both decline to produce one (music21 raises
 JSymbolicFeatureException; Acorde reports null).
 
 Usage: python3 -B scripts/compare_music21_features.py ACORDE_BIN SCORE...
 """
 import json
+import statistics
 import subprocess
 import sys
 
@@ -25,7 +26,6 @@ def texture_without_split_chords(score):
     duplicate chords removed: after stripTies, chordify emits a second chord
     at the same offset for a joined note that crossed a bar line, so the
     chords are re-sliced at every boundary and their parts united."""
-    import statistics
     chords = score.stripTies().chordify(addPartIdAsGroup=True, removeRedundantPitches=False)
     spans = [(c.offset, c.offset + c.quarterLength, {g for p in c.pitches for g in p.groups})
              for c in chords.flatten().getElementsByClass("Chord") if c.quarterLength > 0]
@@ -57,6 +57,9 @@ def music21_features(path):
         except (jSymbolic.JSymbolicFeatureException, featuresBase.FeatureException):
             # music21 declines: no notes, or an all-zero histogram to normalize.
             out[name] = None
+        except (ZeroDivisionError, statistics.StatisticsError):
+            # music21 divides by an empty list: no attack differences at all.
+            out[name] = None
         except Exception as error:  # noqa: BLE001 - record music21 crashes
             out[name] = f"error: {type(error).__name__}"
     return out, texture_without_split_chords(score)
@@ -65,7 +68,8 @@ def music21_features(path):
 def same(a, b):
     if a is None or b is None:
         return a is None and b is None
-    return len(a) == len(b) and all(abs(x - y) < 1e-9 for x, y in zip(a, b))
+    # music21 rounds offsets in seconds near 1e-9, so allow 1e-8.
+    return len(a) == len(b) and all(abs(x - y) < 1e-8 for x, y in zip(a, b))
 
 
 def main(binary, paths):
