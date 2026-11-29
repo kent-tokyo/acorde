@@ -3267,3 +3267,17 @@ fn word_dynamics_and_chord_names_meet_the_print_text_floor() {
         assert!(size / 4.0 >= 3.24 - 0.001, "{class} is {size}");
     }
 }
+
+#[test]
+fn direction_without_a_lane_beside_a_cross_staff_slur_clears_it_vertically() {
+    let score =
+        acorde_io::parse_musicxml(include_str!("fixtures/wolf_die_nacht_piano_m1-2.musicxml"))
+            .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(
+        output
+            .pages
+            .iter()
+            .any(|page| page.contains("data-text=\"zart und ausdrucksvoll\""))
+    );
+}

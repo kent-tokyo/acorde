@@ -1510,7 +1510,51 @@ pub(crate) fn resolve(
                     left = next;
                     right = left + width;
                 } else {
-                    return Err(Error::DirectionTooWide);
+                    // Every lane at this height crosses a cross-staff curve or an
+                    // arpeggio, as a slur spanning a whole piano system does. Clear
+                    // that ink vertically at the authored position instead of
+                    // failing the score.
+                    let before = y;
+                    let mut obstacles: Vec<(f32, f32)> = rolls
+                        .iter()
+                        .filter(|&&(r, l, h, _, _)| {
+                            r == row && left < h + CLEARANCE && right > l - CLEARANCE
+                        })
+                        .map(|&(_, _, _, t, b)| (t, b))
+                        .collect();
+                    obstacles.extend(
+                        curves
+                            .iter()
+                            .filter(|c| {
+                                c.row == row
+                                    && c.first_staff != c.last_staff
+                                    && c.first_staff <= staff
+                                    && staff <= c.last_staff
+                            })
+                            .filter_map(|c| c.range(left - CLEARANCE, right + CLEARANCE)),
+                    );
+                    obstacles.sort_by(|a, b| {
+                        if under {
+                            a.0.total_cmp(&b.0)
+                        } else {
+                            b.1.total_cmp(&a.1)
+                        }
+                    });
+                    for (top, bottom) in obstacles {
+                        if y + metrics.bottom_mm + CLEARANCE > top
+                            && y + metrics.top_mm - CLEARANCE < bottom
+                        {
+                            y = if under {
+                                bottom + CLEARANCE - metrics.top_mm
+                            } else {
+                                top - CLEARANCE - metrics.bottom_mm
+                            };
+                        }
+                    }
+                    if (y - before).abs() < 0.001 {
+                        return Err(Error::DirectionTooWide);
+                    }
+                    continue;
                 }
                 for curve in curves
                     .iter()

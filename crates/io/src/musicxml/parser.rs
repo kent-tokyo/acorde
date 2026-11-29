@@ -5086,8 +5086,20 @@ fn declared_cross_staff_home(
     // 2) belongs to that staff.
     let home_cursor = source_slots
         .get(&(home, source_voice))
-        .and_then(|slot| voice_cursors.get(&(home, *slot)))
-        .copied()?;
+        .and_then(|slot| voice_cursors.get(&(home, *slot)));
+    let Some(&home_cursor) = home_cursor else {
+        // A voice that opens the measure on the other staff and later returns home
+        // (a lower voice written on the treble staff in Bach's keyboard textures)
+        // would be a fifth layer there. When that staff already has four layers,
+        // the voice belongs to its conventional staff and crosses instead.
+        let full = source_slots
+            .keys()
+            .filter(|&&(staff, voice)| staff == requested_staff && voice != source_voice)
+            .count()
+            >= 4;
+        return (full && !source_slots.contains_key(&(requested_staff, source_voice)))
+            .then_some(home);
+    };
     (home_cursor <= note_start).then_some(home)
 }
 
@@ -5647,6 +5659,33 @@ mod tests {
         assert_eq!(
             restored.parts[0].staves[1].measures[0].voices[0][0].pitches[0].step,
             Step::F
+        );
+    }
+
+    #[test]
+    fn fifth_voice_on_a_full_staff_crosses_from_its_conventional_staff() {
+        // Bach keyboard exports write lower voices 5 and 6 on the treble staff at
+        // the start of a bar. The fifth layer there belongs to staff 2 and crosses.
+        let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><staves>2</staves><time><beats>4</beats><beat-type>4</beat-type></time><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>C</step><octave>6</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type><staff>1</staff></note><backup><duration>4</duration></backup><note><pitch><step>A</step><octave>5</octave></pitch><duration>4</duration><voice>2</voice><type>whole</type><staff>1</staff></note><backup><duration>4</duration></backup><note><pitch><step>F</step><octave>5</octave></pitch><duration>4</duration><voice>3</voice><type>whole</type><staff>1</staff></note><backup><duration>4</duration></backup><note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>5</voice><type>whole</type><staff>1</staff></note><backup><duration>4</duration></backup><note><pitch><step>B</step><octave>4</octave></pitch><duration>4</duration><voice>6</voice><type>whole</type><staff>1</staff></note><backup><duration>4</duration></backup><note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>7</voice><type>whole</type><staff>2</staff></note></measure></part></score-partwise>"#;
+        let score = parse_musicxml(xml).expect("five layers on one staff import");
+        let staves = &score.parts[0].staves;
+        let crossed = staves[1].measures[0]
+            .voices
+            .iter()
+            .flatten()
+            .find(|n| n.pitches.first().is_some_and(|p| p.step == Step::B))
+            .expect("voice 6 belongs to staff 2");
+        assert_eq!(
+            crossed.cross_staff.as_ref().map(|c| c.target_staff),
+            Some(0)
+        );
+        assert_eq!(
+            staves[0].measures[0]
+                .voices
+                .iter()
+                .filter(|v| v.iter().any(|n| !n.is_rest))
+                .count(),
+            4
         );
     }
 
