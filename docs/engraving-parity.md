@@ -8,15 +8,19 @@ Verovio.
 
 ## Current status
 
-All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5 and v6 (all
-2026-11-29, 24 inputs each) failed their frozen runs and are now development data; a disjoint
-frozen cohort is required before a broader parity claim. In the v6 run, Acorde could not render two
-Ravel piano pieces that Verovio 6.4.1 rendered (a missing font glyph and an invalid system height).
-On the 22 inputs both engines rendered, Acorde used 485 pages against Verovio's 502, with fewer or
-equal pages in every group (vocal 26 against 28) and no text/notation or text/text collision
-candidates (Verovio: 943 and 622). See [the v6 protocol](../benchmarks/print/parity-holdout-protocol-v6.json)
-and [its evaluation](archive/print-parity-holdout-v6-evaluation.json); earlier runs are in
-[v5](archive/print-parity-holdout-v5-evaluation.json) and [v4](archive/print-parity-holdout-v4-evaluation.json).
+All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6 and v7 (all
+2026-11-29, 24 inputs each) failed their frozen runs and are now development data. The v7 cohort was
+run once: both engines rendered all 24 inputs, and Acorde used 505 pages
+against Verovio 6.4.1's 572, with fewer or equal pages in every group (vocal 26 against 28). Acorde
+had 9 text/notation and no text/text collision candidates (Verovio: 2162 and 693). Two candidates are
+confirmed collisions ('espress.' crossing a key-signature sharp); the others are bounding-box contacts.
+v7 failed the typography floors: word-bearing dynamics such as 'sempre pp' were set at
+1.8 mm and Roman-numeral chord symbols at 2.43 mm (floor 3.24 mm), and many quartet pages were left
+about one third empty. See
+[the v7 protocol](../benchmarks/print/parity-holdout-protocol-v7.json) and
+[its evaluation](archive/print-parity-holdout-v7-evaluation.json); failed runs are in
+[v6](archive/print-parity-holdout-v6-evaluation.json), [v5](archive/print-parity-holdout-v5-evaluation.json)
+and [v4](archive/print-parity-holdout-v4-evaluation.json).
 Following the user's 2026-11-15 instruction ([#390](https://github.com/kent-tokyo/acorde/issues/390)),
 the implementing assistant reviews every page at print size. That review is not independent
 evidence. Page count alone is not a quality score.
