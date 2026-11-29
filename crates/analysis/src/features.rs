@@ -1,11 +1,11 @@
 //! Symbolic music features after jSymbolic, as implemented by music21
 //! 10.5.2 (`music21.features.jSymbolic`): pitch statistics (P), melodic
-//! intervals (M), meter (R31–R35) and texture (T). Every value is computed
+//! intervals (M), rhythm and meter (R) and texture (T). Every value is computed
 //! the way music21 computes it, including its normalisations and its rules
 //! for ties between equally common values.
 //!
-//! Ties are joined first (music21 `stripTies`). Tempo-dependent rhythm
-//! features and instrument features are not included.
+//! Ties are joined first (music21 `stripTies`). Seconds use the score's
+//! tempo map for every part. Instrument features are not included.
 
 use super::{sounding_transpose, vertical_measure_starts, written_staff_measure_events};
 use acorde_core::Score;
@@ -109,6 +109,52 @@ fn joined_notes(score: &Score) -> Vec<JoinedNote> {
             .then(ka.2.cmp(&kb.2))
     });
     indexed.into_iter().map(|(note, _)| note).collect()
+}
+
+/// Piecewise-constant quarter-note tempo from the first staff's measure
+/// tempi, starting from the score tempo (music21 reads `<sound tempo>` and
+/// metronome marks the same way; ramps are not applied).
+struct TempoMap(Vec<(f64, f64)>);
+
+impl TempoMap {
+    fn new(score: &Score) -> Self {
+        let mut changes = vec![(0.0, f64::from(score.settings.tempo_bpm.max(1)))];
+        let starts = vertical_measure_starts(score);
+        if let (Some(staff), Some(staff_starts)) = (
+            score.parts.first().and_then(|p| p.staves.first()),
+            starts.first().and_then(|p| p.first()),
+        ) {
+            for (measure, &start) in staff.measures.iter().zip(staff_starts) {
+                if let Some(bpm) = measure.tempo.filter(|&bpm| bpm > 0) {
+                    if start == 0.0 {
+                        changes[0].1 = f64::from(bpm);
+                    } else {
+                        changes.push((start, f64::from(bpm)));
+                    }
+                }
+            }
+        }
+        Self(changes)
+    }
+
+    fn initial_bpm(&self) -> f64 {
+        self.0[0].1
+    }
+
+    fn seconds(&self, quarter: f64) -> f64 {
+        let mut seconds = 0.0;
+        for (i, &(start, bpm)) in self.0.iter().enumerate() {
+            if quarter <= start {
+                break;
+            }
+            let end = self
+                .0
+                .get(i + 1)
+                .map_or(quarter, |next| next.0.min(quarter));
+            seconds += (end - start) * 60.0 / bpm;
+        }
+        seconds
+    }
 }
 
 /// Counts in first-seen order, like Python's `collections.Counter`.
@@ -368,6 +414,100 @@ pub fn extract_features(score: &Score) -> Vec<FeatureValue> {
         }),
     );
 
+    // Rhythm in seconds (one entry per joined note or chord).
+    let tempo = TempoMap::new(score);
+    let timed: Vec<(usize, f64, f64)> = notes
+        .iter()
+        .map(|n| (n.part, tempo.seconds(n.start), tempo.seconds(n.end)))
+        .collect();
+    let durations: Vec<f64> = timed.iter().map(|t| t.2 - t.1).collect();
+    let has_notes = !timed.is_empty();
+    let last_end = timed.iter().map(|t| t.2).fold(0.0, f64::max);
+    push(
+        "R15",
+        "NoteDensity",
+        one(if has_notes {
+            timed.len() as f64 / last_end
+        } else {
+            0.0
+        }),
+    );
+    push(
+        "R17",
+        "AverageNoteDuration",
+        has_notes.then(|| vec![durations.iter().sum::<f64>() / durations.len() as f64]),
+    );
+    push(
+        "R18",
+        "VariabilityOfNoteDuration",
+        has_notes.then(|| vec![pstdev(&durations)]),
+    );
+    push(
+        "R19",
+        "MaximumNoteDuration",
+        has_notes.then(|| vec![durations.iter().copied().fold(0.0, f64::max)]),
+    );
+    push(
+        "R20",
+        "MinimumNoteDuration",
+        has_notes.then(|| vec![durations.iter().copied().fold(f64::INFINITY, f64::min)]),
+    );
+    push(
+        "R21",
+        "StaccatoIncidence",
+        has_notes.then(|| {
+            vec![durations.iter().filter(|&&d| d < 0.10).count() as f64 / durations.len() as f64]
+        }),
+    );
+    let gaps = |onsets: &mut Vec<f64>| -> Vec<f64> {
+        onsets.sort_by(f64::total_cmp);
+        onsets
+            .windows(2)
+            .map(|w| w[1] - w[0])
+            .filter(|d| d.abs() > EPSILON)
+            .collect()
+    };
+    let all_gaps = gaps(&mut timed.iter().map(|t| t.1).collect());
+    push(
+        "R22",
+        "AverageTimeBetweenAttacks",
+        (!all_gaps.is_empty()).then(|| vec![all_gaps.iter().sum::<f64>() / all_gaps.len() as f64]),
+    );
+    push(
+        "R23",
+        "VariabilityOfTimeBetweenAttacks",
+        (!all_gaps.is_empty()).then(|| vec![pstdev(&all_gaps)]),
+    );
+    let staff_count: usize = score.parts.iter().map(|p| p.staves.len()).sum();
+    let per_part: Option<Vec<Vec<f64>>> = (0..staff_count)
+        .map(|part| {
+            let g = gaps(&mut timed.iter().filter(|t| t.0 == part).map(|t| t.1).collect());
+            (!g.is_empty()).then_some(g)
+        })
+        .collect();
+    let per_part = per_part.filter(|parts| !parts.is_empty());
+    push(
+        "R24",
+        "AverageTimeBetweenAttacksForEachVoice",
+        per_part.as_ref().map(|parts| {
+            vec![
+                parts
+                    .iter()
+                    .map(|g| g.iter().sum::<f64>() / g.len() as f64)
+                    .sum::<f64>()
+                    / parts.len() as f64,
+            ]
+        }),
+    );
+    push(
+        "R25",
+        "AverageVariabilityOfTimeBetweenAttacksForEachVoice",
+        per_part
+            .as_ref()
+            .map(|parts| vec![parts.iter().map(|g| pstdev(g)).sum::<f64>() / parts.len() as f64]),
+    );
+    push("R30", "InitialTempo", one(tempo.initial_bpm()));
+
     // Meter.
     let mut meters = vec![score.settings.time_signature.clone()];
     if let Some(staff) = score.parts.first().and_then(|p| p.staves.first()) {
@@ -413,6 +553,8 @@ pub fn extract_features(score: &Score) -> Vec<FeatureValue> {
                 .any(|ts| (ratio(ts) - ratio(first)).abs() > EPSILON),
         )),
     );
+
+    push("R36", "Duration", has_notes.then(|| vec![last_end]));
 
     // Texture: distinct parts sounding in each slice of the tie-joined score.
     let mut boundaries: Vec<f64> = notes
@@ -600,6 +742,10 @@ mod tests {
         assert_eq!(value(&features, "R31"), Some(vec![3.0, 4.0]));
         assert_eq!(value(&features, "R33"), Some(vec![1.0]));
         assert_eq!(value(&features, "T1"), Some(vec![1.0]));
+        // Five notes over six quarters at 120 bpm: three seconds.
+        assert_eq!(value(&features, "R30"), Some(vec![120.0]));
+        assert_eq!(value(&features, "R36"), Some(vec![3.0]));
+        assert_eq!(value(&features, "R19"), Some(vec![1.0]));
         let histogram = value(&features, "P20").unwrap();
         assert!((histogram.iter().sum::<f64>() - 1.0).abs() < 1e-12);
         // 3 rising/falling: up, down, down, down.
