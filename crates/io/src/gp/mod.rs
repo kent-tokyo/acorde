@@ -1920,4 +1920,173 @@ mod tests {
         assert!(error.to_string().contains("Guitar Pro 6/7/8"));
         assert!(parse_gpif("<?xml version=\"1.0\"?><!DOCTYPE GPIF><GPIF/>").is_err());
     }
+
+    #[test]
+    fn gp7_concert_pitch_spelling_is_kept_only_when_it_matches_the_midi_number() {
+        let sharp = r#"<Step>F</Step><Accidental>#</Accidental>"#;
+        for (spelling, expected) in [
+            ("<Step>G</Step><Accidental>b</Accidental>", (Step::G, -1)),
+            ("<Step>E</Step><Accidental>##</Accidental>", (Step::E, 2)),
+            ("<Step>E</Step><Accidental>x</Accidental>", (Step::E, 2)),
+            ("<Step>A</Step><Accidental>bb</Accidental>", (Step::F, 1)),
+            ("<Step>C</Step><Accidental>#</Accidental>", (Step::F, 1)),
+            ("<Step>F</Step><Accidental>?</Accidental>", (Step::F, 1)),
+        ] {
+            let gpif = GPIF.replacen(sharp, spelling, 1);
+            assert_ne!(gpif, GPIF);
+            let score = parse_gp(&archive(&gpif)).expect("GP7 imports");
+            let pitch = &score.parts[0].staves[0].measures[0].voices[0][1].pitches[0];
+            assert_eq!(pitch.to_midi(), 66, "{spelling}");
+            assert_eq!((pitch.step.clone(), pitch.alter), expected, "{spelling}");
+        }
+    }
+
+    #[test]
+    fn gp7_simile_on_beat_grace_and_artificial_harmonics_are_reported() {
+        let gpif = GPIF
+            .replacen(
+                r#"<Bar id="1"><Clef>G2</Clef>"#,
+                r#"<Bar id="1"><Clef>G2</Clef><SimileMark>Simple</SimileMark>"#,
+                1,
+            )
+            .replacen(
+                "<Notes>2</Notes>",
+                "<Notes>2</Notes><GraceNotes>OnBeat</GraceNotes>",
+                1,
+            )
+            .replacen(
+                r#"<Property name="Bended"><Enable /></Property>"#,
+                r#"<Property name="Harmonic"><Enable /></Property><Property name="HarmonicType"><HType>Artificial</HType></Property>"#,
+                1,
+            );
+        let report = parse_gp_with_report(&archive(&gpif)).expect("GP7 archive parses");
+        let voice = &report.score.parts[0].staves[0].measures[0].voices[0];
+        assert!(voice[1].is_grace);
+        assert!(voice[2].articulations.contains(&Articulation::Harmonic));
+        let codes: Vec<_> = report.diagnostics.iter().map(|d| d.code.as_str()).collect();
+        for code in [
+            "gp.unsupported-simile",
+            "gp.on-beat-grace",
+            "gp.harmonic-type",
+        ] {
+            assert!(codes.contains(&code), "{code} in {codes:?}");
+        }
+    }
+
+    #[test]
+    fn gp7_free_text_and_second_lyric_line_read_with_their_xml_text() {
+        let input = GPIF.replacen(
+            "<Lyrics><Line>Hey</Line><Line /></Lyrics></Beat>",
+            "<Lyrics><Line>Hey</Line><Line>Ho</Line></Lyrics>\
+             <FreeText>Rit. &amp; <![CDATA[<fade>]]></FreeText></Beat>",
+            1,
+        );
+        assert_ne!(input, GPIF);
+        let score = parse_gp(&archive(&input)).expect("GP7 imports");
+        let measure = &score.parts[0].staves[0].measures[0];
+        assert_eq!(measure.texts.len(), 1);
+        assert_eq!(measure.texts[0].text, "Rit. & <fade>");
+        assert_eq!(measure.texts[0].placement.as_deref(), Some("above"));
+        let note = &measure.voices[0][0];
+        assert_eq!(
+            note.lyric.as_ref().map(|lyric| lyric.text.as_str()),
+            Some("Hey")
+        );
+        assert_eq!(note.additional_lyrics.len(), 1);
+        assert_eq!(note.additional_lyrics[0].verse, 2);
+        assert_eq!(note.additional_lyrics[0].lyric.text, "Ho");
+    }
+
+    #[test]
+    fn gp7_clef_dynamic_duration_and_jump_names_map_to_the_model() {
+        let first_bar = "<Bar id=\"0\"><Clef>G2</Clef>";
+        for (clef, ottava, expected) in [
+            ("G2", None, Clef::Treble),
+            ("G2", Some("8vb"), Clef::Treble8vb),
+            ("G2", Some("8va"), Clef::Treble8va),
+            ("F4", None, Clef::Bass),
+            ("F4", Some("8vb"), Clef::Bass8vb),
+            ("C3", None, Clef::Alto),
+            ("C4", None, Clef::Tenor),
+            ("Neutral", None, Clef::Percussion),
+        ] {
+            let ottava = ottava.map_or(String::new(), |o| format!("<Ottavia>{o}</Ottavia>"));
+            let input = GPIF.replace(
+                first_bar,
+                &format!("<Bar id=\"0\"><Clef>{clef}</Clef>{ottava}"),
+            );
+            let score = parse_gp(&archive(&input)).expect("GP7 imports");
+            assert_eq!(score.parts[0].staves[0].clef, expected, "{clef} {ottava}");
+        }
+        for (name, dynamic) in [
+            ("PPP", Dynamic::Ppp),
+            ("PP", Dynamic::Pp),
+            ("P", Dynamic::P),
+            ("MP", Dynamic::Mp),
+            ("FF", Dynamic::Ff),
+            ("FFF", Dynamic::Fff),
+        ] {
+            let input = GPIF.replacen(
+                "<Dynamic>MF</Dynamic>",
+                &format!("<Dynamic>{name}</Dynamic>"),
+                1,
+            );
+            let score = parse_gp(&archive(&input)).expect("GP7 imports");
+            assert_eq!(
+                score.parts[0].staves[0].measures[0].voices[0][0].dynamic,
+                Some(dynamic),
+                "{name}"
+            );
+        }
+        for (name, duration) in [
+            ("Whole", Duration::Whole),
+            ("16th", Duration::Sixteenth),
+            ("32nd", Duration::ThirtySecond),
+            ("64th", Duration::SixtyFourth),
+            ("128th", Duration::HundredTwentyEighth),
+        ] {
+            let input = GPIF.replace(
+                "<Rhythm id=\"0\"><NoteValue>Quarter</NoteValue>",
+                &format!("<Rhythm id=\"0\"><NoteValue>{name}</NoteValue>"),
+            );
+            let score = parse_gp(&archive(&input)).expect("GP7 imports");
+            assert_eq!(
+                score.parts[0].staves[0].measures[0].voices[0][0].duration, duration,
+                "{name}"
+            );
+        }
+        let input = GPIF.replace(
+            "<Rhythm id=\"0\"><NoteValue>Quarter</NoteValue>",
+            "<Rhythm id=\"0\"><NoteValue>256th</NoteValue>",
+        );
+        let report = parse_gp_with_report(&archive(&input)).unwrap();
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "gp.unsupported-duration")
+        );
+        for (jump, navigation) in [
+            ("Coda", "Coda"),
+            ("Segno", "Segno"),
+            ("Fine", "Fine"),
+            ("DaCapo", "DaCapo"),
+            ("DaCapoAlCoda", "DaCapoAlCoda"),
+            ("DaCapoAlFine", "DaCapoAlFine"),
+            ("DalSegno", "DalSegno"),
+            ("DaSegnoAlCoda", "DalSegnoAlCoda"),
+            ("DaCoda", "ToCoda"),
+        ] {
+            let input = GPIF.replace(
+                "<Jump>DaSegnoAlFine</Jump>",
+                &format!("<Jump>{jump}</Jump>"),
+            );
+            let score = parse_gp(&archive(&input)).expect("GP7 imports");
+            assert_eq!(
+                score.parts[0].staves[0].measures[2].navigation.as_deref(),
+                Some(navigation),
+                "{jump}"
+            );
+        }
+    }
 }

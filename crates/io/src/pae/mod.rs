@@ -354,6 +354,14 @@ impl Pae {
             }
             return;
         }
+        // A group still open at the barline started in this bar; its start index means
+        // nothing in the next bar, so mark it as crossing the barline.
+        if let Some((start, _)) = self.paren.as_mut() {
+            *start = usize::MAX;
+        }
+        if let Some(start) = self.repeat_start.as_mut() {
+            *start = usize::MAX;
+        }
         let mut measure = std::mem::replace(&mut self.current, blank_measure());
         let length = voice_beats(&measure.voices[0]);
         finish_text_measure(
@@ -551,29 +559,18 @@ impl Pae {
                 }
                 '0'..='9' => {
                     let (run, end) = take_while(index, &|c| c.is_ascii_digit() || c == '.');
+                    // The run starts with a digit and every digit is a duration code, so each
+                    // dot follows a duration.
                     let mut pattern: Vec<(Duration, u8)> = Vec::new();
-                    let mut valid = true;
                     for c in run.chars() {
-                        match (c, pattern.last_mut()) {
-                            ('.', Some((_, dots))) => *dots = (*dots + 1).min(3),
-                            ('.', None) => valid = false,
-                            (digit, _) => match pae_duration(digit) {
-                                Some(duration) => pattern.push((duration, 0)),
-                                None => valid = false,
-                            },
+                        match (pae_duration(c), pattern.last_mut()) {
+                            (Some(duration), _) => pattern.push((duration, 0)),
+                            (None, Some((_, dots))) => *dots = (*dots + 1).min(3),
+                            (None, None) => {}
                         }
                     }
-                    if valid && !pattern.is_empty() {
-                        self.pattern = pattern;
-                        self.pattern_index = 0;
-                    } else {
-                        self.diagnose(
-                            "pae.unsupported-duration",
-                            "duration code is outside the supported subset",
-                            location,
-                            &run,
-                        );
-                    }
+                    self.pattern = pattern;
+                    self.pattern_index = 0;
                     index = end;
                     continue;
                 }
@@ -896,5 +893,97 @@ mod tests {
         assert!(parse_pae("((((;;;)))!!!ffff=999999999").is_err());
         let huge = "C".repeat(MAX_INPUT_BYTES + 1);
         assert!(matches!(parse_pae(&huge), Err(Error::TooLarge(_))));
+    }
+
+    #[test]
+    fn clef_codes_map_to_modern_clefs() {
+        for (code, clef) in [
+            ("G-2", Clef::Treble),
+            ("g-2", Clef::Treble8vb),
+            ("F-4", Clef::Bass),
+            ("C-1", Clef::Soprano),
+            ("C-2", Clef::MezzoSoprano),
+            ("C-3", Clef::Alto),
+            ("C-4", Clef::Tenor),
+            ("C-5", Clef::Baritone),
+        ] {
+            let report = parse_pae_with_report(&format!("@clef:{code}\n@data:'4C/\n")).unwrap();
+            assert!(
+                report.diagnostics.is_empty(),
+                "{code}: {:?}",
+                report.diagnostics
+            );
+            assert_eq!(
+                report.score.parts[0].staves[0].measures[0].clef,
+                Some(clef),
+                "{code}"
+            );
+        }
+        // A mensural clef keeps its modern equivalent and says so.
+        let report = parse_pae_with_report("@clef:C+3\n@data:'4C/\n").unwrap();
+        assert_eq!(
+            report.score.parts[0].staves[0].measures[0].clef,
+            Some(Clef::Alto)
+        );
+        assert_eq!(report.diagnostics.len(), 1);
+    }
+
+    /// Each input imports its notes but reports the one construct it cannot represent.
+    #[test]
+    fn unsupported_constructs_report_their_code_and_value() {
+        for (input, code, value) in [
+            ("@clef:G-1\n@data:'4C/\n", "pae.unsupported-clef", "G-1"),
+            ("@clef:G2\n@data:'4C/\n", "pae.unsupported-clef", "G2"),
+            ("@keysig:xFG\n@data:'4C/\n", "pae.unsupported-key", "xFG"),
+            ("@keysig:bBxF\n@data:'4C/\n", "pae.unsupported-key", "bBxF"),
+            ("@keysig:xFC?\n@data:'4C/\n", "pae.unsupported-key", "xFC?"),
+            ("@timesig:3/5\n@data:'4C/\n", "pae.unsupported-time", "3/5"),
+            ("@timesig:0/4\n@data:'4C/\n", "pae.unsupported-time", "0/4"),
+            ("@timesig:x\n@data:'4C/\n", "pae.unsupported-time", "x"),
+            ("'4C%F-4D/", "pae.unsupported-mid-measure-change", "F-4"),
+            ("''''''''4C/", "pae.unsupported-octave", "''''''''"),
+            (",,,,,4C/", "pae.unsupported-octave", ",,,,,"),
+            ("'8(CD;2)/", "pae.unsupported-tuplet", "2"),
+            ("'8C;3D/", "pae.unsupported-tuplet", "3"),
+            ("'4C)/", "pae.unsupported-token", ")"),
+            ("'8(CD/EF)/", "pae.unsupported-tuplet", "()"),
+            ("'4C!D/E!/", "pae.unsupported-repeat", "!"),
+            ("'4fC/", "pae.unsupported-repeat", "f"),
+            ("'4C/Di/", "pae.unsupported-repeat", "i"),
+        ] {
+            let report = parse_pae_with_report(input)
+                .unwrap_or_else(|error| panic!("{input:?} fails: {error}"));
+            assert!(
+                report
+                    .diagnostics
+                    .iter()
+                    .any(|d| d.code == code && d.preserved_value.as_deref() == Some(value)),
+                "{input:?}: {:?}",
+                report.diagnostics
+            );
+        }
+    }
+
+    #[test]
+    fn a_line_that_is_neither_field_nor_data_is_reported() {
+        let report = parse_pae_with_report("hello world\n@data:'4C/\n").unwrap();
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "pae.unsupported-line"),
+            "{:?}",
+            report.diagnostics
+        );
+    }
+
+    #[test]
+    fn groups_left_open_at_a_barline_do_not_reach_into_the_next_bar() {
+        let report = parse_pae_with_report("'8(CD/EF)!G/A!/").unwrap();
+        let score = &report.score;
+        assert!(bar(score, 1).iter().all(|note| note.tuplet.is_none()));
+        assert_eq!(bar(score, 2).len(), 1, "the figure is not repeated");
+        let codes: Vec<&str> = report.diagnostics.iter().map(|d| d.code.as_str()).collect();
+        assert_eq!(codes, ["pae.unsupported-tuplet", "pae.unsupported-repeat"]);
     }
 }

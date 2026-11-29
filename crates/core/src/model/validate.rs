@@ -2399,4 +2399,177 @@ mod tests {
             assert_eq!(warning.to_string(), expected);
         }
     }
+
+    #[test]
+    fn score_views_report_each_invalid_selection_and_override() {
+        let mut score = Score::new("Views", 120, 4, 4, 0, 2);
+        score.parts.push(score.parts[0].clone());
+        let view = |json: serde_json::Value| -> ScoreView {
+            let mut base = serde_json::json!({"id": "v", "name": "View", "parts": [0]});
+            base.as_object_mut()
+                .unwrap()
+                .extend(json.as_object().unwrap().clone());
+            serde_json::from_value(base).unwrap()
+        };
+        let reasons = |views: Vec<ScoreView>| -> Vec<String> {
+            let mut score = score.clone();
+            score.views = views;
+            validate(&score)
+                .errors
+                .into_iter()
+                .filter_map(|error| match error {
+                    ValidationError::InvalidScoreView { reason, .. } => Some(format!("{reason:?}")),
+                    _ => None,
+                })
+                .collect()
+        };
+        let cases = [
+            (serde_json::json!({"id": " "}), "EmptyIdOrName"),
+            (serde_json::json!({"parts": []}), "EmptyPartSelection"),
+            (serde_json::json!({"parts": [7]}), "InvalidPart { part: 7 }"),
+            (
+                serde_json::json!({"parts": [0, 0]}),
+                "DuplicatePart { part: 0 }",
+            ),
+            (
+                serde_json::json!({"layout": {"measures_per_row": 0}}),
+                "InvalidMeasuresPerRow",
+            ),
+            (
+                serde_json::json!({"layout": {"hidden_staves": [{"part": 9, "staff": 0}]}}),
+                "InvalidPart { part: 9 }",
+            ),
+            (
+                serde_json::json!({"layout": {"hidden_staves": [{"part": 0, "staff": 4}]}}),
+                "InvalidStaff { part: 0, staff: 4 }",
+            ),
+            (
+                serde_json::json!({"layout": {"hidden_staves": [{"part": 1, "staff": 0}]}}),
+                "HiddenStaffOutsideSelection { part: 1, staff: 0 }",
+            ),
+            (
+                serde_json::json!({"staff_kind_overrides": [{"staff": {"part": 9, "staff": 0}, "kind": "standard"}]}),
+                "InvalidPart { part: 9 }",
+            ),
+            (
+                serde_json::json!({"staff_kind_overrides": [{"staff": {"part": 0, "staff": 4}, "kind": "standard"}]}),
+                "InvalidStaff { part: 0, staff: 4 }",
+            ),
+            (
+                serde_json::json!({"staff_kind_overrides": [{"staff": {"part": 1, "staff": 0}, "kind": "standard"}]}),
+                "StaffKindOverrideOutsideSelection { part: 1, staff: 0 }",
+            ),
+            (
+                serde_json::json!({"staff_kind_overrides": [
+                    {"staff": {"part": 0, "staff": 0}, "kind": "percussion"},
+                    {"staff": {"part": 0, "staff": 0}, "kind": "standard"}
+                ]}),
+                "DuplicateStaffKindOverride { part: 0, staff: 0 }",
+            ),
+            (
+                serde_json::json!({"staff_kind_overrides": [{"staff": {"part": 0, "staff": 0}, "kind": "tablature"}]}),
+                "TablatureOverrideWithoutConfig { part: 0, staff: 0 }",
+            ),
+            (
+                serde_json::json!({"layout": {"system_breaks": [1], "page_breaks": [2]}}),
+                "BreakOutOfRange { measure: 2 }",
+            ),
+        ];
+        for (json, expected) in cases {
+            assert_eq!(reasons(vec![view(json.clone())]), [expected], "{json}");
+        }
+        assert!(reasons(vec![view(serde_json::json!({}))]).is_empty());
+        assert_eq!(
+            reasons(vec![
+                view(serde_json::json!({})),
+                view(serde_json::json!({"parts": [1]})),
+            ]),
+            ["DuplicateId { first: 0 }"]
+        );
+    }
+
+    #[test]
+    fn tablature_changes_measure_repeats_and_bend_curves_are_checked() {
+        use crate::model::notation::{GuitarTechnique, TablatureConfig};
+        use crate::model::score::GuitarBendPoint;
+        let tab = |lines: u8, tuning_midi: Vec<i16>| TablatureConfig {
+            lines,
+            tuning_midi,
+            capo: 0,
+        };
+        let errors = |edit: &dyn Fn(&mut Score)| -> Vec<String> {
+            let mut score = Score::new("Checks", 120, 4, 4, 0, 2);
+            score.parts[0].staves[0].measures[0].voices[0] =
+                vec![Note::new(Pitch::new(Step::E, 4), Duration::Whole)];
+            edit(&mut score);
+            validate(&score)
+                .errors
+                .iter()
+                .map(|error| format!("{error:?}"))
+                .collect()
+        };
+        fn staff(score: &mut Score) -> &mut crate::model::score::Staff {
+            &mut score.parts[0].staves[0]
+        }
+
+        let base_tuning = errors(&|score| staff(score).tablature = Some(tab(6, vec![200])));
+        assert!(base_tuning[0].contains("TuningOutOfMidiRange { index: 0, midi: 200 }"));
+        let no_base = errors(&|score| {
+            staff(score).measures[1].tablature_change = Some(tab(6, vec![]));
+        });
+        assert!(no_base[0].contains("ChangeWithoutBase { measure: 1 }"));
+        let change = errors(&|score| {
+            staff(score).tablature = Some(tab(6, vec![]));
+            staff(score).measures[1].tablature_change = Some(tab(0, vec![-1]));
+        });
+        assert!(change.iter().any(|e| e.contains("ChangeLineCountMismatch")));
+        assert!(
+            change
+                .iter()
+                .any(|e| e.contains("InvalidLineCount { lines: 0 }"))
+        );
+        assert!(
+            change
+                .iter()
+                .any(|e| e.contains("TuningOutOfMidiRange { index: 0, midi: -1 }"))
+        );
+        let tunings = errors(&|score| {
+            staff(score).tablature = Some(tab(4, vec![]));
+            staff(score).measures[1].tablature_change = Some(tab(4, vec![40; 5]));
+        });
+        assert!(tunings[0].contains("TooManyTunings { tuning_count: 5, lines: 4 }"));
+
+        let repeat = errors(&|score| staff(score).measures[0].measure_repeat = Some(1));
+        assert!(repeat[0].contains("InvalidMeasureRepeat"));
+
+        let bend = |technique: Option<GuitarTechnique>, positions: Vec<u16>| {
+            errors(&|score| {
+                let note = &mut staff(score).measures[0].voices[0][0];
+                note.guitar_technique = technique.clone();
+                note.guitar_bend_curve = positions
+                    .iter()
+                    .map(|&position_per_mille| GuitarBendPoint {
+                        position_per_mille,
+                        alter_cents: 100,
+                    })
+                    .collect();
+            })
+        };
+        let bent = Some(GuitarTechnique::Bend);
+        for (technique, positions, reason) in [
+            (bent.clone(), vec![0; 33], "TooManyPoints { count: 33 }"),
+            (None, vec![0, 1000], "RequiresBendTechnique"),
+            (bent.clone(), vec![10, 1000], "RequiresStartAtZero"),
+            (bent.clone(), vec![0, 900], "RequiresEndAtFullDuration"),
+            (
+                bent.clone(),
+                vec![0, 500, 500, 1000],
+                "PositionsNotStrictlyIncreasing",
+            ),
+        ] {
+            let found = bend(technique, positions);
+            assert!(found[0].contains(reason), "{reason}: {found:?}");
+        }
+        assert!(bend(bent, vec![0, 500, 1000]).is_empty());
+    }
 }

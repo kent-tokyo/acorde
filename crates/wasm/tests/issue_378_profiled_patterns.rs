@@ -355,3 +355,64 @@ fn c_bass_with_e_minor_is_cmaj7_only_when_sounding_together() {
     );
     assert_consistent(&source, &result);
 }
+
+/// Each request the button profile cannot honor is refused with its own code, and no score.
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn requests_the_profile_cannot_honor_are_refused_with_a_code() {
+    let abc = "X:1\nM:4/4\nL:1/4\nK:C\nc d e f|g a b c'|]";
+    let c_then_g = vec![chord(0, 0.0, "C", "major"), chord(1, 0.0, "G", "major")];
+    let with = |edit: &dyn Fn(&mut serde_json::Value)| {
+        let mut request: serde_json::Value = serde_json::from_str(&options(
+            "offbeat-chords",
+            c_then_g.clone(),
+            c_profile(true),
+            false,
+        ))
+        .unwrap();
+        edit(&mut request);
+        request.to_string()
+    };
+    let cases: [(&str, String); 6] = [
+        (
+            "invalid-bass-mode",
+            with(&|r| r["selection"]["bass_mode"] = json!("free-bass")),
+        ),
+        (
+            "unsupported-chord",
+            with(&|r| r["selection"]["chords"][1]["chord"]["kind"] = json!("bogus-kind")),
+        ),
+        (
+            "invalid-profile",
+            with(&|r| r["profile"]["chord_buttons"][0]["midi"] = json!([])),
+        ),
+        (
+            "no-standard-bass-candidate",
+            with(&|r| r["selection"]["chords"][1]["chord"]["root"] = json!("F#")),
+        ),
+        (
+            "transition-too-fast",
+            with(&|r| {
+                r["transition_policy"] =
+                    json!({ "max_position_delta": 10, "min_attack_interval_ms": 10_000 })
+            }),
+        ),
+        (
+            "transition-too-far",
+            with(&|r| {
+                r["transition_policy"] =
+                    json!({ "max_position_delta": 0, "min_attack_interval_ms": 0 })
+            }),
+        ),
+    ];
+    for (code, request) in cases {
+        let (_, result) = arrange(abc, &request);
+        assert!(result.score.is_none(), "{code}");
+        assert_eq!(
+            result.diagnostics.first().map(|d| d.code.as_str()),
+            Some(code),
+            "{:?}",
+            result.diagnostics
+        );
+    }
+}

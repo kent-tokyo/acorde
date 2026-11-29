@@ -999,6 +999,78 @@ mod tests {
         write_png(width, height, &pixels)
     }
 
+    fn encode(width: u32, height: u32, color: ColorType, data: &[u8]) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        let mut encoder = png::Encoder::new(&mut bytes, width, height);
+        encoder.set_color(color);
+        encoder.set_depth(BitDepth::Eight);
+        let mut writer = encoder.write_header().unwrap();
+        writer.write_image_data(data).unwrap();
+        drop(writer);
+        bytes
+    }
+
+    /// A page saved as gray, gray with alpha, RGB or RGBA reads to the same luminance, so
+    /// recognition does not depend on the scanner's color mode. Transparent pixels are paper.
+    #[test]
+    fn every_png_color_mode_reads_to_the_same_page() {
+        let gray = decode_png(&synthetic_two_measure_whole_note_png()).unwrap();
+        let (width, height) = (gray.width, gray.height);
+        let pixels = &gray.luminance;
+        let gray_alpha: Vec<u8> = pixels.iter().flat_map(|&v| [v, 255]).collect();
+        let rgb: Vec<u8> = pixels.iter().flat_map(|&v| [v, v, v]).collect();
+        let rgba: Vec<u8> = pixels.iter().flat_map(|&v| [v, v, v, 255]).collect();
+        let config = RecognitionConfig::default();
+        let expected = recognize_png(&synthetic_two_measure_whole_note_png(), &config).unwrap();
+        for (label, color, data) in [
+            ("gray-alpha", ColorType::GrayscaleAlpha, gray_alpha),
+            ("rgb", ColorType::Rgb, rgb),
+            ("rgba", ColorType::Rgba, rgba),
+        ] {
+            let png = encode(width, height, color, &data);
+            assert_eq!(decode_png(&png).unwrap().luminance, *pixels, "{label}");
+            let report = recognize_png(&png, &config).unwrap();
+            assert_eq!(
+                format!("{:?}{:?}", report.systems, report.diagnostics),
+                format!("{:?}{:?}", expected.systems, expected.diagnostics),
+                "{label}"
+            );
+        }
+        // A fully transparent black pixel is white paper; half-transparent black is mid gray.
+        let png = encode(2, 1, ColorType::Rgba, &[0, 0, 0, 0, 0, 0, 0, 128]);
+        assert_eq!(decode_png(&png).unwrap().luminance, [255, 127]);
+    }
+
+    /// A page above the analysis pixel budget is scaled down keeping its aspect ratio, and a
+    /// thin dark line survives because each scaled pixel keeps the darkest source pixel.
+    #[test]
+    fn oversized_pages_are_downsampled_keeping_dark_lines() {
+        let (width, height) = (8_000, 2_001);
+        let (scaled_width, scaled_height) = downsample_dimensions(width, height);
+        assert!(u64::from(scaled_width) * u64::from(scaled_height) <= MAX_IMAGE_PIXELS);
+        let ratio = f64::from(width) / f64::from(height);
+        let scaled_ratio = f64::from(scaled_width) / f64::from(scaled_height);
+        assert!(
+            (ratio - scaled_ratio).abs() < 0.01,
+            "{scaled_width}x{scaled_height}"
+        );
+        let mut luminance = vec![255; width as usize * height as usize];
+        let line = 1_000;
+        luminance[line * width as usize..(line + 1) * width as usize].fill(0);
+        let (w, h, scaled) = downsample_if_needed(width, height, luminance);
+        assert_eq!((w, h), (scaled_width, scaled_height));
+        let dark_rows = (0..h as usize)
+            .filter(|&row| {
+                scaled[row * w as usize..(row + 1) * w as usize]
+                    .iter()
+                    .all(|&v| v == 0)
+            })
+            .count();
+        assert!(dark_rows >= 1);
+        assert!(scaled.iter().filter(|&&v| v == 255).count() > scaled.len() / 2);
+        assert_eq!(downsample_dimensions(100, 100), (100, 100));
+    }
+
     fn synthetic_quarter_note_png() -> Vec<u8> {
         let (width, height) = (240, 100);
         let mut pixels = vec![255; width as usize * height as usize];

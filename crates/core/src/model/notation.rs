@@ -1107,6 +1107,70 @@ impl ChordSymbol {
 mod tests {
     use super::*;
 
+    /// Every clef is named in score JSON as `from_name` reads it, and its middle line sits
+    /// an octave above or below the clef it transposes.
+    #[test]
+    fn clef_names_round_trip_and_octave_clefs_shift_the_middle_line() {
+        let clefs = [
+            Clef::Treble,
+            Clef::Bass,
+            Clef::Alto,
+            Clef::Tenor,
+            Clef::Percussion,
+            Clef::Treble8vb,
+            Clef::Treble8va,
+            Clef::Bass8vb,
+            Clef::Bass8va,
+            Clef::Soprano,
+            Clef::MezzoSoprano,
+            Clef::Baritone,
+        ];
+        for clef in clefs {
+            let name = serde_json::to_value(&clef).unwrap();
+            assert_eq!(Clef::from_name(name.as_str().unwrap()), Some(clef.clone()));
+            assert_eq!(clef.abc_middle(), None);
+        }
+        assert_eq!(Clef::from_name("Sub-bass"), None);
+        for (base, down, up) in [
+            (Clef::Treble, Clef::Treble8vb, Clef::Treble8va),
+            (Clef::Bass, Clef::Bass8vb, Clef::Bass8va),
+        ] {
+            assert_eq!(down.middle_line_midi() + 12, base.middle_line_midi());
+            assert_eq!(base.middle_line_midi() + 12, up.middle_line_midi());
+        }
+        // C clefs put C4 on the line they name: the middle line moves a third per line.
+        let c_clefs = [
+            Clef::Soprano,
+            Clef::MezzoSoprano,
+            Clef::Alto,
+            Clef::Tenor,
+            Clef::Baritone,
+        ];
+        let middles: Vec<u8> = c_clefs.iter().map(Clef::middle_line_midi).collect();
+        assert_eq!(middles, [67, 64, 60, 57, 53]);
+        let middle = Pitch::new(Step::D, 5);
+        let abc = Clef::AbcMiddle {
+            base: Box::new(Clef::Treble),
+            middle: middle.clone(),
+        };
+        assert_eq!(abc.abc_middle(), Some(&middle));
+        assert_eq!(abc.middle_line_midi(), 74);
+    }
+
+    #[test]
+    fn ottava_display_shift_is_opposite_to_the_sounding_shift() {
+        for (kind, steps) in [
+            (OttavaKind::Va8, -7),
+            (OttavaKind::Vb8, 7),
+            (OttavaKind::Ma15, -14),
+            (OttavaKind::Mb15, 14),
+        ] {
+            assert_eq!(kind.display_shift_steps(), steps, "{kind:?}");
+            let up = kind.musicxml_type() == "up";
+            assert_eq!(up, steps > 0, "{kind:?}");
+        }
+    }
+
     #[test]
     fn key_alter_c_major_all_natural() {
         let key = KeySignature {

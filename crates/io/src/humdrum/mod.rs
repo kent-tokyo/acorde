@@ -1143,4 +1143,142 @@ mod tests {
         let huge = "4c\n".repeat(MAX_INPUT_BYTES / 3 + 1);
         assert!(matches!(parse_kern(&huge), Err(Error::TooLarge(_))));
     }
+
+    fn one_spine(interpretations: &str, data: &str) -> ImportReport {
+        let text = format!("**kern\n{interpretations}\n{data}\n*-\n");
+        parse_kern_with_report(&text).unwrap_or_else(|error| panic!("{text:?}: {error}"))
+    }
+
+    #[test]
+    fn clef_key_meter_and_name_interpretations() {
+        for (code, clef) in [
+            ("G2", Clef::Treble),
+            ("Gv2", Clef::Treble8vb),
+            ("G^2", Clef::Treble8va),
+            ("F4", Clef::Bass),
+            ("Fv4", Clef::Bass8vb),
+            ("C1", Clef::Soprano),
+            ("C2", Clef::MezzoSoprano),
+            ("C3", Clef::Alto),
+            ("C4", Clef::Tenor),
+            ("C5", Clef::Baritone),
+            ("X", Clef::Percussion),
+        ] {
+            let report = one_spine(&format!("*clef{code}"), "4c");
+            assert!(
+                report.diagnostics.is_empty(),
+                "{code}: {:?}",
+                report.diagnostics
+            );
+            let measure = &report.score.parts[0].staves[0].measures[0];
+            assert_eq!(measure.clef, Some(clef), "{code}");
+        }
+        let report = one_spine("*I\"Flute\n*I'Fl.\n*k[b-e-]\n*g:\n*M3/8\n*met(c|)", "4c");
+        assert!(report.diagnostics.is_empty(), "{:?}", report.diagnostics);
+        let part = &report.score.parts[0];
+        assert_eq!(part.name, "Flute");
+        assert_eq!(part.short_name, "Fl.");
+        let measure = &part.staves[0].measures[0];
+        let key = measure.key_sig.as_ref().unwrap();
+        assert_eq!((key.fifths, key.mode.as_str()), (-2, "minor"));
+        assert_eq!(measure.time_symbol, Some(TimeSymbol::Cut));
+        assert_eq!(
+            measure
+                .time_sig
+                .as_ref()
+                .map(|t| (t.numerator, t.denominator)),
+            Some((3, 8))
+        );
+    }
+
+    /// Each interpretation outside the subset is reported with its token and leaves the notes.
+    #[test]
+    fn unsupported_interpretations_are_reported_with_their_token() {
+        for token in [
+            "*clefG1", "*k[f#", "*k[f#b-]", "*k[f#x]", "*M3/5", "*M0/4", "*met(O)", "*MM0",
+            "*MMfast", "*tb8",
+        ] {
+            let report = one_spine(token, "4c");
+            assert!(
+                report.diagnostics.iter().any(|d| {
+                    d.code == "humdrum.unsupported-interpretation"
+                        && d.preserved_value.as_deref() == Some(token)
+                }),
+                "{token}: {:?}",
+                report.diagnostics
+            );
+            assert_eq!(notes(&report.score, 0, 0, 0).len(), 1, "{token}");
+        }
+        let report = one_spine("*M2/4", "4c\n*clefF4\n4d");
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "humdrum.unsupported-mid-measure-change"),
+            "{:?}",
+            report.diagnostics
+        );
+    }
+
+    #[test]
+    fn barline_styles_and_note_signifiers() {
+        let report = one_spine(
+            "*M1/4",
+            "4c'\n=||\n4d^\n=-\n4e~\n=:|!|:\n4f;\n=\n(4gT\n=\n4a)\n=\n8qb\n4B\n=\n8Qc\n4C\n==",
+        );
+        assert!(report.diagnostics.is_empty(), "{:?}", report.diagnostics);
+        let measures = &report.score.parts[0].staves[0].measures;
+        let rights: Vec<_> = measures.iter().map(|m| m.barline_right.clone()).collect();
+        assert_eq!(
+            rights[..4],
+            [
+                Barline::Double,
+                Barline::Invisible,
+                Barline::RepeatEnd,
+                Barline::Normal
+            ]
+        );
+        assert_eq!(measures[3].barline_left, Barline::RepeatStart);
+        assert_eq!(rights.last(), Some(&Barline::Final));
+        let first = |m: usize| &measures[m].voices[0][0];
+        assert_eq!(first(0).articulations, [Articulation::Staccato]);
+        assert_eq!(first(1).articulations, [Articulation::Accent]);
+        assert_eq!(first(2).articulations, [Articulation::Tenuto]);
+        assert_eq!(first(3).articulations, [Articulation::Fermata]);
+        assert_eq!(first(4).articulations, [Articulation::Trill]);
+        assert!(first(4).slur_start && first(5).slur_end);
+        assert!(first(6).is_grace && first(6).grace_slash);
+        assert!(first(7).is_grace && !first(7).grace_slash);
+    }
+
+    #[test]
+    fn unknown_signifiers_and_tokens_without_pitch_are_reported() {
+        let report = one_spine("*M2/4", "4cZ\n4ccccccccc\n4#");
+        let codes: Vec<(&str, Option<&str>)> = report
+            .diagnostics
+            .iter()
+            .map(|d| (d.code.as_str(), d.preserved_value.as_deref()))
+            .collect();
+        // An octave past the range is no pitch, so the token has nothing to import.
+        for expected in [
+            ("humdrum.unsupported-signifier", Some("Z")),
+            ("humdrum.unsupported-token", Some("4ccccccccc")),
+            ("humdrum.unsupported-token", Some("4#")),
+        ] {
+            assert!(codes.contains(&expected), "{codes:?}");
+        }
+    }
+
+    #[test]
+    fn records_after_every_spine_ends_are_reported() {
+        let report = parse_kern_with_report("**kern\n4c\n*-\n4d\n").unwrap();
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "humdrum.unsupported-segment"),
+            "{:?}",
+            report.diagnostics
+        );
+    }
 }

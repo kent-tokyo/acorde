@@ -381,3 +381,44 @@ fn button_annotations_preserve_harmony_source_and_playback() {
         [StandardBassEditionKind::NoCandidate]
     );
 }
+
+/// Sources the standard-bass reduction cannot represent are refused with a named code
+/// and no partial score.
+#[test]
+fn sources_it_cannot_reduce_are_refused_with_a_code() {
+    type Edit = fn(&mut Score, &mut StandardBassArrangementOptions);
+    let cases: [(&str, Edit); 9] = [
+        ("melody-selection", |_, o| o.melody_part = 3),
+        ("melody-selection", |_, o| o.melody_staff = 2),
+        ("invalid-source", |s, _| {
+            s.parts[0].staves[0].measures[1].voices[1][0].pitches[0].microtone_cents = 500
+        }),
+        ("unsupported-source", |s, _| s.parts[0].midi_channel = 9),
+        ("unsupported-source", |s, _| {
+            s.parts[0].staves[0].transpose_semitones = -2
+        }),
+        ("missing-harmony", |_, o| o.chords.clear()),
+        ("unsupported-source", |s, _| {
+            let mut part = Score::new("other", 120, 4, 4, 0, 3).parts.remove(0);
+            part.staves[0].measures[0].actual_length = MeasureLength::from_beats(1.0);
+            s.parts.push(part);
+        }),
+        ("unsupported-source", |s, _| {
+            // Same measure count, but the second staff has no closing repeat.
+            let mut part = Score::new("other", 120, 4, 4, 0, 2).parts.remove(0);
+            part.staves[0].measures[0].actual_length = MeasureLength::from_beats(1.0);
+            s.parts.push(part);
+        }),
+        ("unsupported-source", |s, _| {
+            s.parts[0].staves[0].measures[1].voices[0][0].is_unpitched = true
+        }),
+    ];
+    for (code, edit) in cases {
+        let (mut source, mut options) = fixture();
+        edit(&mut source, &mut options);
+        let result = arrange_standard_bass(&source, &options);
+        assert!(result.score.is_none(), "{code}");
+        assert!(result.actions.is_empty(), "{code}");
+        assert_eq!(result.diagnostics[0].code, code, "{:?}", result.diagnostics);
+    }
+}

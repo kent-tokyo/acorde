@@ -3101,6 +3101,46 @@ mod tests {
     }
 
     #[test]
+    fn each_inversion_puts_its_chord_tone_in_the_bass() {
+        let mut score = Score::new("inversions", 120, 4, 4, 0, 1);
+        score.parts[0].staves[0].measures[0].voices[0] = vec![note(Step::C, 5, Duration::Whole)];
+        let arrange = |inversion| {
+            let mut options = layered_options(AccordionPattern::HeldBassChord);
+            options.chords.truncate(1);
+            options.chords[0].chord.root = "F".to_string();
+            options.chords[0].chord.kind = "major".to_string();
+            options.inversion = Some(inversion);
+            arrange_with_layers(&score, options)
+        };
+        for (inversion, bass) in [
+            (AccordionInversion::Root, "F"),
+            (AccordionInversion::First, "A"),
+            (AccordionInversion::Second, "C"),
+            (AccordionInversion::Nearby, "F"),
+        ] {
+            let result = arrange(inversion);
+            assert!(
+                result.diagnostics.is_empty(),
+                "{inversion:?}: {:?}",
+                result.diagnostics
+            );
+            assert_eq!(
+                result.resolved_chords[0].chord.bass.as_deref(),
+                Some(bass),
+                "{inversion:?}"
+            );
+        }
+        // A triad has no fourth tone for a third inversion.
+        let result = arrange(AccordionInversion::Third);
+        assert!(result.score.is_none());
+        assert!(
+            format!("{:?}", result.diagnostics).contains("requested inversion has no chord tone"),
+            "{:?}",
+            result.diagnostics
+        );
+    }
+
+    #[test]
     fn supplied_jazz_sevenths_have_exact_pitch_classes_and_symbols() {
         let mut score = Score::new("sevenths", 120, 4, 4, 0, 1);
         score.parts[0].staves[0].measures[0].voices[0] = vec![note(Step::C, 5, Duration::Whole)];
@@ -3746,6 +3786,197 @@ mod tests {
             report.errors.is_empty(),
             "expected no beat-count errors, got {:?}",
             report.errors
+        );
+    }
+
+    /// Each request the guided arranger cannot honor yields no score and one named code.
+    #[test]
+    fn guided_requests_it_cannot_honor_are_refused_with_a_code() {
+        type Edit = fn(&mut Score, &mut GuidedAccordionOptions);
+        let cases: [(&str, Edit); 11] = [
+            ("unsupported-source", |score, _| {
+                let part = score.parts[0].clone();
+                score.parts.push(part);
+            }),
+            ("unsupported-source", |score, _| {
+                score.parts[0].staves[0].measures.clear()
+            }),
+            ("chord-position", |_, options| {
+                options.chords[1].measure_index = 0;
+                options.chords[1].offset_beats = 0.0;
+            }),
+            ("unsupported-source", |score, _| {
+                score.parts[0].staves[0].measures[1].voices[1] =
+                    vec![note(Step::E, 5, Duration::Whole)];
+            }),
+            ("unsupported-source", |score, _| {
+                score.parts[0].staves[0].measures[1].voices[0][0]
+                    .pitches
+                    .push(Pitch::new(Step::G, 5));
+            }),
+            ("missing-chords", |_, options| options.chords.clear()),
+            ("chord-position", |_, options| {
+                options.chords[1].measure_index = 9
+            }),
+            ("chord-position", |_, options| {
+                options.chords[1].offset_beats = 4.0
+            }),
+            ("chord-position", |_, options| {
+                options.chords[1].offset_beats = 0.001
+            }),
+            ("unsupported-chord", |_, options| {
+                options.chords[1].chord.root = "H".into();
+            }),
+            ("invalid-source", |score, _| {
+                score.parts[0].staves[0].measures[1].voices[0][0].pitches[0].microtone_cents = 500;
+            }),
+        ];
+        for (code, edit) in cases {
+            let mut score = guided_fixture();
+            let mut options = guided_options(AccordionPattern::HeldBassChord);
+            edit(&mut score, &mut options);
+            let result = arrange_with_explicit_chords(&score, options);
+            assert!(result.score.is_none(), "{code}");
+            assert_eq!(
+                result
+                    .diagnostics
+                    .iter()
+                    .map(|d| d.code.as_str())
+                    .collect::<Vec<_>>(),
+                [code],
+                "{:?}",
+                result.diagnostics
+            );
+        }
+    }
+
+    /// Per-measure plans must name exactly one entry per written measure; a plan of the
+    /// wrong length is refused before any measure is generated.
+    #[test]
+    fn measure_plans_of_the_wrong_length_are_refused() {
+        let score = guided_fixture();
+        let one = [Some(AccordionPattern::HeldBassChord)];
+        let scheduled = arrange_with_pattern_schedule(
+            &score,
+            guided_options(AccordionPattern::HeldBassChord),
+            Some(&one),
+        );
+        assert!(scheduled.score.is_none());
+        assert_eq!(scheduled.diagnostics[0].code, "invalid-pattern-schedule");
+
+        let sequence = arrange_with_explicit_chords_sequence(
+            &score,
+            guided_options(AccordionPattern::HeldBassChord),
+            Some(&[AccordionPattern::HeldBassChord]),
+        );
+        assert!(sequence.score.is_none());
+        assert_eq!(sequence.diagnostics[0].code, "invalid-plan");
+
+        let layers = [AccordionMeasureLayers {
+            accompaniment: Some(AccordionPattern::HeldBassChord),
+            melodic_voice: AccordionMelodicVoice::Unchanged,
+        }];
+        let layered = arrange_with_layer_sequence(
+            &score,
+            layered_options(AccordionPattern::HeldBassChord),
+            Some(&layers),
+        );
+        assert!(layered.score.is_none());
+        assert_eq!(layered.diagnostics[0].code, "invalid-plan");
+
+        // The same plans sized to the score are accepted.
+        let two = [Some(AccordionPattern::HeldBassChord); 2];
+        assert!(
+            arrange_with_pattern_schedule(
+                &score,
+                guided_options(AccordionPattern::HeldBassChord),
+                Some(&two),
+            )
+            .score
+            .is_some()
+        );
+        assert!(
+            arrange_with_layer_sequence(
+                &score,
+                layered_options(AccordionPattern::HeldBassChord),
+                Some(&[layers[0]; 2]),
+            )
+            .score
+            .is_some()
+        );
+    }
+
+    #[test]
+    fn drone_requests_it_cannot_honor_are_refused_with_a_code() {
+        let options = |pitch_midi, bass_mode| AccordionDroneOptions {
+            pitch_midi,
+            bass_mode,
+            layers: None,
+        };
+        let mut two_parts = guided_fixture();
+        two_parts.parts.push(two_parts.parts[0].clone());
+        let mut chordal = guided_fixture();
+        chordal.parts[0].staves[0].measures[1].voices[0][0]
+            .pitches
+            .push(Pitch::new(Step::G, 5));
+        let mut high = guided_fixture();
+        high.parts[0].staves[0].measures[1].voices[0][0].pitches[0] = Pitch::new(Step::C, 8);
+        let mut invalid = guided_fixture();
+        invalid.parts[0].staves[0].measures[1].voices[0][0].pitches[0].microtone_cents = 500;
+        let mut empty = guided_fixture();
+        empty.parts[0].staves[0].measures.clear();
+        let mut accompanied = options(40, AccordionBassMode::FreeBass);
+        accompanied.layers = Some(layered_options(AccordionPattern::HeldBassChord));
+        let mut other_bass = options(40, AccordionBassMode::StandardBass);
+        other_bass.layers = Some(LayeredAccordionOptions {
+            accompaniment: None,
+            ..layered_options(AccordionPattern::HeldBassChord)
+        });
+        for (score, request, code) in [
+            (
+                empty,
+                options(40, AccordionBassMode::StandardBass),
+                "unsupported-source",
+            ),
+            (guided_fixture(), accompanied, "invalid-layers"),
+            (guided_fixture(), other_bass, "invalid-layers"),
+            (
+                guided_fixture(),
+                options(60, AccordionBassMode::StandardBass),
+                "out-of-range",
+            ),
+            (
+                two_parts,
+                options(40, AccordionBassMode::StandardBass),
+                "unsupported-source",
+            ),
+            (
+                chordal,
+                options(40, AccordionBassMode::StandardBass),
+                "unsupported-source",
+            ),
+            (
+                high,
+                options(40, AccordionBassMode::StandardBass),
+                "out-of-range",
+            ),
+            (
+                invalid,
+                options(40, AccordionBassMode::StandardBass),
+                "invalid-source",
+            ),
+        ] {
+            let result = arrange_with_drone(&score, request);
+            assert!(result.score.is_none(), "{code}");
+            assert_eq!(result.diagnostics[0].code, code, "{:?}", result.diagnostics);
+        }
+        assert!(
+            arrange_with_drone(
+                &guided_fixture(),
+                options(40, AccordionBassMode::StandardBass)
+            )
+            .score
+            .is_some()
         );
     }
 }

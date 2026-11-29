@@ -2137,7 +2137,18 @@ fn parse_abc_middle_pitch(value: &str) -> Result<Pitch, Error> {
 /// A `key="value"` (or `key=value`) property of a `V:` field.
 fn abc_voice_property(value: &str, keys: &[&str]) -> Option<String> {
     keys.iter().find_map(|key| {
-        let start = value.find(&format!("{key}="))? + key.len() + 1;
+        // Match whole property names only: `name=` must not match inside `subname=`.
+        let pattern = format!("{key}=");
+        let start = value
+            .match_indices(&pattern)
+            .find(|(at, _)| {
+                value[..*at]
+                    .chars()
+                    .next_back()
+                    .is_none_or(char::is_whitespace)
+            })?
+            .0
+            + pattern.len();
         let tail = &value[start..];
         let text = if let Some(quoted) = tail.strip_prefix('"') {
             quoted.split('"').next()?
@@ -2840,6 +2851,25 @@ pub fn export_loss_diagnostics(score: &Score) -> Vec<Diagnostic> {
 
     for (part_index, part) in score.parts.iter().enumerate() {
         let part_path = format!("/score/part/{}", part_index + 1);
+        for (staff_index, staff) in part.staves.iter().enumerate() {
+            let clef = match &staff.clef {
+                Clef::AbcMiddle { base, .. } => base.as_ref(),
+                clef => clef,
+            };
+            let written = match clef {
+                Clef::Treble8vb => "treble-8vb",
+                Clef::Treble8va => "treble-8va",
+                Clef::Bass8vb => "bass-8vb",
+                Clef::Bass8va => "bass-8va",
+                Clef::Percussion => "percussion",
+                _ => continue,
+            };
+            push(
+                format!("{part_path}/staff/{}/clef", staff_index + 1),
+                written.to_string(),
+                "ABC export writes octave and percussion clefs as plain treble or bass clefs",
+            );
+        }
         let figured_group_measures = part
             .staves
             .iter()
@@ -2895,6 +2925,21 @@ pub fn export_loss_diagnostics(score: &Score) -> Vec<Diagnostic> {
                     part.named_channels.len()
                 ),
                 "ABC export does not preserve named instrument channels or voice switches",
+            );
+        }
+        let ottava_count = part
+            .staves
+            .iter()
+            .flat_map(|staff| &staff.measures)
+            .flat_map(|measure| &measure.voices)
+            .flatten()
+            .filter(|note| note.ottava_start.is_some())
+            .count();
+        if ottava_count > 0 {
+            push(
+                format!("{part_path}/ottavas"),
+                ottava_count.to_string(),
+                "ABC export does not represent ottava lines; written pitches are kept",
             );
         }
         let timed_pedal_count: usize = part
@@ -4365,5 +4410,87 @@ C D E F | G A B c |";
             restored.parts[0].staves[0].measures[1].clef,
             Some(Clef::AbcMiddle { .. })
         ));
+    }
+
+    #[test]
+    fn abc_chord_symbols_name_root_kind_and_bass() {
+        let score = parse_abc(
+            "X:1\nM:4/4\nL:1/4\nK:C\n\"F#min\"C \"Bbmaj\"D \"C+\"E \"Do\"F | \"E♭sus\"G \"A-\"A \"G/B\"B \"H7\"c |",
+        )
+        .unwrap();
+        let symbols: Vec<Option<(String, String, Option<String>)>> = score.parts[0].staves[0]
+            .measures
+            .iter()
+            .flat_map(|m| &m.voices[0])
+            .map(|n| {
+                n.chord_symbol
+                    .as_ref()
+                    .map(|c| (c.root.clone(), c.kind.clone(), c.bass.clone()))
+            })
+            .collect();
+        let expect = |root: &str, kind: &str, bass: Option<&str>| {
+            Some((root.to_string(), kind.to_string(), bass.map(str::to_string)))
+        };
+        assert_eq!(
+            symbols,
+            [
+                expect("F#", "minor", None),
+                expect("Bb", "major", None),
+                expect("C", "augmented", None),
+                expect("D", "diminished", None),
+                expect("Eb", "suspended-fourth", None),
+                expect("A", "minor", None),
+                expect("G", "major", Some("B")),
+                // `H` is not a note name, so the text is an annotation, not a chord.
+                None,
+            ]
+        );
+    }
+
+    #[test]
+    fn abc_broken_rhythm_shortens_every_written_value() {
+        for (written, shortened) in [
+            ("8", Duration::Whole),
+            ("4", Duration::Half),
+            ("2", Duration::Quarter),
+            ("", Duration::Eighth),
+            ("/", Duration::Sixteenth),
+            ("/4", Duration::ThirtySecond),
+            ("/8", Duration::SixtyFourth),
+        ] {
+            let score =
+                parse_abc(&format!("X:1\nM:none\nL:1/4\nK:C\nC{written}<D{written}|")).unwrap();
+            let first = &score.parts[0].staves[0].measures[0].voices[0][0];
+            assert_eq!(first.duration, shortened, "C{written}<");
+            assert_eq!(first.dot_count, 0);
+        }
+    }
+
+    #[test]
+    fn abc_voice_clefs_round_trip_in_a_multipart_score() {
+        let clefs = [
+            Clef::Bass,
+            Clef::Alto,
+            Clef::Tenor,
+            Clef::Soprano,
+            Clef::MezzoSoprano,
+            Clef::Baritone,
+        ];
+        let mut score = Score::new("Clefs", 120, 4, 4, 0, 1);
+        let template = score.parts.remove(0);
+        for (index, clef) in clefs.iter().enumerate() {
+            let mut part = template.clone();
+            part.id = format!("P{index}");
+            part.name = format!("Part {index}");
+            part.staves[0].clef = clef.clone();
+            score.parts.push(part);
+        }
+        let back = parse_abc(&serialize_abc(&score).unwrap()).unwrap();
+        let read: Vec<Clef> = back
+            .parts
+            .iter()
+            .map(|p| p.staves[0].clef.clone())
+            .collect();
+        assert_eq!(read, clefs);
     }
 }

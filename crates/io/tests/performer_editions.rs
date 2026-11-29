@@ -176,3 +176,98 @@ fn authored_harmony_wins_over_a_playable_alternative() {
     let result = arrange_performer_edition(&source, &options).unwrap();
     assert_eq!(result.left_hand[0].candidate.bass_midi % 12, 7);
 }
+
+#[test]
+fn duet_requests_report_the_phrase_they_cannot_voice() {
+    let source = parse_musicxml(SOURCE).unwrap();
+    let base: serde_json::Value = serde_json::from_str(DUET).unwrap();
+    let rejected = |edit: serde_json::Value| {
+        let mut request = base.clone();
+        let edition = request["edition"].as_object_mut().unwrap();
+        edition.extend(edit.as_object().unwrap().clone());
+        let options: PerformerEditionRequest = serde_json::from_value(request).unwrap();
+        let error = arrange_performer_edition(&source, &options)
+            .err()
+            .unwrap_or_else(|| panic!("{edit} must be rejected"));
+        (error.code.to_string(), error.measure_index)
+    };
+    let code = |code: &str, measure| (code.to_string(), measure);
+    assert_eq!(
+        rejected(serde_json::json!({"partner_range": [84, 60]})),
+        code("partner-instrument", None)
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"partner_program": 200})),
+        code("partner-instrument", None)
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"partner_measures": [4, 4]})),
+        code("phrase-address", Some(4))
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"answer_measures": [99]})),
+        code("phrase-address", Some(99))
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"answer_measures": [4]})),
+        code("phrase-overlap", Some(4))
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"partner_range": [80, 84], "answer_measures": []})),
+        code("partner-range", Some(4))
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"answer_measures": [0]})).0,
+        "answer-rest"
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"answer_measures": [3], "partner_range": [83, 84]})),
+        code("answer-motif", Some(3))
+    );
+}
+
+/// A source with written chords keeps them: a request that would re-voice or replace them,
+/// a source whose references would need remapping, and a solo hand span over an octave are
+/// refused with a code before any part is written.
+#[test]
+fn solo_requests_that_would_change_the_written_harmony_are_refused() {
+    let source = parse_musicxml(SOURCE).unwrap();
+    let base: serde_json::Value = serde_json::from_str(SOLO).unwrap();
+    let refused = |source: &Score, edit: &dyn Fn(&mut serde_json::Value)| {
+        let mut request = base.clone();
+        edit(&mut request);
+        let options: PerformerEditionRequest = serde_json::from_value(request).unwrap();
+        let error = arrange_performer_edition(source, &options)
+            .err()
+            .unwrap_or_else(|| panic!("request must be refused"));
+        (error.code.to_string(), error.measure_index)
+    };
+    assert_eq!(
+        refused(&source, &|r| r["accompaniment"]["selection"]["inversion"] =
+            serde_json::json!("first")),
+        ("written-harmony".to_string(), Some(0))
+    );
+    let replaced = serde_json::json!([{
+        "measure_index": 5,
+        "offset_beats": 0.0,
+        "chord": {"root": "C", "kind": "major", "bass": null}
+    }]);
+    let (code, measure) = refused(&source, &move |r| {
+        r["accompaniment"]["selection"]["chords"] = replaced.clone()
+    });
+    assert_eq!(code, "written-harmony");
+    assert!(measure.is_some());
+    assert_eq!(
+        refused(&source, &|r| r["edition"]["max_right_hand_span"] =
+            serde_json::json!(13)),
+        ("hand-span".to_string(), None)
+    );
+    let mut linked = source.clone();
+    linked
+        .views
+        .push(acorde_core::ScoreView::linked_part("melody", "Melody", 0));
+    assert_eq!(
+        refused(&linked, &|_| {}),
+        ("linked-source".to_string(), None)
+    );
+}

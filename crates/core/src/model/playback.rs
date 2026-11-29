@@ -5061,6 +5061,43 @@ mod tests {
     }
 
     #[test]
+    fn a_fermata_on_a_swung_note_holds_for_its_swung_length() {
+        let mut score = Score::new("T", 120, 4, 4, 0, 1);
+        let mut notes: Vec<Note> = [Step::C, Step::D, Step::E, Step::F]
+            .into_iter()
+            .map(|step| Note::new(Pitch::new(step, 4), Duration::Eighth))
+            .collect();
+        notes[1]
+            .articulations
+            .push(crate::model::notation::Articulation::Fermata);
+        notes.push(Note::rest(Duration::Half));
+        score.parts[0].staves[0].measures[0].voices[0] = notes;
+        let options = PlaybackOptions {
+            swing: Some(2.0 / 3.0),
+            fermata_multiplier: 2.0,
+            ..Default::default()
+        };
+        let times: Vec<f64> = to_playback_events(&score, &options)
+            .iter()
+            .map(|event| event.time_beats)
+            .collect();
+        // The swung pair is 2/3 + 1/3 of a beat; the fermata doubles the short 1/3 beat.
+        let expected = [0.0, 2.0 / 3.0, 4.0 / 3.0, 4.0 / 3.0 + 2.0 / 3.0];
+        assert_eq!(times.len(), expected.len(), "{times:?}");
+        for (time, expected) in times.iter().zip(expected) {
+            assert!((time - expected).abs() < 1e-9, "{times:?}");
+        }
+    }
+
+    #[test]
+    fn metronome_fields_left_out_take_their_documented_defaults() {
+        let config: MetronomeConfig = serde_json::from_str("{}").unwrap();
+        assert_eq!(config, MetronomeConfig::default());
+        let options: PlaybackOptions = serde_json::from_str("{}").unwrap();
+        assert_eq!(options, PlaybackOptions::default());
+    }
+
+    #[test]
     fn fermata_default_multiplier_is_1_5() {
         let mut score = Score::new("T", 120, 4, 4, 0, 1);
         let mut note = Note::new(Pitch::new(Step::C, 4), Duration::Quarter);
@@ -6441,6 +6478,40 @@ mod tests {
     }
 
     #[test]
+    fn tablature_performance_reports_strings_off_the_staff_or_without_a_tuning() {
+        for (string, tuning, expected) in [
+            (7, vec![40, 45, 50, 55, 59, 64], "StringOutOfRange"),
+            (0, vec![40, 45, 50, 55, 59, 64], "StringOutOfRange"),
+            (5, vec![64, 59, 55, 50], "TuningUnavailable"),
+        ] {
+            let mut score = Score::new("Tab", 120, 4, 4, 0, 1);
+            score.parts[0].staves[0].tablature = Some(super::super::notation::TablatureConfig {
+                lines: 6,
+                tuning_midi: tuning,
+                capo: 0,
+            });
+            let mut note = crate::Note::new(
+                crate::Pitch::new(crate::Step::C, 4),
+                crate::Duration::Quarter,
+            );
+            note.tab_position = Some(super::super::notation::TabPosition { string, fret: 1 });
+            score.parts[0].staves[0].measures[0].voices[0].push(note);
+            let report = project_tablature_performance(&score, &PlaybackOptions::default())
+                .expect("tablature projection");
+            assert!(report.events.is_empty(), "string {string}");
+            let diagnostic = format!("{:?}", report.diagnostics[0]);
+            assert!(
+                diagnostic.starts_with(expected),
+                "string {string}: {diagnostic}"
+            );
+            assert!(
+                diagnostic.contains(&format!("string: {string}")),
+                "{diagnostic}"
+            );
+        }
+    }
+
+    #[test]
     fn tablature_performance_event_accepts_legacy_json_without_technique() {
         let mut score = Score::new("Tab", 120, 4, 4, 0, 1);
         score.parts[0].staves[0].tablature = Some(super::super::notation::TablatureConfig {
@@ -6519,5 +6590,145 @@ mod tests {
             diagnostic,
             TablaturePerformanceDiagnostic::PitchMismatch { .. }
         )));
+    }
+}
+
+#[cfg(test)]
+mod offline_render_contract_tests {
+    use super::*;
+    use crate::{Duration, Note, Pitch, Step};
+
+    fn score() -> Score {
+        let mut score = Score::new("Render", 120, 4, 4, 0, 2);
+        score.parts[0].staves[0].measures[0].voices[0] = vec![
+            Note::new(Pitch::new(Step::C, 4), Duration::Half),
+            Note::new(Pitch::new(Step::D, 4), Duration::Half),
+        ];
+        score
+    }
+
+    fn manifest() -> OfflineRenderManifest {
+        build_offline_render_manifest(
+            &score(),
+            &PlaybackOptions::default(),
+            &OfflineRenderRequest {
+                release_tail_millis: 250,
+                ..Default::default()
+            },
+        )
+        .unwrap()
+    }
+
+    /// A built manifest validates, and each inconsistency a host could persist is refused.
+    #[test]
+    fn manifest_validation_refuses_each_inconsistent_schedule() {
+        manifest().validate().unwrap();
+        type Edit = fn(&mut OfflineRenderManifest);
+        let edits: [(&str, Edit); 8] = [
+            ("future contract", |m| {
+                m.contract_version = OFFLINE_RENDER_CONTRACT_VERSION + 1
+            }),
+            ("sample rate", |m| m.sample_rate_hz = 4_000),
+            ("channels", |m| m.channels = 9),
+            ("tail longer than render", |m| {
+                m.release_tail_frames = m.duration_frames + 1
+            }),
+            ("missing frame event", |m| {
+                m.frame_events.pop();
+            }),
+            ("frame end disagrees", |m| m.frame_events[0].end_frame += 1),
+            ("frame event for another note", |m| {
+                m.frame_events.swap(0, 1);
+            }),
+            ("duration disagrees with tail", |m| m.duration_frames += 1),
+        ];
+        for (label, edit) in edits {
+            let mut edited = manifest();
+            edit(&mut edited);
+            assert!(
+                matches!(
+                    edited.validate(),
+                    Err(crate::Error::InvalidOfflineRenderRequest)
+                ),
+                "{label}"
+            );
+        }
+    }
+
+    #[test]
+    fn render_requests_outside_the_contract_are_refused() {
+        let options = PlaybackOptions::default();
+        for (label, request) in [
+            (
+                "sample rate",
+                OfflineRenderRequest {
+                    sample_rate_hz: 500_000,
+                    ..Default::default()
+                },
+            ),
+            (
+                "channels",
+                OfflineRenderRequest {
+                    channels: 0,
+                    ..Default::default()
+                },
+            ),
+            (
+                "reversed range",
+                OfflineRenderRequest {
+                    scope: OfflineRenderScope::MeasureRange { start: 1, end: 0 },
+                    ..Default::default()
+                },
+            ),
+            (
+                "empty selection",
+                OfflineRenderRequest {
+                    scope: OfflineRenderScope::Selection {
+                        addresses: Vec::new(),
+                    },
+                    ..Default::default()
+                },
+            ),
+        ] {
+            assert!(
+                matches!(
+                    build_offline_render_manifest(&score(), &options, &request),
+                    Err(crate::Error::InvalidOfflineRenderRequest)
+                ),
+                "{label}"
+            );
+        }
+        let missing_view = OfflineRenderRequest {
+            view_id: Some("absent".into()),
+            ..Default::default()
+        };
+        assert!(build_offline_render_manifest(&score(), &options, &missing_view).is_err());
+    }
+
+    #[test]
+    fn a_selection_renders_from_its_first_note_and_reports_unknown_addresses() {
+        let at = |measure, note| NoteAddr {
+            part: 0,
+            staff: 0,
+            measure,
+            voice: 0,
+            note,
+        };
+        let request = OfflineRenderRequest {
+            scope: OfflineRenderScope::Selection {
+                addresses: vec![at(0, 1), at(1, 5)],
+            },
+            ..Default::default()
+        };
+        let manifest =
+            build_offline_render_manifest(&score(), &PlaybackOptions::default(), &request).unwrap();
+        assert_eq!(manifest.events.len(), 1);
+        assert_eq!(manifest.events[0].time_secs, 0.0);
+        assert_eq!(manifest.frame_events[0].start_frame, 0);
+        assert!(manifest.diagnostics.iter().any(|d| {
+            d.kind == OfflineRenderDiagnosticKind::UnresolvedSelectionAddress
+                && d.source == Some(at(1, 5))
+        }));
+        manifest.validate().unwrap();
     }
 }

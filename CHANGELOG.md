@@ -8,6 +8,26 @@
   was written (Grieg, Tchaikovsky, Dvořák; 757 labels) it reaches F1 0.247,
   against 0.075 for the existing rule and 0.052 for a music21 recipe
   ([music21 parity](docs/music21-analysis-parity.md)).
+- MusicXML export writes a coda sign with `<sound coda="yes"/>` instead of
+  `tocoda`, so it no longer reads back as a "To Coda" jump.
+- ABC import reads `V:` `name=`/`nm=` without matching inside `subname=`/`snm=`;
+  `V:2 nm="Bass" subname="B."` used to name the part "B.".
+- `ScoreEngine::append_history_extension` (and the WASM binding) returns 0 for a
+  history identical to the local one instead of `HistoryNotAppendable`.
+- PAE import reports a tuplet or `!…!` figure left open at a barline
+  (`pae.unsupported-tuplet`, `pae.unsupported-repeat`) instead of applying it
+  to notes of the next bar.
+- MusicXML and MuseScore import read a mark written `<a></a>` like `<a/>`.
+  Dynamics (`<f></f>`), grace notes, repeat barlines, tuplets, lyric extenders,
+  staff groups and MIDI programs written that way were dropped or rejected.
+  An empty `<voice/>` is now rejected like `<voice></voice>`, and an empty
+  MuseScore `workTitle` keeps the default title in both forms.
+- MEI import and export keep dashed and dotted barlines (`dashed`, `dotted`),
+  which export used to write as single barlines. MEI export reports a
+  left-hand tap, which it writes as `tap`, under `/score/part/N/left-hand-taps`.
+- ABC export reports octave and percussion clefs, which it writes as plain
+  treble or bass clefs, under `/score/part/N/staff/M/clef`, and ottava lines,
+  which it drops, under `/score/part/N/ottavas`.
 - Analysis adds 57 jSymbolic features (pitch, melodic, rhythm in seconds,
   meter and texture) computed as music21 computes them
   (`extract_features`, CLI `acorde analyze-features`), neo-Riemannian triad

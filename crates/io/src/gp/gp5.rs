@@ -1901,4 +1901,304 @@ mod tests {
             [("la", "begin"), ("vi", "middle"), ("ta", "end")]
         );
     }
+
+    /// A minimal hand-built Guitar Pro 5.10 file: four bars, a guitar track with lyrics and
+    /// ottava beats, and a drum-kit track, with song directions and first/second endings.
+    fn gp5_file() -> Vec<u8> {
+        gp5_file_with(&[], &[])
+    }
+
+    /// The same song; non-empty `effects` and `note_effects` are written as the beat and note
+    /// effects of the first guitar beat.
+    fn gp5_file_with(effects: &[u8], note_effects: &[u8]) -> Vec<u8> {
+        let mut data = Vec::new();
+        let version = b"FICHIER GUITAR PRO v5.10";
+        data.push(version.len() as u8);
+        data.extend_from_slice(version);
+        data.resize(31, 0);
+        let i32s = |data: &mut Vec<u8>, values: &[i32]| {
+            for value in values {
+                data.extend_from_slice(&value.to_le_bytes());
+            }
+        };
+        let int_byte_string = |data: &mut Vec<u8>, text: &str| {
+            data.extend_from_slice(&(text.len() as i32 + 1).to_le_bytes());
+            data.push(text.len() as u8);
+            data.extend_from_slice(text.as_bytes());
+        };
+        let fixed = |data: &mut Vec<u8>, text: &str, width: usize| {
+            data.push(text.len() as u8);
+            let mut field = text.as_bytes().to_vec();
+            field.resize(width, 0);
+            data.extend_from_slice(&field);
+        };
+        // Title, subtitle, artist, album, words, music, copyright, tab, instructions.
+        for text in [
+            "Song", "Live", "Band", "", "Poet", "Composer", "(c)", "", "",
+        ] {
+            int_byte_string(&mut data, text);
+        }
+        i32s(&mut data, &[0]); // notice lines
+        // Lyrics on track 1: one line from bar 1, then four empty lines.
+        i32s(&mut data, &[1, 1, 5]);
+        data.extend_from_slice(b"la-la");
+        for _ in 0..4 {
+            i32s(&mut data, &[0, 0]);
+        }
+        data.extend_from_slice(&[0; 19]); // RSE master settings
+        data.extend_from_slice(&[0; 28]); // page size and margins
+        data.extend_from_slice(&[0; 2]); // header/footer flags
+        for _ in 0..11 {
+            int_byte_string(&mut data, ""); // header/footer templates and tempo text
+        }
+        i32s(&mut data, &[132]); // tempo
+        data.push(0); // hide tempo
+        i32s(&mut data, &[0]); // key
+        data.push(0); // octave
+        for index in 0..64 {
+            i32s(&mut data, &[if index == 0 { 30 } else { 0 }]);
+            data.extend_from_slice(&[0; 8]);
+        }
+        // Directions: coda, double coda and segno; the coda and segno share bar 2.
+        let mut directions = [-1_i16; 19];
+        directions[0] = 2;
+        directions[1] = 3;
+        directions[2] = 2;
+        for bar in directions {
+            data.extend_from_slice(&bar.to_le_bytes());
+        }
+        data.extend_from_slice(&[0; 4]);
+        i32s(&mut data, &[4, 2]); // bars, tracks
+        // Master bars: 4/4, then first ending over bars 2 and 3 and a second ending at bar 4.
+        data.extend_from_slice(&[0x03, 4, 4, 0, 0, 0, 0, 0, 0, 0]);
+        for mask in [0b01, 0b01, 0b10] {
+            data.extend_from_slice(&[0, mask, 0, 0]);
+        }
+        let track = |data: &mut Vec<u8>, flags: u8, name: &str, tuning: [i32; 7], channel: i32| {
+            data.push(flags);
+            fixed(data, name, 40);
+            i32s(data, &[6]);
+            i32s(data, &tuning);
+            i32s(data, &[1, channel, 2, 24, 0]); // port, channel, fx, frets, capo
+            data.extend_from_slice(&[0; 4]); // colour
+            data.push(0x01); // tablature shown
+            data.extend_from_slice(&[0; 4]);
+            i32s(data, &[0]); // not the bass-clef instrument
+            data.extend_from_slice(&[0; 20 + 16 + 4]);
+            int_byte_string(data, "");
+            int_byte_string(data, "");
+        };
+        track(&mut data, 0, "Guitar", [64, 59, 55, 50, 45, 40, 0], 1);
+        track(&mut data, 0x01, "Drums", [0; 7], 10);
+        // One whole-note beat on the given strings and frets, with the beat's GP5 flags.
+        let beat = |data: &mut Vec<u8>,
+                    strings: &[(u8, i8)],
+                    flags2: i16,
+                    (effects, note_effects): (&[u8], &[u8])| {
+            let flags = if effects.is_empty() { 0 } else { 0x08 };
+            data.extend_from_slice(&[flags, (-2_i8) as u8]);
+            data.extend_from_slice(effects);
+            data.push(
+                strings
+                    .iter()
+                    .fold(0, |mask, (string, _)| mask | 1 << (6 - string)),
+            );
+            for (_, fret) in strings {
+                let note_flags = if note_effects.is_empty() { 0x20 } else { 0x28 };
+                data.extend_from_slice(&[note_flags, 1, *fret as u8, 0]);
+                data.extend_from_slice(note_effects);
+            }
+            data.extend_from_slice(&flags2.to_le_bytes());
+        };
+        for (bar, ottava) in [0x10_i16, 0x20, 0x40, 0x100].into_iter().enumerate() {
+            data.push(0);
+            i32s(&mut data, &[1]);
+            let bar_effects: (&[u8], &[u8]) = if bar == 0 {
+                (effects, note_effects)
+            } else {
+                (&[], &[])
+            };
+            beat(&mut data, &[(1, 5)], ottava, bar_effects);
+            i32s(&mut data, &[0]);
+            data.push(0);
+            i32s(&mut data, &[1]);
+            beat(&mut data, &[(1, 27), (2, 28), (3, 32)], 0, (&[], &[]));
+            i32s(&mut data, &[0]);
+        }
+        data
+    }
+
+    /// GP5 beat effects: vibrato, tapping, brush and pick strokes become notation; volume
+    /// swells, rasgueado, slap and whammy are reported as losses.
+    #[test]
+    fn gp5_beat_effects_mark_the_beat_or_are_reported() {
+        let effects = |flags: u8, flags2: u8, data: &[u8]| {
+            let mut bytes = vec![flags, flags2];
+            bytes.extend_from_slice(data);
+            let report = crate::parse_gp_with_report(&gp5_file_with(&bytes, &[]))
+                .expect("GP5 with beat effects imports");
+            let note = report.score.parts[0].staves[0].measures[0].voices[0][0].clone();
+            let codes: Vec<String> = report.diagnostics.iter().map(|d| d.code.clone()).collect();
+            (note, codes)
+        };
+        // Vibrato, tap (kind 1), an upstroke brush (up 1, down 0) and an upward pick stroke.
+        let (note, _) = effects(0x02 | 0x20 | 0x40, 0x02, &[1, 1, 0, 1]);
+        for articulation in [
+            Articulation::Vibrato,
+            Articulation::Tap,
+            Articulation::UpBow,
+        ] {
+            assert!(
+                note.articulations.contains(&articulation),
+                "{articulation:?}"
+            );
+        }
+        assert_eq!(note.arpeggiate, Some(false));
+        // A downstroke brush and a downward pick stroke.
+        let (note, _) = effects(0x40, 0x02, &[0, 1, 2]);
+        assert_eq!(note.arpeggiate, Some(true));
+        assert!(note.articulations.contains(&Articulation::DownBow));
+        // Volume swell, rasgueado, slap (kind 2) and a one-point whammy dive.
+        let mut whammy = vec![2, 1];
+        whammy.extend_from_slice(&0_i32.to_le_bytes());
+        whammy.extend_from_slice(&1_i32.to_le_bytes());
+        whammy.extend_from_slice(&[0; 9]);
+        let (note, codes) = effects(0x10 | 0x20, 0x01 | 0x04, &whammy);
+        assert!(note.articulations.is_empty());
+        for code in [
+            "gp.unsupported-volume-swell",
+            "gp.unsupported-rasgueado",
+            "gp.unsupported-tapping",
+            "gp.unsupported-whammy",
+        ] {
+            assert!(codes.iter().any(|c| c == code), "{code}: {codes:?}");
+        }
+    }
+
+    /// GP5 harmonics of every kind read as harmonics, and the non-natural ones are reported;
+    /// slide kinds beyond shift and legato are reported too.
+    #[test]
+    fn gp5_note_harmonic_kinds_and_unsupported_slides_are_reported() {
+        let import = |flags2: u8, data: &[u8]| {
+            let mut bytes = vec![0, flags2];
+            bytes.extend_from_slice(data);
+            let report = crate::parse_gp_with_report(&gp5_file_with(&[], &bytes))
+                .expect("GP5 with note effects imports");
+            let note = report.score.parts[0].staves[0].measures[0].voices[0][0].clone();
+            let codes: Vec<String> = report.diagnostics.iter().map(|d| d.code.clone()).collect();
+            (note, codes)
+        };
+        let (natural, codes) = import(0x10, &[1]);
+        assert!(natural.articulations.contains(&Articulation::Harmonic));
+        assert!(!codes.iter().any(|c| c == "gp.harmonic-type"));
+        // Artificial (kind 2, three more bytes) and tapped (kind 3, one more byte) harmonics.
+        for data in [&[2, 0, 0, 0][..], &[3, 12]] {
+            let (note, codes) = import(0x10, data);
+            assert!(
+                note.articulations.contains(&Articulation::Harmonic),
+                "{data:?}: {:?}",
+                note.articulations
+            );
+            assert!(codes.iter().any(|c| c == "gp.harmonic-type"), "{codes:?}");
+        }
+        // A slide-in from below (0x40 in GP5 numbering) is not one acorde draws.
+        let (_, codes) = import(0x08, &[0x40]);
+        assert!(
+            codes.iter().any(|c| c == "gp.unsupported-slide-type"),
+            "{codes:?}"
+        );
+    }
+
+    /// A GP5 grace note becomes a slashed grace before its beat, with its slide or hammer-on,
+    /// a dead grace as an X head, and an on-beat grace reported as moved before the beat.
+    #[test]
+    fn gp5_grace_notes_keep_their_transition_and_dead_heads() {
+        let grace = |transition: u8, grace_flags: u8| {
+            // Note-effect flags 0x10: fret 3, dynamic, transition, duration, GP5 flags.
+            let bytes = [0x10, 0, 3, 6, transition, 1, grace_flags];
+            let report = crate::parse_gp_with_report(&gp5_file_with(&[], &bytes))
+                .expect("GP5 with a grace note imports");
+            let voice = report.score.parts[0].staves[0].measures[0].voices[0].clone();
+            let codes: Vec<String> = report.diagnostics.iter().map(|d| d.code.clone()).collect();
+            (voice, codes)
+        };
+        let (voice, _) = grace(1, 0);
+        assert!(voice[0].is_grace && voice[0].grace_slash && !voice[1].is_grace);
+        assert_eq!(voice[0].tab_position.as_ref().map(|tab| tab.fret), Some(3));
+        assert_eq!(voice[0].guitar_technique, Some(GuitarTechnique::Slide));
+        let (voice, codes) = grace(3, 0x01 | 0x02);
+        assert_eq!(voice[0].guitar_technique, Some(GuitarTechnique::HammerOn));
+        assert_eq!(voice[0].note_head, NoteHead::X);
+        assert!(codes.iter().any(|c| c == "gp.on-beat-grace"), "{codes:?}");
+    }
+
+    #[test]
+    fn gp5_song_keeps_directions_endings_lyrics_ottavas_and_drum_keys() {
+        let data = gp5_file();
+        for end in 0..data.len() {
+            assert!(
+                crate::parse_gp_with_report(&data[..end]).is_err(),
+                "GP5 prefix of {end} bytes was accepted"
+            );
+        }
+        let report = crate::parse_gp_with_report(&data).expect("GP5 imports");
+        let score = &report.score;
+        assert_eq!(
+            (
+                score.metadata.title.as_str(),
+                score.metadata.movement_title.as_str(),
+                score.metadata.composer.as_str(),
+                score.metadata.lyricist.as_str()
+            ),
+            ("Song", "Live", "Composer", "Poet")
+        );
+        assert_eq!(score.settings.tempo_bpm, 132);
+        let guitar = &score.parts[0];
+        assert_eq!(guitar.midi_program, 30);
+        let bars = &guitar.staves[0].measures;
+        assert_eq!(bars[1].navigation.as_deref(), Some("Coda"));
+        let voltas: Vec<_> = bars
+            .iter()
+            .map(|bar| bar.volta.as_ref().map(|v| (v.number, v.kind.as_str())))
+            .collect();
+        assert_eq!(
+            voltas,
+            [
+                None,
+                Some((1, "begin")),
+                Some((1, "end")),
+                Some((2, "begin_end"))
+            ]
+        );
+        let ottavas: Vec<_> = bars
+            .iter()
+            .map(|bar| bar.voices[0][0].ottava_start)
+            .collect();
+        use acorde_core::OttavaKind::*;
+        assert_eq!(ottavas, [Some(Va8), Some(Vb8), Some(Ma15), Some(Mb15)]);
+        let lyric = |bar: usize| {
+            bars[bar].voices[0][0]
+                .lyric
+                .as_ref()
+                .map(|lyric| (lyric.text.clone(), lyric.syllabic.clone()))
+        };
+        assert_eq!(
+            (lyric(0), lyric(1)),
+            (
+                Some(("la".into(), "begin".into())),
+                Some(("la".into(), "end".into()))
+            )
+        );
+        let drums = &score.parts[1];
+        assert_eq!(drums.midi_channel, 9);
+        assert_eq!(drums.staves[0].clef, Clef::Percussion);
+        let hit = &drums.staves[0].measures[0].voices[0][0];
+        assert!(hit.is_unpitched);
+        let keys: Vec<i16> = hit.pitches.iter().map(Pitch::to_midi).collect();
+        assert_eq!(keys, [31, 42, 60]);
+        let codes: Vec<_> = report.diagnostics.iter().map(|d| d.code.as_str()).collect();
+        for code in ["gp.unsupported-direction", "gp.drum-kit"] {
+            assert!(codes.contains(&code), "{code} in {codes:?}");
+        }
+    }
 }

@@ -2516,6 +2516,19 @@ fn parse_fingering_policy(value: &str) -> Result<FingeringSelectionPolicy, Strin
 fn cmd_fingering_report(input: &Path, policy: &str) -> Result<(), String> {
     let score = parse_score(input)?;
     let policy = parse_fingering_policy(policy)?;
+    let entries = fingering_report_entries(&score, policy);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&entries)
+            .map_err(|e| format!("fingering report serialization failed: {e}"))?
+    );
+    Ok(())
+}
+
+fn fingering_report_entries(
+    score: &acorde_core::Score,
+    policy: FingeringSelectionPolicy,
+) -> Vec<FingeringReportEntry> {
     let mut entries = Vec::new();
     for (part_index, part) in score.parts.iter().enumerate() {
         for (staff_index, staff) in part.staves.iter().enumerate() {
@@ -2544,12 +2557,7 @@ fn cmd_fingering_report(input: &Path, policy: &str) -> Result<(), String> {
             }
         }
     }
-    println!(
-        "{}",
-        serde_json::to_string_pretty(&entries)
-            .map_err(|e| format!("fingering report serialization failed: {e}"))?
-    );
-    Ok(())
+    entries
 }
 
 fn cmd_performer_edition(input: &Path, request: &Path, output: &Path) -> Result<(), String> {
@@ -3158,6 +3166,34 @@ mod tests {
     }
 
     #[test]
+    fn omr_evaluate_withholds_a_recognized_image_below_the_confidence_threshold() {
+        let stem = format!("acorde-cli-omr-evaluate-review-{}", std::process::id());
+        let input = std::env::temp_dir().join(format!("{stem}.png"));
+        let absent_reference = std::env::temp_dir().join(format!("{stem}-missing.mscz"));
+        let report = std::env::temp_dir().join(format!("{stem}.json"));
+        write_synthetic_omr_png(&input);
+
+        // The staff is recognized, but no proposal can meet a perfect-confidence bar, so the
+        // reference is never opened (it does not exist) and no comparison is reported.
+        let error = cmd_omr_evaluate(
+            &input,
+            &absent_reference,
+            1.0,
+            acorde_omr::RecognitionConfig::default(),
+            Some(&report),
+        )
+        .expect_err("a plan below the threshold must be withheld");
+        assert!(error.contains("requires review"), "{error}");
+        let report_json = std::fs::read_to_string(&report).expect("review report exists");
+        assert!(report_json.contains("\"ready\": false"));
+        assert!(report_json.contains("\"compared\": false"));
+        assert!(report_json.contains("\"recognition_error\": null"));
+
+        std::fs::remove_file(input).expect("temporary PNG is removable");
+        std::fs::remove_file(report).expect("temporary report is removable");
+    }
+
+    #[test]
     fn playback_report_rejects_reversed_measure_range() {
         let score = parse_score(&fixture("simple.musicxml")).expect("fixture parses");
         let error = playback_report_events(&score, None, None, Some(1), Some(0))
@@ -3540,6 +3576,150 @@ mod tests {
                 .contains("unsupported input format")
         );
         let _ = std::fs::remove_file(&unknown);
+    }
+
+    /// Each argument the CLI cannot honor fails before any output is written, with a reason.
+    #[test]
+    fn cli_rejects_arguments_it_cannot_honor_with_a_reason() {
+        let directory =
+            std::env::temp_dir().join(format!("acorde-cli-rejects-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = |name: &str| directory.join(name).to_string_lossy().into_owned();
+        let simple = fixture("simple.musicxml");
+        let simple = simple.to_str().unwrap();
+        let sf2 = fixture("UprightPianoKW-small-20190703.sf2");
+        let sf2 = sf2.to_str().unwrap();
+        std::fs::write(path("invalid.json"), [0xff, 0xfe]).unwrap();
+        std::fs::write(path("image.png"), b"not a png").unwrap();
+        let (wav, mscx, json, invalid, image) = (
+            path("out.wav"),
+            path("out.mscx"),
+            path("out.json"),
+            path("invalid.json"),
+            path("image.png"),
+        );
+        for (args, reason) in [
+            (vec!["convert", simple, &json], "unsupported output format"),
+            (
+                vec![
+                    "print-report",
+                    simple,
+                    "--preset",
+                    "letter-score",
+                    "--part",
+                    "0",
+                ],
+                "--part requires an extracted-part preset",
+            ),
+            (
+                vec![
+                    "print-report",
+                    simple,
+                    "--preset",
+                    "a4-score",
+                    "--part",
+                    "0",
+                ],
+                "--part requires an extracted-part preset",
+            ),
+            (
+                vec!["print-report", simple, "--preset", "letter-part"],
+                "--part is required for --preset letter-part",
+            ),
+            (
+                vec!["audio-render", simple, sf2, &mscx],
+                "audio output must use the .wav extension",
+            ),
+            (
+                vec![
+                    "audio-render",
+                    simple,
+                    sf2,
+                    &wav,
+                    "--normalize-peak-dbfs=-60",
+                ],
+                "normalize peak must be between -48 and -0.1 dBFS",
+            ),
+            (
+                vec!["audio-render", simple, sf2, &wav, "--normalize-peak-dbfs=0"],
+                "normalize peak must be between -48 and -0.1 dBFS",
+            ),
+            (
+                vec!["omr", &image, &mscx],
+                "OMR output must use the .mscz extension",
+            ),
+            (
+                vec!["omr-apply-report", &invalid, &mscx],
+                "OMR output must use the .mscz extension",
+            ),
+            (
+                vec!["playback-compare", &invalid, &invalid],
+                "invalid UTF-8 in playback event JSON",
+            ),
+        ] {
+            let error = invoke(&args).expect_err(&format!("{args:?} succeeds"));
+            assert!(error.contains(reason), "{args:?}: {error}");
+        }
+        assert!(!directory.join("out.wav").exists() && !directory.join("out.mscx").exists());
+        let _ = std::fs::remove_dir_all(&directory);
+    }
+
+    #[test]
+    fn cli_reports_voice_leading_and_print_presets() {
+        let motion = fixture("voice_leading_motion.musicxml");
+        let motion = motion.to_str().unwrap();
+        for args in [
+            vec!["analyze-voice-leading", motion],
+            vec!["print-report", motion, "--preset", "letter-score"],
+            vec![
+                "print-report",
+                motion,
+                "--preset",
+                "letter-part",
+                "--part",
+                "0",
+            ],
+        ] {
+            invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        }
+    }
+
+    /// Each analysis subcommand accepts its options and reports on a real score, and each
+    /// `--profile` name selects the profile of the same name.
+    #[test]
+    fn cli_runs_each_analysis_report_with_its_options() {
+        use clap::ValueEnum;
+        for arg in KeyProfileArg::value_variants() {
+            let name = arg.to_possible_value().unwrap().get_name().to_string();
+            let profile = acorde_analysis::KeyProfile::from(*arg);
+            assert_eq!(
+                serde_json::to_value(profile).unwrap(),
+                serde_json::json!(name),
+                "{name}"
+            );
+        }
+        let motion = fixture("voice_leading_motion.musicxml");
+        let motion = motion.to_str().unwrap();
+        for args in [
+            vec!["analyze-features", motion],
+            vec!["analyze-set-classes", motion],
+            vec!["analyze-key-profile", motion, "--profile", "bellman-budge"],
+            vec!["analyze-key-profile", motion, "--window", "4"],
+            vec![
+                "analyze-key-profile",
+                motion,
+                "--window",
+                "4",
+                "--no-overlap",
+            ],
+            vec!["analyze-key-profile", motion, "--floating-radius", "1"],
+        ] {
+            invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        }
+        // Non-overlapping windows need a window size.
+        assert!(
+            Cli::try_parse_from(["acorde", "analyze-key-profile", motion, "--no-overlap"]).is_err()
+        );
     }
 
     #[test]
@@ -3962,5 +4142,138 @@ mod tests {
         .unwrap();
         assert!(parse_score(&applied).is_ok());
         std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    /// Conversion prints each import and export diagnostic, the fingering report runs under
+    /// each policy, and a performer edition the source cannot voice names the code and bar.
+    #[test]
+    fn cli_reports_conversion_losses_fingerings_and_edition_refusals() {
+        let dir = std::env::temp_dir().join(format!("acorde-cli-reports-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let rich = fixture("fragment_rich.musicxml");
+        let rich = rich.to_str().unwrap();
+        let midi = dir.join("rich.mid");
+        invoke(&["convert", rich, midi.to_str().unwrap()]).unwrap();
+        assert!(!parse_score(&midi).unwrap().parts.is_empty());
+        let import = parse_report(Path::new(rich)).unwrap();
+        let export = acorde_io::serialize_midi_with_report(&import.score).unwrap();
+        assert!(
+            !export.diagnostics.is_empty(),
+            "MIDI export reports what it drops, so convert prints it"
+        );
+        for policy in ["source-order", "lowest", "highest"] {
+            invoke(&["fingering-report", rich, "--policy", policy]).unwrap();
+        }
+        // Alternative fingerings are reported with the one each policy selects; a single
+        // fingering is its own only candidate, and notes without one are left out.
+        let mut fingered = acorde_core::Score::new("fingerings", 120, 4, 4, 0, 1);
+        let mut alternatives = acorde_core::Note::new(
+            acorde_core::Pitch::from_midi(64, false),
+            acorde_core::Duration::Quarter,
+        );
+        alternatives.fingerings = vec![3, 1, 4];
+        let mut single = alternatives.clone();
+        single.fingerings.clear();
+        single.fingering = Some(2);
+        let mut plain = single.clone();
+        plain.fingering = None;
+        fingered.parts[0].staves[0].measures[0].voices[0] = vec![plain, alternatives, single];
+        for (policy, selected) in [
+            (FingeringSelectionPolicy::SourceOrder, Some(3)),
+            (FingeringSelectionPolicy::LowestNumber, Some(1)),
+            (FingeringSelectionPolicy::HighestNumber, Some(4)),
+        ] {
+            let entries = fingering_report_entries(&fingered, policy);
+            let summary: Vec<_> = entries
+                .iter()
+                .map(|e| (e.note, e.candidates.clone(), e.selected))
+                .collect();
+            assert_eq!(
+                summary,
+                [(1, vec![3, 1, 4], selected), (2, vec![2], Some(2))],
+                "{policy:?}"
+            );
+        }
+        assert!(
+            invoke(&["fingering-report", rich, "--policy", "middle"])
+                .unwrap_err()
+                .contains("unknown fingering policy 'middle'")
+        );
+
+        let editions = fixture("arrangement/editions");
+        let mut request: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(editions.join("duet.json")).unwrap())
+                .unwrap();
+        request["edition"]["partner_measures"] = serde_json::json!([9]);
+        let request_path = dir.join("duet.json");
+        std::fs::write(&request_path, request.to_string()).unwrap();
+        let error = invoke(&[
+            "performer-edition",
+            editions.join("lantern-16.musicxml").to_str().unwrap(),
+            request_path.to_str().unwrap(),
+            dir.join("duet.musicxml").to_str().unwrap(),
+        ])
+        .unwrap_err();
+        assert!(error.starts_with("tie-handoff at measure 10: "), "{error}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The `--fail-on-*` switches turn a report that found something into a command failure
+    /// that says how much it found, and pass when there is nothing to report.
+    #[test]
+    fn cli_report_gates_fail_with_the_count_they_found() {
+        let dir = std::env::temp_dir().join(format!("acorde-cli-gates-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let simple = fixture("simple.musicxml");
+        let simple = simple.to_str().unwrap();
+        let other = fixture("voice_leading_motion.musicxml");
+        let other = other.to_str().unwrap();
+
+        let error =
+            invoke(&["tab-performance-report", simple, "--fail-on-diagnostics"]).unwrap_err();
+        assert!(
+            error.starts_with("tablature performance report found "),
+            "{error}"
+        );
+        invoke(&["tab-performance-report", simple]).unwrap();
+
+        let events = |name: &str, path: &str| {
+            let score = parse_score(Path::new(path)).unwrap();
+            let file = dir.join(name);
+            std::fs::write(
+                &file,
+                serde_json::to_string(&acorde_core::to_playback_events(
+                    &score,
+                    &Default::default(),
+                ))
+                .unwrap(),
+            )
+            .unwrap();
+            file
+        };
+        let expected = events("expected.json", simple);
+        let actual = events("actual.json", other);
+        let (expected, actual) = (expected.to_str().unwrap(), actual.to_str().unwrap());
+        invoke(&["playback-compare", expected, expected, "--fail-on-mismatch"]).unwrap();
+        let error =
+            invoke(&["playback-compare", expected, actual, "--fail-on-mismatch"]).unwrap_err();
+        assert!(error.ends_with("mismatch(es)"), "{error}");
+
+        invoke(&[
+            "compatibility-report",
+            simple,
+            simple,
+            "--fail-on-differences",
+        ])
+        .unwrap();
+        let error = invoke(&[
+            "compatibility-report",
+            simple,
+            other,
+            "--fail-on-differences",
+        ])
+        .unwrap_err();
+        assert!(error.contains("semantic difference(s)"), "{error}");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
