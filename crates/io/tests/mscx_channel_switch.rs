@@ -393,3 +393,34 @@ fn region_after_repeat_inherits_the_final_played_switch() {
         40
     );
 }
+
+/// MEI and ABC have no named instrument channels; exporting a score that uses them says so
+/// at the part's `named-channels` path instead of silently playing every voice on one sound.
+#[cfg(all(feature = "mei", feature = "abc"))]
+#[test]
+fn exporting_named_channels_to_mei_and_abc_reports_the_loss() {
+    let score = parse_mscx(include_str!(
+        "../../../tests/fixtures/issue_280_channel_switch.mscx"
+    ))
+    .unwrap();
+    let mei = acorde_io::serialize_mei_with_report(&score).unwrap();
+    let abc = acorde_io::serialize_abc_with_report(&score).unwrap();
+    for (format, diagnostics) in [("mei", mei.diagnostics), ("abc", abc.diagnostics)] {
+        let named = diagnostics
+            .iter()
+            .find(|d| {
+                d.source_location
+                    .as_deref()
+                    .is_some_and(|location| location.ends_with("/named-channels"))
+            })
+            .unwrap_or_else(|| panic!("{format}: {diagnostics:?}"));
+        assert_eq!(named.code, format!("{format}.export-unsupported-field"));
+        assert!(
+            named
+                .preserved_value
+                .as_deref()
+                .is_some_and(|value| value.starts_with("channels=")),
+            "{format}: {named:?}"
+        );
+    }
+}
