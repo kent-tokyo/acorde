@@ -239,7 +239,7 @@ fn solo_requests_that_would_change_the_written_harmony_are_refused() {
         let options: PerformerEditionRequest = serde_json::from_value(request).unwrap();
         let error = arrange_performer_edition(source, &options)
             .err()
-            .expect("request must be refused");
+            .unwrap_or_else(|| panic!("request must be refused"));
         (error.code.to_string(), error.measure_index)
     };
     assert_eq!(
