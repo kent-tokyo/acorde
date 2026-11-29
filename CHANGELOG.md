@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+- Measured print renders Ravel's *Miroirs* III and IV, which failed in the v6
+  print holdout run (Verovio 6.4.1: 29 and 19 pages; Acorde now 25 and 16). A
+  measure with more notes than fit a system is compressed to the system width
+  instead of failing with `InfeasibleBreaks`. A decorative symbol the print font
+  lacks (for example U+2B1B in direction words) is dropped instead of failing with
+  a missing glyph; a missing letter still reports the font error. Staff gaps no
+  longer grow without end around cross-staff notes: a slur arched toward the other
+  staff of its part reserves room as a cross-staff slur; a pedal or ottava mark
+  nearer that staff is reserved there; hairpins and tuplets stay within half the
+  minimum gap of their staff; and a gap that has grown in twelve reflow passes is
+  held, leaving any remaining ink to the collision review. A direction held to its
+  staff now takes a free lane beside a direction already placed there instead of
+  overlapping it. On the development cohorts pages fall from 308 to 306 on v5
+  (Verovio: 364), 433 to 429 on v4 (510) and 629 to 625 on v3 (727). On the
+  51-score collision screen, text-over-text candidates fall from 2 to 1 and
+  text-over-notation from 3 to 1.
+
 - Measured print lets a below-staff syllable at the start or end of a measure hang
   over the barline when the barline does not connect to the staff below (as in
   conventional vocal engraving), instead of widening the measure to hold the whole

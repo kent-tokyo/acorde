@@ -488,9 +488,28 @@ pub(crate) fn resolve(
                         }
                     }
                 }
-                let Some((row, physical, _)) = owner else {
+                let Some((row, mut physical, _)) = owner else {
                     continue;
                 };
+                // A mark drawn from a cross-staff note can sit in the gap nearer the
+                // other staff. It moves with that staff, so it reserves room on that
+                // staff's side; owning it here would grow the gap without end.
+                let mut place_above = place_above;
+                if place_above
+                    && physical > 0
+                    && refs[physical - 1].0 == refs[physical].0
+                    && center - bottoms[row][physical - 1] < tops[row][physical] - center
+                {
+                    physical -= 1;
+                    place_above = false;
+                } else if !place_above
+                    && physical + 1 < tops[row].len()
+                    && refs[physical + 1].0 == refs[physical].0
+                    && tops[row][physical + 1] - center < center - bottoms[row][physical]
+                {
+                    physical += 1;
+                    place_above = true;
+                }
                 // Directions and dynamics placed later keep clear of the label and line.
                 ink_obstacles.push((row, left, right, top, bottom));
                 if place_above {
@@ -834,6 +853,23 @@ pub(crate) fn resolve(
                 if values.len() != 10 || values.iter().any(|v| !v.is_finite()) {
                     return Err(Error::InvalidGeneratedGeometry);
                 }
+                // A slur whose end notes are drawn on another staff (cross-staff notes in
+                // one voice) joins those staves even when its voice belongs to one; its
+                // interior ink moves with their gap and must not reserve it.
+                let nearest = |y: f32| {
+                    (0..refs.len())
+                        .min_by(|&a, &b| {
+                            let distance = |staff: usize| {
+                                (tops[row][staff] - y).max(y - bottoms[row][staff]).max(0.0)
+                            };
+                            distance(a).total_cmp(&distance(b))
+                        })
+                        .unwrap_or(first)
+                };
+                let (mut first, mut last) = (
+                    first.min(nearest(values[1])).min(nearest(values[5])),
+                    last.max(nearest(values[1])).max(nearest(values[5])),
+                );
                 let curve = Curve {
                     row,
                     first_staff: first,
@@ -842,6 +878,19 @@ pub(crate) fn resolve(
                         values[0], values[1], values[2], values[3], values[4], values[5],
                     ],
                 };
+                // A slur arched over cross-staff notes reaches toward the other
+                // staff and moves with their gap. Its apex then joins both staves
+                // for the room it reserves; marks placed later still avoid it.
+                if let Some((low, high)) = curve.range(f32::NEG_INFINITY, f32::INFINITY) {
+                    let same_part = |s: usize| refs[s].0 == part;
+                    let (a, b) = (nearest(low), nearest(high));
+                    if same_part(a) {
+                        first = first.min(a);
+                    }
+                    if same_part(b) {
+                        last = last.max(b);
+                    }
+                }
                 if let Some((low, high)) = curve.range(f32::NEG_INFINITY, f32::INFINITY) {
                     above[row][first] = above[row][first].max((tops[row][first] - low) / SPACE);
                     below[row][last] = below[row][last].max((high - bottoms[row][last]) / SPACE);
@@ -985,6 +1034,20 @@ pub(crate) fn resolve(
                     break;
                 }
             }
+            // A cross-staff slur over the gap grows with it; following it beyond
+            // half the minimum gap from this staff would make reflow diverge.
+            if under && staff + 1 < refs.len() && refs[staff + 1].0 == part {
+                let limit = bottoms[row][staff] + 0.5 * geometry[row].minimum_gaps_u[staff] * SPACE;
+                if top + shift > limit {
+                    shift = (limit - top).max(0.0);
+                }
+            } else if !under && staff > 0 && refs[staff - 1].0 == part {
+                let limit =
+                    tops[row][staff] - 0.5 * geometry[row].minimum_gaps_u[staff - 1] * SPACE;
+                if bottom + shift < limit {
+                    shift = (limit - bottom).min(0.0);
+                }
+            }
             let ink = (row, staff, left, right, top + shift, bottom + shift);
             // Reserve a cross-staff tuplet against the exterior staff on its
             // authored side, rather than increasing the interior beam gap.
@@ -1125,6 +1188,21 @@ pub(crate) fn resolve(
                 }
                 if (shift - previous).abs() < 0.001 {
                     break;
+                }
+            }
+            // A wedge placed against cross-staff notes would follow them as the gap
+            // grows, so reflow could never converge. Bound it by half the minimum
+            // gap, a distance from its own staff that does not grow with the gap.
+            if under && staff + 1 < refs.len() && refs[staff + 1].0 == start[0] {
+                let limit = bottoms[row][staff] + 0.5 * geometry[row].minimum_gaps_u[staff] * SPACE;
+                if top + shift > limit {
+                    shift = limit - top;
+                }
+            } else if !under && staff > 0 && refs[staff - 1].0 == start[0] {
+                let limit =
+                    tops[row][staff] - 0.5 * geometry[row].minimum_gaps_u[staff - 1] * SPACE;
+                if bottom + shift < limit {
+                    shift = limit - bottom;
                 }
             }
             above[row][staff] =
@@ -1377,6 +1455,17 @@ pub(crate) fn resolve(
                 }
                 let ordinary_blocked = blocked.clone();
                 if staff_scoped_text {
+                    // Text held to its staff cannot stack over a direction already
+                    // placed there, so it takes a free lane beside it.
+                    for &(r, s, l, h, top, bottom) in &placed {
+                        if r == row
+                            && s == staff
+                            && y + metrics.bottom_mm + CLEARANCE > top
+                            && y + metrics.top_mm - CLEARANCE < bottom
+                        {
+                            blocked.push((l - width - CLEARANCE, h + CLEARANCE));
+                        }
+                    }
                     for &(r, s, x, top, bottom) in &stems {
                         if r == row
                             && s == staff

@@ -36,6 +36,30 @@ pub(crate) const LYRIC_VERSE_SPACING: f32 = 2.4;
 pub(crate) const LYRIC_FONT_SIZE_U: f32 = 1.6;
 /// Print-only lyric size, while screen SVGs retain the existing font size.
 pub(crate) const PRINT_LYRIC_FONT_SIZE_U: f32 = 1.9;
+thread_local! {
+    static MEASURED_MEASURE_LIMIT_U: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
+}
+
+/// While alive, measured print compresses a single measure wider than `limit_u` staff
+/// spaces (the narrowest system's room for notes) so that it fits a system alone.
+pub(crate) struct MeasuredMeasureLimitScope(Option<f32>);
+
+impl MeasuredMeasureLimitScope {
+    pub(crate) fn new(limit_u: f32) -> Self {
+        Self(MEASURED_MEASURE_LIMIT_U.with(|cell| cell.replace(Some(limit_u))))
+    }
+}
+
+impl Drop for MeasuredMeasureLimitScope {
+    fn drop(&mut self) {
+        MEASURED_MEASURE_LIMIT_U.with(|cell| cell.set(self.0));
+    }
+}
+
+fn measured_measure_limit_u() -> Option<f32> {
+    MEASURED_MEASURE_LIMIT_U.with(std::cell::Cell::get)
+}
+
 pub(crate) fn measured_print_active() -> bool {
     #[cfg(feature = "font-metrics")]
     {
@@ -6320,34 +6344,38 @@ fn measured_columns(
     // Interleaved onsets on different staves need rhythmic order, not another full
     // notehead-width gap. Reserve actual neighboring ink on each physical staff
     // across the shared time columns (including cross-staff notes).
-    let mut minimums = vec![0.35_f32; onsets.len()];
-    for columns in staff_columns.values() {
-        let occupied: Vec<_> = columns
-            .iter()
-            .enumerate()
-            .filter_map(|(i, bounds)| bounds.map(|b| (i, b)))
-            .collect();
-        for (position, &(from, (_, right))) in occupied.iter().enumerate() {
-            // Neighbouring ink on one staff keeps a third of a space of white
-            // between it, a common minimum for the shortest notes.
-            let (end, needed) = occupied
-                .get(position + 1)
-                .map_or((total_beats, right + 0.5), |&(to, (left, _))| {
-                    (onsets[to], right + left + clef_extra[to] + 0.35)
-                });
-            let span = end - onsets[from];
-            if span <= 0.0 {
-                continue;
-            }
-            for i in from..onsets.len() {
-                if onsets[i] >= end - 1e-9 {
-                    break;
+    let ink_minimums = |floor: f32, clearance: f32| {
+        let mut minimums = vec![floor; onsets.len()];
+        for columns in staff_columns.values() {
+            let occupied: Vec<_> = columns
+                .iter()
+                .enumerate()
+                .filter_map(|(i, bounds)| bounds.map(|b| (i, b)))
+                .collect();
+            for (position, &(from, (_, right))) in occupied.iter().enumerate() {
+                // Neighbouring ink on one staff keeps a third of a space of white
+                // between it, a common minimum for the shortest notes.
+                let (end, needed) = occupied.get(position + 1).map_or(
+                    (total_beats, right + 0.15 + clearance),
+                    |&(to, (left, _))| (onsets[to], right + left + clef_extra[to] + clearance),
+                );
+                let span = end - onsets[from];
+                if span <= 0.0 {
+                    continue;
                 }
-                let next = onsets.get(i + 1).copied().unwrap_or(total_beats).min(end);
-                minimums[i] = minimums[i].max(needed * ((next - onsets[i]) / span) as f32);
+                for i in from..onsets.len() {
+                    if onsets[i] >= end - 1e-9 {
+                        break;
+                    }
+                    let next = onsets.get(i + 1).copied().unwrap_or(total_beats).min(end);
+                    minimums[i] = minimums[i].max(needed * ((next - onsets[i]) / span) as f32);
+                }
             }
         }
-    }
+        minimums
+    };
+    let mut minimums = ink_minimums(0.35, 0.35);
+    let mut lane_minimums = vec![0.0_f32; onsets.len()];
     // Text in one lyric/annotation lane constrains the distance to the next event
     // in that voice, not the intervening piano notes on another staff.
     for (lane, lyrics_cross_barline) in lanes {
@@ -6397,7 +6425,31 @@ fn measured_columns(
                     break;
                 }
                 let next = onsets.get(i + 1).copied().unwrap_or(total_beats).min(end);
-                minimums[i] = minimums[i].max(needed * ((next - onsets[i]) / (end - beat)) as f32);
+                lane_minimums[i] =
+                    lane_minimums[i].max(needed * ((next - onsets[i]) / (end - beat)) as f32);
+            }
+        }
+    }
+    let combine = |ink: Vec<f32>| -> Vec<f32> {
+        ink.into_iter()
+            .zip(&lane_minimums)
+            .map(|(ink, lane)| ink.max(*lane))
+            .collect()
+    };
+    minimums = combine(minimums);
+    if let Some(limit) = measured_measure_limit_u() {
+        let fixed = lead_u + MEASURE_PAD_U;
+        if fixed + minimums.iter().sum::<f32>() > limit {
+            // A measure wider than any system (a long run of the shortest notes) is
+            // set alone on its system. It first gives up the white between
+            // neighbouring ink, then, as a last resort, is compressed to fit.
+            minimums = combine(ink_minimums(0.1, 0.0));
+            let total = minimums.iter().sum::<f32>();
+            if fixed + total > limit && total > 0.0 {
+                let scale = ((limit - fixed) / total).clamp(0.0, 1.0);
+                for minimum in &mut minimums {
+                    *minimum *= scale;
+                }
             }
         }
     }

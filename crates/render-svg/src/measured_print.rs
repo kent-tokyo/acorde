@@ -71,6 +71,8 @@ pub fn engrave_print_pages(
         _ => score,
     };
     let font = TextFont::for_print(font_bytes)?;
+    let printable = drop_unprintable_characters(render_score, &font)?;
+    let render_score = printable.as_ref().unwrap_or(render_score);
     let wrapped = wrap_long_measure_texts(render_score, &font)?;
     let render_score = wrapped.as_ref().unwrap_or(render_score);
     // Staff lines stay inside the configured margins. Ink outside the outer
@@ -121,7 +123,54 @@ pub fn engrave_print_pages(
     };
     let first_row_inset_mm = inset_for(first_width);
     let repeated_row_inset_mm = inset_for(repeated_width);
-    let (measures, headers_mm) = crate::render::measured_print_widths(render_score, &logical, 1.8)?;
+    let (mut measures, headers_mm) =
+        crate::render::measured_print_widths(render_score, &logical, 1.8)?;
+    // A measure wider than the narrowest system is compressed to fit a system alone.
+    let (paper_width, paper_height) = match config.paper_size {
+        acorde_layout::PaperSize::Letter => (215.9, 279.4),
+        acorde_layout::PaperSize::Legal => (215.9, 355.6),
+        acorde_layout::PaperSize::Custom {
+            width_mm,
+            height_mm,
+        } => (width_mm, height_mm),
+        _ => (210.0, 297.0),
+    };
+    let page_width = if matches!(
+        config.orientation,
+        acorde_layout::PageOrientation::Landscape
+    ) {
+        paper_height
+    } else {
+        paper_width
+    };
+    let content_width_mm = page_width
+        - config.margin_left_mm
+        - config.margin_right_mm
+        - config.safe_left_mm
+        - config.safe_right_mm;
+    let widest_header_mm = headers_mm.iter().copied().fold(0.0_f32, f32::max)
+        + first_row_inset_mm.max(repeated_row_inset_mm);
+    // Clef changes, inline key or time signatures and directions widen a measure
+    // beyond its note columns; tighten the column limit by any remaining excess.
+    let room_mm = content_width_mm - widest_header_mm;
+    let mut limit_u = (room_mm / 1.8 - 0.1).max(1.0);
+    let mut measure_limit = None;
+    for _ in 0..4 {
+        let excess_mm = measures
+            .iter()
+            .map(|m| m.minimum_mm - room_mm)
+            .fold(0.0_f32, f32::max);
+        if excess_mm <= 0.0 {
+            break;
+        }
+        if measure_limit.is_some() {
+            limit_u = (limit_u - excess_mm / 1.8 - 0.1).max(1.0);
+        }
+        // Restore the previous limit before installing the next one.
+        drop(measure_limit.take());
+        measure_limit = Some(crate::render::MeasuredMeasureLimitScope::new(limit_u));
+        measures = crate::render::measured_print_widths(render_score, &logical, 1.8)?.0;
+    }
     let multiverse = render_score
         .parts
         .iter()
@@ -220,6 +269,7 @@ pub fn engrave_print_pages(
         // score with many pages they can take more passes than the ink reflow, whose
         // budget they do not spend.
         let mut ink_passes = 0;
+        let mut gap_growth = vec![Vec::<u32>::new(); rows.len()];
         let mut margin_passes = 0;
         while ink_passes < 32 && margin_passes <= 4 * rows.len() + 32 {
             let (layout, applied_u) =
@@ -312,7 +362,8 @@ pub fn engrave_print_pages(
                 label_width,
                 Some(&system_insets_mm),
             )?;
-            let (changed, observed_gaps) = crate::print_preflight::resolve(
+            let before = geometry.clone();
+            let (mut changed, observed_gaps) = crate::print_preflight::resolve(
                 render_score,
                 &layout,
                 &mut geometry,
@@ -320,6 +371,40 @@ pub fn engrave_print_pages(
                 &font,
                 &system_insets_mm,
             )?;
+            if changed {
+                // Ink that follows the gap it sits in (a mark placed against
+                // notes drawn on the other staff) asks for a little more room
+                // after every pass. Once a gap has grown this many times, keep
+                // it, leaving that ink to the collision review.
+                changed = false;
+                for ((row, old), grown) in geometry.iter_mut().zip(&before).zip(&mut gap_growth) {
+                    grown.resize(row.gaps_u.len(), 0);
+                    for ((gap, previous), count) in
+                        row.gaps_u.iter_mut().zip(&old.gaps_u).zip(grown.iter_mut())
+                    {
+                        if *gap > previous + 0.01 {
+                            *count += 1;
+                            if *count > GAP_GROWTH_LIMIT {
+                                row.system_u -= *gap - previous;
+                                *gap = *previous;
+                            }
+                        }
+                    }
+                    changed |= (row.top_u - old.top_u).abs() > 0.01
+                        || (row.bottom_u - old.bottom_u).abs() > 0.01
+                        || (row.system_u - old.system_u).abs() > 0.01
+                        || row
+                            .gaps_u
+                            .iter()
+                            .zip(&old.gaps_u)
+                            .any(|(a, b)| (a - b).abs() > 0.01)
+                        || row
+                            .lyric_baselines_u
+                            .iter()
+                            .zip(&old.lyric_baselines_u)
+                            .any(|(a, b)| (a - b).abs() > 0.01);
+                }
+            }
             if changed {
                 continue;
             }
@@ -414,6 +499,9 @@ pub fn engrave_print_pages(
     Err(MeasuredEngravingError::CollisionReflowLimit)
 }
 
+/// Passes in which one staff gap may grow before it is held (see the reflow loop).
+const GAP_GROWTH_LIMIT: u32 = 12;
+
 /// Exterior ink may extend this far into the top and bottom page margins. With
 /// the default 16 mm margins it stays at least 10 mm from the page edge, above
 /// the page number's baseline 6 mm from the bottom edge.
@@ -459,6 +547,105 @@ fn paginate_with_savings(
             return Ok((layout, applied));
         }
     }
+}
+
+/// Remove decorative symbols the print font has no glyph for (for example U+2B1B
+/// entered as direction words) from measure directions and lyrics, so one
+/// unsupported character cannot fail the whole score. A direction left without text is
+/// dropped; a syllable keeps its (possibly empty) slot so its note and extender stay.
+fn drop_unprintable_characters(
+    score: &Score,
+    font: &TextFont<'_>,
+) -> Result<Option<Score>, MeasuredEngravingError> {
+    let mut known: std::collections::HashMap<char, bool> = std::collections::HashMap::new();
+    let mut printable = |c: char| -> Result<bool, MeasuredEngravingError> {
+        if c.is_whitespace() || c.is_control() {
+            return Ok(true);
+        }
+        if let Some(&ok) = known.get(&c) {
+            return Ok(ok);
+        }
+        // Only decorative symbols (shapes, arrows, dingbats, pictographs) may be
+        // dropped; a missing letter is content and still reports the font error.
+        let decorative = matches!(u32::from(c), 0x2190..=0x2BFF | 0x1F000..=0x1FAFF);
+        let ok = match font.measure(c.encode_utf8(&mut [0; 4]), 1.0) {
+            Ok(_) => true,
+            Err(crate::font_metrics::FontMetricsError::MissingGlyph { .. }) if decorative => false,
+            Err(error) => return Err(error.into()),
+        };
+        known.insert(c, ok);
+        Ok(ok)
+    };
+    let mut clean = |text: &str| -> Result<Option<String>, MeasuredEngravingError> {
+        let mut changed = false;
+        let mut out = String::with_capacity(text.len());
+        for c in text.chars() {
+            if printable(c)? {
+                out.push(c);
+            } else {
+                changed = true;
+            }
+        }
+        Ok(changed.then_some(out))
+    };
+    let mut result: Option<Score> = None;
+    for (p, part) in score.parts.iter().enumerate() {
+        for (s, staff) in part.staves.iter().enumerate() {
+            for (m, measure) in staff.measures.iter().enumerate() {
+                for (t, text) in measure.texts.iter().enumerate() {
+                    if let Some(fixed) = clean(&text.text)? {
+                        let target = &mut result.get_or_insert_with(|| score.clone()).parts[p]
+                            .staves[s]
+                            .measures[m];
+                        for legacy in [&mut target.tempo_text, &mut target.expression_text] {
+                            if legacy.as_deref() == Some(text.text.as_str()) {
+                                *legacy = (!fixed.trim().is_empty()).then(|| fixed.clone());
+                            }
+                        }
+                        target.texts[t].text = fixed;
+                    }
+                }
+                for (v, voice) in measure.voices.iter().enumerate() {
+                    for (n, note) in voice.iter().enumerate() {
+                        let lyrics = note.lyric.iter().map(|l| (None, &l.text)).chain(
+                            note.additional_lyrics
+                                .iter()
+                                .enumerate()
+                                .map(|(i, e)| (Some(i), &e.lyric.text)),
+                        );
+                        for (index, text) in lyrics {
+                            if let Some(fixed) = clean(text)? {
+                                let target = &mut result.get_or_insert_with(|| score.clone()).parts
+                                    [p]
+                                    .staves[s]
+                                    .measures[m]
+                                    .voices[v][n];
+                                match index {
+                                    None => {
+                                        if let Some(lyric) = &mut target.lyric {
+                                            lyric.text = fixed;
+                                        }
+                                    }
+                                    Some(i) => target.additional_lyrics[i].lyric.text = fixed,
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if let Some(fixed) = &mut result {
+        for measure in fixed
+            .parts
+            .iter_mut()
+            .flat_map(|p| p.staves.iter_mut())
+            .flat_map(|s| s.measures.iter_mut())
+        {
+            measure.texts.retain(|text| !text.text.trim().is_empty());
+        }
+    }
+    Ok(result)
 }
 
 /// Widest line (staff spaces) of a measure direction in measured print. A longer
