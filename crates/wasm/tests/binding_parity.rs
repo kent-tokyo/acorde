@@ -1,3 +1,7 @@
+#![cfg(not(all(
+    feature = "playback-only",
+    not(any(feature = "full", feature = "viewer"))
+)))]
 //! Bindings return the native result serialized as JSON, so a browser host gets the same
 //! answer as a native caller.
 
