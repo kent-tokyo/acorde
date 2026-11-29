@@ -7030,6 +7030,30 @@ mod tests {
                     measure,
                     value: None,
                 },
+                ScorePatch::SetFiguredBassGroups {
+                    part,
+                    staff,
+                    measure,
+                    value: vec![],
+                },
+                ScorePatch::SetTimedPedals {
+                    part,
+                    staff,
+                    measure,
+                    value: vec![],
+                },
+                ScorePatch::SetTimedDynamics {
+                    part,
+                    staff,
+                    measure,
+                    value: vec![],
+                },
+                ScorePatch::SetTimeVisibility {
+                    part,
+                    staff,
+                    measure,
+                    hidden: true,
+                },
             ];
             for patch in patches {
                 assert!(apply_patch(&score, &[patch]).is_err());
