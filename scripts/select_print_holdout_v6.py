@@ -9,6 +9,7 @@ Ranking is SHA-256 over the seed, group and identifiers, as in v3 to v5.
 """
 import hashlib
 import json
+import re
 import pathlib
 import subprocess
 import sys
@@ -24,6 +25,11 @@ PIANO_POOL = ["DCMLab/bartok_bagatelles", "DCMLab/couperin_clavecin",
               "DCMLab/jc_bach_sonatas", "DCMLab/poulenc_mouvements_perpetuels",
               "DCMLab/rachmaninoff_piano", "DCMLab/ravel_piano", "DCMLab/wf_bach_sonatas"]
 LICENSES = {"OpenScore/Lieder": "CC0-1.0", "OpenScore/StringQuartets": "CC0-1.0"}
+
+
+def safe_id(stem):
+    # Local file label only; the selected path and rank are unchanged.
+    return re.sub(r"[^A-Za-z0-9._-]", "_", stem)
 
 
 def rank(*parts):
@@ -90,7 +96,7 @@ def main():
             chosen.append(repository)
             for path in candidates[:2]:
                 stem = pathlib.PurePosixPath(path).stem
-                works.append({"group": "piano", "id": stem, "repository": repository, "path": path,
+                works.append({"group": "piano", "id": safe_id(stem), "repository": repository, "path": path,
                               "revision": revision, "git_blob_sha1": files[path], "work_id": stem,
                               "selection_rank": rank("piano", repository, path),
                               "license": "CC-BY-NC-SA-4.0"})
@@ -113,7 +119,7 @@ def main():
                         continue
                     used.add(key)
                     composers.add(composer)
-                    entry = {"group": group, "id": pathlib.PurePosixPath(path).stem,
+                    entry = {"group": group, "id": safe_id(pathlib.PurePosixPath(path).stem),
                              "repository": repository, "path": path, "revision": revision,
                              "git_blob_sha1": files[path], "work_id": work_id,
                              "selection_rank": rank(group, repository, path),

@@ -3,7 +3,7 @@
  "classification": "final v6 print holdout protocol; fixed before any v6 source is opened or rendered",
  "fixed_on": "2026-11-29",
  "selection": "benchmarks/print/parity-holdout-selection-v6.json",
- "selection_sha256": "49cddc142f91c1ef4f3e2275135457ea88e0a5b9b49b46148008f9264487399f",
+ "selection_sha256": "51058757a6dcefd8ba3306950db5b370e4d6f7d4fde57fa994d983398e43d5e2",
  "source_hash_receipt": "docs/archive/print-parity-holdout-source-hashes-v6.json (written by scripts/fetch_print_holdout.py at fetch time)",
  "verovio": {
   "package": "verovio",
