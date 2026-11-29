@@ -1,5 +1,22 @@
 //! Deterministic, explainable music analysis over [`acorde_core::Score`].
 
+mod chordify;
+mod features;
+mod neo_riemannian;
+mod serial;
+pub use features::{FeatureValue, extract_features};
+pub use neo_riemannian::{ChromaticMediant, HexatonicSystem, NeoRiemannianOp, Triad, TriadQuality};
+pub use serial::{RowForm, ToneRow};
+mod key_profiles;
+pub use key_profiles::{
+    KeyCorrelation, KeyMode, KeyProfile, MeasureKey, WindowType, WindowedKey,
+    correlate_key_profile, estimate_key_with_profile, floating_keys, pitch_class_durations,
+    windowed_key_analysis,
+};
+mod set_theory;
+pub use chordify::{SetClassObservation, SoundingSlice, analyze_set_classes, chordify};
+pub use set_theory::{PitchClassSet, SetClass, SetOrientation};
+
 use acorde_core::{
     ChangeHint, ChordSymbol, KeySignature, NoteAddr, Pitch, Score, Step, detect_chord,
     roman_numeral, roman_numeral_figured, transpose_fifths,
