@@ -1611,3 +1611,40 @@ fn print_resources_without_a_reproducible_renderer_are_refused_by_name() {
     let error = render_print_page_svgs(&score, &empty).unwrap_err();
     assert!(error.to_string().contains("page"), "{error}");
 }
+
+/// Each print error names what it refuses, so a host can show it as is.
+#[test]
+fn each_print_error_message_names_what_it_refuses() {
+    use acorde_render_svg::RenderError;
+    let cases = [
+        (
+            PrintRenderError::from(acorde_layout::PrintLayoutError::InvalidPaperDimensions),
+            "invalid print layout: ",
+        ),
+        (
+            PrintRenderError::from(RenderError::EmptyScore),
+            "score rendering failed: ",
+        ),
+        (PrintRenderError::EmptyPages, "contains no pages"),
+        (
+            PrintRenderError::TooManyPages { count: 300 },
+            "300 pages; maximum is 256",
+        ),
+        (
+            PrintRenderError::InvalidSystemMeasures,
+            "do not cover the score's visual measures",
+        ),
+        (
+            PrintRenderError::SystemTooShort {
+                height_mm: 4.0,
+                minimum_mm: 12.5,
+            },
+            "height 4.00 mm cannot fit legible notation; minimum is 12.50 mm",
+        ),
+        (PrintRenderError::InternalSvg, "unexpected SVG document"),
+    ];
+    for (error, expected) in cases {
+        let message = error.to_string();
+        assert!(message.contains(expected), "{error:?}: {message}");
+    }
+}
