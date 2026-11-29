@@ -927,4 +927,248 @@ mod tests {
         let json = r#"{"pages":[],"measures":[],"unresolved":[]}"#;
         assert!(serde_json::from_str::<OmrProposal>(json).is_err());
     }
+
+    fn chord(root: &str, kind: &str) -> OmrNoteAnnotation {
+        OmrNoteAnnotation::ChordSymbol(Box::new(
+            serde_json::from_value(serde_json::json!({"root": root, "kind": kind, "bass": null}))
+                .unwrap(),
+        ))
+    }
+
+    fn annotation(annotation: OmrNoteAnnotation) -> OmrNoteAnnotationProposal {
+        OmrNoteAnnotationProposal {
+            target: OmrNoteTarget {
+                measure: complete_quarter_measure().target,
+                note_index: 1,
+            },
+            page_index: 0,
+            region: region(),
+            confidence: 0.99,
+            annotation,
+        }
+    }
+
+    #[test]
+    fn chord_symbol_annotation_becomes_a_chord_command() {
+        let mut proposal = proposal(complete_quarter_measure());
+        proposal.annotations.push(annotation(chord("F#", "minor")));
+        let mut engine = ScoreEngine::new();
+        let plan = proposal.command_plan(&engine.score, 0.9);
+        assert!(plan.is_ready(), "{:#?}", plan.diagnostics);
+        engine
+            .batch_apply_labeled(plan.commands, "ApplyOMR")
+            .unwrap();
+        let note = &engine.score.parts[0].staves[0].measures[0].voices[0][1];
+        assert_eq!(
+            note.chord_symbol.as_ref().map(|c| c.root.as_str()),
+            Some("F#")
+        );
+    }
+
+    /// Each defect withholds every command and names its kind; nothing is applied partially.
+    #[test]
+    fn each_proposal_defect_is_named_and_withholds_the_plan() {
+        type Edit = fn(&mut OmrProposal);
+        let cases: [(&str, Edit, OmrDiagnosticKind); 21] = [
+            (
+                "too many pages",
+                |p| {
+                    let page = p.pages[0].clone();
+                    p.pages = vec![page; MAX_OMR_PAGES + 1];
+                },
+                OmrDiagnosticKind::ProposalLimitExceeded,
+            ),
+            (
+                "empty source id",
+                |p| p.pages[0].source_id.clear(),
+                OmrDiagnosticKind::InvalidPage,
+            ),
+            (
+                "zero width",
+                |p| p.pages[0].pixel_width = 0,
+                OmrDiagnosticKind::InvalidPage,
+            ),
+            (
+                "duplicate page",
+                |p| {
+                    let page = p.pages[0].clone();
+                    p.pages.push(page);
+                },
+                OmrDiagnosticKind::InvalidPage,
+            ),
+            (
+                "duplicate measure",
+                |p| {
+                    let measure = p.measures[0].clone();
+                    p.measures.push(measure);
+                },
+                OmrDiagnosticKind::DuplicateMeasureTarget,
+            ),
+            (
+                "unknown measure page",
+                |p| p.measures[0].page_index = 7,
+                OmrDiagnosticKind::InvalidPage,
+            ),
+            (
+                "measure off the page",
+                |p| p.measures[0].region.x = 0.95,
+                OmrDiagnosticKind::InvalidRegion,
+            ),
+            (
+                "measure confidence NaN",
+                |p| p.measures[0].confidence = f32::NAN,
+                OmrDiagnosticKind::InvalidConfidence,
+            ),
+            (
+                "no events",
+                |p| p.measures[0].events.clear(),
+                OmrDiagnosticKind::EmptyMeasure,
+            ),
+            (
+                "missing part",
+                |p| p.measures[0].target.part_index = 3,
+                OmrDiagnosticKind::InvalidTarget,
+            ),
+            (
+                "two dynamics on one note",
+                |p| {
+                    p.annotations = vec![
+                        annotation(OmrNoteAnnotation::Dynamic(Dynamic::P)),
+                        annotation(OmrNoteAnnotation::Dynamic(Dynamic::F)),
+                    ];
+                },
+                OmrDiagnosticKind::DuplicateAnnotationTarget,
+            ),
+            (
+                "annotation on unknown page",
+                |p| {
+                    let mut a = annotation(OmrNoteAnnotation::Dynamic(Dynamic::P));
+                    a.page_index = 9;
+                    p.annotations = vec![a];
+                },
+                OmrDiagnosticKind::InvalidPage,
+            ),
+            (
+                "annotation off the page",
+                |p| {
+                    let mut a = annotation(OmrNoteAnnotation::Dynamic(Dynamic::P));
+                    a.region.height = 2.0;
+                    p.annotations = vec![a];
+                },
+                OmrDiagnosticKind::InvalidRegion,
+            ),
+            (
+                "annotation confidence above one",
+                |p| {
+                    let mut a = annotation(OmrNoteAnnotation::Dynamic(Dynamic::P));
+                    a.confidence = 1.5;
+                    p.annotations = vec![a];
+                },
+                OmrDiagnosticKind::InvalidConfidence,
+            ),
+            (
+                "annotation below threshold",
+                |p| {
+                    let mut a = annotation(OmrNoteAnnotation::Dynamic(Dynamic::P));
+                    a.confidence = 0.2;
+                    p.annotations = vec![a];
+                },
+                OmrDiagnosticKind::LowConfidence,
+            ),
+            (
+                "blank chord root",
+                |p| p.annotations = vec![annotation(chord(" ", "major"))],
+                OmrDiagnosticKind::InvalidAnnotation,
+            ),
+            (
+                "blank chord kind",
+                |p| p.annotations = vec![annotation(chord("C", ""))],
+                OmrDiagnosticKind::InvalidAnnotation,
+            ),
+            (
+                "lyric verse zero",
+                |p| {
+                    p.annotations = vec![annotation(OmrNoteAnnotation::Lyric {
+                        lyric: Lyric {
+                            placement_above: None,
+                            text: "la".to_string(),
+                            syllabic: "single".to_string(),
+                            extend: false,
+                        },
+                        verse: Some(0),
+                    })];
+                },
+                OmrDiagnosticKind::InvalidAnnotation,
+            ),
+            (
+                "unresolved item off the page",
+                |p| {
+                    p.unresolved = vec![OmrUnresolvedItem {
+                        page_index: 0,
+                        kind: "glyph".to_string(),
+                        region: OmrRegion {
+                            x: -0.1,
+                            ..region()
+                        },
+                        confidence: 0.9,
+                    }];
+                },
+                OmrDiagnosticKind::InvalidRegion,
+            ),
+            (
+                "unresolved item without kind",
+                |p| {
+                    p.unresolved = vec![OmrUnresolvedItem {
+                        page_index: 0,
+                        kind: " ".to_string(),
+                        region: region(),
+                        confidence: 0.9,
+                    }];
+                },
+                OmrDiagnosticKind::InvalidRegion,
+            ),
+            (
+                "rest with a tab position",
+                |p| {
+                    let mut rest = OmrRhythmicEvent::rest(Duration::Quarter, region(), 0.99);
+                    rest.tab_positions = vec![TabPosition { string: 1, fret: 0 }];
+                    p.measures[0].events[3] = rest;
+                },
+                OmrDiagnosticKind::InvalidMeasureContent,
+            ),
+        ];
+        for (name, edit, kind) in cases {
+            let mut proposal = proposal(complete_quarter_measure());
+            edit(&mut proposal);
+            let plan = proposal.command_plan(&Score::default(), 0.9);
+            assert!(plan.commands.is_empty(), "{name}");
+            assert!(
+                plan.diagnostics.iter().any(|d| d.kind == kind),
+                "{name}: expected {kind:?} in {:#?}",
+                plan.diagnostics
+            );
+        }
+        for threshold in [f32::NAN, -0.1, 1.1] {
+            let plan =
+                proposal(complete_quarter_measure()).command_plan(&Score::default(), threshold);
+            assert_eq!(
+                plan.diagnostics[0].kind,
+                OmrDiagnosticKind::InvalidConfidence
+            );
+        }
+    }
+
+    #[test]
+    fn a_rest_event_becomes_a_rest_of_its_duration() {
+        let mut measure = complete_quarter_measure();
+        measure.events[3] = OmrRhythmicEvent::rest(Duration::Quarter, region(), 0.99);
+        let mut engine = ScoreEngine::new();
+        let plan = proposal(measure).command_plan(&engine.score, 0.9);
+        assert!(plan.is_ready(), "{:#?}", plan.diagnostics);
+        engine
+            .batch_apply_labeled(plan.commands, "ApplyOMR")
+            .unwrap();
+        let rest = &engine.score.parts[0].staves[0].measures[0].voices[0][3];
+        assert!(rest.is_rest && rest.duration == Duration::Quarter);
+    }
 }

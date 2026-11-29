@@ -7997,6 +7997,33 @@ fn malformed_cross_voice_location_does_not_create_a_false_slur() {
     );
 }
 
+/// Each field of a slur's relative location must parse; a slur whose end cannot be located is
+/// dropped instead of being attached to a guessed note.
+#[cfg(feature = "mscz")]
+#[test]
+fn each_unparsable_slur_location_field_drops_the_slur() {
+    let xml = r#"<museScore version="4.50"><Score><Division>480</Division><Part id="1"><Staff id="1"/><trackName>Piano</trackName></Part><Staff id="1"><Measure><voice><Chord><durationType>quarter</durationType><Spanner type="Slur"><Slur></Slur><next><location><voices>1</voices><measures>1</measures></location></next></Spanner><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord><Chord><durationType>quarter</durationType><Note><pitch>62</pitch><tpc>16</tpc></Note></Chord></voice></Measure><Measure><voice><Chord><durationType>half</durationType><Note><pitch>67</pitch><tpc>15</tpc></Note></Chord></voice><voice><Chord><durationType>quarter</durationType><Spanner type="Slur"><prev><location><voices>-1</voices><measures>-1</measures></location></prev></Spanner><Note><pitch>64</pitch><tpc>18</tpc></Note></Chord><Chord><durationType>quarter</durationType><Note><pitch>65</pitch><tpc>13</tpc></Note></Chord></voice></Measure></Staff></Score></museScore>"#;
+    let slurs = |xml: &str| {
+        acorde_io::parse_mscx(xml)
+            .unwrap()
+            .spanners
+            .iter()
+            .filter(|s| s.kind == acorde_core::NotationSpannerKind::Slur)
+            .count()
+    };
+    assert_eq!(slurs(xml), 1);
+    let field = "<voices>1</voices><measures>1</measures>";
+    for malformed in [
+        "<voices>one</voices><measures>1</measures>",
+        "<voices>1</voices><measures>one</measures>",
+        "<voices>1</voices><staves>one</staves><measures>1</measures>",
+        "<voices>1</voices><measures>1</measures><fractions>1/0</fractions>",
+        "<voices>1</voices><measures>1</measures><fractions>half</fractions>",
+    ] {
+        assert_eq!(slurs(&xml.replacen(field, malformed, 1)), 0, "{malformed}");
+    }
+}
+
 #[cfg(feature = "mscz")]
 #[test]
 fn cross_voice_slur_sharing_endpoint_with_same_voice_reports_loss() {

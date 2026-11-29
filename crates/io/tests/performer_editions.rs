@@ -176,3 +176,52 @@ fn authored_harmony_wins_over_a_playable_alternative() {
     let result = arrange_performer_edition(&source, &options).unwrap();
     assert_eq!(result.left_hand[0].candidate.bass_midi % 12, 7);
 }
+
+#[test]
+fn duet_requests_report_the_phrase_they_cannot_voice() {
+    let source = parse_musicxml(SOURCE).unwrap();
+    let base: serde_json::Value = serde_json::from_str(DUET).unwrap();
+    let rejected = |edit: serde_json::Value| {
+        let mut request = base.clone();
+        let edition = request["edition"].as_object_mut().unwrap();
+        edition.extend(edit.as_object().unwrap().clone());
+        let options: PerformerEditionRequest = serde_json::from_value(request).unwrap();
+        let error = arrange_performer_edition(&source, &options)
+            .err()
+            .unwrap_or_else(|| panic!("{edit} must be rejected"));
+        (error.code.to_string(), error.measure_index)
+    };
+    let code = |code: &str, measure| (code.to_string(), measure);
+    assert_eq!(
+        rejected(serde_json::json!({"partner_range": [84, 60]})),
+        code("partner-instrument", None)
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"partner_program": 200})),
+        code("partner-instrument", None)
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"partner_measures": [4, 4]})),
+        code("phrase-address", Some(4))
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"answer_measures": [99]})),
+        code("phrase-address", Some(99))
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"answer_measures": [4]})),
+        code("phrase-overlap", Some(4))
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"partner_range": [80, 84], "answer_measures": []})),
+        code("partner-range", Some(4))
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"answer_measures": [0]})).0,
+        "answer-rest"
+    );
+    assert_eq!(
+        rejected(serde_json::json!({"answer_measures": [3], "partner_range": [83, 84]})),
+        code("answer-motif", Some(3))
+    );
+}

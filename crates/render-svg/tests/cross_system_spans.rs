@@ -1,0 +1,70 @@
+//! A span that starts on one system and ends on a later one is drawn on every system it
+//! crosses: a start segment, one continuation per middle system and an end segment.
+
+use acorde_core::{Duration, HairpinKind, Note, OttavaKind, Pitch, Score, Step};
+use acorde_render_svg::{SvgRenderOptions, render_svg};
+
+/// Six one-note measures, two per system, with `mark` connecting measure 1 to measure 6.
+fn spanning(mark: impl Fn(&mut Note, &mut Note)) -> String {
+    let mut score = Score::new("Spans", 120, 4, 4, 0, 6);
+    for measure in &mut score.parts[0].staves[0].measures {
+        measure.voices[0] = vec![Note::new(Pitch::new(Step::G, 4), Duration::Whole)];
+    }
+    let measures = &mut score.parts[0].staves[0].measures;
+    let (head, tail) = measures.split_at_mut(5);
+    mark(&mut head[0].voices[0][0], &mut tail[0].voices[0][0]);
+    render_svg(
+        &score,
+        &SvgRenderOptions {
+            width: 700.0,
+            staff_size: 24.0,
+            measures_per_system: 2,
+            interactive: false,
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn spans_crossing_systems_are_drawn_on_each_system() {
+    type Mark = fn(&mut Note, &mut Note);
+    let cases: [(&str, &str, Mark); 6] = [
+        ("crescendo", "data-continuation", |a, b| {
+            a.hairpin_start = Some(HairpinKind::Crescendo);
+            b.hairpin_end = true;
+        }),
+        ("decrescendo", "data-continuation", |a, b| {
+            a.hairpin_start = Some(HairpinKind::Decrescendo);
+            b.hairpin_end = true;
+        }),
+        ("trill line", "class=\"acorde-trill-line\"", |a, b| {
+            a.trill_line_start = true;
+            b.trill_line_end = true;
+        }),
+        ("glissando", "class=\"acorde-glissando\"", |a, b| {
+            a.glissando_start = true;
+            b.glissando_end = true;
+        }),
+        (
+            "pedal",
+            "class=\"acorde-pedal\" data-continuation",
+            |a, b| {
+                a.pedal_start = true;
+                b.pedal_end = true;
+            },
+        ),
+        (
+            "ottava",
+            "class=\"acorde-ottava\" data-continuation",
+            |a, b| {
+                a.ottava_start = Some(OttavaKind::Vb8);
+                b.ottava_end = true;
+            },
+        ),
+    ];
+    for (label, marker, mark) in cases {
+        // Three systems: the start, the middle one and the end each get a segment.
+        assert_eq!(spanning(mark).matches(marker).count(), 3, "{label}");
+        assert_eq!(spanning(|_, _| {}).matches(marker).count(), 0, "{label}");
+    }
+}

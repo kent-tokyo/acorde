@@ -1,5 +1,5 @@
 mod attributes;
-mod mxl;
+pub(crate) mod mxl;
 mod parser;
 mod serializer;
 

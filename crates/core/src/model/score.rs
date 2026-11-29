@@ -8538,3 +8538,328 @@ mod percussion_key_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod legacy_spanner_flag_tests {
+    use super::*;
+    use crate::model::notation::{HairpinKind, OttavaKind};
+
+    fn spanned(kind: NotationSpannerKind, size: Option<u8>, direction: Option<&str>) -> Score {
+        let mut score = Score::new("Spans", 120, 4, 4, 0, 1);
+        score.parts[0].staves[0].measures[0].voices[0] = vec![
+            Note::new(Pitch::new(Step::C, 4), Duration::Half),
+            Note::new(Pitch::new(Step::D, 4), Duration::Half),
+        ];
+        let at = |note| NoteAddr {
+            part: 0,
+            staff: 0,
+            measure: 0,
+            voice: 0,
+            note,
+        };
+        score.spanners.push(NotationSpanner {
+            id: "s".into(),
+            kind,
+            start: at(0),
+            end: at(1),
+            number: None,
+            line_type: None,
+            text: None,
+            placement: None,
+            ottava_size: size,
+            ottava_type: direction.map(str::to_string),
+        });
+        score
+    }
+
+    /// Each typed spanner appears in the flags that flag-only readers use, and a score whose
+    /// flags already agree is borrowed unchanged.
+    #[test]
+    fn typed_spanners_set_the_flags_flag_readers_use() {
+        type Flags = fn(&Note, &Note) -> bool;
+        let cases: [(NotationSpannerKind, Flags); 6] = [
+            (NotationSpannerKind::Slur, |a, b| a.slur_start && b.slur_end),
+            (NotationSpannerKind::Glissando, |a, b| {
+                a.glissando_start && b.glissando_end
+            }),
+            (NotationSpannerKind::TrillLine, |a, b| {
+                a.trill_line_start && b.trill_line_end
+            }),
+            (NotationSpannerKind::Pedal, |a, b| {
+                a.pedal_start && b.pedal_end
+            }),
+            (NotationSpannerKind::HairpinCrescendo, |a, b| {
+                a.hairpin_start == Some(HairpinKind::Crescendo) && b.hairpin_end
+            }),
+            (NotationSpannerKind::HairpinDecrescendo, |a, b| {
+                a.hairpin_start == Some(HairpinKind::Decrescendo) && b.hairpin_end
+            }),
+        ];
+        for (kind, flags) in cases {
+            let score = spanned(kind.clone(), None, None);
+            let flagged = score.with_legacy_spanner_flags();
+            assert!(matches!(flagged, std::borrow::Cow::Owned(_)), "{kind:?}");
+            let notes = &flagged.parts[0].staves[0].measures[0].voices[0];
+            assert!(flags(&notes[0], &notes[1]), "{kind:?}");
+            assert!(
+                matches!(
+                    flagged.with_legacy_spanner_flags(),
+                    std::borrow::Cow::Borrowed(_)
+                ),
+                "{kind:?} is not stable"
+            );
+        }
+        let dashes = spanned(NotationSpannerKind::Dashes, None, None);
+        assert!(matches!(
+            dashes.with_legacy_spanner_flags(),
+            std::borrow::Cow::Borrowed(_)
+        ));
+    }
+
+    #[test]
+    fn ottava_spanners_keep_size_and_direction() {
+        for (size, direction, kind) in [
+            (Some(8), None, OttavaKind::Va8),
+            (Some(15), Some("down"), OttavaKind::Ma15),
+            (None, Some("up"), OttavaKind::Vb8),
+            (Some(15), Some("up"), OttavaKind::Mb15),
+        ] {
+            let score = spanned(NotationSpannerKind::Ottava, size, direction);
+            let flagged = score.with_legacy_spanner_flags();
+            let notes = &flagged.parts[0].staves[0].measures[0].voices[0];
+            assert_eq!(notes[0].ottava_start, Some(kind), "{size:?} {direction:?}");
+            assert!(notes[1].ottava_end);
+        }
+    }
+}
+
+#[cfg(test)]
+mod view_resolution_tests {
+    use super::*;
+
+    fn three_parts() -> Score {
+        let mut score = Score::new("Views", 120, 4, 4, 0, 1);
+        for name in ["Second", "Third"] {
+            let mut part = score.parts[0].clone();
+            part.id = name.into();
+            part.name = name.into();
+            score.parts.push(part);
+        }
+        for part in &mut score.parts {
+            part.staves[0].measures[0].voices[0] = vec![
+                Note::new(Pitch::new(Step::C, 4), Duration::Half),
+                Note::new(Pitch::new(Step::D, 4), Duration::Half),
+            ];
+        }
+        score
+    }
+
+    fn view(extra: serde_json::Value) -> ScoreView {
+        let mut base = serde_json::json!({"id": "v", "name": "View", "parts": [2, 0]});
+        base.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        serde_json::from_value(base).unwrap()
+    }
+
+    #[test]
+    fn a_view_keeps_only_spanners_and_groups_inside_its_parts_in_view_order() {
+        let mut score = three_parts();
+        let at = |part, note| NoteAddr {
+            part,
+            staff: 0,
+            measure: 0,
+            voice: 0,
+            note,
+        };
+        for (id, part) in [("in", 2), ("out", 1)] {
+            score.spanners.push(NotationSpanner {
+                id: id.into(),
+                kind: NotationSpannerKind::Slur,
+                start: at(part, 0),
+                end: at(part, 1),
+                number: None,
+                line_type: None,
+                text: None,
+                placement: None,
+                ottava_size: None,
+                ottava_type: None,
+            });
+        }
+        score.views.push(view(serde_json::json!({
+            "layout": {"hidden_staves": [{"part": 0, "staff": 0}]},
+            "staff_kind_overrides": [{"staff": {"part": 2, "staff": 0}, "kind": "percussion"}],
+        })));
+        let resolved = score.resolve_view("v").unwrap();
+        assert_eq!(
+            resolved
+                .parts
+                .iter()
+                .map(|p| p.name.as_str())
+                .collect::<Vec<_>>(),
+            ["Third", score.parts[0].name.as_str()]
+        );
+        assert_eq!(resolved.spanners.len(), 1);
+        assert_eq!(resolved.spanners[0].id, "in");
+        assert_eq!(resolved.spanners[0].start.part, 0);
+        assert_eq!(
+            resolved.parts[0].staves[0].presentation.kind,
+            StaffKind::Percussion
+        );
+        let projected = &resolved.views[0];
+        assert_eq!(projected.parts, [0, 1]);
+        assert_eq!(projected.layout.hidden_staves[0].part, 1);
+        assert_eq!(projected.staff_kind_overrides[0].staff.part, 0);
+    }
+
+    #[test]
+    fn a_view_that_cannot_be_projected_is_refused_with_a_reason() {
+        for (extra, reason) in [
+            (serde_json::json!({"id": "other"}), "does not exist"),
+            (serde_json::json!({"parts": [0, 0]}), "more than once"),
+            (
+                serde_json::json!({"staff_kind_overrides": [{"staff": {"part": 1, "staff": 0}, "kind": "standard"}]}),
+                "outside its selected parts",
+            ),
+            (
+                serde_json::json!({"staff_kind_overrides": [{"staff": {"part": 0, "staff": 3}, "kind": "standard"}]}),
+                "outside part 0",
+            ),
+            (
+                serde_json::json!({"staff_kind_overrides": [{"staff": {"part": 0, "staff": 0}, "kind": "tablature"}]}),
+                "requires a tablature configuration",
+            ),
+            (
+                serde_json::json!({"layout": {"hidden_staves": [{"part": 1, "staff": 0}]}}),
+                "hides a part outside its selection",
+            ),
+        ] {
+            let mut score = three_parts();
+            score.views.push(view(extra));
+            let error = score.resolve_view("v").expect_err(reason);
+            assert!(error.to_string().contains(reason), "{reason}: {error}");
+        }
+    }
+
+    #[test]
+    fn style_overrides_replace_each_default_property() {
+        let resolved = view(serde_json::json!({"layout": {"typed_style_overrides": [
+            {"property": "staff_space", "value": 1.5},
+            {"property": "text_scale", "value": 2.0},
+            {"property": "annotation_gap", "value": 3.0},
+            {"property": "system_gap", "value": 4.0},
+        ]}}))
+        .layout
+        .resolved_style();
+        assert_eq!(
+            (
+                resolved.staff_space,
+                resolved.text_scale,
+                resolved.annotation_gap,
+                resolved.system_gap
+            ),
+            (1.5, 2.0, 3.0, 4.0)
+        );
+    }
+}
+
+#[cfg(test)]
+mod checked_transposition_tests {
+    use super::*;
+
+    fn one_note() -> Score {
+        let mut score = Score::new("Transpose", 120, 4, 4, 0, 2);
+        score.parts[0].staves[0].measures[0].voices[0] =
+            vec![Note::new(Pitch::new(Step::C, 4), Duration::Whole)];
+        score
+    }
+
+    /// Transposition that would need an instrument-aware rewrite is refused, not approximated.
+    #[test]
+    fn transposition_refuses_what_it_cannot_rewrite() {
+        type Edit = fn(&mut Score);
+        let cases: [(Edit, &str); 4] = [
+            (
+                |score| {
+                    score.parts[0].staves[0].tablature = Some(TablatureConfig {
+                        lines: 6,
+                        tuning_midi: vec![64, 59, 55, 50, 45, 40],
+                        capo: 0,
+                    });
+                },
+                "tablature/pedal remapping",
+            ),
+            (
+                |score| {
+                    score.parts[0].staves[0].measures[0].voices[0][0].tab_position =
+                        Some(TabPosition { string: 2, fret: 1 });
+                },
+                "fret remapping",
+            ),
+            (
+                |score| {
+                    score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol = Some(
+                        serde_json::from_value(
+                            serde_json::json!({"root": "H", "kind": "major", "bass": null}),
+                        )
+                        .unwrap(),
+                    );
+                },
+                "chord root or slash bass",
+            ),
+            (
+                |score| {
+                    score.parts[0].staves[0].measures[0].voices[0][0].pitches[0] =
+                        Pitch::new(Step::G, 9);
+                },
+                "MIDI range",
+            ),
+        ];
+        for (edit, reason) in cases {
+            let mut score = one_note();
+            edit(&mut score);
+            let error = transpose_checked(&score, 2).expect_err(reason);
+            assert!(error.to_string().contains(reason), "{reason}: {error}");
+            assert!(transpose_checked(&score, 0).is_ok(), "{reason}: unison");
+        }
+    }
+
+    #[test]
+    fn regional_transposition_refuses_an_empty_or_partial_concert_range() {
+        let score = one_note();
+        for (start, end, target, reason) in [
+            (
+                1,
+                1,
+                RegionalTranspositionTarget::Written,
+                "invalid measure range",
+            ),
+            (
+                0,
+                3,
+                RegionalTranspositionTarget::Written,
+                "invalid measure range",
+            ),
+            (1, 2, RegionalTranspositionTarget::Concert, "concert"),
+        ] {
+            let error = transpose_staff_region_checked(&score, 0, 0, start, end, 2, target)
+                .expect_err(reason);
+            assert!(
+                error.to_string().to_lowercase().contains(reason),
+                "{reason}: {error}"
+            );
+        }
+        assert!(matches!(
+            transpose_staff_region_checked(
+                &score,
+                3,
+                0,
+                0,
+                1,
+                2,
+                RegionalTranspositionTarget::Written
+            ),
+            Err(Error::PartNotFound(3))
+        ));
+    }
+}

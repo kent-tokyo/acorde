@@ -1920,4 +1920,97 @@ mod tests {
         assert!(error.to_string().contains("Guitar Pro 6/7/8"));
         assert!(parse_gpif("<?xml version=\"1.0\"?><!DOCTYPE GPIF><GPIF/>").is_err());
     }
+
+    #[test]
+    fn gp7_clef_dynamic_duration_and_jump_names_map_to_the_model() {
+        let first_bar = "<Bar id=\"0\"><Clef>G2</Clef>";
+        for (clef, ottava, expected) in [
+            ("G2", None, Clef::Treble),
+            ("G2", Some("8vb"), Clef::Treble8vb),
+            ("G2", Some("8va"), Clef::Treble8va),
+            ("F4", None, Clef::Bass),
+            ("F4", Some("8vb"), Clef::Bass8vb),
+            ("C3", None, Clef::Alto),
+            ("C4", None, Clef::Tenor),
+            ("Neutral", None, Clef::Percussion),
+        ] {
+            let ottava = ottava.map_or(String::new(), |o| format!("<Ottavia>{o}</Ottavia>"));
+            let input = GPIF.replace(
+                first_bar,
+                &format!("<Bar id=\"0\"><Clef>{clef}</Clef>{ottava}"),
+            );
+            let score = parse_gp(&archive(&input)).expect("GP7 imports");
+            assert_eq!(score.parts[0].staves[0].clef, expected, "{clef} {ottava}");
+        }
+        for (name, dynamic) in [
+            ("PPP", Dynamic::Ppp),
+            ("PP", Dynamic::Pp),
+            ("P", Dynamic::P),
+            ("MP", Dynamic::Mp),
+            ("FF", Dynamic::Ff),
+            ("FFF", Dynamic::Fff),
+        ] {
+            let input = GPIF.replacen(
+                "<Dynamic>MF</Dynamic>",
+                &format!("<Dynamic>{name}</Dynamic>"),
+                1,
+            );
+            let score = parse_gp(&archive(&input)).expect("GP7 imports");
+            assert_eq!(
+                score.parts[0].staves[0].measures[0].voices[0][0].dynamic,
+                Some(dynamic),
+                "{name}"
+            );
+        }
+        for (name, duration) in [
+            ("Whole", Duration::Whole),
+            ("16th", Duration::Sixteenth),
+            ("32nd", Duration::ThirtySecond),
+            ("64th", Duration::SixtyFourth),
+            ("128th", Duration::HundredTwentyEighth),
+        ] {
+            let input = GPIF.replace(
+                "<Rhythm id=\"0\"><NoteValue>Quarter</NoteValue>",
+                &format!("<Rhythm id=\"0\"><NoteValue>{name}</NoteValue>"),
+            );
+            let score = parse_gp(&archive(&input)).expect("GP7 imports");
+            assert_eq!(
+                score.parts[0].staves[0].measures[0].voices[0][0].duration, duration,
+                "{name}"
+            );
+        }
+        let input = GPIF.replace(
+            "<Rhythm id=\"0\"><NoteValue>Quarter</NoteValue>",
+            "<Rhythm id=\"0\"><NoteValue>256th</NoteValue>",
+        );
+        let report = parse_gp_with_report(&archive(&input)).unwrap();
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "gp.unsupported-duration")
+        );
+        for (jump, navigation) in [
+            ("Coda", "Coda"),
+            ("Segno", "Segno"),
+            ("Fine", "Fine"),
+            ("DaCapo", "DaCapo"),
+            ("DaCapoAlCoda", "DaCapoAlCoda"),
+            ("DaCapoAlFine", "DaCapoAlFine"),
+            ("DalSegno", "DalSegno"),
+            ("DaSegnoAlCoda", "DalSegnoAlCoda"),
+            ("DaCoda", "ToCoda"),
+        ] {
+            let input = GPIF.replace(
+                "<Jump>DaSegnoAlFine</Jump>",
+                &format!("<Jump>{jump}</Jump>"),
+            );
+            let score = parse_gp(&archive(&input)).expect("GP7 imports");
+            assert_eq!(
+                score.parts[0].staves[0].measures[2].navigation.as_deref(),
+                Some(navigation),
+                "{jump}"
+            );
+        }
+    }
 }
