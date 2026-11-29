@@ -35,8 +35,6 @@ fn initial_mix_controller(part: &acorde_core::Part, controller: u8) -> Option<(u
         .next_back()
 }
 
-const UNSUPPORTED_ELEMENTS: &[&str] = &[];
-
 /// Report MusicXML elements that are currently outside the canonical score subset.
 pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
     let mut reader = quick_xml::reader::Reader::from_str(xml);
@@ -96,14 +94,6 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                 if name == "degree" {
                     degree_context = Some((path.clone(), None, None));
                 }
-                if UNSUPPORTED_ELEMENTS.contains(&name.as_str()) {
-                    let mut diagnostic = crate::Diagnostic::warning(
-                        format!("musicxml.unsupported-element.{name}"),
-                        format!("MusicXML element '{name}' is outside acorde's supported subset"),
-                    );
-                    diagnostic.source_location = Some(format!("/{}", path.join("/")));
-                    diagnostics.push(diagnostic);
-                }
                 push_technique_detail_diagnostic(&name, &event, &path, &mut diagnostics);
                 push_advanced_attribute_diagnostics(&event, &path, &mut diagnostics);
                 push_unsupported_notation_diagnostic(&path, &mut diagnostics);
@@ -127,16 +117,6 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                     );
                     let mut element_path = path.clone();
                     element_path.push(name.clone());
-                    diagnostic.source_location = Some(format!("/{}", element_path.join("/")));
-                    diagnostics.push(diagnostic);
-                }
-                if UNSUPPORTED_ELEMENTS.contains(&name.as_str()) {
-                    let mut element_path = path.clone();
-                    element_path.push(name.clone());
-                    let mut diagnostic = crate::Diagnostic::warning(
-                        format!("musicxml.unsupported-element.{name}"),
-                        format!("MusicXML element '{name}' is outside acorde's supported subset"),
-                    );
                     diagnostic.source_location = Some(format!("/{}", element_path.join("/")));
                     diagnostics.push(diagnostic);
                 }
