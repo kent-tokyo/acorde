@@ -7951,6 +7951,77 @@ mod tests {
         assert_eq!(score.views, restored.views);
     }
 
+    /// Tablature, kit and instrument declarations are checked before any staff changes, and
+    /// each refusal names the value that is out of range.
+    #[test]
+    fn instrument_declarations_refuse_out_of_range_values() {
+        let tab = |lines: u8, tuning: Vec<i16>| TablatureConfig {
+            lines,
+            tuning_midi: tuning,
+            capo: 0,
+        };
+        let message = |result: Result<(), Error>| result.unwrap_err().to_string();
+        assert!(validate_tablature_config(&tab(6, vec![40, 45, 50, 55, 59, 64])).is_ok());
+        assert!(message(validate_tablature_config(&tab(0, vec![]))).contains("line count 0"));
+        assert!(
+            message(validate_tablature_config(&tab(2, vec![40, 45, 50])))
+                .contains("3 tunings for 2 lines")
+        );
+        assert!(
+            message(validate_tablature_config(&tab(1, vec![128]))).contains("MIDI 128 is outside")
+        );
+
+        let kit = |edit: &dyn Fn(&mut serde_json::Value)| {
+            let mut value = serde_json::json!([{"id": "snare"}, {"id": "kick"}]);
+            edit(&mut value);
+            let kit: Vec<PercussionInstrument> = serde_json::from_value(value).unwrap();
+            validate_percussion_kit(&kit)
+        };
+        assert!(kit(&|_| {}).is_ok());
+        type KitEdit<'a> = &'a dyn Fn(&mut serde_json::Value);
+        let cases: [(&str, KitEdit); 5] = [
+            ("must not be empty", &|v| v[0]["id"] = " ".into()),
+            ("'kick' is duplicated", &|v| v[0]["id"] = "kick".into()),
+            ("position 40 is outside", &|v| {
+                v[1]["staff_position"] = 40.into()
+            }),
+            ("voice 5 is outside", &|v| {
+                v[1]["preferred_voice"] = 5.into()
+            }),
+            ("techniques must be non-empty", &|v| {
+                v[1]["techniques"] = serde_json::json!(["rim", ""])
+            }),
+        ];
+        for (expected, edit) in cases {
+            assert!(message(kit(edit)).contains(expected), "{expected}");
+        }
+
+        let instrument = |edit: &dyn Fn(&mut InstrumentDefinition)| {
+            let mut definition = InstrumentDefinition::new("violin", "Violin");
+            edit(&mut definition);
+            validate_instrument_definition(&definition)
+        };
+        assert!(instrument(&|_| {}).is_ok());
+        type InstrumentEdit<'a> = &'a dyn Fn(&mut InstrumentDefinition);
+        let cases: [(&str, InstrumentEdit); 4] = [
+            ("id must not be empty", &|d| d.id.clear()),
+            ("staff count 0", &|d| d.staff_count = 0),
+            ("MIDI channel 16", &|d| d.midi_channel = 16),
+            (
+                "sounding range has lowest MIDI note 80 above highest 60",
+                &|d| {
+                    d.sounding_range = Some(InstrumentRange {
+                        lowest: 80,
+                        highest: 60,
+                    })
+                },
+            ),
+        ];
+        for (expected, edit) in cases {
+            assert!(message(instrument(edit)).contains(expected), "{expected}");
+        }
+    }
+
     #[test]
     fn score_view_refusals_name_the_defect() {
         use crate::model::score::{ViewStaffKindOverride, ViewStaffRef};
