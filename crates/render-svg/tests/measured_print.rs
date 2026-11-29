@@ -3246,3 +3246,24 @@ fn an_editorial_footnote_longer_than_a_system_wraps_instead_of_failing() {
         note.split_whitespace().collect::<Vec<_>>().join(" ")
     );
 }
+
+#[test]
+fn word_dynamics_and_chord_names_meet_the_print_text_floor() {
+    // The print floor for expression text and chord names is 3.24 mm. A dynamic
+    // with words has no engraved letter shapes and is set as text.
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>Violin</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes><harmony><root><root-step>C</root-step></root><kind>major</kind></harmony><direction placement="below"><direction-type><dynamics><other-dynamics>sempre </other-dynamics><pp/></dynamics></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    for class in ["acorde-dynamic", "acorde-chord-symbol"] {
+        let text = doc
+            .descendants()
+            .find(|n| {
+                n.attribute("class") == Some(class) && n.attribute("data-font-size").is_some()
+            })
+            .unwrap_or_else(|| panic!("no {class} text"));
+        let size: f32 = text.attribute("data-font-size").unwrap().parse().unwrap();
+        // Page units are quarter millimetres.
+        assert!(size / 4.0 >= 3.24 - 0.001, "{class} is {size}");
+    }
+}

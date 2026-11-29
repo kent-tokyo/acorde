@@ -516,7 +516,7 @@ pub(crate) fn render_measure_semantic_annotations(
                         } else if class == "acorde-chord-symbol" {
                             chord_size_u
                         } else {
-                            crate::render::ANNOTATION_FONT_SIZE_U
+                            crate::render::annotation_font_size_u()
                         },
                     ),
                 }

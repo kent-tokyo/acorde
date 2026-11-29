@@ -272,7 +272,7 @@ pub fn engrave_print_pages(
         let mut gap_growth = vec![Vec::<u32>::new(); rows.len()];
         let mut margin_passes = 0;
         while ink_passes < 32 && margin_passes <= 4 * rows.len() + 32 {
-            let (layout, applied_u) =
+            let (mut layout, applied_u) =
                 paginate_with_savings(score, &ink_config, &rows, &geometry, &savings_u)?;
             // Keep the first and last staff lines of every page inside the margins.
             // Reservations only grow here, so this converges with the other passes.
@@ -305,6 +305,7 @@ pub fn engrave_print_pages(
                 margin_passes += 1;
                 continue;
             }
+            justify_measured_pages(&mut layout, &geometry, config);
             ink_passes += 1;
             let render_geometry = geometry
                 .iter()
@@ -497,6 +498,58 @@ pub fn engrave_print_pages(
     }
 
     Err(MeasuredEngravingError::CollisionReflowLimit)
+}
+
+/// Largest space added between two systems when a page is justified, 10 staff spaces.
+const MAX_SYSTEM_SPREAD_MM: f32 = 18.0;
+
+/// Spread the systems of each page down its height, as engraved scores do, so a page does
+/// not end with an unexplained empty band. Each gap between systems grows by the same
+/// amount, at most [`MAX_SYSTEM_SPREAD_MM`]. The last system keeps its staff lines and its
+/// reserved ink inside the configured margins. The final page is justified only when it can be filled
+/// within that limit, so a short ending stays at the top. Moving systems apart never
+/// brings ink closer, so the collision passes are unaffected.
+fn justify_measured_pages(
+    layout: &mut PrintLayoutResult,
+    geometry: &[crate::render::MeasuredRowGeometry],
+    config: &PrintConfig,
+) {
+    let page_count = layout.pages.len();
+    for (page_index, page) in layout.pages.iter_mut().enumerate() {
+        let systems = page.systems.len();
+        let Some(last) = page.systems.last() else {
+            continue;
+        };
+        let Some(g) = geometry.get(last.system_index) else {
+            continue;
+        };
+        if systems < 2 {
+            continue;
+        }
+        let staff_room = page.height_mm
+            - config.margin_bottom_mm
+            - config.safe_bottom_mm
+            - (last.top_mm + (g.top_u + g.system_u) * 1.8);
+        // Spreading only uses the page's own margin: the exterior-ink allowance
+        // stays for full pages, so a stretched page keeps its last marks clear of
+        // the page number.
+        let ink_room = page.height_mm
+            - config.margin_bottom_mm
+            - config.safe_bottom_mm
+            - (last.top_mm + last.height_mm);
+        let free = staff_room.min(ink_room);
+        let gaps = (systems - 1) as f32;
+        if !free.is_finite() || free <= 0.01 {
+            continue;
+        }
+        if page_index + 1 == page_count && free > gaps * MAX_SYSTEM_SPREAD_MM {
+            continue;
+        }
+        let extra = (free / gaps).min(MAX_SYSTEM_SPREAD_MM);
+        for (index, system) in page.systems.iter_mut().enumerate() {
+            system.top_mm += extra * index as f32;
+        }
+    }
 }
 
 /// Passes in which one staff gap may grow before it is held (see the reflow loop).
