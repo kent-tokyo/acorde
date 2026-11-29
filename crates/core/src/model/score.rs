@@ -7223,6 +7223,38 @@ mod tests {
     }
 
     #[test]
+    fn meter_change_is_diffed_and_patched_locally() {
+        let before = Score::new("Meter", 120, 4, 4, 0, 2);
+        let mut after = before.clone();
+        after.parts[0].staves[0].measures[1].time_sig = Some(TimeSignature {
+            numerator: 3,
+            denominator: 4,
+        });
+        let changes = diff(&before, &after);
+        assert!(changes.iter().any(|change| matches!(
+            change,
+            ScoreChange::TimeSigChanged {
+                part: 0,
+                staff: 0,
+                measure: 1,
+                old: None,
+                new: Some(_),
+            }
+        )));
+        let patches = score_patch(&before, &after);
+        assert!(
+            !patches
+                .iter()
+                .any(|patch| matches!(patch, ScorePatch::ReplaceScore { .. }))
+        );
+        let patched = apply_patch(&before, &patches).unwrap();
+        assert_eq!(
+            serde_json::to_value(&patched).unwrap(),
+            serde_json::to_value(&after).unwrap()
+        );
+    }
+
+    #[test]
     fn mixed_editor_changes_round_trip_as_local_patches() {
         let mut before = Score::new("Before", 120, 4, 4, 0, 2);
         before.parts[0].staves[0].measures[0].voices[0] = vec![
