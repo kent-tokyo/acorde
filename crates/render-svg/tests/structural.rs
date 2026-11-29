@@ -3565,6 +3565,35 @@ fn measure_repeat_draws_the_repeat_sign_instead_of_the_copied_notes() {
 }
 
 #[test]
+fn a_two_bar_repeat_sign_is_numbered_and_a_one_bar_sign_is_not() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step};
+    let mut score = Score::new("two-bar repeat", 120, 4, 4, 0, 4);
+    for (index, step) in [Step::E, Step::G].into_iter().enumerate() {
+        score.parts[0].staves[0].measures[index].voices[0] =
+            vec![Note::new(Pitch::new(step, 4), Duration::Whole)];
+    }
+    for index in 2..4 {
+        let source = score.parts[0].staves[0].measures[index - 2].clone();
+        let bar = &mut score.parts[0].staves[0].measures[index];
+        bar.repeat_content_from(&source);
+        bar.measure_repeat = Some(2);
+    }
+    assert!(acorde_core::validate(&score).is_valid());
+    let svg = render_svg(&score, &opts()).expect("two-bar repeat renders");
+    assert_well_formed_xml(&svg);
+    assert_eq!(svg.matches(r#"class="acorde-measure-repeat""#).count(), 2);
+    assert_eq!(
+        svg.matches(r#"text-anchor="middle">2</text>"#).count(),
+        2,
+        "{svg}"
+    );
+
+    score.parts[0].staves[0].measures[3].measure_repeat = Some(1);
+    let svg = render_svg(&score, &opts()).expect("mixed repeats render");
+    assert_eq!(svg.matches(r#"text-anchor="middle">2</text>"#).count(), 1);
+}
+
+#[test]
 fn tablature_staff_draws_tab_clef_without_key_signature_and_masks_fret_digits() {
     use acorde_core::{Duration, Note, Pitch, Score, Step, TabPosition, TablatureConfig};
 

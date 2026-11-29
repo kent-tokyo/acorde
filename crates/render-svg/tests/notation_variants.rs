@@ -107,3 +107,37 @@ fn tablature_hammer_ons_and_pull_offs_draw_arcs_to_the_next_fret() {
         assert!(svg.contains(&addresses), "{technique}");
     }
 }
+
+#[test]
+fn a_tied_tablature_chord_draws_one_tie_per_string() {
+    let mut score = Score::new("Tab ties", 120, 4, 4, 0, 1);
+    let staff = &mut score.parts[0].staves[0];
+    staff.tablature = Some(
+        serde_json::from_value(serde_json::json!({
+            "lines": 6, "tuning_midi": [64, 59, 55, 50, 45, 40]
+        }))
+        .unwrap(),
+    );
+    let chord = |tie_start: bool, tie_end: bool| {
+        let mut note = Note::new(Pitch::new(Step::E, 4), Duration::Half);
+        note.pitches.push(Pitch::new(Step::G, 4));
+        note.tab_positions = serde_json::from_value(serde_json::json!([
+            {"string": 1, "fret": 0},
+            {"string": 3, "fret": 0}
+        ]))
+        .unwrap();
+        note.tab_position = note.tab_positions.first().cloned();
+        note.set_pitch_ties(&[tie_start; 2], &[tie_end; 2]);
+        note
+    };
+    staff.measures[0].voices[0] = vec![chord(true, false), chord(false, true)];
+    let svg = render_svg(&score, &SvgRenderOptions::default()).unwrap();
+    let ties: Vec<f32> = svg
+        .split(r#"<path class="acorde-tie" d="M "#)
+        .skip(1)
+        .map(|rest| rest.split([',', ' ']).nth(1).unwrap().parse().unwrap())
+        .collect();
+    assert_eq!(ties.len(), 2, "{ties:?}");
+    // Strings 1 and 3 are two staff spaces apart, so their ties are too.
+    assert!((ties[1] - ties[0]).abs() > 1.0, "{ties:?}");
+}

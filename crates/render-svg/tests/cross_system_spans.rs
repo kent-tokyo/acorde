@@ -28,7 +28,11 @@ fn spanning(mark: impl Fn(&mut Note, &mut Note)) -> String {
 #[test]
 fn spans_crossing_systems_are_drawn_on_each_system() {
     type Mark = fn(&mut Note, &mut Note);
-    let cases: [(&str, &str, Mark); 6] = [
+    let cases: [(&str, &str, Mark); 7] = [
+        ("slur", "class=\"acorde-slur\"", |a, b| {
+            a.slur_start = true;
+            b.slur_end = true;
+        }),
         ("crescendo", "data-continuation", |a, b| {
             a.hairpin_start = Some(HairpinKind::Crescendo);
             b.hairpin_end = true;

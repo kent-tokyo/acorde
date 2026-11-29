@@ -2423,7 +2423,7 @@ fn serialize_visible_notations(
 fn navigation_direction(nav: &str) -> (String, Option<&'static str>) {
     match nav {
         "Segno" => ("<segno/>".into(), Some("segno")),
-        "Coda" => ("<coda/>".into(), Some("tocoda")),
+        "Coda" => ("<coda/>".into(), Some("coda")),
         "Fine" => ("<words>Fine</words>".into(), Some("fine")),
         "DaCapo" => ("<words>D.C.</words>".into(), Some("dacapo")),
         "DaCapoAlFine" => ("<words>D.C. al Fine</words>".into(), None),

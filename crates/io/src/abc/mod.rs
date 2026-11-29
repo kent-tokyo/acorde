@@ -2137,7 +2137,18 @@ fn parse_abc_middle_pitch(value: &str) -> Result<Pitch, Error> {
 /// A `key="value"` (or `key=value`) property of a `V:` field.
 fn abc_voice_property(value: &str, keys: &[&str]) -> Option<String> {
     keys.iter().find_map(|key| {
-        let start = value.find(&format!("{key}="))? + key.len() + 1;
+        // Match whole property names only: `name=` must not match inside `subname=`.
+        let pattern = format!("{key}=");
+        let start = value
+            .match_indices(&pattern)
+            .find(|(at, _)| {
+                value[..*at]
+                    .chars()
+                    .next_back()
+                    .is_none_or(char::is_whitespace)
+            })?
+            .0
+            + pattern.len();
         let tail = &value[start..];
         let text = if let Some(quoted) = tail.strip_prefix('"') {
             quoted.split('"').next()?
