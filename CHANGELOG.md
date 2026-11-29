@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- MusicXML export writes a coda sign with `<sound coda="yes"/>` instead of
+  `tocoda`, so it no longer reads back as a "To Coda" jump.
 - ABC import reads `V:` `name=`/`nm=` without matching inside `subname=`/`snm=`;
   `V:2 nm="Bass" subname="B."` used to name the part "B.".
 - `ScoreEngine::append_history_extension` (and the WASM binding) returns 0 for a
