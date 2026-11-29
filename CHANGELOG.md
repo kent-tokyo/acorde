@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- `acorde analyze-cadences --method phrase` (`analyze_phrase_cadences`) finds
+  authentic and half cadences at phrase endings in the measure-wise local
+  key, including tonicized cadences. On a DCML holdout frozen before the rule
+  was written (Grieg, Tchaikovsky, Dvořák; 757 labels) it reaches F1 0.247,
+  against 0.075 for the existing rule and 0.052 for a music21 recipe
+  ([music21 parity](docs/music21-analysis-parity.md)).
 - Analysis adds 57 jSymbolic features (pitch, melodic, rhythm in seconds,
   meter and texture) computed as music21 computes them
   (`extract_features`, CLI `acorde analyze-features`), neo-Riemannian triad
