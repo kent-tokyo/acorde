@@ -3,6 +3,12 @@
 Deterministic, explainable analysis primitives for [`acorde-core`](https://docs.rs/acorde-core).
 The crate has no I/O, renderer, or host dependencies.
 
+`PitchClassSet` and `SetClass` provide pitch-class set theory (Forte normal
+order, prime form, set-class names, interval vectors, Z relations); results
+match music21 10.5.2 on all 4,095 non-empty sets. `chordify` reduces a score to
+sounding slices and `analyze_set_classes` names the set class of each. See the
+[music21 parity table](../../docs/music21-analysis-parity.md).
+
 The capability slice labels chord-shaped pitch collections, records adjacent melodic intervals
 (including exact signed microtonal cents), does not bridge rests or pitchless events, and estimates
 major/minor keys from duration-weighted diatonic pitch coverage. It also reports explicit cadence

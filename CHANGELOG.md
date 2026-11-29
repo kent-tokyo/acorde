@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+- Analysis adds 45 jSymbolic features computed as music21 computes them
+  (`extract_features`, CLI `acorde analyze-features`), neo-Riemannian triad
+  transformations (`Triad`: P, L, R, N, S, chromatic and disjunct mediants,
+  hexatonic cycles, shortest PLR path) and twelve-tone rows (`ToneRow`:
+  transformations, matrix, transformation search, all-interval test,
+  combinatoriality). All agree with music21 10.5.2
+  ([music21 parity](docs/music21-analysis-parity.md)).
+- Analysis adds the five music21 key profiles (`KeyProfile`: Krumhansl–
+  Kessler, Aarden–Essen, simple weights, Bellman–Budge, Temperley–Kostka–
+  Payne) with all 24 correlations, windowed key analysis
+  (`windowed_key_analysis`) and smoothed per-measure keys (`floating_keys`).
+  CLI: `acorde analyze-key-profile`. On 60 Bach chorales every distribution,
+  correlation and window agrees with music21 10.5.2
+  ([music21 parity](docs/music21-analysis-parity.md)).
+- Analysis adds pitch-class set theory (`PitchClassSet`, `SetClass`): Forte
+  normal order, prime form, set-class names such as `3-11B` and `4-Z15A`,
+  interval vectors, Z partners and invariance. All results agree with
+  music21 10.5.2 on every one of the 4,095 non-empty sets. `chordify` reduces
+  a score to sounding slices and `analyze_set_classes` labels each one; the
+  CLI command is `acorde analyze-set-classes`. Slices agree with music21's
+  `chordify` on 4,758 of 4,758 slices in 60 Bach chorales
+  ([music21 parity](docs/music21-analysis-parity.md)).
 - `ValidationError` and `ValidationWarning` implement `Display`, with the same
   1-based messages `acorde validate` prints; the CLI now uses them.
 - MusicXML import gives a note inside nested tuplet brackets the length its
