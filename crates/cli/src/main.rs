@@ -2481,6 +2481,19 @@ fn parse_fingering_policy(value: &str) -> Result<FingeringSelectionPolicy, Strin
 fn cmd_fingering_report(input: &Path, policy: &str) -> Result<(), String> {
     let score = parse_score(input)?;
     let policy = parse_fingering_policy(policy)?;
+    let entries = fingering_report_entries(&score, policy);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&entries)
+            .map_err(|e| format!("fingering report serialization failed: {e}"))?
+    );
+    Ok(())
+}
+
+fn fingering_report_entries(
+    score: &acorde_core::Score,
+    policy: FingeringSelectionPolicy,
+) -> Vec<FingeringReportEntry> {
     let mut entries = Vec::new();
     for (part_index, part) in score.parts.iter().enumerate() {
         for (staff_index, staff) in part.staves.iter().enumerate() {
@@ -2509,12 +2522,7 @@ fn cmd_fingering_report(input: &Path, policy: &str) -> Result<(), String> {
             }
         }
     }
-    println!(
-        "{}",
-        serde_json::to_string_pretty(&entries)
-            .map_err(|e| format!("fingering report serialization failed: {e}"))?
-    );
-    Ok(())
+    entries
 }
 
 fn cmd_performer_edition(input: &Path, request: &Path, output: &Path) -> Result<(), String> {
@@ -4108,6 +4116,36 @@ mod tests {
         );
         for policy in ["source-order", "lowest", "highest"] {
             invoke(&["fingering-report", rich, "--policy", policy]).unwrap();
+        }
+        // Alternative fingerings are reported with the one each policy selects; a single
+        // fingering is its own only candidate, and notes without one are left out.
+        let mut fingered = acorde_core::Score::new("fingerings", 120, 4, 4, 0, 1);
+        let mut alternatives = acorde_core::Note::new(
+            acorde_core::Pitch::from_midi(64, false),
+            acorde_core::Duration::Quarter,
+        );
+        alternatives.fingerings = vec![3, 1, 4];
+        let mut single = alternatives.clone();
+        single.fingerings.clear();
+        single.fingering = Some(2);
+        let mut plain = single.clone();
+        plain.fingering = None;
+        fingered.parts[0].staves[0].measures[0].voices[0] = vec![plain, alternatives, single];
+        for (policy, selected) in [
+            (FingeringSelectionPolicy::SourceOrder, Some(3)),
+            (FingeringSelectionPolicy::LowestNumber, Some(1)),
+            (FingeringSelectionPolicy::HighestNumber, Some(4)),
+        ] {
+            let entries = fingering_report_entries(&fingered, policy);
+            let summary: Vec<_> = entries
+                .iter()
+                .map(|e| (e.note, e.candidates.clone(), e.selected))
+                .collect();
+            assert_eq!(
+                summary,
+                [(1, vec![3, 1, 4], selected), (2, vec![2], Some(2))],
+                "{policy:?}"
+            );
         }
         assert!(
             invoke(&["fingering-report", rich, "--policy", "middle"])
