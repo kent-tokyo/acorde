@@ -245,13 +245,11 @@ impl ScoreEngine {
     pub fn append_history_extension(&mut self, incoming: &EngineHistory) -> Result<usize, Error> {
         let local = self.export_history();
         let common_prefix_len = match local.compare(incoming) {
+            HistoryRelation::Equivalent => return Ok(0),
             HistoryRelation::LeftExtends { common_prefix_len } => common_prefix_len,
             _ => return Err(Error::HistoryNotAppendable),
         };
         let count = incoming.commands.len() - common_prefix_len;
-        if count == 0 {
-            return Ok(0);
-        }
         let candidate = Self::from_history(incoming.clone())?;
         *self = candidate;
         Ok(count)
@@ -838,6 +836,64 @@ mod tests {
             engine.score.parts[0].staves[0].measures[0].tempo_ramp_to,
             Some(84)
         );
+    }
+
+    #[test]
+    fn part_groups_set_and_clear_through_the_undo_stack() {
+        let mut engine = ScoreEngine::default();
+        let group = PartGroup {
+            first_part: 0,
+            last_part: 0,
+            symbol: crate::PartGroupSymbol::Brace,
+            barlines_connect: true,
+        };
+        engine.set_part_group(Some(group)).expect("groups");
+        let stored = &engine.score.part_groups;
+        assert_eq!(stored.len(), 1);
+        assert_eq!(stored[0].symbol, crate::PartGroupSymbol::Brace);
+        assert!(stored[0].barlines_connect);
+        engine.set_part_group(None).expect("clears");
+        assert!(engine.score.part_groups.is_empty());
+        engine.undo().expect("undoes the clear");
+        assert_eq!(engine.score.part_groups.len(), 1);
+    }
+
+    #[test]
+    fn range_copies_outside_the_four_voices_and_empty_history_extensions_change_nothing() {
+        let mut engine = ScoreEngine::new();
+        let addr = |voice| NoteAddr {
+            part: 0,
+            staff: 0,
+            measure: 0,
+            voice,
+            note: 0,
+        };
+        assert!(matches!(
+            engine.copy_range(addr(4), addr(4)),
+            Err(Error::VoiceOutOfRange(4))
+        ));
+        engine
+            .apply(Command::SetTempo(SetTempoCmd { bpm: 90 }))
+            .unwrap();
+        let same = engine.export_history();
+        // Receiving the history this engine already holds is a no-op, not a conflict.
+        assert_eq!(engine.append_history_extension(&same).unwrap(), 0);
+        assert_eq!(engine.version, 1);
+        assert_eq!(engine.score.settings.tempo_bpm, 90);
+        // A shorter history is behind this one; it is refused rather than rewinding.
+        let mut behind = same.clone();
+        behind.commands.clear();
+        assert!(matches!(
+            same.compare(&behind),
+            HistoryRelation::RightExtends {
+                common_prefix_len: 0
+            }
+        ));
+        assert!(matches!(
+            engine.append_history_extension(&behind),
+            Err(Error::HistoryNotAppendable)
+        ));
+        assert_eq!(engine.score.settings.tempo_bpm, 90);
     }
 
     #[test]
@@ -1884,6 +1940,78 @@ mod tests {
                 .is_err()
         );
         assert_eq!(serde_json::to_value(&engine.score).unwrap(), before);
+    }
+
+    /// Each chord the explode cannot distribute exactly is refused, and the score is unchanged.
+    #[test]
+    fn explode_chord_pitches_refuses_each_unsupported_source_with_a_reason() {
+        use crate::model::score::ScoreTemplate;
+        use crate::{Duration, Note, Pitch, Step, TupletInfo};
+
+        type Edit = fn(&mut Note);
+        let cases: [(Vec<usize>, Edit, &str); 9] = [
+            (vec![0], |_| {}, "two to four target staves"),
+            (vec![1, 0], |_| {}, "must begin with the source staff"),
+            (vec![0, 0], |_| {}, "must be distinct"),
+            (
+                vec![0, 1],
+                |note| {
+                    note.tuplet = Some(TupletInfo {
+                        actual_notes: 3,
+                        normal_notes: 2,
+                    });
+                },
+                "tuplets",
+            ),
+            (
+                vec![0, 1],
+                |note| {
+                    note.cross_staff = Some(crate::CrossStaff {
+                        target_staff: 1,
+                        target_voice: None,
+                    });
+                },
+                "cross-staff",
+            ),
+            (
+                vec![0, 1],
+                |note| note.is_grace = true,
+                "unpitched, grace, or cue",
+            ),
+            (
+                vec![0, 1],
+                |note| note.is_cue = true,
+                "unpitched, grace, or cue",
+            ),
+            (
+                vec![0, 1],
+                |note| note.pitches.push(Pitch::new(Step::G, 4)),
+                "pitch count",
+            ),
+            (
+                vec![0, 1],
+                |note| note.dot_count = 1,
+                "exceeds its measure duration",
+            ),
+        ];
+        for (targets, edit, reason) in cases {
+            let mut engine = ScoreEngine::new();
+            engine.score = Score::template(ScoreTemplate::Piano);
+            let mut chord = Note::new(Pitch::new(Step::C, 5), Duration::Whole);
+            chord.pitches.push(Pitch::new(Step::E, 4));
+            edit(&mut chord);
+            engine.score.parts[0].staves[0].measures[0].voices[0] = vec![chord];
+            let before = serde_json::to_value(&engine.score).unwrap();
+            let error = engine
+                .explode_chord_pitches(0, 0, targets, 0, 0)
+                .expect_err(reason);
+            assert!(error.to_string().contains(reason), "{reason}: {error}");
+            assert_eq!(
+                serde_json::to_value(&engine.score).unwrap(),
+                before,
+                "{reason}"
+            );
+        }
     }
 
     #[test]

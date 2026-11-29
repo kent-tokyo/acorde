@@ -24,6 +24,10 @@ pub mod musicxml;
 #[cfg(feature = "pae")]
 pub mod pae;
 mod report;
+#[cfg(any(feature = "musicxml", feature = "mei", feature = "mscz"))]
+mod xml_events;
+#[cfg(all(test, feature = "musicxml", feature = "mei", feature = "mscz"))]
+mod xml_forms_tests;
 
 /// Baseline limit for uncompressed non-archive parser inputs.
 pub(crate) const MAX_INPUT_BYTES: usize = 64 * 1024 * 1024;

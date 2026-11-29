@@ -13,7 +13,8 @@ Public enums and public structs with five or more public fields are now `#[non_e
 
 - A `match` on these enums outside the defining crate needs a wildcard arm (`_ => ...`). The
   enums that stay exhaustive are `Step`, `IntervalQuality`, `HarpPedalPosition`,
-  `SpannerEndpoint` and `HairpinKind`.
+  `SpannerEndpoint` and `HairpinKind` in `acorde-core`, and `KeyMode`, `TriadQuality`,
+  `ChromaticMediant`, `HexatonicSystem`, `RowForm` and `SetOrientation` in `acorde-analysis`.
 - A struct literal for these structs no longer compiles, with or without `..Default::default()`.
   Start from a constructor or `Default` and assign the fields you need:
 

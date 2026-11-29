@@ -1,6 +1,12 @@
 {
   "schema_version": 1,
   "closed_enums": [
+    "acorde_analysis::key_profiles::KeyMode",
+    "acorde_analysis::neo_riemannian::ChromaticMediant",
+    "acorde_analysis::neo_riemannian::HexatonicSystem",
+    "acorde_analysis::neo_riemannian::TriadQuality",
+    "acorde_analysis::serial::RowForm",
+    "acorde_analysis::set_theory::SetOrientation",
     "acorde_core::model::interval::IntervalQuality",
     "acorde_core::model::notation::HairpinKind",
     "acorde_core::model::pitch::Step",
@@ -46,31 +52,31 @@
       "tier": "stable",
       "kind": "enum",
       "decision": "already-non-exhaustive",
-      "count": 132
+      "count": 135
     },
     {
       "tier": "stable",
       "kind": "enum",
       "decision": "closed",
-      "count": 5
+      "count": 11
     },
     {
       "tier": "stable",
       "kind": "struct",
       "decision": "already-non-exhaustive",
-      "count": 157
+      "count": 158
     },
     {
       "tier": "stable",
       "kind": "struct",
       "decision": "no-action",
-      "count": 14
+      "count": 16
     },
     {
       "tier": "stable",
       "kind": "struct",
       "decision": "small-record",
-      "count": 196
+      "count": 203
     }
   ],
   "items": [
@@ -79,7 +85,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "no-action",
-      "source": "crates/analysis/src/lib.rs:2509",
+      "source": "crates/analysis/src/lib.rs:2526",
       "public_fields": 0
     },
     {
@@ -87,14 +93,14 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:2490"
+      "source": "crates/analysis/src/lib.rs:2507"
     },
     {
       "path": "acorde_analysis::AnalysisCacheStats",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:2497",
+      "source": "crates/analysis/src/lib.rs:2514",
       "public_fields": 2
     },
     {
@@ -102,14 +108,14 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:57"
+      "source": "crates/analysis/src/lib.rs:74"
     },
     {
       "path": "acorde_analysis::AnalysisChangeExplanation",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:311",
+      "source": "crates/analysis/src/lib.rs:328",
       "public_fields": 3
     },
     {
@@ -117,14 +123,14 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:641"
+      "source": "crates/analysis/src/lib.rs:658"
     },
     {
       "path": "acorde_analysis::AnalysisDiff",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:169",
+      "source": "crates/analysis/src/lib.rs:186",
       "public_fields": 4
     },
     {
@@ -132,7 +138,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:178",
+      "source": "crates/analysis/src/lib.rs:195",
       "public_fields": 2
     },
     {
@@ -140,14 +146,14 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:412"
+      "source": "crates/analysis/src/lib.rs:429"
     },
     {
       "path": "acorde_analysis::AnalysisPassResult",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:421",
+      "source": "crates/analysis/src/lib.rs:438",
       "public_fields": 2
     },
     {
@@ -155,21 +161,21 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:186"
+      "source": "crates/analysis/src/lib.rs:203"
     },
     {
       "path": "acorde_analysis::AnalysisRefreshPlan",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:80"
+      "source": "crates/analysis/src/lib.rs:97"
     },
     {
       "path": "acorde_analysis::AnalysisRegion",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:70",
+      "source": "crates/analysis/src/lib.rs:87",
       "public_fields": 4
     },
     {
@@ -177,14 +183,14 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:33"
+      "source": "crates/analysis/src/lib.rs:50"
     },
     {
       "path": "acorde_analysis::BenchmarkCase",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:679",
+      "source": "crates/analysis/src/lib.rs:696",
       "public_fields": 3
     },
     {
@@ -192,84 +198,84 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:688"
+      "source": "crates/analysis/src/lib.rs:705"
     },
     {
       "path": "acorde_analysis::BenchmarkCategory",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:655"
+      "source": "crates/analysis/src/lib.rs:672"
     },
     {
       "path": "acorde_analysis::BenchmarkExpectation",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:627"
+      "source": "crates/analysis/src/lib.rs:644"
     },
     {
       "path": "acorde_analysis::BenchmarkFailure",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:669"
+      "source": "crates/analysis/src/lib.rs:686"
     },
     {
       "path": "acorde_analysis::BenchmarkSuiteReport",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:701"
+      "source": "crates/analysis/src/lib.rs:718"
     },
     {
       "path": "acorde_analysis::CadenceCandidate",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:486"
+      "source": "crates/analysis/src/lib.rs:503"
     },
     {
       "path": "acorde_analysis::CadenceKind",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:498"
+      "source": "crates/analysis/src/lib.rs:515"
     },
     {
       "path": "acorde_analysis::ChordLabel",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:17"
+      "source": "crates/analysis/src/lib.rs:34"
     },
     {
       "path": "acorde_analysis::IntervalObservation",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:714"
+      "source": "crates/analysis/src/lib.rs:731"
     },
     {
       "path": "acorde_analysis::KeyEstimate",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:455"
+      "source": "crates/analysis/src/lib.rs:472"
     },
     {
       "path": "acorde_analysis::LocalKeyEstimate",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:473"
+      "source": "crates/analysis/src/lib.rs:490"
     },
     {
       "path": "acorde_analysis::MotifOccurrence",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:600",
+      "source": "crates/analysis/src/lib.rs:617",
       "public_fields": 3
     },
     {
@@ -277,7 +283,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:591",
+      "source": "crates/analysis/src/lib.rs:608",
       "public_fields": 4
     },
     {
@@ -285,21 +291,21 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:609"
+      "source": "crates/analysis/src/lib.rs:626"
     },
     {
       "path": "acorde_analysis::PhraseBoundaryReason",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:620"
+      "source": "crates/analysis/src/lib.rs:637"
     },
     {
       "path": "acorde_analysis::QuartetNote",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:527",
+      "source": "crates/analysis/src/lib.rs:544",
       "public_fields": 4
     },
     {
@@ -307,28 +313,28 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:562"
+      "source": "crates/analysis/src/lib.rs:579"
     },
     {
       "path": "acorde_analysis::SatbDiagnosticKind",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:575"
+      "source": "crates/analysis/src/lib.rs:592"
     },
     {
       "path": "acorde_analysis::SatbSeverity",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:584"
+      "source": "crates/analysis/src/lib.rs:601"
     },
     {
       "path": "acorde_analysis::VerticalAnalysisReport",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:790",
+      "source": "crates/analysis/src/lib.rs:807",
       "public_fields": 2
     },
     {
@@ -336,7 +342,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:797",
+      "source": "crates/analysis/src/lib.rs:814",
       "public_fields": 2
     },
     {
@@ -344,7 +350,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:756",
+      "source": "crates/analysis/src/lib.rs:773",
       "public_fields": 3
     },
     {
@@ -352,7 +358,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/analysis/src/lib.rs:768",
+      "source": "crates/analysis/src/lib.rs:785",
       "public_fields": 4
     },
     {
@@ -360,21 +366,169 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:778"
+      "source": "crates/analysis/src/lib.rs:795"
     },
     {
       "path": "acorde_analysis::VoiceLeadingObservation",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:508"
+      "source": "crates/analysis/src/lib.rs:525"
     },
     {
       "path": "acorde_analysis::VoiceLeadingQuartet",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/analysis/src/lib.rs:541"
+      "source": "crates/analysis/src/lib.rs:558"
+    },
+    {
+      "path": "acorde_analysis::chordify::SetClassObservation",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "small-record",
+      "source": "crates/analysis/src/chordify.rs:38",
+      "public_fields": 4
+    },
+    {
+      "path": "acorde_analysis::chordify::SoundingSlice",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "already-non-exhaustive",
+      "source": "crates/analysis/src/chordify.rs:15"
+    },
+    {
+      "path": "acorde_analysis::features::FeatureValue",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "small-record",
+      "source": "crates/analysis/src/features.rs:21",
+      "public_fields": 3
+    },
+    {
+      "path": "acorde_analysis::key_profiles::KeyCorrelation",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "small-record",
+      "source": "crates/analysis/src/key_profiles.rs:40",
+      "public_fields": 4
+    },
+    {
+      "path": "acorde_analysis::key_profiles::KeyMode",
+      "kind": "enum",
+      "tier": "stable",
+      "decision": "closed",
+      "source": "crates/analysis/src/key_profiles.rs:33",
+      "variants": 2
+    },
+    {
+      "path": "acorde_analysis::key_profiles::KeyProfile",
+      "kind": "enum",
+      "tier": "stable",
+      "decision": "already-non-exhaustive",
+      "source": "crates/analysis/src/key_profiles.rs:17"
+    },
+    {
+      "path": "acorde_analysis::key_profiles::MeasureKey",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "small-record",
+      "source": "crates/analysis/src/key_profiles.rs:74",
+      "public_fields": 4
+    },
+    {
+      "path": "acorde_analysis::key_profiles::WindowType",
+      "kind": "enum",
+      "tier": "stable",
+      "decision": "already-non-exhaustive",
+      "source": "crates/analysis/src/key_profiles.rs:65"
+    },
+    {
+      "path": "acorde_analysis::key_profiles::WindowedKey",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "small-record",
+      "source": "crates/analysis/src/key_profiles.rs:52",
+      "public_fields": 3
+    },
+    {
+      "path": "acorde_analysis::neo_riemannian::ChromaticMediant",
+      "kind": "enum",
+      "tier": "stable",
+      "decision": "closed",
+      "source": "crates/analysis/src/neo_riemannian.rs:25",
+      "variants": 4
+    },
+    {
+      "path": "acorde_analysis::neo_riemannian::HexatonicSystem",
+      "kind": "enum",
+      "tier": "stable",
+      "decision": "closed",
+      "source": "crates/analysis/src/neo_riemannian.rs:39",
+      "variants": 4
+    },
+    {
+      "path": "acorde_analysis::neo_riemannian::NeoRiemannianOp",
+      "kind": "enum",
+      "tier": "stable",
+      "decision": "already-non-exhaustive",
+      "source": "crates/analysis/src/neo_riemannian.rs:49"
+    },
+    {
+      "path": "acorde_analysis::neo_riemannian::Triad",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "small-record",
+      "source": "crates/analysis/src/neo_riemannian.rs:17",
+      "public_fields": 2
+    },
+    {
+      "path": "acorde_analysis::neo_riemannian::TriadQuality",
+      "kind": "enum",
+      "tier": "stable",
+      "decision": "closed",
+      "source": "crates/analysis/src/neo_riemannian.rs:10",
+      "variants": 2
+    },
+    {
+      "path": "acorde_analysis::serial::RowForm",
+      "kind": "enum",
+      "tier": "stable",
+      "decision": "closed",
+      "source": "crates/analysis/src/serial.rs:11",
+      "variants": 4
+    },
+    {
+      "path": "acorde_analysis::serial::ToneRow",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "no-action",
+      "source": "crates/analysis/src/serial.rs:33",
+      "public_fields": 0
+    },
+    {
+      "path": "acorde_analysis::set_theory::PitchClassSet",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "no-action",
+      "source": "crates/analysis/src/set_theory.rs:58",
+      "public_fields": 0
+    },
+    {
+      "path": "acorde_analysis::set_theory::SetClass",
+      "kind": "struct",
+      "tier": "stable",
+      "decision": "small-record",
+      "source": "crates/analysis/src/set_theory.rs:74",
+      "public_fields": 4
+    },
+    {
+      "path": "acorde_analysis::set_theory::SetOrientation",
+      "kind": "enum",
+      "tier": "stable",
+      "decision": "closed",
+      "source": "crates/analysis/src/set_theory.rs:63",
+      "variants": 3
     },
     {
       "path": "acorde_core::Error",
@@ -1566,7 +1720,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:851",
+      "source": "crates/core/src/model/commands.rs:873",
       "public_fields": 2
     },
     {
@@ -1589,7 +1743,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "no-action",
-      "source": "crates/core/src/model/commands.rs:1294",
+      "source": "crates/core/src/model/commands.rs:1316",
       "public_fields": 0
     },
     {
@@ -1597,7 +1751,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1223"
+      "source": "crates/core/src/model/commands.rs:1245"
     },
     {
       "path": "acorde_core::model::commands::DeleteMeasureCmd",
@@ -1627,7 +1781,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:858",
+      "source": "crates/core/src/model/commands.rs:880",
       "public_fields": 2
     },
     {
@@ -1715,7 +1869,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1281"
+      "source": "crates/core/src/model/commands.rs:1303"
     },
     {
       "path": "acorde_core::model::commands::RemoveScoreViewCmd",
@@ -1738,7 +1892,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "no-action",
-      "source": "crates/core/src/model/commands.rs:1266",
+      "source": "crates/core/src/model/commands.rs:1288",
       "public_fields": 0
     },
     {
@@ -1754,7 +1908,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:1239",
+      "source": "crates/core/src/model/commands.rs:1261",
       "public_fields": 2
     },
     {
@@ -1762,7 +1916,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:1196",
+      "source": "crates/core/src/model/commands.rs:1218",
       "public_fields": 1
     },
     {
@@ -1770,7 +1924,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "no-action",
-      "source": "crates/core/src/model/commands.rs:1202",
+      "source": "crates/core/src/model/commands.rs:1224",
       "public_fields": 0
     },
     {
@@ -1778,7 +1932,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1209"
+      "source": "crates/core/src/model/commands.rs:1231"
     },
     {
       "path": "acorde_core::model::commands::ScaleVoiceRangeCmd",
@@ -1799,14 +1953,14 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:891"
+      "source": "crates/core/src/model/commands.rs:913"
     },
     {
       "path": "acorde_core::model::commands::SetArpeggioNumberCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:903"
+      "source": "crates/core/src/model/commands.rs:925"
     },
     {
       "path": "acorde_core::model::commands::SetBarlineCmd",
@@ -1836,14 +1990,14 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:950"
+      "source": "crates/core/src/model/commands.rs:972"
     },
     {
       "path": "acorde_core::model::commands::SetCueCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1118"
+      "source": "crates/core/src/model/commands.rs:1140"
     },
     {
       "path": "acorde_core::model::commands::SetDurationCmd",
@@ -1871,7 +2025,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:1069",
+      "source": "crates/core/src/model/commands.rs:1091",
       "public_fields": 2
     },
     {
@@ -1887,21 +2041,21 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:962"
+      "source": "crates/core/src/model/commands.rs:984"
     },
     {
       "path": "acorde_core::model::commands::SetFingeringsCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:976"
+      "source": "crates/core/src/model/commands.rs:998"
     },
     {
       "path": "acorde_core::model::commands::SetGlissandoCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:938"
+      "source": "crates/core/src/model/commands.rs:960"
     },
     {
       "path": "acorde_core::model::commands::SetGraceCmd",
@@ -1915,21 +2069,21 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1044"
+      "source": "crates/core/src/model/commands.rs:1066"
     },
     {
       "path": "acorde_core::model::commands::SetGuitarBendCurveCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1057"
+      "source": "crates/core/src/model/commands.rs:1079"
     },
     {
       "path": "acorde_core::model::commands::SetGuitarTechniqueCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1031"
+      "source": "crates/core/src/model/commands.rs:1053"
     },
     {
       "path": "acorde_core::model::commands::SetHarmonyRangeCmd",
@@ -1958,7 +2112,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1130"
+      "source": "crates/core/src/model/commands.rs:1152"
     },
     {
       "path": "acorde_core::model::commands::SetInstrumentDefinitionCmd",
@@ -1973,7 +2127,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1154"
+      "source": "crates/core/src/model/commands.rs:1176"
     },
     {
       "path": "acorde_core::model::commands::SetKeySignatureCmd",
@@ -2011,7 +2165,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1082"
+      "source": "crates/core/src/model/commands.rs:1104"
     },
     {
       "path": "acorde_core::model::commands::SetMetadataCmd",
@@ -2057,21 +2211,21 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1185"
+      "source": "crates/core/src/model/commands.rs:1207"
     },
     {
       "path": "acorde_core::model::commands::SetNotePlacementCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1166"
+      "source": "crates/core/src/model/commands.rs:1188"
     },
     {
       "path": "acorde_core::model::commands::SetObjectStyleOverridesCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:1111",
+      "source": "crates/core/src/model/commands.rs:1133",
       "public_fields": 1
     },
     {
@@ -2094,7 +2248,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:833",
+      "source": "crates/core/src/model/commands.rs:855",
       "public_fields": 1
     },
     {
@@ -2126,7 +2280,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:1105",
+      "source": "crates/core/src/model/commands.rs:1127",
       "public_fields": 1
     },
     {
@@ -2134,7 +2288,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:1096",
+      "source": "crates/core/src/model/commands.rs:1118",
       "public_fields": 2
     },
     {
@@ -2150,7 +2304,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:1022",
+      "source": "crates/core/src/model/commands.rs:1044",
       "public_fields": 3
     },
     {
@@ -2158,14 +2312,14 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:879"
+      "source": "crates/core/src/model/commands.rs:901"
     },
     {
       "path": "acorde_core::model::commands::SetStringNumberCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:988"
+      "source": "crates/core/src/model/commands.rs:1010"
     },
     {
       "path": "acorde_core::model::commands::SetSystemBreakCmd",
@@ -2180,7 +2334,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:1252",
+      "source": "crates/core/src/model/commands.rs:1274",
       "public_fields": 3
     },
     {
@@ -2188,14 +2342,14 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1001"
+      "source": "crates/core/src/model/commands.rs:1023"
     },
     {
       "path": "acorde_core::model::commands::SetTablatureConfigCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:1013",
+      "source": "crates/core/src/model/commands.rs:1035",
       "public_fields": 3
     },
     {
@@ -2203,7 +2357,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:926"
+      "source": "crates/core/src/model/commands.rs:948"
     },
     {
       "path": "acorde_core::model::commands::SetTempoAtMeasureCmd",
@@ -2258,21 +2412,21 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:866"
+      "source": "crates/core/src/model/commands.rs:888"
     },
     {
       "path": "acorde_core::model::commands::SetTupletDisplayCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:914"
+      "source": "crates/core/src/model/commands.rs:936"
     },
     {
       "path": "acorde_core::model::commands::SetUnpitchedCmd",
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/commands.rs:1142"
+      "source": "crates/core/src/model/commands.rs:1164"
     },
     {
       "path": "acorde_core::model::commands::SetVoltaCmd",
@@ -2302,7 +2456,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:826",
+      "source": "crates/core/src/model/commands.rs:848",
       "public_fields": 2
     },
     {
@@ -2317,7 +2471,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/commands.rs:840",
+      "source": "crates/core/src/model/commands.rs:862",
       "public_fields": 2
     },
     {
@@ -2339,7 +2493,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "no-action",
-      "source": "crates/core/src/model/commands.rs:1273",
+      "source": "crates/core/src/model/commands.rs:1295",
       "public_fields": 0
     },
     {
@@ -5881,49 +6035,49 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:308"
+      "source": "crates/core/src/model/validate.rs:309"
     },
     {
       "path": "acorde_core::model::validate::InstrumentDefinitionValidationReason",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:220"
+      "source": "crates/core/src/model/validate.rs:221"
     },
     {
       "path": "acorde_core::model::validate::InstrumentRangeKind",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:236"
+      "source": "crates/core/src/model/validate.rs:237"
     },
     {
       "path": "acorde_core::model::validate::ObjectStyleValidationReason",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:297"
+      "source": "crates/core/src/model/validate.rs:298"
     },
     {
       "path": "acorde_core::model::validate::PercussionInstrumentValidationReason",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:243"
+      "source": "crates/core/src/model/validate.rs:244"
     },
     {
       "path": "acorde_core::model::validate::ScoreViewValidationReason",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:253"
+      "source": "crates/core/src/model/validate.rs:254"
     },
     {
       "path": "acorde_core::model::validate::SpannerEndpoint",
       "kind": "enum",
       "tier": "stable",
       "decision": "closed",
-      "source": "crates/core/src/model/validate.rs:181",
+      "source": "crates/core/src/model/validate.rs:182",
       "variants": 2
     },
     {
@@ -5931,28 +6085,28 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:212"
+      "source": "crates/core/src/model/validate.rs:213"
     },
     {
       "path": "acorde_core::model::validate::TablatureValidationReason",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:188"
+      "source": "crates/core/src/model/validate.rs:189"
     },
     {
       "path": "acorde_core::model::validate::ValidationError",
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:13"
+      "source": "crates/core/src/model/validate.rs:14"
     },
     {
       "path": "acorde_core::model::validate::ValidationReport",
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/core/src/model/validate.rs:357",
+      "source": "crates/core/src/model/validate.rs:740",
       "public_fields": 2
     },
     {
@@ -5960,7 +6114,7 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/core/src/model/validate.rs:319"
+      "source": "crates/core/src/model/validate.rs:320"
     },
     {
       "path": "acorde_io::error::Error",
@@ -6878,7 +7032,7 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/soundfont/src/lib.rs:2374"
+      "source": "crates/soundfont/src/lib.rs:2356"
     },
     {
       "path": "acorde_soundfont::DecodedSample",
@@ -6916,7 +7070,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "no-action",
-      "source": "crates/soundfont/src/lib.rs:2398",
+      "source": "crates/soundfont/src/lib.rs:2380",
       "public_fields": 0
     },
     {
@@ -6924,7 +7078,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "small-record",
-      "source": "crates/soundfont/src/lib.rs:2254",
+      "source": "crates/soundfont/src/lib.rs:2236",
       "public_fields": 3
     },
     {
@@ -6947,14 +7101,14 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/soundfont/src/lib.rs:2274"
+      "source": "crates/soundfont/src/lib.rs:2256"
     },
     {
       "path": "acorde_soundfont::SampleCache",
       "kind": "struct",
       "tier": "stable",
       "decision": "no-action",
-      "source": "crates/soundfont/src/lib.rs:2321",
+      "source": "crates/soundfont/src/lib.rs:2303",
       "public_fields": 0
     },
     {
@@ -6991,7 +7145,7 @@
       "kind": "struct",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/soundfont/src/lib.rs:2262"
+      "source": "crates/soundfont/src/lib.rs:2244"
     },
     {
       "path": "acorde_soundfont::SoundFontAsset",
@@ -7057,7 +7211,7 @@
       "kind": "enum",
       "tier": "stable",
       "decision": "already-non-exhaustive",
-      "source": "crates/soundfont/src/lib.rs:2249"
+      "source": "crates/soundfont/src/lib.rs:2231"
     },
     {
       "path": "acorde_soundfont::mix::DetuneConfig",

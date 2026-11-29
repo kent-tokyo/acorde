@@ -178,3 +178,115 @@ pub(crate) fn outline_page_text(
     }
     Ok(output)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FONT: &[u8] = include_bytes!("../tests/fixtures/Tuffy.ttf");
+
+    fn page(text_attributes: &str) -> String {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><text x="10" y="20" font-size="4" {text_attributes}>Allegro</text></svg>"#
+        )
+    }
+
+    fn transform(svg: &str) -> String {
+        let start = svg
+            .find("transform=\"matrix(")
+            .expect("outlined text has a transform")
+            + 18;
+        svg[start..start + svg[start..].find(')').unwrap()].to_string()
+    }
+
+    #[test]
+    fn text_length_anchor_slant_and_weight_become_the_outline_transform() {
+        let font = TextFont::new(FONT, 0).unwrap();
+        let natural = outline_page_text(&page(""), &font).unwrap();
+        let advance: f32 = natural
+            .split("data-text-advance=\"")
+            .nth(1)
+            .and_then(|rest| rest.split('"').next())
+            .and_then(|value| value.parse().ok())
+            .unwrap();
+        assert!(advance > 0.0);
+        assert!(!natural.contains("<text"));
+        assert_eq!(transform(&natural), "1 0 0 1 10 20");
+
+        // Stretching glyphs scales x; spacing keeps the glyph scale and reports the target.
+        let target = advance * 2.0;
+        let stretched = outline_page_text(
+            &page(&format!(
+                r#"textLength="{target}" lengthAdjust="spacingAndGlyphs""#
+            )),
+            &font,
+        )
+        .unwrap();
+        assert!(transform(&stretched).starts_with("2 0 0 1 "), "{stretched}");
+        let spaced = outline_page_text(&page(&format!(r#"textLength="{target}""#)), &font).unwrap();
+        assert!(spaced.contains(&format!("data-text-advance=\"{target}\"")));
+        assert!(transform(&spaced).starts_with("1 0 0 1 "));
+
+        // An end anchor moves the outline left by its advance; italic shears; bold strokes.
+        let anchored = outline_page_text(
+            &page(r#"text-anchor="end" font-style="italic" font-weight="700""#),
+            &font,
+        )
+        .unwrap();
+        let parts: Vec<f32> = transform(&anchored)
+            .split(' ')
+            .map(|value| value.parse().unwrap())
+            .collect();
+        assert!(parts[2] < 0.0, "italic shears the outline");
+        assert!((parts[4] - (10.0 - advance)).abs() < 1e-4);
+        assert!(anchored.contains("stroke-width=\"0.1\""), "{anchored}");
+        let middle = outline_page_text(&page(r#"text-anchor="middle""#), &font).unwrap();
+        assert!(
+            (transform(&middle)
+                .split(' ')
+                .nth(4)
+                .unwrap()
+                .parse::<f32>()
+                .unwrap()
+                - (10.0 - advance / 2.0))
+                .abs()
+                < 1e-4
+        );
+    }
+
+    #[test]
+    fn text_the_print_pass_cannot_outline_exactly_is_refused() {
+        let font = TextFont::new(FONT, 0).unwrap();
+        for (attributes, expected) in [
+            (r#"text-anchor="inherit""#, Some("text-anchor")),
+            (r#"font-style="backslant""#, Some("font-style")),
+            (r#"font-weight="300""#, Some("font-weight")),
+            (
+                r#"textLength="20" lengthAdjust="squeeze""#,
+                Some("lengthAdjust"),
+            ),
+            (r#"textLength="0""#, None),
+            (r#"textLength="wide""#, None),
+        ] {
+            match (outline_page_text(&page(attributes), &font), expected) {
+                (Err(OutlineTextError::Unsupported { attribute }), Some(name)) => {
+                    assert_eq!(attribute, name)
+                }
+                (Err(OutlineTextError::Geometry), None) => {}
+                (other, _) => panic!("{attributes}: {other:?}"),
+            }
+        }
+        let nested = r#"<svg xmlns="http://www.w3.org/2000/svg"><text x="1" y="1" font-size="4"><tspan>a</tspan></text></svg>"#;
+        assert!(matches!(
+            outline_page_text(nested, &font),
+            Err(OutlineTextError::Unsupported {
+                attribute: "nested text markup"
+            })
+        ));
+        let huge = format!("<svg>{}</svg>", " ".repeat(16 * 1024 * 1024));
+        assert!(matches!(
+            outline_page_text(&huge, &font),
+            Err(OutlineTextError::PageTooLarge)
+        ));
+    }
+}

@@ -7652,6 +7652,47 @@ fn musicxml_dacapo_sound_preserves_explicit_al_fine_words() {
     }
 }
 
+#[test]
+fn musicxml_dalsegno_sound_preserves_explicit_al_fine_words() {
+    for (words, expected, notes) in [
+        (
+            "D.S. al Fine",
+            "DalSegnoAlFine",
+            vec![60, 62, 64, 65, 62, 64],
+        ),
+        ("D.S.", "DalSegno", vec![60, 62, 64, 65, 62, 64, 65]),
+    ] {
+        let note = |step: &str| {
+            format!(
+                r#"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"#
+            )
+        };
+        let xml = format!(
+            r#"<score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>{c}</measure><measure number="2"><direction><direction-type><segno/></direction-type><sound segno="s"/></direction>{d}</measure><measure number="3">{e}<direction><direction-type><words>Fine</words></direction-type><sound fine="yes"/></direction></measure><measure number="4">{f}<direction><direction-type><words>{words}</words></direction-type><sound dalsegno="s"/></direction></measure></part></score-partwise>"#,
+            c = note("C"),
+            d = note("D"),
+            e = note("E"),
+            f = note("F"),
+        );
+        let score = acorde_io::parse_musicxml(&xml).unwrap();
+        let measures = &score.parts[0].staves[0].measures;
+        let navigation: Vec<_> = measures.iter().map(|m| m.navigation.as_deref()).collect();
+        assert_eq!(
+            navigation,
+            [None, Some("Segno"), Some("Fine"), Some(expected)]
+        );
+        let events = acorde_core::to_playback_events(&score, &Default::default());
+        assert_eq!(
+            events
+                .iter()
+                .map(|e| e.pitch_midi_cents / 100)
+                .collect::<Vec<_>>(),
+            notes,
+            "{words}"
+        );
+    }
+}
+
 #[cfg(feature = "mscz")]
 #[test]
 fn mscx_ottava_sounds_correct_octave_and_roundtrips_across_measures() {
@@ -7900,6 +7941,33 @@ fn malformed_cross_voice_location_does_not_create_a_false_slur() {
             .iter()
             .any(|s| s.kind == acorde_core::NotationSpannerKind::Slur)
     );
+}
+
+/// Each field of a slur's relative location must parse; a slur whose end cannot be located is
+/// dropped instead of being attached to a guessed note.
+#[cfg(feature = "mscz")]
+#[test]
+fn each_unparsable_slur_location_field_drops_the_slur() {
+    let xml = r#"<museScore version="4.50"><Score><Division>480</Division><Part id="1"><Staff id="1"/><trackName>Piano</trackName></Part><Staff id="1"><Measure><voice><Chord><durationType>quarter</durationType><Spanner type="Slur"><Slur></Slur><next><location><voices>1</voices><measures>1</measures></location></next></Spanner><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord><Chord><durationType>quarter</durationType><Note><pitch>62</pitch><tpc>16</tpc></Note></Chord></voice></Measure><Measure><voice><Chord><durationType>half</durationType><Note><pitch>67</pitch><tpc>15</tpc></Note></Chord></voice><voice><Chord><durationType>quarter</durationType><Spanner type="Slur"><prev><location><voices>-1</voices><measures>-1</measures></location></prev></Spanner><Note><pitch>64</pitch><tpc>18</tpc></Note></Chord><Chord><durationType>quarter</durationType><Note><pitch>65</pitch><tpc>13</tpc></Note></Chord></voice></Measure></Staff></Score></museScore>"#;
+    let slurs = |xml: &str| {
+        acorde_io::parse_mscx(xml)
+            .unwrap()
+            .spanners
+            .iter()
+            .filter(|s| s.kind == acorde_core::NotationSpannerKind::Slur)
+            .count()
+    };
+    assert_eq!(slurs(xml), 1);
+    let field = "<voices>1</voices><measures>1</measures>";
+    for malformed in [
+        "<voices>one</voices><measures>1</measures>",
+        "<voices>1</voices><measures>one</measures>",
+        "<voices>1</voices><staves>one</staves><measures>1</measures>",
+        "<voices>1</voices><measures>1</measures><fractions>1/0</fractions>",
+        "<voices>1</voices><measures>1</measures><fractions>half</fractions>",
+    ] {
+        assert_eq!(slurs(&xml.replacen(field, malformed, 1)), 0, "{malformed}");
+    }
 }
 
 #[cfg(feature = "mscz")]

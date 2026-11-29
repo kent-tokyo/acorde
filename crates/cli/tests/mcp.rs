@@ -41,7 +41,7 @@ fn fixtures() -> PathBuf {
 
 struct Client {
     child: Child,
-    stdin: ChildStdin,
+    stdin: Option<ChildStdin>,
     stdout: BufReader<ChildStdout>,
     next_id: u64,
 }
@@ -66,7 +66,7 @@ impl Client {
         let stdout = BufReader::new(child.stdout.take().expect("stdout"));
         let mut client = Self {
             child,
-            stdin,
+            stdin: Some(stdin),
             stdout,
             next_id: 0,
         };
@@ -84,8 +84,9 @@ impl Client {
     }
 
     fn send(&mut self, message: Value) {
-        writeln!(self.stdin, "{message}").expect("write request");
-        self.stdin.flush().expect("flush");
+        let stdin = self.stdin.as_mut().expect("stdin is open");
+        writeln!(stdin, "{message}").expect("write request");
+        stdin.flush().expect("flush");
     }
 
     fn request(&mut self, method: &str, params: Value) -> Value {
@@ -115,7 +116,18 @@ impl Client {
 }
 
 impl Drop for Client {
+    /// Closes stdin so the server shuts down on end of input, the way a real
+    /// MCP client ends a session, and kills it only if it does not exit.
+    /// A clean exit also lets coverage builds write the server's profile.
     fn drop(&mut self) {
+        drop(self.stdin.take());
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while std::time::Instant::now() < deadline {
+            if let Ok(Some(_)) = self.child.try_wait() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
         let _ = self.child.kill();
         let _ = self.child.wait();
     }

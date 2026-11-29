@@ -33,6 +33,12 @@ CLOSED_ENUMS = {
     "acorde_core::model::score::HarpPedalPosition",
     "acorde_core::model::validate::SpannerEndpoint",
     "acorde_core::model::notation::HairpinKind",
+    "acorde_analysis::key_profiles::KeyMode",
+    "acorde_analysis::neo_riemannian::ChromaticMediant",
+    "acorde_analysis::neo_riemannian::HexatonicSystem",
+    "acorde_analysis::neo_riemannian::TriadQuality",
+    "acorde_analysis::serial::RowForm",
+    "acorde_analysis::set_theory::SetOrientation",
 }
 
 # Structs with fewer public fields than this are small value records, such as

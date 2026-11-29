@@ -12,13 +12,58 @@ Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extens
   `StyledText::new`, `NotationSpanner::new`, `MetronomeMark::new`, `ScaleVoiceRangeCmd::new` and
   `SpanMark::endpoints`, and
   `Default` on the score-model, command and glyph structs that consumers build. Small value
-  records such as `TimeSignature` and `NoteAddr` and five fixed enums such as `Step` stay
+  records such as `TimeSignature` and `NoteAddr` and eleven fixed enums such as `Step` stay
   exhaustive. [`docs/api-extensibility.md`](docs/api-extensibility.md) lists every type.
 - Move the arrangement modules of `acorde-core` behind the `unstable-arrangement` feature (#497).
   `acorde` forwards the feature; `acorde-wasm` has it and enables it in `full` and `viewer`; the CLI always
   enables it. Items behind it carry no SemVer promise. `expand_harmony` stays stable.
 - The CI SemVer check now covers the stable surface only.
 
+- MusicXML export writes a coda sign with `<sound coda="yes"/>` instead of
+  `tocoda`, so it no longer reads back as a "To Coda" jump.
+- ABC import reads `V:` `name=`/`nm=` without matching inside `subname=`/`snm=`;
+  `V:2 nm="Bass" subname="B."` used to name the part "B.".
+- `ScoreEngine::append_history_extension` (and the WASM binding) returns 0 for a
+  history identical to the local one instead of `HistoryNotAppendable`.
+- PAE import reports a tuplet or `!…!` figure left open at a barline
+  (`pae.unsupported-tuplet`, `pae.unsupported-repeat`) instead of applying it
+  to notes of the next bar.
+- MusicXML and MuseScore import read a mark written `<a></a>` like `<a/>`.
+  Dynamics (`<f></f>`), grace notes, repeat barlines, tuplets, lyric extenders,
+  staff groups and MIDI programs written that way were dropped or rejected.
+  An empty `<voice/>` is now rejected like `<voice></voice>`, and an empty
+  MuseScore `workTitle` keeps the default title in both forms.
+- MEI import and export keep dashed and dotted barlines (`dashed`, `dotted`),
+  which export used to write as single barlines. MEI export reports a
+  left-hand tap, which it writes as `tap`, under `/score/part/N/left-hand-taps`.
+- ABC export reports octave and percussion clefs, which it writes as plain
+  treble or bass clefs, under `/score/part/N/staff/M/clef`, and ottava lines,
+  which it drops, under `/score/part/N/ottavas`.
+- Analysis adds 57 jSymbolic features (pitch, melodic, rhythm in seconds,
+  meter and texture) computed as music21 computes them
+  (`extract_features`, CLI `acorde analyze-features`), neo-Riemannian triad
+  transformations (`Triad`: P, L, R, N, S, chromatic and disjunct mediants,
+  hexatonic cycles, shortest PLR path) and twelve-tone rows (`ToneRow`:
+  transformations, matrix, transformation search, all-interval test,
+  combinatoriality). All agree with music21 10.5.2
+  ([music21 parity](docs/music21-analysis-parity.md)).
+- Analysis adds the five music21 key profiles (`KeyProfile`: Krumhansl–
+  Kessler, Aarden–Essen, simple weights, Bellman–Budge, Temperley–Kostka–
+  Payne) with all 24 correlations, windowed key analysis
+  (`windowed_key_analysis`) and smoothed per-measure keys (`floating_keys`).
+  CLI: `acorde analyze-key-profile`. On 60 Bach chorales every distribution,
+  correlation and window agrees with music21 10.5.2
+  ([music21 parity](docs/music21-analysis-parity.md)).
+- Analysis adds pitch-class set theory (`PitchClassSet`, `SetClass`): Forte
+  normal order, prime form, set-class names such as `3-11B` and `4-Z15A`,
+  interval vectors, Z partners and invariance. All results agree with
+  music21 10.5.2 on every one of the 4,095 non-empty sets. `chordify` reduces
+  a score to sounding slices and `analyze_set_classes` labels each one; the
+  CLI command is `acorde analyze-set-classes`. Slices agree with music21's
+  `chordify` on 4,758 of 4,758 slices in 60 Bach chorales
+  ([music21 parity](docs/music21-analysis-parity.md)).
+- `ValidationError` and `ValidationWarning` implement `Display`, with the same
+  1-based messages `acorde validate` prints; the CLI now uses them.
 - MusicXML import gives a note inside nested tuplet brackets the length its
   `<duration>` says when its `<time-modification>` names one level only; such
   notes no longer change length on round-trip (#509).

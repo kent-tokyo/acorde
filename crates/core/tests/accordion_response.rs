@@ -269,3 +269,43 @@ fn phrase_ending_rest_rejects_ambiguous_repeat_and_missing_next_note_atomically(
     assert!(result.fills.is_empty());
     assert_eq!(result.arrangement.diagnostics[0].measure_index, Some(0));
 }
+
+/// Each selection the response filler cannot honor returns no score and one named code.
+#[test]
+fn response_selections_it_cannot_honor_are_refused_with_a_code() {
+    let refuse = |score: &Score, accompaniment, rests: Vec<NoteAddr>| {
+        let result = arrange_with_response_fills(
+            score,
+            accompaniment,
+            AccordionResponseOptions { rest_notes: rests },
+        );
+        assert!(result.arrangement.score.is_none());
+        assert!(result.fills.is_empty());
+        result.arrangement.diagnostics[0].code.clone()
+    };
+    let (score, accompaniment) = fixture();
+    let too_many = (0..513).map(|_| rest_address(0)).collect();
+    assert_eq!(
+        refuse(&score, accompaniment.clone(), too_many),
+        "response-input-limit"
+    );
+    assert_eq!(
+        refuse(&score, accompaniment.clone(), vec![rest_address(5)]),
+        "response-address"
+    );
+    let mut off_melody = rest_address(0);
+    off_melody.note = 7;
+    assert_eq!(
+        refuse(&score, accompaniment.clone(), vec![off_melody]),
+        "response-rest"
+    );
+
+    // The melody steps down to middle C: no response tone in 60..=84 sits below it.
+    let (mut low, accompaniment) = fixture();
+    low.parts[0].staves[0].measures[0].voices[0][2] =
+        Note::new(Pitch::from_midi(60, false), Duration::Quarter);
+    assert_eq!(
+        refuse(&low, accompaniment.clone(), vec![rest_address(0)]),
+        "response-range"
+    );
+}

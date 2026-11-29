@@ -308,3 +308,139 @@ fn per_measure_density_limit_is_respected() {
     assert_eq!(result.insertion.insertions.len(), 1);
     assert_eq!(result.insertion.insertions[0].source_anchor.note, 0);
 }
+
+fn chord_of(root: &str, kind: &str, numerator: u32) -> ChordPlanEntry {
+    let mut entry = chord(0, numerator, 4, root);
+    entry.chord =
+        serde_json::from_value(serde_json::json!({"root": root, "kind": kind, "bass": null}))
+            .unwrap();
+    entry
+}
+
+fn passing_score() -> Score {
+    let mut score = Score::new("tones", 120, 2, 4, 0, 1);
+    score.parts[0].staves[0].measures[0].voices[0] = vec![
+        note(Step::C, Duration::Quarter),
+        note(Step::E, Duration::Quarter),
+    ];
+    score
+}
+
+fn plan(entries: Vec<ChordPlanEntry>) -> MelodicInsertionContext {
+    MelodicInsertionContext {
+        chord_plan: Some(ChordPlan {
+            contract_version: 1,
+            entries,
+        }),
+        ..Default::default()
+    }
+}
+
+/// The passing D between C and E is called a chord tone exactly when the chord at the
+/// insertion beat spells a D, across every chord root and quality the context supports.
+#[test]
+fn passing_tone_is_a_chord_tone_only_under_chords_that_contain_it() {
+    let score = passing_score();
+    for (root, kind, contains_d) in [
+        ("D", "minor", true),
+        ("G", "dominant", true),
+        ("G", "dominant-seventh", true),
+        ("B", "diminished", true),
+        ("Bb", "augmented", true),
+        ("Eb", "major-seventh", true),
+        ("E", "minor-seventh", true),
+        ("E", "half-diminished", true),
+        ("F", "diminished-seventh", true),
+        ("F#", "minor", false),
+        ("A", "major", false),
+        ("C", "major", false),
+    ] {
+        let result = insert_melodic_notes_with_context(
+            &score,
+            options(1),
+            &plan(vec![chord_of(root, kind, 0)]),
+        );
+        let d = result
+            .candidates
+            .iter()
+            .find(|c| c.pitch.to_midi() == 74)
+            .unwrap_or_else(|| panic!("{root} {kind}: {:?}", result.candidates));
+        assert_eq!(
+            d.reason_codes.contains(&"chord-tone".into()),
+            contains_d,
+            "{root} {kind}: {:?}",
+            d.reason_codes
+        );
+    }
+}
+
+/// A chord the context cannot spell, or no chord at the insertion beat, withholds that
+/// insertion, and the first diagnostic names why at its measure instead of guessing.
+#[test]
+fn unspellable_or_missing_harmony_withholds_the_insertion() {
+    let score = passing_score();
+    for (entries, code) in [
+        (vec![chord_of("H", "major", 0)], "unsupported-harmony"),
+        (vec![chord_of("C##", "major", 0)], "unsupported-harmony"),
+        (
+            vec![chord_of("C", "suspended-fourth", 0)],
+            "unsupported-harmony",
+        ),
+        (vec![chord_of("C", "major", 4)], "uncovered-harmony"),
+    ] {
+        let result = insert_melodic_notes_with_context(&score, options(1), &plan(entries));
+        assert!(result.insertion.insertions.is_empty(), "{code}");
+        let first = &result.insertion.diagnostics[0];
+        assert_eq!((first.code.as_str(), first.measure), (code, Some(0)));
+    }
+}
+
+/// Requests that name something the score does not have, or limits outside the contract,
+/// are refused as a whole with no output score.
+#[test]
+fn malformed_requests_and_contexts_are_refused_without_a_score() {
+    use acorde_core::MelodicInsertionOutcome::Invalid;
+    let score = passing_score();
+    type Edit = fn(&mut MelodicInsertionOptions);
+    let option_cases: [(Edit, &str); 6] = [
+        (|o| o.min_midi = 97, "invalid-options"),
+        (|o| o.max_leap_semitones = 0, "invalid-options"),
+        (|o| o.key.mode = "dorian".into(), "invalid-options"),
+        (|o| o.end_measure = 0, "invalid-options"),
+        (|o| o.part = 3, "invalid-address"),
+        (|o| o.voice = 4, "invalid-address"),
+    ];
+    for (edit, code) in option_cases {
+        let mut request = options(1);
+        edit(&mut request);
+        let plain = insert_melodic_notes(&score, request.clone());
+        assert!(plain.score.is_none(), "{code}");
+        assert_eq!(plain.diagnostics[0].code, code);
+    }
+    let mut past_end = options(1);
+    past_end.end_measure = 2;
+    assert_eq!(
+        insert_melodic_notes(&score, past_end).diagnostics[0].code,
+        "invalid-address"
+    );
+
+    let mut wrong_version = plan(vec![chord_of("C", "major", 0)]);
+    wrong_version.chord_plan.as_mut().unwrap().contract_version = 99;
+    let unordered = plan(vec![chord_of("C", "major", 2), chord_of("G", "major", 0)]);
+    let too_dense = MelodicInsertionContext {
+        max_insertions_per_measure: Some(17),
+        ..Default::default()
+    };
+    let late_key = MelodicInsertionContext {
+        local_keys: vec![MelodicLocalKey {
+            start_measure: 1,
+            key: KeySignature::default(),
+        }],
+        ..Default::default()
+    };
+    for context in [wrong_version, unordered, too_dense, late_key] {
+        let result = insert_melodic_notes_with_context(&score, options(1), &context);
+        assert_eq!(result.outcome, Invalid);
+        assert_eq!(result.insertion.diagnostics[0].code, "invalid-context");
+    }
+}

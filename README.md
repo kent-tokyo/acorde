@@ -117,7 +117,7 @@ Start with the [documentation guide](docs/README.md) for current contracts and
 [notation coverage matrix](docs/notation-coverage.md),
 [migration notes](docs/migrations.md), [browser contract](docs/browser-rendering.md), and
 [PDF export boundary](docs/pdf-export.md). For music-analysis comparisons,
-use the [source-positioned evaluation contract](docs/analysis-evaluation.md)
+use the [music21 analysis parity table](docs/music21-analysis-parity.md), the [source-positioned evaluation contract](docs/analysis-evaluation.md)
 and its task-specific evidence before making a music21 parity claim.
 
 The [Japanese overview](README_ja.md), [Chinese overview](README_zh.md),

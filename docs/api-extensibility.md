@@ -9,7 +9,7 @@ stable surface honest. The consumer-side changes are in the
 
 The per-type list is generated, not hand-written:
 [`api-extensibility.json`](api-extensibility.json) holds one row per publicly reachable struct or
-enum in the eight library crates (885 types at 3.0.0). Each row gives the path, the source location,
+enum in the eight library crates (904 types at 3.0.0). Each row gives the path, the source location,
 the tier, the decision, the field or variant count, and whether a `Default` impl or a constructor
 exists. To change a decision, change the rules or the lists in
 [`scripts/api_extensibility_inventory.py`](../scripts/api_extensibility_inventory.py) and
@@ -19,7 +19,7 @@ regenerate. The command is in the script's docstring.
 
 | Type | Decision | Reason |
 | --- | --- | --- |
-| Enum in `CLOSED_ENUMS` | `closed`: stays exhaustive | Its variant set is fixed, such as the seven pitch steps or start/end. Consumers benefit from exhaustive `match`. |
+| Enum in `CLOSED_ENUMS` | `closed`: stays exhaustive | Its variant set is fixed, such as the seven pitch steps, start/end, or the four twelve-tone row forms. Consumers benefit from exhaustive `match`. |
 | Any other enum, including every error enum | `non-exhaustive` | Variants have been added in minor and patch releases (for example `PrintLayoutError` and `HarmonyGrooveStandardBassError` in 2.0.1). |
 | Struct with fewer than 5 public fields, or in `EXHAUSTIVE_RECORDS` | `small-record`: stays exhaustive | Small value records such as `TimeSignature`, `TupletInfo` and `NoteAddr` rarely grow, and consumers build them with literals. |
 | Larger struct with only public fields, plus `Default` or a constructor | `non-exhaustive` | Consumers build it from `Default` or the constructor and then set fields. |
@@ -35,11 +35,11 @@ attribute.
 
 | Tier | Kind | Decision | Count |
 | --- | --- | --- | ---: |
-| stable | enum | already-non-exhaustive | 132 |
-| stable | enum | closed | 5 |
-| stable | struct | already-non-exhaustive | 157 |
-| stable | struct | small-record | 196 |
-| stable | struct | no-action | 14 |
+| stable | enum | already-non-exhaustive | 135 |
+| stable | enum | closed | 11 |
+| stable | struct | already-non-exhaustive | 158 |
+| stable | struct | small-record | 203 |
+| stable | struct | no-action | 16 |
 | experimental | enum | already-non-exhaustive | 9 |
 | experimental | enum | non-exhaustive | 69 |
 | experimental | struct | non-exhaustive | 7 |

@@ -5962,12 +5962,7 @@ mod wasm_tests {
         let mut score = Score::new("preflight", 120, 4, 4, 0, 1);
         score.parts[0].staves[0].measures[0]
             .texts
-            .push({
-                let mut value = acorde_core::StyledText::default();
-                value.style = acorde_core::TextStyle::Expression;
-                value.text = "bad\u{1}".to_string();
-                value
-            });
+            .push(acorde_core::StyledText::new(acorde_core::TextStyle::Expression, "bad\u{1}".to_string()));
         let score_json = serde_json::to_string(&score).unwrap();
         let report = render_preflight(&score_json).unwrap();
         assert!(report.contains("InvalidXmlCharacter"));

@@ -318,6 +318,81 @@ mod tests {
         );
     }
 
+    /// Every chord quality the realizer knows, voiced over C4, as semitones above the root.
+    #[test]
+    fn each_chord_kind_sounds_its_own_intervals_above_the_root() {
+        for (kind, intervals) in [
+            ("", &[0, 4, 7][..]),
+            ("augmented", &[0, 4, 8]),
+            ("diminished", &[0, 3, 6]),
+            ("major-seventh", &[0, 4, 7, 11]),
+            ("half-diminished", &[0, 3, 6, 10]),
+            ("augmented-seventh", &[0, 4, 8, 10]),
+            ("major-minor", &[0, 3, 7, 11]),
+            ("minor-major-seventh", &[0, 3, 7, 11]),
+            ("major-sixth", &[0, 4, 7, 9]),
+            ("minor-sixth", &[0, 3, 7, 9]),
+            ("dominant-ninth", &[0, 4, 7, 10, 14]),
+            ("major-ninth", &[0, 4, 7, 11, 14]),
+            ("minor-ninth", &[0, 3, 7, 10, 14]),
+            ("dominant-11th", &[0, 4, 7, 10, 14, 17]),
+            ("major-11th", &[0, 4, 7, 11, 14, 17]),
+            ("minor-11th", &[0, 3, 7, 10, 14, 17]),
+            ("dominant-13th", &[0, 4, 7, 10, 14, 21]),
+            ("major-13th", &[0, 4, 7, 11, 14, 21]),
+            ("minor-13th", &[0, 3, 7, 10, 14, 21]),
+            ("suspended-second", &[0, 2, 7]),
+            ("suspended-fourth", &[0, 5, 7]),
+            ("power", &[0, 7]),
+            ("major-add9", &[0, 4, 7, 14]),
+            ("minor-add9", &[0, 3, 7, 14]),
+            ("dominant-flat-five", &[0, 4, 6, 10]),
+            ("dominant-sharp-five", &[0, 4, 8, 10]),
+        ] {
+            let pitches = realize_chord(&chord("C", kind, None), 4).expect(kind);
+            let sounding: Vec<i16> = pitches.iter().map(|p| p.to_midi() - 60).collect();
+            assert_eq!(sounding, intervals, "{kind}");
+        }
+        assert!(realize_chord(&chord("C", "pedal", None), 4).is_none());
+        assert!(realize_chord(&chord("H", "major", None), 4).is_none());
+    }
+
+    /// MusicXML degrees add, raise or remove a tone, and the altered tone keeps its letter.
+    #[test]
+    fn chord_degrees_add_alter_and_subtract_tones() {
+        let with_degrees = |kind: &str, degrees: serde_json::Value| -> ChordSymbol {
+            serde_json::from_value(serde_json::json!({
+                "root": "C", "kind": kind, "bass": null, "degrees": degrees,
+            }))
+            .expect("chord symbol with degrees")
+        };
+        let voiced = |c: ChordSymbol| names(&realize_chord(&c, 4).expect("known kind"));
+        // C7(b9): the added ninth is lowered to D-flat.
+        assert_eq!(
+            voiced(with_degrees(
+                "dominant",
+                serde_json::json!([{"value": 9, "alter": -1, "kind": "add"}])
+            )),
+            ["C4", "E4", "G4", "Bb4", "Db5"]
+        );
+        // C7#5 written as an alteration: G becomes G-sharp, not A-flat.
+        assert_eq!(
+            voiced(with_degrees(
+                "dominant",
+                serde_json::json!([{"value": 5, "alter": 1, "kind": "alter"}])
+            )),
+            ["C4", "E4", "G#4", "Bb4"]
+        );
+        // C7 no 3.
+        assert_eq!(
+            voiced(with_degrees(
+                "dominant",
+                serde_json::json!([{"value": 3, "alter": 0, "kind": "subtract"}])
+            )),
+            ["C4", "G4", "Bb4"]
+        );
+    }
+
     #[test]
     fn realize_writes_chords_that_last_until_the_next_symbol() {
         // Bar 1: C at beat 1, G7 at beat 3. Bar 2 has no symbol, so G7 holds; bar 3: F.

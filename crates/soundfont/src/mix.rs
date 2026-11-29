@@ -450,7 +450,7 @@ pub fn render_offline_mix_wav_full_sf2(
     })
 }
 
-#[cfg(all(test, feature = "full-sf2"))]
+#[cfg(test)]
 #[allow(dead_code)]
 #[path = "../../../tests/fixtures/arrangement/rhythm_section.rs"]
 mod fixture;
@@ -569,5 +569,98 @@ mod tests {
         assert!(peak > 1.0);
         assert!(clipped);
         assert!(cutoff);
+    }
+}
+
+#[cfg(test)]
+mod native_tests {
+    use acorde_core::{
+        OfflineRenderRequest, PlaybackOptions, arrange_rhythm_section,
+        build_offline_render_manifest,
+    };
+
+    use super::*;
+
+    /// A single-piano font: every event is routed to program 0 so the native renderer finds it.
+    const SF2: &[u8] = include_bytes!("../../../tests/fixtures/UprightPianoKW-small-20190703.sf2");
+
+    fn input() -> (OfflineRenderManifest, usize) {
+        let source = fixture::source();
+        let arranged = arrange_rhythm_section(&source, &fixture::request(false)).unwrap();
+        let manifest =
+            build_offline_render_manifest(&arranged.score, &PlaybackOptions::default(), &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 8_000;
+                value.channels = 2;
+                value.release_tail_millis = 250;
+                value
+            })
+            .unwrap();
+        let mut manifest = manifest;
+        for event in manifest.events.iter_mut().chain(
+            manifest
+                .frame_events
+                .iter_mut()
+                .map(|frame| &mut frame.event),
+        ) {
+            event.program = 0;
+            event.channel = 0;
+        }
+        (manifest, arranged.kick_part)
+    }
+
+    #[test]
+    fn native_disabled_mix_matches_native_wav_and_each_effect_changes_it() {
+        let (manifest, kick_part) = input();
+        let base = render_offline_mix_wav(&manifest, SF2, &MixRenderConfig::default()).unwrap();
+        assert_eq!(base.wav, crate::render_offline_wav(&manifest, SF2).unwrap());
+        assert_eq!(base.report.soundfont_sha256, sha256(SF2));
+        assert_eq!(base.report.wav_sha256, sha256(&base.wav));
+
+        let variants = [
+            MixRenderConfig {
+                detune: Some(DetuneConfig {
+                    cents: 12,
+                    wet: 0.35,
+                }),
+                ..Default::default()
+            },
+            MixRenderConfig {
+                reverb: Some(ReverbConfig {
+                    room_ms: 45,
+                    feedback: 0.55,
+                    wet: 0.25,
+                }),
+                ..Default::default()
+            },
+            MixRenderConfig {
+                sidechain: Some(SidechainConfig {
+                    kick_part_index: kick_part,
+                    kick_frames: kick_frames(&manifest, kick_part),
+                    depth: 0.6,
+                    release_ms: 250,
+                }),
+                ..Default::default()
+            },
+        ];
+        for config in variants {
+            let result = render_offline_mix_wav(&manifest, SF2, &config).unwrap();
+            assert_eq!(result.wav.len(), base.wav.len());
+            assert_ne!(result.wav, base.wav, "{config:?}");
+            assert_eq!(result.report.config, config);
+        }
+        let invalid = MixRenderConfig {
+            sidechain: Some(SidechainConfig {
+                kick_part_index: kick_part,
+                kick_frames: vec![1],
+                depth: 0.6,
+                release_ms: 250,
+            }),
+            ..Default::default()
+        };
+        assert!(matches!(
+            render_offline_mix_wav(&manifest, SF2, &invalid),
+            Err(Error::InvalidConfig)
+        ));
     }
 }

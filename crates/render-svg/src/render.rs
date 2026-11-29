@@ -12166,29 +12166,9 @@ fn render_text_articulation(
     dir: f32,
     space: f32,
 ) {
+    // Only the trill and tremolo marks are drawn as text; the caller draws the others.
     let (class, label) = match articulation {
-        acorde_core::Articulation::Fermata => ("acorde-fermata", "fermata".to_owned()),
         acorde_core::Articulation::Trill => ("acorde-articulation acorde-trill", "tr".to_owned()),
-        acorde_core::Articulation::Mordent => (
-            "acorde-articulation acorde-ornament acorde-mordent",
-            "mordent".to_owned(),
-        ),
-        acorde_core::Articulation::InvertedMordent => (
-            "acorde-articulation acorde-ornament acorde-inverted-mordent",
-            "inv. mordent".to_owned(),
-        ),
-        acorde_core::Articulation::Turn => (
-            "acorde-articulation acorde-ornament acorde-turn",
-            "turn".to_owned(),
-        ),
-        acorde_core::Articulation::InvertedTurn => (
-            "acorde-articulation acorde-ornament acorde-inverted-turn",
-            "inv. turn".to_owned(),
-        ),
-        acorde_core::Articulation::Shake => (
-            "acorde-articulation acorde-ornament acorde-shake",
-            "shake".to_owned(),
-        ),
         acorde_core::Articulation::Tremolo(level) => (
             "acorde-articulation acorde-ornament acorde-tremolo",
             format!("tremolo {level}"),

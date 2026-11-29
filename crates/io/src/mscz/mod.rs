@@ -133,7 +133,6 @@ const MAX_ELEMENTS: usize = 500_000;
 const MAX_MSCZ_COMPRESSED: usize = 64 * 1024 * 1024;
 const MAX_MSCZ_ENTRIES: usize = 1024;
 /// MuseScore elements outside the imported subset.
-const UNSUPPORTED_MSCX_ELEMENTS: &[&str] = &[];
 const MIN_HARMONY_TPC: i32 = 6;
 const MAX_HARMONY_TPC: i32 = 26;
 
@@ -177,7 +176,7 @@ pub fn parse_mscz(data: &[u8]) -> Result<Score, Error> {
     parse_mscx(&mscx)
 }
 
-fn extract_mscx_bytes(data: &[u8]) -> Result<String, Error> {
+pub(crate) fn extract_mscx_bytes(data: &[u8]) -> Result<String, Error> {
     if data.len() < 4 {
         return Err(Error::Zip("data too short to be a ZIP file".into()));
     }
@@ -211,6 +210,33 @@ fn extract_mscx_bytes(data: &[u8]) -> Result<String, Error> {
     }
     extract_mscx(&mut archive)
 }
+
+/// Elements the reader handles as empty elements, so `<a></a>` reads like `<a/>`.
+const EMPTY_FORM_ELEMENTS: &[&[u8]] = &[
+    b"Arpeggio",
+    b"Bend",
+    b"HammerOn",
+    b"PullOff",
+    b"Slide",
+    b"Staff",
+    b"Tremolo",
+    b"acciaccatura",
+    b"appoggiatura",
+    b"bracket",
+    b"channelSwitch",
+    b"endTuplet",
+    b"grace16",
+    b"grace32",
+    b"grace4",
+    b"grace64",
+    b"grace8",
+    b"next",
+    b"offset",
+    b"prev",
+    b"program",
+    b"startRepeat",
+    b"voice",
+];
 
 /// Parse a MuseScore 3.x/.4.x .mscx XML string into a Score.
 pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
@@ -528,11 +554,11 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
 
     // Accumulated text for the current element
     let mut text = String::new();
-    let mut buf = Vec::new();
 
     loop {
-        buf.clear();
-        match reader.read_event_into(&mut buf) {
+        match crate::xml_events::read_event(&mut reader, xml.as_bytes(), |name| {
+            EMPTY_FORM_ELEMENTS.contains(&name)
+        }) {
             Ok(Event::Eof) => break,
             Err(e) => return Err(Error::Xml(e.to_string())),
             Ok(Event::DocType(_)) => {
@@ -1290,7 +1316,10 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                     // Metadata
                     "metaTag" if in_meta_tag => {
                         match meta_tag_name.as_str() {
-                            "workTitle" | "title" => metadata.title = t.to_string(),
+                            // An empty title keeps the default, as `<metaTag name="workTitle"/>` does.
+                            "workTitle" | "title" if !t.is_empty() => {
+                                metadata.title = t.to_string()
+                            }
                             "composer" => metadata.composer = t.to_string(),
                             "lyricist" => metadata.lyricist = t.to_string(),
                             "copyright" => metadata.copyright = t.to_string(),
@@ -1415,24 +1444,8 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                     }
 
                     // Staff close
+                    // A tab StaffType's tablature is recorded when the StaffType closes.
                     "Staff" if current_staff_id.is_some() && !in_measure => {
-                        let sid = current_staff_id.unwrap_or(1);
-                        if staff_type_is_tab {
-                            let lines = staff_type_lines.max(1);
-                            let mut tuning = std::mem::take(&mut staff_tuning);
-                            tuning.truncate(lines as usize);
-                            if tuning.len() < lines as usize {
-                                tuning.resize(lines as usize, 0);
-                            }
-                            staff_tablature.insert(
-                                sid,
-                                TablatureConfig {
-                                    lines,
-                                    tuning_midi: tuning,
-                                    capo: 0,
-                                },
-                            );
-                        }
                         current_staff_id = None;
                     }
 
@@ -2756,14 +2769,6 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     ));
                     diagnostics.push(diagnostic);
                 }
-                if UNSUPPORTED_MSCX_ELEMENTS.contains(&name.as_str()) {
-                    let mut diagnostic = Diagnostic::warning(
-                        format!("mscx.unsupported-element.{name}"),
-                        format!("MSCX element '{name}' is outside acorde's supported subset"),
-                    );
-                    diagnostic.source_location = Some(format!("/{}", path.join("/")));
-                    diagnostics.push(diagnostic);
-                }
             }
             Ok(Event::Text(event))
                 if ignored_score_depth.is_none() && harmony_function_path.is_some() =>
@@ -2830,16 +2835,6 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                         attr_str(&event, b"voice").unwrap_or_else(|| "0".into()),
                         attr_str(&event, b"name").unwrap_or_default()
                     ));
-                    diagnostics.push(diagnostic);
-                }
-                if UNSUPPORTED_MSCX_ELEMENTS.contains(&name.as_str()) {
-                    let mut element_path = path.clone();
-                    element_path.push(name.clone());
-                    let mut diagnostic = Diagnostic::warning(
-                        format!("mscx.unsupported-element.{name}"),
-                        format!("MSCX element '{name}' is outside acorde's supported subset"),
-                    );
-                    diagnostic.source_location = Some(format!("/{}", element_path.join("/")));
                     diagnostics.push(diagnostic);
                 }
             }
@@ -4832,6 +4827,38 @@ mod tests {
         assert!(note.grace_slash);
     }
 
+    /// A pretty-printer may put a line break inside an empty element (`<acciaccatura>
+    /// </acciaccatura>`); those marks read as they do written `<acciaccatura/>`.
+    #[test]
+    fn empty_marks_with_whitespace_inside_read_like_self_closing_ones() {
+        let compact = r#"<museScore version="4.70"><Score><Part id="1"><Staff id="1"/><Instrument id="violin"><Channel name="arco"><program value="40"/></Channel><Channel name="pizzicato"><program value="45"/></Channel></Instrument></Part><Staff id="1"><Measure><voice><StaffText><channelSwitch voice="0" name="pizzicato"/><offset x="-1.5" y="2.25"/><text>pizz.</text></StaffText><Chord><durationType>eighth</durationType><acciaccatura/><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord><Chord><durationType>eighth</durationType><appoggiatura/><Note><pitch>62</pitch><tpc>16</tpc></Note></Chord><Chord><durationType>whole</durationType><Note><pitch>64</pitch><tpc>18</tpc></Note></Chord></voice></Measure></Staff></Score></museScore>"#;
+        let padded = compact
+            .replace(
+                r#"<channelSwitch voice="0" name="pizzicato"/>"#,
+                "<channelSwitch voice=\"0\" name=\"pizzicato\">\n</channelSwitch>",
+            )
+            .replace(
+                r#"<offset x="-1.5" y="2.25"/>"#,
+                "<offset x=\"-1.5\" y=\"2.25\">\n</offset>",
+            )
+            .replace("<acciaccatura/>", "<acciaccatura>\n</acciaccatura>")
+            .replace("<appoggiatura/>", "<appoggiatura>\n</appoggiatura>");
+        assert_ne!(compact, padded);
+        for (label, xml) in [("compact", compact), ("padded", padded.as_str())] {
+            let score = parse_mscx(xml).unwrap_or_else(|e| panic!("{label}: {e}"));
+            let measure = &score.parts[0].staves[0].measures[0];
+            let notes = &measure.voices[0];
+            assert!(notes[0].is_grace && notes[0].grace_slash, "{label}");
+            assert!(notes[1].is_grace && !notes[1].grace_slash, "{label}");
+            assert!(!notes[2].is_grace, "{label}");
+            assert_eq!(measure.texts[0].offset_x, Some(-1.5), "{label}");
+            assert_eq!(measure.texts[0].offset_y, Some(2.25), "{label}");
+            let switches = &measure.channel_switches;
+            assert_eq!(switches.len(), 1, "{label}");
+            assert_eq!(switches[0].channel_name, "pizzicato", "{label}");
+        }
+    }
+
     // ── Feature J: Repeat barlines + Volta ───────────────────────────────────
 
     #[test]
@@ -5560,6 +5587,54 @@ mod tests {
         );
     }
 
+    /// A Harmony with neither a name nor a root, or with a child outside the display-label
+    /// subset, is reported at the Harmony, and an out-of-range MIDI channel at its field.
+    #[test]
+    fn structured_harmony_and_bad_midi_channels_are_source_located() {
+        for harmony in [
+            "<Harmony><harmonyInfo><placement>below</placement></harmonyInfo></Harmony>",
+            "<Harmony><harmonyInfo><name>7</name><root>14</root><play>0</play></harmonyInfo></Harmony>",
+        ] {
+            let xml = simple_mscx(&format!(
+                r#"<Measure number="1">{harmony}<Chord><durationType>whole</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord></Measure>"#
+            ));
+            let report = crate::parse_mscx_with_report(&xml).expect("structured Harmony parses");
+            let harmony_paths: Vec<_> = report
+                .diagnostics
+                .iter()
+                .filter(|diagnostic| diagnostic.code == "mscx.unsupported-element.Harmony")
+                .filter_map(|diagnostic| diagnostic.source_location.as_deref())
+                .collect();
+            assert_eq!(harmony_paths.len(), 1, "{harmony}");
+            assert!(
+                harmony_paths[0].ends_with("/Measure/Harmony"),
+                "{harmony_paths:?}"
+            );
+        }
+        for channel in ["16", "x"] {
+            let xml = simple_mscx(
+                r#"<Measure number="1"><Chord><durationType>whole</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord></Measure>"#,
+            )
+            .replace(
+                r#"<program value="0"/>"#,
+                &format!(r#"<program value="0"/><midiChannel>{channel}</midiChannel>"#),
+            );
+            let report = crate::parse_mscx_with_report(&xml).expect("bad channel parses");
+            let diagnostic = report
+                .diagnostics
+                .iter()
+                .find(|diagnostic| diagnostic.code == "mscx.invalid-midi-channel")
+                .unwrap_or_else(|| panic!("channel {channel} reported"));
+            assert_eq!(diagnostic.preserved_value.as_deref(), Some(channel));
+            assert!(
+                diagnostic
+                    .source_location
+                    .as_deref()
+                    .is_some_and(|path| path.ends_with("/Channel/midiChannel"))
+            );
+        }
+    }
+
     #[test]
     fn self_closing_mscx_harmony_function_is_source_located() {
         let xml = simple_mscx(
@@ -5762,6 +5837,111 @@ mod tests {
         assert!((voice[0].beats() - 1.0 / 3.0).abs() < 1e-9);
         let bad = xml.replace("1/12", "-1/12");
         assert!(parse_mscx(&bad).is_err());
+    }
+
+    /// A voice's cursor location must be a fraction of a whole note; anything else would put
+    /// the following notes at a guessed time, so the file is rejected and says why.
+    /// MuseScore stores a figured-bass prefix or suffix as a number; each one reads to its
+    /// MusicXML name and displays as the sign a figure shows.
+    #[test]
+    fn figured_bass_modifier_codes_read_to_their_names_and_signs() {
+        let expected = [
+            ("1", "double-flat", "bb"),
+            ("2", "flat", "b"),
+            ("3", "natural", "\u{266e}"),
+            ("4", "sharp", "#"),
+            ("5", "double-sharp", "##"),
+            ("6", "cross", "x"),
+            ("7", "backslash", "\\"),
+            ("8", "slash", "/"),
+        ];
+        for (code, name, sign) in expected {
+            let modifier = mscx_figured_bass_modifier(code);
+            assert_eq!(modifier.as_deref(), Some(name), "{code}");
+            assert_eq!(
+                mscx_figured_bass_display_modifier(modifier.as_deref()),
+                sign
+            );
+        }
+        for code in ["0", "9", "x"] {
+            assert_eq!(mscx_figured_bass_modifier(code), None, "{code}");
+        }
+        assert_eq!(mscx_figured_bass_display_modifier(None), "");
+    }
+
+    /// Each MuseScore duration and clef name reads to the model's nearest value; names the
+    /// model has no value for fall back to a quarter note and a treble clef.
+    #[test]
+    fn duration_and_clef_names_map_to_the_model() {
+        for (name, duration) in [
+            ("whole", Duration::Whole),
+            ("half", Duration::Half),
+            ("eighth", Duration::Eighth),
+            ("16th", Duration::Sixteenth),
+            ("32nd", Duration::ThirtySecond),
+            ("64th", Duration::SixtyFourth),
+            ("128th", Duration::HundredTwentyEighth),
+            ("1024th", Duration::HundredTwentyEighth),
+            ("longa", Duration::Longa),
+            ("breve", Duration::Breve),
+            ("measure", Duration::Whole),
+            ("unknown", Duration::Quarter),
+        ] {
+            assert_eq!(mscz_duration_type(name), duration, "{name}");
+        }
+        for (name, clef) in [
+            ("G8vb", Clef::Treble8vb),
+            ("G8va", Clef::Treble8va),
+            ("F8vb", Clef::Bass8vb),
+            ("F8va", Clef::Bass8va),
+            ("G15ma", Clef::Treble),
+            ("F_C", Clef::Bass),
+            ("C1", Clef::Soprano),
+            ("C2", Clef::MezzoSoprano),
+            ("C3", Clef::Alto),
+            ("C4", Clef::Tenor),
+            ("C5", Clef::Baritone),
+            ("F_B", Clef::Baritone),
+            ("TAB", Clef::Treble),
+            ("PERC", Clef::Percussion),
+            ("unknown", Clef::Treble),
+        ] {
+            assert_eq!(mscz_clef_type(name), clef, "{name}");
+        }
+    }
+
+    /// A tremolo subtype names its speed (`r8`, `c16`, ...); a buzz roll has no beams.
+    #[test]
+    fn tremolo_subtypes_give_their_beam_count() {
+        for (subtype, level) in [
+            ("buzzRoll", 0),
+            ("r8", 1),
+            ("c8", 1),
+            ("r16", 2),
+            ("C32", 3),
+            ("r64", 4),
+            ("unknown", 1),
+        ] {
+            assert_eq!(mscx_tremolo_level(subtype), level, "{subtype}");
+        }
+    }
+
+    #[test]
+    fn malformed_voice_locations_are_rejected_with_their_defect() {
+        for (fraction, message) in [
+            ("1", "invalid MSCX voice location fraction"),
+            ("a/4", "unsupported MSCX voice location offset"),
+            ("1/b", "invalid MSCX voice location denominator"),
+            ("1/0", "invalid MSCX voice location denominator"),
+        ] {
+            let xml = simple_mscx(&format!(
+                "<Measure number=\"1\"><voice><location><fractions>{fraction}</fractions></location>\
+                 <Chord><durationType>quarter</durationType><Note><pitch>60</pitch><tpc>14</tpc>\
+                 </Note></Chord></voice></Measure>"
+            ));
+            let error = parse_mscx(&xml).unwrap_err().to_string();
+            assert!(error.contains(message), "{fraction}: {error}");
+        }
     }
 
     #[test]

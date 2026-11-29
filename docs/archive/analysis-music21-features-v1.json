@@ -1,0 +1,1105 @@
+{
+ "tool": "scripts/compare_music21_features.py",
+ "bach_chorales_60": {
+  "music21": "10.5.2",
+  "features": 57,
+  "feature_scores": 3420,
+  "agree": 3374,
+  "per_feature": {
+   "MelodicIntervalHistogram": {
+    "id": "M1",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AverageMelodicInterval": {
+    "id": "M2",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MostCommonMelodicInterval": {
+    "id": "M3",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "DistanceBetweenMostCommonMelodicIntervals": {
+    "id": "M4",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MostCommonMelodicIntervalPrevalence": {
+    "id": "M5",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "RelativeStrengthOfMostCommonIntervals": {
+    "id": "M6",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "NumberOfCommonMelodicIntervals": {
+    "id": "M7",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AmountOfArpeggiation": {
+    "id": "M8",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "RepeatedNotes": {
+    "id": "M9",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "ChromaticMotion": {
+    "id": "m10",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "StepwiseMotion": {
+    "id": "M11",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MelodicThirds": {
+    "id": "M12",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MelodicFifths": {
+    "id": "M13",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MelodicTritones": {
+    "id": "M14",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MelodicOctaves": {
+    "id": "M15",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "DirectionOfMotion": {
+    "id": "m17",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "DurationOfMelodicArcs": {
+    "id": "M18",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "SizeOfMelodicArcs": {
+    "id": "M19",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "NoteDensity": {
+    "id": "R15",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AverageNoteDuration": {
+    "id": "R17",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "VariabilityOfNoteDuration": {
+    "id": "R18",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MaximumNoteDuration": {
+    "id": "R19",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MinimumNoteDuration": {
+    "id": "R20",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "StaccatoIncidence": {
+    "id": "R21",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AverageTimeBetweenAttacks": {
+    "id": "R22",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "VariabilityOfTimeBetweenAttacks": {
+    "id": "R23",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AverageTimeBetweenAttacksForEachVoice": {
+    "id": "R24",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AverageVariabilityOfTimeBetweenAttacksForEachVoice": {
+    "id": "R25",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "InitialTempo": {
+    "id": "R30",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "InitialTimeSignature": {
+    "id": "R31",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "CompoundOrSimpleMeter": {
+    "id": "R32",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "TripleMeter": {
+    "id": "R33",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "QuintupleMeter": {
+    "id": "R34",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "ChangesOfMeter": {
+    "id": "R35",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "Duration": {
+    "id": "R36",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MaximumNumberOfIndependentVoices": {
+    "id": "T1",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null,
+    "agree_without_split_chords": 60
+   },
+   "AverageNumberOfIndependentVoices": {
+    "id": "T2",
+    "scores": 60,
+    "agree": 37,
+    "first_difference": {
+     "path": "bwv1.6.musicxml",
+     "music21": [
+      4.878787878787879
+     ],
+     "acorde": [
+      5.0
+     ]
+    },
+    "agree_without_split_chords": 60
+   },
+   "VariabilityOfNumberOfIndependentVoices": {
+    "id": "T3",
+    "scores": 60,
+    "agree": 37,
+    "first_difference": {
+     "path": "bwv1.6.musicxml",
+     "music21": [
+      0.6304195696458591
+     ],
+     "acorde": [
+      0.0
+     ]
+    },
+    "agree_without_split_chords": 60
+   },
+   "MostCommonPitchPrevalence": {
+    "id": "P1",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MostCommonPitchClassPrevalence": {
+    "id": "P2",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "RelativeStrengthOfTopPitches": {
+    "id": "P3",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "RelativeStrengthOfTopPitchClasses": {
+    "id": "P4",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "IntervalBetweenStrongestPitches": {
+    "id": "P5",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "IntervalBetweenStrongestPitchClasses": {
+    "id": "P6",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "NumberOfCommonPitches": {
+    "id": "P7",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "PitchVariety": {
+    "id": "P8",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "PitchClassVariety": {
+    "id": "P9",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "Range": {
+    "id": "P10",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MostCommonPitch": {
+    "id": "P11",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "PrimaryRegister": {
+    "id": "P12",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "ImportanceOfBassRegister": {
+    "id": "P13",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "ImportanceOfMiddleRegister": {
+    "id": "P14",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "ImportanceOfHighRegister": {
+    "id": "P15",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MostCommonPitchClass": {
+    "id": "P16",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "BasicPitchHistogram": {
+    "id": "P19",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "PitchClassDistribution": {
+    "id": "P20",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "FifthsPitchHistogram": {
+    "id": "P21",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   }
+  }
+ },
+ "repository_fixtures": {
+  "music21": "10.5.2",
+  "features": 57,
+  "feature_scores": 1254,
+  "agree": 1231,
+  "per_feature": {
+   "MelodicIntervalHistogram": {
+    "id": "M1",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0.0,
+      0.0,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "acorde": [
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "AverageMelodicInterval": {
+    "id": "M2",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      3.5
+     ],
+     "acorde": [
+      13.5
+     ]
+    }
+   },
+   "MostCommonMelodicInterval": {
+    "id": "M3",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "DistanceBetweenMostCommonMelodicIntervals": {
+    "id": "M4",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      1
+     ],
+     "acorde": [
+      3.0
+     ]
+    }
+   },
+   "MostCommonMelodicIntervalPrevalence": {
+    "id": "M5",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "RelativeStrengthOfMostCommonIntervals": {
+    "id": "M6",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "NumberOfCommonMelodicIntervals": {
+    "id": "M7",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "AmountOfArpeggiation": {
+    "id": "M8",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0.5
+     ],
+     "acorde": null
+    }
+   },
+   "RepeatedNotes": {
+    "id": "M9",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "ChromaticMotion": {
+    "id": "m10",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "StepwiseMotion": {
+    "id": "M11",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "MelodicThirds": {
+    "id": "M12",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0.5
+     ],
+     "acorde": [
+      0.0
+     ]
+    }
+   },
+   "MelodicFifths": {
+    "id": "M13",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "MelodicTritones": {
+    "id": "M14",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "MelodicOctaves": {
+    "id": "M15",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "DirectionOfMotion": {
+    "id": "m17",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "DurationOfMelodicArcs": {
+    "id": "M18",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0
+     ],
+     "acorde": [
+      2.0
+     ]
+    }
+   },
+   "SizeOfMelodicArcs": {
+    "id": "M19",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0
+     ],
+     "acorde": [
+      12.0
+     ]
+    }
+   },
+   "NoteDensity": {
+    "id": "R15",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "AverageNoteDuration": {
+    "id": "R17",
+    "scores": 22,
+    "agree": 20,
+    "first_difference": {
+     "path": "issue_476_musescore475_lesson.musicxml",
+     "music21": [
+      0.7013091103392974
+     ],
+     "acorde": [
+      0.7253539941223597
+     ]
+    }
+   },
+   "VariabilityOfNoteDuration": {
+    "id": "R18",
+    "scores": 22,
+    "agree": 20,
+    "first_difference": {
+     "path": "issue_476_musescore475_lesson.musicxml",
+     "music21": [
+      0.235590784772093
+     ],
+     "acorde": [
+      0.26202304629886514
+     ]
+    }
+   },
+   "MaximumNoteDuration": {
+    "id": "R19",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "multipart.musicxml",
+     "music21": [
+      1.0
+     ],
+     "acorde": [
+      1.5
+     ]
+    }
+   },
+   "MinimumNoteDuration": {
+    "id": "R20",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "StaccatoIncidence": {
+    "id": "R21",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "AverageTimeBetweenAttacks": {
+    "id": "R22",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "issue_476_musescore475_lesson.musicxml",
+     "music21": [
+      0.6048387096774194
+     ],
+     "acorde": [
+      0.5813953488372093
+     ]
+    }
+   },
+   "VariabilityOfTimeBetweenAttacks": {
+    "id": "R23",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "issue_476_musescore475_lesson.musicxml",
+     "music21": [
+      0.19695723639547585
+     ],
+     "acorde": [
+      0.19707762776137838
+     ]
+    }
+   },
+   "AverageTimeBetweenAttacksForEachVoice": {
+    "id": "R24",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0.875
+     ],
+     "acorde": [
+      0.75
+     ]
+    }
+   },
+   "AverageVariabilityOfTimeBetweenAttacksForEachVoice": {
+    "id": "R25",
+    "scores": 22,
+    "agree": 20,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0.125
+     ],
+     "acorde": [
+      0.0
+     ]
+    }
+   },
+   "InitialTempo": {
+    "id": "R30",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "InitialTimeSignature": {
+    "id": "R31",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "CompoundOrSimpleMeter": {
+    "id": "R32",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "TripleMeter": {
+    "id": "R33",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "QuintupleMeter": {
+    "id": "R34",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "ChangesOfMeter": {
+    "id": "R35",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "Duration": {
+    "id": "R36",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "MaximumNumberOfIndependentVoices": {
+    "id": "T1",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null,
+    "agree_without_split_chords": 21
+   },
+   "AverageNumberOfIndependentVoices": {
+    "id": "T2",
+    "scores": 22,
+    "agree": 19,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      1.75
+     ],
+     "acorde": [
+      2.0
+     ]
+    },
+    "agree_without_split_chords": 19
+   },
+   "VariabilityOfNumberOfIndependentVoices": {
+    "id": "T3",
+    "scores": 22,
+    "agree": 19,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0.4330127018922193
+     ],
+     "acorde": [
+      0.0
+     ]
+    },
+    "agree_without_split_chords": 19
+   },
+   "MostCommonPitchPrevalence": {
+    "id": "P1",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "MostCommonPitchClassPrevalence": {
+    "id": "P2",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "RelativeStrengthOfTopPitches": {
+    "id": "P3",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "RelativeStrengthOfTopPitchClasses": {
+    "id": "P4",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "IntervalBetweenStrongestPitches": {
+    "id": "P5",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "IntervalBetweenStrongestPitchClasses": {
+    "id": "P6",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "NumberOfCommonPitches": {
+    "id": "P7",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "PitchVariety": {
+    "id": "P8",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "PitchClassVariety": {
+    "id": "P9",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "Range": {
+    "id": "P10",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "MostCommonPitch": {
+    "id": "P11",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "PrimaryRegister": {
+    "id": "P12",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "ImportanceOfBassRegister": {
+    "id": "P13",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "ImportanceOfMiddleRegister": {
+    "id": "P14",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "ImportanceOfHighRegister": {
+    "id": "P15",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "MostCommonPitchClass": {
+    "id": "P16",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "BasicPitchHistogram": {
+    "id": "P19",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "PitchClassDistribution": {
+    "id": "P20",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "FifthsPitchHistogram": {
+    "id": "P21",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   }
+  }
+ }
+}

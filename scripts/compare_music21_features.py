@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Compare Acorde `analyze-features` with music21's jSymbolic extractors.
+
+A feature agrees on a score when both tools produce the same vector
+(tolerance 1e-8), or both decline to produce one (music21 raises
+JSymbolicFeatureException; Acorde reports null).
+
+Usage: python3 -B scripts/compare_music21_features.py ACORDE_BIN SCORE...
+"""
+import json
+import statistics
+import subprocess
+import sys
+
+import music21
+from music21.features import base as featuresBase
+from music21.features import jSymbolic
+
+
+TEXTURE = {"MaximumNumberOfIndependentVoices", "AverageNumberOfIndependentVoices",
+           "VariabilityOfNumberOfIndependentVoices"}
+
+
+def texture_without_split_chords(score):
+    """T1-T3 recomputed from chordify of the tie-joined score with music21's
+    duplicate chords removed: after stripTies, chordify emits a second chord
+    at the same offset for a joined note that crossed a bar line, so the
+    chords are re-sliced at every boundary and their parts united."""
+    chords = score.stripTies().chordify(addPartIdAsGroup=True, removeRedundantPitches=False)
+    spans = [(c.offset, c.offset + c.quarterLength, {g for p in c.pitches for g in p.groups})
+             for c in chords.flatten().getElementsByClass("Chord") if c.quarterLength > 0]
+    bounds = sorted({t for a, b, _ in spans for t in (a, b)})
+    found = []
+    for lo, hi in zip(bounds, bounds[1:]):
+        groups = set()
+        for a, b, g in spans:
+            if a <= lo and b >= hi:
+                groups |= g
+        if groups:
+            found.append(len(groups))
+    if not found:
+        return {name: None for name in TEXTURE}
+    return {"MaximumNumberOfIndependentVoices": [max(found)],
+            "AverageNumberOfIndependentVoices": [sum(found) / len(found)],
+            "VariabilityOfNumberOfIndependentVoices": [statistics.pstdev(found)]}
+
+
+def music21_features(path):
+    score = music21.converter.parse(path)
+    for symbol in list(score.recurse().getElementsByClass("ChordSymbol")):
+        symbol.activeSite.remove(symbol)
+    out = {}
+    for cls in jSymbolic.featureExtractors:
+        name = cls.__name__[: -len("Feature")]
+        try:
+            out[name] = list(cls(score).extract().vector)
+        except (jSymbolic.JSymbolicFeatureException, featuresBase.FeatureException):
+            # music21 declines: no notes, or an all-zero histogram to normalize.
+            out[name] = None
+        except (ZeroDivisionError, statistics.StatisticsError):
+            # music21 divides by an empty list: no attack differences at all.
+            out[name] = None
+        except Exception as error:  # noqa: BLE001 - record music21 crashes
+            out[name] = f"error: {type(error).__name__}"
+    return out, texture_without_split_chords(score)
+
+
+def same(a, b):
+    if a is None or b is None:
+        return a is None and b is None
+    # music21 rounds offsets in seconds near 1e-9, so allow 1e-8.
+    return len(a) == len(b) and all(abs(x - y) < 1e-8 for x, y in zip(a, b))
+
+
+def main(binary, paths):
+    per_feature = {}
+    for path in paths:
+        theirs, fixed_texture = music21_features(path)
+        raw = subprocess.run([binary, "analyze-features", path], check=True,
+                             capture_output=True, text=True).stdout
+        for feature in json.loads(raw)["features"]:
+            name = feature["name"]
+            row = per_feature.setdefault(name, {"id": feature["id"], "scores": 0, "agree": 0, "first_difference": None})
+            row["scores"] += 1
+            if name in fixed_texture:
+                row.setdefault("agree_without_split_chords", 0)
+                row["agree_without_split_chords"] += int(same(fixed_texture[name], feature["values"]))
+            if same(theirs.get(name), feature["values"]):
+                row["agree"] += 1
+            elif row["first_difference"] is None:
+                row["first_difference"] = {"path": path.split("/")[-1],
+                                           "music21": theirs.get(name), "acorde": feature["values"]}
+    total = sum(r["scores"] for r in per_feature.values())
+    agree = sum(r["agree"] for r in per_feature.values())
+    json.dump({"music21": music21.__version__, "features": len(per_feature),
+               "feature_scores": total, "agree": agree, "per_feature": per_feature},
+              sys.stdout, indent=1)
+    print()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2:])
