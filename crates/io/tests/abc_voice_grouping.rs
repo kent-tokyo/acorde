@@ -180,3 +180,54 @@ fn abc_export_reports_grouping_loss() {
     let report = acorde_io::serialize_abc_with_report(&score).unwrap();
     assert!(!report.diagnostics.is_empty());
 }
+
+/// Only the first header grouping applies to the whole score; a second one, or one in the
+/// body, is reported instead of regrouping the voices part-way.
+#[test]
+fn a_second_or_body_grouping_is_reported_and_not_applied() {
+    let abc = "X:1\n%%score {S A}\n%%score [S A]\nK:C\nV:S\nC|\n%%staves (S A)\nV:A\nD|\n";
+    let report = parse_abc_with_report(abc).unwrap();
+    let lines: Vec<_> = report
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "abc.unsupported-voice-grouping")
+        .map(|d| d.source_location.as_deref().unwrap())
+        .collect();
+    assert_eq!(lines, ["/line/3/directive", "/line/7/directive"]);
+    let first_only = parse_abc_with_report("X:1\n%%score {S A}\nK:C\nV:S\nC|\nV:A\nD|\n").unwrap();
+    assert_eq!(report.score.parts.len(), first_only.score.parts.len());
+    assert_eq!(
+        serde_json::to_value(&report.score.part_groups).unwrap(),
+        serde_json::to_value(&first_only.score.part_groups).unwrap()
+    );
+    assert_eq!(
+        report.score.parts[0].staves.len(),
+        first_only.score.parts[0].staves.len()
+    );
+}
+
+/// A grouping that cannot be read is reported with the reason, and the voices stay ungrouped.
+#[test]
+fn a_malformed_grouping_is_reported_with_its_reason() {
+    for (directive, reason) in [
+        ("%%score", "empty voice grouping"),
+        ("%%score (S A", "unclosed group"),
+        ("%%score S A)", "unmatched closing delimiter"),
+        ("%%score ()", "empty group or misplaced barline"),
+    ] {
+        let abc = format!("X:1\n{directive}\nK:C\nV:S\nC|\nV:A\nD|\n");
+        let report = parse_abc_with_report(&abc).unwrap();
+        let diagnostic = report
+            .diagnostics
+            .iter()
+            .find(|d| d.code == "abc.invalid-voice-grouping")
+            .unwrap_or_else(|| panic!("{directive}: {:?}", report.diagnostics));
+        assert_eq!(
+            diagnostic.loss_reason.as_deref(),
+            Some(reason),
+            "{directive}"
+        );
+        assert_eq!(diagnostic.preserved_value.as_deref(), Some(directive));
+        assert!(report.score.part_groups.is_empty(), "{directive}");
+    }
+}
