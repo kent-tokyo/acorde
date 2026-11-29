@@ -1922,6 +1922,58 @@ mod tests {
     }
 
     #[test]
+    fn gp7_concert_pitch_spelling_is_kept_only_when_it_matches_the_midi_number() {
+        let sharp = r#"<Step>F</Step><Accidental>#</Accidental>"#;
+        for (spelling, expected) in [
+            ("<Step>G</Step><Accidental>b</Accidental>", (Step::G, -1)),
+            ("<Step>E</Step><Accidental>##</Accidental>", (Step::E, 2)),
+            ("<Step>E</Step><Accidental>x</Accidental>", (Step::E, 2)),
+            ("<Step>A</Step><Accidental>bb</Accidental>", (Step::F, 1)),
+            ("<Step>C</Step><Accidental>#</Accidental>", (Step::F, 1)),
+            ("<Step>F</Step><Accidental>?</Accidental>", (Step::F, 1)),
+        ] {
+            let gpif = GPIF.replacen(sharp, spelling, 1);
+            assert_ne!(gpif, GPIF);
+            let score = parse_gp(&archive(&gpif)).expect("GP7 imports");
+            let pitch = &score.parts[0].staves[0].measures[0].voices[0][1].pitches[0];
+            assert_eq!(pitch.to_midi(), 66, "{spelling}");
+            assert_eq!((pitch.step.clone(), pitch.alter), expected, "{spelling}");
+        }
+    }
+
+    #[test]
+    fn gp7_simile_on_beat_grace_and_artificial_harmonics_are_reported() {
+        let gpif = GPIF
+            .replacen(
+                r#"<Bar id="1"><Clef>G2</Clef>"#,
+                r#"<Bar id="1"><Clef>G2</Clef><SimileMark>Simple</SimileMark>"#,
+                1,
+            )
+            .replacen(
+                "<Notes>2</Notes>",
+                "<Notes>2</Notes><GraceNotes>OnBeat</GraceNotes>",
+                1,
+            )
+            .replacen(
+                r#"<Property name="Bended"><Enable /></Property>"#,
+                r#"<Property name="Harmonic"><Enable /></Property><Property name="HarmonicType"><HType>Artificial</HType></Property>"#,
+                1,
+            );
+        let report = parse_gp_with_report(&archive(&gpif)).expect("GP7 archive parses");
+        let voice = &report.score.parts[0].staves[0].measures[0].voices[0];
+        assert!(voice[1].is_grace);
+        assert!(voice[2].articulations.contains(&Articulation::Harmonic));
+        let codes: Vec<_> = report.diagnostics.iter().map(|d| d.code.as_str()).collect();
+        for code in [
+            "gp.unsupported-simile",
+            "gp.on-beat-grace",
+            "gp.harmonic-type",
+        ] {
+            assert!(codes.contains(&code), "{code} in {codes:?}");
+        }
+    }
+
+    #[test]
     fn gp7_free_text_and_second_lyric_line_read_with_their_xml_text() {
         let input = GPIF.replacen(
             "<Lyrics><Line>Hey</Line><Line /></Lyrics></Beat>",
