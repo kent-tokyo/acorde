@@ -1,0 +1,84 @@
+{
+  "protocol": "analysis-dcml-cadence-protocol-v1.json",
+  "results": {
+    "acorde-phrase": {
+      "all": {
+        "correct": 720,
+        "f1": 0.55,
+        "gold": 1484,
+        "predicted": 1134
+      },
+      "chopin_mazurkas": {
+        "correct": 113,
+        "f1": 0.3201,
+        "gold": 344,
+        "predicted": 362
+      },
+      "corelli": {
+        "correct": 587,
+        "f1": 0.6537,
+        "gold": 1061,
+        "predicted": 735
+      },
+      "schumann_kinderszenen": {
+        "correct": 20,
+        "f1": 0.3448,
+        "gold": 79,
+        "predicted": 37
+      }
+    },
+    "acorde-vertical": {
+      "all": {
+        "correct": 45,
+        "f1": 0.0544,
+        "gold": 1484,
+        "predicted": 171
+      },
+      "chopin_mazurkas": {
+        "correct": 20,
+        "f1": 0.0915,
+        "gold": 344,
+        "predicted": 93
+      },
+      "corelli": {
+        "correct": 16,
+        "f1": 0.0288,
+        "gold": 1061,
+        "predicted": 50
+      },
+      "schumann_kinderszenen": {
+        "correct": 9,
+        "f1": 0.1682,
+        "gold": 79,
+        "predicted": 28
+      }
+    },
+    "music21-recipe-v1": {
+      "all": {
+        "correct": 37,
+        "f1": 0.047,
+        "gold": 1484,
+        "predicted": 89
+      },
+      "chopin_mazurkas": {
+        "correct": 14,
+        "f1": 0.0731,
+        "gold": 344,
+        "predicted": 39
+      },
+      "corelli": {
+        "correct": 17,
+        "f1": 0.0309,
+        "gold": 1061,
+        "predicted": 40
+      },
+      "schumann_kinderszenen": {
+        "correct": 6,
+        "f1": 0.1348,
+        "gold": 79,
+        "predicted": 10
+      }
+    }
+  },
+  "split": "development"
+}
