@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- ABC import reads `V:` `name=`/`nm=` without matching inside `subname=`/`snm=`;
+  `V:2 nm="Bass" subname="B."` used to name the part "B.".
+- `ScoreEngine::append_history_extension` (and the WASM binding) returns 0 for a
+  history identical to the local one instead of `HistoryNotAppendable`.
 - PAE import reports a tuplet or `!…!` figure left open at a barline
   (`pae.unsupported-tuplet`, `pae.unsupported-repeat`) instead of applying it
   to notes of the next bar.

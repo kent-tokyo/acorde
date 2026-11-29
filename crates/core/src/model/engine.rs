@@ -243,13 +243,11 @@ impl ScoreEngine {
     pub fn append_history_extension(&mut self, incoming: &EngineHistory) -> Result<usize, Error> {
         let local = self.export_history();
         let common_prefix_len = match local.compare(incoming) {
+            HistoryRelation::Equivalent => return Ok(0),
             HistoryRelation::LeftExtends { common_prefix_len } => common_prefix_len,
             _ => return Err(Error::HistoryNotAppendable),
         };
         let count = incoming.commands.len() - common_prefix_len;
-        if count == 0 {
-            return Ok(0);
-        }
         let candidate = Self::from_history(incoming.clone())?;
         *self = candidate;
         Ok(count)
@@ -836,6 +834,64 @@ mod tests {
             engine.score.parts[0].staves[0].measures[0].tempo_ramp_to,
             Some(84)
         );
+    }
+
+    #[test]
+    fn part_groups_set_and_clear_through_the_undo_stack() {
+        let mut engine = ScoreEngine::default();
+        let group = PartGroup {
+            first_part: 0,
+            last_part: 0,
+            symbol: crate::PartGroupSymbol::Brace,
+            barlines_connect: true,
+        };
+        engine.set_part_group(Some(group)).expect("groups");
+        let stored = &engine.score.part_groups;
+        assert_eq!(stored.len(), 1);
+        assert_eq!(stored[0].symbol, crate::PartGroupSymbol::Brace);
+        assert!(stored[0].barlines_connect);
+        engine.set_part_group(None).expect("clears");
+        assert!(engine.score.part_groups.is_empty());
+        engine.undo().expect("undoes the clear");
+        assert_eq!(engine.score.part_groups.len(), 1);
+    }
+
+    #[test]
+    fn range_copies_outside_the_four_voices_and_empty_history_extensions_change_nothing() {
+        let mut engine = ScoreEngine::new();
+        let addr = |voice| NoteAddr {
+            part: 0,
+            staff: 0,
+            measure: 0,
+            voice,
+            note: 0,
+        };
+        assert!(matches!(
+            engine.copy_range(addr(4), addr(4)),
+            Err(Error::VoiceOutOfRange(4))
+        ));
+        engine
+            .apply(Command::SetTempo(SetTempoCmd { bpm: 90 }))
+            .unwrap();
+        let same = engine.export_history();
+        // Receiving the history this engine already holds is a no-op, not a conflict.
+        assert_eq!(engine.append_history_extension(&same).unwrap(), 0);
+        assert_eq!(engine.version, 1);
+        assert_eq!(engine.score.settings.tempo_bpm, 90);
+        // A shorter history is behind this one; it is refused rather than rewinding.
+        let mut behind = same.clone();
+        behind.commands.clear();
+        assert!(matches!(
+            same.compare(&behind),
+            HistoryRelation::RightExtends {
+                common_prefix_len: 0
+            }
+        ));
+        assert!(matches!(
+            engine.append_history_extension(&behind),
+            Err(Error::HistoryNotAppendable)
+        ));
+        assert_eq!(engine.score.settings.tempo_bpm, 90);
     }
 
     #[test]

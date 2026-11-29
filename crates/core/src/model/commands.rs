@@ -5960,21 +5960,27 @@ mod tests {
             vec![Note::new(Pitch::new(Step::C, 4), Duration::Quarter)];
         let mut engine = ScoreEngine::new();
         engine.replace_score(score);
-        let command = Command::SetNotePlacement(SetNotePlacementCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
+        let first = NoteAddr {
+            part: 0,
+            staff: 0,
+            measure: 0,
             voice: 0,
-            note_index: 0,
-            offset_x: Some(12.5),
-            offset_y: Some(-3.0),
-            relative_x: Some(1.25),
-            relative_y: Some(-0.5),
-        });
-        engine.apply(command).unwrap();
+            note: 0,
+        };
+        // The engine method passes its four offsets through in x, y, relative x, relative y order.
+        engine
+            .set_note_placement(first, Some(12.5), Some(-3.0), Some(1.25), Some(-0.5))
+            .unwrap();
         let note = &engine.score.parts[0].staves[0].measures[0].voices[0][0];
-        assert_eq!(note.offset_x, Some(12.5));
-        assert_eq!(note.relative_y, Some(-0.5));
+        assert_eq!(
+            (
+                note.offset_x,
+                note.offset_y,
+                note.relative_x,
+                note.relative_y
+            ),
+            (Some(12.5), Some(-3.0), Some(1.25), Some(-0.5))
+        );
         engine.undo().unwrap();
         assert_eq!(
             engine.score.parts[0].staves[0].measures[0].voices[0][0].offset_x,
