@@ -2840,6 +2840,25 @@ pub fn export_loss_diagnostics(score: &Score) -> Vec<Diagnostic> {
 
     for (part_index, part) in score.parts.iter().enumerate() {
         let part_path = format!("/score/part/{}", part_index + 1);
+        for (staff_index, staff) in part.staves.iter().enumerate() {
+            let clef = match &staff.clef {
+                Clef::AbcMiddle { base, .. } => base.as_ref(),
+                clef => clef,
+            };
+            let written = match clef {
+                Clef::Treble8vb => "treble-8vb",
+                Clef::Treble8va => "treble-8va",
+                Clef::Bass8vb => "bass-8vb",
+                Clef::Bass8va => "bass-8va",
+                Clef::Percussion => "percussion",
+                _ => continue,
+            };
+            push(
+                format!("{part_path}/staff/{}/clef", staff_index + 1),
+                written.to_string(),
+                "ABC export writes octave and percussion clefs as plain treble or bass clefs",
+            );
+        }
         let figured_group_measures = part
             .staves
             .iter()
@@ -2895,6 +2914,21 @@ pub fn export_loss_diagnostics(score: &Score) -> Vec<Diagnostic> {
                     part.named_channels.len()
                 ),
                 "ABC export does not preserve named instrument channels or voice switches",
+            );
+        }
+        let ottava_count = part
+            .staves
+            .iter()
+            .flat_map(|staff| &staff.measures)
+            .flat_map(|measure| &measure.voices)
+            .flatten()
+            .filter(|note| note.ottava_start.is_some())
+            .count();
+        if ottava_count > 0 {
+            push(
+                format!("{part_path}/ottavas"),
+                ottava_count.to_string(),
+                "ABC export does not represent ottava lines; written pitches are kept",
             );
         }
         let timed_pedal_count: usize = part

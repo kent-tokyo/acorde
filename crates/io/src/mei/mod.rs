@@ -398,6 +398,8 @@ fn mei_barline_value(value: &str) -> Option<Barline> {
         "dbl" => Barline::Double,
         "end" => Barline::Final,
         "invis" => Barline::Invisible,
+        "dashed" => Barline::Dashed,
+        "dotted" => Barline::Dotted,
         _ => return None,
     })
 }
@@ -410,6 +412,8 @@ fn parse_barline(value: &str) -> Option<(Option<Barline>, Option<Barline>)> {
         "dbl" | "double" => (None, Some(Barline::Double)),
         "end" | "final" => (None, Some(Barline::Final)),
         "invis" | "invisible" => (None, Some(Barline::Invisible)),
+        "dashed" => (None, Some(Barline::Dashed)),
+        "dotted" => (None, Some(Barline::Dotted)),
         _ => return None,
     })
 }
@@ -5775,6 +5779,22 @@ pub fn export_loss_diagnostics(score: &Score) -> Vec<Diagnostic> {
                 ),
             );
         }
+        let left_hand_taps = part
+            .staves
+            .iter()
+            .flat_map(|staff| &staff.measures)
+            .flat_map(|measure| &measure.voices)
+            .flatten()
+            .filter(|note| note.articulations.contains(&Articulation::LeftHandTap))
+            .count();
+        if left_hand_taps > 0 {
+            // MEI's `artic` vocabulary has one `tap`; the hand is not representable.
+            push(
+                &mut diagnostics,
+                format!("{part_path}/left-hand-taps"),
+                left_hand_taps.to_string(),
+            );
+        }
         let timed_pedal_count: usize = part
             .staves
             .iter()
@@ -6026,7 +6046,9 @@ fn mei_barline(barline: Barline) -> &'static str {
         Barline::Double => "dbl",
         Barline::Final => "end",
         Barline::Invisible => "invis",
-        _ => "single",
+        Barline::Dashed => "dashed",
+        Barline::Dotted => "dotted",
+        Barline::Normal => "single",
     }
 }
 

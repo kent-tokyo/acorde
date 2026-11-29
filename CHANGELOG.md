@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- MEI import and export keep dashed and dotted barlines (`dashed`, `dotted`),
+  which export used to write as single barlines. MEI export reports a
+  left-hand tap, which it writes as `tap`, under `/score/part/N/left-hand-taps`.
+- ABC export reports octave and percussion clefs, which it writes as plain
+  treble or bass clefs, under `/score/part/N/staff/M/clef`, and ottava lines,
+  which it drops, under `/score/part/N/ottavas`.
 - `ValidationError` and `ValidationWarning` implement `Display`, with the same
   1-based messages `acorde validate` prints; the CLI now uses them.
 - MusicXML import gives a note inside nested tuplet brackets the length its
