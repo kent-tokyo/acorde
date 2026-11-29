@@ -7747,6 +7747,47 @@ fn musicxml_dacapo_sound_preserves_explicit_al_fine_words() {
     }
 }
 
+#[test]
+fn musicxml_dalsegno_sound_preserves_explicit_al_fine_words() {
+    for (words, expected, notes) in [
+        (
+            "D.S. al Fine",
+            "DalSegnoAlFine",
+            vec![60, 62, 64, 65, 62, 64],
+        ),
+        ("D.S.", "DalSegno", vec![60, 62, 64, 65, 62, 64, 65]),
+    ] {
+        let note = |step: &str| {
+            format!(
+                r#"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"#
+            )
+        };
+        let xml = format!(
+            r#"<score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>{c}</measure><measure number="2"><direction><direction-type><segno/></direction-type><sound segno="s"/></direction>{d}</measure><measure number="3">{e}<direction><direction-type><words>Fine</words></direction-type><sound fine="yes"/></direction></measure><measure number="4">{f}<direction><direction-type><words>{words}</words></direction-type><sound dalsegno="s"/></direction></measure></part></score-partwise>"#,
+            c = note("C"),
+            d = note("D"),
+            e = note("E"),
+            f = note("F"),
+        );
+        let score = acorde_io::parse_musicxml(&xml).unwrap();
+        let measures = &score.parts[0].staves[0].measures;
+        let navigation: Vec<_> = measures.iter().map(|m| m.navigation.as_deref()).collect();
+        assert_eq!(
+            navigation,
+            [None, Some("Segno"), Some("Fine"), Some(expected)]
+        );
+        let events = acorde_core::to_playback_events(&score, &Default::default());
+        assert_eq!(
+            events
+                .iter()
+                .map(|e| e.pitch_midi_cents / 100)
+                .collect::<Vec<_>>(),
+            notes,
+            "{words}"
+        );
+    }
+}
+
 #[cfg(feature = "mscz")]
 #[test]
 fn mscx_ottava_sounds_correct_octave_and_roundtrips_across_measures() {
