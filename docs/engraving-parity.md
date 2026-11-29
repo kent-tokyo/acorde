@@ -8,13 +8,15 @@ Verovio.
 
 ## Current status
 
-All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5 and v6 (all
-2026-11-29, 24 inputs each) failed their frozen runs and are now development data. The disjoint v7
-cohort (2026-11-29) was run once: both engines rendered all 24 inputs, and Acorde used 505 pages
+All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6 and v7 (all
+2026-11-29, 24 inputs each) failed their frozen runs and are now development data. The v7 cohort was
+run once: both engines rendered all 24 inputs, and Acorde used 505 pages
 against Verovio 6.4.1's 572, with fewer or equal pages in every group (vocal 26 against 28). Acorde
 had 9 text/notation and no text/text collision candidates (Verovio: 2162 and 693). Two candidates are
 confirmed collisions ('espress.' crossing a key-signature sharp); the others are bounding-box contacts.
-Per-page review and the pass/fail decision are pending. See
+v7 failed the typography floors: word-bearing dynamics such as 'sempre pp' were set at
+1.8 mm and Roman-numeral chord symbols at 2.43 mm (floor 3.24 mm), and many quartet pages were left
+about one third empty. See
 [the v7 protocol](../benchmarks/print/parity-holdout-protocol-v7.json) and
 [its evaluation](archive/print-parity-holdout-v7-evaluation.json); failed runs are in
 [v6](archive/print-parity-holdout-v6-evaluation.json), [v5](archive/print-parity-holdout-v5-evaluation.json)
