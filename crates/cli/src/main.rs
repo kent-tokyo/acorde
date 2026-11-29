@@ -332,6 +332,10 @@ enum Commands {
         /// Use the first Aarden-Essen global-key candidate instead of the written key
         #[arg(long)]
         infer_key: bool,
+        /// `vertical` keeps the conservative global-key authentic rule; `phrase`
+        /// finds authentic and half cadences in the local key at phrase endings
+        #[arg(long, value_enum, default_value_t = CadenceMethod::Vertical)]
+        method: CadenceMethod,
     },
     /// Locate two-voice note quartets and classify written motion as JSON
     AnalyzeVoiceLeading {
@@ -762,7 +766,14 @@ fn run(cli: &Cli) -> Result<(), String> {
             infer_key,
             arpeggiated_bars,
         } => cmd_analyze_vertical(input, *infer_key, *arpeggiated_bars),
-        Commands::AnalyzeCadences { input, infer_key } => cmd_analyze_cadences(input, *infer_key),
+        Commands::AnalyzeCadences {
+            input,
+            infer_key,
+            method,
+        } => match method {
+            CadenceMethod::Vertical => cmd_analyze_cadences(input, *infer_key),
+            CadenceMethod::Phrase => cmd_analyze_phrase_cadences(input, *infer_key),
+        },
         Commands::AnalyzeVoiceLeading { input } => cmd_analyze_voice_leading(input),
         Commands::AnalyzeSetClasses { input } => cmd_analyze_set_classes(input),
         Commands::AnalyzeFeatures { input } => cmd_analyze_features(input),
@@ -1286,6 +1297,30 @@ fn vertical_report(
         "timeline_issues": analysis.timeline_issues,
     });
     Ok(report)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum CadenceMethod {
+    Vertical,
+    Phrase,
+}
+
+fn cmd_analyze_phrase_cadences(input: &Path, infer_key: bool) -> Result<(), String> {
+    if infer_key {
+        return Err("--infer-key applies only to --method vertical; the phrase method always uses local keys".into());
+    }
+    let score = parse_score(input)?;
+    let report = serde_json::json!({
+        "schema_version": 1,
+        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+        "method": "phrase",
+        "key_source": "aarden-essen-local-window-radius-4",
+        "phrase_cadences": acorde_analysis::analyze_phrase_cadences(&score),
+    });
+    let json = serde_json::to_string_pretty(&report)
+        .map_err(|error| format!("cadence analysis serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
 }
 
 fn cmd_analyze_cadences(input: &Path, infer_key: bool) -> Result<(), String> {
@@ -3478,10 +3513,22 @@ mod tests {
             vec!["analyze-vertical", kern, "--infer-key"],
             vec!["analyze-cadences", kern],
             vec!["analyze-cadences", kern, "--infer-key"],
+            vec!["analyze-cadences", kern, "--method", "phrase"],
             vec!["analyze-local-keys", kern, "--method", "path"],
         ] {
             invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
         }
+        assert!(
+            invoke(&[
+                "analyze-cadences",
+                kern,
+                "--method",
+                "phrase",
+                "--infer-key"
+            ])
+            .unwrap_err()
+            .contains("--infer-key")
+        );
         let unknown = std::env::temp_dir().join(format!(
             "acorde-cli-unknown-input-{}.txt",
             std::process::id()
