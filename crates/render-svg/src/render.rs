@@ -9610,6 +9610,10 @@ fn same_row_slur_geometry(
         let (start_y, end_y) = slur_anchors;
         let mut extreme: Option<f32> = None;
         let mut control: Option<f32> = None;
+        // Notes drawn on another staff (cross-staff notes of a keyboard voice)
+        // are not under or over this slur.
+        let physical_range =
+            measured_print_active().then(|| slur_physical_staves(score, points, start, end, row1));
         for other_voice in [false, true] {
             let own_control =
                 slur_control_y(above, (y1, y2), slur_anchors, extreme, control, space);
@@ -9636,6 +9640,12 @@ fn same_row_slur_geometry(
                 };
                 if note.is_rest || note.hidden {
                     continue;
+                }
+                if let Some((first, last)) = physical_range {
+                    let physical = note.cross_staff.as_ref().map_or(*staff, |c| c.target_staff);
+                    if physical < first || physical > last {
+                        continue;
+                    }
                 }
                 if other_voice && measured_print_active() {
                     // A lower voice's authored upward slur may sit between voices.

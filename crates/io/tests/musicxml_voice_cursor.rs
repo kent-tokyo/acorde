@@ -77,3 +77,86 @@ fn overlaid_measure_rest_uses_a_separate_voice_and_roundtrips() {
     assert_eq!(restored_measure.voices[1].len(), 1);
     assert!(restored_measure.voices[1][0].is_rest);
 }
+
+#[test]
+fn overlapping_note_keeps_its_time_in_a_spare_voice_and_roundtrips() {
+    // Quarter C at beat 1, then <backup> into it: the eighth D overlaps C in voice 1.
+    let xml = score(
+        &format!(
+            "{}<backup><duration>1</duration></backup>{}{}",
+            pitched("C", 2),
+            "<note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note>",
+            pitched("E", 2)
+        ),
+        2,
+    );
+    let report = parse_musicxml_with_report(&xml).unwrap();
+    assert!(
+        report
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "musicxml.recovered-overlapping-voice")
+    );
+    let measure = &report.score.parts[0].staves[0].measures[0];
+    let pitched_steps = |voice: &[acorde_core::Note]| {
+        voice
+            .iter()
+            .filter(|note| !note.is_rest)
+            .map(|note| format!("{:?}", note.pitches[0].step))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(pitched_steps(&measure.voices[0]), ["C", "E"]);
+    let spare = measure
+        .voices
+        .iter()
+        .position(|voice| pitched_steps(voice) == ["D"])
+        .expect("D moved to a spare voice");
+    // D keeps its written onset half a beat in, after a rest.
+    assert!(measure.voices[spare][0].is_rest);
+
+    let exported = serialize_musicxml(&report.score).unwrap();
+    let restored = parse_musicxml_with_report(&exported).unwrap().score;
+    let restored_measure = &restored.parts[0].staves[0].measures[0];
+    assert_eq!(pitched_steps(&restored_measure.voices[0]), ["C", "E"]);
+    assert!(
+        restored_measure
+            .voices
+            .iter()
+            .any(|voice| pitched_steps(voice) == ["D"])
+    );
+}
+
+#[test]
+fn hidden_member_of_a_visible_chord_stays_hidden_in_a_spare_voice() {
+    let xml = score(
+        &format!(
+            "{}<note print-object=\"no\"><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>{}",
+            pitched("C", 1),
+            pitched("D", 1)
+        ),
+        1,
+    );
+    let report = parse_musicxml_with_report(&xml).unwrap();
+    assert!(
+        report
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "musicxml.hidden-chord-member")
+    );
+    let measure = &report.score.parts[0].staves[0].measures[0];
+    let visible: Vec<_> = measure.voices[0]
+        .iter()
+        .filter(|note| !note.is_rest)
+        .map(|note| (note.pitches.len(), note.hidden))
+        .collect();
+    // C stays a one-note visible chord and D still follows it.
+    assert_eq!(visible, [(1, false), (1, false)]);
+    let hidden: Vec<_> = measure.voices[1..]
+        .iter()
+        .flatten()
+        .filter(|note| !note.is_rest)
+        .collect();
+    assert_eq!(hidden.len(), 1);
+    assert!(hidden[0].hidden);
+    assert_eq!(format!("{:?}", hidden[0].pitches[0].step), "E");
+}

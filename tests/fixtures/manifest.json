@@ -532,6 +532,16 @@
       "sha256": "d99abb48d09f940e11c9197f5ecffa3045a8f0a6203cfdb92a8dae70561c75bf",
       "round_trip": "semantic",
       "expected_losses": []
+    },
+    {
+      "path": "openscore_lieder_chaminade_chanson_de_neige.mxl",
+      "format": "mxl",
+      "license": "CC0-1.0",
+      "source_url": "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/Chanson_de_neige/lc6415075.mxl",
+      "source_revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+      "sha256": "0c510a7b81de2183f8a9b552cd70aacbb61ca7130e584a2ba8f232d71b9c8d4c",
+      "round_trip": "import-only",
+      "expected_losses": ["MusicXML rendering attributes"]
     }
   ]
 }

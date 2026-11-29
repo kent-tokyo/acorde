@@ -3203,3 +3203,22 @@ fn lyric_and_high_notes_in_different_measures_share_one_staff_gap() {
         "staff gap {gap} spaces stacks lyric and stem room"
     );
 }
+
+#[test]
+fn cross_staff_tuplets_and_slurs_keep_their_staff_in_measured_print() {
+    // Chaminade, "Chanson de neige": the piano's right-hand voice starts its triplets on
+    // the left-hand staff. Their numbers and a left-hand slur used to be reserved against
+    // the wrong staff, so every reflow pass widened the grand staff until a system no longer
+    // fit on the page (InvalidSystemHeight).
+    let score = acorde_io::parse_mxl(include_bytes!(
+        "../../../tests/fixtures/openscore_lieder_chaminade_chanson_de_neige.mxl"
+    ))
+    .unwrap();
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value
+    };
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    assert!(output.pages.len() <= 6, "{} pages", output.pages.len());
+}
