@@ -81,8 +81,8 @@ pub fn engrave_print_pages(
     let bottom_allowance = EXTERIOR_INK_MARGIN_MM.min(config.margin_bottom_mm);
     ink_config.margin_top_mm -= top_allowance;
     ink_config.margin_bottom_mm -= bottom_allowance;
-    // The first system uses full names. Later page-start systems use short
-    // names when present, falling back to the full name otherwise.
+    // The first system uses full names. Later page-start systems use authored
+    // short names only, as published scores do.
     let mut first_width = 0.0_f32;
     let mut repeated_width = 0.0_f32;
     if config.publication.show_part_names {
@@ -92,8 +92,6 @@ pub fn engrave_print_pages(
             }
             let repeated = if part.short_name_hidden {
                 ""
-            } else if part.short_name.is_empty() && !part.name_hidden {
-                &part.name
             } else {
                 &part.short_name
             };
@@ -105,18 +103,22 @@ pub fn engrave_print_pages(
     }
     // Keep all label ink inside the configured content margin. Only page-start
     // systems need the label lane, so reserve it through the existing reflow.
-    let label_width = config.publication.show_part_names.then_some(0.0);
+    let _text = crate::font_metrics::PrintTextScope::new(render_score, &font)?;
+    // The shared system margin (brace) hangs into the page margin. A labelled
+    // system is indented by it as well, so the label stays clear of the brace;
+    // the negative label width moves the label anchor back by the same amount.
+    let logical = compute_layout(render_score, &LayoutConfig::default());
+    let side_left_mm = crate::render::measured_side_margins_u(render_score, &logical)?.0 * 1.8;
+    let label_width = config.publication.show_part_names.then_some(-side_left_mm);
     let inset_for = |width: f32| {
         if width > 0.0 {
-            width + crate::print::PART_LABEL_GAP_MM
+            width + crate::print::PART_LABEL_GAP_MM + side_left_mm
         } else {
             0.0
         }
     };
     let first_row_inset_mm = inset_for(first_width);
     let repeated_row_inset_mm = inset_for(repeated_width);
-    let _text = crate::font_metrics::PrintTextScope::new(render_score, &font)?;
-    let logical = compute_layout(render_score, &LayoutConfig::default());
     let (measures, headers_mm) = crate::render::measured_print_widths(render_score, &logical, 1.8)?;
     let multiverse = render_score
         .parts

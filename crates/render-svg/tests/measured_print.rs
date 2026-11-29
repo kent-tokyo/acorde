@@ -9,7 +9,7 @@ use acorde_render_svg::{
 const FONT: &[u8] = include_bytes!("fixtures/Tuffy.ttf");
 
 #[test]
-fn aloha_measured_print_has_four_pages_and_preserves_second_verse() {
+fn aloha_measured_print_has_three_pages_and_preserves_second_verse() {
     let score = acorde_io::parse_mxl(include_bytes!(
         "../../../tests/fixtures/openscore_lieder_aloha_oe.mxl"
     ))
@@ -20,7 +20,7 @@ fn aloha_measured_print_has_four_pages_and_preserves_second_verse() {
         value
     };
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
-    assert_eq!(output.pages.len(), 4);
+    assert_eq!(output.pages.len(), 3);
     assert!(
         output
             .pages

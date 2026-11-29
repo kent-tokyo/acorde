@@ -338,8 +338,15 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             (min_system_height_mm / required_u).min(PREFERRED_STAFF_SPACE_MM)
         };
         let space_px = space_mm * PX_PER_MM;
+        // Measured print hangs the shared system margins (brace, overhang) into the
+        // page margin so the staff lines span exactly the content width.
+        let (side_left_u, side_right_u) = if measured_geometry.is_some() {
+            render::measured_side_margins_u(score, &score_layout)?
+        } else {
+            (0.0, 0.0)
+        };
         let options = SvgRenderOptions {
-            width: first.content_width_mm * PX_PER_MM,
+            width: first.content_width_mm * PX_PER_MM + (side_left_u + side_right_u) * space_px,
             staff_size: space_px,
             measures_per_system: score_layout
                 .rows
@@ -369,7 +376,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             .collect::<Vec<_>>();
         let mut row_width_factors =
             print_row_width_factors(score, &score_layout.rows, first.content_width_mm, space_mm)?;
-        let mut row_left_offsets_px = vec![0.0; score_layout.rows.len()];
+        let mut row_left_offsets_px = vec![-side_left_u * space_px; score_layout.rows.len()];
         if let Some(insets) = system_insets_mm {
             if insets.len() != score_layout.rows.len() {
                 return Err(RenderError::InvalidOptions {
@@ -383,7 +390,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
                 .zip(insets)
             {
                 *factor = factor.min((first.content_width_mm - inset) / first.content_width_mm);
-                *offset = inset * PX_PER_MM;
+                *offset = inset * PX_PER_MM - side_left_u * space_px;
             }
         }
         let row_staff_gaps = measured_geometry
@@ -735,6 +742,10 @@ fn write_publication(
                 ""
             } else if system.system_index > 0 && !label.short_name.is_empty() {
                 &label.short_name
+            } else if system.system_index > 0 && render::measured_print_active() {
+                // As in published scores, later systems carry only an authored
+                // abbreviation; without one the full name stays on the first system.
+                ""
             } else if label.name_hidden {
                 ""
             } else {
@@ -793,7 +804,11 @@ fn write_publication(
                 let _ = write!(
                     svg,
                     "<text class=\"acorde-print-part-label\" x=\"{:.3}\" y=\"{:.3}\" text-anchor=\"end\" font-family=\"serif\" font-size=\"{:.3}\"{width_limit}>{}</text>",
-                    (page.content_left_mm + first_inset - PART_LABEL_GAP_MM) * scale,
+                    (page.content_left_mm
+                        + first_inset
+                        + measured_label_width_mm.unwrap_or(0.0).min(0.0)
+                        - PART_LABEL_GAP_MM)
+                        * scale,
                     row_top - offset_px + first_baseline + index as f32 * leading * scale,
                     size_mm * scale,
                     escape_xml(line)
