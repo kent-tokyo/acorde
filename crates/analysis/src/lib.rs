@@ -1,6 +1,12 @@
 //! Deterministic, explainable music analysis over [`acorde_core::Score`].
 
 mod chordify;
+mod key_profiles;
+pub use key_profiles::{
+    KeyCorrelation, KeyMode, KeyProfile, MeasureKey, WindowType, WindowedKey,
+    correlate_key_profile, estimate_key_with_profile, floating_keys, pitch_class_durations,
+    windowed_key_analysis,
+};
 mod set_theory;
 pub use chordify::{SetClassObservation, SoundingSlice, analyze_set_classes, chordify};
 pub use set_theory::{PitchClassSet, SetClass, SetOrientation};

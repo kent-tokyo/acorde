@@ -1,0 +1,55 @@
+{
+ "tool": "scripts/compare_music21_key_profiles.py",
+ "inputs": "same 60 Bach chorales as analysis-music21-chordify-bach-v1.json",
+ "music21": "10.5.2",
+ "window_quarters": 4,
+ "profiles": {
+  "krumhansl-kessler": {
+   "scores": 60,
+   "distribution": 60,
+   "best": 60,
+   "all_24": 60,
+   "windows": 3185,
+   "windows_agree": 3185
+  },
+  "aarden-essen": {
+   "scores": 60,
+   "distribution": 60,
+   "best": 60,
+   "all_24": 60,
+   "windows": 3185,
+   "windows_agree": 3185
+  },
+  "simple-weights": {
+   "scores": 60,
+   "distribution": 60,
+   "best": 60,
+   "all_24": 60,
+   "windows": 3185,
+   "windows_agree": 3185
+  },
+  "bellman-budge": {
+   "scores": 60,
+   "distribution": 60,
+   "best": 60,
+   "all_24": 60,
+   "windows": 3185,
+   "windows_agree": 3185
+  },
+  "temperley-kostka-payne": {
+   "scores": 60,
+   "distribution": 60,
+   "best": 60,
+   "all_24": 60,
+   "windows": 3185,
+   "windows_agree": 3185
+  }
+ },
+ "floating_key_aarden_essen_radius_4": {
+  "measures": 948,
+  "agree": 790,
+  "scores": 60,
+  "scores_all_agree": 18,
+  "agree_with_cache_aliasing_fixed": 948
+ }
+}

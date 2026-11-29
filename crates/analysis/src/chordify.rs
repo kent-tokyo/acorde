@@ -43,14 +43,18 @@ pub struct SetClassObservation {
     pub set_class: SetClass,
 }
 
-/// Splits the score at every note start and end and lists the notes
-/// sounding in each span. Rests and unpitched notes are omitted, so a span
-/// where nothing sounds yields no slice. Pitches are concert pitch;
-/// microtonal offsets are rounded. Staves are aligned by absolute written
-/// beats; repeats are not expanded.
-pub fn chordify(score: &Score) -> Vec<SoundingSlice> {
+/// One sounding pitch of one written note, on the absolute quarter-note timeline.
+pub(crate) struct SoundingEvent {
+    pub start: f64,
+    pub end: f64,
+    pub midi: i16,
+    pub address: NoteAddr,
+}
+
+/// Every pitched, sounding note pitch in concert pitch. Microtones are rounded.
+pub(crate) fn sounding_events(score: &Score) -> Vec<SoundingEvent> {
     let starts = vertical_measure_starts(score);
-    let mut events: Vec<(f64, f64, i16, NoteAddr)> = Vec::new();
+    let mut events = Vec::new();
     for (part_index, part) in score.parts.iter().enumerate() {
         for (staff_index, staff) in part.staves.iter().enumerate() {
             let staff_starts = &starts[part_index][staff_index];
@@ -70,17 +74,31 @@ pub fn chordify(score: &Score) -> Vec<SoundingSlice> {
                     for pitch in &note.pitches {
                         let midi = (f64::from(pitch.to_midi_cents()) / 100.0).round() as i16
                             + i16::from(transpose);
-                        events.push((
-                            offset + written.start,
-                            offset + written.end,
+                        events.push(SoundingEvent {
+                            start: offset + written.start,
+                            end: offset + written.end,
                             midi,
-                            written.address.clone(),
-                        ));
+                            address: written.address.clone(),
+                        });
                     }
                 }
             }
         }
     }
+    events
+}
+
+/// Splits the score at every note start and end and lists the notes
+/// sounding in each span. Rests and unpitched notes are omitted, so a span
+/// where nothing sounds yields no slice. Pitches are concert pitch;
+/// microtonal offsets are rounded. Staves are aligned by absolute written
+/// beats; repeats are not expanded.
+pub fn chordify(score: &Score) -> Vec<SoundingSlice> {
+    let starts = vertical_measure_starts(score);
+    let events: Vec<(f64, f64, i16, NoteAddr)> = sounding_events(score)
+        .into_iter()
+        .map(|e| (e.start, e.end, e.midi, e.address))
+        .collect();
     let mut boundaries: Vec<f64> = events.iter().flat_map(|e| [e.0, e.1]).collect();
     boundaries.sort_by(f64::total_cmp);
     boundaries.dedup_by(|a, b| (*a - *b).abs() < EPSILON);

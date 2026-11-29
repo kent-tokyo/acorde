@@ -343,6 +343,23 @@ enum Commands {
         /// Input score file
         input: PathBuf,
     },
+    /// Correlate the score's pitch-class durations with a key profile (music21 discrete analysis) as JSON
+    AnalyzeKeyProfile {
+        /// Input score file
+        input: PathBuf,
+        /// Key profile
+        #[arg(long, value_enum, default_value_t = KeyProfileArg::AardenEssen)]
+        profile: KeyProfileArg,
+        /// Also analyze every window of this many quarter notes
+        #[arg(long)]
+        window: Option<usize>,
+        /// Use non-overlapping windows instead of every start position
+        #[arg(long, requires = "window")]
+        no_overlap: bool,
+        /// Also give a per-measure key smoothed over this many measures on each side
+        #[arg(long)]
+        floating_radius: Option<usize>,
+    },
     /// Estimate a local key for each physical measure from a centered window
     AnalyzeLocalKeys {
         /// Input score file
@@ -743,6 +760,13 @@ fn run(cli: &Cli) -> Result<(), String> {
         Commands::AnalyzeCadences { input, infer_key } => cmd_analyze_cadences(input, *infer_key),
         Commands::AnalyzeVoiceLeading { input } => cmd_analyze_voice_leading(input),
         Commands::AnalyzeSetClasses { input } => cmd_analyze_set_classes(input),
+        Commands::AnalyzeKeyProfile {
+            input,
+            profile,
+            window,
+            no_overlap,
+            floating_radius,
+        } => cmd_analyze_key_profile(input, *profile, *window, *no_overlap, *floating_radius),
         Commands::AnalyzeLocalKeys {
             input,
             radius,
@@ -1298,6 +1322,67 @@ fn cmd_analyze_set_classes(input: &Path) -> Result<(), String> {
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("set-class serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum KeyProfileArg {
+    KrumhanslKessler,
+    AardenEssen,
+    SimpleWeights,
+    BellmanBudge,
+    TemperleyKostkaPayne,
+}
+
+impl From<KeyProfileArg> for acorde_analysis::KeyProfile {
+    fn from(arg: KeyProfileArg) -> Self {
+        use acorde_analysis::KeyProfile;
+        match arg {
+            KeyProfileArg::KrumhanslKessler => KeyProfile::KrumhanslKessler,
+            KeyProfileArg::AardenEssen => KeyProfile::AardenEssen,
+            KeyProfileArg::SimpleWeights => KeyProfile::SimpleWeights,
+            KeyProfileArg::BellmanBudge => KeyProfile::BellmanBudge,
+            KeyProfileArg::TemperleyKostkaPayne => KeyProfile::TemperleyKostkaPayne,
+        }
+    }
+}
+
+fn cmd_analyze_key_profile(
+    input: &Path,
+    profile: KeyProfileArg,
+    window: Option<usize>,
+    no_overlap: bool,
+    floating_radius: Option<usize>,
+) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let profile = acorde_analysis::KeyProfile::from(profile);
+    let distribution = acorde_analysis::pitch_class_durations(&score);
+    let mut output = serde_json::json!({
+        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+        "profile": profile,
+        "pitch_class_durations": distribution,
+        "keys": acorde_analysis::correlate_key_profile(&distribution, profile),
+    });
+    if let Some(size) = window {
+        let window_type = if no_overlap {
+            acorde_analysis::WindowType::NoOverlap
+        } else {
+            acorde_analysis::WindowType::Overlap
+        };
+        output["windows"] = serde_json::json!(acorde_analysis::windowed_key_analysis(
+            &score,
+            profile,
+            size,
+            window_type
+        ));
+    }
+    if let Some(radius) = floating_radius {
+        output["floating_keys"] =
+            serde_json::json!(acorde_analysis::floating_keys(&score, profile, radius));
+    }
+    let json = serde_json::to_string_pretty(&output)
+        .map_err(|error| format!("key-profile serialization failed: {error}"))?;
     println!("{json}");
     Ok(())
 }

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Analysis adds the five music21 key profiles (`KeyProfile`: Krumhansl–
+  Kessler, Aarden–Essen, simple weights, Bellman–Budge, Temperley–Kostka–
+  Payne) with all 24 correlations, windowed key analysis
+  (`windowed_key_analysis`) and smoothed per-measure keys (`floating_keys`).
+  CLI: `acorde analyze-key-profile`. On 60 Bach chorales every distribution,
+  correlation and window agrees with music21 10.5.2
+  ([music21 parity](docs/music21-analysis-parity.md)).
 - Analysis adds pitch-class set theory (`PitchClassSet`, `SetClass`): Forte
   normal order, prime form, set-class names such as `3-11B` and `4-Z15A`,
   interval vectors, Z partners and invariance. All results agree with
