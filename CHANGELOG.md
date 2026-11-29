@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Measured print sets word-bearing dynamics (such as "sempre pp") and chord names,
+  including Roman numerals, at the 3.24 mm expression-text floor; the v7 print
+  holdout run had found them at 1.8 mm and 2.43 mm. Systems are now spread down a
+  page that would otherwise end with an empty band, adding at most 18 mm (10 staff
+  spaces) between two systems and keeping the last system's ink inside the
+  configured margins; a final page is spread only when it can be filled within that
+  limit. On the v7 development inputs every text class meets its floor, with 507
+  pages against Verovio 6.4.1's 572. On the 51-score collision screen pages fall
+  from 663 to 655 (Verovio: 792), text-over-notation candidates from 3 to 1 and
+  text-over-text from 2 to 1.
 - Measured print renders Ravel's *Miroirs* III and IV, which failed in the v6
   print holdout run (Verovio 6.4.1: 29 and 19 pages; Acorde now 25 and 16). A
   measure with more notes than fit a system is compressed to the system width

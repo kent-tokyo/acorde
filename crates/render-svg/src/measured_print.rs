@@ -305,7 +305,7 @@ pub fn engrave_print_pages(
                 margin_passes += 1;
                 continue;
             }
-            justify_measured_pages(&mut layout, &geometry, config, &ink_config);
+            justify_measured_pages(&mut layout, &geometry, config);
             ink_passes += 1;
             let render_geometry = geometry
                 .iter()
@@ -506,14 +506,13 @@ const MAX_SYSTEM_SPREAD_MM: f32 = 18.0;
 /// Spread the systems of each page down its height, as engraved scores do, so a page does
 /// not end with an unexplained empty band. Each gap between systems grows by the same
 /// amount, at most [`MAX_SYSTEM_SPREAD_MM`]. The last system keeps its staff lines and its
-/// reserved ink inside the margins. The final page is justified only when it can be filled
+/// reserved ink inside the configured margins. The final page is justified only when it can be filled
 /// within that limit, so a short ending stays at the top. Moving systems apart never
 /// brings ink closer, so the collision passes are unaffected.
 fn justify_measured_pages(
     layout: &mut PrintLayoutResult,
     geometry: &[crate::render::MeasuredRowGeometry],
     config: &PrintConfig,
-    ink_config: &PrintConfig,
 ) {
     let page_count = layout.pages.len();
     for (page_index, page) in layout.pages.iter_mut().enumerate() {
@@ -531,9 +530,12 @@ fn justify_measured_pages(
             - config.margin_bottom_mm
             - config.safe_bottom_mm
             - (last.top_mm + (g.top_u + g.system_u) * 1.8);
+        // Spreading only uses the page's own margin: the exterior-ink allowance
+        // stays for full pages, so a stretched page keeps its last marks clear of
+        // the page number.
         let ink_room = page.height_mm
-            - ink_config.margin_bottom_mm
-            - ink_config.safe_bottom_mm
+            - config.margin_bottom_mm
+            - config.safe_bottom_mm
             - (last.top_mm + last.height_mm);
         let free = staff_room.min(ink_room);
         let gaps = (systems - 1) as f32;
