@@ -211,6 +211,7 @@ pub fn engrave_print_pages(
         // reuse, from the ink skylines of both rows (see `system_skyline`).
         let mut savings_u = vec![0.0_f32; rows.len()];
         let mut skyline_measured = false;
+        let mut shrunk_rows = vec![false; rows.len()];
         for _ in 0..32 {
             let (layout, applied_u) =
                 paginate_with_savings(score, &ink_config, &rows, &geometry, &savings_u)?;
@@ -364,8 +365,20 @@ pub fn engrave_print_pages(
                 let first = !skyline_measured;
                 skyline_measured = true;
                 let mut changed = false;
-                for (saving, target) in savings_u.iter_mut().zip(&target_u) {
-                    let next = if first { *target } else { saving.min(*target) };
+                for ((saving, target), shrunk) in
+                    savings_u.iter_mut().zip(&target_u).zip(&mut shrunk_rows)
+                {
+                    let mut next = if first { *target } else { saving.min(*target) };
+                    if !first && next < *saving - 0.01 {
+                        // Ink that moves with the gap (for example a slur
+                        // crossing to the next system) can ask for the same
+                        // small amount again after every shrink. A row that
+                        // needs room a second time keeps its full reservation.
+                        if *shrunk {
+                            next = 0.0;
+                        }
+                        *shrunk = true;
+                    }
                     changed |= (next - *saving).abs() > 0.01;
                     *saving = next;
                 }

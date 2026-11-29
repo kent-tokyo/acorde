@@ -729,17 +729,17 @@ pub(crate) fn build_svg_with_metadata_placement(
         .collect();
     let (top_margin_u, bottom_margin_u) = content_margins(score, layout, &staff_refs);
     let row_edges = RowEdges::from_layout(layout);
-    let (left_margin_u, right_margin_u) = content_horizontal_margins(
-        score,
-        &staff_refs,
-        &mandatory,
-        &courtesy,
-        if measured_print_active() {
-            None
-        } else {
-            Some(&row_edges)
-        },
-    );
+    // Measured print reserves only the shared margin on every system; a measure
+    // that needs more room when it starts a system indents only that system, so
+    // one offset direction no longer narrows the whole score.
+    let measured_row_start_left_u = measured_print_active()
+        .then(|| measured_row_start_margins_u(score, &staff_refs, &mandatory, &courtesy));
+    let (left_margin_u, right_margin_u) = match &measured_row_start_left_u {
+        Some(margins) => (margins.left_u, margins.right_u),
+        None => {
+            content_horizontal_margins(score, &staff_refs, &mandatory, &courtesy, Some(&row_edges))
+        }
+    };
 
     let staff_gaps = config.staff_gaps();
     if let Some(gaps) = staff_gaps
@@ -851,12 +851,17 @@ pub(crate) fn build_svg_with_metadata_placement(
             continue;
         }
         let row_top_y = row_tops[row_idx];
+        let row_start_extra_u = measured_row_start_left_u.as_ref().map_or(0.0, |margins| {
+            margins.row_start_extra_u(row.measure_indices[0])
+        });
         let left_margin_u = left_margin_u
+            + row_start_extra_u
             + print_placement.map_or(0.0, |placement| {
                 placement.row_left_offsets_px[row_idx] / space
             });
         let row_content_width = content_width
-            * print_placement.map_or(1.0, |placement| placement.row_width_factors[row_idx]);
+            * print_placement.map_or(1.0, |placement| placement.row_width_factors[row_idx])
+            - row_start_extra_u * space;
 
         row_edges[row_idx] = (
             left_margin_u * space,
@@ -3390,8 +3395,94 @@ fn content_horizontal_margins(
     courtesy: &HashMap<AccKey, i8>,
     edges: Option<&RowEdges>,
 ) -> (f32, f32) {
+    let profile = horizontal_margin_profile(score, staff_refs, mandatory, courtesy);
+    let fold = |base: f32, values: &[f32], selected: Option<&std::collections::HashSet<usize>>| {
+        values
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| selected.is_none_or(|set| set.contains(index)))
+            .map(|(_, value)| *value)
+            .fold(base, f32::max)
+    };
+    (
+        fold(
+            profile.left_u,
+            &profile.row_start_left_u,
+            edges.map(|e| &e.first),
+        ),
+        fold(
+            profile.right_u,
+            &profile.row_end_right_u,
+            edges.map(|e| &e.last),
+        ),
+    )
+}
+
+/// Horizontal content margins split into the part shared by every system and the
+/// extra room a measure needs when it starts or ends a system.
+struct HorizontalMarginProfile {
+    /// Left margin every system needs (labels, braces).
+    left_u: f32,
+    /// Right margin every system needs.
+    right_u: f32,
+    /// Left margin required when a system starts at each measure.
+    row_start_left_u: Vec<f32>,
+    /// Right margin required when a system ends at each measure.
+    row_end_right_u: Vec<f32>,
+}
+
+/// Measured-print margins: shared left/right plus each measure's extra left room
+/// when it starts a system.
+pub(crate) struct MeasuredRowMargins {
+    pub(crate) left_u: f32,
+    pub(crate) right_u: f32,
+    row_start_left_u: Vec<f32>,
+}
+
+impl MeasuredRowMargins {
+    /// Extra left room beyond the shared margin when a system starts at `measure`.
+    pub(crate) fn row_start_extra_u(&self, measure: usize) -> f32 {
+        self.row_start_left_u
+            .get(measure)
+            .map_or(0.0, |left| (left - self.left_u).max(0.0))
+    }
+}
+
+fn measured_row_start_margins_u(
+    score: &Score,
+    staff_refs: &[(usize, usize)],
+    mandatory: &HashMap<AccKey, i8>,
+    courtesy: &HashMap<AccKey, i8>,
+) -> MeasuredRowMargins {
+    let profile = horizontal_margin_profile(score, staff_refs, mandatory, courtesy);
+    MeasuredRowMargins {
+        left_u: profile.left_u,
+        // A row's last measure is only known after breaking, so keep the widest
+        // right overhang on every system.
+        right_u: profile
+            .row_end_right_u
+            .iter()
+            .copied()
+            .fold(profile.right_u, f32::max),
+        row_start_left_u: profile.row_start_left_u,
+    }
+}
+
+fn horizontal_margin_profile(
+    score: &Score,
+    staff_refs: &[(usize, usize)],
+    mandatory: &HashMap<AccKey, i8>,
+    courtesy: &HashMap<AccKey, i8>,
+) -> HorizontalMarginProfile {
+    let measure_count = staff_refs
+        .iter()
+        .map(|&(part, staff)| score.parts[part].staves[staff].measures.len())
+        .max()
+        .unwrap_or(0);
+    let mut lefts = vec![0.0_f32; measure_count];
+    let mut rights = vec![0.0_f32; measure_count];
     let mut left = LEFT_MARGIN_U;
-    let mut right = RIGHT_MARGIN_U;
+    let right = RIGHT_MARGIN_U;
     let has_brace = score
         .part_groups
         .iter()
@@ -3422,11 +3513,7 @@ fn content_horizontal_margins(
         }
         for (measure_index, measure) in score.parts[part].staves[staff].measures.iter().enumerate()
         {
-            let row_first = edges.is_none_or(|edges| edges.first.contains(&measure_index));
-            let row_last = edges.is_none_or(|edges| edges.last.contains(&measure_index));
-            if !row_first && !row_last {
-                continue;
-            }
+            let (row_first, row_last) = (true, true);
             let Ok(clef_bottom) = geometry::clef_bottom_line(&score.parts[part].staves[staff].clef)
             else {
                 continue;
@@ -3446,18 +3533,20 @@ fn content_horizontal_margins(
                     let note_half_width = annotation_half_width.max(0.7);
                     if offset_x < 0.0 {
                         if at_left {
-                            left = left.max(-offset_x + note_half_width);
+                            lefts[measure_index] =
+                                lefts[measure_index].max(-offset_x + note_half_width);
                         }
                     } else if at_right {
-                        right = right.max(offset_x + note_half_width);
+                        rights[measure_index] =
+                            rights[measure_index].max(offset_x + note_half_width);
                     }
                     if annotation_half_width > 0.0 {
                         let annotation_extent = annotation_half_width + MEASURE_PAD_U;
                         if at_left {
-                            left = left.max(annotation_extent);
+                            lefts[measure_index] = lefts[measure_index].max(annotation_extent);
                         }
                         if at_right {
-                            right = right.max(annotation_extent);
+                            rights[measure_index] = rights[measure_index].max(annotation_extent);
                         }
                     }
                     if tablature.is_some() {
@@ -3475,10 +3564,10 @@ fn content_horizontal_margins(
                                     * positions.len().saturating_sub(1) as f32;
                             let half_width = width / 2.0 + 0.25;
                             if at_left {
-                                left = left.max(half_width);
+                                lefts[measure_index] = lefts[measure_index].max(half_width);
                             }
                             if at_right {
-                                right = right.max(half_width);
+                                rights[measure_index] = rights[measure_index].max(half_width);
                             }
                         }
                     }
@@ -3550,7 +3639,7 @@ fn content_horizontal_margins(
                             continue;
                         }
                         let width = glyphs::accidental_width_u(note.pitches[pitch_index].alter);
-                        left = left.max(
+                        lefts[measure_index] = lefts[measure_index].max(
                             glyphs::NOTEHEAD_RX_U
                                 + 0.18
                                 + accidental_offsets[pitch_index]
@@ -3566,21 +3655,28 @@ fn content_horizontal_margins(
                     / 10.0;
                 let text_width = measure_text_width_u(&styled.text);
                 if row_first {
-                    left = left.max(MEASURE_PAD_U - offset_x);
+                    lefts[measure_index] = lefts[measure_index].max(MEASURE_PAD_U - offset_x);
                     if offset_x < 0.0 {
-                        left = left.max(LEFT_MARGIN_U - offset_x);
+                        lefts[measure_index] = lefts[measure_index].max(LEFT_MARGIN_U - offset_x);
                     }
                 }
                 if row_last && !measured_print_active() {
-                    right = right.max(MEASURE_PAD_U + text_width + offset_x);
+                    rights[measure_index] =
+                        rights[measure_index].max(MEASURE_PAD_U + text_width + offset_x);
                     if offset_x >= 0.0 {
-                        right = right.max(RIGHT_MARGIN_U + offset_x);
+                        rights[measure_index] =
+                            rights[measure_index].max(RIGHT_MARGIN_U + offset_x);
                     }
                 }
             }
         }
     }
-    (left, right)
+    HorizontalMarginProfile {
+        left_u: left,
+        right_u: right,
+        row_start_left_u: lefts,
+        row_end_right_u: rights,
+    }
 }
 
 /// Conservative width for a measure-level text entry. The renderer intentionally avoids host
@@ -6127,15 +6223,16 @@ fn measured_columns(
                         // Rendering may separate concurrent voices around the shared
                         // rhythmic anchor, or apply an authored note offset. Include
                         // that displacement when reserving both bar-edge and
-                        // inter-column ink. Use the unshared separation here so the
-                        // reservation remains safe even if shared alignment is disabled.
+                        // inter-column ink. Use the renderer's first, shared
+                        // alignment: voices whose noteheads neither collide nor
+                        // carry text share one column, as in conventional engraving.
                         let voice_offset = if voice_slots.len() > 1 {
                             let rank = voice_slots
                                 .iter()
                                 .position(|&i| i == voice_index)
                                 .unwrap_or(0);
                             (rank as f32 - voice_slots.len().saturating_sub(1) as f32 / 2.0)
-                                * voice_separation_u(bar, &voice_slots, beat, false)
+                                * voice_separation_u(bar, &voice_slots, beat, true)
                         } else {
                             0.0
                         };
@@ -6390,7 +6487,8 @@ pub(crate) fn measured_print_widths(
             )
         })
         .collect();
-    let (left, right) = content_horizontal_margins(score, &staff_refs, &mandatory, &courtesy, None);
+    let margins = measured_row_start_margins_u(score, &staff_refs, &mandatory, &courtesy);
+    let (left, right) = (margins.left_u, margins.right_u);
     let count = staff_refs
         .first()
         .map_or(0, |&(p, s)| score.parts[p].staves[s].measures.len());
@@ -6438,7 +6536,7 @@ pub(crate) fn measured_print_widths(
             minimum_mm: (spacing.minimum_mm + inline) * space_mm,
             preferred_mm: (spacing.preferred_mm + inline) * space_mm,
         });
-        headers.push((left + header + right) * space_mm);
+        headers.push((left + margins.row_start_extra_u(measure) + header + right) * space_mm);
     }
     Ok((widths, headers))
 }
@@ -8808,11 +8906,44 @@ fn render_all_spans(
         if measured_slur {
             write_measured_slur_owner(body, score, points, start, end, row1);
         }
+        // An ottava above starts over the highest ink it covers on its staff,
+        // not a fixed distance from its first note.
+        let span_y1 = match span {
+            SpanMark::Ottava {
+                kind: acorde_core::OttavaKind::Va8 | acorde_core::OttavaKind::Ma15,
+                ..
+            } => {
+                let (left, right) = (x1.min(x2), x1.max(x2));
+                let top = points
+                    .iter()
+                    .filter(|((part, staff, ..), (x, _, _, row))| {
+                        *part == start.part
+                            && *staff == start.staff
+                            && *row == row1
+                            && *x >= left - 0.5 * space
+                            && *x <= right + 0.5 * space
+                    })
+                    .map(|(_, (_, y, stem_up, _))| {
+                        if *stem_up {
+                            y - 3.5 * space
+                        } else {
+                            y - 0.6 * space
+                        }
+                    })
+                    .fold(y1.min(y2), f32::min);
+                // The label baseline sits at least 1.2 staff spaces above that
+                // ink and 3 above the span's end notes, which keeps it off the
+                // staff when those notes lie inside it.
+                let baseline = (top - 1.2 * space).min(y1.min(y2) - 3.0 * space);
+                baseline + 5.8 * space
+            }
+            _ => y1,
+        };
         render_same_row_span(
             body,
             span,
             x1,
-            hairpin_y(row1, x1, x2, y1) + offset,
+            hairpin_y(row1, x1, x2, span_y1) + offset,
             up1,
             x2,
             y2 + offset,
@@ -9693,8 +9824,8 @@ fn render_same_row_span(
                 r#"<g class="acorde-pedal"><text x="{}" y="{}" font-family="serif" font-size="{}">Ped.</text><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/></g>"#,
                 f(left),
                 f(y),
-                f(0.75 * space),
-                f(left + 0.8 * space),
+                f(SPAN_LABEL_FONT_U * space),
+                f(left + span_label_advance_u("Ped.") * space),
                 f(y + 0.12 * space),
                 f(right),
                 f(y + 0.12 * space),
@@ -9703,7 +9834,9 @@ fn render_same_row_span(
         }
         SpanMark::Ottava { kind, .. } => {
             let label = match kind {
-                acorde_core::OttavaKind::Ma15 | acorde_core::OttavaKind::Mb15 => "15ma",
+                acorde_core::OttavaKind::Vb8 => "8vb",
+                acorde_core::OttavaKind::Ma15 => "15ma",
+                acorde_core::OttavaKind::Mb15 => "15mb",
                 _ => "8va",
             };
             let y = y1
@@ -9720,12 +9853,12 @@ fn render_same_row_span(
                 r#"<g class="acorde-ottava"><text x="{}" y="{}" font-family="serif" font-style="italic" font-size="{}">{}</text><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/></g>"#,
                 f(left),
                 f(y),
-                f(0.75 * space),
+                f(SPAN_LABEL_FONT_U * space),
                 label,
-                f(left + 1.5 * space),
-                f(y - 0.12 * space),
+                f(left + span_label_advance_u(label) * space),
+                f(y - SPAN_LABEL_LINE_RAISE_U * space),
                 f(right),
-                f(y - 0.12 * space),
+                f(y - SPAN_LABEL_LINE_RAISE_U * space),
                 f(0.06 * space),
                 f(0.3 * space),
                 f(0.2 * space)
@@ -9745,6 +9878,22 @@ fn render_same_row_span(
         }
         _ => {}
     }
+}
+
+/// Font size of the "Ped." and "8va"/"15ma" span labels, in staff spaces. It
+/// matches the 3.24 mm expression-text floor at a 1.8 mm staff space.
+const SPAN_LABEL_FONT_U: f32 = 1.8;
+
+/// A continued ottava line starts this far into its system.
+const OTTAVA_CONTINUATION_INDENT_U: f32 = 4.0;
+
+/// A span label's line sits this far above the label baseline, near its x-height.
+const SPAN_LABEL_LINE_RAISE_U: f32 = 0.45;
+
+/// Where a span label's line starts after the label, in staff spaces.
+fn span_label_advance_u(label: &str) -> f32 {
+    // Serif italic digits and lowercase letters average about 0.5 em.
+    label.chars().count() as f32 * 0.5 * SPAN_LABEL_FONT_U + 0.4
 }
 
 /// A tie arc from `(x1, y1)` to `(x2, y2)`: a filled crescent, thicker in the middle, whose
@@ -10243,6 +10392,12 @@ fn render_span_segment(
     start: bool,
     progress: (f32, f32),
 ) {
+    // The first segment of a pedal or ottava that continues on a later system
+    // carries its "Ped." or "8va" label, like a span within one system.
+    if start && matches!(span, SpanMark::Pedal { .. } | SpanMark::Ottava { .. }) {
+        render_same_row_span(body, span, x1, y1, up, x2, y1, up, space, None, None);
+        return;
+    }
     match span {
         SpanMark::Hairpin {
             kind,
@@ -10315,12 +10470,15 @@ fn render_span_segment(
                 }) * space;
             let _ = write!(
                 body,
-                r#"<line class="acorde-ottava" data-continuation="true" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="0.3,0.2"/>"#,
-                f(x1),
-                f(y),
+                r#"<line class="acorde-ottava" data-continuation="true" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/>"#,
+                // Start after the clef, clear of the system's measure number.
+                f((x1 + OTTAVA_CONTINUATION_INDENT_U * space).min(x2)),
+                f(y - SPAN_LABEL_LINE_RAISE_U * space),
                 f(x2),
-                f(y),
-                f(0.06 * space)
+                f(y - SPAN_LABEL_LINE_RAISE_U * space),
+                f(0.06 * space),
+                f(0.3 * space),
+                f(0.2 * space)
             );
         }
         SpanMark::Harmony { .. } => {

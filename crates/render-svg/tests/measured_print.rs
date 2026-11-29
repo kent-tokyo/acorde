@@ -3089,3 +3089,93 @@ fn measured_systems_share_room_between_staggered_ink() {
         }
     }
 }
+
+#[test]
+fn offset_direction_indents_only_the_system_it_starts() {
+    // One direction drawn far left of its measure must not widen the left margin
+    // of every system; only a system that starts at that measure needs the room.
+    let score = |offset: &str| {
+        let mut measures = String::new();
+        for number in 1..=24 {
+            let attributes = if number == 1 {
+                "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"
+            } else {
+                ""
+            };
+            let direction = if number == 20 {
+                format!(
+                    r#"<direction placement="above"><direction-type><words default-x="{offset}">rit.</words></direction-type></direction>"#
+                )
+            } else {
+                String::new()
+            };
+            let notes = r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><type>quarter</type></note>"#.repeat(4);
+            measures.push_str(&format!(
+                r#"<measure number="{number}">{attributes}{direction}{notes}</measure>"#
+            ));
+        }
+        let xml = format!(
+            r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{measures}</part></score-partwise>"#
+        );
+        acorde_io::parse_musicxml(&xml).unwrap()
+    };
+    let mut config = PrintConfig::default();
+    config.measures_per_system = 8;
+    let plain = engrave_print_pages(&score("0"), &config, FONT).unwrap();
+    let offset = engrave_print_pages(&score("-150"), &config, FONT).unwrap();
+    let headers = &offset.measurements.headers_mm;
+    assert!(headers[19] > headers[18] + 20.0, "{headers:?}");
+    assert!((headers[18] - plain.measurements.headers_mm[18]).abs() < 0.01);
+    let first_staff_x = |output: &acorde_render_svg::MeasuredPrintOutput| {
+        let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+        doc.descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+            .map(|n| n.attribute("x1").unwrap().parse::<f32>().unwrap())
+            .fold(f32::INFINITY, f32::min)
+    };
+    assert!((first_staff_x(&plain) - first_staff_x(&offset)).abs() < 0.01);
+    let systems = |output: &acorde_render_svg::MeasuredPrintOutput| {
+        output
+            .layout
+            .pages
+            .iter()
+            .map(|p| p.systems.len())
+            .sum::<usize>()
+    };
+    assert_eq!(systems(&plain), systems(&offset));
+}
+
+#[test]
+fn separate_voices_share_rhythmic_columns_in_measured_widths() {
+    // Two voices far apart on one staff share each rhythmic column, so the
+    // measured minimum width matches the single-voice measure even when the key
+    // signature alters their pitches.
+    let measure = |second_voice: bool| {
+        let note = |step: &str, octave: u8, voice: u8, stem: &str| {
+            format!(
+                r#"<note><pitch><step>{step}</step><alter>-1</alter><octave>{octave}</octave></pitch><duration>1</duration><voice>{voice}</voice><type>eighth</type><stem>{stem}</stem></note>"#
+            )
+        };
+        let upper = note("B", 5, 1, "up").repeat(8);
+        let lower = if second_voice {
+            format!(
+                r#"<backup><duration>8</duration></backup>{}"#,
+                note("B", 3, 2, "down").repeat(8)
+            )
+        } else {
+            String::new()
+        };
+        let xml = format!(
+            r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><key><fifths>-2</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{upper}{lower}</measure></part></score-partwise>"#
+        );
+        let score = acorde_io::parse_musicxml(&xml).unwrap();
+        engrave_print_pages(&score, &PrintConfig::default(), FONT)
+            .unwrap()
+            .measurements
+            .measures[0]
+            .minimum_mm
+    };
+    let single = measure(false);
+    let double = measure(true);
+    assert!((double - single).abs() < 0.01, "{single} {double}");
+}

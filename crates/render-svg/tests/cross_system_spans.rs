@@ -51,7 +51,8 @@ fn spans_crossing_systems_are_drawn_on_each_system() {
         }),
         (
             "pedal",
-            "class=\"acorde-pedal\" data-continuation",
+            // The first segment is labeled "Ped."; later ones continue the line.
+            "class=\"acorde-pedal\"",
             |a, b| {
                 a.pedal_start = true;
                 b.pedal_end = true;
@@ -59,13 +60,25 @@ fn spans_crossing_systems_are_drawn_on_each_system() {
         ),
         (
             "ottava",
-            "class=\"acorde-ottava\" data-continuation",
+            // The first segment is labeled "8vb"; later ones continue the line.
+            "class=\"acorde-ottava\"",
             |a, b| {
                 a.ottava_start = Some(OttavaKind::Vb8);
                 b.ottava_end = true;
             },
         ),
     ];
+    let pedal = spanning(|a, b| {
+        a.pedal_start = true;
+        b.pedal_end = true;
+    });
+    assert_eq!(pedal.matches(">Ped.</text>").count(), 1);
+    assert_eq!(
+        pedal
+            .matches("class=\"acorde-pedal\" data-continuation")
+            .count(),
+        2
+    );
     for (label, marker, mark) in cases {
         // Three systems: the start, the middle one and the end each get a segment.
         assert_eq!(spanning(mark).matches(marker).count(), 3, "{label}");

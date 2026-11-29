@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+- In measured print, a measure that needs extra left room when it starts a system
+  (a direction or note drawn left of its barline, or an opening accidental) now
+  indents only a system that starts there. Before, the widest such measure set the
+  left margin of every system. On the 24-input v3 development cohort (A4, eight
+  measures per system), pages fall from 819 to 723 (Verovio 6.4.1: 727); the six
+  string quartets fall from 292 to 253 pages (Verovio: 262).
+- Draw "Ped." and ottava labels at 1.8 staff spaces (3.24 mm in print) instead of
+  0.75 (1.35 mm). Label 8vb and 15mb lines as such instead of "8va" and "15ma".
+  The first system of a pedal or ottava line that continues on later systems now
+  carries its label, continued ottava lines start after the clef instead of over the
+  measure number, and their dashes scale with the staff. An ottava above sits
+  1.2 staff spaces over the highest notes it covers on its system, instead of
+  5.8 spaces above its first note.
+- Measured print reserves the shared rhythmic column for concurrent voices whose
+  noteheads neither collide nor carry text, as the renderer draws them, instead of
+  the separated fallback. A key signature's flats or sharps no longer widen such
+  two-voice columns. On the same cohort, the six piano inputs fall from 23 to 21
+  pages (Verovio: 27) and the six Lieder from 42 to 41 (Verovio: 35), with no new
+  text or notehead overlap candidates.
+- Measured print gives a system its full reservation below when the inter-system
+  skyline asks for more room a second time, instead of shrinking it a little on
+  each pass. One quartet failed with `CollisionReflowLimit` because ink that moved
+  with the gap asked for the same amount again on every pass.
+
 ## 3.0.0 - 2026-11-29
 
 Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extensible-public-types-and-experimental-arrangement-apis).
