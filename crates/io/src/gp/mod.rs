@@ -1903,6 +1903,44 @@ mod tests {
         assert_eq!(bent.guitar_bend_alter_cents, Some(200));
     }
 
+    /// A key change on a later master bar is written on that bar; a secondary tuplet keeps
+    /// only the outer ratio and is reported; a document that is not GPIF is refused.
+    #[test]
+    fn gp7_key_changes_nested_tuplets_and_foreign_roots() {
+        let gpif = GPIF
+            .replace(
+                "<Key><AccidentalCount>1</AccidentalCount><Mode>Minor</Mode></Key><Time>3/4</Time><Bars>2</Bars>",
+                "<Key><AccidentalCount>-2</AccidentalCount><Mode>Major</Mode></Key><Time>3/4</Time><Bars>2</Bars>",
+            )
+            .replace(
+                r#"<PrimaryTuplet num="3" den="2" />"#,
+                r#"<PrimaryTuplet num="3" den="2" /><SecondaryTuplet num="5" den="4" />"#,
+            );
+        let report = parse_gp_with_report(&archive(&gpif)).expect("GP7 archive parses");
+        let bars = &report.score.parts[0].staves[0].measures;
+        assert!(bars[1].key_sig.is_none());
+        let key = bars[2].key_sig.as_ref().expect("bar 3 changes key");
+        assert_eq!((key.fifths, key.mode.as_str()), (-2, "major"));
+        let tuplet = bars[0].voices[0][3]
+            .tuplet
+            .as_ref()
+            .expect("outer tuplet kept");
+        assert_eq!((tuplet.actual_notes, tuplet.normal_notes), (3, 2));
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "gp.nested-tuplet"),
+            "{:?}",
+            report.diagnostics
+        );
+        let error = parse_gpif("<Score/>").unwrap_err();
+        assert!(
+            error.to_string().contains("expected a GPIF document"),
+            "{error}"
+        );
+    }
+
     #[test]
     fn gp7_beat_chords_become_chord_symbols() {
         let gpif = GPIF
