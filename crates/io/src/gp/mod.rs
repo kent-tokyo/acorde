@@ -1881,6 +1881,28 @@ mod tests {
         );
     }
 
+    /// A bend that starts after the note's onset still spans the whole note: the curve is held
+    /// flat from the onset to the first point and from the last point to the end.
+    #[test]
+    fn gp7_late_bends_are_extended_to_span_the_note() {
+        let gpif = GPIF.replace(
+            r#"<Property name="BendOriginOffset"><Float>0</Float></Property>"#,
+            r#"<Property name="BendOriginOffset"><Float>20</Float></Property>"#,
+        );
+        let report = parse_gp_with_report(&archive(&gpif)).expect("GP7 archive parses");
+        let bent = report.score.parts[0].staves[0].measures[0].voices[0]
+            .iter()
+            .find(|note| !note.guitar_bend_curve.is_empty())
+            .expect("the bent note");
+        let curve: Vec<_> = bent
+            .guitar_bend_curve
+            .iter()
+            .map(|point| (point.position_per_mille, point.alter_cents))
+            .collect();
+        assert_eq!(curve, [(0, 0), (200, 0), (600, 200), (1000, 200)]);
+        assert_eq!(bent.guitar_bend_alter_cents, Some(200));
+    }
+
     #[test]
     fn gp7_beat_chords_become_chord_symbols() {
         let gpif = GPIF
