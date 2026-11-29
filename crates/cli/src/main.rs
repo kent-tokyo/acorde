@@ -3374,6 +3374,112 @@ mod tests {
         let _ = std::fs::remove_file(&unknown);
     }
 
+    /// Each argument the CLI cannot honor fails before any output is written, with a reason.
+    #[test]
+    fn cli_rejects_arguments_it_cannot_honor_with_a_reason() {
+        let directory =
+            std::env::temp_dir().join(format!("acorde-cli-rejects-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = |name: &str| directory.join(name).to_string_lossy().into_owned();
+        let simple = fixture("simple.musicxml");
+        let simple = simple.to_str().unwrap();
+        let sf2 = fixture("UprightPianoKW-small-20190703.sf2");
+        let sf2 = sf2.to_str().unwrap();
+        std::fs::write(path("invalid.json"), [0xff, 0xfe]).unwrap();
+        std::fs::write(path("image.png"), b"not a png").unwrap();
+        let (wav, mscx, json, invalid, image) = (
+            path("out.wav"),
+            path("out.mscx"),
+            path("out.json"),
+            path("invalid.json"),
+            path("image.png"),
+        );
+        for (args, reason) in [
+            (vec!["convert", simple, &json], "unsupported output format"),
+            (
+                vec![
+                    "print-report",
+                    simple,
+                    "--preset",
+                    "letter-score",
+                    "--part",
+                    "0",
+                ],
+                "--part requires an extracted-part preset",
+            ),
+            (
+                vec![
+                    "print-report",
+                    simple,
+                    "--preset",
+                    "a4-score",
+                    "--part",
+                    "0",
+                ],
+                "--part requires an extracted-part preset",
+            ),
+            (
+                vec!["print-report", simple, "--preset", "letter-part"],
+                "--part is required for --preset letter-part",
+            ),
+            (
+                vec!["audio-render", simple, sf2, &mscx],
+                "audio output must use the .wav extension",
+            ),
+            (
+                vec![
+                    "audio-render",
+                    simple,
+                    sf2,
+                    &wav,
+                    "--normalize-peak-dbfs=-60",
+                ],
+                "normalize peak must be between -48 and -0.1 dBFS",
+            ),
+            (
+                vec!["audio-render", simple, sf2, &wav, "--normalize-peak-dbfs=0"],
+                "normalize peak must be between -48 and -0.1 dBFS",
+            ),
+            (
+                vec!["omr", &image, &mscx],
+                "OMR output must use the .mscz extension",
+            ),
+            (
+                vec!["omr-apply-report", &invalid, &mscx],
+                "OMR output must use the .mscz extension",
+            ),
+            (
+                vec!["playback-compare", &invalid, &invalid],
+                "invalid UTF-8 in playback event JSON",
+            ),
+        ] {
+            let error = invoke(&args).expect_err(&format!("{args:?} succeeds"));
+            assert!(error.contains(reason), "{args:?}: {error}");
+        }
+        assert!(!directory.join("out.wav").exists() && !directory.join("out.mscx").exists());
+        let _ = std::fs::remove_dir_all(&directory);
+    }
+
+    #[test]
+    fn cli_reports_voice_leading_and_print_presets() {
+        let motion = fixture("voice_leading_motion.musicxml");
+        let motion = motion.to_str().unwrap();
+        for args in [
+            vec!["analyze-voice-leading", motion],
+            vec!["print-report", motion, "--preset", "letter-score"],
+            vec![
+                "print-report",
+                motion,
+                "--preset",
+                "letter-part",
+                "--part",
+                "0",
+            ],
+        ] {
+            invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        }
+    }
+
     #[test]
     fn cli_engraves_rhythm_and_arranges_performer_editions() {
         let directory =
