@@ -1447,24 +1447,8 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                     }
 
                     // Staff close
+                    // A tab StaffType's tablature is recorded when the StaffType closes.
                     "Staff" if current_staff_id.is_some() && !in_measure => {
-                        let sid = current_staff_id.unwrap_or(1);
-                        if staff_type_is_tab {
-                            let lines = staff_type_lines.max(1);
-                            let mut tuning = std::mem::take(&mut staff_tuning);
-                            tuning.truncate(lines as usize);
-                            if tuning.len() < lines as usize {
-                                tuning.resize(lines as usize, 0);
-                            }
-                            staff_tablature.insert(
-                                sid,
-                                TablatureConfig {
-                                    lines,
-                                    tuning_midi: tuning,
-                                    capo: 0,
-                                },
-                            );
-                        }
                         current_staff_id = None;
                     }
 
