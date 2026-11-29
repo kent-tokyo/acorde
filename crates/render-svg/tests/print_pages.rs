@@ -1540,3 +1540,74 @@ fn five_staff_lyrics_keep_conservative_density_with_eight_measure_cap() {
         146
     );
 }
+
+/// A page that asks for a print resource the renderer cannot reproduce fails with the page and
+/// the resource named, instead of rendering a page that silently lacks it.
+#[test]
+fn print_resources_without_a_reproducible_renderer_are_refused_by_name() {
+    let score =
+        acorde_io::parse_musicxml(include_str!("../../../tests/fixtures/simple.musicxml")).unwrap();
+    let layout = compute_print_layout(&score, &PrintConfig::default()).unwrap();
+    let base = serde_json::to_value(&layout).unwrap();
+    let image = serde_json::json!({"resource_key": "logo", "alt_text": "logo",
+        "x_mm": 1.0, "y_mm": 1.0, "width_mm": 5.0, "height_mm": 5.0});
+    let frame = serde_json::json!({"x_mm": 1.0, "y_mm": 1.0, "width_mm": 5.0,
+        "height_mm": 5.0, "stroke_width_mm": 0.2});
+    let text = serde_json::json!({"style": "Expression", "text": "free"});
+    let cases: [(&str, &str, serde_json::Value); 7] = [
+        (
+            "color_policy",
+            "color preservation",
+            serde_json::json!("Preserve"),
+        ),
+        (
+            "crop_mark_policy",
+            "crop marks",
+            serde_json::json!("BleedEdges"),
+        ),
+        (
+            "glyph_resources",
+            "glyph resource",
+            serde_json::json!({"HostProvided": "font"}),
+        ),
+        (
+            "publication/image_resources",
+            "image resource",
+            serde_json::json!([image]),
+        ),
+        (
+            "publication/frames",
+            "publication frame",
+            serde_json::json!([frame]),
+        ),
+        (
+            "publication/score_texts",
+            "unpositioned score text",
+            serde_json::json!([text]),
+        ),
+        (
+            "publication/title",
+            "invalid XML publication text",
+            serde_json::json!("a\u{1}"),
+        ),
+    ];
+    for (field, message, value) in cases {
+        let mut edited = base.clone();
+        let pointer = format!("/pages/0/{field}");
+        *edited
+            .pointer_mut(&pointer)
+            .unwrap_or_else(|| panic!("{pointer} missing")) = value;
+        let edited: acorde_layout::PrintLayoutResult =
+            serde_json::from_value(edited).unwrap_or_else(|error| panic!("{field}: {error}"));
+        let error = render_print_page_svgs(&score, &edited).expect_err(field);
+        let shown = error.to_string();
+        assert!(
+            shown.contains(message) && shown.contains("page 0"),
+            "{field}: {shown}"
+        );
+    }
+    let mut empty = layout.clone();
+    empty.pages.clear();
+    let error = render_print_page_svgs(&score, &empty).unwrap_err();
+    assert!(error.to_string().contains("page"), "{error}");
+}
