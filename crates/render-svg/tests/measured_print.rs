@@ -3144,3 +3144,38 @@ fn offset_direction_indents_only_the_system_it_starts() {
     };
     assert_eq!(systems(&plain), systems(&offset));
 }
+
+#[test]
+fn separate_voices_share_rhythmic_columns_in_measured_widths() {
+    // Two voices far apart on one staff share each rhythmic column, so the
+    // measured minimum width matches the single-voice measure even when the key
+    // signature alters their pitches.
+    let measure = |second_voice: bool| {
+        let note = |step: &str, octave: u8, voice: u8, stem: &str| {
+            format!(
+                r#"<note><pitch><step>{step}</step><alter>-1</alter><octave>{octave}</octave></pitch><duration>1</duration><voice>{voice}</voice><type>eighth</type><stem>{stem}</stem></note>"#
+            )
+        };
+        let upper = note("B", 5, 1, "up").repeat(8);
+        let lower = if second_voice {
+            format!(
+                r#"<backup><duration>8</duration></backup>{}"#,
+                note("B", 3, 2, "down").repeat(8)
+            )
+        } else {
+            String::new()
+        };
+        let xml = format!(
+            r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><key><fifths>-2</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{upper}{lower}</measure></part></score-partwise>"#
+        );
+        let score = acorde_io::parse_musicxml(&xml).unwrap();
+        engrave_print_pages(&score, &PrintConfig::default(), FONT)
+            .unwrap()
+            .measurements
+            .measures[0]
+            .minimum_mm
+    };
+    let single = measure(false);
+    let double = measure(true);
+    assert!((double - single).abs() < 0.01, "{single} {double}");
+}

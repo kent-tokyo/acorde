@@ -8,6 +8,12 @@
   left margin of every system. On the 24-input v3 development cohort (A4, eight
   measures per system), pages fall from 819 to 723 (Verovio 6.4.1: 727); the six
   string quartets fall from 292 to 253 pages (Verovio: 262).
+- Measured print reserves the shared rhythmic column for concurrent voices whose
+  noteheads neither collide nor carry text, as the renderer draws them, instead of
+  the separated fallback. A key signature's flats or sharps no longer widen such
+  two-voice columns. On the same cohort, the six piano inputs fall from 23 to 21
+  pages (Verovio: 27) and the six Lieder from 42 to 41 (Verovio: 35), with no new
+  text or notehead overlap candidates.
 - Measured print gives a system its full reservation below when the inter-system
   skyline asks for more room a second time, instead of shrinking it a little on
   each pass. One quartet failed with `CollisionReflowLimit` because ink that moved

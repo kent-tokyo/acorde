@@ -6223,15 +6223,16 @@ fn measured_columns(
                         // Rendering may separate concurrent voices around the shared
                         // rhythmic anchor, or apply an authored note offset. Include
                         // that displacement when reserving both bar-edge and
-                        // inter-column ink. Use the unshared separation here so the
-                        // reservation remains safe even if shared alignment is disabled.
+                        // inter-column ink. Use the renderer's first, shared
+                        // alignment: voices whose noteheads neither collide nor
+                        // carry text share one column, as in conventional engraving.
                         let voice_offset = if voice_slots.len() > 1 {
                             let rank = voice_slots
                                 .iter()
                                 .position(|&i| i == voice_index)
                                 .unwrap_or(0);
                             (rank as f32 - voice_slots.len().saturating_sub(1) as f32 / 2.0)
-                                * voice_separation_u(bar, &voice_slots, beat, false)
+                                * voice_separation_u(bar, &voice_slots, beat, true)
                         } else {
                             0.0
                         };
