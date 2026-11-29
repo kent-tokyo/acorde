@@ -9387,6 +9387,170 @@ mod command_catalog_tests {
         );
     }
 
+    /// The commands whose payload is a nested score value, built from the small score.
+    fn nested_commands(score: &Score) -> Vec<(Command, &'static str, &'static str)> {
+        let at = |measure| NoteAddr {
+            part: 0,
+            staff: 0,
+            measure,
+            voice: 0,
+            note: 0,
+        };
+        let spanner = NotationSpanner {
+            id: "gliss".into(),
+            kind: NotationSpannerKind::Glissando,
+            start: at(0),
+            end: at(1),
+            number: None,
+            line_type: None,
+            text: None,
+            placement: None,
+            ottava_size: None,
+            ottava_type: None,
+        };
+        let fragment = crate::extract_score_fragment(
+            score,
+            &[crate::ScoreFragmentSelection {
+                start: at(0),
+                end: at(0),
+            }],
+        )
+        .unwrap();
+        let view: crate::ScoreView =
+            serde_json::from_value(serde_json::json!({"id": "v", "name": "View", "parts": [0]}))
+                .unwrap();
+        vec![
+            (
+                Command::ToggleSlur(ToggleSlurCmd {
+                    start: at(0),
+                    end: at(1),
+                }),
+                "ToggleSlur",
+                "Toggle Slur",
+            ),
+            (
+                Command::ToggleTrillLine(ToggleTrillLineCmd {
+                    start: at(0),
+                    end: at(1),
+                }),
+                "ToggleTrillLine",
+                "Toggle Trill Line",
+            ),
+            (
+                Command::AddSpanner(AddSpannerCmd {
+                    spanner: spanner.clone(),
+                }),
+                "AddSpanner",
+                "Add Notation Spanner",
+            ),
+            (
+                Command::UpdateSpanner(UpdateSpannerCmd { spanner }),
+                "UpdateSpanner",
+                "Update Notation Spanner",
+            ),
+            (
+                Command::MoveOrCopyVoiceRange(MoveOrCopyVoiceRangeCmd {
+                    source_start: at(0),
+                    source_end: at(0),
+                    target: at(1),
+                    move_source: false,
+                }),
+                "MoveOrCopyVoiceRange",
+                "Copy Voice Range",
+            ),
+            (
+                Command::PasteScoreFragment(PasteScoreFragmentCmd {
+                    fragment,
+                    target: at(1),
+                    policy: ScoreFragmentPastePolicy::Replace,
+                }),
+                "PasteScoreFragment",
+                "Paste Score Fragment",
+            ),
+            (
+                Command::TransposeStaffRegion(TransposeStaffRegionCmd {
+                    part_index: 0,
+                    staff_index: 0,
+                    start_measure: 0,
+                    end_measure: 1,
+                    semitones: 2,
+                    target: crate::RegionalTranspositionTarget::Written,
+                }),
+                "TransposeStaffRegion",
+                "Transpose Staff Region",
+            ),
+            (
+                Command::SetStaffPresentation(SetStaffPresentationCmd {
+                    part_index: 0,
+                    staff_index: 0,
+                    presentation: score.parts[0].staves[0].presentation.clone(),
+                }),
+                "SetStaffPresentation",
+                "Set Staff Presentation",
+            ),
+            (
+                Command::UpsertScoreView(UpsertScoreViewCmd { view }),
+                "UpsertScoreView",
+                "Update Score View",
+            ),
+        ]
+    }
+
+    #[test]
+    fn nested_payload_commands_are_named_and_undo_exactly() {
+        let mut original = Score::new("Undo", 120, 4, 4, 0, 2);
+        original.parts[0].staves[0].measures[0].voices[0] = vec![crate::Note::new(
+            crate::Pitch::new(crate::Step::C, 4),
+            crate::Duration::Whole,
+        )];
+        original.parts[0].staves[0].measures[1].voices[0] = vec![crate::Note::new(
+            crate::Pitch::new(crate::Step::E, 4),
+            crate::Duration::Whole,
+        )];
+        let snapshot = |score: &Score| serde_json::to_value(score).unwrap();
+        let start = original.clone();
+        for (command, key, label) in nested_commands(&start) {
+            let mut original = start.clone();
+            assert_eq!(command_key(&command), key);
+            assert_eq!(command_label(&command), label, "{key}");
+            let round_trip: Command =
+                serde_json::from_value(serde_json::to_value(&command).unwrap()).unwrap();
+            assert_eq!(command_key(&round_trip), key, "{key} serde");
+            let mut score = original.clone();
+            let mut stack = CommandStack::new(8);
+            if key == "UpdateSpanner" {
+                // Updating needs the spanner to exist; a refusal leaves the score alone.
+                assert!(stack.execute(command.clone(), &mut score).is_err());
+                assert_eq!(snapshot(&score), snapshot(&original), "{key} refused");
+                let Command::UpdateSpanner(update) = &command else {
+                    unreachable!()
+                };
+                stack
+                    .execute(
+                        Command::AddSpanner(AddSpannerCmd {
+                            spanner: update.spanner.clone(),
+                        }),
+                        &mut score,
+                    )
+                    .unwrap();
+                original = score.clone();
+                stack = CommandStack::new(8);
+            }
+            let mut command = command;
+            if let Command::UpdateSpanner(update) = &mut command {
+                update.spanner.placement = Some("below".into());
+            }
+            stack
+                .execute(command, &mut score)
+                .unwrap_or_else(|error| panic!("{key}: {error}"));
+            let edited = snapshot(&score);
+            stack.undo(&mut score).unwrap();
+            assert_eq!(snapshot(&score), snapshot(&original), "{key} undo");
+            stack.redo(&mut score).unwrap();
+            assert_eq!(snapshot(&score), edited, "{key} redo");
+        }
+    }
+
     #[test]
     fn labels_follow_the_command_state_they_set() {
         let flipped = [
