@@ -1,0 +1,770 @@
+{
+  "classification": "reserved source preparation; no quality pass",
+  "freeze_sha256": "e90e7999888b1dfae97f9cbf44005639708a9000c11d3fa316e9ee6c4c6452a5",
+  "musescore_binary_sha256": "382e6ba7486f40ca951f8182c95517b4b70481d7be16f4b77f86515d5e0c3a06",
+  "opened_at_utc": "2026-11-29T20:24:16.176136+00:00",
+  "rows": [
+    {
+      "score": "piano-hwv430d_Grobschmied_Var2",
+      "group": "piano",
+      "id": "hwv430d_Grobschmied_Var2",
+      "source_sha256": "5ce927cd12937077fa183105bf5cdeb2c494a45eba2e8553b5aae01007975832",
+      "source": "/tmp/v7run/sources/piano/hwv430d_Grobschmied_Var2.mscx",
+      "exports": [
+        {
+          "command": [
+            "/usr/bin/mscore3",
+            "-f",
+            "-o",
+            "/tmp/v7run/prepared/piano-hwv430d_Grobschmied_Var2.musicxml",
+            "/tmp/v7run/sources/piano/hwv430d_Grobschmied_Var2.mscx"
+          ],
+          "exit_code": 0,
+          "known_teardown_crash": false,
+          "log": "piano-hwv430d_Grobschmied_Var2-musicxml.log",
+          "log_sha256": "10c12f2be9ff14b32f22f0b47d63d02f89c7cfbaf654fbe3d59066b416e015ae",
+          "output_sha256": "ced9b3473ad1b3fce950f840b102be30ea5f448b91bb67b52b8acd8ffa94d3d6",
+          "fidelity": "not established by successful output parsing"
+        }
+      ],
+      "mscx_midi_pitch_inventory": {
+        "71": 24,
+        "64": 27,
+        "68": 11,
+        "66": 11,
+        "69": 8,
+        "70": 2,
+        "63": 11,
+        "61": 4,
+        "76": 3,
+        "73": 10,
+        "75": 3,
+        "56": 10,
+        "59": 21,
+        "52": 28,
+        "51": 15,
+        "47": 13,
+        "49": 2,
+        "54": 12,
+        "57": 5,
+        "44": 9,
+        "40": 3,
+        "42": 2,
+        "45": 6,
+        "35": 1
+      },
+      "prepared_pitched_events": 241,
+      "removed_print_breaks": 2,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/piano-hwv430d_Grobschmied_Var2.musicxml",
+      "shared_input_sha256": "03ccee0f893a43ad871e918951e20245e8d554610704c9ebd128cdabf8e2aee1",
+      "parts": 1,
+      "measures": [
+        9
+      ]
+    },
+    {
+      "score": "piano-hwv430d_Grobschmied_Var4",
+      "group": "piano",
+      "id": "hwv430d_Grobschmied_Var4",
+      "source_sha256": "6d84102adfb92f3b72282d12b3436d0bc0182742e3b12045a55121262e90628b",
+      "source": "/tmp/v7run/sources/piano/hwv430d_Grobschmied_Var4.mscx",
+      "exports": [
+        {
+          "command": [
+            "/usr/bin/mscore3",
+            "-f",
+            "-o",
+            "/tmp/v7run/prepared/piano-hwv430d_Grobschmied_Var4.musicxml",
+            "/tmp/v7run/sources/piano/hwv430d_Grobschmied_Var4.mscx"
+          ],
+          "exit_code": 0,
+          "known_teardown_crash": false,
+          "log": "piano-hwv430d_Grobschmied_Var4-musicxml.log",
+          "log_sha256": "620b17a0256553d1c3086bdfacd35a0cf20e41cc8dbdb77a115495b1930de703",
+          "output_sha256": "1421f3c7a393bedc91ff8decdc17fa574018b618a6cd8b92a3c5ba31a54ad0be",
+          "fidelity": "not established by successful output parsing"
+        }
+      ],
+      "mscx_midi_pitch_inventory": {
+        "71": 28,
+        "64": 19,
+        "68": 15,
+        "66": 13,
+        "63": 9,
+        "76": 8,
+        "75": 6,
+        "73": 8,
+        "70": 4,
+        "69": 8,
+        "59": 16,
+        "61": 3,
+        "78": 1,
+        "56": 21,
+        "57": 17,
+        "52": 27,
+        "54": 27,
+        "51": 18,
+        "47": 26,
+        "49": 14,
+        "44": 9,
+        "45": 8,
+        "40": 6,
+        "58": 2,
+        "42": 4,
+        "46": 2,
+        "35": 1
+      },
+      "prepared_pitched_events": 320,
+      "removed_print_breaks": 3,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/piano-hwv430d_Grobschmied_Var4.musicxml",
+      "shared_input_sha256": "ee6c0a72e53ab51af104bebaa765ce8b5d54a640113b8662a91e7361a2c83163",
+      "parts": 1,
+      "measures": [
+        11
+      ]
+    },
+    {
+      "score": "piano-00_allemande",
+      "group": "piano",
+      "id": "00_allemande",
+      "source_sha256": "431724ce820bd09b0d6e95bb2843a32a7be596754a0d8f3e16f1f0de8d7fbd58",
+      "source": "/tmp/v7run/sources/piano/00_allemande.mscx",
+      "exports": [
+        {
+          "command": [
+            "/usr/bin/mscore3",
+            "-f",
+            "-o",
+            "/tmp/v7run/prepared/piano-00_allemande.musicxml",
+            "/tmp/v7run/sources/piano/00_allemande.mscx"
+          ],
+          "exit_code": 0,
+          "known_teardown_crash": false,
+          "log": "piano-00_allemande-musicxml.log",
+          "log_sha256": "d8f13b29ba1f1d2927770ebe9de44c284957cde16abd9470a72b41c64c246a39",
+          "output_sha256": "0c0046827e6273adbe8ff953ced727721abb742d95604691985f47e4d7a04292",
+          "fidelity": "not established by successful output parsing"
+        }
+      ],
+      "mscx_midi_pitch_inventory": {
+        "69": 22,
+        "71": 10,
+        "73": 9,
+        "74": 25,
+        "65": 9,
+        "62": 9,
+        "77": 15,
+        "76": 19,
+        "81": 14,
+        "79": 12,
+        "70": 7,
+        "67": 8,
+        "64": 6,
+        "72": 9,
+        "68": 2,
+        "66": 1,
+        "80": 1,
+        "78": 2,
+        "84": 1,
+        "82": 2,
+        "50": 19,
+        "53": 16,
+        "55": 13,
+        "57": 19,
+        "52": 20,
+        "49": 6,
+        "45": 12,
+        "59": 2,
+        "61": 1,
+        "60": 4,
+        "48": 8,
+        "47": 4,
+        "44": 1,
+        "40": 1,
+        "33": 1,
+        "58": 2,
+        "46": 5,
+        "54": 2,
+        "43": 3,
+        "41": 1,
+        "38": 1
+      },
+      "prepared_pitched_events": 324,
+      "removed_print_breaks": 5,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/piano-00_allemande.musicxml",
+      "shared_input_sha256": "7afd93ad78155f5358c22760ade5bf336e802497ef28bdb5ccb4742f254ea650",
+      "parts": 1,
+      "measures": [
+        15
+      ]
+    },
+    {
+      "score": "piano-01_premier_prelude",
+      "group": "piano",
+      "id": "01_premier_prelude",
+      "source_sha256": "ca70fd273607510513f910b4210da564a355edf7d5bfe9542aa9f0cb5f5b9b17",
+      "source": "/tmp/v7run/sources/piano/01_premier_prelude.mscx",
+      "exports": [
+        {
+          "command": [
+            "/usr/bin/mscore3",
+            "-f",
+            "-o",
+            "/tmp/v7run/prepared/piano-01_premier_prelude.musicxml",
+            "/tmp/v7run/sources/piano/01_premier_prelude.mscx"
+          ],
+          "exit_code": 0,
+          "known_teardown_crash": false,
+          "log": "piano-01_premier_prelude-musicxml.log",
+          "log_sha256": "bd3600211e6263799cfac7d1e5448eb1077633e040d2bd3595cbbdfe74625b6a",
+          "output_sha256": "fa0726f81bc47569326e6386fe9c4e14ad8c4afcba85412ec421e862aefea58b",
+          "fidelity": "not established by successful output parsing"
+        }
+      ],
+      "mscx_midi_pitch_inventory": {
+        "65": 20,
+        "64": 25,
+        "60": 35,
+        "62": 16,
+        "59": 25,
+        "57": 18,
+        "55": 18,
+        "67": 15,
+        "66": 6,
+        "58": 3,
+        "53": 9,
+        "52": 15,
+        "50": 17,
+        "48": 12,
+        "36": 3,
+        "43": 7,
+        "45": 3,
+        "47": 4,
+        "38": 1,
+        "40": 2,
+        "41": 3,
+        "49": 2,
+        "31": 1
+      },
+      "prepared_pitched_events": 260,
+      "removed_print_breaks": 5,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/piano-01_premier_prelude.musicxml",
+      "shared_input_sha256": "7d06124b4552a8b14151b9e1674975a8194c2a72c06f69d36acc8774d31a53f2",
+      "parts": 1,
+      "measures": [
+        20
+      ]
+    },
+    {
+      "score": "piano-wa02op05no2c_Minuetto",
+      "group": "piano",
+      "id": "wa02op05no2c_Minuetto",
+      "source_sha256": "9bd04615a37e01add2aca52a405dd80c804b7d0a012f57b0b3f502f665d47767",
+      "source": "/tmp/v7run/sources/piano/wa02op05no2c_Minuetto.mscx",
+      "exports": [
+        {
+          "command": [
+            "/usr/bin/mscore3",
+            "-f",
+            "-o",
+            "/tmp/v7run/prepared/piano-wa02op05no2c_Minuetto.musicxml",
+            "/tmp/v7run/sources/piano/wa02op05no2c_Minuetto.mscx"
+          ],
+          "exit_code": 0,
+          "known_teardown_crash": false,
+          "log": "piano-wa02op05no2c_Minuetto-musicxml.log",
+          "log_sha256": "a0b94dfbf45f9cd748a034de38a194a5019230358aa9f4b30aba9c26032ee5c6",
+          "output_sha256": "a6b7df7712b2ede20198cee733b22ff0a145c3d446b850bb1ab63a4c3eab1960",
+          "fidelity": "not established by successful output parsing"
+        }
+      ],
+      "mscx_midi_pitch_inventory": {
+        "62": 14,
+        "64": 13,
+        "66": 18,
+        "67": 15,
+        "69": 24,
+        "71": 22,
+        "73": 13,
+        "76": 12,
+        "74": 18,
+        "79": 6,
+        "83": 2,
+        "81": 5,
+        "78": 13,
+        "61": 3,
+        "68": 4,
+        "80": 2,
+        "72": 1,
+        "59": 4,
+        "57": 12,
+        "50": 16,
+        "49": 5,
+        "45": 10,
+        "38": 3,
+        "52": 9,
+        "43": 2,
+        "55": 12,
+        "54": 10,
+        "56": 1,
+        "51": 1,
+        "47": 1,
+        "40": 1
+      },
+      "prepared_pitched_events": 272,
+      "removed_print_breaks": 4,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/piano-wa02op05no2c_Minuetto.musicxml",
+      "shared_input_sha256": "f624fff0ac1cfd45a487114dcd315fc596dbdf6bff5c82478cbb1e1f742dcaf8",
+      "parts": 1,
+      "measures": [
+        28
+      ]
+    },
+    {
+      "score": "piano-wa03op05no3a_Allegro",
+      "group": "piano",
+      "id": "wa03op05no3a_Allegro",
+      "source_sha256": "8b9daa0ad55f100c3b900af1b023643d486fa450d5e7ded29ddf633510ac1d28",
+      "source": "/tmp/v7run/sources/piano/wa03op05no3a_Allegro.mscx",
+      "exports": [
+        {
+          "command": [
+            "/usr/bin/mscore3",
+            "-f",
+            "-o",
+            "/tmp/v7run/prepared/piano-wa03op05no3a_Allegro.musicxml",
+            "/tmp/v7run/sources/piano/wa03op05no3a_Allegro.mscx"
+          ],
+          "exit_code": 0,
+          "known_teardown_crash": false,
+          "log": "piano-wa03op05no3a_Allegro-musicxml.log",
+          "log_sha256": "446456bd15328e99a1ffac34c38939b0cdc76e6c2b371db9eef9255dcf43369d",
+          "output_sha256": "aae9ff9d5c9c8e82ed48dd4c7aae9b90c0525e124e49b242738b93afe0a6ee9a",
+          "fidelity": "not established by successful output parsing"
+        }
+      ],
+      "mscx_midi_pitch_inventory": {
+        "74": 78,
+        "72": 44,
+        "71": 82,
+        "69": 74,
+        "67": 79,
+        "76": 65,
+        "78": 60,
+        "79": 50,
+        "81": 38,
+        "66": 51,
+        "64": 61,
+        "73": 25,
+        "86": 19,
+        "85": 10,
+        "83": 49,
+        "80": 1,
+        "68": 7,
+        "77": 5,
+        "84": 9,
+        "62": 102,
+        "61": 35,
+        "54": 50,
+        "55": 75,
+        "57": 67,
+        "59": 64,
+        "75": 13,
+        "88": 2,
+        "82": 7,
+        "70": 5,
+        "65": 3,
+        "60": 27,
+        "47": 11,
+        "50": 43,
+        "48": 5,
+        "52": 23,
+        "56": 6,
+        "49": 9,
+        "45": 9,
+        "42": 3,
+        "43": 5,
+        "51": 2,
+        "58": 5,
+        "40": 1,
+        "35": 1,
+        "38": 1
+      },
+      "prepared_pitched_events": 1381,
+      "removed_print_breaks": 29,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/piano-wa03op05no3a_Allegro.musicxml",
+      "shared_input_sha256": "e9e73f1e5ceece63579729123c77aa664d9f83898fcab4eacb241744cc7c3d48",
+      "parts": 1,
+      "measures": [
+        83
+      ]
+    },
+    {
+      "score": "vocal-lc7111114",
+      "group": "vocal",
+      "id": "lc7111114",
+      "source_sha256": "f103ba6518d7ef468d7045045587585ed04c08c0eda846615f8a050b15a30445",
+      "source": "/tmp/v7run/sources/vocal/lc7111114.mxl",
+      "exports": [],
+      "removed_print_breaks": 0,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/vocal-lc7111114.musicxml",
+      "shared_input_sha256": "816379fa14fa8c7c7b18a2f963963c8dae8ecea86045be16ad07ab7db984be92",
+      "parts": 2,
+      "measures": [
+        120,
+        120
+      ]
+    },
+    {
+      "score": "vocal-lc5901950",
+      "group": "vocal",
+      "id": "lc5901950",
+      "source_sha256": "5404ff817d1ba76258d00567c5e04bd6a6403405e7348106cc43804dfe2f7d26",
+      "source": "/tmp/v7run/sources/vocal/lc5901950.mxl",
+      "exports": [],
+      "removed_print_breaks": 0,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/vocal-lc5901950.musicxml",
+      "shared_input_sha256": "d0814ae2c306ccb4dcd23d38eb2e1456646e70c8a34411c0245820cd514d6fc2",
+      "parts": 2,
+      "measures": [
+        15,
+        15
+      ]
+    },
+    {
+      "score": "vocal-lc5988442",
+      "group": "vocal",
+      "id": "lc5988442",
+      "source_sha256": "fa408c5b92737245673c72ebedff6059440819b52af287757a38e6bccdf18a79",
+      "source": "/tmp/v7run/sources/vocal/lc5988442.mxl",
+      "exports": [],
+      "removed_print_breaks": 0,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/vocal-lc5988442.musicxml",
+      "shared_input_sha256": "4d1a7b8fd42d1f64f9cfc330df9534b623bb764c5991b5459e7626469da9a819",
+      "parts": 2,
+      "measures": [
+        29,
+        29
+      ]
+    },
+    {
+      "score": "vocal-lc6548435",
+      "group": "vocal",
+      "id": "lc6548435",
+      "source_sha256": "9f90e8028954d246c45cae01dfc1e6a29bad8df657b0871d70bab21473e71f4f",
+      "source": "/tmp/v7run/sources/vocal/lc6548435.mxl",
+      "exports": [],
+      "removed_print_breaks": 0,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/vocal-lc6548435.musicxml",
+      "shared_input_sha256": "d10b2cd90b8667e6ca104a2b5b6198afd5804b0fcb53d9df566549ac0bdf9efb",
+      "parts": 3,
+      "measures": [
+        68,
+        68,
+        68
+      ]
+    },
+    {
+      "score": "vocal-lc6649053",
+      "group": "vocal",
+      "id": "lc6649053",
+      "source_sha256": "a0104669ae271c0af2626e5ba9a8fd09358e9c87206c77d58b6cae729f8af2fb",
+      "source": "/tmp/v7run/sources/vocal/lc6649053.mxl",
+      "exports": [],
+      "removed_print_breaks": 0,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/vocal-lc6649053.musicxml",
+      "shared_input_sha256": "334ea722350b43b8bd673f0166fda4e3be5b527ffdca615e25db209983ae9d7d",
+      "parts": 2,
+      "measures": [
+        84,
+        84
+      ]
+    },
+    {
+      "score": "vocal-lc4976646",
+      "group": "vocal",
+      "id": "lc4976646",
+      "source_sha256": "83b3f6efa8af45c9c574688c851ec175cb515552a25c677fdf642d846c32f5f9",
+      "source": "/tmp/v7run/sources/vocal/lc4976646.mxl",
+      "exports": [],
+      "removed_print_breaks": 0,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/vocal-lc4976646.musicxml",
+      "shared_input_sha256": "2dc20a3959129ba40c6a76232a2d17f118f8a71adfd801cb95eee83cf4273641",
+      "parts": 2,
+      "measures": [
+        29,
+        29
+      ]
+    },
+    {
+      "score": "chamber-sq26401096",
+      "group": "chamber",
+      "id": "sq26401096",
+      "source_sha256": "ebbe1e50ee1d34ea9eb0e919b55283f4f4d04cceb2849c7cd0291cf6976f246b",
+      "source": "/tmp/v7run/sources/chamber/sq26401096.mxl",
+      "exports": [],
+      "removed_print_breaks": 1412,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/chamber-sq26401096.musicxml",
+      "shared_input_sha256": "24dceed6a6bab51d11a6bc7ed66e53e06bb3e4480362e2bee10128a9f7e8097c",
+      "parts": 4,
+      "measures": [
+        1403,
+        1403,
+        1403,
+        1403
+      ]
+    },
+    {
+      "score": "chamber-sq8630159",
+      "group": "chamber",
+      "id": "sq8630159",
+      "source_sha256": "d71534558728e83526cc44c58716f5746b9b9d7aa188809de2b70daae7f476be",
+      "source": "/tmp/v7run/sources/chamber/sq8630159.mxl",
+      "exports": [],
+      "removed_print_breaks": 476,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/chamber-sq8630159.musicxml",
+      "shared_input_sha256": "f9c98688eda1a2c030d63ddde1f7d67bc7e0ea9ad550083ddf7bd1111d827535",
+      "parts": 4,
+      "measures": [
+        377,
+        377,
+        377,
+        377
+      ]
+    },
+    {
+      "score": "chamber-sq12772795",
+      "group": "chamber",
+      "id": "sq12772795",
+      "source_sha256": "35071cd5e87c31e8186f3117d3c22a00d48a68eb9f063c1aa7e6a93ea7aac80b",
+      "source": "/tmp/v7run/sources/chamber/sq12772795.mxl",
+      "exports": [],
+      "removed_print_breaks": 412,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/chamber-sq12772795.musicxml",
+      "shared_input_sha256": "0ec203abbfd1e5cc78026a5abc4ffbf9fb4a1260e437b5ee3fa1f66adb03891e",
+      "parts": 4,
+      "measures": [
+        579,
+        579,
+        579,
+        579
+      ]
+    },
+    {
+      "score": "chamber-sq20090908",
+      "group": "chamber",
+      "id": "sq20090908",
+      "source_sha256": "6ef12912e66e3ee3f869d2d4c9015d2276064df57285c024436eae0301dab5bf",
+      "source": "/tmp/v7run/sources/chamber/sq20090908.mxl",
+      "exports": [],
+      "removed_print_breaks": 792,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/chamber-sq20090908.musicxml",
+      "shared_input_sha256": "7301d76ff7570835045b463bd3ffb3704a5be5f65593d1c47f3614ee9e9d0f65",
+      "parts": 4,
+      "measures": [
+        1526,
+        1526,
+        1526,
+        1526
+      ]
+    },
+    {
+      "score": "chamber-sq11572051",
+      "group": "chamber",
+      "id": "sq11572051",
+      "source_sha256": "2d5ab74bb56a7e7b89303b12831f748129c0463895d5acf784e464c957d8047a",
+      "source": "/tmp/v7run/sources/chamber/sq11572051.mxl",
+      "exports": [],
+      "removed_print_breaks": 604,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/chamber-sq11572051.musicxml",
+      "shared_input_sha256": "2a253c1fdb4eca0b3fe71771b3c3e7c6e8e4fbca9ca2e3f729915896fb73fedb",
+      "parts": 4,
+      "measures": [
+        479,
+        479,
+        479,
+        479
+      ]
+    },
+    {
+      "score": "chamber-sq7267316",
+      "group": "chamber",
+      "id": "sq7267316",
+      "source_sha256": "7ee4c3d91051a0d54e4ceccb9514f14ad5169b273588d5ac3a8405835f27adcd",
+      "source": "/tmp/v7run/sources/chamber/sq7267316.mxl",
+      "exports": [],
+      "removed_print_breaks": 768,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/chamber-sq7267316.musicxml",
+      "shared_input_sha256": "f08c21cd67699de5113de8115150fdf38d03ef67f514a8556f38261dc10e8784",
+      "parts": 4,
+      "measures": [
+        993,
+        993,
+        993,
+        993
+      ]
+    },
+    {
+      "score": "part-sq7300376",
+      "group": "part",
+      "id": "sq7300376",
+      "source_sha256": "100470e1d0ae26cb235aa892468e5d1e0403f6ddb6d5d93ce3d13d72bdd6e664",
+      "source": "/tmp/v7run/sources/part/sq7300376.mxl",
+      "exports": [],
+      "part_index": 0,
+      "part_name": "Violin 1",
+      "pitched_event_audit": {
+        "source": 2257,
+        "prepared": 2257,
+        "missing": [],
+        "extra": []
+      },
+      "removed_print_breaks": 78,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/part-sq7300376.musicxml",
+      "shared_input_sha256": "79b46bc082e6c33a82acc6fbc6e8ae604b9032c8e40f4a61ad6fa3dc2cfaf345",
+      "parts": 1,
+      "measures": [
+        475
+      ]
+    },
+    {
+      "score": "part-sq7541288",
+      "group": "part",
+      "id": "sq7541288",
+      "source_sha256": "49cb347ed4eaf8581936a243e6ac164f56a41282b57ae84cf7b0e2d8cb533c05",
+      "source": "/tmp/v7run/sources/part/sq7541288.mxl",
+      "exports": [],
+      "part_index": 0,
+      "part_name": "Violin 1",
+      "pitched_event_audit": {
+        "source": 2300,
+        "prepared": 2300,
+        "missing": [],
+        "extra": []
+      },
+      "removed_print_breaks": 83,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/part-sq7541288.musicxml",
+      "shared_input_sha256": "40391a460f6c261dacdd612985529152c06859747841034f14a3212cce61e3d5",
+      "parts": 1,
+      "measures": [
+        600
+      ]
+    },
+    {
+      "score": "part-sq12397213",
+      "group": "part",
+      "id": "sq12397213",
+      "source_sha256": "36428f71b36cf604243c04b6af52cd73973e45da76c01083551f26455c5dd2ca",
+      "source": "/tmp/v7run/sources/part/sq12397213.mxl",
+      "exports": [],
+      "part_index": 0,
+      "part_name": "Violin 1",
+      "pitched_event_audit": {
+        "source": 2717,
+        "prepared": 2717,
+        "missing": [],
+        "extra": []
+      },
+      "removed_print_breaks": 142,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/part-sq12397213.musicxml",
+      "shared_input_sha256": "d6f80c736079825571306fa989d97134b9db38a61abef530b8a9ba0a4ce53575",
+      "parts": 1,
+      "measures": [
+        811
+      ]
+    },
+    {
+      "score": "part-sq25717423",
+      "group": "part",
+      "id": "sq25717423",
+      "source_sha256": "6e5b0a80ea7189258e643b8e396649298a893c4cff1099217bd35df908bfdeb7",
+      "source": "/tmp/v7run/sources/part/sq25717423.mxl",
+      "exports": [],
+      "part_index": 2,
+      "part_name": "Viola",
+      "pitched_event_audit": {
+        "source": 3965,
+        "prepared": 3965,
+        "missing": [],
+        "extra": []
+      },
+      "removed_print_breaks": 128,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/part-sq25717423.musicxml",
+      "shared_input_sha256": "9e9617d5dd289ab393d42f8815ee6da30e0d29c44c44988e125ffdd12d546ffe",
+      "parts": 1,
+      "measures": [
+        1076
+      ]
+    },
+    {
+      "score": "part-sq7103818",
+      "group": "part",
+      "id": "sq7103818",
+      "source_sha256": "0061967f36eadce546c810458d1167aaf769ed8ad2ae10aa3969bf238d6a84b5",
+      "source": "/tmp/v7run/sources/part/sq7103818.mxl",
+      "exports": [],
+      "part_index": 0,
+      "part_name": "Violin 1",
+      "pitched_event_audit": {
+        "source": 3011,
+        "prepared": 3011,
+        "missing": [],
+        "extra": []
+      },
+      "removed_print_breaks": 86,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/part-sq7103818.musicxml",
+      "shared_input_sha256": "6e5f59dc247d76c0a451235c77f6c897da37761f68c4704958cabe908a0dd00f",
+      "parts": 1,
+      "measures": [
+        724
+      ]
+    },
+    {
+      "score": "part-sq7588853",
+      "group": "part",
+      "id": "sq7588853",
+      "source_sha256": "f1fd283f44c452fedb263e06129c76800ca82669cb0f0d05c5fe6a0e11b6bb18",
+      "source": "/tmp/v7run/sources/part/sq7588853.mxl",
+      "exports": [],
+      "part_index": 2,
+      "part_name": "Viola",
+      "pitched_event_audit": {
+        "source": 2940,
+        "prepared": 2940,
+        "missing": [],
+        "extra": []
+      },
+      "removed_print_breaks": 128,
+      "status": "prepared",
+      "shared_input": "/tmp/v7run/prepared/part-sq7588853.musicxml",
+      "shared_input_sha256": "4a0c877146b278652241f39cd54df153f63163d5bf7661b3f6076474187c96c1",
+      "parts": 1,
+      "measures": [
+        1015
+      ]
+    }
+  ]
+}
