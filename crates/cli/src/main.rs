@@ -3123,6 +3123,34 @@ mod tests {
     }
 
     #[test]
+    fn omr_evaluate_withholds_a_recognized_image_below_the_confidence_threshold() {
+        let stem = format!("acorde-cli-omr-evaluate-review-{}", std::process::id());
+        let input = std::env::temp_dir().join(format!("{stem}.png"));
+        let absent_reference = std::env::temp_dir().join(format!("{stem}-missing.mscz"));
+        let report = std::env::temp_dir().join(format!("{stem}.json"));
+        write_synthetic_omr_png(&input);
+
+        // The staff is recognized, but no proposal can meet a perfect-confidence bar, so the
+        // reference is never opened (it does not exist) and no comparison is reported.
+        let error = cmd_omr_evaluate(
+            &input,
+            &absent_reference,
+            1.0,
+            acorde_omr::RecognitionConfig::default(),
+            Some(&report),
+        )
+        .expect_err("a plan below the threshold must be withheld");
+        assert!(error.contains("requires review"), "{error}");
+        let report_json = std::fs::read_to_string(&report).expect("review report exists");
+        assert!(report_json.contains("\"ready\": false"));
+        assert!(report_json.contains("\"compared\": false"));
+        assert!(report_json.contains("\"recognition_error\": null"));
+
+        std::fs::remove_file(input).expect("temporary PNG is removable");
+        std::fs::remove_file(report).expect("temporary report is removable");
+    }
+
+    #[test]
     fn playback_report_rejects_reversed_measure_range() {
         let score = parse_score(&fixture("simple.musicxml")).expect("fixture parses");
         let error = playback_report_events(&score, None, None, Some(1), Some(0))
