@@ -1429,8 +1429,9 @@ pub(crate) fn build_svg_with_metadata_placement(
                         upper_lyric_baselines.get(&(pi, si, row_idx)).copied(),
                         &lyric_baselines,
                         &upper_lyric_baselines,
+                        // Print chord names share the 3.24 mm expression-text floor.
                         if print_placement.is_some() {
-                            1.35
+                            annotation_font_size_u().max(1.8)
                         } else {
                             annotation_font_size_u()
                         },
@@ -5287,8 +5288,7 @@ fn render_measure_semantic_annotations(
                     } else {
                         anchor_y + distance * space
                     };
-                    let width =
-                        text.chars().count() as f32 * ANNOTATION_CHAR_WIDTH_U * space + 0.6 * space;
+                    let width = annotation_text_width_u(&text) * space + 0.6 * space;
                     annotations.push(MeasureSemanticAnnotation::Text {
                         class,
                         text,
@@ -5303,9 +5303,9 @@ fn render_measure_semantic_annotations(
                             let mut value = acorde_layout::GlyphMetrics::default();
                             value.advance_mm = 0.0;
                             value.left_mm = -width / 2.0;
-                            value.top_mm = -ANNOTATION_FONT_SIZE_U * space;
+                            value.top_mm = -annotation_font_size_u() * space;
                             value.width_mm = width;
-                            value.height_mm = 1.25 * ANNOTATION_FONT_SIZE_U * space;
+                            value.height_mm = 1.25 * annotation_font_size_u() * space;
                             value
                         };
                         value.x_mm = x;
