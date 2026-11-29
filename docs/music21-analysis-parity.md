@@ -20,10 +20,13 @@ does not install music21.
 | `analysis.discrete`: `KrumhanslSchmuckler`/`KrumhanslKessler`, `AardenEssen`, `SimpleWeights`, `BellmanBudge`, `TemperleyKostkaPayne` | `KeyProfile`, `pitch_class_durations`, `correlate_key_profile`, `estimate_key_with_profile`, CLI `acorde analyze-key-profile --profile …` | 60 / 60 chorales per profile: distribution, best key and all 24 correlations (±1e-9); 480 / 480 fixed correlations (test `key_profiles_music21`) |
 | `analysis.windowed.WindowedAnalysis` (overlap, noOverlap) | `windowed_key_analysis`, `--window N [--no-overlap]` | 3,185 / 3,185 four-quarter windows per profile |
 | `analysis.floatingKey.KeyAnalyzer` | `floating_keys`, `--floating-radius N` | 948 / 948 measures against music21 with its cache aliasing removed; 790 / 948 against music21 as shipped (see below) |
-| ambitus, `patel.nPVI`, `features.jSymbolic` | — | planned |
-| `analysis.neoRiemannian`, `serial.ToneRow` | — | planned |
+| `features.jSymbolic`: 45 pitch (P1–P16, P19–P21), melodic-interval (M1–M19), meter (R31–R35) and texture (T1–T3) features | `extract_features`, CLI `acorde analyze-features` | 60 Bach chorales: 2,654 / 2,700 feature values; the 46 others are T2/T3 and all 60 agree once music21's duplicated chords are removed (below). Repository fixtures: 977 / 990, differences from one cross-staff import fixture ([report](archive/analysis-music21-features-v1.json)) |
+| `analysis.neoRiemannian`: `P`, `L`, `R`, `N`, `S`, `LRP_combinations`, `isNeoR`, `chromaticMediants`, `isChromaticMediant`, `disjunctMediants`, `hexatonicSystem`, `completeHexatonic` | `Triad`, `NeoRiemannianOp`, `ChromaticMediant`, `HexatonicSystem` | 24 / 24 triads, every function (test `transformations_music21`) |
+| `serial.TwelveToneRow`: `zeroCenteredTransformation`, `originalCenteredTransformation`, `matrix`, `findZeroCenteredTransformations`, `findOriginalCenteredTransformations`, `isAllInterval`, `areCombinatorial` | `ToneRow`, `RowForm` | 151 / 151 rows (all historical rows in music21 plus seeded random rows), every function |
+| tempo-dependent rhythm features (R15–R25, R30), instrument features (I*), `QualityFeature` | — | not yet |
 
-Beyond music21: `SetClass::tni_name`, `transpositional_invariance`,
+Beyond music21: `Triad::shortest_plr_path` finds a shortest P/L/R path between any two triads, which music21 does not offer.
+Also beyond music21: `SetClass::tni_name`, `transpositional_invariance`,
 `is_inversionally_symmetric` and `SetClass::all_of_cardinality` (Forte's
 223 classes in order) need no `Chord` object, and every slice keeps the
 source `NoteAddr` of each sounding note.
@@ -36,6 +39,12 @@ later measures. Acorde smooths every measure from the unsmoothed neighbour
 values, which is what the algorithm describes; the comparison script runs
 music21 both ways.
 
+music21 runs `chordify` on the tie-joined score for the texture features;
+a joined note that crossed a bar line then comes back as a second chord at
+the same offset holding only that note, which lowers the average voice count.
+The comparison re-slices music21's chords at every boundary and unites their
+parts; Acorde agrees with that on every chorale.
+
 ## Reproduce
 
 ```sh
@@ -45,6 +54,7 @@ cargo test -p acorde-analysis --test set_theory_music21
 cargo build -p acorde-cli
 python3 -B scripts/compare_music21_chordify.py target/debug/acorde SCORE...
 python3 -B scripts/compare_music21_key_profiles.py target/debug/acorde SCORE...
+python3 -B scripts/compare_music21_features.py target/debug/acorde SCORE...
 ```
 
 `compare_music21_chordify.py` removes chord symbols before music21's

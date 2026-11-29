@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Analysis adds 45 jSymbolic features computed as music21 computes them
+  (`extract_features`, CLI `acorde analyze-features`), neo-Riemannian triad
+  transformations (`Triad`: P, L, R, N, S, chromatic and disjunct mediants,
+  hexatonic cycles, shortest PLR path) and twelve-tone rows (`ToneRow`:
+  transformations, matrix, transformation search, all-interval test,
+  combinatoriality). All agree with music21 10.5.2
+  ([music21 parity](docs/music21-analysis-parity.md)).
 - Analysis adds the five music21 key profiles (`KeyProfile`: Krumhansl–
   Kessler, Aarden–Essen, simple weights, Bellman–Budge, Temperley–Kostka–
   Payne) with all 24 correlations, windowed key analysis

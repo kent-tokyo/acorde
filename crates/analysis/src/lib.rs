@@ -1,6 +1,12 @@
 //! Deterministic, explainable music analysis over [`acorde_core::Score`].
 
 mod chordify;
+mod features;
+mod neo_riemannian;
+mod serial;
+pub use features::{FeatureValue, extract_features};
+pub use neo_riemannian::{ChromaticMediant, HexatonicSystem, NeoRiemannianOp, Triad, TriadQuality};
+pub use serial::{RowForm, ToneRow};
 mod key_profiles;
 pub use key_profiles::{
     KeyCorrelation, KeyMode, KeyProfile, MeasureKey, WindowType, WindowedKey,

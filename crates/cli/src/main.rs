@@ -343,6 +343,11 @@ enum Commands {
         /// Input score file
         input: PathBuf,
     },
+    /// Extract jSymbolic pitch, melodic, meter and texture features (as music21 computes them) as JSON
+    AnalyzeFeatures {
+        /// Input score file
+        input: PathBuf,
+    },
     /// Correlate the score's pitch-class durations with a key profile (music21 discrete analysis) as JSON
     AnalyzeKeyProfile {
         /// Input score file
@@ -760,6 +765,7 @@ fn run(cli: &Cli) -> Result<(), String> {
         Commands::AnalyzeCadences { input, infer_key } => cmd_analyze_cadences(input, *infer_key),
         Commands::AnalyzeVoiceLeading { input } => cmd_analyze_voice_leading(input),
         Commands::AnalyzeSetClasses { input } => cmd_analyze_set_classes(input),
+        Commands::AnalyzeFeatures { input } => cmd_analyze_features(input),
         Commands::AnalyzeKeyProfile {
             input,
             profile,
@@ -1310,6 +1316,18 @@ fn cmd_analyze_voice_leading(input: &Path) -> Result<(), String> {
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("voice-leading serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn cmd_analyze_features(input: &Path) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let output = serde_json::json!({
+        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+        "features": acorde_analysis::extract_features(&score),
+    });
+    let json = serde_json::to_string_pretty(&output)
+        .map_err(|error| format!("feature serialization failed: {error}"))?;
     println!("{json}");
     Ok(())
 }

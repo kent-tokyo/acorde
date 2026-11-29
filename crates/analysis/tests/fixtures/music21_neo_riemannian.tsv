@@ -1,0 +1,25 @@
+# music21 10.5.2 neoRiemannian: triad	P	L	R	N	S	UFM	USM	LFM	LSM	disjunct upper	disjunct lower	hexatonic system	completeHexatonic	LRP_combinations LPRPL
+0maj	0min	4min	9min	5min	1min	3maj	4maj	8maj	9maj	3min	8min	northern	0min,8maj,8min,4maj,4min,0maj	5min
+0min	0maj	8maj	3maj	7maj	11maj	3min	4min	8min	9min	4maj	9maj	northern	0maj,4min,4maj,8min,8maj,0min	7maj
+1maj	1min	5min	10min	6min	2min	4maj	5maj	9maj	10maj	4min	9min	eastern	1min,9maj,9min,5maj,5min,1maj	6min
+1min	1maj	9maj	4maj	8maj	0maj	4min	5min	9min	10min	5maj	10maj	eastern	1maj,5min,5maj,9min,9maj,1min	8maj
+2maj	2min	6min	11min	7min	3min	5maj	6maj	10maj	11maj	5min	10min	southern	2min,10maj,10min,6maj,6min,2maj	7min
+2min	2maj	10maj	5maj	9maj	1maj	5min	6min	10min	11min	6maj	11maj	southern	2maj,6min,6maj,10min,10maj,2min	9maj
+3maj	3min	7min	0min	8min	4min	6maj	7maj	11maj	0maj	6min	11min	western	3min,11maj,11min,7maj,7min,3maj	8min
+3min	3maj	11maj	6maj	10maj	2maj	6min	7min	11min	0min	7maj	0maj	western	3maj,7min,7maj,11min,11maj,3min	10maj
+4maj	4min	8min	1min	9min	5min	7maj	8maj	0maj	1maj	7min	0min	northern	4min,0maj,0min,8maj,8min,4maj	9min
+4min	4maj	0maj	7maj	11maj	3maj	7min	8min	0min	1min	8maj	1maj	northern	4maj,8min,8maj,0min,0maj,4min	11maj
+5maj	5min	9min	2min	10min	6min	8maj	9maj	1maj	2maj	8min	1min	eastern	5min,1maj,1min,9maj,9min,5maj	10min
+5min	5maj	1maj	8maj	0maj	4maj	8min	9min	1min	2min	9maj	2maj	eastern	5maj,9min,9maj,1min,1maj,5min	0maj
+6maj	6min	10min	3min	11min	7min	9maj	10maj	2maj	3maj	9min	2min	southern	6min,2maj,2min,10maj,10min,6maj	11min
+6min	6maj	2maj	9maj	1maj	5maj	9min	10min	2min	3min	10maj	3maj	southern	6maj,10min,10maj,2min,2maj,6min	1maj
+7maj	7min	11min	4min	0min	8min	10maj	11maj	3maj	4maj	10min	3min	western	7min,3maj,3min,11maj,11min,7maj	0min
+7min	7maj	3maj	10maj	2maj	6maj	10min	11min	3min	4min	11maj	4maj	western	7maj,11min,11maj,3min,3maj,7min	2maj
+8maj	8min	0min	5min	1min	9min	11maj	0maj	4maj	5maj	11min	4min	northern	8min,4maj,4min,0maj,0min,8maj	1min
+8min	8maj	4maj	11maj	3maj	7maj	11min	0min	4min	5min	0maj	5maj	northern	8maj,0min,0maj,4min,4maj,8min	3maj
+9maj	9min	1min	6min	2min	10min	0maj	1maj	5maj	6maj	0min	5min	eastern	9min,5maj,5min,1maj,1min,9maj	2min
+9min	9maj	5maj	0maj	4maj	8maj	0min	1min	5min	6min	1maj	6maj	eastern	9maj,1min,1maj,5min,5maj,9min	4maj
+10maj	10min	2min	7min	3min	11min	1maj	2maj	6maj	7maj	1min	6min	southern	10min,6maj,6min,2maj,2min,10maj	3min
+10min	10maj	6maj	1maj	5maj	9maj	1min	2min	6min	7min	2maj	7maj	southern	10maj,2min,2maj,6min,6maj,10min	5maj
+11maj	11min	3min	8min	4min	0min	2maj	3maj	7maj	8maj	2min	7min	western	11min,7maj,7min,3maj,3min,11maj	4min
+11min	11maj	7maj	2maj	6maj	10maj	2min	3min	7min	8min	3maj	8maj	western	11maj,3min,3maj,7min,7maj,11min	6maj
