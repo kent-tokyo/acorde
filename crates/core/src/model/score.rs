@@ -7222,6 +7222,64 @@ mod tests {
         assert_eq!(result.texts, b.texts);
     }
 
+    /// Each measure- and part-level edit is reported by name and replays exactly from its
+    /// patches; a removed part is reported at its index.
+    #[test]
+    fn measure_and_part_edits_are_diffed_by_kind_and_replay_from_patches() {
+        let mut before = Score::new("Edits", 120, 4, 4, 0, 2);
+        before.parts.push(before.parts[0].clone());
+        type Edit = fn(&mut Score);
+        let cases: [(&str, Edit); 6] = [
+            ("MeasureTempo", |s| {
+                s.parts[0].staves[0].measures[1].tempo = Some(84)
+            }),
+            ("FiguredBassGroups", |s| {
+                s.parts[0].staves[0].measures[0].figured_bass_groups =
+                    serde_json::from_value(serde_json::json!([{
+                        "position_beats": 1.0,
+                        "duration_beats": 2.0,
+                        "figures": [{"number": "6"}]
+                    }]))
+                    .unwrap()
+            }),
+            ("HarpPedalDiagrams", |s| {
+                let mut diagram = HarpPedalDiagram::default();
+                diagram.positions[3] = HarpPedalPosition::Sharp;
+                s.parts[0].staves[0].measures[0].harp_pedal_diagrams = vec![diagram]
+            }),
+            ("TimedDynamics", |s| {
+                s.parts[0].staves[0].measures[1].timed_dynamics = vec![TimedDynamicDirection {
+                    position_beats: 2.0,
+                    dynamic: Dynamic::Mf,
+                    above: Some(false),
+                    components: vec![],
+                }]
+            }),
+            ("InstrumentDefinition", |s| {
+                s.parts[1].instrument = Some(InstrumentDefinition::new("cello", "Cello"))
+            }),
+            ("PartRemoved", |s| {
+                s.parts.pop();
+            }),
+        ];
+        for (kind, edit) in cases {
+            let mut after = before.clone();
+            edit(&mut after);
+            let changes = diff(&before, &after);
+            let names: Vec<String> = changes.iter().map(|change| format!("{change:?}")).collect();
+            assert!(
+                names.iter().any(|name| name.starts_with(kind)),
+                "{kind}: {names:?}"
+            );
+            let patched = apply_patch(&before, &score_patch(&before, &after)).unwrap();
+            assert_eq!(
+                serde_json::to_value(&patched).unwrap(),
+                serde_json::to_value(&after).unwrap(),
+                "{kind}"
+            );
+        }
+    }
+
     #[test]
     fn meter_change_is_diffed_and_patched_locally() {
         let before = Score::new("Meter", 120, 4, 4, 0, 2);
