@@ -3222,3 +3222,27 @@ fn cross_staff_tuplets_and_slurs_keep_their_staff_in_measured_print() {
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
     assert!(output.pages.len() <= 6, "{} pages", output.pages.len());
 }
+
+#[test]
+fn an_editorial_footnote_longer_than_a_system_wraps_instead_of_failing() {
+    let note = "N.B. In the edition used for this transcription, staccato dots are entered \
+                inconsistently in this movement. Research suggests that the quaver triplets \
+                should generally be played staccato, except when slurred, and that the \
+                accents in the second violin belong to the first violin as well.";
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Violin</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="below"><direction-type><words>{note}</words></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note></measure><measure number="2"><note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lines: Vec<_> = doc
+        .descendants()
+        .filter_map(|n| n.attribute("data-text"))
+        .filter(|text| note.contains(text) && text.len() > 10)
+        .collect();
+    assert!(lines.len() >= 3, "{lines:?}");
+    assert_eq!(
+        lines.join(" "),
+        note.split_whitespace().collect::<Vec<_>>().join(" ")
+    );
+}

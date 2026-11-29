@@ -71,6 +71,8 @@ pub fn engrave_print_pages(
         _ => score,
     };
     let font = TextFont::for_print(font_bytes)?;
+    let wrapped = wrap_long_measure_texts(render_score, &font)?;
+    let render_score = wrapped.as_ref().unwrap_or(render_score);
     // Staff lines stay inside the configured margins. Ink outside the outer
     // staves (dynamics, ledger notes, slurs, text) may use part of the margin,
     // as it does in conventional engraving; systems are paginated against the
@@ -214,7 +216,12 @@ pub fn engrave_print_pages(
         let mut savings_u = vec![0.0_f32; rows.len()];
         let mut skyline_measured = false;
         let mut shrunk_rows = vec![false; rows.len()];
-        for _ in 0..32 {
+        // Margin passes only grow page-edge reservations, so they converge; on a long
+        // score with many pages they can take more passes than the ink reflow, whose
+        // budget they do not spend.
+        let mut ink_passes = 0;
+        let mut margin_passes = 0;
+        while ink_passes < 32 && margin_passes <= 4 * rows.len() + 32 {
             let (layout, applied_u) =
                 paginate_with_savings(score, &ink_config, &rows, &geometry, &savings_u)?;
             // Keep the first and last staff lines of every page inside the margins.
@@ -245,8 +252,10 @@ pub fn engrave_print_pages(
                 }
             }
             if staff_moved {
+                margin_passes += 1;
                 continue;
             }
+            ink_passes += 1;
             let render_geometry = geometry
                 .iter()
                 .zip(&applied_u)
@@ -450,4 +459,105 @@ fn paginate_with_savings(
             return Ok((layout, applied));
         }
     }
+}
+
+/// Widest line (staff spaces) of a measure direction in measured print. A longer
+/// direction, such as an editorial footnote entered as words, cannot fit a system.
+const MAX_MEASURE_TEXT_LINE_U: f32 = 45.0;
+
+/// Break overlong plain measure directions at spaces (and at authored line breaks)
+/// into several directions, so every line fits a system. Above the staff the lines
+/// are listed last first: the placement stacks later entries outward, which keeps
+/// the reading order top to bottom. Returns `None` when no text needs breaking.
+fn wrap_long_measure_texts(
+    score: &Score,
+    font: &TextFont<'_>,
+) -> Result<Option<Score>, MeasuredEngravingError> {
+    use acorde_core::TextStyle;
+    // Measure directions are set at 0.78 x 3 staff spaces (see `measure_text_width_u`).
+    let width_u = |text: &str| -> Result<f32, MeasuredEngravingError> {
+        Ok(font.measure(text, 1.0)?.occupied_width_mm() * 0.78 * 3.0)
+    };
+    let breakable = |text: &acorde_core::StyledText| {
+        matches!(
+            text.style,
+            TextStyle::Generic | TextStyle::Expression | TextStyle::Technique
+        ) && text.enclosure.is_none()
+    };
+    let mut needs = false;
+    for text in score
+        .parts
+        .iter()
+        .flat_map(|p| &p.staves)
+        .flat_map(|s| &s.measures)
+        .flat_map(|m| &m.texts)
+        .filter(|t| breakable(t))
+    {
+        if text.text.contains('\n') || width_u(&text.text)? > MAX_MEASURE_TEXT_LINE_U {
+            needs = true;
+            break;
+        }
+    }
+    if !needs {
+        return Ok(None);
+    }
+    let mut wrapped = score.clone();
+    for measure in wrapped
+        .parts
+        .iter_mut()
+        .flat_map(|p| p.staves.iter_mut())
+        .flat_map(|s| s.measures.iter_mut())
+    {
+        if !measure.texts.iter().any(&breakable) {
+            continue;
+        }
+        let mut texts = Vec::with_capacity(measure.texts.len());
+        for text in std::mem::take(&mut measure.texts) {
+            if !breakable(&text)
+                || (!text.text.contains('\n') && width_u(&text.text)? <= MAX_MEASURE_TEXT_LINE_U)
+            {
+                texts.push(text);
+                continue;
+            }
+            let mut lines: Vec<String> = Vec::new();
+            for paragraph in text.text.lines().map(str::trim).filter(|l| !l.is_empty()) {
+                let mut line = String::new();
+                for word in paragraph.split_whitespace() {
+                    let candidate = if line.is_empty() {
+                        word.to_owned()
+                    } else {
+                        format!("{line} {word}")
+                    };
+                    if !line.is_empty() && width_u(&candidate)? > MAX_MEASURE_TEXT_LINE_U {
+                        lines.push(std::mem::replace(&mut line, word.to_owned()));
+                    } else {
+                        line = candidate;
+                    }
+                }
+                if !line.is_empty() {
+                    lines.push(line);
+                }
+            }
+            // The legacy single-text fields would otherwise restore the whole text.
+            for legacy in [&mut measure.tempo_text, &mut measure.expression_text] {
+                if legacy.as_deref() == Some(text.text.as_str()) {
+                    *legacy = None;
+                }
+            }
+            let below = text
+                .placement
+                .as_deref()
+                .is_some_and(|p| p.eq_ignore_ascii_case("below"));
+            if !below {
+                lines.reverse();
+            }
+            for line in lines {
+                let mut part = text.clone();
+                part.text = line;
+                texts.push(part);
+            }
+        }
+        measure.texts = texts;
+    }
+    Ok(Some(wrapped))
 }

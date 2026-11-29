@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Measured print breaks a plain direction wider than 45 staff spaces (for example
+  an editorial footnote entered as words) into lines at spaces and authored line
+  breaks, instead of failing with `InfeasibleBreaks`. Passes that only grow the
+  page-edge reservations no longer count toward the 32-pass collision reflow limit,
+  so a long ensemble score with many pages no longer fails with
+  `CollisionReflowLimit`. Both failures came from the v5 print holdout run; the two
+  string quartet scores now render (53 and 106 pages; Verovio 6.4.1: 58 pages and a
+  failure).
+
 - Measured print now hangs the shared system margin (brace, overhang) into the page
   margin, so staff lines span exactly the content width as in conventional
   engraving. A labelled system is indented by the same amount, so its label stays
