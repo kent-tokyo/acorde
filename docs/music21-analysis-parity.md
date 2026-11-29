@@ -45,6 +45,32 @@ the same offset holding only that note, which lowers the average voice count.
 The comparison re-slices music21's chords at every boundary and unites their
 parts; Acorde agrees with that on every chorale.
 
+## Cadences against DCML labels
+
+music21 has no cadence detector, so cadences are scored against the cadence
+labels of six DCML corpora under a protocol frozen before any rule was
+written ([protocol](archive/analysis-dcml-cadence-protocol-v1.json)).
+Corelli, Schumann *Kinderszenen* and the Chopin mazurkas (217 movements)
+were used for development; Grieg *Lyric Pieces*, Tchaikovsky *The Seasons*
+and Dvořák *Silhouettes* (90 pieces) were scored once, after the rule was
+committed. A prediction counts when its position and class (authentic,
+half, deceptive, evaded, plagal) both match a label. The music21 baseline is
+the dominant-to-tonic outer-voice recipe from
+`scripts/compare_mozart_cadence_tools.py`.
+
+| Split | `analyze-cadences --method phrase` | existing `analyze-cadences --infer-key` | music21 recipe-v1 |
+|---|---|---|---|
+| Development (1,484 labels) | F1 0.550 (720 correct of 1,134) | F1 0.054 | F1 0.047 |
+| Holdout (757 labels) | **F1 0.247** (134 correct of 326, P 0.41, R 0.18) | F1 0.075 | F1 0.052 |
+
+Reports: [development](archive/analysis-dcml-cadences-development-v1.json),
+[holdout](archive/analysis-dcml-cadences-holdout-v1.json). The phrase
+method finds authentic and half cadences only; on the holdout it recovers
+122 of 465 authentic and 12 of 246 half cadences. The development score
+is dominated by Corelli (F1 0.654); on the Schumann and Chopin piano music
+it was 0.345 and 0.320, closer to the holdout (Grieg 0.322, Tchaikovsky
+0.104, Dvořák 0.149).
+
 ## Reproduce
 
 ```sh
@@ -55,6 +81,7 @@ cargo build -p acorde-cli
 python3 -B scripts/compare_music21_chordify.py target/debug/acorde SCORE...
 python3 -B scripts/compare_music21_key_profiles.py target/debug/acorde SCORE...
 python3 -B scripts/compare_music21_features.py target/debug/acorde SCORE...
+python3 -B scripts/compare_dcml_cadences.py target/debug/acorde DCML_ROOT holdout --music21
 ```
 
 `compare_music21_chordify.py` removes chord symbols before music21's

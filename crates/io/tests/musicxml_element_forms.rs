@@ -1,5 +1,6 @@
 //! MusicXML elements read the same whether written self-closing or with an end tag, and the
-//! less common values of unpitched steps, beam hooks and pedal changes keep their meaning.
+//! less common values of unpitched steps, beam hooks and pedal changes keep their meaning;
+//! figured bass beyond display text is reported in either form.
 #![cfg(feature = "musicxml")]
 
 use acorde_core::{BeamState, Step};
@@ -102,4 +103,33 @@ fn a_pedal_change_releases_and_presses_again_at_the_same_time() {
         .map(|pedal| (pedal.position_beats, pedal.down))
         .collect();
     assert_eq!(pedals, [(1.0, false), (1.0, true)]);
+}
+
+/// Figured bass made only of numbers, alterations, prefixes and suffixes reads as display text;
+/// any other child, in either element form, or a figure with no number is reported.
+#[test]
+fn figured_bass_outside_the_display_subset_is_reported_in_either_form() {
+    let note = r#"<note><pitch><step>C</step><octave>3</octave></pitch><duration>8</duration><type>whole</type></note>"#;
+    let reported = |figure: &str| {
+        let xml = document(
+            "",
+            &bar(&format!("<figured-bass>{figure}</figured-bass>{note}")),
+        );
+        acorde_io::parse_musicxml_with_report(&xml)
+            .unwrap()
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "musicxml.unsupported-detail.figured-bass")
+    };
+    assert!(!reported(
+        "<figure><prefix>sharp</prefix><figure-number>6</figure-number></figure>"
+    ));
+    assert!(!reported("<figure><figure-number/></figure>"));
+    assert!(reported(
+        r#"<figure><figure-number>6</figure-number><extend type="start"/></figure>"#
+    ));
+    assert!(reported(
+        "<figure><figure-number>6</figure-number><footnote>a</footnote></figure>"
+    ));
+    assert!(reported("<figure><suffix>slash</suffix></figure>"));
 }

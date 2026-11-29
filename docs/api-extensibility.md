@@ -9,7 +9,7 @@ stable surface honest. The consumer-side changes are in the
 
 The per-type list is generated, not hand-written:
 [`api-extensibility.json`](api-extensibility.json) holds one row per publicly reachable struct or
-enum in the eight library crates (904 types at 3.0.0). Each row gives the path, the source location,
+enum in the eight library crates (905 types at 3.0.0). Each row gives the path, the source location,
 the tier, the decision, the field or variant count, and whether a `Default` impl or a constructor
 exists. To change a decision, change the rules or the lists in
 [`scripts/api_extensibility_inventory.py`](../scripts/api_extensibility_inventory.py) and
@@ -37,7 +37,7 @@ attribute.
 | --- | --- | --- | ---: |
 | stable | enum | already-non-exhaustive | 135 |
 | stable | enum | closed | 11 |
-| stable | struct | already-non-exhaustive | 158 |
+| stable | struct | already-non-exhaustive | 159 |
 | stable | struct | small-record | 203 |
 | stable | struct | no-action | 16 |
 | experimental | enum | already-non-exhaustive | 9 |

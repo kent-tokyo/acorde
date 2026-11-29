@@ -1,0 +1,84 @@
+{
+  "protocol": "analysis-dcml-cadence-protocol-v1.json",
+  "results": {
+    "acorde-phrase": {
+      "all": {
+        "correct": 134,
+        "f1": 0.2475,
+        "gold": 757,
+        "predicted": 326
+      },
+      "dvorak_silhouettes": {
+        "correct": 13,
+        "f1": 0.1486,
+        "gold": 139,
+        "predicted": 36
+      },
+      "grieg_lyric_pieces": {
+        "correct": 109,
+        "f1": 0.3215,
+        "gold": 433,
+        "predicted": 245
+      },
+      "tchaikovsky_seasons": {
+        "correct": 12,
+        "f1": 0.1043,
+        "gold": 185,
+        "predicted": 45
+      }
+    },
+    "acorde-vertical": {
+      "all": {
+        "correct": 31,
+        "f1": 0.0747,
+        "gold": 757,
+        "predicted": 73
+      },
+      "dvorak_silhouettes": {
+        "correct": 6,
+        "f1": 0.0759,
+        "gold": 139,
+        "predicted": 19
+      },
+      "grieg_lyric_pieces": {
+        "correct": 18,
+        "f1": 0.0769,
+        "gold": 433,
+        "predicted": 35
+      },
+      "tchaikovsky_seasons": {
+        "correct": 7,
+        "f1": 0.0686,
+        "gold": 185,
+        "predicted": 19
+      }
+    },
+    "music21-recipe-v1": {
+      "all": {
+        "correct": 21,
+        "f1": 0.0518,
+        "gold": 757,
+        "predicted": 54
+      },
+      "dvorak_silhouettes": {
+        "correct": 1,
+        "f1": 0.0143,
+        "gold": 139,
+        "predicted": 1
+      },
+      "grieg_lyric_pieces": {
+        "correct": 17,
+        "f1": 0.0726,
+        "gold": 433,
+        "predicted": 35
+      },
+      "tchaikovsky_seasons": {
+        "correct": 3,
+        "f1": 0.0296,
+        "gold": 185,
+        "predicted": 18
+      }
+    }
+  },
+  "split": "holdout"
+}

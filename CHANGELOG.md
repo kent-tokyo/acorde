@@ -19,6 +19,12 @@ Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extens
   enables it. Items behind it carry no SemVer promise. `expand_harmony` stays stable.
 - The CI SemVer check now covers the stable surface only.
 
+- `acorde analyze-cadences --method phrase` (`analyze_phrase_cadences`) finds
+  authentic and half cadences at phrase endings in the measure-wise local
+  key, including tonicized cadences. On a DCML holdout frozen before the rule
+  was written (Grieg, Tchaikovsky, Dvořák; 757 labels) it reaches F1 0.247,
+  against 0.075 for the existing rule and 0.052 for a music21 recipe
+  ([music21 parity](docs/music21-analysis-parity.md)).
 - MusicXML export writes a coda sign with `<sound coda="yes"/>` instead of
   `tocoda`, so it no longer reads back as a "To Coda" jump.
 - ABC import reads `V:` `name=`/`nm=` without matching inside `subname=`/`snm=`;

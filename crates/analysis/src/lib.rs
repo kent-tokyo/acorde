@@ -3,6 +3,8 @@
 mod chordify;
 mod features;
 mod neo_riemannian;
+mod phrase_cadences;
+pub use phrase_cadences::{PhraseCadence, analyze_phrase_cadences};
 mod serial;
 pub use features::{FeatureValue, extract_features};
 pub use neo_riemannian::{ChromaticMediant, HexatonicSystem, NeoRiemannianOp, Triad, TriadQuality};
