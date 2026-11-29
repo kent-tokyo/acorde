@@ -3005,6 +3005,13 @@ mod tests {
         assert!(!cache.contains(1));
         assert!(cache.contains(2));
         assert_eq!(cache.len(), 2);
+        // Touching a cached id moves it to the back instead of evicting another.
+        cache.touch(2);
+        cache.touch(4);
+        assert!(cache.contains(2) && cache.contains(4) && !cache.contains(3));
+        cache.clear();
+        assert!(cache.is_empty());
+        assert_eq!(SampleCache::new(0).unwrap_err(), Error::InvalidConfig);
     }
 
     #[test]
@@ -3542,6 +3549,14 @@ mod tests {
         assert!(b.set_sustain(true, 0.1).expect("sustain").is_empty());
         assert!(b.note_off(Some("n"), 0.2).expect("off").is_empty());
         assert_eq!(b.set_sustain(false, 0.3).expect("release").len(), 1);
+        // A note-on past the polyphony limit steals the oldest voice; without sustain a
+        // note-off releases its voice at once.
+        b.note_on(event("a", 90)).expect("note");
+        let stolen = b.note_on(event("b", 90)).expect("note");
+        assert!(matches!(stolen[0], Action::VoiceStolen { .. }));
+        let off = b.note_off(Some("b"), 0.25).expect("off");
+        assert!(matches!(off[..], [Action::NoteOff { release_secs, .. }] if release_secs == 0.25));
+        assert_eq!(b.active_voice_count(), 0);
         b.cleanup();
         assert_eq!(b.active_voice_count(), 0);
     }
