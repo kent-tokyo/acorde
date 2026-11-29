@@ -7971,7 +7971,7 @@ mod tests {
         assert!(presentation(&|p| p.lines = 65).contains("line count 65"));
         for distance in [f32::NAN, 0.05, 17.0] {
             assert!(
-                presentation(&|p| p.line_distance = distance.into()).contains("line distance"),
+                presentation(&|p| p.line_distance = distance).contains("line distance"),
                 "{distance}"
             );
         }
