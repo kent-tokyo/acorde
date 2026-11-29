@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- PAE import reports a tuplet or `!…!` figure left open at a barline
+  (`pae.unsupported-tuplet`, `pae.unsupported-repeat`) instead of applying it
+  to notes of the next bar.
 - MusicXML and MuseScore import read a mark written `<a></a>` like `<a/>`.
   Dynamics (`<f></f>`), grace notes, repeat barlines, tuplets, lyric extenders,
   staff groups and MIDI programs written that way were dropped or rejected.
