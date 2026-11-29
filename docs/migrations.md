@@ -22,7 +22,8 @@ Public enums and public structs with five or more public fields are now `#[non_e
   text.placement = Some("above".into());
   ```
 
-  New constructors are `StyledText::new`, `NotationSpanner::new` and `MetronomeMark::new`.
+  New constructors are `StyledText::new`, `NotationSpanner::new`, `MetronomeMark::new` and
+  `ScaleVoiceRangeCmd::new`.
   `Default` is new on `ChordSymbol`, `FiguredBassFigure`, `FiguredBassGroup`, `ChordDefinition`,
   `ChordDefinitionMember`, `ChordBarre`, `PercussionInstrument`, `Measure`, `TimedPedalDirection`,
   `PlaybackEvent`, `OmrMeasureProposal`, the editing commands (`AddNoteCmd`, `AddPartCmd`,
@@ -46,8 +47,9 @@ acorde = { version = "3", features = ["unstable-arrangement"] }
 
 These items carry no SemVer promise from 3.0: minor releases may change them, and the changelog
 notes each change. `expand_harmony` and the other `harmony_expansion` items stay stable.
-`acorde-wasm` enables the feature in its default `full` feature, so the browser API is unchanged;
-a build without `full` must name `unstable-arrangement` to keep the arrangement bindings. The CLI
+`acorde-wasm` enables the feature in its `full` (default) and `viewer` profiles, so the browser
+API is unchanged; other feature sets must name `unstable-arrangement` to keep the arrangement
+bindings. The CLI
 always includes the arrangement commands.
 
 Arrangement replay configs carry the crate version in their engine marker. Configs created by

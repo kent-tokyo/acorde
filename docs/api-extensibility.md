@@ -60,9 +60,9 @@ matched by `ARRANGEMENT_MODULE_PREFIXES` in the inventory script, the rows tagge
 - Items behind `unstable-arrangement` carry no SemVer promise. Minor releases may change them, and
   the changelog notes each change. Experimental rows do not need the rules above.
 - `acorde` forwards the feature as `acorde/unstable-arrangement`.
-- `acorde-wasm` has the same feature and enables it in its default `full` feature, so the browser
-  API keeps its arrangement bindings. Builds without `full` leave them out unless the feature is
-  named.
+- `acorde-wasm` has the same feature and enables it in its `full` (default) and `viewer`
+  profiles, so the browser API keeps its arrangement bindings. Other builds, such as
+  `playback-only`, leave them out unless the feature is named.
 - The `acorde` CLI binary always enables it; the binary has no Rust API.
 - The CI SemVer job uses the tool's default feature set, which skips `unstable-*` features, and
   checks `acorde-wasm` with its stable features named explicitly.

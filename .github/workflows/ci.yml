@@ -101,7 +101,7 @@ jobs:
         run: |
           cargo semver-checks --workspace --exclude acorde-wasm
           cargo semver-checks -p acorde-wasm --only-explicit-features \
-            --features musicxml,midi,gp,mei,soundfont,omr,measured-print,viewer
+            --features musicxml,midi,gp,mei,soundfont,omr,measured-print
 
   msrv:
     name: MSRV (Rust 1.89)

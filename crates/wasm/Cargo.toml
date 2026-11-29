@@ -25,7 +25,7 @@ default = ["full"]
 full = ["musicxml", "midi", "gp", "mei", "soundfont", "unstable-arrangement"]
 # Experimental arrangement bindings. No SemVer promise: minor releases may change them.
 unstable-arrangement = ["acorde-core/unstable-arrangement"]
-viewer = []
+viewer = ["unstable-arrangement"]
 # Font bytes are supplied by the caller; no browser or installed-font measurement.
 measured-print = ["acorde-render-svg/font-metrics"]
 # Minimal opt-in binding for original-image pages that only parse MSCZ and

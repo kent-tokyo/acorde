@@ -9,12 +9,13 @@ Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extens
 - Public enums and public structs with five or more public fields are `#[non_exhaustive]` (#496),
   so later minor releases can add variants and fields. `match` outside the crate needs a
   wildcard arm, and these structs are built from a constructor or `Default`. Add
-  `StyledText::new`, `NotationSpanner::new`, `MetronomeMark::new` and `SpanMark::endpoints`, and
+  `StyledText::new`, `NotationSpanner::new`, `MetronomeMark::new`, `ScaleVoiceRangeCmd::new` and
+  `SpanMark::endpoints`, and
   `Default` on the score-model, command and glyph structs that consumers build. Small value
   records such as `TimeSignature` and `NoteAddr` and five fixed enums such as `Step` stay
   exhaustive. [`docs/api-extensibility.md`](docs/api-extensibility.md) lists every type.
 - Move the arrangement modules of `acorde-core` behind the `unstable-arrangement` feature (#497).
-  `acorde` forwards the feature; `acorde-wasm` has it and enables it in `full`; the CLI always
+  `acorde` forwards the feature; `acorde-wasm` has it and enables it in `full` and `viewer`; the CLI always
   enables it. Items behind it carry no SemVer promise. `expand_harmony` stays stable.
 - The CI SemVer check now covers the stable surface only.
 
