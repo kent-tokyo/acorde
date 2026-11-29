@@ -729,17 +729,17 @@ pub(crate) fn build_svg_with_metadata_placement(
         .collect();
     let (top_margin_u, bottom_margin_u) = content_margins(score, layout, &staff_refs);
     let row_edges = RowEdges::from_layout(layout);
-    let (left_margin_u, right_margin_u) = content_horizontal_margins(
-        score,
-        &staff_refs,
-        &mandatory,
-        &courtesy,
-        if measured_print_active() {
-            None
-        } else {
-            Some(&row_edges)
-        },
-    );
+    // Measured print reserves only the shared margin on every system; a measure
+    // that needs more room when it starts a system indents only that system, so
+    // one offset direction no longer narrows the whole score.
+    let measured_row_start_left_u = measured_print_active()
+        .then(|| measured_row_start_margins_u(score, &staff_refs, &mandatory, &courtesy));
+    let (left_margin_u, right_margin_u) = match &measured_row_start_left_u {
+        Some(margins) => (margins.left_u, margins.right_u),
+        None => {
+            content_horizontal_margins(score, &staff_refs, &mandatory, &courtesy, Some(&row_edges))
+        }
+    };
 
     let staff_gaps = config.staff_gaps();
     if let Some(gaps) = staff_gaps
@@ -851,12 +851,17 @@ pub(crate) fn build_svg_with_metadata_placement(
             continue;
         }
         let row_top_y = row_tops[row_idx];
+        let row_start_extra_u = measured_row_start_left_u.as_ref().map_or(0.0, |margins| {
+            margins.row_start_extra_u(row.measure_indices[0])
+        });
         let left_margin_u = left_margin_u
+            + row_start_extra_u
             + print_placement.map_or(0.0, |placement| {
                 placement.row_left_offsets_px[row_idx] / space
             });
         let row_content_width = content_width
-            * print_placement.map_or(1.0, |placement| placement.row_width_factors[row_idx]);
+            * print_placement.map_or(1.0, |placement| placement.row_width_factors[row_idx])
+            - row_start_extra_u * space;
 
         row_edges[row_idx] = (
             left_margin_u * space,
@@ -3390,8 +3395,94 @@ fn content_horizontal_margins(
     courtesy: &HashMap<AccKey, i8>,
     edges: Option<&RowEdges>,
 ) -> (f32, f32) {
+    let profile = horizontal_margin_profile(score, staff_refs, mandatory, courtesy);
+    let fold = |base: f32, values: &[f32], selected: Option<&std::collections::HashSet<usize>>| {
+        values
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| selected.is_none_or(|set| set.contains(index)))
+            .map(|(_, value)| *value)
+            .fold(base, f32::max)
+    };
+    (
+        fold(
+            profile.left_u,
+            &profile.row_start_left_u,
+            edges.map(|e| &e.first),
+        ),
+        fold(
+            profile.right_u,
+            &profile.row_end_right_u,
+            edges.map(|e| &e.last),
+        ),
+    )
+}
+
+/// Horizontal content margins split into the part shared by every system and the
+/// extra room a measure needs when it starts or ends a system.
+struct HorizontalMarginProfile {
+    /// Left margin every system needs (labels, braces).
+    left_u: f32,
+    /// Right margin every system needs.
+    right_u: f32,
+    /// Left margin required when a system starts at each measure.
+    row_start_left_u: Vec<f32>,
+    /// Right margin required when a system ends at each measure.
+    row_end_right_u: Vec<f32>,
+}
+
+/// Measured-print margins: shared left/right plus each measure's extra left room
+/// when it starts a system.
+pub(crate) struct MeasuredRowMargins {
+    pub(crate) left_u: f32,
+    pub(crate) right_u: f32,
+    row_start_left_u: Vec<f32>,
+}
+
+impl MeasuredRowMargins {
+    /// Extra left room beyond the shared margin when a system starts at `measure`.
+    pub(crate) fn row_start_extra_u(&self, measure: usize) -> f32 {
+        self.row_start_left_u
+            .get(measure)
+            .map_or(0.0, |left| (left - self.left_u).max(0.0))
+    }
+}
+
+fn measured_row_start_margins_u(
+    score: &Score,
+    staff_refs: &[(usize, usize)],
+    mandatory: &HashMap<AccKey, i8>,
+    courtesy: &HashMap<AccKey, i8>,
+) -> MeasuredRowMargins {
+    let profile = horizontal_margin_profile(score, staff_refs, mandatory, courtesy);
+    MeasuredRowMargins {
+        left_u: profile.left_u,
+        // A row's last measure is only known after breaking, so keep the widest
+        // right overhang on every system.
+        right_u: profile
+            .row_end_right_u
+            .iter()
+            .copied()
+            .fold(profile.right_u, f32::max),
+        row_start_left_u: profile.row_start_left_u,
+    }
+}
+
+fn horizontal_margin_profile(
+    score: &Score,
+    staff_refs: &[(usize, usize)],
+    mandatory: &HashMap<AccKey, i8>,
+    courtesy: &HashMap<AccKey, i8>,
+) -> HorizontalMarginProfile {
+    let measure_count = staff_refs
+        .iter()
+        .map(|&(part, staff)| score.parts[part].staves[staff].measures.len())
+        .max()
+        .unwrap_or(0);
+    let mut lefts = vec![0.0_f32; measure_count];
+    let mut rights = vec![0.0_f32; measure_count];
     let mut left = LEFT_MARGIN_U;
-    let mut right = RIGHT_MARGIN_U;
+    let right = RIGHT_MARGIN_U;
     let has_brace = score
         .part_groups
         .iter()
@@ -3422,11 +3513,7 @@ fn content_horizontal_margins(
         }
         for (measure_index, measure) in score.parts[part].staves[staff].measures.iter().enumerate()
         {
-            let row_first = edges.is_none_or(|edges| edges.first.contains(&measure_index));
-            let row_last = edges.is_none_or(|edges| edges.last.contains(&measure_index));
-            if !row_first && !row_last {
-                continue;
-            }
+            let (row_first, row_last) = (true, true);
             let Ok(clef_bottom) = geometry::clef_bottom_line(&score.parts[part].staves[staff].clef)
             else {
                 continue;
@@ -3446,18 +3533,20 @@ fn content_horizontal_margins(
                     let note_half_width = annotation_half_width.max(0.7);
                     if offset_x < 0.0 {
                         if at_left {
-                            left = left.max(-offset_x + note_half_width);
+                            lefts[measure_index] =
+                                lefts[measure_index].max(-offset_x + note_half_width);
                         }
                     } else if at_right {
-                        right = right.max(offset_x + note_half_width);
+                        rights[measure_index] =
+                            rights[measure_index].max(offset_x + note_half_width);
                     }
                     if annotation_half_width > 0.0 {
                         let annotation_extent = annotation_half_width + MEASURE_PAD_U;
                         if at_left {
-                            left = left.max(annotation_extent);
+                            lefts[measure_index] = lefts[measure_index].max(annotation_extent);
                         }
                         if at_right {
-                            right = right.max(annotation_extent);
+                            rights[measure_index] = rights[measure_index].max(annotation_extent);
                         }
                     }
                     if tablature.is_some() {
@@ -3475,10 +3564,10 @@ fn content_horizontal_margins(
                                     * positions.len().saturating_sub(1) as f32;
                             let half_width = width / 2.0 + 0.25;
                             if at_left {
-                                left = left.max(half_width);
+                                lefts[measure_index] = lefts[measure_index].max(half_width);
                             }
                             if at_right {
-                                right = right.max(half_width);
+                                rights[measure_index] = rights[measure_index].max(half_width);
                             }
                         }
                     }
@@ -3550,7 +3639,7 @@ fn content_horizontal_margins(
                             continue;
                         }
                         let width = glyphs::accidental_width_u(note.pitches[pitch_index].alter);
-                        left = left.max(
+                        lefts[measure_index] = lefts[measure_index].max(
                             glyphs::NOTEHEAD_RX_U
                                 + 0.18
                                 + accidental_offsets[pitch_index]
@@ -3566,21 +3655,28 @@ fn content_horizontal_margins(
                     / 10.0;
                 let text_width = measure_text_width_u(&styled.text);
                 if row_first {
-                    left = left.max(MEASURE_PAD_U - offset_x);
+                    lefts[measure_index] = lefts[measure_index].max(MEASURE_PAD_U - offset_x);
                     if offset_x < 0.0 {
-                        left = left.max(LEFT_MARGIN_U - offset_x);
+                        lefts[measure_index] = lefts[measure_index].max(LEFT_MARGIN_U - offset_x);
                     }
                 }
                 if row_last && !measured_print_active() {
-                    right = right.max(MEASURE_PAD_U + text_width + offset_x);
+                    rights[measure_index] =
+                        rights[measure_index].max(MEASURE_PAD_U + text_width + offset_x);
                     if offset_x >= 0.0 {
-                        right = right.max(RIGHT_MARGIN_U + offset_x);
+                        rights[measure_index] =
+                            rights[measure_index].max(RIGHT_MARGIN_U + offset_x);
                     }
                 }
             }
         }
     }
-    (left, right)
+    HorizontalMarginProfile {
+        left_u: left,
+        right_u: right,
+        row_start_left_u: lefts,
+        row_end_right_u: rights,
+    }
 }
 
 /// Conservative width for a measure-level text entry. The renderer intentionally avoids host
@@ -6390,7 +6486,8 @@ pub(crate) fn measured_print_widths(
             )
         })
         .collect();
-    let (left, right) = content_horizontal_margins(score, &staff_refs, &mandatory, &courtesy, None);
+    let margins = measured_row_start_margins_u(score, &staff_refs, &mandatory, &courtesy);
+    let (left, right) = (margins.left_u, margins.right_u);
     let count = staff_refs
         .first()
         .map_or(0, |&(p, s)| score.parts[p].staves[s].measures.len());
@@ -6438,7 +6535,7 @@ pub(crate) fn measured_print_widths(
             minimum_mm: (spacing.minimum_mm + inline) * space_mm,
             preferred_mm: (spacing.preferred_mm + inline) * space_mm,
         });
-        headers.push((left + header + right) * space_mm);
+        headers.push((left + margins.row_start_extra_u(measure) + header + right) * space_mm);
     }
     Ok((widths, headers))
 }
