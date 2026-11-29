@@ -6,6 +6,7 @@ use super::score::{
 };
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::fmt;
 
 /// A structural error found by [`validate`].
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -340,6 +341,388 @@ pub enum ValidationWarning {
         pitch_midi: u8,
         instrument_range: (u8, u8),
     },
+}
+
+impl fmt::Display for ValidationError {
+    /// Describes the error for people, with 1-based part, staff, measure, voice, and note numbers.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ValidationError::EmptyScore => {
+                write!(f, "score has no parts")
+            }
+            ValidationError::PartWithoutStaves { part } => {
+                write!(f, "part {} has no staves", part + 1)
+            }
+            ValidationError::StaffWithoutMeasures { part, staff } => {
+                write!(f, "part {} staff {} has no measures", part + 1, staff + 1)
+            }
+            ValidationError::MeasureCountMismatch {
+                part,
+                staff,
+                expected,
+                found,
+            } => write!(
+                f,
+                "part {} staff {}: expected {} measures, found {}",
+                part + 1,
+                staff + 1,
+                expected,
+                found
+            ),
+            ValidationError::InvalidTimeSignature {
+                part,
+                staff,
+                measure,
+                numerator,
+                denominator,
+            } => write!(
+                f,
+                "part {} staff {} measure {}: invalid time signature {}/{}",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                numerator,
+                denominator
+            ),
+            ValidationError::InvalidLyricVerse {
+                part,
+                staff,
+                measure,
+                voice,
+                note,
+                verse,
+            } => write!(
+                f,
+                "part {} staff {} measure {} voice {} note {}: invalid lyric verse {}",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                voice + 1,
+                note + 1,
+                verse
+            ),
+            ValidationError::InvalidMeasureRepeat {
+                part,
+                staff,
+                measure,
+                count,
+            } => write!(
+                f,
+                "part {} staff {} measure {}: invalid {}-measure repeat",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                count
+            ),
+            ValidationError::InvalidMidMeasureClef {
+                part,
+                staff,
+                measure,
+                index,
+            } => write!(
+                f,
+                "part {} staff {} measure {}: mid-bar clef change {} is outside the bar or out of order",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                index + 1
+            ),
+            ValidationError::InvalidMeasureLength {
+                part,
+                staff,
+                measure,
+                numerator,
+                denominator,
+            } => write!(
+                f,
+                "part {} staff {} measure {}: invalid measure length {}/{}",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                numerator,
+                denominator
+            ),
+            ValidationError::BeatCount {
+                part,
+                staff,
+                measure,
+                voice,
+                expected_beats,
+                found_beats,
+            } => write!(
+                f,
+                "part {} staff {} measure {} voice {}: expected {:.2} beats, found {:.2}",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                voice + 1,
+                expected_beats,
+                found_beats
+            ),
+            ValidationError::OutOfRange {
+                part_index,
+                staff_index,
+                measure_index,
+                note_index,
+                pitch_midi,
+                instrument_range,
+            } => write!(
+                f,
+                "part {} staff {} measure {} note {}: pitch MIDI {} out of instrument range {}–{}",
+                part_index + 1,
+                staff_index + 1,
+                measure_index + 1,
+                note_index + 1,
+                pitch_midi,
+                instrument_range.0,
+                instrument_range.1
+            ),
+            ValidationError::InvalidTablature {
+                part,
+                staff,
+                reason,
+            } => write!(
+                f,
+                "part {} staff {}: invalid tablature metadata: {:?}",
+                part + 1,
+                staff + 1,
+                reason
+            ),
+            ValidationError::InvalidStaffPresentation {
+                part,
+                staff,
+                reason,
+            } => write!(
+                f,
+                "part {} staff {}: invalid staff presentation: {:?}",
+                part + 1,
+                staff + 1,
+                reason
+            ),
+            ValidationError::InvalidInstrumentDefinition { part, reason } => {
+                write!(
+                    f,
+                    "part {}: invalid instrument definition: {:?}",
+                    part + 1,
+                    reason
+                )
+            }
+            ValidationError::InvalidPercussionInstrument {
+                part,
+                instrument,
+                id,
+                reason,
+            } => write!(
+                f,
+                "part {} percussion instrument {} ('{}'): invalid definition: {:?}",
+                part + 1,
+                instrument + 1,
+                id,
+                reason
+            ),
+            ValidationError::InvalidScoreView { index, id, reason } => {
+                write!(
+                    f,
+                    "score view {} ('{}'): invalid definition: {:?}",
+                    index + 1,
+                    id,
+                    reason
+                )
+            }
+            ValidationError::InvalidScoreStyleOverride { property, value } => {
+                write!(
+                    f,
+                    "score style default {:?}: value {} must be finite and within 0.05..=64",
+                    property, value
+                )
+            }
+            ValidationError::InvalidObjectStyleOverride { index, reason } => {
+                write!(
+                    f,
+                    "object style override {}: invalid definition: {:?}",
+                    index + 1,
+                    reason
+                )
+            }
+            ValidationError::TabPositionOutOfRange {
+                part,
+                staff,
+                measure,
+                voice,
+                note,
+                string,
+                lines,
+            } => write!(
+                f,
+                "part {} staff {} measure {} voice {} note {}: tablature string {} exceeds {} lines",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                voice + 1,
+                note + 1,
+                string,
+                lines
+            ),
+            ValidationError::MicrotoneOutOfRange {
+                part,
+                staff,
+                measure,
+                voice,
+                note,
+                pitch,
+                microtone_cents,
+            } => write!(
+                f,
+                "part {} staff {} measure {} voice {} note {} pitch {}: microtone cents {} is outside -99..99",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                voice + 1,
+                note + 1,
+                pitch + 1,
+                microtone_cents
+            ),
+            ValidationError::InvalidGuitarBendCurve {
+                part,
+                staff,
+                measure,
+                voice,
+                note,
+                reason,
+            } => write!(
+                f,
+                "part {} staff {} measure {} voice {} note {}: invalid guitar bend curve ({reason:?})",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                voice + 1,
+                note + 1
+            ),
+            ValidationError::InvalidHarmonyRange {
+                part,
+                staff,
+                measure,
+                voice,
+                note,
+                end,
+            } => write!(
+                f,
+                "part {} staff {} measure {} voice {} note {}: harmony range ends at missing note {}:{}:{}:{}:{}",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                voice + 1,
+                note + 1,
+                end.part + 1,
+                end.staff + 1,
+                end.measure + 1,
+                end.voice + 1,
+                end.note + 1
+            ),
+            ValidationError::InvalidSpannerId { index, id } => write!(
+                f,
+                "notation spanner {} has an empty stable id ('{}')",
+                index + 1,
+                id
+            ),
+            ValidationError::DuplicateSpannerId {
+                first,
+                duplicate,
+                id,
+            } => write!(
+                f,
+                "notation spanners {} and {} share stable id '{}'",
+                first + 1,
+                duplicate + 1,
+                id
+            ),
+            ValidationError::InvalidSpannerEndpoint {
+                index,
+                id,
+                kind,
+                endpoint,
+                address,
+            } => write!(
+                f,
+                "notation spanner {} ('{}', {:?}) has a missing {:?} endpoint at {}:{}:{}:{}:{}",
+                index + 1,
+                id,
+                kind,
+                endpoint,
+                address.part + 1,
+                address.staff + 1,
+                address.measure + 1,
+                address.voice + 1,
+                address.note + 1
+            ),
+        }
+    }
+}
+
+impl fmt::Display for ValidationWarning {
+    /// Describes the warning for people, with 1-based part, staff, measure, and note numbers.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ValidationWarning::IncompleteBar {
+                part,
+                staff,
+                measure,
+                expected_beats,
+                actual_beats,
+            } => write!(
+                f,
+                "part {} staff {} measure {}: incomplete bar ({:.2}/{:.2} beats)",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                actual_beats,
+                expected_beats
+            ),
+            ValidationWarning::OverlappingVolta { part, staff } => write!(
+                f,
+                "part {} staff {}: overlapping volta brackets",
+                part + 1,
+                staff + 1
+            ),
+            ValidationWarning::EmptyPart { part } => {
+                write!(f, "part {} has no notes", part + 1)
+            }
+            ValidationWarning::DuplicateRehearsalMark { mark } => {
+                write!(f, "rehearsal mark '{}' appears more than once", mark)
+            }
+            ValidationWarning::MeasureRepeatContentDiffers {
+                part,
+                staff,
+                measure,
+                source,
+            } => write!(
+                f,
+                "part {} staff {} measure {}: measure repeat differs from measure {}",
+                part + 1,
+                staff + 1,
+                measure + 1,
+                source + 1
+            ),
+            ValidationWarning::OutOfRange {
+                part_index,
+                staff_index,
+                measure_index,
+                note_index,
+                pitch_midi,
+                instrument_range,
+            } => write!(
+                f,
+                "part {} staff {} measure {} note {}: pitch MIDI {} out of instrument range {}–{}",
+                part_index + 1,
+                staff_index + 1,
+                measure_index + 1,
+                note_index + 1,
+                pitch_midi,
+                instrument_range.0,
+                instrument_range.1
+            ),
+        }
+    }
 }
 
 /// Combined result of [`validate`]: errors that indicate broken structure, plus advisory warnings.
@@ -1738,5 +2121,282 @@ mod tests {
         assert!(report.warnings.iter().any(
             |w| matches!(w, ValidationWarning::DuplicateRehearsalMark { mark } if mark == "A")
         ));
+    }
+    #[test]
+    fn display_numbers_locations_from_one() {
+        let at = |part, staff, measure, voice, note| NoteAddr {
+            part,
+            staff,
+            measure,
+            voice,
+            note,
+        };
+        let errors = [
+            (ValidationError::EmptyScore, "score has no parts"),
+            (
+                ValidationError::PartWithoutStaves { part: 0 },
+                "part 1 has no staves",
+            ),
+            (
+                ValidationError::StaffWithoutMeasures { part: 0, staff: 1 },
+                "part 1 staff 2 has no measures",
+            ),
+            (
+                ValidationError::MeasureCountMismatch {
+                    part: 1,
+                    staff: 0,
+                    expected: 4,
+                    found: 3,
+                },
+                "part 2 staff 1: expected 4 measures, found 3",
+            ),
+            (
+                ValidationError::InvalidTimeSignature {
+                    part: 0,
+                    staff: 0,
+                    measure: 2,
+                    numerator: 0,
+                    denominator: 3,
+                },
+                "part 1 staff 1 measure 3: invalid time signature 0/3",
+            ),
+            (
+                ValidationError::InvalidMeasureRepeat {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    count: 5,
+                },
+                "part 1 staff 1 measure 1: invalid 5-measure repeat",
+            ),
+            (
+                ValidationError::InvalidMeasureLength {
+                    part: 0,
+                    staff: 0,
+                    measure: 1,
+                    numerator: 0,
+                    denominator: 4,
+                },
+                "part 1 staff 1 measure 2: invalid measure length 0/4",
+            ),
+            (
+                ValidationError::InvalidMidMeasureClef {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    index: 1,
+                },
+                "part 1 staff 1 measure 1: mid-bar clef change 2 is outside the bar or out of order",
+            ),
+            (
+                ValidationError::InvalidLyricVerse {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 2,
+                    verse: 40,
+                },
+                "part 1 staff 1 measure 1 voice 1 note 3: invalid lyric verse 40",
+            ),
+            (
+                ValidationError::BeatCount {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 1,
+                    expected_beats: 4.0,
+                    found_beats: 3.5,
+                },
+                "part 1 staff 1 measure 1 voice 2: expected 4.00 beats, found 3.50",
+            ),
+            (
+                ValidationError::OutOfRange {
+                    part_index: 0,
+                    staff_index: 0,
+                    measure_index: 0,
+                    note_index: 0,
+                    pitch_midi: 20,
+                    instrument_range: (21, 108),
+                },
+                "part 1 staff 1 measure 1 note 1: pitch MIDI 20 out of instrument range 21–108",
+            ),
+            (
+                ValidationError::InvalidTablature {
+                    part: 0,
+                    staff: 1,
+                    reason: TablatureValidationReason::InvalidLineCount { lines: 0 },
+                },
+                "part 1 staff 2: invalid tablature metadata: InvalidLineCount { lines: 0 }",
+            ),
+            (
+                ValidationError::InvalidStaffPresentation {
+                    part: 0,
+                    staff: 0,
+                    reason: StaffPresentationValidationReason::TablatureWithoutConfig,
+                },
+                "part 1 staff 1: invalid staff presentation: TablatureWithoutConfig",
+            ),
+            (
+                ValidationError::InvalidInstrumentDefinition {
+                    part: 2,
+                    reason: InstrumentDefinitionValidationReason::EmptyId,
+                },
+                "part 3: invalid instrument definition: EmptyId",
+            ),
+            (
+                ValidationError::InvalidPercussionInstrument {
+                    part: 0,
+                    instrument: 1,
+                    id: "snare".into(),
+                    reason: PercussionInstrumentValidationReason::DuplicateId { first: 0 },
+                },
+                "part 1 percussion instrument 2 ('snare'): invalid definition: DuplicateId { first: 0 }",
+            ),
+            (
+                ValidationError::InvalidScoreView {
+                    index: 0,
+                    id: "full".into(),
+                    reason: ScoreViewValidationReason::EmptyPartSelection,
+                },
+                "score view 1 ('full'): invalid definition: EmptyPartSelection",
+            ),
+            (
+                ValidationError::InvalidScoreStyleOverride {
+                    property: super::super::score::ViewStyleProperty::StaffSpace,
+                    value: 100.0,
+                },
+                "score style default StaffSpace: value 100 must be finite and within 0.05..=64",
+            ),
+            (
+                ValidationError::InvalidObjectStyleOverride {
+                    index: 0,
+                    reason: ObjectStyleValidationReason::MissingTarget,
+                },
+                "object style override 1: invalid definition: MissingTarget",
+            ),
+            (
+                ValidationError::TabPositionOutOfRange {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 0,
+                    string: 7,
+                    lines: 6,
+                },
+                "part 1 staff 1 measure 1 voice 1 note 1: tablature string 7 exceeds 6 lines",
+            ),
+            (
+                ValidationError::MicrotoneOutOfRange {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 0,
+                    pitch: 1,
+                    microtone_cents: 120,
+                },
+                "part 1 staff 1 measure 1 voice 1 note 1 pitch 2: microtone cents 120 is outside -99..99",
+            ),
+            (
+                ValidationError::InvalidGuitarBendCurve {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 0,
+                    reason: GuitarBendCurveValidationReason::RequiresStartAtZero,
+                },
+                "part 1 staff 1 measure 1 voice 1 note 1: invalid guitar bend curve (RequiresStartAtZero)",
+            ),
+            (
+                ValidationError::InvalidHarmonyRange {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 0,
+                    end: at(0, 0, 3, 0, 1),
+                },
+                "part 1 staff 1 measure 1 voice 1 note 1: harmony range ends at missing note 1:1:4:1:2",
+            ),
+            (
+                ValidationError::InvalidSpannerId {
+                    index: 0,
+                    id: String::new(),
+                },
+                "notation spanner 1 has an empty stable id ('')",
+            ),
+            (
+                ValidationError::DuplicateSpannerId {
+                    first: 0,
+                    duplicate: 2,
+                    id: "s1".into(),
+                },
+                "notation spanners 1 and 3 share stable id 's1'",
+            ),
+            (
+                ValidationError::InvalidSpannerEndpoint {
+                    index: 1,
+                    id: "s2".into(),
+                    kind: NotationSpannerKind::Slur,
+                    endpoint: SpannerEndpoint::End,
+                    address: at(0, 0, 1, 0, 4),
+                },
+                "notation spanner 2 ('s2', Slur) has a missing End endpoint at 1:1:2:1:5",
+            ),
+        ];
+        for (error, expected) in errors {
+            assert_eq!(error.to_string(), expected);
+        }
+
+        let warnings = [
+            (
+                ValidationWarning::IncompleteBar {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    expected_beats: 4.0,
+                    actual_beats: 1.0,
+                },
+                "part 1 staff 1 measure 1: incomplete bar (1.00/4.00 beats)",
+            ),
+            (
+                ValidationWarning::OverlappingVolta { part: 0, staff: 1 },
+                "part 1 staff 2: overlapping volta brackets",
+            ),
+            (
+                ValidationWarning::EmptyPart { part: 1 },
+                "part 2 has no notes",
+            ),
+            (
+                ValidationWarning::DuplicateRehearsalMark { mark: "A".into() },
+                "rehearsal mark 'A' appears more than once",
+            ),
+            (
+                ValidationWarning::MeasureRepeatContentDiffers {
+                    part: 0,
+                    staff: 0,
+                    measure: 3,
+                    source: 2,
+                },
+                "part 1 staff 1 measure 4: measure repeat differs from measure 3",
+            ),
+            (
+                ValidationWarning::OutOfRange {
+                    part_index: 0,
+                    staff_index: 0,
+                    measure_index: 0,
+                    note_index: 1,
+                    pitch_midi: 110,
+                    instrument_range: (21, 108),
+                },
+                "part 1 staff 1 measure 1 note 2: pitch MIDI 110 out of instrument range 21–108",
+            ),
+        ];
+        for (warning, expected) in warnings {
+            assert_eq!(warning.to_string(), expected);
+        }
     }
 }

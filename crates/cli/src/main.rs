@@ -1212,6 +1212,18 @@ fn cmd_analyze_vertical(
     infer_key: bool,
     arpeggiated_bars: bool,
 ) -> Result<(), String> {
+    let report = vertical_report(input, infer_key, arpeggiated_bars)?;
+    let json = serde_json::to_string_pretty(&report)
+        .map_err(|error| format!("vertical analysis serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn vertical_report(
+    input: &Path,
+    infer_key: bool,
+    arpeggiated_bars: bool,
+) -> Result<serde_json::Value, String> {
     let score = parse_score(input)?;
     let inferred_key = if infer_key {
         acorde_analysis::estimate_keys_with_aarden_essen_profile(&score)
@@ -1237,10 +1249,7 @@ fn cmd_analyze_vertical(
         "sonorities": analysis.sonorities,
         "timeline_issues": analysis.timeline_issues,
     });
-    let json = serde_json::to_string_pretty(&report)
-        .map_err(|error| format!("vertical analysis serialization failed: {error}"))?;
-    println!("{json}");
-    Ok(())
+    Ok(report)
 }
 
 fn cmd_analyze_cadences(input: &Path, infer_key: bool) -> Result<(), String> {
@@ -1295,6 +1304,18 @@ fn cmd_analyze_local_keys(
     radius: usize,
     method: LocalKeyMethod,
 ) -> Result<(), String> {
+    let report = local_keys_report(input, radius, method)?;
+    let json = serde_json::to_string_pretty(&report)
+        .map_err(|e| format!("local key analysis serialization failed: {e}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn local_keys_report(
+    input: &Path,
+    radius: usize,
+    method: LocalKeyMethod,
+) -> Result<serde_json::Value, String> {
     let score = parse_score(input)?;
     let (local_keys, radius, method_name) = match method {
         LocalKeyMethod::Window => (
@@ -1316,10 +1337,7 @@ fn cmd_analyze_local_keys(
         "unit": "physical-measure",
         "local_keys": local_keys,
     });
-    let json = serde_json::to_string_pretty(&report)
-        .map_err(|error| format!("local key analysis serialization failed: {error}"))?;
-    println!("{json}");
-    Ok(())
+    Ok(report)
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1952,356 +1970,14 @@ fn cmd_validate(input: &Path) -> Result<(), String> {
     let score = parse_score(input)?;
     let report = acorde_core::validate(&score);
     for w in &report.warnings {
-        match w {
-            acorde_core::ValidationWarning::IncompleteBar {
-                part,
-                staff,
-                measure,
-                expected_beats,
-                actual_beats,
-            } => eprintln!(
-                "warning: part {} staff {} measure {}: incomplete bar ({:.2}/{:.2} beats)",
-                part + 1,
-                staff + 1,
-                measure + 1,
-                actual_beats,
-                expected_beats
-            ),
-            acorde_core::ValidationWarning::OverlappingVolta { part, staff } => eprintln!(
-                "warning: part {} staff {}: overlapping volta brackets",
-                part + 1,
-                staff + 1
-            ),
-            acorde_core::ValidationWarning::EmptyPart { part } => {
-                eprintln!("warning: part {} has no notes", part + 1)
-            }
-            acorde_core::ValidationWarning::DuplicateRehearsalMark { mark } => {
-                eprintln!("warning: rehearsal mark '{}' appears more than once", mark)
-            }
-            acorde_core::ValidationWarning::MeasureRepeatContentDiffers {
-                part,
-                staff,
-                measure,
-                source,
-            } => eprintln!(
-                "warning: part {} staff {} measure {}: measure repeat differs from measure {}",
-                part + 1,
-                staff + 1,
-                measure + 1,
-                source + 1
-            ),
-            acorde_core::ValidationWarning::OutOfRange {
-                part_index,
-                staff_index,
-                measure_index,
-                note_index,
-                pitch_midi,
-                instrument_range,
-            } => eprintln!(
-                "warning: part {} staff {} measure {} note {}: pitch MIDI {} out of instrument range {}–{}",
-                part_index + 1,
-                staff_index + 1,
-                measure_index + 1,
-                note_index + 1,
-                pitch_midi,
-                instrument_range.0,
-                instrument_range.1
-            ),
-        }
+        eprintln!("warning: {w}");
     }
     if report.errors.is_empty() {
         println!("OK: '{}'", input.display());
         Ok(())
     } else {
         for e in &report.errors {
-            match e {
-                acorde_core::ValidationError::EmptyScore => {
-                    eprintln!("score has no parts")
-                }
-                acorde_core::ValidationError::PartWithoutStaves { part } => {
-                    eprintln!("part {} has no staves", part + 1)
-                }
-                acorde_core::ValidationError::StaffWithoutMeasures { part, staff } => {
-                    eprintln!("part {} staff {} has no measures", part + 1, staff + 1)
-                }
-                acorde_core::ValidationError::MeasureCountMismatch {
-                    part,
-                    staff,
-                    expected,
-                    found,
-                } => eprintln!(
-                    "part {} staff {}: expected {} measures, found {}",
-                    part + 1,
-                    staff + 1,
-                    expected,
-                    found
-                ),
-                acorde_core::ValidationError::InvalidTimeSignature {
-                    part,
-                    staff,
-                    measure,
-                    numerator,
-                    denominator,
-                } => eprintln!(
-                    "part {} staff {} measure {}: invalid time signature {}/{}",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    numerator,
-                    denominator
-                ),
-                acorde_core::ValidationError::InvalidLyricVerse {
-                    part,
-                    staff,
-                    measure,
-                    voice,
-                    note,
-                    verse,
-                } => eprintln!(
-                    "part {} staff {} measure {} voice {} note {}: invalid lyric verse {}",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    voice + 1,
-                    note + 1,
-                    verse
-                ),
-                acorde_core::ValidationError::InvalidMeasureRepeat {
-                    part,
-                    staff,
-                    measure,
-                    count,
-                } => eprintln!(
-                    "part {} staff {} measure {}: invalid {}-measure repeat",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    count
-                ),
-                acorde_core::ValidationError::InvalidMidMeasureClef {
-                    part,
-                    staff,
-                    measure,
-                    index,
-                } => eprintln!(
-                    "part {} staff {} measure {}: mid-bar clef change {} is outside the bar or out of order",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    index + 1
-                ),
-                acorde_core::ValidationError::InvalidMeasureLength {
-                    part,
-                    staff,
-                    measure,
-                    numerator,
-                    denominator,
-                } => eprintln!(
-                    "part {} staff {} measure {}: invalid measure length {}/{}",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    numerator,
-                    denominator
-                ),
-                acorde_core::ValidationError::BeatCount {
-                    part,
-                    staff,
-                    measure,
-                    voice,
-                    expected_beats,
-                    found_beats,
-                } => eprintln!(
-                    "part {} staff {} measure {} voice {}: expected {:.2} beats, found {:.2}",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    voice + 1,
-                    expected_beats,
-                    found_beats
-                ),
-                acorde_core::ValidationError::OutOfRange {
-                    part_index,
-                    staff_index,
-                    measure_index,
-                    note_index,
-                    pitch_midi,
-                    instrument_range,
-                } => eprintln!(
-                    "part {} staff {} measure {} note {}: pitch MIDI {} out of instrument range {}–{}",
-                    part_index + 1,
-                    staff_index + 1,
-                    measure_index + 1,
-                    note_index + 1,
-                    pitch_midi,
-                    instrument_range.0,
-                    instrument_range.1
-                ),
-                acorde_core::ValidationError::InvalidTablature {
-                    part,
-                    staff,
-                    reason,
-                } => eprintln!(
-                    "part {} staff {}: invalid tablature metadata: {:?}",
-                    part + 1,
-                    staff + 1,
-                    reason
-                ),
-                acorde_core::ValidationError::InvalidStaffPresentation {
-                    part,
-                    staff,
-                    reason,
-                } => eprintln!(
-                    "part {} staff {}: invalid staff presentation: {:?}",
-                    part + 1,
-                    staff + 1,
-                    reason
-                ),
-                acorde_core::ValidationError::InvalidInstrumentDefinition { part, reason } => {
-                    eprintln!(
-                        "part {}: invalid instrument definition: {:?}",
-                        part + 1,
-                        reason
-                    )
-                }
-                acorde_core::ValidationError::InvalidPercussionInstrument {
-                    part,
-                    instrument,
-                    id,
-                    reason,
-                } => eprintln!(
-                    "part {} percussion instrument {} ('{}'): invalid definition: {:?}",
-                    part + 1,
-                    instrument + 1,
-                    id,
-                    reason
-                ),
-                acorde_core::ValidationError::InvalidScoreView { index, id, reason } => {
-                    eprintln!(
-                        "score view {} ('{}'): invalid definition: {:?}",
-                        index + 1,
-                        id,
-                        reason
-                    )
-                }
-                acorde_core::ValidationError::InvalidScoreStyleOverride { property, value } => {
-                    eprintln!(
-                        "score style default {:?}: value {} must be finite and within 0.05..=64",
-                        property, value
-                    )
-                }
-                acorde_core::ValidationError::InvalidObjectStyleOverride { index, reason } => {
-                    eprintln!(
-                        "object style override {}: invalid definition: {:?}",
-                        index + 1,
-                        reason
-                    )
-                }
-                acorde_core::ValidationError::TabPositionOutOfRange {
-                    part,
-                    staff,
-                    measure,
-                    voice,
-                    note,
-                    string,
-                    lines,
-                } => eprintln!(
-                    "part {} staff {} measure {} voice {} note {}: tablature string {} exceeds {} lines",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    voice + 1,
-                    note + 1,
-                    string,
-                    lines
-                ),
-                acorde_core::ValidationError::MicrotoneOutOfRange {
-                    part,
-                    staff,
-                    measure,
-                    voice,
-                    note,
-                    pitch,
-                    microtone_cents,
-                } => eprintln!(
-                    "part {} staff {} measure {} voice {} note {} pitch {}: microtone cents {} is outside -99..99",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    voice + 1,
-                    note + 1,
-                    pitch + 1,
-                    microtone_cents
-                ),
-                acorde_core::ValidationError::InvalidGuitarBendCurve {
-                    part,
-                    staff,
-                    measure,
-                    voice,
-                    note,
-                    reason,
-                } => eprintln!(
-                    "part {} staff {} measure {} voice {} note {}: invalid guitar bend curve ({reason:?})",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    voice + 1,
-                    note + 1
-                ),
-                acorde_core::ValidationError::InvalidHarmonyRange {
-                    part,
-                    staff,
-                    measure,
-                    voice,
-                    note,
-                    end,
-                } => eprintln!(
-                    "part {} staff {} measure {} voice {} note {}: harmony range ends at missing note {}:{}:{}:{}:{}",
-                    part + 1,
-                    staff + 1,
-                    measure + 1,
-                    voice + 1,
-                    note + 1,
-                    end.part + 1,
-                    end.staff + 1,
-                    end.measure + 1,
-                    end.voice + 1,
-                    end.note + 1
-                ),
-                acorde_core::ValidationError::InvalidSpannerId { index, id } => eprintln!(
-                    "notation spanner {} has an empty stable id ('{}')",
-                    index + 1,
-                    id
-                ),
-                acorde_core::ValidationError::DuplicateSpannerId {
-                    first,
-                    duplicate,
-                    id,
-                } => eprintln!(
-                    "notation spanners {} and {} share stable id '{}'",
-                    first + 1,
-                    duplicate + 1,
-                    id
-                ),
-                acorde_core::ValidationError::InvalidSpannerEndpoint {
-                    index,
-                    id,
-                    kind,
-                    endpoint,
-                    address,
-                } => eprintln!(
-                    "notation spanner {} ('{}', {:?}) has a missing {:?} endpoint at {}:{}:{}:{}:{}",
-                    index + 1,
-                    id,
-                    kind,
-                    endpoint,
-                    address.part + 1,
-                    address.staff + 1,
-                    address.measure + 1,
-                    address.voice + 1,
-                    address.note + 1
-                ),
-            }
+            eprintln!("{e}");
         }
         std::process::exit(1);
     }
@@ -3628,6 +3304,123 @@ mod tests {
         assert_eq!(timing.host_arch, std::env::consts::ARCH);
         assert!(timing.min_us <= timing.median_us);
         assert!(timing.median_us <= timing.max_us);
+    }
+
+    #[test]
+    fn vertical_report_records_key_source_and_window_mode() {
+        let input = fixture("chorale_excerpt.krn");
+        let written = vertical_report(&input, false, false).expect("vertical analysis succeeds");
+        assert_eq!(written["key_source"], "written");
+        assert_eq!(written["arpeggiated_bars"], false);
+        assert!(written["global_key"].is_null());
+        assert!(!written["sonorities"].as_array().unwrap().is_empty());
+
+        let inferred = vertical_report(&input, true, true).expect("inferred analysis succeeds");
+        assert_eq!(inferred["key_source"], "aarden-essen-first-candidate");
+        assert_eq!(inferred["arpeggiated_bars"], true);
+        assert!(!inferred["global_key"].is_null());
+        assert_eq!(inferred["score_fingerprint"], written["score_fingerprint"]);
+        assert!(vertical_report(&input, true, false).is_ok());
+        assert!(vertical_report(&input, false, true).is_ok());
+    }
+
+    #[test]
+    fn local_keys_report_covers_every_measure_for_both_methods() {
+        let input = fixture("chorale_excerpt.krn");
+        let score = parse_score(&input).unwrap();
+        let measures = score.parts[0].staves[0].measures.len();
+        let window = local_keys_report(&input, 1, LocalKeyMethod::Window).expect("window analysis");
+        assert_eq!(window["method"], "window");
+        assert_eq!(window["radius_measures"], 1);
+        assert_eq!(window["local_keys"].as_array().unwrap().len(), measures);
+        let path = local_keys_report(&input, 1, LocalKeyMethod::Path).expect("path analysis");
+        assert_eq!(path["method"], "path");
+        assert_eq!(
+            path["radius_measures"],
+            acorde_analysis::LOCAL_KEY_PATH_RADIUS_MEASURES
+        );
+        assert_eq!(path["local_keys"].as_array().unwrap().len(), measures);
+    }
+
+    #[test]
+    fn cli_reads_kern_and_pae_and_runs_remaining_analyses() {
+        let kern = fixture("chorale_excerpt.krn");
+        let kern = kern.to_str().unwrap();
+        let pae = fixture("incipit_fields.pae");
+        let pae = pae.to_str().unwrap();
+        for args in [
+            vec!["info", kern],
+            vec!["info", pae],
+            vec!["report", pae],
+            vec!["analyze", kern, "--rank-tied-keys"],
+            vec!["analyze", kern, "--aarden-essen-keys"],
+            vec!["analyze-vertical", kern, "--infer-key"],
+            vec!["analyze-cadences", kern],
+            vec!["analyze-cadences", kern, "--infer-key"],
+            vec!["analyze-local-keys", kern, "--method", "path"],
+        ] {
+            invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        }
+        let unknown = std::env::temp_dir().join(format!(
+            "acorde-cli-unknown-input-{}.txt",
+            std::process::id()
+        ));
+        std::fs::write(&unknown, "not a score").unwrap();
+        assert!(
+            invoke(&["info", unknown.to_str().unwrap()])
+                .unwrap_err()
+                .contains("unsupported input format")
+        );
+        let _ = std::fs::remove_file(&unknown);
+    }
+
+    #[test]
+    fn cli_engraves_rhythm_and_arranges_performer_editions() {
+        let directory =
+            std::env::temp_dir().join(format!("acorde-cli-editions-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let editions = fixture("arrangement/editions");
+        let source = editions.join("lantern-16.musicxml");
+        let source_score = parse_score(&source).unwrap();
+        for (request, parts) in [("solo.json", 1), ("duet.json", 2)] {
+            let output = directory.join(request.replace(".json", ".musicxml"));
+            invoke(&[
+                "performer-edition",
+                source.to_str().unwrap(),
+                editions.join(request).to_str().unwrap(),
+                output.to_str().unwrap(),
+            ])
+            .unwrap_or_else(|error| panic!("{request}: {error}"));
+            assert_eq!(parse_score(&output).unwrap().parts.len(), parts);
+        }
+        let bad_request = directory.join("bad.json");
+        std::fs::write(&bad_request, "{").unwrap();
+        assert!(
+            invoke(&[
+                "performer-edition",
+                source.to_str().unwrap(),
+                bad_request.to_str().unwrap(),
+                directory.join("bad.musicxml").to_str().unwrap(),
+            ])
+            .unwrap_err()
+            .contains("invalid performer edition request")
+        );
+
+        for three_two in [false, true] {
+            let output = directory.join(format!("engraved-{three_two}.musicxml"));
+            let mut args = vec![
+                "engrave-rhythm",
+                source.to_str().unwrap(),
+                output.to_str().unwrap(),
+            ];
+            if three_two {
+                args.push("--three-two");
+            }
+            invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+            let engraved = parse_score(&output).unwrap();
+            assert_eq!(engraved.parts.len(), source_score.parts.len());
+        }
+        let _ = std::fs::remove_dir_all(&directory);
     }
 
     #[test]
