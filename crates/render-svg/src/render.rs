@@ -467,19 +467,13 @@ pub(crate) fn required_lyric_staff_gaps(score: &Score, base: f32) -> Vec<f32> {
             if measured_print_active() {
                 let (baseline, verses) = staff_lyric_baseline_u(upper);
                 if verses > 0 {
-                    let lower_top = (0..lower.measures.len())
-                        .flat_map(|index| measure_note_positions(lower, index))
-                        .map(|(note, low, high)| {
-                            let stem_up = note.stem_up.unwrap_or(4 - low > high - 4);
-                            high as f32 * 0.5 - 4.0 + if stem_up { 3.5 } else { 1.25 }
-                        })
-                        .fold(0.0_f32, f32::max);
+                    // The lower staff's actual ink is reserved by the final skyline
+                    // pass; only the lyric lane itself is a hard floor here.
                     required = required.max(
                         baseline
                             + lyric_verse_spacing_u() * f32::from(verses - 1)
                             + 0.25 * print_lyric_font_size_u()
-                            + 0.4
-                            + lower_top,
+                            + 0.4,
                     );
                 }
                 return required;
@@ -8937,6 +8931,31 @@ fn render_all_spans(
                 let baseline = (top - 1.2 * space).min(y1.min(y2) - 3.0 * space);
                 baseline + 5.8 * space
             }
+            // An ottava below hangs its label under the lowest ink it covers.
+            SpanMark::Ottava { .. } => {
+                let (left, right) = (x1.min(x2), x1.max(x2));
+                let bottom = points
+                    .iter()
+                    .filter(|((part, staff, ..), (x, _, _, row))| {
+                        *part == start.part
+                            && *staff == start.staff
+                            && *row == row1
+                            && *x >= left - 0.5 * space
+                            && *x <= right + 0.5 * space
+                    })
+                    .map(|(_, (_, y, stem_up, _))| {
+                        if *stem_up {
+                            y + 0.6 * space
+                        } else {
+                            y + 3.5 * space
+                        }
+                    })
+                    .fold(y1.max(y2), f32::max);
+                // The label's cap height is about 1.3 staff spaces; keep its
+                // top 1.0 below that ink.
+                let baseline = (bottom + 2.3 * space).max(y1.max(y2) + 1.5 * space);
+                baseline - 1.5 * space
+            }
             _ => y1,
         };
         render_same_row_span(
@@ -9821,7 +9840,7 @@ fn render_same_row_span(
             let y = y1 + 2.0 * space;
             let _ = write!(
                 body,
-                r#"<g class="acorde-pedal"><text x="{}" y="{}" font-family="serif" font-size="{}">Ped.</text><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/></g>"#,
+                r#"<g class="acorde-pedal" data-above="false"><text x="{}" y="{}" font-family="serif" font-size="{}">Ped.</text><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/></g>"#,
                 f(left),
                 f(y),
                 f(SPAN_LABEL_FONT_U * space),
@@ -9850,7 +9869,8 @@ fn render_same_row_span(
                 }) * space;
             let _ = write!(
                 body,
-                r#"<g class="acorde-ottava"><text x="{}" y="{}" font-family="serif" font-style="italic" font-size="{}">{}</text><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/></g>"#,
+                r#"<g class="acorde-ottava" data-above="{}"><text x="{}" y="{}" font-family="serif" font-style="italic" font-size="{}">{}</text><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/></g>"#,
+                y < y1,
                 f(left),
                 f(y),
                 f(SPAN_LABEL_FONT_U * space),
@@ -10450,7 +10470,7 @@ fn render_span_segment(
             let y = y1 + 2.0 * space;
             let _ = write!(
                 body,
-                r#"<g class="acorde-pedal" data-continuation="true"><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/></g>"#,
+                r#"<g class="acorde-pedal" data-continuation="true" data-above="false"><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/></g>"#,
                 f(x1),
                 f(y),
                 f(x2),
@@ -10470,7 +10490,8 @@ fn render_span_segment(
                 }) * space;
             let _ = write!(
                 body,
-                r#"<line class="acorde-ottava" data-continuation="true" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/>"#,
+                r#"<line class="acorde-ottava" data-continuation="true" data-above="{}" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/>"#,
+                y < y1,
                 // Start after the clef, clear of the system's measure number.
                 f((x1 + OTTAVA_CONTINUATION_INDENT_U * space).min(x2)),
                 f(y - SPAN_LABEL_LINE_RAISE_U * space),

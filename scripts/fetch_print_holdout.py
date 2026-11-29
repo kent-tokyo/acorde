@@ -15,6 +15,8 @@ REPOSITORIES = {
     "DCMLab/mozart_piano_sonatas", "DCMLab/beethoven_piano_sonatas",
     "DCMLab/debussy_other_piano_pieces", "DCMLab/grieg_lyric_pieces",
     "DCMLab/tchaikovsky_seasons", "DCMLab/dvorak_silhouettes",
+    "DCMLab/bartok_bagatelles", "DCMLab/liszt_pelerinage", "DCMLab/medtner_tales",
+    "DCMLab/rachmaninoff_piano", "DCMLab/scarlatti_sonatas",
 }
 
 
