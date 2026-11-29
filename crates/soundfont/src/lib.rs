@@ -1769,7 +1769,8 @@ fn materialize_tables(
                                     Some(instrument_bag_index),
                                 )
                             },
-                            generator: generator_name(generator.operator).into(),
+                            // Every generator acorde reads is applied, so a refused one is unknown here.
+                            generator: "unknown".into(),
                         });
                         supported = false;
                     }
@@ -2019,25 +2020,6 @@ fn offset_frame(base: u32, offset: i32) -> Result<u32, String> {
         return Err("sample offset overflow".into());
     }
     Ok(value as u32)
-}
-
-fn generator_name(operator: u16) -> &'static str {
-    match operator {
-        0 => "startAddrsOffset",
-        1 => "endAddrsOffset",
-        2 => "startloopAddrsOffset",
-        3 => "endloopAddrsOffset",
-        38 => "releaseVolEnv",
-        41 => "instrument",
-        43 => "keyRange",
-        44 => "velRange",
-        48 => "initialAttenuation",
-        52 => "fineTune",
-        53 => "sampleID",
-        54 => "sampleModes",
-        58 => "overridingRootKey",
-        _ => "unknown",
-    }
 }
 
 fn parse_sf_tables(data: &[u8]) -> Result<SfTables, Error> {
@@ -3562,5 +3544,35 @@ mod tests {
         assert_eq!(b.set_sustain(false, 0.3).expect("release").len(), 1);
         b.cleanup();
         assert_eq!(b.active_voice_count(), 0);
+    }
+
+    #[test]
+    fn the_sample_cache_stays_within_its_limit_and_events_are_validated() {
+        let mut b = PlaybackBoundary::new(PlaybackConfig {
+            max_cached_samples: 2,
+            ..Default::default()
+        })
+        .expect("config");
+        for sample in [1, 2, 2, 3] {
+            b.cache_sample(sample);
+        }
+        // Caching a sample again does not count twice, and the cache never exceeds its limit.
+        assert_eq!(b.cached_sample_count(), 2);
+        b.cache_sample(1);
+        assert_eq!(b.cached_sample_count(), 2);
+        b.cleanup();
+        assert_eq!(b.cached_sample_count(), 0);
+        assert!(
+            PlaybackBoundary::new(PlaybackConfig {
+                max_cached_samples: 0,
+                ..Default::default()
+            })
+            .is_err()
+        );
+        let mut b = PlaybackBoundary::new(PlaybackConfig::default()).expect("config");
+        assert!(b.note_off(Some("n"), f64::NAN).is_err());
+        assert!(b.set_sustain(true, -1.0).is_err());
+        assert!(b.note_on(event("n", 0)).is_err());
+        assert!(b.note_off(Some("missing"), 0.1).expect("off").is_empty());
     }
 }
