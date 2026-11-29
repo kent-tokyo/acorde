@@ -8906,11 +8906,44 @@ fn render_all_spans(
         if measured_slur {
             write_measured_slur_owner(body, score, points, start, end, row1);
         }
+        // An ottava above starts over the highest ink it covers on its staff,
+        // not a fixed distance from its first note.
+        let span_y1 = match span {
+            SpanMark::Ottava {
+                kind: acorde_core::OttavaKind::Va8 | acorde_core::OttavaKind::Ma15,
+                ..
+            } => {
+                let (left, right) = (x1.min(x2), x1.max(x2));
+                let top = points
+                    .iter()
+                    .filter(|((part, staff, ..), (x, _, _, row))| {
+                        *part == start.part
+                            && *staff == start.staff
+                            && *row == row1
+                            && *x >= left - 0.5 * space
+                            && *x <= right + 0.5 * space
+                    })
+                    .map(|(_, (_, y, stem_up, _))| {
+                        if *stem_up {
+                            y - 3.5 * space
+                        } else {
+                            y - 0.6 * space
+                        }
+                    })
+                    .fold(y1.min(y2), f32::min);
+                // The label baseline sits at least 1.2 staff spaces above that
+                // ink and 3 above the span's end notes, which keeps it off the
+                // staff when those notes lie inside it.
+                let baseline = (top - 1.2 * space).min(y1.min(y2) - 3.0 * space);
+                baseline + 5.8 * space
+            }
+            _ => y1,
+        };
         render_same_row_span(
             body,
             span,
             x1,
-            hairpin_y(row1, x1, x2, y1) + offset,
+            hairpin_y(row1, x1, x2, span_y1) + offset,
             up1,
             x2,
             y2 + offset,
@@ -9791,8 +9824,8 @@ fn render_same_row_span(
                 r#"<g class="acorde-pedal"><text x="{}" y="{}" font-family="serif" font-size="{}">Ped.</text><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/></g>"#,
                 f(left),
                 f(y),
-                f(0.75 * space),
-                f(left + 0.8 * space),
+                f(SPAN_LABEL_FONT_U * space),
+                f(left + span_label_advance_u("Ped.") * space),
                 f(y + 0.12 * space),
                 f(right),
                 f(y + 0.12 * space),
@@ -9801,7 +9834,9 @@ fn render_same_row_span(
         }
         SpanMark::Ottava { kind, .. } => {
             let label = match kind {
-                acorde_core::OttavaKind::Ma15 | acorde_core::OttavaKind::Mb15 => "15ma",
+                acorde_core::OttavaKind::Vb8 => "8vb",
+                acorde_core::OttavaKind::Ma15 => "15ma",
+                acorde_core::OttavaKind::Mb15 => "15mb",
                 _ => "8va",
             };
             let y = y1
@@ -9818,12 +9853,12 @@ fn render_same_row_span(
                 r#"<g class="acorde-ottava"><text x="{}" y="{}" font-family="serif" font-style="italic" font-size="{}">{}</text><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/></g>"#,
                 f(left),
                 f(y),
-                f(0.75 * space),
+                f(SPAN_LABEL_FONT_U * space),
                 label,
-                f(left + 1.5 * space),
-                f(y - 0.12 * space),
+                f(left + span_label_advance_u(label) * space),
+                f(y - SPAN_LABEL_LINE_RAISE_U * space),
                 f(right),
-                f(y - 0.12 * space),
+                f(y - SPAN_LABEL_LINE_RAISE_U * space),
                 f(0.06 * space),
                 f(0.3 * space),
                 f(0.2 * space)
@@ -9843,6 +9878,22 @@ fn render_same_row_span(
         }
         _ => {}
     }
+}
+
+/// Font size of the "Ped." and "8va"/"15ma" span labels, in staff spaces. It
+/// matches the 3.24 mm expression-text floor at a 1.8 mm staff space.
+const SPAN_LABEL_FONT_U: f32 = 1.8;
+
+/// A continued ottava line starts this far into its system.
+const OTTAVA_CONTINUATION_INDENT_U: f32 = 4.0;
+
+/// A span label's line sits this far above the label baseline, near its x-height.
+const SPAN_LABEL_LINE_RAISE_U: f32 = 0.45;
+
+/// Where a span label's line starts after the label, in staff spaces.
+fn span_label_advance_u(label: &str) -> f32 {
+    // Serif italic digits and lowercase letters average about 0.5 em.
+    label.chars().count() as f32 * 0.5 * SPAN_LABEL_FONT_U + 0.4
 }
 
 /// A tie arc from `(x1, y1)` to `(x2, y2)`: a filled crescent, thicker in the middle, whose
@@ -10341,6 +10392,12 @@ fn render_span_segment(
     start: bool,
     progress: (f32, f32),
 ) {
+    // The first segment of a pedal or ottava that continues on a later system
+    // carries its "Ped." or "8va" label, like a span within one system.
+    if start && matches!(span, SpanMark::Pedal { .. } | SpanMark::Ottava { .. }) {
+        render_same_row_span(body, span, x1, y1, up, x2, y1, up, space, None, None);
+        return;
+    }
     match span {
         SpanMark::Hairpin {
             kind,
@@ -10413,12 +10470,15 @@ fn render_span_segment(
                 }) * space;
             let _ = write!(
                 body,
-                r#"<line class="acorde-ottava" data-continuation="true" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="0.3,0.2"/>"#,
-                f(x1),
-                f(y),
+                r#"<line class="acorde-ottava" data-continuation="true" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/>"#,
+                // Start after the clef, clear of the system's measure number.
+                f((x1 + OTTAVA_CONTINUATION_INDENT_U * space).min(x2)),
+                f(y - SPAN_LABEL_LINE_RAISE_U * space),
                 f(x2),
-                f(y),
-                f(0.06 * space)
+                f(y - SPAN_LABEL_LINE_RAISE_U * space),
+                f(0.06 * space),
+                f(0.3 * space),
+                f(0.2 * space)
             );
         }
         SpanMark::Harmony { .. } => {
