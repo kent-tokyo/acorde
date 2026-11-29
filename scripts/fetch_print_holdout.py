@@ -17,6 +17,9 @@ REPOSITORIES = {
     "DCMLab/tchaikovsky_seasons", "DCMLab/dvorak_silhouettes",
     "DCMLab/bartok_bagatelles", "DCMLab/liszt_pelerinage", "DCMLab/medtner_tales",
     "DCMLab/rachmaninoff_piano", "DCMLab/scarlatti_sonatas",
+    "DCMLab/couperin_clavecin", "DCMLab/debussy_suite_bergamasque", "DCMLab/handel_keyboard",
+    "DCMLab/jc_bach_sonatas", "DCMLab/poulenc_mouvements_perpetuels", "DCMLab/ravel_piano",
+    "DCMLab/wf_bach_sonatas",
 }
 
 
