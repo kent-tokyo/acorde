@@ -2,9 +2,9 @@
  "tool": "scripts/compare_music21_features.py",
  "bach_chorales_60": {
   "music21": "10.5.2",
-  "features": 45,
-  "feature_scores": 2700,
-  "agree": 2654,
+  "features": 57,
+  "feature_scores": 3420,
+  "agree": 3374,
   "per_feature": {
    "MelodicIntervalHistogram": {
     "id": "M1",
@@ -114,6 +114,72 @@
     "agree": 60,
     "first_difference": null
    },
+   "NoteDensity": {
+    "id": "R15",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AverageNoteDuration": {
+    "id": "R17",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "VariabilityOfNoteDuration": {
+    "id": "R18",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MaximumNoteDuration": {
+    "id": "R19",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "MinimumNoteDuration": {
+    "id": "R20",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "StaccatoIncidence": {
+    "id": "R21",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AverageTimeBetweenAttacks": {
+    "id": "R22",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "VariabilityOfTimeBetweenAttacks": {
+    "id": "R23",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AverageTimeBetweenAttacksForEachVoice": {
+    "id": "R24",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "AverageVariabilityOfTimeBetweenAttacksForEachVoice": {
+    "id": "R25",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "InitialTempo": {
+    "id": "R30",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
    "InitialTimeSignature": {
     "id": "R31",
     "scores": 60,
@@ -140,6 +206,12 @@
    },
    "ChangesOfMeter": {
     "id": "R35",
+    "scores": 60,
+    "agree": 60,
+    "first_difference": null
+   },
+   "Duration": {
+    "id": "R36",
     "scores": 60,
     "agree": 60,
     "first_difference": null
@@ -299,9 +371,9 @@
  },
  "repository_fixtures": {
   "music21": "10.5.2",
-  "features": 45,
-  "feature_scores": 990,
-  "agree": 977,
+  "features": 57,
+  "feature_scores": 1254,
+  "agree": 1231,
   "per_feature": {
    "MelodicIntervalHistogram": {
     "id": "M1",
@@ -719,6 +791,128 @@
      ]
     }
    },
+   "NoteDensity": {
+    "id": "R15",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "AverageNoteDuration": {
+    "id": "R17",
+    "scores": 22,
+    "agree": 20,
+    "first_difference": {
+     "path": "issue_476_musescore475_lesson.musicxml",
+     "music21": [
+      0.7013091103392974
+     ],
+     "acorde": [
+      0.7253539941223597
+     ]
+    }
+   },
+   "VariabilityOfNoteDuration": {
+    "id": "R18",
+    "scores": 22,
+    "agree": 20,
+    "first_difference": {
+     "path": "issue_476_musescore475_lesson.musicxml",
+     "music21": [
+      0.235590784772093
+     ],
+     "acorde": [
+      0.26202304629886514
+     ]
+    }
+   },
+   "MaximumNoteDuration": {
+    "id": "R19",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "multipart.musicxml",
+     "music21": [
+      1.0
+     ],
+     "acorde": [
+      1.5
+     ]
+    }
+   },
+   "MinimumNoteDuration": {
+    "id": "R20",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "StaccatoIncidence": {
+    "id": "R21",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "AverageTimeBetweenAttacks": {
+    "id": "R22",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "issue_476_musescore475_lesson.musicxml",
+     "music21": [
+      0.6048387096774194
+     ],
+     "acorde": [
+      0.5813953488372093
+     ]
+    }
+   },
+   "VariabilityOfTimeBetweenAttacks": {
+    "id": "R23",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "issue_476_musescore475_lesson.musicxml",
+     "music21": [
+      0.19695723639547585
+     ],
+     "acorde": [
+      0.19707762776137838
+     ]
+    }
+   },
+   "AverageTimeBetweenAttacksForEachVoice": {
+    "id": "R24",
+    "scores": 22,
+    "agree": 21,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0.875
+     ],
+     "acorde": [
+      0.75
+     ]
+    }
+   },
+   "AverageVariabilityOfTimeBetweenAttacksForEachVoice": {
+    "id": "R25",
+    "scores": 22,
+    "agree": 20,
+    "first_difference": {
+     "path": "declared_staves_cross_staff.musicxml",
+     "music21": [
+      0.125
+     ],
+     "acorde": [
+      0.0
+     ]
+    }
+   },
+   "InitialTempo": {
+    "id": "R30",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
    "InitialTimeSignature": {
     "id": "R31",
     "scores": 22,
@@ -745,6 +939,12 @@
    },
    "ChangesOfMeter": {
     "id": "R35",
+    "scores": 22,
+    "agree": 22,
+    "first_difference": null
+   },
+   "Duration": {
+    "id": "R36",
     "scores": 22,
     "agree": 22,
     "first_difference": null
