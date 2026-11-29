@@ -8645,8 +8645,8 @@ mod view_resolution_tests {
             part.name = name.into();
             score.parts.push(part);
         }
-        for part in 0..3 {
-            score.parts[part].staves[0].measures[0].voices[0] = vec![
+        for part in &mut score.parts {
+            part.staves[0].measures[0].voices[0] = vec![
                 Note::new(Pitch::new(Step::C, 4), Duration::Half),
                 Note::new(Pitch::new(Step::D, 4), Duration::Half),
             ];
