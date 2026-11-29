@@ -3748,4 +3748,116 @@ mod tests {
             report.errors
         );
     }
+
+    /// Each request the guided arranger cannot honor yields no score and one named code.
+    #[test]
+    fn guided_requests_it_cannot_honor_are_refused_with_a_code() {
+        type Edit = fn(&mut Score, &mut GuidedAccordionOptions);
+        let cases: [(&str, Edit); 9] = [
+            ("unsupported-source", |score, _| {
+                let part = score.parts[0].clone();
+                score.parts.push(part);
+            }),
+            ("unsupported-source", |score, _| {
+                score.parts[0].staves[0].measures[1].voices[1] =
+                    vec![note(Step::E, 5, Duration::Whole)];
+            }),
+            ("unsupported-source", |score, _| {
+                score.parts[0].staves[0].measures[1].voices[0][0]
+                    .pitches
+                    .push(Pitch::new(Step::G, 5));
+            }),
+            ("missing-chords", |_, options| options.chords.clear()),
+            ("chord-position", |_, options| {
+                options.chords[1].measure_index = 9
+            }),
+            ("chord-position", |_, options| {
+                options.chords[1].offset_beats = 4.0
+            }),
+            ("chord-position", |_, options| {
+                options.chords[1].offset_beats = 0.001
+            }),
+            ("unsupported-chord", |_, options| {
+                options.chords[1].chord.root = "H".into();
+            }),
+            ("invalid-source", |score, _| {
+                score.parts[0].staves[0].measures[1].voices[0][0].pitches[0].microtone_cents = 500;
+            }),
+        ];
+        for (code, edit) in cases {
+            let mut score = guided_fixture();
+            let mut options = guided_options(AccordionPattern::HeldBassChord);
+            edit(&mut score, &mut options);
+            let result = arrange_with_explicit_chords(&score, options);
+            assert!(result.score.is_none(), "{code}");
+            assert_eq!(
+                result
+                    .diagnostics
+                    .iter()
+                    .map(|d| d.code.as_str())
+                    .collect::<Vec<_>>(),
+                [code],
+                "{:?}",
+                result.diagnostics
+            );
+        }
+    }
+
+    #[test]
+    fn drone_requests_it_cannot_honor_are_refused_with_a_code() {
+        let options = |pitch_midi, bass_mode| AccordionDroneOptions {
+            pitch_midi,
+            bass_mode,
+            layers: None,
+        };
+        let mut two_parts = guided_fixture();
+        two_parts.parts.push(two_parts.parts[0].clone());
+        let mut chordal = guided_fixture();
+        chordal.parts[0].staves[0].measures[1].voices[0][0]
+            .pitches
+            .push(Pitch::new(Step::G, 5));
+        let mut high = guided_fixture();
+        high.parts[0].staves[0].measures[1].voices[0][0].pitches[0] = Pitch::new(Step::C, 8);
+        let mut invalid = guided_fixture();
+        invalid.parts[0].staves[0].measures[1].voices[0][0].pitches[0].microtone_cents = 500;
+        for (score, request, code) in [
+            (
+                guided_fixture(),
+                options(60, AccordionBassMode::StandardBass),
+                "out-of-range",
+            ),
+            (
+                two_parts,
+                options(40, AccordionBassMode::StandardBass),
+                "unsupported-source",
+            ),
+            (
+                chordal,
+                options(40, AccordionBassMode::StandardBass),
+                "unsupported-source",
+            ),
+            (
+                high,
+                options(40, AccordionBassMode::StandardBass),
+                "out-of-range",
+            ),
+            (
+                invalid,
+                options(40, AccordionBassMode::StandardBass),
+                "invalid-source",
+            ),
+        ] {
+            let result = arrange_with_drone(&score, request);
+            assert!(result.score.is_none(), "{code}");
+            assert_eq!(result.diagnostics[0].code, code, "{:?}", result.diagnostics);
+        }
+        assert!(
+            arrange_with_drone(
+                &guided_fixture(),
+                options(40, AccordionBassMode::StandardBass)
+            )
+            .score
+            .is_some()
+        );
+    }
 }
