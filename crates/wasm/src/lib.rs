@@ -481,10 +481,11 @@ pub fn to_playback_events(
     let score = score_from_json(score_json)?;
     let muted_parts: Vec<usize> =
         parse_json(muted_parts_json, "muted_parts", MAX_SMALL_JSON_BYTES)?;
-    let options = acorde_core::PlaybackOptions {
-        bpm_override: if bpm == 0 { None } else { Some(bpm) },
-        muted_parts,
-        ..Default::default()
+    let options = {
+        let mut value = acorde_core::PlaybackOptions::default();
+        value.bpm_override = if bpm == 0 { None } else { Some(bpm) };
+        value.muted_parts = muted_parts;
+        value
     };
     let events = acorde_core::to_playback_events_bounded(&score, &options).map_err(js_err)?;
     serde_json::to_string(&events)
@@ -3095,13 +3096,15 @@ impl ScoreEngine {
             parse_json(start_json, "harmony range start", MAX_SMALL_JSON_BYTES)?;
         let end: Option<acorde_core::NoteAddr> =
             parse_json(end_json, "harmony range end", MAX_SMALL_JSON_BYTES)?;
-        let command = acorde_core::Command::SetHarmonyRange(acorde_core::SetHarmonyRangeCmd {
-            part_index: start.part,
-            staff_index: start.staff,
-            measure_index: start.measure,
-            voice: start.voice,
-            note_index: start.note,
-            end,
+        let command = acorde_core::Command::SetHarmonyRange({
+            let mut value = acorde_core::SetHarmonyRangeCmd::default();
+            value.part_index = start.part;
+            value.staff_index = start.staff;
+            value.measure_index = start.measure;
+            value.voice = start.voice;
+            value.note_index = start.note;
+            value.end = end;
+            value
         });
         let hint = self.inner.apply(command).map_err(js_err)?;
         serde_json::to_string(&hint).map_err(|e| js_err(format!("hint serialization failed: {e}")))
@@ -3140,16 +3143,18 @@ impl ScoreEngine {
     ) -> Result<String, JsValue> {
         let addr: acorde_core::NoteAddr =
             parse_json(note_json, "note placement address", MAX_SMALL_JSON_BYTES)?;
-        let command = acorde_core::Command::SetNotePlacement(acorde_core::SetNotePlacementCmd {
-            part_index: addr.part,
-            staff_index: addr.staff,
-            measure_index: addr.measure,
-            voice: addr.voice,
-            note_index: addr.note,
-            offset_x,
-            offset_y,
-            relative_x,
-            relative_y,
+        let command = acorde_core::Command::SetNotePlacement({
+            let mut value = acorde_core::SetNotePlacementCmd::default();
+            value.part_index = addr.part;
+            value.staff_index = addr.staff;
+            value.measure_index = addr.measure;
+            value.voice = addr.voice;
+            value.note_index = addr.note;
+            value.offset_x = offset_x;
+            value.offset_y = offset_y;
+            value.relative_x = relative_x;
+            value.relative_y = relative_y;
+            value
         });
         let hint = self.inner.apply(command).map_err(js_err)?;
         serde_json::to_string(&hint).map_err(|e| js_err(format!("hint serialization failed: {e}")))
@@ -3839,30 +3844,19 @@ mod tests {
         grace.is_grace = true;
         score.parts[0].staves[0].measures[0].voices[2] = vec![grace, chord];
         score.parts[0].staves[0].measures[0].source_voice_numbers[2] = Some(7);
-        score.spanners.push(NotationSpanner {
-            id: "cross-staff-slur".into(),
-            kind: NotationSpannerKind::Slur,
-            start: NoteAddr {
+        score.spanners.push(NotationSpanner::new("cross-staff-slur", NotationSpannerKind::Slur, NoteAddr {
                 part: 0,
                 staff: 0,
                 measure: 0,
                 voice: 2,
                 note: 1,
-            },
-            end: NoteAddr {
+            }, NoteAddr {
                 part: 0,
                 staff: 0,
                 measure: 0,
                 voice: 2,
                 note: 1,
-            },
-            number: None,
-            line_type: None,
-            text: None,
-            placement: None,
-            ottava_size: None,
-            ottava_type: None,
-        });
+            }));
 
         let json = score_to_json(&score).expect("score serializes");
         let restored: Score = serde_json::from_str(&json).expect("score deserializes");
@@ -3908,46 +3902,45 @@ mod tests {
         engine
             .replace_score(&serde_json::to_string(&score).unwrap())
             .unwrap();
-        let chord = Command::SetChordSymbol(SetChordSymbolCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            chord: Some(ChordSymbol {
-                root: "C".into(),
-                kind: "major".into(),
-                bass: None,
-                placement: Some("above".into()),
-                extender: false,
-                harmonic_degree: None,
-                harmony_function: None,
-                harmony_type: None,
-                chord_ref: None,
-                written: None,
-                range_end: None,
-                degrees: Vec::new(),
-            }),
+        let chord = Command::SetChordSymbol({
+            let mut value = SetChordSymbolCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.chord = Some({
+                let mut value = ChordSymbol::default();
+                value.root = "C".into();
+                value.kind = "major".into();
+                value.placement = Some("above".into());
+                value
+            });
+            value
         });
-        let grace = Command::SetGrace(SetGraceCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            is_grace: true,
-            slash: true,
+        let grace = Command::SetGrace({
+            let mut value = SetGraceCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.is_grace = true;
+            value.slash = true;
+            value
         });
-        let cross_staff = Command::SetCrossStaff(SetCrossStaffCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            placement: Some(CrossStaff {
+        let cross_staff = Command::SetCrossStaff({
+            let mut value = SetCrossStaffCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.placement = Some(CrossStaff {
                 target_staff: 1,
                 target_voice: Some(1),
-            }),
+            });
+            value
         });
 
         for command in [chord, grace, cross_staff] {
@@ -3994,41 +3987,36 @@ mod tests {
         }
         score.parts[0].staves[0].measures[0].source_voice_numbers[0] = Some(7);
 
-        let spanner = NotationSpanner {
-            id: "wasm-cross-staff".into(),
-            kind: NotationSpannerKind::Slur,
-            start: NoteAddr {
+        let spanner = {
+            let mut value = NotationSpanner::new("wasm-cross-staff", NotationSpannerKind::Slur, NoteAddr {
                 part: 0,
                 staff: 0,
                 measure: 0,
                 voice: 0,
                 note: 0,
-            },
-            end: NoteAddr {
+            }, NoteAddr {
                 part: 0,
                 staff: 1,
                 measure: 0,
                 voice: 0,
                 note: 0,
-            },
-            number: Some(1),
-            line_type: None,
-            text: None,
-            placement: None,
-            ottava_size: None,
-            ottava_type: None,
+            });
+            value.number = Some(1);
+            value
         };
-        let insertion = Command::AddNote(AddNoteCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            position: 0,
-            pitch: Some(Pitch::new(Step::D, 4)),
-            duration: Duration::Quarter,
-            dot_count: 0,
-            is_rest: false,
-            tuplet: None,
+        let insertion = Command::AddNote({
+            let mut value = AddNoteCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.position = 0;
+            value.pitch = Some(Pitch::new(Step::D, 4));
+            value.duration = Duration::Quarter;
+            value.dot_count = 0;
+            value.is_rest = false;
+            value.tuplet = None;
+            value
         });
 
         let mut engine = ScoreEngine::new();
@@ -4060,13 +4048,15 @@ mod tests {
 
     #[test]
     fn tab_position_command_roundtrips_through_json() {
-        let command = acorde_core::Command::SetTabPosition(acorde_core::SetTabPositionCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            position: Some(acorde_core::TabPosition { string: 2, fret: 3 }),
+        let command = acorde_core::Command::SetTabPosition({
+            let mut value = acorde_core::SetTabPositionCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.position = Some(acorde_core::TabPosition { string: 2, fret: 3 });
+            value
         });
         let json = serde_json::to_string(&command).unwrap();
         let decoded: acorde_core::Command = serde_json::from_str(&json).unwrap();
@@ -4076,12 +4066,14 @@ mod tests {
     #[test]
     fn part_reorder_command_is_available_through_json_engine_api() {
         let mut engine = ScoreEngine::new();
-        let add = acorde_core::Command::AddPart(acorde_core::AddPartCmd {
-            name: "Flute".into(),
-            short_name: "Fl.".into(),
-            clefs: vec!["Treble".into()],
-            midi_channel: 1,
-            midi_program: 73,
+        let add = acorde_core::Command::AddPart({
+            let mut value = acorde_core::AddPartCmd::default();
+            value.name = "Flute".into();
+            value.short_name = "Fl.".into();
+            value.clefs = vec!["Treble".into()];
+            value.midi_channel = 1;
+            value.midi_program = 73;
+            value
         });
         engine.apply(&serde_json::to_string(&add).unwrap()).unwrap();
         let reorder =
@@ -4098,17 +4090,7 @@ mod tests {
         let mut engine = ScoreEngine::new();
         let score_text = acorde_core::Command::SetScoreText(acorde_core::SetScoreTextCmd {
             text_index: 0,
-            text: Some(acorde_core::StyledText {
-            enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "dolce".into(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            }),
+            text: Some(acorde_core::StyledText::new(acorde_core::TextStyle::Expression, "dolce")),
         });
         engine
             .apply(&serde_json::to_string(&score_text).unwrap())
@@ -4214,22 +4196,14 @@ mod tests {
 
     #[test]
     fn measure_text_command_is_available_through_json_engine_api() {
-        let command = acorde_core::Command::SetMeasureText(acorde_core::SetMeasureTextCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            text_index: 0,
-            text: Some(acorde_core::StyledText {
-            enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::RehearsalMark,
-                text: "A".to_owned(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            }),
+        let command = acorde_core::Command::SetMeasureText({
+            let mut value = acorde_core::SetMeasureTextCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.text_index = 0;
+            value.text = Some(acorde_core::StyledText::new(acorde_core::TextStyle::RehearsalMark, "A".to_owned()));
+            value
         });
         let command_json = serde_json::to_string(&command).unwrap();
         let mut engine = ScoreEngine::new();
@@ -4251,16 +4225,11 @@ mod tests {
     fn score_text_command_is_available_through_json_engine_api() {
         let command = acorde_core::Command::SetScoreText(acorde_core::SetScoreTextCmd {
             text_index: 0,
-            text: Some(acorde_core::StyledText {
-            enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "Prelude".to_owned(),
-                placement: None,
-                offset_x: Some(12.0),
-                offset_y: Some(-8.0),
-                relative_x: None,
-                relative_y: None,
+            text: Some({
+                let mut value = acorde_core::StyledText::new(acorde_core::TextStyle::Expression, "Prelude".to_owned());
+                value.offset_x = Some(12.0);
+                value.offset_y = Some(-8.0);
+                value
             }),
         });
         let command_json = serde_json::to_string(&command).unwrap();
@@ -4289,19 +4258,12 @@ mod tests {
             acorde_core::Duration::Whole,
         )];
         score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol =
-            Some(acorde_core::ChordSymbol {
-                root: "C".to_owned(),
-                kind: "major".to_owned(),
-                bass: None,
-                placement: None,
-                extender: true,
-                harmonic_degree: None,
-                harmony_function: None,
-                harmony_type: None,
-                chord_ref: None,
-                written: None,
-                range_end: None,
-                degrees: Vec::new(),
+            Some({
+                let mut value = acorde_core::ChordSymbol::default();
+                value.root = "C".to_owned();
+                value.kind = "major".to_owned();
+                value.extender = true;
+                value
             });
 
         let mut engine = ScoreEngine::new();
@@ -4343,17 +4305,7 @@ mod tests {
         let mut after = before.clone();
         after.metadata.title = "After".to_string();
         after.settings.tempo_bpm = 96;
-        after.texts.push(acorde_core::StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: acorde_core::TextStyle::Expression,
-            text: "Prelude".to_owned(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        });
+        after.texts.push(acorde_core::StyledText::new(acorde_core::TextStyle::Expression, "Prelude".to_owned()));
         let patches = acorde_core::score_patch(&before, &after);
         let json = serde_json::to_string(&patches).unwrap();
         let decoded: Vec<acorde_core::ScorePatch> = serde_json::from_str(&json).unwrap();
@@ -4366,16 +4318,18 @@ mod tests {
     #[test]
     fn stateless_command_boundary_returns_changed_score_and_hint() {
         let score = Score::default();
-        let command = acorde_core::Command::SetNotePlacement(acorde_core::SetNotePlacementCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 0,
-            offset_x: Some(8.0),
-            offset_y: Some(-2.0),
-            relative_x: None,
-            relative_y: None,
+        let command = acorde_core::Command::SetNotePlacement({
+            let mut value = acorde_core::SetNotePlacementCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 0;
+            value.offset_x = Some(8.0);
+            value.offset_y = Some(-2.0);
+            value.relative_x = None;
+            value.relative_y = None;
+            value
         });
         let result = apply_score_command(
             &serde_json::to_string(&score).unwrap(),
@@ -4399,12 +4353,14 @@ mod tests {
             vec![Note::new(Pitch::new(Step::C, 5), Duration::Whole)];
         score.parts[0].staves[1].measures[0].voices[0] =
             vec![Note::new(Pitch::new(Step::E, 3), Duration::Whole)];
-        let command = Command::ImplodeStaves(ImplodeStavesCmd {
-            part_index: 0,
-            source_staves: vec![0, 1],
-            target_staff: 0,
-            start_measure: 0,
-            end_measure: 0,
+        let command = Command::ImplodeStaves({
+            let mut value = ImplodeStavesCmd::default();
+            value.part_index = 0;
+            value.source_staves = vec![0, 1];
+            value.target_staff = 0;
+            value.start_measure = 0;
+            value.end_measure = 0;
+            value
         });
         let result = plan_structural_change(
             &serde_json::to_string(&score).unwrap(),

@@ -60,6 +60,7 @@ pub struct ScoreFragmentVoice {
 
 /// One measure in a fragment voice lane.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ScoreFragmentMeasure {
     pub relative_measure: usize,
     /// Original positive MusicXML voice number, when imported from a sparse
@@ -87,6 +88,7 @@ pub struct ScoreFragmentMeasure {
 /// host does not need to rebuild staff-local time, key, instrument, or text
 /// state around the pasted music.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct ScoreFragmentMeasureAttributes {
     #[serde(default)]
     pub present: bool,
@@ -227,6 +229,7 @@ pub struct ScoreFragmentCrossStaffTarget {
 /// Loss or policy decision made while extracting a fragment.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum ScoreFragmentDiagnostic {
     /// Exactly one endpoint of a typed spanner was selected, so it is not
     /// copied as an orphaned span.

@@ -75,11 +75,11 @@ fn incoming_partial_tie_connects_only_when_the_performed_predecessor_ties() {
     // An explicit source that points elsewhere must not tie an unrelated pitch
     // merely because a repeat jumped to the same pitch at the right time.
     let mut mismatched = score.clone();
-    mismatched.parts[0].staves[0].measures[2].voices[0][0].pitch_tie_sources =
-        vec![Some(acorde_core::TieSourceLocation {
-            measures: -1,
-            ..Default::default()
-        })];
+    mismatched.parts[0].staves[0].measures[2].voices[0][0].pitch_tie_sources = vec![Some({
+        let mut value = acorde_core::TieSourceLocation::default();
+        value.measures = -1;
+        value
+    })];
     let events = to_playback_events(&mismatched, &PlaybackOptions::default());
     assert_eq!(
         events

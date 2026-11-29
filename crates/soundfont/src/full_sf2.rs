@@ -546,15 +546,12 @@ mod tests {
         include_bytes!("../../../tests/fixtures/UprightPianoKW-small-20190703.sf2");
 
     fn manifest(score: &Score) -> OfflineRenderManifest {
-        build_offline_render_manifest(
-            score,
-            &PlaybackOptions::default(),
-            &OfflineRenderRequest {
-                sample_rate_hz: 16_000,
-                channels: 1,
-                ..OfflineRenderRequest::default()
-            },
-        )
+        build_offline_render_manifest(score, &PlaybackOptions::default(), &{
+            let mut value = OfflineRenderRequest::default();
+            value.sample_rate_hz = 16_000;
+            value.channels = 1;
+            value
+        })
         .expect("frame schedule")
     }
 
@@ -619,14 +616,17 @@ mod tests {
         score.parts[0].staves[0].measures[0].voices[0] = vec![note];
         let schedule = build_offline_render_manifest(
             &score,
-            &PlaybackOptions {
-                realization_profile: acorde_core::PlaybackRealizationProfile::OrnamentArpeggioV1,
-                ..Default::default()
+            &{
+                let mut value = acorde_core::PlaybackOptions::default();
+                value.realization_profile =
+                    acorde_core::PlaybackRealizationProfile::OrnamentArpeggioV1;
+                value
             },
-            &OfflineRenderRequest {
-                sample_rate_hz: 16_000,
-                channels: 1,
-                ..Default::default()
+            &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value.channels = 1;
+                value
             },
         )
         .unwrap();
@@ -639,14 +639,17 @@ mod tests {
             .push(Articulation::Trill);
         let ambiguous = build_offline_render_manifest(
             &score,
-            &PlaybackOptions {
-                realization_profile: acorde_core::PlaybackRealizationProfile::OrnamentArpeggioV1,
-                ..Default::default()
+            &{
+                let mut value = acorde_core::PlaybackOptions::default();
+                value.realization_profile =
+                    acorde_core::PlaybackRealizationProfile::OrnamentArpeggioV1;
+                value
             },
-            &OfflineRenderRequest {
-                sample_rate_hz: 16_000,
-                channels: 1,
-                ..Default::default()
+            &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value.channels = 1;
+                value
             },
         )
         .unwrap();

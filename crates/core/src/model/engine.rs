@@ -32,6 +32,7 @@ pub struct EngineHistory {
 
 /// Deterministic relationship between two command logs sharing a collaboration base.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum HistoryRelation {
     Equivalent,
     LeftExtends { common_prefix_len: usize },
@@ -42,6 +43,7 @@ pub enum HistoryRelation {
 
 /// Explainable details for a divergent pair of command logs.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct HistoryConflict {
     pub common_prefix_len: usize,
     pub left_command_index: usize,

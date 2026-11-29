@@ -3,6 +3,7 @@ use super::pitch::Pitch;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ScaleKind {
     Major,
     NaturalMinor,

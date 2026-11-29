@@ -14,9 +14,10 @@ fn aloha_measured_print_has_four_pages_and_preserves_second_verse() {
         "../../../tests/fixtures/openscore_lieder_aloha_oe.mxl"
     ))
     .unwrap();
-    let config = PrintConfig {
-        measures_per_system: 8,
-        ..Default::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value
     };
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
     assert_eq!(output.pages.len(), 4);
@@ -508,9 +509,10 @@ fn hidden_abbreviation_does_not_hide_the_full_name() {
     score.parts[0].name = "Piano".into();
     score.parts[0].short_name = "Pno.".into();
     score.parts[0].short_name_hidden = true;
-    let config = PrintConfig {
-        measures_per_system: 1,
-        ..Default::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 1;
+        value
     };
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
     assert!(
@@ -832,10 +834,11 @@ fn repeated_long_part_name_only_indents_page_start_systems() {
         score.parts[0].staves[0].measures[index].system_break = true;
     }
     score.parts[0].staves[0].measures[3].page_break = true;
-    let config = PrintConfig {
-        margin_left_mm: 20.0,
-        safe_left_mm: 2.0,
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.margin_left_mm = 20.0;
+        value.safe_left_mm = 2.0;
+        value
     };
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
     assert!(output.layout.pages.len() >= 2);
@@ -906,9 +909,10 @@ fn lyric_clears_the_next_staff_beam_after_label_reflow() {
         "../../../tests/fixtures/openscore_lieder_just_for_today.mxl"
     ))
     .unwrap();
-    let config = PrintConfig {
-        measures_per_system: 8,
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value
     };
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
     let page = output
@@ -1017,9 +1021,10 @@ fn authored_pizzicato_text_clears_the_spanning_barline() {
         "fixtures/wolf_italian_serenade_pizz_excerpt.musicxml"
     ))
     .unwrap();
-    let config = PrintConfig {
-        measures_per_system: 8,
-        ..Default::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value
     };
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
     let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
@@ -1270,10 +1275,11 @@ fn continued_volta_stays_within_exterior_ink_limit_on_each_page() {
     });
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            measures_per_system: 2,
-            systems_per_page: Some(1),
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 2;
+            value.systems_per_page = Some(1);
+            value
         },
         FONT,
     )
@@ -1456,17 +1462,16 @@ fn simultaneous_typed_hairpins_print_on_opposite_sides() {
     score.spanners = ["above", "below"]
         .into_iter()
         .enumerate()
-        .map(|(index, side)| NotationSpanner {
-            id: format!("wedge-{index}"),
-            kind: NotationSpannerKind::HairpinCrescendo,
-            start: start.clone(),
-            end: end.clone(),
-            number: Some(index as u16 + 1),
-            line_type: None,
-            text: None,
-            placement: Some(side.to_string()),
-            ottava_size: None,
-            ottava_type: None,
+        .map(|(index, side)| {
+            let mut value = NotationSpanner::new(
+                format!("wedge-{index}"),
+                NotationSpannerKind::HairpinCrescendo,
+                start.clone(),
+                end.clone(),
+            );
+            value.number = Some(index as u16 + 1);
+            value.placement = Some(side.to_string());
+            value
         })
         .collect();
     let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
@@ -1518,10 +1523,11 @@ fn extracted_part_keeps_its_label_and_canonical_layout_identity_on_letter() {
     score.parts.push(second);
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            paper_size: acorde_layout::PaperSize::Letter,
-            part_layout: acorde_layout::PartLayoutPolicy::ExtractedPart { part_index: 1 },
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.paper_size = acorde_layout::PaperSize::Letter;
+            value.part_layout = acorde_layout::PartLayoutPolicy::ExtractedPart { part_index: 1 };
+            value
         },
         FONT,
     )
@@ -1545,9 +1551,10 @@ fn numbered_slurs_keep_their_sides_without_bowing_over_a_distant_voice() {
     .unwrap();
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            measures_per_system: 8,
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 8;
+            value
         },
         FONT,
     )
@@ -1600,9 +1607,10 @@ fn lyrics_clear_the_final_below_staff_tuplet_brackets_and_digits() {
     .unwrap();
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            measures_per_system: 8,
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 8;
+            value
         },
         FONT,
     )
@@ -1677,9 +1685,10 @@ fn second_verse_hyphens_and_extenders_use_their_own_lane_across_rows() {
         .push(make("release", "single", false));
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            measures_per_system: 1,
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 1;
+            value
         },
         FONT,
     )
@@ -1779,9 +1788,10 @@ fn caption_wider_than_its_bars_crosses_barlines_instead_of_failing() {
         "fixtures/openscore_lieder_stanford_ask_me_no_more_m1-5.musicxml"
     ))
     .unwrap();
-    let config = PrintConfig {
-        measures_per_system: 8,
-        ..Default::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value
     };
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
     let captions = output
@@ -1812,16 +1822,15 @@ fn unit_only_metronome_keeps_words_on_either_side_of_its_note() {
     let mut score = vocal_score("la", 1);
     let bar = &mut score.parts[0].staves[0].measures[0];
     bar.tempo_text = Some("Sehr zart ( ca 112)".into());
-    bar.metronome_mark = Some(acorde_core::MetronomeMark {
-        beat_unit: Duration::Eighth,
-        beat_unit_dots: 0,
-        per_minute: 0,
-        parentheses: false,
-        written: Some(acorde_core::MetronomeText {
+    bar.metronome_mark = Some({
+        let mut value = acorde_core::MetronomeMark::new(Duration::Eighth, 0);
+        value.beat_unit_dots = 0;
+        value.written = Some(acorde_core::MetronomeText {
             per_minute: String::new(),
             before: "Sehr zart (".into(),
             after: "ca 112)".into(),
-        }),
+        });
+        value
     });
     let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
     let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
@@ -1881,9 +1890,10 @@ fn vocal_score(text: &str, measures: usize) -> Score {
 
 #[test]
 fn measured_text_reflows_by_real_font_width_and_keeps_physical_size() {
-    let config = PrintConfig {
-        measures_per_system: 8,
-        ..PrintConfig::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value
     };
     let thin = engrave_print_pages(&vocal_score("iii", 8), &config, FONT).unwrap();
     let wide = engrave_print_pages(&vocal_score("WWW", 8), &config, FONT).unwrap();
@@ -1992,9 +2002,10 @@ fn final_slur_geometry_clears_lyrics_on_the_previous_staff() {
     score.parts.push(piano);
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            measures_per_system: 8,
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 8;
+            value
         },
         FONT,
     )
@@ -2422,9 +2433,10 @@ fn gossec_grace_slur_ends_at_notehead_before_the_stem() {
     .unwrap();
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            measures_per_system: 8,
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 8;
+            value
         },
         FONT,
     )
@@ -2534,9 +2546,10 @@ fn gossec_fingerings_remain_nearer_their_own_staff_than_the_previous_violin() {
     .unwrap();
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            measures_per_system: 8,
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 8;
+            value
         },
         FONT,
     )
@@ -2866,9 +2879,10 @@ fn cross_staff_notes_do_not_push_a_direction_below_the_neighboring_staff() {
     score.parts[0].staves[0].measures[2].voices[0][3].slur_end = true;
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            measures_per_system: 8,
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 8;
+            value
         },
         FONT,
     )
@@ -2925,9 +2939,10 @@ fn authored_cross_staff_tuplets_do_not_inflate_staff_spacing_or_reappear_when_hi
     .unwrap();
     let output = engrave_print_pages(
         &score,
-        &PrintConfig {
-            measures_per_system: 8,
-            ..Default::default()
+        &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 8;
+            value
         },
         FONT,
     )
@@ -3039,9 +3054,10 @@ fn measured_systems_share_room_between_staggered_ink() {
         "../../../tests/fixtures/openscore_lieder_brahms_gestillte_sehnsucht.mxl"
     ))
     .unwrap();
-    let config = PrintConfig {
-        measures_per_system: 4,
-        ..Default::default()
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 4;
+        value
     };
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
     assert!(output.pages.len() <= 13, "{} pages", output.pages.len());

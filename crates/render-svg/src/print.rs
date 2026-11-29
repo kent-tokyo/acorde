@@ -23,6 +23,7 @@ const MAX_PRINT_PAGES: usize = 256;
 
 /// A print-page request that cannot be represented faithfully by the built-in SVG renderer.
 #[derive(Debug)]
+#[non_exhaustive]
 pub enum PrintRenderError {
     Layout(PrintLayoutError),
     Render(RenderError),
@@ -172,6 +173,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             GlyphResourcePolicy::HostProvided(id) => {
                 glyphs.smufl_family().is_some() && *id == glyphs.resource_id()
             }
+            _ => false,
         };
         if !resolved {
             return Err(PrintRenderError::UnsupportedResource {
@@ -804,6 +806,7 @@ fn write_publication(
             PublicationTextAlignment::Left => (block.x_mm, "start"),
             PublicationTextAlignment::Center => (block.x_mm + block.width_mm / 2.0, "middle"),
             PublicationTextAlignment::Right => (block.x_mm + block.width_mm, "end"),
+            _ => (block.x_mm, "start"),
         };
         let weight = if matches!(block.role, PublicationTextRole::Title) {
             "bold"

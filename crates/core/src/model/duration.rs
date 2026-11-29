@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 /// Note duration as a power-of-two fraction of a whole note.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub enum Duration {
     /// Longa (four whole notes).
     Longa,
@@ -9,6 +10,7 @@ pub enum Duration {
     Breve,
     Whole,
     Half,
+    #[default]
     Quarter,
     Eighth,
     Sixteenth,

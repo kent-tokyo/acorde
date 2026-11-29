@@ -344,15 +344,7 @@ pub(crate) fn resolve_lane_offsets(
     let mut owner = CollisionOwner::with_fixed_obstacles(resolved_annotation_obstacles);
 
     for (span_index, span) in layout.spans.iter().enumerate() {
-        let (start, end) = match span {
-            SpanMark::Hairpin { start, end, .. }
-            | SpanMark::Ottava { start, end, .. }
-            | SpanMark::Pedal { start, end }
-            | SpanMark::Slur { start, end }
-            | SpanMark::TrillLine { start, end }
-            | SpanMark::Glissando { start, end }
-            | SpanMark::Harmony { start, end, .. } => (start, end),
-        };
+        let (start, end) = span.endpoints();
         let (Some(&(x1, y1, up1, row1)), Some(&(x2, y2, up2, row2))) = (
             points.get(&(
                 start.part,
@@ -407,18 +399,22 @@ pub(crate) fn resolve_lane_offsets(
                 0.4 * space
             };
             owner.push(
-                GlyphPlacement {
-                    resource_key: format!("span:{span_index}:{row}"),
-                    metrics: GlyphMetrics {
-                        advance_mm: 0.0,
-                        left_mm: left.min(right),
-                        top_mm: -half_height,
-                        width_mm: (right - left).abs().max(0.1 * space),
-                        height_mm: 2. * half_height,
-                    },
-                    x_mm: 0.0,
-                    y_mm: baseline,
-                    priority: 1,
+                {
+                    let mut value = GlyphPlacement::default();
+                    value.resource_key = format!("span:{span_index}:{row}");
+                    value.metrics = {
+                        let mut value = GlyphMetrics::default();
+                        value.advance_mm = 0.0;
+                        value.left_mm = left.min(right);
+                        value.top_mm = -half_height;
+                        value.width_mm = (right - left).abs().max(0.1 * space);
+                        value.height_mm = 2. * half_height;
+                        value
+                    };
+                    value.x_mm = 0.0;
+                    value.y_mm = baseline;
+                    value.priority = 1;
+                    value
                 },
                 GlyphCollisionClass::Annotation,
                 if above {
@@ -466,5 +462,6 @@ pub(crate) fn lane_baseline(
         SpanMark::Slur { .. } | SpanMark::TrillLine { .. } | SpanMark::Glissando { .. } => {
             (anchor_y, stem_up)
         }
+        _ => (anchor_y, stem_up),
     }
 }

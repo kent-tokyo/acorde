@@ -318,6 +318,7 @@ pub(crate) fn notehead_shape(
                 f(0.22 * space)
             )
         }
+        _ => notehead(cx, cy, space, filled),
     }
 }
 

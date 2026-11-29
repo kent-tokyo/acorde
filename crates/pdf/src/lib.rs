@@ -31,6 +31,7 @@ pub const POINTS_PER_MM: f32 = 72.0 / 25.4;
 
 /// Errors returned by PDF rendering.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum PdfError {
     #[error("SVG input is too large ({bytes} bytes; maximum is {maximum})")]
     SvgTooLarge { bytes: usize, maximum: usize },
@@ -55,6 +56,7 @@ pub enum PdfError {
 
 /// A typed failure while flattening a generated SVG path into Harumi's portable subset.
 #[derive(Debug, Error, PartialEq)]
+#[non_exhaustive]
 pub enum SvgPathError {
     #[error("path does not start with a move command")]
     MissingMove,
@@ -74,6 +76,7 @@ pub enum SvgPathError {
 
 /// Errors while assembling independent SVG pages into one PDF.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum PdfPagesError {
     #[error("PDF export requires between 1 and {maximum} pages")]
     InvalidPageCount { maximum: usize },
@@ -1363,14 +1366,12 @@ mod tests {
     #[test]
     fn print_layout_supplies_page_count_and_a4_media_boxes() {
         let score = Score::new("Two-page PDF", 120, 4, 4, 0, 2);
-        let layout = compute_print_layout(
-            &score,
-            &PrintConfig {
-                measures_per_system: 1,
-                systems_per_page: Some(1),
-                ..PrintConfig::default()
-            },
-        )
+        let layout = compute_print_layout(&score, &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 1;
+            value.systems_per_page = Some(1);
+            value
+        })
         .expect("two-page layout");
         assert_eq!(layout.pages.len(), 2);
         let svg = r#"<svg width="100" height="100" viewBox="0 0 100 100"><line x1="0" y1="0" x2="100" y2="100" stroke="black"/></svg>"#;
@@ -1394,14 +1395,12 @@ mod tests {
     #[test]
     fn score_print_pdf_renders_layout_pages_without_host_svg() {
         let score = Score::new("", 120, 4, 4, 0, 2);
-        let layout = compute_print_layout(
-            &score,
-            &PrintConfig {
-                measures_per_system: 1,
-                systems_per_page: Some(1),
-                ..PrintConfig::default()
-            },
-        )
+        let layout = compute_print_layout(&score, &{
+            let mut value = PrintConfig::default();
+            value.measures_per_system = 1;
+            value.systems_per_page = Some(1);
+            value
+        })
         .expect("two-page print layout");
         let font = include_bytes!("../tests/fixtures/Tuffy.ttf");
         let bytes = export_score_print_pdf(&score, &layout, font).expect("page SVG to PDF");
@@ -1417,13 +1416,11 @@ mod tests {
     #[test]
     fn letter_print_pdf_uses_physical_media_box() {
         let score = Score::new("Letter print", 120, 4, 4, 0, 1);
-        let layout = compute_print_layout(
-            &score,
-            &PrintConfig {
-                paper_size: PaperSize::Letter,
-                ..PrintConfig::default()
-            },
-        )
+        let layout = compute_print_layout(&score, &{
+            let mut value = PrintConfig::default();
+            value.paper_size = PaperSize::Letter;
+            value
+        })
         .expect("Letter layout");
         let font = include_bytes!("../tests/fixtures/Tuffy.ttf");
         let bytes = export_score_print_pdf(&score, &layout, font).expect("Letter PDF");

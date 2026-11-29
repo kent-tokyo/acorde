@@ -186,12 +186,13 @@ fn render(
     soundfont: &[u8],
     output: &Path,
 ) -> Result<String, Box<dyn std::error::Error>> {
-    let request = OfflineRenderRequest {
-        sample_rate_hz: 22_050,
-        channels: 1,
-        release_tail_millis: 500,
-        provider_identity: Some("acorde-rustysynth-sf2-v1".into()),
-        ..Default::default()
+    let request = {
+        let mut value = OfflineRenderRequest::default();
+        value.sample_rate_hz = 22_050;
+        value.channels = 1;
+        value.release_tail_millis = 500;
+        value.provider_identity = Some("acorde-rustysynth-sf2-v1".into());
+        value
     };
     let manifest = build_offline_render_manifest(score, &PlaybackOptions::default(), &request)?;
     let wav = acorde_soundfont::render_offline_wav_full_sf2(&manifest, soundfont)?;

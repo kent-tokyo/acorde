@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 /// and upper part 1, staff 1, voice 1 (all indices are zero-based).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
+#[non_exhaustive]
 pub struct AuthoredChordOptions {
     pub source_part: usize,
     pub source_staff: usize,

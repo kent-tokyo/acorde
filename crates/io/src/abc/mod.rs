@@ -915,23 +915,18 @@ fn parse_body_line(line: &str, context: AbcBodyContext<'_>) -> Result<(), Error>
                 if let Some(measure) = staff.measures.last_mut()
                     && !annotation.trim().is_empty()
                 {
-                    measure.texts.push(StyledText {
-                        enclosure: None,
-                        position_beats: None,
-                        style: TextStyle::Expression,
-                        text: annotation.trim().to_string(),
-                        placement: Some(
+                    measure.texts.push({
+                        let mut value =
+                            StyledText::new(TextStyle::Expression, annotation.trim().to_string());
+                        value.placement = Some(
                             if text.starts_with('_') {
                                 "below"
                             } else {
                                 "above"
                             }
                             .to_string(),
-                        ),
-                        offset_x: None,
-                        offset_y: None,
-                        relative_x: None,
-                        relative_y: None,
+                        );
+                        value
                     });
                 }
             } else if let Some(chord) = parse_abc_chord_symbol(&text) {
@@ -1275,6 +1270,7 @@ fn apply_abc_broken_rhythm(note: &mut Note, lengthen: bool, count: u8) {
                 Duration::SixtyFourth | Duration::HundredTwentyEighth => {
                     Duration::HundredTwentyEighth
                 }
+                _ => Duration::HundredTwentyEighth,
             };
         }
     }
@@ -1314,19 +1310,12 @@ fn parse_abc_chord_symbol(text: &str) -> Option<ChordSymbol> {
             "sus" => "suspended-fourth".to_string(),
             other => other.to_string(),
         });
-    Some(ChordSymbol {
-        root: format!("{step}{accidental}"),
-        kind,
-        bass: bass.map(|bass| bass.replace('♯', "#").replace('♭', "b")),
-        placement: None,
-        extender: false,
-        harmonic_degree: None,
-        harmony_function: None,
-        harmony_type: None,
-        chord_ref: None,
-        written: None,
-        range_end: None,
-        degrees: Vec::new(),
+    Some({
+        let mut value = ChordSymbol::default();
+        value.root = format!("{step}{accidental}");
+        value.kind = kind;
+        value.bass = bass.map(|bass| bass.replace('♯', "#").replace('♭', "b"));
+        value
     })
 }
 
@@ -1695,6 +1684,7 @@ fn abc_articulation_decoration(articulation: &acorde_core::Articulation) -> Opti
         | acorde_core::Articulation::Plop
         | acorde_core::Articulation::Doit
         | acorde_core::Articulation::Falloff => None,
+        _ => None,
     }
 }
 
@@ -2347,6 +2337,7 @@ fn write_abc_clef_property(out: &mut String, clef: &Clef) {
         Clef::Treble | Clef::Treble8vb | Clef::Treble8va | Clef::Percussion => {
             out.push_str(" clef=treble")
         }
+        _ => out.push_str(" clef=treble"),
     }
 }
 
@@ -2608,6 +2599,7 @@ fn barline_to_abc(barline: &Barline) -> &'static str {
         Barline::RepeatBoth => "::",
         Barline::Final => "|]",
         Barline::Invisible | Barline::Normal | Barline::Dashed | Barline::Dotted => "|",
+        _ => "|",
     }
 }
 
@@ -3144,6 +3136,7 @@ fn duration_to_abc_suffix(dur: Duration, dot_count: u8) -> String {
         Duration::ThirtySecond => (1, 8),
         Duration::SixtyFourth => (1, 16),
         Duration::HundredTwentyEighth => (1, 32),
+        _ => (1, 1),
     };
     let (dot_num, dot_den): (u32, u32) = match dot_count {
         1 => (3, 2),

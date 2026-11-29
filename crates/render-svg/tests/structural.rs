@@ -468,17 +468,16 @@ fn authored_slur_placement_overrides_default_stem_side() {
         voice: 0,
         note,
     };
-    score.spanners.push(NotationSpanner {
-        id: "above-low-notes".into(),
-        kind: NotationSpannerKind::Slur,
-        start: address(0),
-        end: address(2),
-        number: Some(1),
-        line_type: None,
-        text: None,
-        placement: Some("above".into()),
-        ottava_size: None,
-        ottava_type: None,
+    score.spanners.push({
+        let mut value = NotationSpanner::new(
+            "above-low-notes",
+            NotationSpannerKind::Slur,
+            address(0),
+            address(2),
+        );
+        value.number = Some(1);
+        value.placement = Some("above".into());
+        value
     });
     let svg = render_svg(&score, &opts()).expect("placed slur renders");
     let path = slur_geometries(&svg)[0];
@@ -1138,19 +1137,12 @@ fn note_annotations_are_rendered_and_xml_escaped() {
     );
     let note = &mut score.parts[0].staves[0].measures[0].voices[0][0];
     note.dynamic = Some(Dynamic::Mf);
-    note.chord_symbol = Some(ChordSymbol {
-        root: "C".into(),
-        kind: "major".into(),
-        bass: Some("G".into()),
-        placement: None,
-        extender: false,
-        harmonic_degree: None,
-        harmony_function: None,
-        harmony_type: None,
-        chord_ref: None,
-        written: None,
-        range_end: None,
-        degrees: Vec::new(),
+    note.chord_symbol = Some({
+        let mut value = ChordSymbol::default();
+        value.root = "C".into();
+        value.kind = "major".into();
+        value.bass = Some("G".into());
+        value
     });
     note.lyric = Some(Lyric {
         placement_above: None,
@@ -1551,19 +1543,11 @@ fn metadata_exposes_typed_note_semantics_without_svg_parsing() {
         syllabic: "single".to_owned(),
         extend: false,
     });
-    note.chord_symbol = Some(ChordSymbol {
-        root: "C".to_owned(),
-        kind: "major".to_owned(),
-        bass: None,
-        placement: None,
-        extender: false,
-        harmonic_degree: None,
-        harmony_function: None,
-        harmony_type: None,
-        chord_ref: None,
-        written: None,
-        range_end: None,
-        degrees: Vec::new(),
+    note.chord_symbol = Some({
+        let mut value = ChordSymbol::default();
+        value.root = "C".to_owned();
+        value.kind = "major".to_owned();
+        value
     });
     note.technique_text = Some("pizz.".to_owned());
     note.guitar_technique = Some(GuitarTechnique::Bend);
@@ -1650,14 +1634,16 @@ fn metadata_exposes_tablature_tuning_and_capo_without_svg_parsing() {
         .expect("tablature metadata should render");
     assert_eq!(
         metadata.tablature_staves,
-        vec![acorde_render_svg::TablatureStaffMetadata {
-            part: 0,
-            staff: 0,
-            lines: 6,
-            tuning_midi: vec![64, 59, 55, 50, 45, 40],
-            capo: 3,
-            rhythm_display: acorde_core::TablatureRhythmDisplay::FretOnly,
-            fret_mark_style: acorde_core::TablatureFretMarkStyle::Arabic,
+        vec![{
+            let mut value = acorde_render_svg::TablatureStaffMetadata::default();
+            value.part = 0;
+            value.staff = 0;
+            value.lines = 6;
+            value.tuning_midi = vec![64, 59, 55, 50, 45, 40];
+            value.capo = 3;
+            value.rhythm_display = acorde_core::TablatureRhythmDisplay::FretOnly;
+            value.fret_mark_style = acorde_core::TablatureFretMarkStyle::Arabic;
+            value
         }]
     );
     assert!(metadata.tablature_changes.is_empty());
@@ -1668,14 +1654,15 @@ fn metadata_exposes_small_cutaway_and_hidden_staff_presentation() {
     use acorde_core::{Score, ScoreTemplate, StaffNoteheadScheme, StaffPresentation};
 
     let mut score = Score::template(ScoreTemplate::Piano);
-    score.parts[0].staves[1].presentation = StaffPresentation {
-        lines: 1,
-        line_distance: 1.25,
-        small: true,
-        cutaway: true,
-        visible: false,
-        notehead_scheme: StaffNoteheadScheme::PitchNames,
-        ..StaffPresentation::default()
+    score.parts[0].staves[1].presentation = {
+        let mut value = StaffPresentation::default();
+        value.lines = 1;
+        value.line_distance = 1.25;
+        value.small = true;
+        value.cutaway = true;
+        value.visible = false;
+        value.notehead_scheme = StaffNoteheadScheme::PitchNames;
+        value
     };
     let layout = compute_layout(&score, &LayoutConfig::default());
     let metadata = render_svg_metadata(&score, &layout, &opts()).expect("metadata renders");
@@ -1698,10 +1685,11 @@ fn staff_presentation_line_count_and_distance_drive_svg_staff_lines() {
     use acorde_core::{Score, StaffPresentation};
 
     let mut score = Score::new("staff geometry", 120, 4, 4, 0, 1);
-    score.parts[0].staves[0].presentation = StaffPresentation {
-        lines: 3,
-        line_distance: 1.5,
-        ..StaffPresentation::default()
+    score.parts[0].staves[0].presentation = {
+        let mut value = StaffPresentation::default();
+        value.lines = 3;
+        value.line_distance = 1.5;
+        value
     };
     let svg =
         acorde_render_svg::render_svg(&score, &opts()).expect("staff presentation should render");
@@ -1733,9 +1721,10 @@ fn cutaway_staff_is_omitted_from_empty_systems_but_kept_for_authored_content() {
             staff.measures.push(acorde_core::Measure::empty(4, 4));
         }
     }
-    score.parts[0].staves[1].presentation = StaffPresentation {
-        cutaway: true,
-        ..StaffPresentation::default()
+    score.parts[0].staves[1].presentation = {
+        let mut value = StaffPresentation::default();
+        value.cutaway = true;
+        value
     };
     score.parts[0].staves[1].measures[0].voices[0] =
         vec![Note::new(Pitch::new(Step::C, 3), Duration::Whole)];
@@ -1760,9 +1749,10 @@ fn cutaway_staff_is_omitted_from_empty_systems_but_kept_for_authored_content() {
 fn cutaway_staff_keeps_a_timed_dynamic_over_a_rest() {
     use acorde_core::{Dynamic, Score, ScoreTemplate, StaffPresentation, TimedDynamicDirection};
     let mut score = Score::template(ScoreTemplate::Piano);
-    score.parts[0].staves[1].presentation = StaffPresentation {
-        cutaway: true,
-        ..StaffPresentation::default()
+    score.parts[0].staves[1].presentation = {
+        let mut value = StaffPresentation::default();
+        value.cutaway = true;
+        value
     };
     score.parts[0].staves[1].measures[0]
         .timed_dynamics
@@ -1801,13 +1791,15 @@ fn metadata_exposes_measure_local_tablature_changes_without_svg_parsing() {
         .expect("tablature metadata should render");
     assert_eq!(
         metadata.tablature_changes,
-        vec![acorde_render_svg::TablatureChangeMetadata {
-            part: 0,
-            staff: 0,
-            measure: 1,
-            lines: 6,
-            tuning_midi: vec![38, 43, 48, 53, 57, 62],
-            capo: 2,
+        vec![{
+            let mut value = acorde_render_svg::TablatureChangeMetadata::default();
+            value.part = 0;
+            value.staff = 0;
+            value.measure = 1;
+            value.lines = 6;
+            value.tuning_midi = vec![38, 43, 48, 53, 57, 62];
+            value.capo = 2;
+            value
         }]
     );
 }
@@ -1821,25 +1813,19 @@ fn metadata_exposes_typed_harmony_ranges_for_browser_hosts() {
         vec![Note::new(Pitch::new(Step::C, 4), Duration::Whole)];
     score.parts[0].staves[0].measures[1].voices[0] =
         vec![Note::new(Pitch::new(Step::G, 4), Duration::Whole)];
-    score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol = Some(ChordSymbol {
-        root: "C".to_owned(),
-        kind: "major".to_owned(),
-        bass: None,
-        placement: None,
-        extender: true,
-        harmonic_degree: None,
-        harmony_function: None,
-        harmony_type: None,
-        chord_ref: None,
-        written: None,
-        range_end: Some(NoteAddr {
+    score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol = Some({
+        let mut value = ChordSymbol::default();
+        value.root = "C".to_owned();
+        value.kind = "major".to_owned();
+        value.extender = true;
+        value.range_end = Some(NoteAddr {
             part: 0,
             staff: 0,
             measure: 1,
             voice: 0,
             note: 0,
-        }),
-        degrees: Vec::new(),
+        });
+        value
     });
 
     let layout = acorde_layout::compute_layout(&score, &acorde_layout::LayoutConfig::default());
@@ -1863,17 +1849,12 @@ fn metadata_exposes_measure_text_style_and_location() {
     use acorde_core::{StyledText, TextStyle};
     use acorde_layout::{LayoutConfig, compute_layout};
     let mut score = common::satb_major();
-    score.parts[0].staves[0].measures[0].texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Technique,
-        text: "con sordino".to_string(),
-        placement: None,
-        offset_x: None,
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
-    });
+    score.parts[0].staves[0].measures[0]
+        .texts
+        .push(StyledText::new(
+            TextStyle::Technique,
+            "con sordino".to_string(),
+        ));
     let layout = compute_layout(&score, &LayoutConfig::default());
     let metadata = acorde_render_svg::render_svg_metadata(&score, &layout, &opts()).unwrap();
     assert_eq!(metadata.text_annotations.len(), 1);
@@ -1895,16 +1876,11 @@ fn metadata_exposes_score_level_text_for_browser_hosts() {
     use acorde_layout::{LayoutConfig, compute_layout};
 
     let mut score = Score::default();
-    score.texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Expression,
-        text: "Subtitle".to_string(),
-        placement: None,
-        offset_x: Some(-1.0),
-        offset_y: Some(2.0),
-        relative_x: None,
-        relative_y: None,
+    score.texts.push({
+        let mut value = StyledText::new(TextStyle::Expression, "Subtitle".to_string());
+        value.offset_x = Some(-1.0);
+        value.offset_y = Some(2.0);
+        value
     });
     let layout = compute_layout(&score, &LayoutConfig::default());
     let metadata = acorde_render_svg::render_svg_metadata(&score, &layout, &opts()).unwrap();
@@ -1921,31 +1897,15 @@ fn measure_text_moves_outside_note_annotation_lane() {
 
     let mut score = common::satb_major();
     let note = &mut score.parts[0].staves[0].measures[0].voices[0][0];
-    note.chord_symbol = Some(ChordSymbol {
-        root: "C".to_string(),
-        kind: "major".to_string(),
-        bass: None,
-        placement: None,
-        extender: false,
-        harmonic_degree: None,
-        harmony_function: None,
-        harmony_type: None,
-        chord_ref: None,
-        written: None,
-        range_end: None,
-        degrees: Vec::new(),
+    note.chord_symbol = Some({
+        let mut value = ChordSymbol::default();
+        value.root = "C".to_string();
+        value.kind = "major".to_string();
+        value
     });
-    score.parts[0].staves[0].measures[0].texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Expression,
-        text: "above".to_string(),
-        placement: None,
-        offset_x: None,
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
-    });
+    score.parts[0].staves[0].measures[0]
+        .texts
+        .push(StyledText::new(TextStyle::Expression, "above".to_string()));
     let svg = render_svg(&score, &opts()).unwrap();
     let y_for_class = |class: &str| {
         svg.split(&format!("class=\"{class}\""))
@@ -1969,28 +1929,12 @@ fn measure_text_uses_shared_priority_collision_lanes() {
     let mut score = common::satb_major();
     let measure = &mut score.parts[0].staves[0].measures[0];
     measure.texts = vec![
-        StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::Generic,
-            text: "tempo".to_string(),
-            placement: None,
-            offset_x: None,
-            offset_y: Some(-10.0),
-            relative_x: None,
-            relative_y: None,
+        {
+            let mut value = StyledText::new(TextStyle::Generic, "tempo".to_string());
+            value.offset_y = Some(-10.0);
+            value
         },
-        StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::RehearsalMark,
-            text: "A".to_string(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        },
+        StyledText::new(TextStyle::RehearsalMark, "A".to_string()),
     ];
     let svg = render_svg(&score, &opts()).expect("shared text collision renders");
     let y_for_class = |class: &str| {
@@ -2049,19 +1993,16 @@ fn structured_figured_bass_is_rendered_once() {
 
     let mut score = Score::new("figured bass", 120, 4, 4, 0, 1);
     score.parts[0].staves[0].measures[0].figured_bass = vec![
-        FiguredBassFigure {
-            number: "6".to_string(),
-            alter: Some("-1".to_string()),
-            prefix: None,
-            suffix: None,
-            extender: false,
+        {
+            let mut value = FiguredBassFigure::default();
+            value.number = "6".to_string();
+            value.alter = Some("-1".to_string());
+            value
         },
-        FiguredBassFigure {
-            number: "4".to_string(),
-            alter: None,
-            prefix: None,
-            suffix: None,
-            extender: false,
+        {
+            let mut value = FiguredBassFigure::default();
+            value.number = "4".to_string();
+            value
         },
     ];
 
@@ -2075,12 +2016,11 @@ fn figured_bass_extender_is_rendered_as_a_continuation_line() {
     use acorde_core::{FiguredBassFigure, Score};
 
     let mut score = Score::new("figured bass extender", 120, 4, 4, 0, 1);
-    score.parts[0].staves[0].measures[0].figured_bass = vec![FiguredBassFigure {
-        number: "6".to_string(),
-        alter: None,
-        prefix: None,
-        suffix: None,
-        extender: true,
+    score.parts[0].staves[0].measures[0].figured_bass = vec![{
+        let mut value = FiguredBassFigure::default();
+        value.number = "6".to_string();
+        value.extender = true;
+        value
     }];
 
     let svg = render_svg(&score, &opts()).unwrap();
@@ -2093,16 +2033,14 @@ fn metadata_preserves_positioned_direction_text_fields() {
     use acorde_core::{StyledText, TextStyle};
     use acorde_layout::{LayoutConfig, compute_layout};
     let mut score = common::satb_major();
-    score.parts[0].staves[0].measures[0].texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Expression,
-        text: "dolce".to_string(),
-        placement: Some("below".to_string()),
-        offset_x: Some(12.5),
-        offset_y: Some(-3.0),
-        relative_x: Some(1.25),
-        relative_y: Some(-0.5),
+    score.parts[0].staves[0].measures[0].texts.push({
+        let mut value = StyledText::new(TextStyle::Expression, "dolce".to_string());
+        value.placement = Some("below".to_string());
+        value.offset_x = Some(12.5);
+        value.offset_y = Some(-3.0);
+        value.relative_x = Some(1.25);
+        value.relative_y = Some(-0.5);
+        value
     });
     let layout = compute_layout(&score, &LayoutConfig::default());
     let metadata = acorde_render_svg::render_svg_metadata(&score, &layout, &opts()).unwrap();
@@ -2129,16 +2067,10 @@ fn content_aware_horizontal_margins_reach_staff_lines_and_labels() {
         symbol: PartGroupSymbol::Bracket,
         barlines_connect: false,
     });
-    score.parts[0].staves[0].measures[0].texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Expression,
-        text: "right offset".to_string(),
-        placement: None,
-        offset_x: Some(20.0),
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
+    score.parts[0].staves[0].measures[0].texts.push({
+        let mut value = StyledText::new(TextStyle::Expression, "right offset".to_string());
+        value.offset_x = Some(20.0);
+        value
     });
 
     let svg = render_svg(&score, &opts()).unwrap();
@@ -2165,16 +2097,10 @@ fn content_aware_horizontal_margins_reach_staff_lines_and_labels() {
 fn measure_text_rejects_unbounded_or_non_finite_positioning() {
     use acorde_core::{StyledText, TextStyle};
     let mut score = common::satb_major();
-    score.parts[0].staves[0].measures[0].texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Generic,
-        text: "x".to_string(),
-        placement: None,
-        offset_x: Some(f64::NAN),
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
+    score.parts[0].staves[0].measures[0].texts.push({
+        let mut value = StyledText::new(TextStyle::Generic, "x".to_string());
+        value.offset_x = Some(f64::NAN);
+        value
     });
     assert!(matches!(
         render_svg(&score, &opts()),
@@ -2206,19 +2132,11 @@ fn measure_text_extreme_vertical_offsets_expand_content_height() {
     use acorde_core::{StyledText, TextStyle};
     let normal = common::satb_major();
     let mut offset = normal.clone();
-    offset.parts[0].staves[0].measures[0]
-        .texts
-        .push(StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::Expression,
-            text: "above".to_string(),
-            placement: None,
-            offset_x: None,
-            offset_y: Some(-200.0),
-            relative_x: None,
-            relative_y: None,
-        });
+    offset.parts[0].staves[0].measures[0].texts.push({
+        let mut value = StyledText::new(TextStyle::Expression, "above".to_string());
+        value.offset_y = Some(-200.0);
+        value
+    });
     let normal_height = acorde_render_svg::render_svg_metadata(
         &normal,
         &acorde_layout::compute_layout(&normal, &Default::default()),
@@ -2377,16 +2295,10 @@ fn note_attached_annotations_expand_content_height() {
 fn score_level_text_reuses_bounded_positioning_validation() {
     use acorde_core::{StyledText, TextStyle};
     let mut score = common::satb_major();
-    score.texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Expression,
-        text: "title".to_string(),
-        placement: None,
-        offset_x: Some(f64::INFINITY),
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
+    score.texts.push({
+        let mut value = StyledText::new(TextStyle::Expression, "title".to_string());
+        value.offset_x = Some(f64::INFINITY);
+        value
     });
     assert!(matches!(
         render_svg(&score, &opts()),
@@ -2400,17 +2312,7 @@ fn multiple_measure_text_entries_are_stacked_deterministically() {
     let mut score = common::satb_major();
     let texts = &mut score.parts[0].staves[0].measures[0].texts;
     for text in ["first", "second"] {
-        texts.push(StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::Expression,
-            text: text.to_string(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        });
+        texts.push(StyledText::new(TextStyle::Expression, text.to_string()));
     }
     let svg = render_svg(&score, &opts()).unwrap();
     let y_for = |text: &str| {
@@ -2430,16 +2332,10 @@ fn multiple_measure_text_entries_are_stacked_deterministically() {
 fn negative_measure_text_offsets_expand_left_content_margin() {
     use acorde_core::{StyledText, TextStyle};
     let mut score = common::satb_major();
-    score.parts[0].staves[0].measures[0].texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Generic,
-        text: "left".to_string(),
-        placement: None,
-        offset_x: Some(-100.0),
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
+    score.parts[0].staves[0].measures[0].texts.push({
+        let mut value = StyledText::new(TextStyle::Generic, "left".to_string());
+        value.offset_x = Some(-100.0);
+        value
     });
     let svg = render_svg(&score, &opts()).unwrap();
     assert!(svg.contains(">left</text>"));
@@ -3156,9 +3052,10 @@ fn microtone_cents_are_exposed_as_explicit_svg_markers() {
 #[test]
 fn empty_score_is_rejected() {
     use acorde_core::Score;
-    let score = Score {
-        parts: vec![],
-        ..Score::default()
+    let score = {
+        let mut value = Score::default();
+        value.parts = vec![];
+        value
     };
     let err = render_svg(&score, &opts()).unwrap_err();
     assert_eq!(err, acorde_render_svg::RenderError::EmptyScore);
@@ -3312,13 +3209,14 @@ fn grace_notehead_clears_its_following_regular_note() {
 fn adjacent_tones_in_a_chord_get_alternating_notehead_offsets() {
     use acorde_core::{Duration, Measure, Note, Part, Pitch, Score, Staff, Step};
     let mut score = Score::new("cluster chord", 120, 4, 4, 0, 1);
-    let note = Note {
-        pitches: vec![
+    let note = {
+        let mut value = Note::new(Pitch::new(Step::C, 5), Duration::Quarter);
+        value.pitches = vec![
             Pitch::new(Step::C, 5),
             Pitch::new(Step::D, 5),
             Pitch::new(Step::E, 5),
-        ],
-        ..Note::new(Pitch::new(Step::C, 5), Duration::Quarter)
+        ];
+        value
     };
     let mut staff = Staff::new(acorde_core::Clef::Treble);
     staff.measures.push(Measure::empty(4, 4));
@@ -3416,17 +3314,9 @@ fn metadata_exposes_validated_object_style_overrides() {
     };
 
     let mut score = Score::new("object style", 120, 4, 4, 0, 1);
-    score.texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        text: "dolce".into(),
-        style: TextStyle::Expression,
-        placement: None,
-        offset_x: None,
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
-    });
+    score
+        .texts
+        .push(StyledText::new(TextStyle::Expression, "dolce"));
     score.object_style_overrides.push(ObjectStyleOverride {
         target: ObjectStyleTarget::ScoreText { text_index: 0 },
         property: ViewStyleProperty::TextScale,
@@ -4221,18 +4111,9 @@ fn spans_held_only_as_typed_spanners_are_drawn() {
         (NotationSpannerKind::Slur, "slur"),
         (NotationSpannerKind::Pedal, "pedal"),
     ] {
-        score.spanners.push(NotationSpanner {
-            id: id.into(),
-            kind,
-            start: address(0),
-            end: address(3),
-            number: None,
-            line_type: None,
-            text: None,
-            placement: None,
-            ottava_size: None,
-            ottava_type: None,
-        });
+        score
+            .spanners
+            .push(NotationSpanner::new(id, kind, address(0), address(3)));
     }
     let svg = render_svg(&score, &opts()).unwrap();
     assert!(!plain.contains("acorde-slur") && svg.contains("acorde-slur"));
@@ -4538,17 +4419,13 @@ fn dashes_spanners_draw_a_dashed_line_under_their_notes() {
         voice: 0,
         note,
     };
-    score.spanners.push(NotationSpanner {
-        id: "cresc".into(),
-        kind: NotationSpannerKind::Dashes,
-        start: address(0),
-        end: address(3),
-        number: Some(1),
-        line_type: Some("dashed".into()),
-        text: None,
-        placement: Some("below".into()),
-        ottava_size: None,
-        ottava_type: None,
+    score.spanners.push({
+        let mut value =
+            NotationSpanner::new("cresc", NotationSpannerKind::Dashes, address(0), address(3));
+        value.number = Some(1);
+        value.line_type = Some("dashed".into());
+        value.placement = Some("below".into());
+        value
     });
     let svg = render_svg(&score, &opts()).unwrap();
     assert_eq!(svg.matches(r#"class="acorde-dashes""#).count(), 1);
@@ -5075,17 +4952,10 @@ fn navigation_labels_are_musical_and_deduplicate_source_text() {
     assert!(!svg.contains("DaCapoAlFine"));
     score.parts[0].staves[0].measures[0]
         .texts
-        .push(acorde_core::StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: acorde_core::TextStyle::Generic,
-            text: "Da Capo al Fine".into(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        });
+        .push(acorde_core::StyledText::new(
+            acorde_core::TextStyle::Generic,
+            "Da Capo al Fine",
+        ));
     let svg = render_svg(&score, &opts()).unwrap();
     assert!(svg.contains("Da Capo al Fine"));
     assert!(!svg.contains("D.C. al Fine"));
@@ -5478,18 +5348,12 @@ fn mscz_cross_staff_and_voice_slur_renders_across_system_break() {
         voice: 1,
         note: 0,
     };
-    score.spanners.push(NotationSpanner {
-        id: "cross-staff-voice".into(),
-        kind: NotationSpannerKind::Slur,
-        start: start.clone(),
-        end: end.clone(),
-        number: None,
-        line_type: None,
-        text: None,
-        placement: None,
-        ottava_size: None,
-        ottava_type: None,
-    });
+    score.spanners.push(NotationSpanner::new(
+        "cross-staff-voice",
+        NotationSpannerKind::Slur,
+        start.clone(),
+        end.clone(),
+    ));
     let restored = acorde_io::parse_mscz(&acorde_io::serialize_mscz(&score).unwrap()).unwrap();
     let slur = restored
         .spanners
@@ -5807,15 +5671,16 @@ fn shared_dynamic_playback_does_not_duplicate_the_printed_mark() {
     lower.measures.push(bar);
     score.parts[0].staves.push(lower);
     let before = render_svg(&score, &opts()).unwrap();
-    let options = PlaybackOptions {
-        shared_dynamics: vec![NoteAddr {
+    let options = {
+        let mut value = PlaybackOptions::default();
+        value.shared_dynamics = vec![NoteAddr {
             part: 0,
             staff: 0,
             measure: 0,
             voice: 0,
             note: 0,
-        }],
-        ..Default::default()
+        }];
+        value
     };
     let events = acorde_core::to_playback_events(&score, &options);
     assert!(events.iter().all(|event| event.velocity == 48));
@@ -6017,17 +5882,10 @@ fn cross_staff_system_slur_clears_other_voice_stems() {
         voice: 0,
         note: 2,
     };
-    score.spanners.push(NotationSpanner {
-        id: "cross".into(),
-        kind: NotationSpannerKind::Slur,
-        start,
-        end,
-        number: None,
-        line_type: None,
-        text: None,
-        placement: Some("above".into()),
-        ottava_size: None,
-        ottava_type: None,
+    score.spanners.push({
+        let mut value = NotationSpanner::new("cross", NotationSpannerKind::Slur, start, end);
+        value.placement = Some("above".into());
+        value
     });
     let mut options = opts();
     options.measures_per_system = 1;
@@ -6069,19 +5927,18 @@ fn timed_pedal_signs_show_at_distinct_positions_inside_a_sustained_note() {
     let measure = &mut score.parts[0].staves[0].measures[0];
     measure.voices[0] = vec![Note::new(Pitch::new(Step::C, 4), Duration::Whole)];
     measure.timed_pedals = vec![
-        TimedPedalDirection {
-            position_beats: 0.0,
-            down: true,
-            number: 1,
-            hide_sign: false,
-            placement: None,
+        {
+            let mut value = TimedPedalDirection::default();
+            value.position_beats = 0.0;
+            value.down = true;
+            value.number = 1;
+            value
         },
-        TimedPedalDirection {
-            position_beats: 3.0,
-            down: false,
-            number: 1,
-            hide_sign: false,
-            placement: None,
+        {
+            let mut value = TimedPedalDirection::default();
+            value.position_beats = 3.0;
+            value.number = 1;
+            value
         },
     ];
     let svg = render_svg(&score, &opts()).unwrap();
@@ -6523,16 +6380,11 @@ fn simultaneous_voices_align_with_measure_text() {
     let measure = &mut score.parts[0].staves[0].measures[0];
     measure.voices[0] = vec![Note::new(Pitch::new(Step::A, 4), Duration::Quarter)];
     measure.voices[1] = vec![Note::new(Pitch::new(Step::C, 4), Duration::Quarter)];
-    measure.texts.push(StyledText {
-        enclosure: None,
-        position_beats: Some(0.0),
-        style: TextStyle::Expression,
-        text: "dolce".into(),
-        placement: Some("above".into()),
-        offset_x: None,
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
+    measure.texts.push({
+        let mut value = StyledText::new(TextStyle::Expression, "dolce");
+        value.position_beats = Some(0.0);
+        value.placement = Some("above".into());
+        value
     });
     let svg = render_svg(&score, &opts()).unwrap();
     let heads = notehead_centers(&svg);
@@ -6595,12 +6447,11 @@ fn metronome_beat_units_draw_their_stems_flags_and_dots() {
         (Duration::Sixteenth, "16th", 1, 2),
     ] {
         let mut score = Score::new("Metronome", 120, 4, 4, 0, 1);
-        score.parts[0].staves[0].measures[0].metronome_mark = Some(MetronomeMark {
-            beat_unit: duration,
-            beat_unit_dots: 1,
-            per_minute: 72,
-            parentheses: true,
-            written: None,
+        score.parts[0].staves[0].measures[0].metronome_mark = Some({
+            let mut value = MetronomeMark::new(duration, 72);
+            value.beat_unit_dots = 1;
+            value.parentheses = true;
+            value
         });
         let svg = render_svg(&score, &opts()).expect("metronome renders");
         let group = svg

@@ -40,6 +40,7 @@ fn default_beat_velocity() -> u8 {
 /// strokes determine repeated attacks in every profile. Other ornament realization remains opt-in.
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum PlaybackRealizationProfile {
     /// Preserve authored event semantics without generating auxiliary attacks.
     #[default]
@@ -58,6 +59,7 @@ pub enum PlaybackRealizationProfile {
 /// Metronome events are tagged with `PlaybackEvent.is_metronome = true` and can be
 /// routed separately by checking `channel` (default 9 = GM drums).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct MetronomeConfig {
     /// MIDI channel for the click track. Default 9 (GM drum channel).
     #[serde(default = "default_metronome_channel")]
@@ -91,6 +93,7 @@ impl Default for MetronomeConfig {
 /// Options for [`to_playback_events`].
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
+#[non_exhaustive]
 pub struct PlaybackOptions {
     /// Replaces every written tempo when `Some` and suppresses written tempo ramps.
     ///
@@ -266,7 +269,8 @@ fn semantic_tempo_bpm(bpm: f64) -> u16 {
 /// A single sounding event suitable for audio playback engines (e.g. Web Audio, Tone.js).
 ///
 /// Grace notes and rests are excluded. Chords are expanded to one event per pitch.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[non_exhaustive]
 pub struct PlaybackEvent {
     /// Stable source note address (`part:staff:measure:voice:note`), or `None` for metronome events.
     /// Chord pitches share the address of their source note.
@@ -353,6 +357,7 @@ pub const OFFLINE_RENDER_CONTRACT_VERSION: u16 = 3;
 /// source score even when a view or a range is selected.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum OfflineRenderScope {
     #[default]
     FullScore,
@@ -368,6 +373,7 @@ pub enum OfflineRenderScope {
 /// Navigation realization selected by an offline-render request.
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum OfflineRenderNavigationPolicy {
     /// Follow the score's authored repeats, jumps and endings.
     #[default]
@@ -388,6 +394,7 @@ pub struct OfflineRenderFrameEvent {
 /// reverse-engineering notation from a note schedule.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum OfflineRenderSemanticEventKind {
     /// A measure-local instrument routing change. Providers apply this before
     /// attacks at the same frame rather than inferring it from note events.
@@ -463,6 +470,7 @@ pub struct OfflineRenderMeasureAddress {
 /// Machine-readable condition observed while deriving an offline schedule.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum OfflineRenderDiagnosticKind {
     /// A selected canonical note address did not yield a sounding event.
     UnresolvedSelectionAddress,
@@ -483,6 +491,7 @@ pub struct OfflineRenderDiagnostic {
 /// The core does not encode audio; this keeps the requested output explicit in the deterministic
 /// schedule handed to the native SF2 renderer, Composer, or another host.
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum OfflineRenderFormat {
     #[default]
     Wav,
@@ -492,6 +501,7 @@ pub enum OfflineRenderFormat {
 
 /// Host-neutral parameters for an offline render operation.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct OfflineRenderRequest {
     /// Requested encoded format. The host reports unsupported formats explicitly.
     #[serde(default)]
@@ -554,6 +564,7 @@ impl Default for OfflineRenderRequest {
 /// `duration_frames` is derived from the final event's end time and deliberately excludes codec
 /// padding. A host owns synthesis, tail policy, file creation, and encoded bytes.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct OfflineRenderManifest {
     pub contract_version: u16,
     pub playback_contract_version: u16,
@@ -646,6 +657,7 @@ impl OfflineRenderManifest {
 ///
 /// This is a result contract, not proof of audio quality or device-independent equivalence.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct OfflineRenderResult {
     pub contract_version: u16,
     pub format: OfflineRenderFormat,
@@ -681,6 +693,7 @@ fn default_effect_enabled() -> bool {
 
 /// Host-neutral routing choices resolved after score playback events are generated.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct PlaybackRoutingConfig {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider_identity: Option<String>,
@@ -723,6 +736,7 @@ impl Default for PlaybackRoutingConfig {
 
 /// One unique event source route in a [`PlaybackRoutingManifest`].
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub struct PlaybackBusRoute {
     pub part_index: usize,
     pub channel: u8,
@@ -735,6 +749,7 @@ pub struct PlaybackBusRoute {
 
 /// Deterministic logical routing graph for score playback events.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct PlaybackRoutingManifest {
     pub contract_version: u16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1462,6 +1477,7 @@ impl Default for PlaybackTimingTolerance {
 
 /// A typed difference in a host playback trace. Audio rendering is deliberately not compared.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub enum PlaybackTimingMismatch {
     EventCount { expected: usize, actual: usize },
     EventIdentity { index: usize },
@@ -1471,6 +1487,7 @@ pub enum PlaybackTimingMismatch {
 
 /// Deterministic report for a bounded playback timing comparison.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct PlaybackTimingReport {
     pub contract_version: u16,
     pub expected_events: usize,
@@ -1584,6 +1601,7 @@ const MAX_PLAYBACK_TIMING_CORPUS_CASES: usize = 256;
 
 /// One score-backed timing case, independent from an audio synthesis backend.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct PlaybackTimingCase {
     pub id: String,
     pub score: Score,
@@ -1649,6 +1667,7 @@ pub fn evaluate_playback_timing_corpus(
 pub const TAB_PERFORMANCE_CONTRACT_VERSION: u16 = 4;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct TablaturePerformanceEvent {
     pub playback: PlaybackEvent,
     pub string: u8,
@@ -1668,6 +1687,7 @@ pub struct TablaturePerformanceEvent {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub enum TablaturePerformanceDiagnostic {
     NoTablatureStaff {
         address: String,
@@ -1703,6 +1723,7 @@ pub struct TablaturePerformanceReport {
 pub const TAB_ROUND_TRIP_CONTRACT_VERSION: u16 = 1;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct TablatureRoundTripReport {
     pub contract_version: u16,
     pub checked_notes: usize,
@@ -1712,6 +1733,7 @@ pub struct TablatureRoundTripReport {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub enum TablatureRoundTripDiagnostic {
     StructureMismatch {
         address: String,

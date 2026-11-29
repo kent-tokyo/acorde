@@ -1019,17 +1019,7 @@ fn write_staff(
         {
             write_styled_text(
                 xml,
-                &acorde_core::StyledText {
-                    enclosure: None,
-                    position_beats: None,
-                    style: acorde_core::TextStyle::Expression,
-                    text: text.clone(),
-                    placement: None,
-                    offset_x: None,
-                    offset_y: None,
-                    relative_x: None,
-                    relative_y: None,
-                },
+                &acorde_core::StyledText::new(acorde_core::TextStyle::Expression, text.clone()),
             )?;
         }
         if let Some(count) = measure.measure_repeat {
@@ -1472,6 +1462,7 @@ fn staff_span_marks(
                                 acorde_core::OttavaKind::Vb8 => "8vb",
                                 acorde_core::OttavaKind::Ma15 => "15ma",
                                 acorde_core::OttavaKind::Mb15 => "15mb",
+                                _ => "8va",
                             };
                             format!("<Ottava><subtype>{subtype}</subtype></Ottava>")
                         }),
@@ -1755,6 +1746,7 @@ fn write_note(
             Some(acorde_core::GuitarTechnique::HammerOn) => xml.push_str("<HammerOn/>"),
             Some(acorde_core::GuitarTechnique::PullOff) => xml.push_str("<PullOff/>"),
             None => {}
+            Some(_) => {}
         }
         let (tie_start, tie_end) = (
             note.pitch_tie_start(pitch_index),
@@ -1921,6 +1913,7 @@ fn duration_name(duration: &Duration) -> &'static str {
         Duration::ThirtySecond => "32nd",
         Duration::SixtyFourth => "64th",
         Duration::HundredTwentyEighth => "128th",
+        _ => "quarter",
     }
 }
 
@@ -1948,6 +1941,7 @@ fn clef_name(clef: &Clef) -> &'static str {
         Clef::MezzoSoprano => "C2",
         Clef::Baritone => "C5",
         Clef::AbcMiddle { base, .. } => clef_name(base),
+        _ => "G",
     }
 }
 
@@ -1960,6 +1954,7 @@ fn text_style_name(style: &acorde_core::TextStyle) -> &'static str {
         acorde_core::TextStyle::Lyrics => "Lyrics",
         acorde_core::TextStyle::FiguredBass => "FiguredBass",
         acorde_core::TextStyle::Generic => "Expression",
+        _ => "Expression",
     }
 }
 
@@ -2064,6 +2059,7 @@ fn articulation_subtype(articulation: &Articulation) -> Option<&'static str> {
         Articulation::OpenString => Some("brassMuteOpen"),
         Articulation::Stopped => Some("brassMuteClosed"),
         Articulation::SnapPizzicato => Some("pluckedSnapPizzicatoAbove"),
+        _ => None,
     }
 }
 
@@ -2075,6 +2071,7 @@ fn note_head_name(note_head: &NoteHead) -> &'static str {
         NoteHead::Slash => "slash",
         NoteHead::Cross => "cross",
         NoteHead::Triangle => "triangle",
+        _ => "normal",
     }
 }
 
@@ -2085,6 +2082,7 @@ fn beam_mode(beam: BeamState) -> Option<&'static str> {
         BeamState::Continue => Some("continue"),
         BeamState::End => Some("end"),
         BeamState::BeginEnd | BeamState::BackwardHook | BeamState::ForwardHook => None,
+        _ => None,
     }
 }
 
@@ -2108,6 +2106,7 @@ fn write_accidental_role(xml: &mut String, display: AccidentalDisplay) -> Result
         AccidentalDisplay::Explicit
         | AccidentalDisplay::Cautionary
         | AccidentalDisplay::Editorial => write!(xml, "<role>1</role>").map_err(fmt_error),
+        _ => write!(xml, "<role>1</role>").map_err(fmt_error),
     }
 }
 
@@ -2281,16 +2280,14 @@ mod tests {
     #[test]
     fn offset_staff_text_round_trips_through_mscx() {
         let mut score = Score::default();
-        let styled = acorde_core::StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: acorde_core::TextStyle::Expression,
-            text: "Chorus".to_string(),
-            placement: None,
-            offset_x: Some(-1.5),
-            offset_y: Some(2.25),
-            relative_x: None,
-            relative_y: None,
+        let styled = {
+            let mut value = acorde_core::StyledText::new(
+                acorde_core::TextStyle::Expression,
+                "Chorus".to_string(),
+            );
+            value.offset_x = Some(-1.5);
+            value.offset_y = Some(2.25);
+            value
         };
         score.parts[0].staves[0].measures[0]
             .texts
@@ -2305,28 +2302,8 @@ mod tests {
     fn measure_text_styles_round_trip_through_mscx() {
         let mut score = Score::default();
         let texts = vec![
-            acorde_core::StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Lyrics,
-                text: "la".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            },
-            acorde_core::StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::FiguredBass,
-                text: "6".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            },
+            acorde_core::StyledText::new(acorde_core::TextStyle::Lyrics, "la".to_string()),
+            acorde_core::StyledText::new(acorde_core::TextStyle::FiguredBass, "6".to_string()),
         ];
         score.parts[0].staves[0].measures[0].texts = texts.clone();
 
@@ -2337,19 +2314,13 @@ mod tests {
 
     #[test]
     fn score_level_text_round_trips_through_mscx_vbox() {
-        let score = Score {
-            texts: vec![acorde_core::StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "Title".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            }],
-            ..Score::default()
+        let score = {
+            let mut value = Score::default();
+            value.texts = vec![acorde_core::StyledText::new(
+                acorde_core::TextStyle::Expression,
+                "Title".to_string(),
+            )];
+            value
         };
 
         let output = serialize_mscx(&score).expect("MSCX serializes");

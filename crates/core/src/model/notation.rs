@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use super::pitch::{Pitch, Step};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum Clef {
     Treble,
     Bass,
@@ -294,6 +295,7 @@ pub struct TimeSignature {
 
 /// Written display of a 4/4 or 2/2 meter, separate from its rhythmic value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum TimeSymbol {
     Common,
     Cut,
@@ -323,6 +325,7 @@ impl TimeSignature {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum Dynamic {
     Pppp,
     Ppp,
@@ -459,6 +462,7 @@ impl Dynamic {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum Articulation {
     Staccato,
     Staccatissimo,
@@ -525,6 +529,7 @@ impl Articulation {
 /// Guitar-specific playing technique attached to a note.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum GuitarTechnique {
     Bend,
     Slide,
@@ -534,6 +539,7 @@ pub enum GuitarTechnique {
 
 /// Deterministic policy for selecting one candidate from an ordered fingering list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub enum FingeringSelectionPolicy {
     /// Preserve the source/application's first candidate.
     #[default]
@@ -545,6 +551,7 @@ pub enum FingeringSelectionPolicy {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub enum Barline {
     #[default]
     Normal,
@@ -575,6 +582,7 @@ pub struct TupletInfo {
 /// Explicit written tuplet boundary. Timing remains defined by [`TupletInfo`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum TupletBoundary {
     Start,
     Stop,
@@ -593,6 +601,7 @@ pub struct TupletDisplay {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum TupletNumberDisplay {
     #[default]
     Actual,
@@ -601,6 +610,7 @@ pub enum TupletNumberDisplay {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub enum BeamState {
     #[default]
     None,
@@ -614,6 +624,7 @@ pub enum BeamState {
 
 /// Ottava (octave transposition bracket).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum OttavaKind {
     /// 8va — sounds one octave higher than written.
     Va8,
@@ -657,6 +668,7 @@ impl OttavaKind {
 /// cautionary (courtesy) accidental the source asked for, one in parentheses or brackets, or
 /// an editorial one. `Auto` (the default) leaves the accidental to the key and the bar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub enum AccidentalDisplay {
     #[default]
     Auto,
@@ -673,6 +685,7 @@ pub enum AccidentalDisplay {
 
 /// Note head shape.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub enum NoteHead {
     #[default]
     Normal,
@@ -714,7 +727,8 @@ impl VerseLyric {
 
 /// A typed score text annotation. The text itself is kept separate from its
 /// presentation role so consumers do not need to infer semantics from prose.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct StyledText {
     pub style: TextStyle,
     pub text: String,
@@ -742,7 +756,19 @@ pub struct StyledText {
     pub relative_y: Option<f64>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+impl StyledText {
+    /// Creates text with the given role and no placement or offsets.
+    pub fn new(style: TextStyle, text: impl Into<String>) -> Self {
+        Self {
+            style,
+            text: text.into(),
+            ..Self::default()
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum TextStyle {
     Expression,
     Technique,
@@ -750,6 +776,7 @@ pub enum TextStyle {
     ChordSymbol,
     FiguredBass,
     RehearsalMark,
+    #[default]
     Generic,
 }
 
@@ -780,7 +807,8 @@ pub struct TablatureConfig {
 }
 
 /// Structured chord symbol attached to a note.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct ChordSymbol {
     /// Root note name: "C", "F#", "Bb", etc.
     pub root: String,
@@ -822,6 +850,7 @@ pub struct ChordSymbol {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct WrittenHarmony {
     /// `Some("")` intentionally hides the root step.
     #[serde(default)]
@@ -853,7 +882,8 @@ pub struct HarmonyNumeral {
 /// The fields intentionally retain the source spelling for deprecated MEI tuning
 /// attributes.  Consumers may interpret the member positions without requiring
 /// the canonical score to invent an instrument catalog.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct ChordDefinition {
     #[serde(default)]
     pub id: Option<String>,
@@ -874,7 +904,8 @@ pub struct ChordDefinition {
 }
 
 /// One pitch and/or tablature position in a [`ChordDefinition`].
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct ChordDefinitionMember {
     #[serde(default)]
     pub id: Option<String>,
@@ -891,7 +922,8 @@ pub struct ChordDefinitionMember {
 }
 
 /// A barre range inside a [`ChordDefinition`] fretboard diagram.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct ChordBarre {
     #[serde(default)]
     pub start_member: Option<String>,
@@ -918,7 +950,8 @@ pub struct ChordDegree {
 }
 
 /// One structured figure in a figured-bass annotation.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct FiguredBassFigure {
     /// Source figure number, retained as text because MusicXML permits non-numeric figures.
     pub number: String,
@@ -937,7 +970,8 @@ pub struct FiguredBassFigure {
 }
 
 /// A MusicXML figured-bass group at a score-time position in the measure.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct FiguredBassGroup {
     /// Editable voice slot containing the following note.
     #[serde(default)]

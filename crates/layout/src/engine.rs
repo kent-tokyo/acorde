@@ -517,6 +517,7 @@ fn collect_beam_groups(score: &Score, infer_unmarked: bool) -> Vec<BeamGroup> {
                             BeamState::None => {
                                 current = None;
                             }
+                            _ => current = None,
                         }
                     }
                     if infer_unmarked {
@@ -1373,30 +1374,24 @@ mod tests {
         notes[3].slur_end = true;
         score.parts[0].staves[0].measures[0].voices[0] = notes.to_vec();
         for (id, start, end) in [("outer", 0, 2), ("overlap", 1, 3)] {
-            score.spanners.push(NotationSpanner {
-                id: id.into(),
-                kind: NotationSpannerKind::Slur,
-                start: NoteAddr {
+            score.spanners.push(NotationSpanner::new(
+                id,
+                NotationSpannerKind::Slur,
+                NoteAddr {
                     part: 0,
                     staff: 0,
                     measure: 0,
                     voice: 0,
                     note: start,
                 },
-                end: NoteAddr {
+                NoteAddr {
                     part: 0,
                     staff: 0,
                     measure: 0,
                     voice: 0,
                     note: end,
                 },
-                number: None,
-                line_type: None,
-                text: None,
-                placement: None,
-                ottava_size: None,
-                ottava_type: None,
-            });
+            ));
         }
         let slurs = compute_layout(&score, &LayoutConfig::default())
             .spans
@@ -1417,29 +1412,29 @@ mod tests {
             Note::new(Pitch::new(Step::C, 4), Duration::Quarter),
             Note::new(Pitch::new(Step::D, 4), Duration::Quarter),
         ];
-        score.spanners.push(NotationSpanner {
-            id: "typed-slur-7".to_string(),
-            kind: NotationSpannerKind::Slur,
-            start: NoteAddr {
-                part: 0,
-                staff: 0,
-                measure: 0,
-                voice: 0,
-                note: 0,
-            },
-            end: NoteAddr {
-                part: 0,
-                staff: 0,
-                measure: 0,
-                voice: 0,
-                note: 1,
-            },
-            number: Some(7),
-            line_type: Some("dashed".to_string()),
-            text: None,
-            placement: Some("above".to_string()),
-            ottava_size: None,
-            ottava_type: None,
+        score.spanners.push({
+            let mut value = NotationSpanner::new(
+                "typed-slur-7".to_string(),
+                NotationSpannerKind::Slur,
+                NoteAddr {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 0,
+                },
+                NoteAddr {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 1,
+                },
+            );
+            value.number = Some(7);
+            value.line_type = Some("dashed".to_string());
+            value.placement = Some("above".to_string());
+            value
         });
 
         let result = compute_layout(&score, &LayoutConfig::default());
@@ -1456,25 +1451,19 @@ mod tests {
             vec![Note::new(Pitch::new(Step::C, 4), Duration::Whole)];
         score.parts[0].staves[0].measures[1].voices[0] =
             vec![Note::new(Pitch::new(Step::G, 4), Duration::Whole)];
-        score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol = Some(ChordSymbol {
-            root: "C".to_owned(),
-            kind: "major".to_owned(),
-            bass: None,
-            placement: None,
-            extender: true,
-            harmonic_degree: None,
-            harmony_function: None,
-            harmony_type: None,
-            chord_ref: None,
-            written: None,
-            range_end: Some(NoteAddr {
+        score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol = Some({
+            let mut value = ChordSymbol::default();
+            value.root = "C".to_owned();
+            value.kind = "major".to_owned();
+            value.extender = true;
+            value.range_end = Some(NoteAddr {
                 part: 0,
                 staff: 0,
                 measure: 1,
                 voice: 0,
                 note: 0,
-            }),
-            degrees: Vec::new(),
+            });
+            value
         });
 
         let result = compute_layout(&score, &LayoutConfig::default());

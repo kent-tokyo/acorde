@@ -8,7 +8,8 @@ use serde::{Deserialize, Serialize};
 /// Hosts may resolve a resource key to a real font, but layout can use these metrics without
 /// loading fonts or depending on an operating system. `advance_mm` is the cursor advance;
 /// the bounding box is relative to the glyph origin and is used for collision checks.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Default)]
+#[non_exhaustive]
 pub struct GlyphMetrics {
     pub advance_mm: f32,
     pub left_mm: f32,
@@ -22,6 +23,7 @@ pub const GLYPH_RESOURCE_CONTRACT_VERSION: u16 = 1;
 
 /// How a print host should behave when the primary glyph resource is unavailable.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum GlyphFallbackPolicy {
     /// Fail preflight rather than silently changing notation appearance.
     #[default]
@@ -35,7 +37,8 @@ pub enum GlyphFallbackPolicy {
 /// `acorde` does not load, embed, or license-check the resource. It does require the host to
 /// identify the resource, its metrics contract, license notice, and fallback behavior before a
 /// publication export can claim reproducibility.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub struct GlyphResourceDescriptor {
     pub contract_version: u16,
     pub resource_key: String,
@@ -47,6 +50,7 @@ pub struct GlyphResourceDescriptor {
 
 /// Validation failures for a host-provided glyph resource descriptor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum GlyphResourceDescriptorError {
     #[error("unsupported glyph resource contract version")]
     UnsupportedContractVersion,
@@ -90,7 +94,8 @@ impl GlyphResourceDescriptor {
 }
 
 /// A positioned print glyph with a deterministic collision priority.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[non_exhaustive]
 pub struct GlyphPlacement {
     pub resource_key: String,
     pub metrics: GlyphMetrics,
@@ -106,6 +111,7 @@ pub struct GlyphPlacement {
 /// remains backwards-compatible. Higher-priority placements still win; the class is the stable
 /// tie-breaker for placements with equal priority.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum GlyphCollisionClass {
     /// Primary notation that must retain its requested position when possible.
     #[default]
@@ -125,6 +131,7 @@ pub enum GlyphCollisionClass {
 /// explicit lets one deterministic pass serve text, dynamics, spanners, tablature, and other
 /// annotation owners without loading a font or assuming a renderer coordinate system.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum GlyphCollisionDirection {
     /// Keep the placement at its authored or previously resolved coordinate.
     ///
@@ -166,6 +173,7 @@ impl GlyphExtents {
 
 /// Validation failures for host-provided print glyph geometry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum GlyphPlacementError {
     #[error("glyph placement {index} contains non-finite geometry")]
     NonFinite { index: usize },
@@ -611,6 +619,7 @@ fn vertical_bounds(placement: &GlyphPlacement) -> (f32, f32) {
 
 /// A paper size expressed in physical millimetres.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub enum PaperSize {
     A4,
     Letter,
@@ -634,6 +643,7 @@ impl PaperSize {
 
 /// Page orientation for a logical print layout.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PageOrientation {
     Portrait,
     Landscape,
@@ -641,6 +651,7 @@ pub enum PageOrientation {
 
 /// Policy for the page number exposed in logical page metadata.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PageNumbering {
     None,
     OneBased,
@@ -648,6 +659,7 @@ pub enum PageNumbering {
 
 /// Policy for distributing systems when automatic pagination would leave a one-system final page.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum FinalPagePolicy {
     /// Preserve the configured page capacity, even when the final page is short.
     #[default]
@@ -658,6 +670,7 @@ pub enum FinalPagePolicy {
 
 /// How systems use the height left on a page after pagination.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum SystemSpacing {
     /// Spread each page's systems over its usable height, growing each system's height to at
     /// most 1.6 times its reserved height. A taller system lets renderers use a larger staff
@@ -670,6 +683,7 @@ pub enum SystemSpacing {
 
 /// How the physical height reserved for each music system is selected.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum SystemHeightPolicy {
     /// Reserve at least 16 mm for every staff beyond the first, plus a lyric-lane
     /// allowance when the score has multiple verses. This is a conservative
@@ -682,6 +696,7 @@ pub enum SystemHeightPolicy {
 
 /// Policy for placing a partial pickup measure in the first system.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum PickupPolicy {
     /// Keep a pickup with the following music (the default). The renderer gives its
     /// short duration a proportionally smaller horizontal column.
@@ -695,6 +710,7 @@ pub enum PickupPolicy {
 
 /// Policy for preserving repeat-ending notation while systems are reflowed.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum NotationBreakPolicy {
     /// Keep the score's normal automatic system breaks.
     #[default]
@@ -707,6 +723,7 @@ pub enum NotationBreakPolicy {
 
 /// Color intent for a print-capable host.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum PrintColorPolicy {
     #[default]
     Monochrome,
@@ -715,6 +732,7 @@ pub enum PrintColorPolicy {
 
 /// Whether a host should expose crop marks at the configured bleed boundary.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum CropMarkPolicy {
     #[default]
     None,
@@ -723,6 +741,7 @@ pub enum CropMarkPolicy {
 
 /// How a host resolves fonts and notation glyph resources for print output.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum GlyphResourcePolicy {
     /// Use the renderer's deterministic built-in vector glyphs where available.
     #[default]
@@ -733,6 +752,7 @@ pub enum GlyphResourcePolicy {
 
 /// Selects the score scope used by print pagination and notation metadata.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum PartLayoutPolicy {
     /// Keep all parts in the score-level layout contract.
     #[default]
@@ -756,6 +776,7 @@ pub struct PublicationPageTemplate {
 ///
 /// The resource is identified by an opaque key; layout never reads a path, URL, or image bytes.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum PublicationImagePlacement {
     /// Place the resource only on the generated title page.
     TitlePage,
@@ -771,6 +792,7 @@ pub enum PublicationImagePlacement {
 /// `resource_key` is deliberately an opaque identifier, not a filesystem path or URL. A host
 /// owns retrieval, decoding, licensing, and raster/SVG safety checks before it draws anything.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct PublicationImageResource {
     pub resource_key: String,
     pub alt_text: String,
@@ -809,6 +831,7 @@ pub struct PublicationSpacer {
 
 /// The page scope in which a host should draw a publication frame.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum PublicationFramePlacement {
     TitlePage,
     #[default]
@@ -820,6 +843,7 @@ pub enum PublicationFramePlacement {
 ///
 /// This is geometry only. Stroke color, dashes, and PDF/SVG drawing remain a host policy.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct PublicationFrame {
     #[serde(default)]
     pub placement: PublicationFramePlacement,
@@ -847,6 +871,7 @@ impl PublicationPageTemplate {
 /// Host-neutral publication metadata policy carried into each page artifact.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
+#[non_exhaustive]
 pub struct PublicationConfig {
     /// Insert a metadata-only title page before the music pages.
     pub title_page: bool,
@@ -909,6 +934,7 @@ impl Default for PublicationConfig {
 
 /// Semantic role for a host-rendered publication text block.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PublicationTextRole {
     Header,
     Footer,
@@ -920,6 +946,7 @@ pub enum PublicationTextRole {
 
 /// Horizontal alignment within a publication text block's physical width.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum PublicationTextAlignment {
     #[default]
     Left,
@@ -929,6 +956,7 @@ pub enum PublicationTextAlignment {
 
 /// A page text block with deterministic physical placement.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct PublicationTextBlock {
     pub role: PublicationTextRole,
     pub text: String,
@@ -942,6 +970,7 @@ pub struct PublicationTextBlock {
 
 /// A part label suitable for a score header or extracted-part host renderer.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct PartLabel {
     pub part_index: usize,
     pub name: String,
@@ -964,6 +993,7 @@ pub struct PartGroupMark {
 /// Publication information for one logical page.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default)]
+#[non_exhaustive]
 pub struct PagePublication {
     #[serde(default)]
     pub is_title_page: bool,
@@ -1009,6 +1039,7 @@ pub struct KeepTogetherRange {
 
 /// How printed systems are divided before page pagination.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum PrintSystemBreakStrategy {
     /// Keep the established fixed measure capacity.
     #[default]
@@ -1023,6 +1054,7 @@ pub enum PrintSystemBreakStrategy {
 /// fonts, emit PDF, access printers, or perform filesystem I/O.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
+#[non_exhaustive]
 pub struct PrintConfig {
     pub paper_size: PaperSize,
     pub orientation: PageOrientation,
@@ -1125,6 +1157,7 @@ pub const PRINT_LAYOUT_CONTRACT_VERSION: u16 = 34;
 
 /// Reproducible starting configurations for common publication workflows.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PrintPreset {
     A4Score,
     LetterScore,
@@ -1169,6 +1202,7 @@ impl PrintPreset {
 
 /// A logical system placed on a page.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct SystemLayout {
     pub address: SystemAddress,
     pub system_index: usize,
@@ -1230,6 +1264,7 @@ pub struct PageSpanSegment {
 /// This is presentation metadata only: playback order remains the responsibility of
 /// [`acorde_core::measure_sequence`].
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct MeasureMark {
     pub measure_index: usize,
     pub repeat_start: bool,
@@ -1245,6 +1280,7 @@ pub struct MeasureMark {
 
 /// Explains why a system or page ended at its final measure.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BreakReason {
     MeasureCapacity,
     ExplicitSystemBreak,
@@ -1257,6 +1293,7 @@ pub enum BreakReason {
 
 /// One page in a [`PrintLayoutResult`].
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct PageLayout {
     pub address: PageAddress,
     pub page_index: usize,
@@ -1294,6 +1331,7 @@ pub struct PageLayout {
 /// This is intentionally geometry and metadata only. Hosts may turn each descriptor into
 /// SVG, PDF, or another artifact without making this crate depend on a file format or UI API.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[non_exhaustive]
 pub struct PageArtifact {
     pub address: PageAddress,
     pub page_index: usize,
@@ -1313,6 +1351,7 @@ pub const PAGE_RENDER_TREE_CONTRACT_VERSION: u16 = 1;
 /// Canonical score address or page-owned publication address for one render node.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum PageRenderAddress {
     Note(NoteAddr),
     Spanner {
@@ -1335,6 +1374,7 @@ pub enum PageRenderAddress {
 /// Backend-neutral semantic node in a page render tree.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum PageRenderNodeKind {
     Note,
     Rest,
@@ -1498,6 +1538,7 @@ impl PageRenderTree {
 
 /// Typed, host-neutral diagnostics attached to a page export descriptor.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PageArtifactDiagnostic {
     /// The page uses a host-owned glyph resource and must be resolved by the exporter.
     GlyphResourceRequired,
@@ -1876,6 +1917,7 @@ impl PrintLayoutResult {
 }
 
 #[derive(Debug, thiserror::Error, PartialEq)]
+#[non_exhaustive]
 pub enum PrintLayoutError {
     #[error("page turn tempo and minimum silence must be positive")]
     InvalidPageTurnTiming,
@@ -2224,17 +2266,7 @@ fn measure_text_entries(measure: &acorde_core::Measure) -> Vec<StyledText> {
         {
             continue;
         }
-        entries.push(StyledText {
-            enclosure: None,
-            position_beats: None,
-            style,
-            text: text.to_owned(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        });
+        entries.push(StyledText::new(style, text.to_owned()));
     }
     entries
 }
@@ -3095,6 +3127,7 @@ pub struct PrintMeasurements {
 }
 
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum MeasuredPrintError {
     #[error("invalid print configuration: {0}")]
     Layout(#[from] PrintLayoutError),
@@ -4724,28 +4757,14 @@ mod tests {
                 navigation: Some("ToCoda".to_string()),
                 rehearsal: Some("B".to_string()),
                 text_annotations: vec![
-                    acorde_core::StyledText {
-                        enclosure: None,
-                        position_beats: None,
-                        style: acorde_core::TextStyle::RehearsalMark,
-                        text: "B".to_string(),
-                        placement: None,
-                        offset_x: None,
-                        offset_y: None,
-                        relative_x: None,
-                        relative_y: None,
-                    },
-                    acorde_core::StyledText {
-                        enclosure: None,
-                        position_beats: None,
-                        style: acorde_core::TextStyle::Generic,
-                        text: "ToCoda".to_string(),
-                        placement: None,
-                        offset_x: None,
-                        offset_y: None,
-                        relative_x: None,
-                        relative_y: None,
-                    },
+                    acorde_core::StyledText::new(
+                        acorde_core::TextStyle::RehearsalMark,
+                        "B".to_string(),
+                    ),
+                    acorde_core::StyledText::new(
+                        acorde_core::TextStyle::Generic,
+                        "ToCoda".to_string(),
+                    ),
                 ],
             }]
         );
@@ -4754,19 +4773,16 @@ mod tests {
     #[test]
     fn system_exposes_explicit_measure_text_without_legacy_fields() {
         let mut score = score_with_measures(1);
-        score.parts[0].staves[0].measures[0]
-            .texts
-            .push(acorde_core::StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "dolce".to_string(),
-                placement: Some("above".to_string()),
-                offset_x: Some(2.0),
-                offset_y: Some(-1.0),
-                relative_x: None,
-                relative_y: None,
-            });
+        score.parts[0].staves[0].measures[0].texts.push({
+            let mut value = acorde_core::StyledText::new(
+                acorde_core::TextStyle::Expression,
+                "dolce".to_string(),
+            );
+            value.placement = Some("above".to_string());
+            value.offset_x = Some(2.0);
+            value.offset_y = Some(-1.0);
+            value
+        });
         let result = compute_print_layout(&score, &PrintConfig::default())
             .expect("valid explicit measure text layout");
         let annotations = &result.pages[0].systems[0].measure_marks[0].text_annotations;
@@ -5404,19 +5420,14 @@ mod tests {
         let mut lower = Staff::new(Clef::Bass);
         lower.measures = vec![Measure::empty(4, 4)];
         score.parts[0].staves.push(lower);
-        score.parts[0].staves[0].measures[0]
-            .texts
-            .push(acorde_core::StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "poco cresc.".to_owned(),
-                placement: Some("below".to_owned()),
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            });
+        score.parts[0].staves[0].measures[0].texts.push({
+            let mut value = acorde_core::StyledText::new(
+                acorde_core::TextStyle::Expression,
+                "poco cresc.".to_owned(),
+            );
+            value.placement = Some("below".to_owned());
+            value
+        });
         let layout = compute_print_layout(&score, &packed()).unwrap();
         assert_eq!(layout.pages[0].systems[0].height_mm, 60.0);
     }
@@ -6003,17 +6014,9 @@ mod tests {
     #[test]
     fn title_page_is_inserted_without_consuming_music_page_capacity() {
         let mut score = score_with_measures(3);
-        score.texts.push(StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::Expression,
-            text: "Dedication".into(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        });
+        score
+            .texts
+            .push(StyledText::new(TextStyle::Expression, "Dedication"));
         score.metadata.title = "Suite".into();
         score.metadata.movement_title = "I. Prelude".into();
         score.metadata.composer = "Composer".into();

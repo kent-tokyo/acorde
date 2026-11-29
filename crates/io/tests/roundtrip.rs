@@ -170,26 +170,25 @@ fn musicxml_export_reports_unrepresented_notation_with_source_locations() {
         key: Some(60),
         value: 64,
     });
-    score.parts[0]
-        .percussion_instruments
-        .push(PercussionInstrument {
-            id: "drum-1".into(),
-            name: Some("Snare".into()),
-            midi_unpitched: Some(38),
-            staff_position: Some(0),
-            notehead: Some(NoteHead::X),
-            preferred_voice: Some(1),
-            techniques: vec!["rimshot".into()],
-        });
+    score.parts[0].percussion_instruments.push({
+        let mut value = PercussionInstrument::default();
+        value.id = "drum-1".into();
+        value.name = Some("Snare".into());
+        value.midi_unpitched = Some(38);
+        value.staff_position = Some(0);
+        value.notehead = Some(NoteHead::X);
+        value.preferred_voice = Some(1);
+        value.techniques = vec!["rimshot".into()];
+        value
+    });
     let staff = &mut score.parts[0].staves[0];
     staff.presentation.tablature_fret_mark_style = TablatureFretMarkStyle::RomanUpper;
     let measure = &mut staff.measures[0];
-    measure.figured_bass.push(FiguredBassFigure {
-        number: "6".into(),
-        alter: None,
-        prefix: None,
-        suffix: None,
-        extender: true,
+    measure.figured_bass.push({
+        let mut value = FiguredBassFigure::default();
+        value.number = "6".into();
+        value.extender = true;
+        value
     });
     measure.tempo_ramp_to = Some(140);
     let mut note = Note::new(Pitch::new(Step::C, 4), Duration::Whole);
@@ -658,17 +657,19 @@ fn musicxml_typed_spanner_survives_structural_edit_and_roundtrip() {
 </score-partwise>"#;
     let mut score = parse_musicxml(xml).expect("parse typed span");
     acorde_core::model::commands::apply_command(
-        &Command::AddNote(AddNoteCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            position: 0,
-            pitch: Some(Pitch::new(Step::B, 3)),
-            duration: Duration::Quarter,
-            dot_count: 0,
-            is_rest: false,
-            tuplet: None,
+        &Command::AddNote({
+            let mut value = AddNoteCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.position = 0;
+            value.pitch = Some(Pitch::new(Step::B, 3));
+            value.duration = Duration::Quarter;
+            value.dot_count = 0;
+            value.is_rest = false;
+            value.tuplet = None;
+            value
         }),
         &mut score,
     )
@@ -688,39 +689,25 @@ fn musicxml_typed_spanner_survives_structural_edit_and_roundtrip() {
 fn styled_measure_text_command_roundtrips_supported_musicxml_styles() {
     let mut score = parse_musicxml(SIMPLE_XML).expect("parse fixture");
     for (text_index, styled) in [
-        StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::Expression,
-            text: "dolce".to_string(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        },
-        StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::RehearsalMark,
-            text: "A".to_string(),
-            placement: Some("below".to_string()),
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
+        StyledText::new(TextStyle::Expression, "dolce".to_string()),
+        {
+            let mut value = StyledText::new(TextStyle::RehearsalMark, "A".to_string());
+            value.placement = Some("below".to_string());
+            value
         },
     ]
     .into_iter()
     .enumerate()
     {
         acorde_core::model::commands::apply_command(
-            &Command::SetMeasureText(SetMeasureTextCmd {
-                part_index: 0,
-                staff_index: 0,
-                measure_index: 0,
-                text_index,
-                text: Some(styled),
+            &Command::SetMeasureText({
+                let mut value = SetMeasureTextCmd::default();
+                value.part_index = 0;
+                value.staff_index = 0;
+                value.measure_index = 0;
+                value.text_index = text_index;
+                value.text = Some(styled);
+                value
             }),
             &mut score,
         )
@@ -729,27 +716,11 @@ fn styled_measure_text_command_roundtrips_supported_musicxml_styles() {
     let serialized = serialize_musicxml(&score).expect("serialize styled text");
     let restored = parse_musicxml(&serialized).expect("reparse styled text");
     let texts = &restored.parts[0].staves[0].measures[0].texts;
-    assert!(texts.contains(&StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Expression,
-        text: "dolce".to_string(),
-        placement: None,
-        offset_x: None,
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
-    }));
-    assert!(texts.contains(&StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::RehearsalMark,
-        text: "A".to_string(),
-        placement: Some("below".to_string()),
-        offset_x: None,
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
+    assert!(texts.contains(&StyledText::new(TextStyle::Expression, "dolce".to_string())));
+    assert!(texts.contains(&{
+        let mut value = StyledText::new(TextStyle::RehearsalMark, "A".to_string());
+        value.placement = Some("below".to_string());
+        value
     }));
 }
 
@@ -845,16 +816,10 @@ fn musicxml_direction_offset_keeps_beat_after_roundtrip() {
 #[test]
 fn musicxml_rejects_nonfinite_direction_beat_on_export() {
     let mut score = parse_musicxml(SIMPLE_XML).expect("simple score");
-    score.parts[0].staves[0].measures[0].texts.push(StyledText {
-        enclosure: None,
-        style: TextStyle::Expression,
-        text: "dolce".into(),
-        position_beats: Some(f64::NAN),
-        placement: None,
-        offset_x: None,
-        offset_y: None,
-        relative_x: None,
-        relative_y: None,
+    score.parts[0].staves[0].measures[0].texts.push({
+        let mut value = StyledText::new(TextStyle::Expression, "dolce");
+        value.position_beats = Some(f64::NAN);
+        value
     });
     assert!(serialize_musicxml(&score).is_err());
 }
@@ -1979,17 +1944,10 @@ fn musicxml_simple_figured_bass_display_text_roundtrips() {
     let texts = &report.score.parts[0].staves[0].measures[0].texts;
     assert_eq!(
         texts,
-        &[acorde_core::StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: acorde_core::TextStyle::FiguredBass,
-            text: "6".to_string(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        }]
+        &[acorde_core::StyledText::new(
+            acorde_core::TextStyle::FiguredBass,
+            "6".to_string()
+        )]
     );
     let serialized = acorde_io::serialize_musicxml(&report.score).expect("MusicXML serializes");
     assert!(serialized.contains("<figured-bass>"));
@@ -2102,12 +2060,12 @@ fn musicxml_structured_figured_bass_roundtrips_without_loss() {
     assert!(report.diagnostics.is_empty());
     assert_eq!(
         report.score.parts[0].staves[0].measures[0].figured_bass,
-        vec![acorde_core::FiguredBassFigure {
-            number: "6".to_string(),
-            alter: None,
-            prefix: Some("+".to_string()),
-            suffix: Some("b".to_string()),
-            extender: false,
+        vec![{
+            let mut value = acorde_core::FiguredBassFigure::default();
+            value.number = "6".to_string();
+            value.prefix = Some("+".to_string());
+            value.suffix = Some("b".to_string());
+            value
         }]
     );
     assert_eq!(
@@ -2589,17 +2547,10 @@ fn mei_simple_figured_bass_display_text_roundtrips() {
     let texts = &report.score.parts[0].staves[0].measures[0].texts;
     assert_eq!(
         texts,
-        &[acorde_core::StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: acorde_core::TextStyle::FiguredBass,
-            text: "6".to_string(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        }]
+        &[acorde_core::StyledText::new(
+            acorde_core::TextStyle::FiguredBass,
+            "6".to_string()
+        )]
     );
     let serialized = acorde_io::serialize_mei(&report.score).expect("MEI serializes");
     assert!(serialized.contains("<fb><f>6</f></fb>"));
@@ -2735,17 +2686,10 @@ fn manifest_interchange_fixtures_parse_without_declared_losses() {
     assert_eq!(mei_measure.navigation.as_deref(), Some("DaCapoAlFine"));
     assert_eq!(
         mei_measure.texts,
-        vec![acorde_core::StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: acorde_core::TextStyle::ChordSymbol,
-            text: "Cmaj7".to_string(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        }]
+        vec![acorde_core::StyledText::new(
+            acorde_core::TextStyle::ChordSymbol,
+            "Cmaj7".to_string()
+        )]
     );
     let mei_serialized = acorde_io::serialize_mei(&mei.score).expect("MEI fixture serializes");
     assert!(mei_serialized.contains("<harm>Cmaj7</harm>"));
@@ -2767,28 +2711,8 @@ fn manifest_interchange_fixtures_parse_without_declared_losses() {
     assert_eq!(
         mscx_measure.texts,
         vec![
-            acorde_core::StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::ChordSymbol,
-                text: "Cmaj7".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            },
-            acorde_core::StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "dolce".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
-            },
+            acorde_core::StyledText::new(acorde_core::TextStyle::ChordSymbol, "Cmaj7".to_string()),
+            acorde_core::StyledText::new(acorde_core::TextStyle::Expression, "dolce".to_string()),
         ]
     );
     assert_eq!(
@@ -2814,17 +2738,10 @@ fn mscx_figured_bass_fixture_roundtrips_structured_order() {
     );
     assert_eq!(
         measure.texts,
-        vec![acorde_core::StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: acorde_core::TextStyle::FiguredBass,
-            text: "6 4".to_string(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        }]
+        vec![acorde_core::StyledText::new(
+            acorde_core::TextStyle::FiguredBass,
+            "6 4".to_string()
+        )]
     );
 }
 
@@ -3190,13 +3107,11 @@ fn multivoice_musicxml_preserves_voice_structure_and_playback_addresses() {
         }
     }
 
-    let events = acorde_core::to_playback_events(
-        &score2,
-        &acorde_core::PlaybackOptions {
-            metronome: None,
-            ..Default::default()
-        },
-    );
+    let events = acorde_core::to_playback_events(&score2, &{
+        let mut value = acorde_core::PlaybackOptions::default();
+        value.metronome = None;
+        value
+    });
     assert!(
         events
             .iter()
@@ -4020,36 +3935,29 @@ fn non_mei_exports_report_harmonic_type_loss() {
     use acorde_core::{ChordDefinition, ChordSymbol, Duration, Note, NoteAddr, Pitch, Score, Step};
     let mut score = Score::new("harmonic type", 120, 4, 4, 0, 1);
     let mut note = Note::new(Pitch::new(Step::C, 4), Duration::Whole);
-    note.chord_symbol = Some(ChordSymbol {
-        root: "C".to_string(),
-        kind: "major".to_string(),
-        bass: None,
-        placement: None,
-        extender: false,
-        harmonic_degree: None,
-        harmony_function: None,
-        harmony_type: Some("roman".to_string()),
-        chord_ref: Some("#harmonychordA".to_string()),
-        written: None,
-        range_end: Some(NoteAddr {
+    note.chord_symbol = Some({
+        let mut value = ChordSymbol::default();
+        value.root = "C".to_string();
+        value.kind = "major".to_string();
+        value.harmony_type = Some("roman".to_string());
+        value.chord_ref = Some("#harmonychordA".to_string());
+        value.range_end = Some(NoteAddr {
             part: 0,
             staff: 0,
             measure: 0,
             voice: 0,
             note: 0,
-        }),
-        degrees: Vec::new(),
+        });
+        value
     });
     score.parts[0].staves[0].measures[0].voices[0] = vec![note];
-    score.chord_definitions.push(ChordDefinition {
-        id: Some("harmonychordA".to_string()),
-        label: Some("C".to_string()),
-        kind: Some("guitar".to_string()),
-        fret_position: Some(3),
-        tab_strings: None,
-        tab_courses: None,
-        members: Vec::new(),
-        barres: Vec::new(),
+    score.chord_definitions.push({
+        let mut value = ChordDefinition::default();
+        value.id = Some("harmonychordA".to_string());
+        value.label = Some("C".to_string());
+        value.kind = Some("guitar".to_string());
+        value.fret_position = Some(3);
+        value
     });
 
     let musicxml = acorde_io::serialize_musicxml_with_report(&score).unwrap();
@@ -4817,16 +4725,18 @@ fn imported_declared_staves_accept_undoable_cross_staff_edit() {
         .try_replace_score(parsed)
         .expect("imported two-staff score validates");
     engine
-        .apply(Command::SetCrossStaff(SetCrossStaffCmd {
-            part_index: 0,
-            staff_index: 0,
-            measure_index: 0,
-            voice: 0,
-            note_index: 1,
-            placement: Some(CrossStaff {
+        .apply(Command::SetCrossStaff({
+            let mut value = SetCrossStaffCmd::default();
+            value.part_index = 0;
+            value.staff_index = 0;
+            value.measure_index = 0;
+            value.voice = 0;
+            value.note_index = 1;
+            value.placement = Some(CrossStaff {
                 target_staff: 1,
                 target_voice: None,
-            }),
+            });
+            value
         }))
         .expect("imported note accepts a live target staff");
     assert_eq!(cross_staff_target(&engine.score, 0, 1), Some(1));
@@ -5986,17 +5896,12 @@ fn typed_direction_spanners_keep_their_end_note_and_reach_other_exporters() {
         (NotationSpannerKind::Pedal, "pedal"),
         (NotationSpannerKind::Slur, "slur"),
     ] {
-        score.spanners.push(NotationSpanner {
-            id: id.into(),
-            kind,
-            start: address(0),
-            end: address(2),
-            number: Some(1),
-            line_type: None,
-            text: None,
-            placement: None,
-            ottava_size: Some(8),
-            ottava_type: Some("down".into()),
+        score.spanners.push({
+            let mut value = NotationSpanner::new(id, kind, address(0), address(2));
+            value.number = Some(1);
+            value.ottava_size = Some(8);
+            value.ottava_type = Some("down".into());
+            value
         });
     }
     // MusicXML writes a direction's stop after its last note, so the span does not shrink.
@@ -8041,30 +7946,24 @@ fn many_cross_voice_slurs_roundtrip_without_losing_endpoints() {
         bar.voices[1] = vec![Note::new(Pitch::new(Step::G, 4), Duration::Quarter)];
     }
     for measure in 0..511 {
-        score.spanners.push(NotationSpanner {
-            id: format!("cross-{measure}"),
-            kind: NotationSpannerKind::Slur,
-            start: NoteAddr {
+        score.spanners.push(NotationSpanner::new(
+            format!("cross-{measure}"),
+            NotationSpannerKind::Slur,
+            NoteAddr {
                 part: 0,
                 staff: 0,
                 measure,
                 voice: 0,
                 note: 0,
             },
-            end: NoteAddr {
+            NoteAddr {
                 part: 0,
                 staff: 0,
                 measure: measure + 1,
                 voice: 1,
                 note: 0,
             },
-            number: None,
-            line_type: None,
-            text: None,
-            placement: None,
-            ottava_size: None,
-            ottava_type: None,
-        });
+        ));
     }
     let restored = acorde_io::parse_mscz(&acorde_io::serialize_mscz(&score).unwrap()).unwrap();
     let slurs = restored

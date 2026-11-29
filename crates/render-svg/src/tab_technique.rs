@@ -32,18 +32,22 @@ pub(crate) fn resolve_lane_offsets(
     let mut owner = CollisionOwner::with_fixed_obstacles(obstacles);
     for (index, segment) in segments.iter().enumerate() {
         owner.push(
-            GlyphPlacement {
-                resource_key: format!("tab-technique:{index}"),
-                metrics: GlyphMetrics {
-                    advance_mm: 0.0,
-                    left_mm: segment.start,
-                    top_mm: -0.35 * space,
-                    width_mm: (segment.end - segment.start).abs().max(0.1 * space),
-                    height_mm: 0.7 * space,
-                },
-                x_mm: 0.0,
-                y_mm: original_y[index],
-                priority: 1,
+            {
+                let mut value = GlyphPlacement::default();
+                value.resource_key = format!("tab-technique:{index}");
+                value.metrics = {
+                    let mut value = GlyphMetrics::default();
+                    value.advance_mm = 0.0;
+                    value.left_mm = segment.start;
+                    value.top_mm = -0.35 * space;
+                    value.width_mm = (segment.end - segment.start).abs().max(0.1 * space);
+                    value.height_mm = 0.7 * space;
+                    value
+                };
+                value.x_mm = 0.0;
+                value.y_mm = original_y[index];
+                value.priority = 1;
+                value
             },
             GlyphCollisionClass::Annotation,
             GlyphCollisionDirection::Up,
@@ -80,18 +84,22 @@ mod tests {
             end: 90.0,
             y2: 100.0,
         };
-        let obstacle = GlyphPlacement {
-            resource_key: "dynamic:0:0:0:0:0".into(),
-            metrics: GlyphMetrics {
-                advance_mm: 0.0,
-                left_mm: 30.0,
-                top_mm: -4.0,
-                width_mm: 60.0,
-                height_mm: 8.0,
-            },
-            x_mm: 0.0,
-            y_mm: 100.0,
-            priority: 1,
+        let obstacle = {
+            let mut value = GlyphPlacement::default();
+            value.resource_key = "dynamic:0:0:0:0:0".into();
+            value.metrics = {
+                let mut value = GlyphMetrics::default();
+                value.advance_mm = 0.0;
+                value.left_mm = 30.0;
+                value.top_mm = -4.0;
+                value.width_mm = 60.0;
+                value.height_mm = 8.0;
+                value
+            };
+            value.x_mm = 0.0;
+            value.y_mm = 100.0;
+            value.priority = 1;
+            value
         };
 
         let offsets = resolve_lane_offsets(&[segment], 10.0, &[obstacle])

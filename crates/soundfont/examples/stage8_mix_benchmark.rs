@@ -61,18 +61,15 @@ fn main() -> Result<(), Box<dyn Error>> {
             .first()
             .ok_or("candidate missing")?
             .score;
-        let manifest = build_offline_render_manifest(
-            score,
-            &PlaybackOptions::default(),
-            &OfflineRenderRequest {
-                sample_rate_hz: 22_050,
-                channels: 2,
-                release_tail_millis: 1_000,
-                provider_identity: Some("acorde-rustysynth-sf2-v1".into()),
-                asset_identity: Some(sha(SF2)),
-                ..Default::default()
-            },
-        )?;
+        let manifest = build_offline_render_manifest(score, &PlaybackOptions::default(), &{
+            let mut value = OfflineRenderRequest::default();
+            value.sample_rate_hz = 22_050;
+            value.channels = 2;
+            value.release_tail_millis = 1_000;
+            value.provider_identity = Some("acorde-rustysynth-sf2-v1".into());
+            value.asset_identity = Some(sha(SF2));
+            value
+        })?;
         let kick_part_index = score
             .parts
             .iter()

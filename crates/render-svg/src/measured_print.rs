@@ -8,6 +8,7 @@ use acorde_layout::{
 };
 
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum MeasuredEngravingError {
     #[error("font outlining failed: {0}")]
     Outline(#[from] crate::OutlineTextError),
@@ -33,6 +34,7 @@ pub enum MeasuredEngravingError {
 
 /// Page SVGs and the exact physical layout that generated them.
 #[derive(Debug, serde::Serialize)]
+#[non_exhaustive]
 pub struct MeasuredPrintOutput {
     pub layout: PrintLayoutResult,
     pub pages: Vec<String>,
@@ -66,6 +68,7 @@ pub fn engrave_print_pages(
                 .ok_or(MeasuredEngravingError::InvalidPart)?;
             &selected
         }
+        _ => score,
     };
     let font = TextFont::for_print(font_bytes)?;
     // Staff lines stay inside the configured margins. Ink outside the outer

@@ -70,6 +70,7 @@ impl Default for LayoutConfig {
 
 /// A resolved span between two note addresses.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum SpanMark {
     Hairpin {
         kind: HairpinKind,
@@ -104,6 +105,21 @@ pub enum SpanMark {
     },
 }
 
+impl SpanMark {
+    /// Returns the first and last note addresses covered by this span.
+    pub fn endpoints(&self) -> (&NoteAddr, &NoteAddr) {
+        match self {
+            SpanMark::Hairpin { start, end, .. }
+            | SpanMark::Ottava { start, end, .. }
+            | SpanMark::Pedal { start, end }
+            | SpanMark::Slur { start, end }
+            | SpanMark::TrillLine { start, end }
+            | SpanMark::Glissando { start, end }
+            | SpanMark::Harmony { start, end, .. } => (start, end),
+        }
+    }
+}
+
 /// One horizontal row (system) of measures.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RowLayout {
@@ -131,6 +147,7 @@ pub struct ConcertKeyOverride {
 /// Consumers (e.g. VexFlow) use this to explicitly specify beam groupings rather than
 /// relying on automatic detection, which can produce incorrect results for complex rhythms.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct BeamGroup {
     pub part: usize,
     pub staff: usize,
@@ -145,6 +162,7 @@ pub struct BeamGroup {
 /// `note_indices` are 0-based positions within the voice. `actual_notes` and `normal_notes`
 /// mirror [`TupletInfo`] for direct use in VexFlow tuplet rendering.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct TupletGroup {
     pub part: usize,
     pub staff: usize,
@@ -164,6 +182,7 @@ pub struct TupletGroup {
 /// in the immediately preceding measure and the renderer needs to remind the
 /// performer that the alteration no longer applies.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct CourtesyAccidental {
     pub part: usize,
     pub staff: usize,
@@ -188,6 +207,7 @@ pub struct CourtesyAccidental {
 /// `(part, staff, measure, voice, note_index, pitch_index)`, the mandatory mark takes
 /// precedence: renderers should draw it plain and suppress the courtesy parentheses.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AccidentalMark {
     pub part: usize,
     pub staff: usize,
@@ -202,6 +222,7 @@ pub struct AccidentalMark {
 
 /// The result of a layout pass.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct LayoutResult {
     /// Maps each visual column index to a physical measure index.
     ///
@@ -275,6 +296,7 @@ pub struct LayoutResult {
 
 /// Mapping from a stable canonical voice slot to its original MusicXML voice number.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct SourceVoiceAddress {
     pub part: usize,
     pub staff: usize,

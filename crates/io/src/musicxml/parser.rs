@@ -420,17 +420,14 @@ fn apply_spanner_event(
                 address.note,
             )
             .to_lowercase();
-            score.spanners.push(NotationSpanner {
-                id,
-                kind: event.kind,
-                start: open.start,
-                end: address,
-                number: Some(event.number),
-                line_type: event.line_type.or(open.line_type),
-                text: event.text.or(open.text),
-                placement: event.placement.or(open.placement),
-                ottava_size: event.ottava_size.or(open.ottava_size),
-                ottava_type: None,
+            score.spanners.push({
+                let mut value = NotationSpanner::new(id, event.kind, open.start, address);
+                value.number = Some(event.number);
+                value.line_type = event.line_type.or(open.line_type);
+                value.text = event.text.or(open.text);
+                value.placement = event.placement.or(open.placement);
+                value.ottava_size = event.ottava_size.or(open.ottava_size);
+                value
             });
         }
     }
@@ -2178,26 +2175,25 @@ pub(crate) fn parse_musicxml_collecting(
                                     })
                                 });
                                 if let Some(end) = end {
-                                    score.spanners.push(NotationSpanner {
-                                        id: format!("musicxml-hairpin-{}", score.spanners.len()),
-                                        kind: match record.kind {
-                                            HairpinKind::Crescendo => {
-                                                NotationSpannerKind::HairpinCrescendo
-                                            }
-                                            HairpinKind::Decrescendo => {
-                                                NotationSpannerKind::HairpinDecrescendo
-                                            }
-                                        },
-                                        start: record.start,
-                                        end,
-                                        number: Some(record.number),
-                                        line_type: None,
-                                        text: None,
-                                        placement: record.above.map(|above| {
+                                    score.spanners.push({
+                                        let mut value = NotationSpanner::new(
+                                            format!("musicxml-hairpin-{}", score.spanners.len()),
+                                            match record.kind {
+                                                HairpinKind::Crescendo => {
+                                                    NotationSpannerKind::HairpinCrescendo
+                                                }
+                                                HairpinKind::Decrescendo => {
+                                                    NotationSpannerKind::HairpinDecrescendo
+                                                }
+                                            },
+                                            record.start,
+                                            end,
+                                        );
+                                        value.number = Some(record.number);
+                                        value.placement = record.above.map(|above| {
                                             if above { "above" } else { "below" }.to_string()
-                                        }),
-                                        ottava_size: None,
-                                        ottava_type: None,
+                                        });
+                                        value
                                     });
                                 }
                             }
@@ -2267,14 +2263,12 @@ pub(crate) fn parse_musicxml_collecting(
                             part_percussion
                                 .entry(score_part_id.clone())
                                 .or_default()
-                                .push(PercussionInstrument {
-                                    id: score_instrument_id.clone(),
-                                    name: score_instrument_name.take(),
-                                    midi_unpitched: score_instrument_key,
-                                    staff_position: None,
-                                    notehead: None,
-                                    preferred_voice: None,
-                                    techniques: Vec::new(),
+                                .push({
+                                    let mut value = PercussionInstrument::default();
+                                    value.id = score_instrument_id.clone();
+                                    value.name = score_instrument_name.take();
+                                    value.midi_unpitched = score_instrument_key;
+                                    value
                                 });
                         }
                         in_score_instrument = false;
@@ -2517,21 +2511,18 @@ pub(crate) fn parse_musicxml_collecting(
                             } else {
                                 Some(build_note_name(&harmony_bass_step, harmony_bass_alter))
                             };
-                            pending_chord = Some(ChordSymbol {
-                                root,
-                                kind: harmony_kind.clone(),
-                                bass,
-                                placement: harmony_placement.take(),
-                                extender: false,
-                                harmonic_degree: None,
-                                harmony_function: harmony_function.take(),
-                                harmony_type: None,
-                                chord_ref: None,
-                                written: (harmony_written
+                            pending_chord = Some({
+                                let mut value = ChordSymbol::default();
+                                value.root = root;
+                                value.kind = harmony_kind.clone();
+                                value.bass = bass;
+                                value.placement = harmony_placement.take();
+                                value.harmony_function = harmony_function.take();
+                                value.written = (harmony_written
                                     != acorde_core::WrittenHarmony::default())
-                                .then(|| Box::new(std::mem::take(&mut harmony_written))),
-                                range_end: None,
-                                degrees: std::mem::take(&mut harmony_degrees),
+                                .then(|| Box::new(std::mem::take(&mut harmony_written)));
+                                value.degrees = std::mem::take(&mut harmony_degrees);
+                                value
                             });
                         }
                     }
@@ -2576,15 +2567,17 @@ pub(crate) fn parse_musicxml_collecting(
                             figured_bass_text
                                 .push_str(figured_bass_modifier_display(&figured_figure_suffix));
                             figured_extend_types.push(figured_extend_type.clone());
-                            figured_bass_figures.push(FiguredBassFigure {
-                                number: figured_figure_number.clone(),
-                                alter: (!figured_figure_alter.is_empty())
-                                    .then(|| figured_figure_alter.clone()),
-                                prefix: (!figured_figure_prefix.is_empty())
-                                    .then(|| figured_figure_prefix.clone()),
-                                suffix: (!figured_figure_suffix.is_empty())
-                                    .then(|| figured_figure_suffix.clone()),
-                                extender: figured_figure_extender,
+                            figured_bass_figures.push({
+                                let mut value = FiguredBassFigure::default();
+                                value.number = figured_figure_number.clone();
+                                value.alter = (!figured_figure_alter.is_empty())
+                                    .then(|| figured_figure_alter.clone());
+                                value.prefix = (!figured_figure_prefix.is_empty())
+                                    .then(|| figured_figure_prefix.clone());
+                                value.suffix = (!figured_figure_suffix.is_empty())
+                                    .then(|| figured_figure_suffix.clone());
+                                value.extender = figured_figure_extender;
+                                value
                             });
                         }
                         in_figured_figure = false;
@@ -2595,25 +2588,24 @@ pub(crate) fn parse_musicxml_collecting(
                     }
                     "figured-bass" => {
                         if !figured_bass_figures.is_empty() {
-                            pending_figured_groups.push(FiguredBassGroup {
-                                voice: 0,
-                                position_beats: figured_bass_offset_beats,
-                                duration_beats: figured_bass_duration,
-                                figures: std::mem::take(&mut figured_bass_figures),
-                                extend_types: figured_extend_types.clone(),
+                            pending_figured_groups.push({
+                                let mut value = FiguredBassGroup::default();
+                                value.voice = 0;
+                                value.position_beats = figured_bass_offset_beats;
+                                value.duration_beats = figured_bass_duration;
+                                value.figures = std::mem::take(&mut figured_bass_figures);
+                                value.extend_types = figured_extend_types.clone();
+                                value
                             });
                         }
                         if !figured_bass_text.trim().is_empty() {
-                            pending_figured_texts.push(StyledText {
-                                enclosure: None,
-                                position_beats: Some(figured_bass_offset_beats),
-                                style: TextStyle::FiguredBass,
-                                text: figured_bass_text.trim().to_string(),
-                                placement: None,
-                                offset_x: None,
-                                offset_y: None,
-                                relative_x: None,
-                                relative_y: None,
+                            pending_figured_texts.push({
+                                let mut value = StyledText::new(
+                                    TextStyle::FiguredBass,
+                                    figured_bass_text.trim().to_string(),
+                                );
+                                value.position_beats = Some(figured_bass_offset_beats);
+                                value
                             });
                         }
                         figured_bass_offset_beats += figured_bass_duration.unwrap_or(0.0);
@@ -2701,12 +2693,12 @@ pub(crate) fn parse_musicxml_collecting(
                                 before: metronome_words_before.clone(),
                                 after: String::new(),
                             });
-                            pending_metronome = Some(MetronomeMark {
-                                beat_unit,
-                                beat_unit_dots: metronome_dots,
-                                per_minute: numeric.unwrap_or(0),
-                                parentheses: metronome_parentheses,
-                                written,
+                            pending_metronome = Some({
+                                let mut value = MetronomeMark::new(beat_unit, numeric.unwrap_or(0));
+                                value.beat_unit_dots = metronome_dots;
+                                value.parentheses = metronome_parentheses;
+                                value.written = written;
+                                value
                             });
                         } else {
                             tolerated.push(crate::Diagnostic::warning(
@@ -2791,16 +2783,17 @@ pub(crate) fn parse_musicxml_collecting(
                                         if m.tempo_text.is_none() {
                                             m.tempo_text = Some(text.clone());
                                         }
-                                        m.texts.push(StyledText {
-                                            enclosure: pending_words_enclosure.clone(),
-                                            position_beats: pending_direction_position_beats,
-                                            style: TextStyle::Generic,
-                                            text,
-                                            placement: pending_direction_placement.clone(),
-                                            offset_x: pending_direction_offset_x,
-                                            offset_y: pending_direction_offset_y,
-                                            relative_x: pending_direction_relative_x,
-                                            relative_y: pending_direction_relative_y,
+                                        m.texts.push({
+                                            let mut value =
+                                                StyledText::new(TextStyle::Generic, text);
+                                            value.enclosure = pending_words_enclosure.clone();
+                                            value.position_beats = pending_direction_position_beats;
+                                            value.placement = pending_direction_placement.clone();
+                                            value.offset_x = pending_direction_offset_x;
+                                            value.offset_y = pending_direction_offset_y;
+                                            value.relative_x = pending_direction_relative_x;
+                                            value.relative_y = pending_direction_relative_y;
+                                            value
                                         });
                                     }
                                 } else if !has_navigation
@@ -2809,32 +2802,34 @@ pub(crate) fn parse_musicxml_collecting(
                                     if m.expression_text.is_none() {
                                         m.expression_text = Some(text.clone());
                                     }
-                                    m.texts.push(StyledText {
-                                        enclosure: pending_words_enclosure.clone(),
-                                        position_beats: pending_direction_position_beats,
-                                        style: TextStyle::Expression,
-                                        text,
-                                        placement: pending_direction_placement.clone(),
-                                        offset_x: pending_direction_offset_x,
-                                        offset_y: pending_direction_offset_y,
-                                        relative_x: pending_direction_relative_x,
-                                        relative_y: pending_direction_relative_y,
+                                    m.texts.push({
+                                        let mut value =
+                                            StyledText::new(TextStyle::Expression, text);
+                                        value.enclosure = pending_words_enclosure.clone();
+                                        value.position_beats = pending_direction_position_beats;
+                                        value.placement = pending_direction_placement.clone();
+                                        value.offset_x = pending_direction_offset_x;
+                                        value.offset_y = pending_direction_offset_y;
+                                        value.relative_x = pending_direction_relative_x;
+                                        value.relative_y = pending_direction_relative_y;
+                                        value
                                     });
                                 }
                                 if let Some(reh) = pending_rehearsal.take() {
                                     if m.rehearsal.is_none() {
                                         m.rehearsal = Some(reh.clone());
                                     }
-                                    m.texts.push(StyledText {
-                                        enclosure: pending_rehearsal_enclosure.clone(),
-                                        position_beats: pending_direction_position_beats,
-                                        style: TextStyle::RehearsalMark,
-                                        text: reh,
-                                        placement: pending_direction_placement.clone(),
-                                        offset_x: pending_direction_offset_x,
-                                        offset_y: pending_direction_offset_y,
-                                        relative_x: pending_direction_relative_x,
-                                        relative_y: pending_direction_relative_y,
+                                    m.texts.push({
+                                        let mut value =
+                                            StyledText::new(TextStyle::RehearsalMark, reh);
+                                        value.enclosure = pending_rehearsal_enclosure.clone();
+                                        value.position_beats = pending_direction_position_beats;
+                                        value.placement = pending_direction_placement.clone();
+                                        value.offset_x = pending_direction_offset_x;
+                                        value.offset_y = pending_direction_offset_y;
+                                        value.relative_x = pending_direction_relative_x;
+                                        value.relative_y = pending_direction_relative_y;
+                                        value
                                     });
                                 }
                             }
@@ -2842,19 +2837,16 @@ pub(crate) fn parse_musicxml_collecting(
                         if let Some(pi) = part_index {
                             let mi = score.parts[pi].staves[0].measures.len().saturating_sub(1);
                             for (down, number, hide_sign) in pending_timed_pedals.drain(..) {
-                                timed_pedal_events.push((
-                                    pi,
-                                    pending_direction_staff,
-                                    mi,
-                                    acorde_core::TimedPedalDirection {
-                                        position_beats: pending_direction_position_beats
-                                            .unwrap_or(0.0),
-                                        down,
-                                        number,
-                                        hide_sign,
-                                        placement: pending_direction_placement.clone(),
-                                    },
-                                ));
+                                timed_pedal_events.push((pi, pending_direction_staff, mi, {
+                                    let mut value = acorde_core::TimedPedalDirection::default();
+                                    value.position_beats =
+                                        pending_direction_position_beats.unwrap_or(0.0);
+                                    value.down = down;
+                                    value.number = number;
+                                    value.hide_sign = hide_sign;
+                                    value.placement = pending_direction_placement.clone();
+                                    value
+                                }));
                             }
                         }
                         if let (Some(dynamic), Some(pi)) =
@@ -5825,9 +5817,10 @@ mod tests {
         let manifest = acorde_core::build_offline_render_manifest(
             &score,
             &acorde_core::PlaybackOptions::default(),
-            &acorde_core::OfflineRenderRequest {
-                sample_rate_hz: 16_000,
-                ..Default::default()
+            &{
+                let mut value = acorde_core::OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value
             },
         )
         .unwrap();
@@ -5876,9 +5869,10 @@ mod tests {
         let manifest = acorde_core::build_offline_render_manifest(
             &score,
             &acorde_core::PlaybackOptions::default(),
-            &acorde_core::OfflineRenderRequest {
-                sample_rate_hz: 16_000,
-                ..Default::default()
+            &{
+                let mut value = acorde_core::OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value
             },
         )
         .unwrap();

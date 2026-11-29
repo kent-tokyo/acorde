@@ -371,6 +371,7 @@ pub use model::validate::{
 pub const SCORE_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     #[error("part index {0} out of range")]
     PartNotFound(usize),

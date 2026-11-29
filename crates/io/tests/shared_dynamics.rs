@@ -79,15 +79,17 @@ fn shared_marks_and_hairpins_can_be_selected_independently() {
     };
     let defaults = PlaybackOptions::default();
     assert_eq!(lower_velocity(&defaults), vec![64; 8]);
-    let mark_only = PlaybackOptions {
-        shared_dynamics: vec![addr(0)],
-        ..defaults.clone()
+    let mark_only = {
+        let mut value = defaults.clone();
+        value.shared_dynamics = vec![addr(0)];
+        value
     };
     assert_eq!(lower_velocity(&mark_only), vec![48; 8]);
-    let shared = PlaybackOptions {
-        shared_dynamics: vec![addr(0), addr(3)],
-        shared_hairpins: vec![addr(0)],
-        ..defaults
+    let shared = {
+        let mut value = defaults;
+        value.shared_dynamics = vec![addr(0), addr(3)];
+        value.shared_hairpins = vec![addr(0)];
+        value
     };
     assert_eq!(
         lower_velocity(&shared),
@@ -121,15 +123,16 @@ fn a_shared_mark_does_not_make_later_staff_specific_marks_shared() {
     flute.measures.push(flute_bar);
     other_part.staves.push(flute);
     score.parts.push(other_part);
-    let options = PlaybackOptions {
-        shared_dynamics: vec![NoteAddr {
+    let options = {
+        let mut value = PlaybackOptions::default();
+        value.shared_dynamics = vec![NoteAddr {
             part: 0,
             staff: 0,
             measure: 0,
             voice: 0,
             note: 0,
-        }],
-        ..Default::default()
+        }];
+        value
     };
     let events = to_playback_events(&score, &options);
     let velocities = |staff| {
@@ -174,15 +177,16 @@ fn simultaneous_staff_specific_mark_overrides_a_shared_mark() {
     measure.voices[0][0].dynamic = Some(Dynamic::P);
     lower.measures.push(measure);
     score.parts[0].staves.push(lower);
-    let options = PlaybackOptions {
-        shared_dynamics: vec![NoteAddr {
+    let options = {
+        let mut value = PlaybackOptions::default();
+        value.shared_dynamics = vec![NoteAddr {
             part: 0,
             staff: 1,
             measure: 0,
             voice: 0,
             note: 0,
-        }],
-        ..Default::default()
+        }];
+        value
     };
     let events = to_playback_events(&score, &options);
     let staff_velocities = |staff| {
@@ -217,15 +221,16 @@ fn overlapping_local_hairpin_overrides_shared_hairpin() {
     measure.voices[0][2].hairpin_end = true;
     lower.measures.push(measure);
     score.parts[0].staves.push(lower);
-    let options = PlaybackOptions {
-        shared_hairpins: vec![NoteAddr {
+    let options = {
+        let mut value = PlaybackOptions::default();
+        value.shared_hairpins = vec![NoteAddr {
             part: 0,
             staff: 1,
             measure: 0,
             voice: 0,
             note: 0,
-        }],
-        ..Default::default()
+        }];
+        value
     };
     let events = to_playback_events(&score, &options);
     let staff_velocities = |staff| {

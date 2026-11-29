@@ -194,20 +194,24 @@ pub(crate) fn render_measure_semantic_annotations(
                         .map(|(l, t, w, h)| (l * space, t * space, w * space, h * space))
                         .unwrap_or((-width / 2.0, -size * space, width, 1.25 * size * space));
                     owner.push(
-                        GlyphPlacement {
-                            resource_key: format!(
+                        {
+                            let mut value = GlyphPlacement::default();
+                            value.resource_key = format!(
                                 "{class}:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}"
-                            ),
-                            metrics: GlyphMetrics {
-                                advance_mm: 0.0,
-                                left_mm: left,
-                                top_mm: top,
-                                width_mm: width,
-                                height_mm: height,
-                            },
-                            x_mm: x,
-                            y_mm: y,
-                            priority,
+                            );
+                            value.metrics = {
+                                let mut value = GlyphMetrics::default();
+                                value.advance_mm = 0.0;
+                                value.left_mm = left;
+                                value.top_mm = top;
+                                value.width_mm = width;
+                                value.height_mm = height;
+                                value
+                            };
+                            value.x_mm = x;
+                            value.y_mm = y;
+                            value.priority = priority;
+                            value
                         },
                         GlyphCollisionClass::Annotation,
                         if above {
@@ -241,27 +245,30 @@ pub(crate) fn render_measure_semantic_annotations(
                     lyric_char_width_u,
                 ) * space;
                 owner.push(
-                    GlyphPlacement {
-                        resource_key: format!(
-                            "lyric:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}"
-                        ),
-                        metrics: GlyphMetrics {
-                            advance_mm: 0.0,
-                            left_mm: -width / 2.0,
-                            top_mm: -lyric_font_size_u * space,
-                            width_mm: width,
-                            height_mm: 1.25 * lyric_font_size_u * space,
-                        },
-                        x_mm: x,
-                        y_mm: if lyric.placement_above == Some(true)
+                    {
+                        let mut value = GlyphPlacement::default();
+                        value.resource_key =
+                            format!("lyric:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}");
+                        value.metrics = {
+                            let mut value = GlyphMetrics::default();
+                            value.advance_mm = 0.0;
+                            value.left_mm = -width / 2.0;
+                            value.top_mm = -lyric_font_size_u * space;
+                            value.width_mm = width;
+                            value.height_mm = 1.25 * lyric_font_size_u * space;
+                            value
+                        };
+                        value.x_mm = x;
+                        value.y_mm = if lyric.placement_above == Some(true)
                             && crate::render::measured_print_active()
                         {
                             band.lyric_above_baseline_y
                                 .unwrap_or(band.top_y - 8.0 * space)
                         } else {
                             lyric_baseline
-                        },
-                        priority: 1,
+                        };
+                        value.priority = 1;
+                        value
                     },
                     GlyphCollisionClass::Annotation,
                     if lyric.placement_above == Some(true) && crate::render::measured_print_active()
@@ -290,20 +297,23 @@ pub(crate) fn render_measure_semantic_annotations(
                     let verse_offset =
                         crate::render::lyric_verse_spacing_u() * f32::from(entry.verse - 1);
                     owner.push(
-                        GlyphPlacement {
-                            resource_key: format!(
+                        {
+                            let mut value = GlyphPlacement::default();
+                            value.resource_key = format!(
                                 "lyric:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}:verse{}",
                                 entry.verse
-                            ),
-                            metrics: GlyphMetrics {
-                                advance_mm: 0.0,
-                                left_mm: -width / 2.0,
-                                top_mm: -lyric_font_size_u * space,
-                                width_mm: width,
-                                height_mm: 1.25 * lyric_font_size_u * space,
-                            },
-                            x_mm: x,
-                            y_mm: if entry.lyric.placement_above == Some(true)
+                            );
+                            value.metrics = {
+                                let mut value = GlyphMetrics::default();
+                                value.advance_mm = 0.0;
+                                value.left_mm = -width / 2.0;
+                                value.top_mm = -lyric_font_size_u * space;
+                                value.width_mm = width;
+                                value.height_mm = 1.25 * lyric_font_size_u * space;
+                                value
+                            };
+                            value.x_mm = x;
+                            value.y_mm = if entry.lyric.placement_above == Some(true)
                                 && crate::render::measured_print_active()
                             {
                                 band.lyric_above_baseline_y
@@ -311,8 +321,9 @@ pub(crate) fn render_measure_semantic_annotations(
                                     - verse_offset * space
                             } else {
                                 lyric_baseline + verse_offset * space
-                            },
-                            priority: 1,
+                            };
+                            value.priority = 1;
+                            value
                         },
                         GlyphCollisionClass::Annotation,
                         if entry.lyric.placement_above == Some(true)
@@ -358,20 +369,24 @@ pub(crate) fn render_measure_semantic_annotations(
                         direction: if above { -1.0 } else { 1.0 },
                     });
                     owner.push(
-                        GlyphPlacement {
-                            resource_key: format!(
+                        {
+                            let mut value = GlyphPlacement::default();
+                            value.resource_key = format!(
                                 "articulation:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}:{articulation_idx}"
-                            ),
-                            metrics: GlyphMetrics {
-                                advance_mm: 0.0,
-                                left_mm: -0.48 * space,
-                                top_mm: -0.48 * space,
-                                width_mm: 0.96 * space,
-                                height_mm: 0.96 * space,
-                            },
-                            x_mm: x,
-                            y_mm: y,
-                            priority: 1,
+                            );
+                            value.metrics = {
+                                let mut value = GlyphMetrics::default();
+                                value.advance_mm = 0.0;
+                                value.left_mm = -0.48 * space;
+                                value.top_mm = -0.48 * space;
+                                value.width_mm = 0.96 * space;
+                                value.height_mm = 0.96 * space;
+                                value
+                            };
+                            value.x_mm = x;
+                            value.y_mm = y;
+                            value.priority = 1;
+                            value
                         },
                         GlyphCollisionClass::Annotation,
                         if !stem_up {
@@ -409,6 +424,7 @@ pub(crate) fn render_measure_semantic_annotations(
                             dynamic.to_musicxml_str().to_owned()
                         }
                         acorde_core::DynamicDirectionComponent::Text(text) => text.clone(),
+                        _ => String::new(),
                     })
                     .collect::<Vec<_>>()
                     .join(" ")
@@ -433,18 +449,23 @@ pub(crate) fn render_measure_semantic_annotations(
                 italic: true,
             });
             owner.push(
-                GlyphPlacement {
-                    resource_key: format!("timed-dynamic:{part}:{staff}:{measure_idx}:{index}"),
-                    metrics: GlyphMetrics {
-                        advance_mm: 0.0,
-                        left_mm: -width / 2.0,
-                        top_mm: -crate::render::annotation_font_size_u() * space,
-                        width_mm: width,
-                        height_mm: 1.25 * crate::render::annotation_font_size_u() * space,
-                    },
-                    x_mm: x,
-                    y_mm: y,
-                    priority: 1,
+                {
+                    let mut value = GlyphPlacement::default();
+                    value.resource_key =
+                        format!("timed-dynamic:{part}:{staff}:{measure_idx}:{index}");
+                    value.metrics = {
+                        let mut value = GlyphMetrics::default();
+                        value.advance_mm = 0.0;
+                        value.left_mm = -width / 2.0;
+                        value.top_mm = -crate::render::annotation_font_size_u() * space;
+                        value.width_mm = width;
+                        value.height_mm = 1.25 * crate::render::annotation_font_size_u() * space;
+                        value
+                    };
+                    value.x_mm = x;
+                    value.y_mm = y;
+                    value.priority = 1;
+                    value
                 },
                 GlyphCollisionClass::Annotation,
                 if above {

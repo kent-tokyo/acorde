@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum StructurePolicy {
     /// Require identical part, staff and measure structure before matching by index.
     Strict,
@@ -54,6 +55,7 @@ impl Default for MusicalComparisonOptions {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum MusicalChangeKind {
     Added,
     Removed,
@@ -61,6 +63,7 @@ pub enum MusicalChangeKind {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct MusicalChange {
     pub kind: MusicalChangeKind,
     pub reference: Option<NoteAddr>,

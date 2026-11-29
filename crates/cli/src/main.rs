@@ -1583,6 +1583,7 @@ fn print_conversion_diagnostics(phase: &str, diagnostics: &[Diagnostic]) {
             DiagnosticSeverity::Info => "info",
             DiagnosticSeverity::Warning => "warning",
             DiagnosticSeverity::Error => "error",
+            _ => "info",
         };
         let location = diagnostic
             .source_location
@@ -2007,6 +2008,7 @@ fn cmd_validate(input: &Path) -> Result<(), String> {
                 instrument_range.0,
                 instrument_range.1
             ),
+            other => eprintln!("warning: {other:?}"),
         }
     }
     if report.errors.is_empty() {
@@ -2301,6 +2303,7 @@ fn cmd_validate(input: &Path) -> Result<(), String> {
                     address.voice + 1,
                     address.note + 1
                 ),
+                other => eprintln!("{other:?}"),
             }
         }
         std::process::exit(1);
@@ -2333,13 +2336,15 @@ fn cmd_tab_position(
         }
         Some(TabPosition { string, fret })
     };
-    let command = Command::SetTabPosition(SetTabPositionCmd {
-        part_index: part,
-        staff_index: staff,
-        measure_index: measure,
-        voice,
-        note_index: note,
-        position,
+    let command = Command::SetTabPosition({
+        let mut value = SetTabPositionCmd::default();
+        value.part_index = part;
+        value.staff_index = staff;
+        value.measure_index = measure;
+        value.voice = voice;
+        value.note_index = note;
+        value.position = position;
+        value
     });
     let mut engine = ScoreEngine::new();
     engine
@@ -2435,9 +2440,10 @@ fn cmd_tab_performance_report(
     fail_on_diagnostics: bool,
 ) -> Result<(), String> {
     let score = parse_score(input)?;
-    let options = PlaybackOptions {
-        bpm_override: bpm,
-        ..PlaybackOptions::default()
+    let options = {
+        let mut value = PlaybackOptions::default();
+        value.bpm_override = bpm;
+        value
     };
     let report = acorde_core::project_tablature_performance(&score, &options)
         .map_err(|e| format!("tablature performance projection failed: {e}"))?;
@@ -2487,24 +2493,26 @@ fn cmd_audio_render(
         })
         .transpose()?;
     let score = parse_score(input)?;
-    let request = acorde_core::OfflineRenderRequest {
-        sample_rate_hz: options.sample_rate,
-        channels: options.channels,
-        release_tail_millis: options.release_tail_ms,
-        provider_identity: Some(if options.full_sf2 {
+    let request = {
+        let mut value = acorde_core::OfflineRenderRequest::default();
+        value.sample_rate_hz = options.sample_rate;
+        value.channels = options.channels;
+        value.release_tail_millis = options.release_tail_ms;
+        value.provider_identity = Some(if options.full_sf2 {
             "acorde-rustysynth-sf2-v1".to_string()
         } else {
             "acorde-native-sf2-v1".to_string()
-        }),
-        ..acorde_core::OfflineRenderRequest::default()
+        });
+        value
     };
-    let playback_options = PlaybackOptions {
-        realization_profile: if options.realize_ornaments {
+    let playback_options = {
+        let mut value = PlaybackOptions::default();
+        value.realization_profile = if options.realize_ornaments {
             acorde_core::PlaybackRealizationProfile::OrnamentArpeggioV1
         } else {
             acorde_core::PlaybackRealizationProfile::Authored
-        },
-        ..PlaybackOptions::default()
+        };
+        value
     };
     let manifest = acorde_core::build_offline_render_manifest(&score, &playback_options, &request)
         .map_err(|error| format!("cannot schedule audio: {error}"))?;
@@ -2577,10 +2585,11 @@ fn playback_report_events(
     {
         return Err("--loop-start must not exceed --loop-end".to_string());
     }
-    let mut options = PlaybackOptions {
-        bpm_override: bpm,
-        loop_region: loop_start.zip(loop_end),
-        ..PlaybackOptions::default()
+    let mut options = {
+        let mut value = PlaybackOptions::default();
+        value.bpm_override = bpm;
+        value.loop_region = loop_start.zip(loop_end);
+        value
     };
     if let Some(multiplier) = fermata_multiplier {
         if !multiplier.is_finite() || !(0.0..=16.0).contains(&multiplier) {

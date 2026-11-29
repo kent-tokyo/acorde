@@ -2206,6 +2206,7 @@ fn articulation_metadata_name(articulation: &acorde_core::Articulation) -> Strin
         acorde_core::Articulation::Plop => "plop".to_owned(),
         acorde_core::Articulation::Doit => "doit".to_owned(),
         acorde_core::Articulation::Falloff => "falloff".to_owned(),
+        _ => "articulation".to_owned(),
     }
 }
 
@@ -2424,21 +2425,23 @@ fn resolve_annotation_collisions(
     }
     let mut placements = selected
         .iter()
-        .map(
-            |(_, id, x, y, metrics, policy)| acorde_layout::GlyphPlacement {
-                resource_key: id.clone(),
-                metrics: acorde_layout::GlyphMetrics {
-                    advance_mm: 0.0,
-                    left_mm: metrics.left_px,
-                    top_mm: metrics.top_px,
-                    width_mm: metrics.width_px,
-                    height_mm: metrics.height_px,
-                },
-                x_mm: *x,
-                y_mm: *y,
-                priority: policy.priority,
-            },
-        )
+        .map(|(_, id, x, y, metrics, policy)| {
+            let mut value = acorde_layout::GlyphPlacement::default();
+            value.resource_key = id.clone();
+            value.metrics = {
+                let mut value = acorde_layout::GlyphMetrics::default();
+                value.advance_mm = 0.0;
+                value.left_mm = metrics.left_px;
+                value.top_mm = metrics.top_px;
+                value.width_mm = metrics.width_px;
+                value.height_mm = metrics.height_px;
+                value
+            };
+            value.x_mm = *x;
+            value.y_mm = *y;
+            value.priority = policy.priority;
+            value
+        })
         .collect::<Vec<_>>();
     let classes = selected
         .iter()
@@ -2685,15 +2688,7 @@ fn validate_layout_references(
         }
     }
     for span in &layout.spans {
-        let (start, end) = match span {
-            SpanMark::Hairpin { start, end, .. }
-            | SpanMark::Ottava { start, end, .. }
-            | SpanMark::Pedal { start, end }
-            | SpanMark::Slur { start, end }
-            | SpanMark::TrillLine { start, end }
-            | SpanMark::Glissando { start, end }
-            | SpanMark::Harmony { start, end, .. } => (start, end),
-        };
+        let (start, end) = span.endpoints();
         if !valid_note(
             start.part,
             start.staff,
@@ -2873,6 +2868,7 @@ fn write_group_connector(
         acorde_core::PartGroupSymbol::Square => "square",
         acorde_core::PartGroupSymbol::Brace => "brace",
         acorde_core::PartGroupSymbol::Line => "line",
+        _ => "none",
     };
     let path = match symbol {
         acorde_core::PartGroupSymbol::Brace => format!(
@@ -2932,6 +2928,7 @@ fn write_group_connector(
             acorde_core::PartGroupSymbol::Square => 0.16 * space,
             acorde_core::PartGroupSymbol::Brace => 0.15 * space,
             acorde_core::PartGroupSymbol::Line => 0.1 * space,
+            _ => 0.1 * space,
         })
     );
 }
@@ -3678,17 +3675,7 @@ pub(crate) fn measure_text_entries(measure: &Measure) -> Vec<StyledText> {
         {
             continue;
         }
-        entries.push(StyledText {
-            enclosure: None,
-            position_beats: None,
-            style,
-            text: text.to_owned(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        });
+        entries.push(StyledText::new(style, text.to_owned()));
     }
     if measure.figured_bass_groups.is_empty() {
         if let Some(text) = figured_bass_display_text(measure)
@@ -3696,16 +3683,10 @@ pub(crate) fn measure_text_entries(measure: &Measure) -> Vec<StyledText> {
                 .iter()
                 .any(|entry| entry.style == TextStyle::FiguredBass && entry.text == text)
         {
-            entries.push(StyledText {
-                enclosure: None,
-                position_beats: None,
-                style: TextStyle::FiguredBass,
-                text,
-                placement: Some("below".to_owned()),
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
+            entries.push({
+                let mut value = StyledText::new(TextStyle::FiguredBass, text);
+                value.placement = Some("below".to_owned());
+                value
             });
         }
     } else {
@@ -3726,32 +3707,25 @@ pub(crate) fn measure_text_entries(measure: &Measure) -> Vec<StyledText> {
             }) {
                 used[index] = true;
             } else {
-                entries.push(StyledText {
-                    enclosure: None,
-                    position_beats: Some(group.position_beats),
-                    style: TextStyle::FiguredBass,
-                    text,
-                    placement: Some("below".to_owned()),
-                    offset_x: None,
-                    offset_y: None,
-                    relative_x: None,
-                    relative_y: None,
+                entries.push({
+                    let mut value = StyledText::new(TextStyle::FiguredBass, text);
+                    value.position_beats = Some(group.position_beats);
+                    value.placement = Some("below".to_owned());
+                    value
                 });
                 used.push(true);
             }
         }
     }
     for pedal in measure.timed_pedals.iter().filter(|pedal| !pedal.hide_sign) {
-        entries.push(StyledText {
-            enclosure: None,
-            position_beats: Some(pedal.position_beats),
-            style: TextStyle::Technique,
-            text: if pedal.down { "Ped." } else { "*" }.to_owned(),
-            placement: pedal.placement.clone().or_else(|| Some("below".to_owned())),
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
+        entries.push({
+            let mut value = StyledText::new(
+                TextStyle::Technique,
+                if pedal.down { "Ped." } else { "*" }.to_owned(),
+            );
+            value.position_beats = Some(pedal.position_beats);
+            value.placement = pedal.placement.clone().or_else(|| Some("below".to_owned()));
+            value
         });
     }
     entries
@@ -4009,6 +3983,7 @@ fn write_clef(
             body.push_str(&glyphs::clef_percussion(x, bottom_y, space));
             Ok(1.2 * space)
         }
+        _ => write_clef(body, &Clef::Treble, x, bottom_y, space),
     }
 }
 
@@ -4457,6 +4432,7 @@ fn write_barline(
             ));
             write_repeat_dots(body, x + 0.8 * space, repeat_dot_ranges, space);
         }
+        _ => {}
     }
 }
 
@@ -5204,20 +5180,23 @@ fn render_measure_semantic_annotations(
                         x,
                         italic: true,
                     });
-                    placements.push(acorde_layout::GlyphPlacement {
-                        resource_key: format!(
-                            "{class}:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}"
-                        ),
-                        metrics: acorde_layout::GlyphMetrics {
-                            advance_mm: 0.0,
-                            left_mm: -width / 2.0,
-                            top_mm: -ANNOTATION_FONT_SIZE_U * space,
-                            width_mm: width,
-                            height_mm: 1.25 * ANNOTATION_FONT_SIZE_U * space,
-                        },
-                        x_mm: x,
-                        y_mm: y,
-                        priority,
+                    placements.push({
+                        let mut value = acorde_layout::GlyphPlacement::default();
+                        value.resource_key =
+                            format!("{class}:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}");
+                        value.metrics = {
+                            let mut value = acorde_layout::GlyphMetrics::default();
+                            value.advance_mm = 0.0;
+                            value.left_mm = -width / 2.0;
+                            value.top_mm = -ANNOTATION_FONT_SIZE_U * space;
+                            value.width_mm = width;
+                            value.height_mm = 1.25 * ANNOTATION_FONT_SIZE_U * space;
+                            value
+                        };
+                        value.x_mm = x;
+                        value.y_mm = y;
+                        value.priority = priority;
+                        value
                     });
                     classes.push(acorde_layout::GlyphCollisionClass::Annotation);
                     directions.push(if above {
@@ -5245,21 +5224,25 @@ fn render_measure_semantic_annotations(
                         x,
                         italic: false,
                     });
-                    placements.push(acorde_layout::GlyphPlacement {
-                        resource_key: format!(
+                    placements.push({
+                        let mut value = acorde_layout::GlyphPlacement::default();
+                        value.resource_key = format!(
                             "lyric:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}:verse{}",
                             entry.verse
-                        ),
-                        metrics: acorde_layout::GlyphMetrics {
-                            advance_mm: 0.0,
-                            left_mm: -width / 2.0,
-                            top_mm: -LYRIC_FONT_SIZE_U * space,
-                            width_mm: width,
-                            height_mm: 1.25 * LYRIC_FONT_SIZE_U * space,
-                        },
-                        x_mm: x,
-                        y_mm: anchor_y + (lyric_offset + verse_offset) * space,
-                        priority: 1,
+                        );
+                        value.metrics = {
+                            let mut value = acorde_layout::GlyphMetrics::default();
+                            value.advance_mm = 0.0;
+                            value.left_mm = -width / 2.0;
+                            value.top_mm = -LYRIC_FONT_SIZE_U * space;
+                            value.width_mm = width;
+                            value.height_mm = 1.25 * LYRIC_FONT_SIZE_U * space;
+                            value
+                        };
+                        value.x_mm = x;
+                        value.y_mm = anchor_y + (lyric_offset + verse_offset) * space;
+                        value.priority = 1;
+                        value
                     });
                     classes.push(acorde_layout::GlyphCollisionClass::Annotation);
                     directions.push(acorde_layout::GlyphCollisionDirection::Down);
@@ -5273,20 +5256,23 @@ fn render_measure_semantic_annotations(
                         x,
                         italic: false,
                     });
-                    placements.push(acorde_layout::GlyphPlacement {
-                        resource_key: format!(
-                            "lyric:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}"
-                        ),
-                        metrics: acorde_layout::GlyphMetrics {
-                            advance_mm: 0.0,
-                            left_mm: -width / 2.0,
-                            top_mm: -LYRIC_FONT_SIZE_U * space,
-                            width_mm: width,
-                            height_mm: 1.25 * LYRIC_FONT_SIZE_U * space,
-                        },
-                        x_mm: x,
-                        y_mm: anchor_y + lyric_offset * space,
-                        priority: 1,
+                    placements.push({
+                        let mut value = acorde_layout::GlyphPlacement::default();
+                        value.resource_key =
+                            format!("lyric:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}");
+                        value.metrics = {
+                            let mut value = acorde_layout::GlyphMetrics::default();
+                            value.advance_mm = 0.0;
+                            value.left_mm = -width / 2.0;
+                            value.top_mm = -LYRIC_FONT_SIZE_U * space;
+                            value.width_mm = width;
+                            value.height_mm = 1.25 * LYRIC_FONT_SIZE_U * space;
+                            value
+                        };
+                        value.x_mm = x;
+                        value.y_mm = anchor_y + lyric_offset * space;
+                        value.priority = 1;
+                        value
                     });
                     classes.push(acorde_layout::GlyphCollisionClass::Annotation);
                     directions.push(acorde_layout::GlyphCollisionDirection::Down);
@@ -5305,20 +5291,24 @@ fn render_measure_semantic_annotations(
                         x,
                         direction: if stem_up { -1.0 } else { 1.0 },
                     });
-                    placements.push(acorde_layout::GlyphPlacement {
-                        resource_key: format!(
+                    placements.push({
+                        let mut value = acorde_layout::GlyphPlacement::default();
+                        value.resource_key = format!(
                             "articulation:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}:{articulation_idx}"
-                        ),
-                        metrics: acorde_layout::GlyphMetrics {
-                            advance_mm: 0.0,
-                            left_mm: -0.48 * space,
-                            top_mm: -0.48 * space,
-                            width_mm: 0.96 * space,
-                            height_mm: 0.96 * space,
-                        },
-                        x_mm: x,
-                        y_mm: y,
-                        priority: 1,
+                        );
+                        value.metrics = {
+                            let mut value = acorde_layout::GlyphMetrics::default();
+                            value.advance_mm = 0.0;
+                            value.left_mm = -0.48 * space;
+                            value.top_mm = -0.48 * space;
+                            value.width_mm = 0.96 * space;
+                            value.height_mm = 0.96 * space;
+                            value
+                        };
+                        value.x_mm = x;
+                        value.y_mm = y;
+                        value.priority = 1;
+                        value
                     });
                     classes.push(acorde_layout::GlyphCollisionClass::Annotation);
                     directions.push(if stem_up {
@@ -7471,18 +7461,22 @@ fn render_measure_text(
             acorde_core::TextStyle::ChordSymbol => 1,
             _ => 0,
         };
-        placements.push(acorde_layout::GlyphPlacement {
-            resource_key: format!("measure-text:{part}:{staff}:{measure_idx}:{text_index}"),
-            metrics: acorde_layout::GlyphMetrics {
-                advance_mm: 0.0,
-                left_mm: 0.0,
-                top_mm: -0.78 * space * text_scale,
-                width_mm: text_width,
-                height_mm: 0.9 * space * text_scale,
-            },
-            x_mm: text_x,
-            y_mm: y,
-            priority,
+        placements.push({
+            let mut value = acorde_layout::GlyphPlacement::default();
+            value.resource_key = format!("measure-text:{part}:{staff}:{measure_idx}:{text_index}");
+            value.metrics = {
+                let mut value = acorde_layout::GlyphMetrics::default();
+                value.advance_mm = 0.0;
+                value.left_mm = 0.0;
+                value.top_mm = -0.78 * space * text_scale;
+                value.width_mm = text_width;
+                value.height_mm = 0.9 * space * text_scale;
+                value
+            };
+            value.x_mm = text_x;
+            value.y_mm = y;
+            value.priority = priority;
+            value
         });
         classes.push(class);
         directions.push(if placement_below {
@@ -8257,6 +8251,7 @@ fn note_notation_footprint_u(note: &Note) -> f32 {
             | acorde_core::NoteHead::Cross
             | acorde_core::NoteHead::Slash => 1.25,
             acorde_core::NoteHead::X => 1.0,
+            _ => 1.0,
         }
     };
     let accidental = accidental_footprint_u(note);
@@ -8458,6 +8453,7 @@ fn measure_text_class(style: acorde_core::TextStyle) -> &'static str {
             "acorde-measure-text acorde-measure-text-rehearsal-mark"
         }
         acorde_core::TextStyle::Generic => "acorde-measure-text acorde-measure-text-generic",
+        _ => "acorde-measure-text acorde-measure-text-generic",
     }
 }
 
@@ -8520,15 +8516,7 @@ fn render_all_spans(
     );
     render_ties(body, score, points, measure_lefts, row_edges, space);
     for (span_index, span) in layout.spans.iter().enumerate() {
-        let (start, end) = match span {
-            SpanMark::Hairpin { start, end, .. }
-            | SpanMark::Ottava { start, end, .. }
-            | SpanMark::Pedal { start, end }
-            | SpanMark::Slur { start, end }
-            | SpanMark::TrillLine { start, end }
-            | SpanMark::Glissando { start, end }
-            | SpanMark::Harmony { start, end, .. } => (start, end),
-        };
+        let (start, end) = span.endpoints();
         let (Some(&(x1, y1, up1, row1)), Some(&(x2, y2, up2, row2))) = (
             points.get(&(
                 start.part,
@@ -8561,6 +8549,7 @@ fn render_all_spans(
             SpanMark::TrillLine { .. } => "trill-line",
             SpanMark::Glissando { .. } => "glissando",
             SpanMark::Harmony { .. } => "harmony",
+            _ => "span",
         };
         let slur_above = matches!(span, SpanMark::Slur { .. })
             .then(|| spans::slur_above(score, layout, points, start, end, up1, up2, span_index));
@@ -8911,6 +8900,7 @@ fn render_all_spans(
                 acorde_core::NotationSpannerKind::HairpinCrescendo
                 | acorde_core::NotationSpannerKind::HairpinDecrescendo => "hairpin",
                 acorde_core::NotationSpannerKind::Dashes => "dashes",
+                _ => "spanner",
             };
             let _ = write!(
                 body,
@@ -8953,15 +8943,7 @@ fn resolve_span_lane_offsets(
         collision::fixed_obstacles(resolved_annotation_obstacles);
 
     for (span_index, span) in layout.spans.iter().enumerate() {
-        let (start, end) = match span {
-            SpanMark::Hairpin { start, end, .. }
-            | SpanMark::Ottava { start, end, .. }
-            | SpanMark::Pedal { start, end }
-            | SpanMark::Slur { start, end }
-            | SpanMark::TrillLine { start, end }
-            | SpanMark::Glissando { start, end }
-            | SpanMark::Harmony { start, end, .. } => (start, end),
-        };
+        let (start, end) = span.endpoints();
         let (Some(&(x1, y1, up1, row1)), Some(&(x2, y2, up2, row2))) = (
             points.get(&(
                 start.part,
@@ -8978,18 +8960,22 @@ fn resolve_span_lane_offsets(
             let (baseline, above) = span_lane_baseline(span, anchor_y, stem_up, space);
             keys.push((span_index, row));
             original_y.push(baseline);
-            placements.push(acorde_layout::GlyphPlacement {
-                resource_key: format!("span:{span_index}:{row}"),
-                metrics: acorde_layout::GlyphMetrics {
-                    advance_mm: 0.0,
-                    left_mm: left.min(right),
-                    top_mm: -0.4 * space,
-                    width_mm: (right - left).abs().max(0.1 * space),
-                    height_mm: 0.8 * space,
-                },
-                x_mm: 0.0,
-                y_mm: baseline,
-                priority: 1,
+            placements.push({
+                let mut value = acorde_layout::GlyphPlacement::default();
+                value.resource_key = format!("span:{span_index}:{row}");
+                value.metrics = {
+                    let mut value = acorde_layout::GlyphMetrics::default();
+                    value.advance_mm = 0.0;
+                    value.left_mm = left.min(right);
+                    value.top_mm = -0.4 * space;
+                    value.width_mm = (right - left).abs().max(0.1 * space);
+                    value.height_mm = 0.8 * space;
+                    value
+                };
+                value.x_mm = 0.0;
+                value.y_mm = baseline;
+                value.priority = 1;
+                value
             });
             classes.push(acorde_layout::GlyphCollisionClass::Annotation);
             directions.push(if above {
@@ -9041,6 +9027,7 @@ fn span_lane_baseline(span: &SpanMark, anchor_y: f32, stem_up: bool, space: f32)
         SpanMark::Slur { .. } | SpanMark::TrillLine { .. } | SpanMark::Glissando { .. } => {
             (anchor_y, stem_up)
         }
+        _ => (anchor_y, stem_up),
     }
 }
 
@@ -9756,6 +9743,7 @@ fn render_same_row_span(
                 f(0.07 * space)
             );
         }
+        _ => {}
     }
 }
 
@@ -10347,6 +10335,7 @@ fn render_span_segment(
                 f(0.07 * space)
             );
         }
+        _ => {}
     }
 }
 
@@ -11201,6 +11190,7 @@ fn tab_fret_label(fret: u8, style: acorde_core::TablatureFretMarkStyle) -> Strin
         acorde_core::TablatureFretMarkStyle::Arabic => fret.to_string(),
         acorde_core::TablatureFretMarkStyle::RomanUpper => roman_fret(fret, false),
         acorde_core::TablatureFretMarkStyle::RomanLower => roman_fret(fret, true),
+        _ => fret.to_string(),
     }
 }
 
@@ -11243,6 +11233,7 @@ fn guitar_technique_label(note: &Note) -> Option<String> {
             acorde_core::GuitarTechnique::Slide => "slide".to_owned(),
             acorde_core::GuitarTechnique::HammerOn => "h".to_owned(),
             acorde_core::GuitarTechnique::PullOff => "p".to_owned(),
+            _ => "technique".to_owned(),
         })
 }
 
@@ -11396,18 +11387,22 @@ fn resolve_tab_technique_lane_offsets(
         segments
             .iter()
             .enumerate()
-            .map(|(index, segment)| acorde_layout::GlyphPlacement {
-                resource_key: format!("tab-technique:{index}"),
-                metrics: acorde_layout::GlyphMetrics {
-                    advance_mm: 0.0,
-                    left_mm: segment.start,
-                    top_mm: -0.35 * space,
-                    width_mm: (segment.end - segment.start).abs().max(0.1 * space),
-                    height_mm: 0.7 * space,
-                },
-                x_mm: 0.0,
-                y_mm: original_y[index],
-                priority: 1,
+            .map(|(index, segment)| {
+                let mut value = acorde_layout::GlyphPlacement::default();
+                value.resource_key = format!("tab-technique:{index}");
+                value.metrics = {
+                    let mut value = acorde_layout::GlyphMetrics::default();
+                    value.advance_mm = 0.0;
+                    value.left_mm = segment.start;
+                    value.top_mm = -0.35 * space;
+                    value.width_mm = (segment.end - segment.start).abs().max(0.1 * space);
+                    value.height_mm = 0.7 * space;
+                    value
+                };
+                value.x_mm = 0.0;
+                value.y_mm = original_y[index];
+                value.priority = 1;
+                value
             })
             .collect::<Vec<_>>(),
     );
@@ -11642,6 +11637,7 @@ fn render_tab_technique_segment(
             "pull-off",
         ),
         acorde_core::GuitarTechnique::Bend => return,
+        _ => return,
     };
     if !start.is_finite() || !end.is_finite() || end <= start {
         return;
@@ -12105,6 +12101,7 @@ pub(crate) fn render_articulation(
         acorde_core::Articulation::Trill | acorde_core::Articulation::Tremolo(_) => {
             render_text_articulation(body, articulation, x, y, dir, space);
         }
+        _ => {}
     }
 }
 
@@ -12465,6 +12462,7 @@ fn render_rest(
                 f(space)
             ),
         ),
+        _ => (0, glyphs::rest_quarter(x, mid_y, space)),
     };
     let _ = flags;
     match smufl::rest(duration, x, mid_y, space) {
@@ -13172,16 +13170,13 @@ mod tests {
     #[test]
     fn text_render_reports_when_no_horizontal_gap_remains() {
         let mut measure = acorde_core::Measure::empty(4, 4);
-        measure.texts.push(acorde_core::StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: acorde_core::TextStyle::Expression,
-            text: "a long instruction".into(),
-            placement: Some("above".into()),
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
+        measure.texts.push({
+            let mut value = acorde_core::StyledText::new(
+                acorde_core::TextStyle::Expression,
+                "a long instruction",
+            );
+            value.placement = Some("above".into());
+            value
         });
         let mut svg = String::new();
         let clear = super::render_measure_text(
@@ -13337,12 +13332,10 @@ mod tests {
     #[test]
     fn figured_bass_standalone_accidental_uses_music_symbol() {
         let mut measure = Measure::empty(4, 4);
-        measure.figured_bass.push(acorde_core::FiguredBassFigure {
-            number: String::new(),
-            alter: None,
-            prefix: Some("sharp".into()),
-            suffix: None,
-            extender: false,
+        measure.figured_bass.push({
+            let mut value = acorde_core::FiguredBassFigure::default();
+            value.prefix = Some("sharp".into());
+            value
         });
         assert_eq!(
             super::figured_bass_display_text(&measure).as_deref(),
@@ -13406,16 +13399,11 @@ mod tests {
         measure.voices[0] = (0..2)
             .map(|_| Note::new(Pitch::new(Step::C, 4), Duration::Quarter))
             .collect();
-        measure.texts.push(StyledText {
-            enclosure: None,
-            style: TextStyle::Expression,
-            text: "L.H.".into(),
-            position_beats: Some(1.0),
-            placement: Some("above".into()),
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
+        measure.texts.push({
+            let mut value = StyledText::new(TextStyle::Expression, "L.H.");
+            value.position_beats = Some(1.0);
+            value.placement = Some("above".into());
+            value
         });
         let note_points = HashMap::from([
             ((0, 0, 0, 0, 0), (100.0, 200.0, true, 0)),
@@ -13593,19 +13581,11 @@ mod tests {
         for voice in measure.voices.iter_mut().take(2) {
             let mut note = Note::new(Pitch::new(Step::C, 4), Duration::Quarter);
             note.dynamic = Some(Dynamic::Mf);
-            note.chord_symbol = Some(ChordSymbol {
-                root: "C".into(),
-                kind: "major".into(),
-                bass: None,
-                placement: None,
-                extender: false,
-                harmonic_degree: None,
-                harmony_function: None,
-                harmony_type: None,
-                chord_ref: None,
-                written: None,
-                range_end: None,
-                degrees: Vec::new(),
+            note.chord_symbol = Some({
+                let mut value = ChordSymbol::default();
+                value.root = "C".into();
+                value.kind = "major".into();
+                value
             });
             *voice = vec![note];
         }
@@ -13692,29 +13672,25 @@ mod tests {
     #[test]
     fn measure_text_escapes_resolved_annotation_obstacle() {
         let mut measure = Measure::empty(4, 4);
-        measure.texts.push(StyledText {
-            enclosure: None,
-            position_beats: None,
-            style: TextStyle::Expression,
-            text: "dolce".into(),
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        });
-        let obstacle = acorde_layout::GlyphPlacement {
-            resource_key: "resolved-dynamic".into(),
-            metrics: acorde_layout::GlyphMetrics {
-                advance_mm: 0.0,
-                left_mm: 0.0,
-                top_mm: -18.72,
-                width_mm: 60.0,
-                height_mm: 21.6,
-            },
-            x_mm: 10.0,
-            y_mm: 51.2,
-            priority: 1,
+        measure
+            .texts
+            .push(StyledText::new(TextStyle::Expression, "dolce"));
+        let obstacle = {
+            let mut value = acorde_layout::GlyphPlacement::default();
+            value.resource_key = "resolved-dynamic".into();
+            value.metrics = {
+                let mut value = acorde_layout::GlyphMetrics::default();
+                value.advance_mm = 0.0;
+                value.left_mm = 0.0;
+                value.top_mm = -18.72;
+                value.width_mm = 60.0;
+                value.height_mm = 21.6;
+                value
+            };
+            value.x_mm = 10.0;
+            value.y_mm = 51.2;
+            value.priority = 1;
+            value
         };
         let mut body = String::new();
         render_measure_text(
@@ -14006,29 +13982,27 @@ mod tests {
             Note::new(Pitch::new(Step::C, 4), Duration::Quarter),
             Note::new(Pitch::new(Step::D, 4), Duration::Quarter),
         ];
-        score.spanners.push(NotationSpanner {
-            id: "svg-slur-2".to_string(),
-            kind: NotationSpannerKind::Slur,
-            start: NoteAddr {
-                part: 0,
-                staff: 0,
-                measure: 0,
-                voice: 0,
-                note: 0,
-            },
-            end: NoteAddr {
-                part: 0,
-                staff: 0,
-                measure: 0,
-                voice: 0,
-                note: 1,
-            },
-            number: Some(2),
-            line_type: None,
-            text: None,
-            placement: None,
-            ottava_size: None,
-            ottava_type: None,
+        score.spanners.push({
+            let mut value = NotationSpanner::new(
+                "svg-slur-2".to_string(),
+                NotationSpannerKind::Slur,
+                NoteAddr {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 0,
+                },
+                NoteAddr {
+                    part: 0,
+                    staff: 0,
+                    measure: 0,
+                    voice: 0,
+                    note: 1,
+                },
+            );
+            value.number = Some(2);
+            value
         });
         let layout = compute_layout(&score, &LayoutConfig::default());
         let svg = build_svg(&score, &layout, &SvgRenderOptions::default()).expect("renders");
@@ -14071,18 +14045,22 @@ mod tests {
             ((0, 0, 0, 0, 0), (30.0, 100.0, true, 0)),
             ((0, 0, 0, 0, 1), (90.0, 100.0, true, 0)),
         ]);
-        let obstacle = acorde_layout::GlyphPlacement {
-            resource_key: "resolved-dynamic".into(),
-            metrics: acorde_layout::GlyphMetrics {
-                advance_mm: 0.0,
-                left_mm: 30.0,
-                top_mm: -4.0,
-                width_mm: 60.0,
-                height_mm: 8.0,
-            },
-            x_mm: 0.0,
-            y_mm: 120.0,
-            priority: 1,
+        let obstacle = {
+            let mut value = acorde_layout::GlyphPlacement::default();
+            value.resource_key = "resolved-dynamic".into();
+            value.metrics = {
+                let mut value = acorde_layout::GlyphMetrics::default();
+                value.advance_mm = 0.0;
+                value.left_mm = 30.0;
+                value.top_mm = -4.0;
+                value.width_mm = 60.0;
+                value.height_mm = 8.0;
+                value
+            };
+            value.x_mm = 0.0;
+            value.y_mm = 120.0;
+            value.priority = 1;
+            value
         };
         let offsets =
             resolve_span_lane_offsets(&layout, &points, 200.0, 1.0, 1.0, 10.0, &[obstacle]);

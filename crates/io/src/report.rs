@@ -10,6 +10,7 @@ fn default_report_schema_version() -> u32 {
 
 /// Severity of an interchange diagnostic.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum DiagnosticSeverity {
     Info,
     Warning,
@@ -18,6 +19,7 @@ pub enum DiagnosticSeverity {
 
 /// A source-grounded note about an import or export decision.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Diagnostic {
     pub code: String,
     pub severity: DiagnosticSeverity,

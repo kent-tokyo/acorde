@@ -258,11 +258,11 @@ fn muted_first_ending_keeps_tie_into_active_second_ending() {
         .collect::<Vec<_>>();
     assert_eq!(ordinary_events, [(0.0, 4.0, 72), (8.0, 8.0, 72)]);
 
-    ordinary_ending.parts[0].staves[0].measures[2].voices[0][0].pitch_tie_sources =
-        vec![Some(TieSourceLocation {
-            measures: -1,
-            ..Default::default()
-        })];
+    ordinary_ending.parts[0].staves[0].measures[2].voices[0][0].pitch_tie_sources = vec![Some({
+        let mut value = TieSourceLocation::default();
+        value.measures = -1;
+        value
+    })];
     let mismatched = arrange_ensemble_with_melody(&ordinary_ending, request);
     assert!(
         mismatched.diagnostics.is_empty(),

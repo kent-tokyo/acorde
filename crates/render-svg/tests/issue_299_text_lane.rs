@@ -19,16 +19,11 @@ fn example_score() -> Score {
         Note::new(Pitch::new(Step::C, 4), Duration::Quarter),
         Note::new(Pitch::new(Step::B, 3), Duration::Quarter),
     ];
-    measure.texts.push(StyledText {
-        enclosure: None,
-        position_beats: None,
-        style: TextStyle::Expression,
-        text: "aaaaaaaa".into(),
-        placement: Some("above".into()),
-        offset_x: None,
-        offset_y: Some(40.0),
-        relative_x: None,
-        relative_y: None,
+    measure.texts.push({
+        let mut value = StyledText::new(TextStyle::Expression, "aaaaaaaa");
+        value.placement = Some("above".into());
+        value.offset_y = Some(40.0);
+        value
     });
     score
 }

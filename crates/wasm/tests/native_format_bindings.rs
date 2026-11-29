@@ -198,12 +198,15 @@ fn json_bindings_share_layout_print_and_edit_contracts() {
             .unwrap();
     let _: Value = serde_json::from_str(&bindings::render_preflight(&score_json).unwrap()).unwrap();
     let print_config = serde_json::to_string(&acorde_layout::PrintConfig::default()).unwrap();
-    let glyph = acorde_layout::GlyphResourceDescriptor {
-        contract_version: acorde_layout::GLYPH_RESOURCE_CONTRACT_VERSION,
-        resource_key: "publisher-font".into(),
-        metrics_contract_version: 1,
-        license_notice: "publisher license".into(),
-        fallback: acorde_layout::GlyphFallbackPolicy::UseResource("acorde-vector-glyphs-v1".into()),
+    let glyph = {
+        let mut value = acorde_layout::GlyphResourceDescriptor::default();
+        value.contract_version = acorde_layout::GLYPH_RESOURCE_CONTRACT_VERSION;
+        value.resource_key = "publisher-font".into();
+        value.metrics_contract_version = 1;
+        value.license_notice = "publisher license".into();
+        value.fallback =
+            acorde_layout::GlyphFallbackPolicy::UseResource("acorde-vector-glyphs-v1".into());
+        value
     };
     let glyph_json = serde_json::to_string(&glyph).unwrap();
     let validated: acorde_layout::GlyphResourceDescriptor =

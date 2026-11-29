@@ -17,6 +17,7 @@ fn is_false(value: &bool) -> bool {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ScoreMetadata {
     pub title: String,
     pub composer: String,
@@ -88,6 +89,7 @@ impl Default for ScoreSettings {
 
 /// Visual connector symbol for a group of adjacent parts.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum PartGroupSymbol {
     None,    // no group symbol; barline grouping may still apply
     Bracket, // square bracket — orchestral strings, woodwinds
@@ -127,6 +129,7 @@ pub struct StaffGroup {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Score {
     pub id: String,
     /// JSON schema version. 0 when deserialized from files that predate this field.
@@ -167,6 +170,7 @@ pub struct ViewStaffRef {
 /// Whether a view presents written notation or concert pitch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum ViewTranspositionPolicy {
     #[default]
     Written,
@@ -175,6 +179,7 @@ pub enum ViewTranspositionPolicy {
 
 /// Layout choices which may differ for a linked part without changing musical content.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct ScoreViewLayoutOverrides {
     #[serde(default)]
     pub measures_per_row: Option<usize>,
@@ -195,6 +200,7 @@ pub struct ScoreViewLayoutOverrides {
 /// A stable view-level style property with renderer-independent units.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum ViewStyleProperty {
     StaffSpace,
     TextScale,
@@ -213,6 +219,7 @@ pub struct ViewStyleOverride {
 /// A stable score object to which a typed presentation override applies.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", tag = "kind")]
+#[non_exhaustive]
 pub enum ObjectStyleTarget {
     ScoreText {
         text_index: usize,
@@ -306,6 +313,7 @@ pub struct ViewStaffKindOverride {
 
 /// A linked, non-destructive score projection.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ScoreView {
     pub id: String,
     pub name: String,
@@ -366,6 +374,7 @@ impl ScoreView {
 
 /// Bounded notation span kinds with stable source identity.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum NotationSpannerKind {
     Slur,
     Glissando,
@@ -381,6 +390,7 @@ pub enum NotationSpannerKind {
 
 /// A typed, potentially cross-staff notation span between two canonical note addresses.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct NotationSpanner {
     pub id: String,
     pub kind: NotationSpannerKind,
@@ -399,6 +409,29 @@ pub struct NotationSpanner {
     /// MusicXML octave-shift direction (`up` or `down`) when this is an ottava span.
     #[serde(default)]
     pub ottava_type: Option<String>,
+}
+
+impl NotationSpanner {
+    /// Creates a spanner between two note addresses with no optional metadata.
+    pub fn new(
+        id: impl Into<String>,
+        kind: NotationSpannerKind,
+        start: NoteAddr,
+        end: NoteAddr,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            kind,
+            start,
+            end,
+            number: None,
+            line_type: None,
+            text: None,
+            placement: None,
+            ottava_size: None,
+            ottava_type: None,
+        }
+    }
 }
 
 impl Default for Score {
@@ -427,6 +460,7 @@ impl Default for Score {
 
 /// Score template presets for common ensemble configurations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ScoreTemplate {
     /// Single treble-clef part (piano by default).
     Solo,
@@ -1036,6 +1070,7 @@ impl Score {
 
 /// Aggregate statistics returned by [`Score::statistics`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ScoreStats {
     pub measure_count: usize,
     /// Number of non-rest notes across all parts.
@@ -1536,6 +1571,7 @@ pub fn transpose_checked(score: &Score, semitones: i8) -> Result<Score, Error> {
 /// Choose whether a regional transposition rewrites notation or concert sounding pitch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum RegionalTranspositionTarget {
     /// Rewrite written pitches and local key signatures in the selected measures.
     Written,
@@ -1800,6 +1836,7 @@ pub struct InstrumentRange {
 /// instrument identity, notation defaults, and practical written/sounding
 /// ranges used by editors and layout clients.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct InstrumentDefinition {
     /// Stable source or application-defined identifier. It must be non-empty.
     pub id: String,
@@ -1871,6 +1908,7 @@ pub struct VoiceChannelSwitch {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Part {
     pub id: String,
     pub name: String,
@@ -1967,7 +2005,8 @@ impl PercussionInstrument {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct PercussionInstrument {
     /// Stable MusicXML score-instrument identity.
     pub id: String,
@@ -2070,6 +2109,7 @@ impl Part {
 /// The semantic notation mode of a staff, independent of renderer-specific styling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum StaffKind {
     #[default]
     Standard,
@@ -2080,6 +2120,7 @@ pub enum StaffKind {
 /// A score-level notehead convention selected for an entire staff.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum StaffNoteheadScheme {
     #[default]
     Standard,
@@ -2090,6 +2131,7 @@ pub enum StaffNoteheadScheme {
 /// How a tablature staff exposes rhythmic duration in addition to fret numbers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum TablatureRhythmDisplay {
     /// Fret numbers only; duration remains available in the score model.
     #[default]
@@ -2104,6 +2146,7 @@ pub enum TablatureRhythmDisplay {
 /// tuning data remains in [`Staff::tablature`]; `kind` records how a renderer
 /// should interpret the staff.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct StaffPresentation {
     #[serde(default)]
     pub kind: StaffKind,
@@ -2158,6 +2201,7 @@ impl Default for StaffPresentation {
 /// Glyph convention used to label tablature frets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum TablatureFretMarkStyle {
     #[default]
     Arabic,
@@ -2176,6 +2220,7 @@ impl StaffPresentation {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Staff {
     pub clef: Clef,
     pub measures: Vec<Measure>,
@@ -2408,6 +2453,7 @@ pub struct MidMeasureClef {
 
 /// A written MusicXML metronome mark, distinct from the playback tempo.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct MetronomeMark {
     pub beat_unit: Duration,
     #[serde(default)]
@@ -2423,6 +2469,19 @@ pub struct MetronomeMark {
     pub written: Option<MetronomeText>,
 }
 
+impl MetronomeMark {
+    /// Creates an unparenthesized mark with no dots or source spelling.
+    pub fn new(beat_unit: Duration, per_minute: u16) -> Self {
+        Self {
+            beat_unit,
+            beat_unit_dots: 0,
+            per_minute,
+            parentheses: false,
+            written: None,
+        }
+    }
+}
+
 /// Ordered text runs in a written metronome direction. An empty `per_minute`
 /// prints only the beat symbol; a range or qualified value stays textual.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -2435,7 +2494,8 @@ pub struct MetronomeText {
 }
 
 /// A pedal direction at a score-time position within this staff's measure.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct TimedPedalDirection {
     /// Position in quarter-note beats from the start of this measure.
     pub position_beats: f64,
@@ -2454,6 +2514,7 @@ pub struct TimedPedalDirection {
 /// One item in an ordered MusicXML dynamics group.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum DynamicDirectionComponent {
     Dynamic(Dynamic),
     Text(String),
@@ -2473,7 +2534,8 @@ pub struct TimedDynamicDirection {
     pub components: Vec<DynamicDirectionComponent>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[non_exhaustive]
 pub struct Measure {
     pub number: u32,
     pub time_sig: Option<TimeSignature>,
@@ -2683,6 +2745,7 @@ impl Measure {
 
 /// Relative MuseScore location of an explicitly referenced tie predecessor.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct TieSourceLocation {
     pub measures: i32,
     pub staves: i32,
@@ -2723,6 +2786,7 @@ impl TieSourceLocation {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Note {
     pub id: String,
     pub is_rest: bool,
@@ -3365,6 +3429,7 @@ pub struct NoteAddr {
 
 /// A single change between two [`Score`] values as reported by [`diff`].
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ScoreChange {
     ScoreViewsChanged {
         old: Vec<ScoreView>,
@@ -4081,6 +4146,7 @@ fn first_unrepresented_measure_change(
 /// Unlike [`ScoreChange`], every variant carries enough data to apply the change to a
 /// [`Score`] without needing the original score. Use [`apply_patch`] to apply a list.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ScorePatch {
     SetScoreViews {
         value: Vec<ScoreView>,
@@ -5348,6 +5414,7 @@ pub fn respell_score(score: &mut Score, prefer_flat: bool) {
 /// Spelling policy for [`respell_staff_region`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum RespellPolicy {
     /// Spell black-key pitches with flats.
     Flat,

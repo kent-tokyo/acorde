@@ -58,6 +58,7 @@ pub const SUPPORTED_GENERATORS: &[&str] = &[
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[non_exhaustive]
 pub enum SoundFontFormat {
     Sf2,
     Sf3,
@@ -65,6 +66,7 @@ pub enum SoundFontFormat {
 
 /// Compression handled by a provider. Decoding remains outside this crate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[non_exhaustive]
 pub enum SampleCompression {
     Pcm16,
     Vorbis,
@@ -97,6 +99,7 @@ pub struct SampleLoop {
 /// The channel represented by one member of a linked stereo sample pair.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum StereoChannel {
     Left,
     Right,
@@ -110,6 +113,7 @@ pub enum StereoChannel {
 /// tables, while `LinkedStereo` identifies the other mono region to combine.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case", tag = "kind")]
+#[non_exhaustive]
 pub enum SampleChannelLayout {
     Mono,
     LinkedStereo {
@@ -131,6 +135,7 @@ impl SampleChannelLayout {
 
 /// A provider-neutral SF2/SF3 sample region selected by key and velocity.
 #[derive(Debug, Clone, PartialEq, Serialize)]
+#[non_exhaustive]
 pub struct SampleRegion {
     pub sample_id: u64,
     /// Half-open source-frame range in the provider-owned sample payload.
@@ -285,6 +290,7 @@ impl SoundFontPresetZone {
 /// [`SoundFontPresetZone`]. Downstream hosts can retain this owned snapshot for
 /// UI, diagnostics, cache keys, or audio setup without repeating that parsing.
 #[derive(Debug, Clone, PartialEq, Serialize)]
+#[non_exhaustive]
 pub struct ResolvedPresetZoneMetadata {
     pub bank: u16,
     pub program: u16,
@@ -1040,6 +1046,7 @@ impl SoundFontAsset {
 
 /// Typed, non-fatal information reported while a provider materializes zones.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[non_exhaustive]
 pub enum SoundFontZoneDiagnostic {
     MissingSample {
         bank: u16,
@@ -1083,6 +1090,7 @@ pub enum SoundFontZoneDiagnostic {
 
 /// Source coordinates inside an SF2/SF3 preset/instrument table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[non_exhaustive]
 pub struct SoundFontZoneLocation {
     pub bank: u16,
     pub program: u16,
@@ -1178,6 +1186,7 @@ impl MaterializedSoundFontAsset {
 
 /// Owned, deterministic zone metadata suitable for a browser/worker snapshot.
 #[derive(Debug, Clone, PartialEq, Serialize)]
+#[non_exhaustive]
 pub struct SoundFontZoneSnapshot {
     pub format: SoundFontFormat,
     pub checksum: u64,
@@ -1282,6 +1291,7 @@ impl SoundFontZoneDiagnostic {
 }
 
 #[derive(Debug, thiserror::Error, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Error {
     #[error("SoundFont is too large ({0} bytes)")]
     TooLarge(usize),
@@ -2235,6 +2245,7 @@ fn fnv1a(data: &[u8]) -> u64 {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum VoiceStealing {
     Oldest,
 }
@@ -2357,6 +2368,7 @@ impl Default for PlaybackConfig {
 }
 
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub enum Action {
     NoteOn {
         voice_id: u64,
@@ -2511,28 +2523,21 @@ impl PlaybackBoundary {
 mod tests {
     use super::*;
     fn event(address: &str, velocity: u8) -> PlaybackEvent {
-        PlaybackEvent {
-            address: Some(address.into()),
-            source: None,
-            source_voice_number: None,
-            time_beats: 0.0,
-            time_secs: 0.0,
-            pitch_midi: 60,
-            pitch_midi_cents: 6000,
-            pitch_bend_curve: Vec::new(),
-            post_note_pause_beats: 0.0,
-            articulations: Vec::new(),
-            chord_symbol: None,
-            guitar_technique: None,
-            velocity,
-            duration_beats: 1.0,
-            duration_secs: 1.0,
-            pedal: false,
-            part_index: 0,
-            channel: 0,
-            program: 0,
-            instrument_id: None,
-            is_metronome: false,
+        {
+            let mut value = PlaybackEvent::default();
+            value.address = Some(address.into());
+            value.time_beats = 0.0;
+            value.time_secs = 0.0;
+            value.pitch_midi = 60;
+            value.pitch_midi_cents = 6000;
+            value.post_note_pause_beats = 0.0;
+            value.velocity = velocity;
+            value.duration_beats = 1.0;
+            value.duration_secs = 1.0;
+            value.part_index = 0;
+            value.channel = 0;
+            value.program = 0;
+            value
         }
     }
 

@@ -1224,17 +1224,17 @@ mod tests {
     #[test]
     fn percussion_kit_notation_defaults_are_export_diagnosed() {
         let mut score = acorde_core::Score::new("Kit", 120, 4, 4, 0, 1);
-        score.parts[0]
-            .percussion_instruments
-            .push(acorde_core::PercussionInstrument {
-                id: "snare".to_string(),
-                name: Some("Acoustic Snare".to_string()),
-                midi_unpitched: Some(38),
-                staff_position: Some(0),
-                notehead: Some(acorde_core::NoteHead::Cross),
-                preferred_voice: Some(1),
-                techniques: vec!["rim-shot".to_string()],
-            });
+        score.parts[0].percussion_instruments.push({
+            let mut value = acorde_core::PercussionInstrument::default();
+            value.id = "snare".to_string();
+            value.name = Some("Acoustic Snare".to_string());
+            value.midi_unpitched = Some(38);
+            value.staff_position = Some(0);
+            value.notehead = Some(acorde_core::NoteHead::Cross);
+            value.preferred_voice = Some(1);
+            value.techniques = vec!["rim-shot".to_string()];
+            value
+        });
 
         let diagnostics = export_loss_diagnostics(&score);
         assert!(diagnostics.iter().any(|diagnostic| {
@@ -1271,17 +1271,9 @@ mod tests {
         };
 
         let mut score = acorde_core::Score::new("Styled", 120, 4, 4, 0, 1);
-        score.texts.push(StyledText {
-            enclosure: None,
-            position_beats: None,
-            text: "dolce".into(),
-            style: TextStyle::Expression,
-            placement: None,
-            offset_x: None,
-            offset_y: None,
-            relative_x: None,
-            relative_y: None,
-        });
+        score
+            .texts
+            .push(StyledText::new(TextStyle::Expression, "dolce"));
         score.object_style_overrides.push(ObjectStyleOverride {
             target: ObjectStyleTarget::ScoreText { text_index: 0 },
             property: ViewStyleProperty::TextScale,

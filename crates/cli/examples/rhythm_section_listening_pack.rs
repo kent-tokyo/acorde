@@ -48,12 +48,13 @@ fn write_score(
     {
         return Err("roundtrip playback differs".into());
     }
-    let render_request = OfflineRenderRequest {
-        sample_rate_hz: 22_050,
-        channels: 1,
-        release_tail_millis: 500,
-        provider_identity: Some("acorde-rustysynth-sf2-v1".into()),
-        ..Default::default()
+    let render_request = {
+        let mut value = OfflineRenderRequest::default();
+        value.sample_rate_hz = 22_050;
+        value.channels = 1;
+        value.release_tail_millis = 500;
+        value.provider_identity = Some("acorde-rustysynth-sf2-v1".into());
+        value
     };
     let render =
         build_offline_render_manifest(score, &PlaybackOptions::default(), &render_request)?;

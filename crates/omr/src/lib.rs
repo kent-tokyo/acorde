@@ -24,6 +24,7 @@ pub const MAX_IMAGE_PIXELS: u64 = 16_000_000;
 
 /// Errors returned by the bounded PNG boundary.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     #[error("image is empty")]
     Empty,
@@ -78,6 +79,7 @@ pub struct DetectedStaffSystem {
 /// Non-fatal result details for a host review UI.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum RecognitionDiagnosticKind {
     MultipleStaves,
     MissingBarlines,
@@ -267,40 +269,43 @@ pub fn recognize_png(data: &[u8], config: &RecognitionConfig) -> Result<Recognit
                             ),
                         });
                     }
-                    measures.push(OmrMeasureProposal {
-                        target: OmrMeasureTarget {
+                    measures.push({
+                        let mut value = OmrMeasureProposal::default();
+                        value.target = OmrMeasureTarget {
                             part_index: 0,
                             staff_index,
                             measure_index,
                             voice_index,
-                        },
-                        page_index: 0,
-                        region: pixel_region(
+                        };
+                        value.page_index = 0;
+                        value.region = pixel_region(
                             start,
                             system.line_rows[0],
                             end.saturating_sub(start),
                             system.line_rows[4] - system.line_rows[0] + 1,
                             &image,
-                        ),
-                        complete,
-                        confidence: config.recognized_confidence,
-                        events,
+                        );
+                        value.complete = complete;
+                        value.confidence = config.recognized_confidence;
+                        value.events = events;
+                        value
                     });
                 }
             }
         }
         measure_offset += primary_ranges.len();
     }
-    let proposal = OmrProposal {
-        pages: vec![OmrPage {
+    let proposal = {
+        let mut value = OmrProposal::default();
+        value.pages = vec![OmrPage {
             source_id: "image-0".to_string(),
             page_index: 0,
             pixel_width: image.source_width,
             pixel_height: image.source_height,
-        }],
-        measures,
-        unresolved,
-        ..OmrProposal::default()
+        }];
+        value.measures = measures;
+        value.unresolved = unresolved;
+        value
     };
     Ok(RecognitionReport {
         draft,
