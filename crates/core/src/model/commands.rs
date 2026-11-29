@@ -7951,6 +7951,55 @@ mod tests {
         assert_eq!(score.views, restored.views);
     }
 
+    #[test]
+    fn staff_presentation_and_meter_commands_refuse_values_the_score_cannot_hold() {
+        let presentation = |edit: &dyn Fn(&mut StaffPresentation)| {
+            let mut presentation = StaffPresentation::default();
+            edit(&mut presentation);
+            let mut score = Score::new("Staff", 120, 4, 4, 0, 1);
+            let before = serde_json::to_value(&score).unwrap();
+            let cmd = SetStaffPresentationCmd {
+                part_index: 0,
+                staff_index: 0,
+                presentation,
+            };
+            let error = apply_set_staff_presentation(&cmd, &mut score).unwrap_err();
+            assert_eq!(serde_json::to_value(&score).unwrap(), before);
+            error.to_string()
+        };
+        assert!(presentation(&|p| p.lines = 0).contains("line count 0 is outside 1..=64"));
+        assert!(presentation(&|p| p.lines = 65).contains("line count 65"));
+        for distance in [f32::NAN, 0.05, 17.0] {
+            assert!(
+                presentation(&|p| p.line_distance = distance.into()).contains("line distance"),
+                "{distance}"
+            );
+        }
+        assert!(
+            presentation(&|p| p.kind = StaffKind::Tablature)
+                .contains("requires a tablature configuration")
+        );
+
+        let mut score = Score::new("Meter", 120, 4, 4, 0, 1);
+        for (numerator, denominator, message) in [
+            (0, 4, "must be > 0"),
+            (3, 0, "must be > 0"),
+            (3, 3, "invalid time signature denominator: 3"),
+            (3, 64, "invalid time signature denominator: 64"),
+        ] {
+            let cmd = SetTimeSignatureCmd {
+                numerator,
+                denominator,
+            };
+            let error = apply_set_time_signature(&cmd, &mut score).unwrap_err();
+            assert!(
+                error.to_string().contains(message),
+                "{numerator}/{denominator}"
+            );
+        }
+        assert_eq!(score.settings.time_signature.numerator, 4);
+    }
+
     /// Tablature, kit and instrument declarations are checked before any staff changes, and
     /// each refusal names the value that is out of range.
     #[test]
