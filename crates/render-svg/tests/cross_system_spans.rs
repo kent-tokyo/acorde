@@ -73,7 +73,12 @@ fn spans_crossing_systems_are_drawn_on_each_system() {
         b.pedal_end = true;
     });
     assert_eq!(pedal.matches(">Ped.</text>").count(), 1);
-    assert_eq!(pedal.matches("class=\"acorde-pedal\" data-continuation").count(), 2);
+    assert_eq!(
+        pedal
+            .matches("class=\"acorde-pedal\" data-continuation")
+            .count(),
+        2
+    );
     for (label, marker, mark) in cases {
         // Three systems: the start, the middle one and the end each get a segment.
         assert_eq!(spanning(mark).matches(marker).count(), 3, "{label}");
