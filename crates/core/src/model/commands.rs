@@ -8108,6 +8108,91 @@ mod tests {
     }
 
     #[test]
+    fn score_view_refusals_name_the_defect() {
+        use crate::model::score::{ViewStaffKindOverride, ViewStaffRef};
+
+        let mut score = Score::template(ScoreTemplate::StringQuartet);
+        let measures = score.measure_count();
+        let base = ScoreView::linked_part("viola", "Viola", 2);
+        type Edit = Box<dyn Fn(&mut ScoreView)>;
+        let viola = ViewStaffRef { part: 2, staff: 0 };
+        let cases: Vec<(&str, Edit)> = vec![
+            ("must not be empty", Box::new(|v| v.name = " ".into())),
+            ("at least one part", Box::new(|v| v.parts.clear())),
+            ("more than once", Box::new(|v| v.parts.push(2))),
+            (
+                "measures per row",
+                Box::new(|v| v.layout.measures_per_row = Some(0)),
+            ),
+            (
+                "Staff",
+                Box::new(|v| {
+                    v.layout
+                        .hidden_staves
+                        .push(ViewStaffRef { part: 2, staff: 9 })
+                }),
+            ),
+            (
+                "Part",
+                Box::new(|v| {
+                    v.layout
+                        .hidden_staves
+                        .push(ViewStaffRef { part: 9, staff: 0 })
+                }),
+            ),
+            (
+                "at most once",
+                Box::new(move |v| {
+                    for kind in [StaffKind::Standard, StaffKind::Standard] {
+                        v.staff_kind_overrides
+                            .push(ViewStaffKindOverride { staff: viola, kind });
+                    }
+                }),
+            ),
+            (
+                "outside its selected parts",
+                Box::new(|v| {
+                    v.staff_kind_overrides.push(ViewStaffKindOverride {
+                        staff: ViewStaffRef { part: 0, staff: 0 },
+                        kind: StaffKind::Standard,
+                    })
+                }),
+            ),
+            (
+                "is out of range",
+                Box::new(move |v| v.layout.page_breaks.push(measures)),
+            ),
+            (
+                "non-empty key",
+                Box::new(|v| v.layout.style_overrides.push((" ".into(), "1".into()))),
+            ),
+            (
+                "at most 4096 bytes",
+                Box::new(|v| {
+                    v.layout
+                        .style_overrides
+                        .push(("staff-space".into(), "x".repeat(4097)))
+                }),
+            ),
+        ];
+        let original = score.clone();
+        for (defect, edit) in cases {
+            let mut view = base.clone();
+            edit(&mut view);
+            let error = apply_command(
+                &Command::UpsertScoreView(UpsertScoreViewCmd { view }),
+                &mut score,
+            )
+            .unwrap_err();
+            assert!(
+                format!("{error:?} {error}").contains(defect),
+                "{defect}: {error}"
+            );
+            assert_eq!(score.views, original.views, "{defect}");
+        }
+    }
+
+    #[test]
     fn linked_view_rejects_invalid_projection_and_keeps_the_source_intact() {
         use crate::model::score::{ViewStaffKindOverride, ViewStaffRef, ViewStyleProperty};
 
