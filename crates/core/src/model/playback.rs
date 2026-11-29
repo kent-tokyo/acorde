@@ -6478,6 +6478,40 @@ mod tests {
     }
 
     #[test]
+    fn tablature_performance_reports_strings_off_the_staff_or_without_a_tuning() {
+        for (string, tuning, expected) in [
+            (7, vec![40, 45, 50, 55, 59, 64], "StringOutOfRange"),
+            (0, vec![40, 45, 50, 55, 59, 64], "StringOutOfRange"),
+            (5, vec![64, 59, 55, 50], "TuningUnavailable"),
+        ] {
+            let mut score = Score::new("Tab", 120, 4, 4, 0, 1);
+            score.parts[0].staves[0].tablature = Some(super::super::notation::TablatureConfig {
+                lines: 6,
+                tuning_midi: tuning,
+                capo: 0,
+            });
+            let mut note = crate::Note::new(
+                crate::Pitch::new(crate::Step::C, 4),
+                crate::Duration::Quarter,
+            );
+            note.tab_position = Some(super::super::notation::TabPosition { string, fret: 1 });
+            score.parts[0].staves[0].measures[0].voices[0].push(note);
+            let report = project_tablature_performance(&score, &PlaybackOptions::default())
+                .expect("tablature projection");
+            assert!(report.events.is_empty(), "string {string}");
+            let diagnostic = format!("{:?}", report.diagnostics[0]);
+            assert!(
+                diagnostic.starts_with(expected),
+                "string {string}: {diagnostic}"
+            );
+            assert!(
+                diagnostic.contains(&format!("string: {string}")),
+                "{diagnostic}"
+            );
+        }
+    }
+
+    #[test]
     fn tablature_performance_event_accepts_legacy_json_without_technique() {
         let mut score = Score::new("Tab", 120, 4, 4, 0, 1);
         score.parts[0].staves[0].tablature = Some(super::super::notation::TablatureConfig {

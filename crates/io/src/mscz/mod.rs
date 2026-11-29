@@ -132,7 +132,6 @@ const MAX_ELEMENTS: usize = 500_000;
 const MAX_MSCZ_COMPRESSED: usize = 64 * 1024 * 1024;
 const MAX_MSCZ_ENTRIES: usize = 1024;
 /// MuseScore elements outside the imported subset.
-const UNSUPPORTED_MSCX_ELEMENTS: &[&str] = &[];
 const MIN_HARMONY_TPC: i32 = 6;
 const MAX_HARMONY_TPC: i32 = 26;
 
@@ -2804,14 +2803,6 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     ));
                     diagnostics.push(diagnostic);
                 }
-                if UNSUPPORTED_MSCX_ELEMENTS.contains(&name.as_str()) {
-                    let mut diagnostic = Diagnostic::warning(
-                        format!("mscx.unsupported-element.{name}"),
-                        format!("MSCX element '{name}' is outside acorde's supported subset"),
-                    );
-                    diagnostic.source_location = Some(format!("/{}", path.join("/")));
-                    diagnostics.push(diagnostic);
-                }
             }
             Ok(Event::Text(event))
                 if ignored_score_depth.is_none() && harmony_function_path.is_some() =>
@@ -2878,16 +2869,6 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                         attr_str(&event, b"voice").unwrap_or_else(|| "0".into()),
                         attr_str(&event, b"name").unwrap_or_default()
                     ));
-                    diagnostics.push(diagnostic);
-                }
-                if UNSUPPORTED_MSCX_ELEMENTS.contains(&name.as_str()) {
-                    let mut element_path = path.clone();
-                    element_path.push(name.clone());
-                    let mut diagnostic = Diagnostic::warning(
-                        format!("mscx.unsupported-element.{name}"),
-                        format!("MSCX element '{name}' is outside acorde's supported subset"),
-                    );
-                    diagnostic.source_location = Some(format!("/{}", element_path.join("/")));
                     diagnostics.push(diagnostic);
                 }
             }
@@ -5657,6 +5638,54 @@ mod tests {
                 .and_then(|chord| chord.harmony_function.as_deref()),
             None
         );
+    }
+
+    /// A Harmony with neither a name nor a root, or with a child outside the display-label
+    /// subset, is reported at the Harmony, and an out-of-range MIDI channel at its field.
+    #[test]
+    fn structured_harmony_and_bad_midi_channels_are_source_located() {
+        for harmony in [
+            "<Harmony><harmonyInfo><placement>below</placement></harmonyInfo></Harmony>",
+            "<Harmony><harmonyInfo><name>7</name><root>14</root><play>0</play></harmonyInfo></Harmony>",
+        ] {
+            let xml = simple_mscx(&format!(
+                r#"<Measure number="1">{harmony}<Chord><durationType>whole</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord></Measure>"#
+            ));
+            let report = crate::parse_mscx_with_report(&xml).expect("structured Harmony parses");
+            let harmony_paths: Vec<_> = report
+                .diagnostics
+                .iter()
+                .filter(|diagnostic| diagnostic.code == "mscx.unsupported-element.Harmony")
+                .filter_map(|diagnostic| diagnostic.source_location.as_deref())
+                .collect();
+            assert_eq!(harmony_paths.len(), 1, "{harmony}");
+            assert!(
+                harmony_paths[0].ends_with("/Measure/Harmony"),
+                "{harmony_paths:?}"
+            );
+        }
+        for channel in ["16", "x"] {
+            let xml = simple_mscx(
+                r#"<Measure number="1"><Chord><durationType>whole</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord></Measure>"#,
+            )
+            .replace(
+                r#"<program value="0"/>"#,
+                &format!(r#"<program value="0"/><midiChannel>{channel}</midiChannel>"#),
+            );
+            let report = crate::parse_mscx_with_report(&xml).expect("bad channel parses");
+            let diagnostic = report
+                .diagnostics
+                .iter()
+                .find(|diagnostic| diagnostic.code == "mscx.invalid-midi-channel")
+                .unwrap_or_else(|| panic!("channel {channel} reported"));
+            assert_eq!(diagnostic.preserved_value.as_deref(), Some(channel));
+            assert!(
+                diagnostic
+                    .source_location
+                    .as_deref()
+                    .is_some_and(|path| path.ends_with("/Channel/midiChannel"))
+            );
+        }
     }
 
     #[test]
