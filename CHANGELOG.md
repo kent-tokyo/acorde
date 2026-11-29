@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+- Measured print lets a below-staff syllable at the start or end of a measure hang
+  over the barline when the barline does not connect to the staff below (as in
+  conventional vocal engraving), instead of widening the measure to hold the whole
+  syllable. Neighbouring notation ink on one staff keeps 0.35 staff spaces of white
+  instead of 0.5. Pedal and ottava labels and lines are now obstacles for
+  directions and dynamics placed after them, so an "8vb" label no longer overlaps a
+  "p". On the development cohorts (A4, eight measures per system), pages fall from
+  323 to 308 on v5 (Verovio 6.4.1: 364), 447 to 433 on v4 (510) and 656 to 629 on
+  v3 (727); vocal scores need 25, 21 and 34 pages (Verovio: 27, 21 and 35).
+
+- Measured print breaks a plain direction wider than 45 staff spaces (for example
+  an editorial footnote entered as words) into lines at spaces and authored line
+  breaks, instead of failing with `InfeasibleBreaks`. Passes that only grow the
+  page-edge reservations no longer count toward the 32-pass collision reflow limit,
+  so a long ensemble score with many pages no longer fails with
+  `CollisionReflowLimit`. Both failures came from the v5 print holdout run; the two
+  string quartet scores now render (53 and 106 pages; Verovio 6.4.1: 58 pages and a
+  failure).
+
 - Measured print now hangs the shared system margin (brace, overhang) into the page
   margin, so staff lines span exactly the content width as in conventional
   engraving. A labelled system is indented by the same amount, so its label stays
