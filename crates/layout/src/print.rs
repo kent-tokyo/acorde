@@ -6058,6 +6058,50 @@ mod tests {
     }
 
     #[test]
+    fn pages_take_the_paper_size_and_orientation_and_refuse_unusable_paper() {
+        let score = Score::new("Paper", 120, 4, 4, 0, 4);
+        let page = |paper_size, orientation| {
+            let config = PrintConfig {
+                paper_size,
+                orientation,
+                ..PrintConfig::default()
+            };
+            compute_print_layout(&score, &config).map(|layout| {
+                let page = &layout.pages[0];
+                (page.width_mm, page.height_mm)
+            })
+        };
+        let custom = PaperSize::Custom {
+            width_mm: 230.0,
+            height_mm: 305.0,
+        };
+        for (paper, portrait) in [
+            (PaperSize::A4, (210.0, 297.0)),
+            (PaperSize::Letter, (215.9, 279.4)),
+            (PaperSize::Legal, (215.9, 355.6)),
+            (custom, (230.0, 305.0)),
+        ] {
+            assert_eq!(page(paper, PageOrientation::Portrait), Ok(portrait));
+            assert_eq!(
+                page(paper, PageOrientation::Landscape),
+                Ok((portrait.1, portrait.0))
+            );
+        }
+        for (width_mm, height_mm) in [(0.0, 297.0), (210.0, f32::NAN), (-1.0, 297.0)] {
+            assert_eq!(
+                page(
+                    PaperSize::Custom {
+                        width_mm,
+                        height_mm
+                    },
+                    PageOrientation::Portrait
+                ),
+                Err(PrintLayoutError::InvalidPaperDimensions)
+            );
+        }
+    }
+
+    #[test]
     fn print_presets_are_versioned_and_select_the_expected_scope() {
         assert_eq!(PrintPreset::A4Score.schema_version(), 2);
         assert_eq!(
@@ -6507,6 +6551,18 @@ mod tests {
         assert_eq!(
             resolve_glyph_horizontal_collisions_checked(&mut horizontal, f32::INFINITY),
             Err(GlyphPlacementError::NonFiniteSpacing)
+        );
+        assert_eq!(horizontal, original);
+
+        let classes = [GlyphCollisionClass::Annotation];
+        assert_eq!(
+            resolve_glyph_horizontal_collisions_with_classes(&mut horizontal, &classes, f32::NAN),
+            Err(GlyphPlacementError::NonFiniteSpacing)
+        );
+        assert_eq!(horizontal, original);
+        assert_eq!(
+            resolve_glyph_horizontal_collisions_with_classes(&mut horizontal, &classes, 1.0),
+            Ok(0)
         );
         assert_eq!(horizontal, original);
     }
