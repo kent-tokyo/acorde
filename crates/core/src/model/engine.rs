@@ -1884,6 +1884,78 @@ mod tests {
         assert_eq!(serde_json::to_value(&engine.score).unwrap(), before);
     }
 
+    /// Each chord the explode cannot distribute exactly is refused, and the score is unchanged.
+    #[test]
+    fn explode_chord_pitches_refuses_each_unsupported_source_with_a_reason() {
+        use crate::model::score::ScoreTemplate;
+        use crate::{Duration, Note, Pitch, Step, TupletInfo};
+
+        type Edit = fn(&mut Note);
+        let cases: [(Vec<usize>, Edit, &str); 9] = [
+            (vec![0], |_| {}, "two to four target staves"),
+            (vec![1, 0], |_| {}, "must begin with the source staff"),
+            (vec![0, 0], |_| {}, "must be distinct"),
+            (
+                vec![0, 1],
+                |note| {
+                    note.tuplet = Some(TupletInfo {
+                        actual_notes: 3,
+                        normal_notes: 2,
+                    });
+                },
+                "tuplets",
+            ),
+            (
+                vec![0, 1],
+                |note| {
+                    note.cross_staff = Some(crate::CrossStaff {
+                        target_staff: 1,
+                        target_voice: None,
+                    });
+                },
+                "cross-staff",
+            ),
+            (
+                vec![0, 1],
+                |note| note.is_grace = true,
+                "unpitched, grace, or cue",
+            ),
+            (
+                vec![0, 1],
+                |note| note.is_cue = true,
+                "unpitched, grace, or cue",
+            ),
+            (
+                vec![0, 1],
+                |note| note.pitches.push(Pitch::new(Step::G, 4)),
+                "pitch count",
+            ),
+            (
+                vec![0, 1],
+                |note| note.dot_count = 1,
+                "exceeds its measure duration",
+            ),
+        ];
+        for (targets, edit, reason) in cases {
+            let mut engine = ScoreEngine::new();
+            engine.score = Score::template(ScoreTemplate::Piano);
+            let mut chord = Note::new(Pitch::new(Step::C, 5), Duration::Whole);
+            chord.pitches.push(Pitch::new(Step::E, 4));
+            edit(&mut chord);
+            engine.score.parts[0].staves[0].measures[0].voices[0] = vec![chord];
+            let before = serde_json::to_value(&engine.score).unwrap();
+            let error = engine
+                .explode_chord_pitches(0, 0, targets, 0, 0)
+                .expect_err(reason);
+            assert!(error.to_string().contains(reason), "{reason}: {error}");
+            assert_eq!(
+                serde_json::to_value(&engine.score).unwrap(),
+                before,
+                "{reason}"
+            );
+        }
+    }
+
     #[test]
     fn scale_voice_range_is_undoable_and_rejects_measure_overflow() {
         use crate::{Duration, DurationScale, Note, Pitch, Step};
