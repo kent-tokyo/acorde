@@ -5880,6 +5880,91 @@ mod tests {
 
     /// A voice's cursor location must be a fraction of a whole note; anything else would put
     /// the following notes at a guessed time, so the file is rejected and says why.
+    /// MuseScore stores a figured-bass prefix or suffix as a number; each one reads to its
+    /// MusicXML name and displays as the sign a figure shows.
+    #[test]
+    fn figured_bass_modifier_codes_read_to_their_names_and_signs() {
+        let expected = [
+            ("1", "double-flat", "bb"),
+            ("2", "flat", "b"),
+            ("3", "natural", "\u{266e}"),
+            ("4", "sharp", "#"),
+            ("5", "double-sharp", "##"),
+            ("6", "cross", "x"),
+            ("7", "backslash", "\\"),
+            ("8", "slash", "/"),
+        ];
+        for (code, name, sign) in expected {
+            let modifier = mscx_figured_bass_modifier(code);
+            assert_eq!(modifier.as_deref(), Some(name), "{code}");
+            assert_eq!(
+                mscx_figured_bass_display_modifier(modifier.as_deref()),
+                sign
+            );
+        }
+        for code in ["0", "9", "x"] {
+            assert_eq!(mscx_figured_bass_modifier(code), None, "{code}");
+        }
+        assert_eq!(mscx_figured_bass_display_modifier(None), "");
+    }
+
+    /// Each MuseScore duration and clef name reads to the model's nearest value; names the
+    /// model has no value for fall back to a quarter note and a treble clef.
+    #[test]
+    fn duration_and_clef_names_map_to_the_model() {
+        for (name, duration) in [
+            ("whole", Duration::Whole),
+            ("half", Duration::Half),
+            ("eighth", Duration::Eighth),
+            ("16th", Duration::Sixteenth),
+            ("32nd", Duration::ThirtySecond),
+            ("64th", Duration::SixtyFourth),
+            ("128th", Duration::HundredTwentyEighth),
+            ("1024th", Duration::HundredTwentyEighth),
+            ("longa", Duration::Longa),
+            ("breve", Duration::Breve),
+            ("measure", Duration::Whole),
+            ("unknown", Duration::Quarter),
+        ] {
+            assert_eq!(mscz_duration_type(name), duration, "{name}");
+        }
+        for (name, clef) in [
+            ("G8vb", Clef::Treble8vb),
+            ("G8va", Clef::Treble8va),
+            ("F8vb", Clef::Bass8vb),
+            ("F8va", Clef::Bass8va),
+            ("G15ma", Clef::Treble),
+            ("F_C", Clef::Bass),
+            ("C1", Clef::Soprano),
+            ("C2", Clef::MezzoSoprano),
+            ("C3", Clef::Alto),
+            ("C4", Clef::Tenor),
+            ("C5", Clef::Baritone),
+            ("F_B", Clef::Baritone),
+            ("TAB", Clef::Treble),
+            ("PERC", Clef::Percussion),
+            ("unknown", Clef::Treble),
+        ] {
+            assert_eq!(mscz_clef_type(name), clef, "{name}");
+        }
+    }
+
+    /// A tremolo subtype names its speed (`r8`, `c16`, ...); a buzz roll has no beams.
+    #[test]
+    fn tremolo_subtypes_give_their_beam_count() {
+        for (subtype, level) in [
+            ("buzzRoll", 0),
+            ("r8", 1),
+            ("c8", 1),
+            ("r16", 2),
+            ("C32", 3),
+            ("r64", 4),
+            ("unknown", 1),
+        ] {
+            assert_eq!(mscx_tremolo_level(subtype), level, "{subtype}");
+        }
+    }
+
     #[test]
     fn malformed_voice_locations_are_rejected_with_their_defect() {
         for (fraction, message) in [
