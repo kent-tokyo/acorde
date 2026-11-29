@@ -2109,6 +2109,29 @@ mod tests {
         );
     }
 
+    /// A GP5 grace note becomes a slashed grace before its beat, with its slide or hammer-on,
+    /// a dead grace as an X head, and an on-beat grace reported as moved before the beat.
+    #[test]
+    fn gp5_grace_notes_keep_their_transition_and_dead_heads() {
+        let grace = |transition: u8, grace_flags: u8| {
+            // Note-effect flags 0x10: fret 3, dynamic, transition, duration, GP5 flags.
+            let bytes = [0x10, 0, 3, 6, transition, 1, grace_flags];
+            let report = crate::parse_gp_with_report(&gp5_file_with(&[], &bytes))
+                .expect("GP5 with a grace note imports");
+            let voice = report.score.parts[0].staves[0].measures[0].voices[0].clone();
+            let codes: Vec<String> = report.diagnostics.iter().map(|d| d.code.clone()).collect();
+            (voice, codes)
+        };
+        let (voice, _) = grace(1, 0);
+        assert!(voice[0].is_grace && voice[0].grace_slash && !voice[1].is_grace);
+        assert_eq!(voice[0].tab_position.as_ref().map(|tab| tab.fret), Some(3));
+        assert_eq!(voice[0].guitar_technique, Some(GuitarTechnique::Slide));
+        let (voice, codes) = grace(3, 0x01 | 0x02);
+        assert_eq!(voice[0].guitar_technique, Some(GuitarTechnique::HammerOn));
+        assert_eq!(voice[0].note_head, NoteHead::X);
+        assert!(codes.iter().any(|c| c == "gp.on-beat-grace"), "{codes:?}");
+    }
+
     #[test]
     fn gp5_song_keeps_directions_endings_lyrics_ottavas_and_drum_keys() {
         let data = gp5_file();
