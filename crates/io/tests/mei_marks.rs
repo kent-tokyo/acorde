@@ -102,13 +102,7 @@ fn a_second_untyped_direction_becomes_an_expression_text() {
     let texts: Vec<_> = measure
         .texts
         .iter()
-        .map(|text| {
-            (
-                text.style.clone(),
-                text.text.as_str(),
-                text.placement.as_deref(),
-            )
-        })
+        .map(|text| (text.style, text.text.as_str(), text.placement.as_deref()))
         .collect();
     assert_eq!(texts, [(TextStyle::Expression, "poco rit.", Some("below"))]);
 }

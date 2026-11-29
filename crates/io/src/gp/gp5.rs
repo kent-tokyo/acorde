@@ -2050,7 +2050,7 @@ mod tests {
         );
         let ottavas: Vec<_> = bars
             .iter()
-            .map(|bar| bar.voices[0][0].ottava_start.clone())
+            .map(|bar| bar.voices[0][0].ottava_start)
             .collect();
         use acorde_core::OttavaKind::*;
         assert_eq!(ottavas, [Some(Va8), Some(Vb8), Some(Ma15), Some(Mb15)]);
