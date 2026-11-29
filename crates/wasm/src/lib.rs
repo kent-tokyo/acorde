@@ -5240,7 +5240,11 @@ mod wasm_tests {
     #[wasm_bindgen_test]
     fn measured_print_browser_uses_supplied_font_and_preserves_verses() {
         let score = acorde_io::parse_mxl(include_bytes!("../../../tests/fixtures/openscore_lieder_aloha_oe.mxl")).unwrap();
-        let config = acorde_layout::PrintConfig { measures_per_system: 8, ..Default::default() };
+        let config = {
+            let mut value = acorde_layout::PrintConfig::default();
+            value.measures_per_system = 8;
+            value
+        };
         let font = include_bytes!("../../render-svg/tests/fixtures/Tuffy.ttf");
         let output = engrave_print_pages(&serde_json::to_string(&score).unwrap(),
             &serde_json::to_string(&config).unwrap(), font).unwrap();
@@ -5256,6 +5260,7 @@ mod wasm_tests {
             &serde_json::to_string(&config).unwrap(), &[]).is_err());
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn browser_chord_plan_proposals_replay_and_render() {
         let mut score = Score::new("chord proposals browser", 120, 4, 4, 0, 1);
@@ -5281,6 +5286,7 @@ mod wasm_tests {
         assert!(!to_playback_events_ex(&arranged, "{}").unwrap().is_empty());
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn browser_long_abc_chord_proposals_are_replayable() {
         let abc = format!("X:1\nM:4/4\nL:1/4\nK:C\n{}", "C D E F|".repeat(261));
@@ -5382,6 +5388,7 @@ mod wasm_tests {
         assert!(render_score_svg(&score_json, "{}").unwrap().contains("acorde-flag"));
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn layered_arrangement_renders_plays_and_exports_in_viewer() {
         let mut source = Score::new("layered browser", 120, 4, 4, 0, 1);
@@ -5412,10 +5419,12 @@ mod wasm_tests {
             source.parts[0].staves[0].measures[0].voices[0][0].pitches);
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     mod standard_bass_staves_fixture {
         include!("../../../tests/fixtures/arrangement/standard_bass_staves.rs");
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn browser_standard_bass_presets_preserve_playback_and_render_three_staves() {
         let baseline: std::collections::BTreeMap<String, Vec<(f64, f64, u8)>> =
@@ -5452,6 +5461,7 @@ mod wasm_tests {
         }
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn browser_nine_eight_preset_writes_bass_staff_and_playback() {
         let source = parse_abc("X:1\nM:9/8\nL:1/8\nK:C\nC3 C3 C3 |]").unwrap();
@@ -5475,6 +5485,7 @@ mod wasm_tests {
         }
     }
 
+    #[cfg(feature = "unstable-arrangement")]
     #[wasm_bindgen_test]
     fn preset_choose_shuffle_replay_and_render_in_viewer() {
         let mut source = Score::new("presets browser", 120, 4, 4, 0, 1);
@@ -5769,10 +5780,11 @@ mod wasm_tests {
                 value: 88,
             });
         let options = acorde_core::PlaybackOptions::default();
-        let request = acorde_core::OfflineRenderRequest {
-            sample_rate_hz: 48_000,
-            release_tail_millis: 100,
-            ..Default::default()
+        let request = {
+            let mut value = acorde_core::OfflineRenderRequest::default();
+            value.sample_rate_hz = 48_000;
+            value.release_tail_millis = 100;
+            value
         };
         let score_json = serde_json::to_string(&score).unwrap();
         let options_json = serde_json::to_string(&options).unwrap();
@@ -5819,15 +5831,14 @@ mod wasm_tests {
             normal_notes: 2,
         });
         score.parts[0].staves[0].measures[0].voices[0] = vec![note];
-        let command = acorde_core::Command::ScaleVoiceRange(acorde_core::ScaleVoiceRangeCmd {
-            part_index: 0,
-            staff_index: 0,
-            voice: 0,
-            start_measure: 0,
-            end_measure: 0,
-            scale: acorde_core::DurationScale::Half,
-            tuplet_policy: acorde_core::TupletScalePolicy::PreserveRatio,
-        });
+        let command = acorde_core::Command::ScaleVoiceRange(acorde_core::ScaleVoiceRangeCmd::new(
+            0,
+            0,
+            0,
+            0,
+            0,
+            acorde_core::DurationScale::Half,
+        ));
         let score_json = serde_json::to_string(&score).unwrap();
         let command_json = serde_json::to_string(&command).unwrap();
         let mut wasm: serde_json::Value =
@@ -5951,16 +5962,11 @@ mod wasm_tests {
         let mut score = Score::new("preflight", 120, 4, 4, 0, 1);
         score.parts[0].staves[0].measures[0]
             .texts
-            .push(acorde_core::StyledText {
-            enclosure: None,
-                position_beats: None,
-                style: acorde_core::TextStyle::Expression,
-                text: "bad\u{1}".to_string(),
-                placement: None,
-                offset_x: None,
-                offset_y: None,
-                relative_x: None,
-                relative_y: None,
+            .push({
+                let mut value = acorde_core::StyledText::default();
+                value.style = acorde_core::TextStyle::Expression;
+                value.text = "bad\u{1}".to_string();
+                value
             });
         let score_json = serde_json::to_string(&score).unwrap();
         let report = render_preflight(&score_json).unwrap();

@@ -821,6 +821,28 @@ pub struct ScaleVoiceRangeCmd {
     pub tuplet_policy: TupletScalePolicy,
 }
 
+impl ScaleVoiceRangeCmd {
+    /// Scales one voice over `start_measure..=end_measure`, preserving tuplet ratios.
+    pub fn new(
+        part_index: usize,
+        staff_index: usize,
+        voice: usize,
+        start_measure: usize,
+        end_measure: usize,
+        scale: DurationScale,
+    ) -> Self {
+        Self {
+            part_index,
+            staff_index,
+            voice,
+            start_measure,
+            end_measure,
+            scale,
+            tuplet_policy: TupletScalePolicy::default(),
+        }
+    }
+}
+
 /// Toggle slur_start on `start` note and slur_end on `end` note (cross-measure aware).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ToggleSlurCmd {
