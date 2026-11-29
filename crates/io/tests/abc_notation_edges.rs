@@ -86,3 +86,88 @@ fn a_natural_inside_a_chord_cancels_the_key_accidental_for_the_bar() {
     let first = |bar: usize, note: usize| measures[bar].voices[0][note].pitches[0].alter;
     assert_eq!([first(0, 0), first(0, 1), first(1, 0)], [0, 0, 1]);
 }
+
+fn parse(text: &str) -> Score {
+    acorde_io::parse_abc(text).unwrap_or_else(|error| panic!("{text}: {error}"))
+}
+
+#[test]
+fn spelled_out_key_modes_and_flat_minor_keys_read_their_signature() {
+    for (key, fifths, mode) in [
+        ("A minor", 0, "minor"),
+        ("Amin", 0, "minor"),
+        ("Em", 1, "minor"),
+        ("Bbm", -5, "minor"),
+        ("Eb major", -3, "major"),
+        ("Gbmaj", -6, "major"),
+        ("Cb", -7, "major"),
+        ("C#", 7, "major"),
+    ] {
+        let score = parse(&format!("X:1\nM:4/4\nL:1/4\nK:{key}\nCDEF|\n"));
+        let signature = &score.settings.key_signature;
+        assert_eq!(
+            (signature.fifths, signature.mode.as_str()),
+            (fifths, mode),
+            "K:{key}"
+        );
+    }
+}
+
+#[test]
+fn body_meter_lines_and_inline_unit_lengths_apply_from_where_they_appear() {
+    let score = parse("X:1\nM:4/4\nL:1/4\nK:C\nCDEF|\nM:3/4\nCDE|[L:1/8]CDEFGA|\n");
+    let measures = &score.parts[0].staves[0].measures;
+    assert_eq!(measures.len(), 3);
+    assert!(
+        measures[0]
+            .time_sig
+            .as_ref()
+            .is_none_or(|meter| (meter.numerator, meter.denominator) == (4, 4))
+    );
+    let meter = measures[1].time_sig.as_ref().expect("body M: starts bar 2");
+    assert_eq!((meter.numerator, meter.denominator), (3, 4));
+    // After [L:1/8] six letters fill the 3/4 bar as eighths.
+    let third: Vec<_> = measures[2].voices[0].iter().map(|n| n.beats()).collect();
+    assert_eq!(third, [0.5; 6]);
+}
+
+#[test]
+fn voice_names_and_short_names_label_their_parts() {
+    let score = parse(
+        "X:1\nM:4/4\nL:1/4\nV:1 name=\"Melody\" snm=\"Mel.\"\nV:2 nm=\"Bass\" subname=\"B.\" clef=bass\nK:C\n[V:1] CDEF|\n[V:2] C,D,E,F,|\n",
+    );
+    let labels: Vec<_> = score
+        .parts
+        .iter()
+        .map(|part| (part.name.as_str(), part.short_name.as_str()))
+        .collect();
+    assert_eq!(labels, [("Melody", "Mel."), ("Bass", "B.")]);
+    assert_eq!(score.parts[1].staves[0].clef, Clef::Bass);
+}
+
+#[test]
+fn more_than_thirty_two_voices_are_refused() {
+    let voices: String = (1..=33).map(|n| format!("V:{n}\nC4|\n")).collect();
+    let error = acorde_io::parse_abc(&format!("X:1\nM:4/4\nL:1/4\nK:C\n{voices}"))
+        .expect_err("33 voices exceed the limit");
+    assert!(error.to_string().contains("too many ABC voices"), "{error}");
+}
+
+#[test]
+fn chord_members_take_octave_marks_and_a_short_final_bar_keeps_its_length() {
+    let score = parse("X:1\nM:4/4\nL:1/4\nK:C\n[c'e'g''] [C,,G,]|C|\n");
+    let measures = &score.parts[0].staves[0].measures;
+    let midi: Vec<Vec<i16>> = measures[0].voices[0]
+        .iter()
+        .filter(|n| !n.is_rest)
+        .map(|n| n.pitches.iter().map(|p| p.to_midi()).collect())
+        .collect();
+    assert_eq!(midi, [vec![84, 88, 103], vec![36, 55]]);
+    // The one-note final bar is a written short bar, not padded with rests.
+    let last = &measures[1];
+    assert_eq!(last.voices[0].len(), 1);
+    assert_eq!(
+        last.actual_length.and_then(|length| length.beats()),
+        Some(1.0)
+    );
+}
