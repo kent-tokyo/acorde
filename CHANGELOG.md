@@ -6,8 +6,8 @@
   (a direction or note drawn left of its barline, or an opening accidental) now
   indents only a system that starts there. Before, the widest such measure set the
   left margin of every system. On the 24-input v3 development cohort (A4, eight
-  measures per system), pages fall from 819 to 663 (Verovio 6.4.1: 727); the six
-  string quartets fall from 271 to 253 pages (Verovio: 262).
+  measures per system), pages fall from 819 to 723 (Verovio 6.4.1: 727); the six
+  string quartets fall from 292 to 253 pages (Verovio: 262).
 - Measured print gives a system its full reservation below when the inter-system
   skyline asks for more room a second time, instead of shrinking it a little on
   each pass. One quartet failed with `CollisionReflowLimit` because ink that moved
