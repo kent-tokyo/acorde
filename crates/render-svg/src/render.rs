@@ -776,7 +776,8 @@ pub(crate) fn build_svg_with_metadata_placement(
             || placement
                 .row_left_offsets_px
                 .iter()
-                .any(|x| !x.is_finite() || *x < 0.0)
+                // Measured print may hang the shared side margin into the page margin.
+                .any(|x| !x.is_finite() || *x < -left_margin_u * space - 1e-3)
             || placement.row_staff_gaps_u.is_some_and(|rows| {
                 rows.len() != layout.rows.len()
                     || rows.iter().any(|gaps| {
@@ -6338,12 +6339,11 @@ fn measured_columns(
                     [true, false]
                         .into_iter()
                         .map(|above| {
-                            let left = note_annotation_lane_width_u(note, above);
-                            let right = note_annotation_lane_width_u(next, above);
-                            if left == 0.0 && right == 0.0 {
+                            let needed = measured_lane_gap_u(note, next, above);
+                            if needed == 0.0 {
                                 0.0
                             } else {
-                                (left + right) / 2.0 + 0.18 + maximum_offset - next_minimum_offset
+                                needed + maximum_offset - next_minimum_offset
                             }
                         })
                         .fold(0.0_f32, f32::max),
@@ -6482,7 +6482,6 @@ pub(crate) fn measured_print_widths(
         })
         .collect();
     let margins = measured_row_start_margins_u(score, &staff_refs, &mandatory, &courtesy);
-    let (left, right) = (margins.left_u, margins.right_u);
     let count = staff_refs
         .first()
         .map_or(0, |&(p, s)| score.parts[p].staves[s].measures.len());
@@ -6530,9 +6529,57 @@ pub(crate) fn measured_print_widths(
             minimum_mm: (spacing.minimum_mm + inline) * space_mm,
             preferred_mm: (spacing.preferred_mm + inline) * space_mm,
         });
-        headers.push((left + margins.row_start_extra_u(measure) + header + right) * space_mm);
+        // The shared side margins (brace, overhang) lie in the page margin, as in
+        // conventional engraving; only a row-specific indent narrows the system.
+        headers.push((margins.row_start_extra_u(measure) + header) * space_mm);
     }
     Ok((widths, headers))
+}
+
+/// Shared left and right system margins (u) that measured print places in the page
+/// margin: the staff lines then span exactly the configured content width.
+pub(crate) fn measured_side_margins_u(
+    score: &Score,
+    layout: &LayoutResult,
+) -> Result<(f32, f32), RenderError> {
+    let staff_refs = collect_staff_refs(score);
+    validate_inputs(score, layout, &staff_refs)?;
+    let mandatory = layout
+        .accidentals
+        .iter()
+        .map(|a| {
+            (
+                (
+                    a.part,
+                    a.staff,
+                    a.measure,
+                    a.voice,
+                    a.note_index,
+                    a.pitch_index,
+                ),
+                a.alter,
+            )
+        })
+        .collect();
+    let courtesy = layout
+        .courtesy_accidentals
+        .iter()
+        .map(|a| {
+            (
+                (
+                    a.part,
+                    a.staff,
+                    a.measure,
+                    a.voice,
+                    a.note_index,
+                    a.pitch_index,
+                ),
+                a.alter,
+            )
+        })
+        .collect();
+    let margins = measured_row_start_margins_u(score, &staff_refs, &mandatory, &courtesy);
+    Ok((margins.left_u, margins.right_u))
 }
 
 /// Room left in a bar for a small mid-bar clef (u).
@@ -8395,7 +8442,65 @@ fn accidental_footprint_u(note: &Note) -> f32 {
 
 /// Conservative width for one annotation collision lane. When stem direction is implicit,
 /// direction-sensitive annotations are reserved on both sides to avoid a false negative.
+/// Gap between neighbouring syllables of one lyric lane in measured print, beyond their
+/// half widths: a hyphen needs its own length plus clearance, a word break a word space.
+const LYRIC_HYPHEN_GAP_U: f32 = 1.1;
+const LYRIC_WORD_GAP_U: f32 = 0.65;
+
+/// Measured-print distance (u) between the anchors of two successive lane events. Syllables
+/// are set apart by their glyph widths and a hyphen or word gap; other note-attached text, or
+/// text facing a syllable, keeps the padded estimate.
+fn measured_lane_gap_u(left: &Note, right: &Note, above: bool) -> f32 {
+    fn lyrics(note: &Note, above: bool) -> Vec<&acorde_core::Lyric> {
+        note.lyric
+            .iter()
+            .chain(note.additional_lyrics.iter().map(|entry| &entry.lyric))
+            .filter(|lyric| (lyric.placement_above == Some(true)) == above)
+            .collect()
+    }
+    let text_width = |note: &Note| {
+        lyrics(note, above)
+            .iter()
+            .map(|lyric| lyric_width_u(&lyric.text) - LYRIC_WIDTH_PADDING_U)
+            .fold(None, |widest: Option<f32>, width| {
+                Some(widest.map_or(width, |w| w.max(width)))
+            })
+    };
+    let (left_other, right_other) = (
+        note_annotation_lane_width_inner_u(left, above, false),
+        note_annotation_lane_width_inner_u(right, above, false),
+    );
+    let (left_text, right_text) = (text_width(left), text_width(right));
+    let padded = |text: Option<f32>| text.map_or(0.0, |w| w + LYRIC_WIDTH_PADDING_U);
+    let mut needed = 0.0_f32;
+    if left_other > 0.0 || right_other > 0.0 {
+        needed = needed.max((left_other + right_other) / 2.0 + 0.18);
+    }
+    if left_other > 0.0 && right_text.is_some() {
+        needed = needed.max((left_other + padded(right_text)) / 2.0 + 0.18);
+    }
+    if left_text.is_some() && right_other > 0.0 {
+        needed = needed.max((padded(left_text) + right_other) / 2.0 + 0.18);
+    }
+    if left_text.is_some() || right_text.is_some() {
+        let continues = lyrics(left, above)
+            .iter()
+            .any(|lyric| matches!(lyric.syllabic.as_str(), "begin" | "middle"));
+        let gap = if continues {
+            LYRIC_HYPHEN_GAP_U
+        } else {
+            LYRIC_WORD_GAP_U
+        };
+        needed = needed.max((left_text.unwrap_or(0.0) + right_text.unwrap_or(0.0)) / 2.0 + gap);
+    }
+    needed
+}
+
 fn note_annotation_lane_width_u(note: &Note, above: bool) -> f32 {
+    note_annotation_lane_width_inner_u(note, above, true)
+}
+
+fn note_annotation_lane_width_inner_u(note: &Note, above: bool, include_lyrics: bool) -> f32 {
     let mut width = 0.0_f32;
     let direction = note.stem_up;
     if note.chord_symbol.is_some()
@@ -8448,6 +8553,7 @@ fn note_annotation_lane_width_u(note: &Note, above: bool) -> f32 {
         .lyric
         .iter()
         .chain(note.additional_lyrics.iter().map(|entry| &entry.lyric))
+        .filter(|_| include_lyrics)
     {
         if (measured_print_active() && lyric.placement_above == Some(true)) == above {
             width = width.max(lyric_width_u(&lyric.text));

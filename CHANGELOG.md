@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Measured print now hangs the shared system margin (brace, overhang) into the page
+  margin, so staff lines span exactly the content width as in conventional
+  engraving. A labelled system is indented by the same amount, so its label stays
+  clear of the brace. Later page-start systems show a part's authored short name
+  only; a part without one is named on the first system alone. Neighbouring
+  syllables are set apart by their glyph widths plus a hyphen gap (1.1 staff spaces)
+  or a word gap (0.65) instead of a fixed 1.18. On the v3 development cohort (A4,
+  eight measures per system), pages fall from 722 to 656 (Verovio 6.4.1: 727); on
+  v4, from 477 to 447 (Verovio: 510). The collision screen finds no text/notation
+  or text/text overlaps in the checked inputs.
+
 - In measured print, a measure that needs extra left room when it starts a system
   (a direction or note drawn left of its barline, or an opening accidental) now
   indents only a system that starts there. Before, the widest such measure set the
