@@ -1,5 +1,6 @@
 //! MSCX export reports score data its subset cannot write: reusable chord definitions and
-//! figured-bass groups placed anywhere but one unextended group at the bar start.
+//! figured-bass groups placed anywhere but one unextended group at the bar start, and channel
+//! switches that do not fall on the voice timeline.
 #![cfg(feature = "mscz")]
 
 use acorde_core::{Duration, FiguredBassGroup, Note, Pitch, Score, Step};
@@ -63,4 +64,30 @@ fn figured_bass_groups_mscx_cannot_place_are_reported_per_bar() {
         reported(&score, "/score/part/1/figured-bass-groups").as_deref(),
         Some("3")
     );
+}
+
+#[test]
+fn channel_switches_off_the_voice_timeline_are_reported() {
+    let switch = |voice: usize, position_beats: f64| {
+        serde_json::from_value::<acorde_core::VoiceChannelSwitch>(serde_json::json!({
+            "voice": voice,
+            "position_beats": position_beats,
+            "channel_name": "pizz",
+        }))
+        .unwrap()
+    };
+    let path = "/score/part/1/staff/1/measure/1/channel-switch";
+    let mut score = bars(1);
+    score.parts[0].staves[0].measures[0].voices[0] = (0..4)
+        .map(|_| Note::new(Pitch::new(Step::C, 4), Duration::Quarter))
+        .collect();
+    for (switch, expected) in [
+        (switch(0, 0.0), None),
+        (switch(0, 2.0), None),
+        (switch(0, 9.0), Some("voice=0,beat=9,name=pizz")),
+        (switch(1, 2.0), Some("voice=1,beat=2,name=pizz")),
+    ] {
+        score.parts[0].staves[0].measures[0].channel_switches = vec![switch];
+        assert_eq!(reported(&score, path).as_deref(), expected);
+    }
 }
