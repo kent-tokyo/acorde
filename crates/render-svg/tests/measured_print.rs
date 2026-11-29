@@ -3179,3 +3179,27 @@ fn separate_voices_share_rhythmic_columns_in_measured_widths() {
     let double = measure(true);
     assert!((double - single).abs() < 0.01, "{single} {double}");
 }
+
+#[test]
+fn lyric_and_high_notes_in_different_measures_share_one_staff_gap() {
+    // The lyric sits under measure 1 and the high stem-up note over measure 2,
+    // so the gap needs room for the larger of them, not their sum.
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part><score-part id="P2"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type><lyric number="1"><text>Long</text></lyric></note></measure><measure number="2"><note><rest/><duration>4</duration><type>whole</type></note></measure></part><part id="P2"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><rest/><duration>4</duration><type>whole</type></note></measure><measure number="2"><note><pitch><step>C</step><octave>6</octave></pitch><duration>2</duration><type>half</type><stem>up</stem></note><note><pitch><step>C</step><octave>6</octave></pitch><duration>2</duration><type>half</type><stem>up</stem></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let mut ys: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse().unwrap())
+        .collect();
+    ys.sort_by(f32::total_cmp);
+    ys.dedup_by(|a, b| (*a - *b).abs() < 0.01);
+    let space = ys[1] - ys[0];
+    let gap = (ys[5] - ys[4]) / space;
+    // The lyric lane alone needs about 5 spaces and the stem about 6.
+    assert!(
+        gap < 8.5,
+        "staff gap {gap} spaces stacks lyric and stem room"
+    );
+}

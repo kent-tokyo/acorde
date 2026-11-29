@@ -433,6 +433,80 @@ pub(crate) fn resolve(
                 );
             }
         }
+        // Pedal and ottava marks belong to the staff on their side. Reserve
+        // their label and line so a neighboring staff's lyrics or notes keep
+        // clear of them when the gap shrinks to the ink it actually needs.
+        for mark in doc.descendants().filter(|n| {
+            matches!(n.attribute("class"), Some("acorde-pedal" | "acorde-ottava"))
+                && n.attribute("data-above").is_some()
+        }) {
+            let place_above = mark.attribute("data-above") == Some("true");
+            let mut boxes: Vec<(f32, f32, f32, f32)> = Vec::new();
+            for node in mark.descendants() {
+                let number = |name| {
+                    node.attribute(name)
+                        .and_then(|v| v.parse::<f32>().ok())
+                        .filter(|v| v.is_finite())
+                        .ok_or(Error::InvalidGeneratedGeometry)
+                };
+                if node.has_tag_name("line") {
+                    let (x1, y1, x2, y2) =
+                        (number("x1")?, number("y1")?, number("x2")?, number("y2")?);
+                    boxes.push((
+                        x1.min(x2),
+                        x1.max(x2),
+                        y1.min(y2) - 0.1 * SPACE,
+                        y1.max(y2) + 0.1 * SPACE,
+                    ));
+                } else if node.has_tag_name("text") {
+                    let (x, y, size) = (number("x")?, number("y")?, number("font-size")?);
+                    let ink = font.measure(node.text().unwrap_or(""), size)?;
+                    if ink.has_ink {
+                        boxes.push((
+                            x + ink.left_mm,
+                            x + ink.right_mm,
+                            y + ink.top_mm,
+                            y + ink.bottom_mm,
+                        ));
+                    }
+                }
+            }
+            for (left, right, top, bottom) in boxes {
+                let center = (top + bottom) / 2.0;
+                let mut owner: Option<(usize, usize, f32)> = None;
+                for (row, (row_tops, row_bottoms)) in tops.iter().zip(&bottoms).enumerate() {
+                    for (physical, (&staff_top, &staff_bottom)) in
+                        row_tops.iter().zip(row_bottoms).enumerate()
+                    {
+                        let distance = if place_above {
+                            staff_top - center
+                        } else {
+                            center - staff_bottom
+                        };
+                        if distance >= 0.0 && owner.is_none_or(|(.., best)| distance < best) {
+                            owner = Some((row, physical, distance));
+                        }
+                    }
+                }
+                let Some((row, physical, _)) = owner else {
+                    continue;
+                };
+                if place_above {
+                    above[row][physical] =
+                        above[row][physical].max((tops[row][physical] - top) / SPACE);
+                } else {
+                    below[row][physical] =
+                        below[row][physical].max((bottom - bottoms[row][physical]) / SPACE);
+                }
+                reserve_ink(
+                    &mut upper_ink,
+                    &mut lower_ink,
+                    &tops,
+                    &bottoms,
+                    (row, physical, left, right, top, bottom),
+                );
+            }
+        }
         for tie in doc
             .descendants()
             .filter(|n| n.attribute("class") == Some("acorde-tie"))
@@ -1471,14 +1545,6 @@ pub(crate) fn resolve(
                         + f32::from(verses - 1) * crate::render::lyric_verse_spacing_u()
                         + 0.25 * crate::render::print_lyric_font_size_u(),
                 );
-                lower_ink[row][staff].push((
-                    0.0,
-                    row_widths[row],
-                    (g.lyric_baselines_u[staff]
-                        + f32::from(verses - 1) * crate::render::lyric_verse_spacing_u()
-                        + 0.25 * crate::render::print_lyric_font_size_u())
-                        * SPACE,
-                ));
             }
         }
         g.top_u = g.top_u.max(above[row][0] + 0.6);

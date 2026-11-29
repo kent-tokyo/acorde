@@ -26,6 +26,17 @@
   each pass. One quartet failed with `CollisionReflowLimit` because ink that moved
   with the gap asked for the same amount again on every pass.
 
+- Measured print sizes the gap under a staff with lyrics from the ink that is
+  actually there. Each syllable, hyphen and extender already reserves its own box,
+  so the lyric lane no longer also counts as one bar across the whole system, and
+  the gap's floor no longer adds room for the highest note anywhere on the staff
+  below. A lyric under one measure and a high stem in another now share the gap
+  instead of stacking. Pedal and ottava labels and lines now reserve their ink
+  between staves, and an 8vb or 15mb label hangs below the lowest notes it covers
+  instead of 1.5 staff spaces under its first note. On the v3 development cohort,
+  the six Lieder fall from 41 to 39 pages (Verovio 6.4.1: 35) and the total from
+  724 to 722 (Verovio: 727), with no new text or notehead overlap candidates.
+
 ## 3.0.0 - 2026-11-29
 
 Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extensible-public-types-and-experimental-arrangement-apis).
