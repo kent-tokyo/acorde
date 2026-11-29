@@ -4884,6 +4884,38 @@ mod tests {
         assert!(note.grace_slash);
     }
 
+    /// A pretty-printer may put a line break inside an empty element (`<acciaccatura>
+    /// </acciaccatura>`); those marks read as they do written `<acciaccatura/>`.
+    #[test]
+    fn empty_marks_with_whitespace_inside_read_like_self_closing_ones() {
+        let compact = r#"<museScore version="4.70"><Score><Part id="1"><Staff id="1"/><Instrument id="violin"><Channel name="arco"><program value="40"/></Channel><Channel name="pizzicato"><program value="45"/></Channel></Instrument></Part><Staff id="1"><Measure><voice><StaffText><channelSwitch voice="0" name="pizzicato"/><offset x="-1.5" y="2.25"/><text>pizz.</text></StaffText><Chord><durationType>eighth</durationType><acciaccatura/><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord><Chord><durationType>eighth</durationType><appoggiatura/><Note><pitch>62</pitch><tpc>16</tpc></Note></Chord><Chord><durationType>whole</durationType><Note><pitch>64</pitch><tpc>18</tpc></Note></Chord></voice></Measure></Staff></Score></museScore>"#;
+        let padded = compact
+            .replace(
+                r#"<channelSwitch voice="0" name="pizzicato"/>"#,
+                "<channelSwitch voice=\"0\" name=\"pizzicato\">\n</channelSwitch>",
+            )
+            .replace(
+                r#"<offset x="-1.5" y="2.25"/>"#,
+                "<offset x=\"-1.5\" y=\"2.25\">\n</offset>",
+            )
+            .replace("<acciaccatura/>", "<acciaccatura>\n</acciaccatura>")
+            .replace("<appoggiatura/>", "<appoggiatura>\n</appoggiatura>");
+        assert_ne!(compact, padded);
+        for (label, xml) in [("compact", compact), ("padded", padded.as_str())] {
+            let score = parse_mscx(xml).unwrap_or_else(|e| panic!("{label}: {e}"));
+            let measure = &score.parts[0].staves[0].measures[0];
+            let notes = &measure.voices[0];
+            assert!(notes[0].is_grace && notes[0].grace_slash, "{label}");
+            assert!(notes[1].is_grace && !notes[1].grace_slash, "{label}");
+            assert!(!notes[2].is_grace, "{label}");
+            assert_eq!(measure.texts[0].offset_x, Some(-1.5), "{label}");
+            assert_eq!(measure.texts[0].offset_y, Some(2.25), "{label}");
+            let switches = &measure.channel_switches;
+            assert_eq!(switches.len(), 1, "{label}");
+            assert_eq!(switches[0].channel_name, "pizzicato", "{label}");
+        }
+    }
+
     // ── Feature J: Repeat barlines + Volta ───────────────────────────────────
 
     #[test]
