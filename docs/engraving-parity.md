@@ -8,8 +8,14 @@ Verovio.
 
 ## Current status
 
-All four gates below are pending. The first reserved cohort (24 inputs) failed its frozen run
-and is now development data; a disjoint frozen cohort is required before a broader parity claim.
+All four gates below are pending. The reserved cohorts v3 (2026-11-28) and v4 (2026-11-29, 24
+inputs each) failed their frozen runs and are now development data; a disjoint frozen cohort is
+required before a broader parity claim. In the v4 run, Acorde failed to render three inputs (two
+MusicXML voice cursors moving backward, one invalid system height), lost pitched events on import
+in two quartets, and used more pages than Verovio 6.4.1 in the vocal group (22 against 17). On the
+21 inputs both engines rendered, Acorde used 349 pages against Verovio's 389 and reported fewer
+text-collision candidates. See [the v4 protocol](../benchmarks/print/parity-holdout-protocol-v4.json)
+and [its evaluation](archive/print-parity-holdout-v4-evaluation.json).
 Following the user's 2026-11-15 instruction ([#390](https://github.com/kent-tokyo/acorde/issues/390)),
 the implementing assistant reviews every page at print size. That review is not independent
 evidence. Page count alone is not a quality score.

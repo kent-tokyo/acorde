@@ -34,7 +34,9 @@ def sha(path):
 def musescore(binary):
     if platform.system() == "Darwin":
         return ["arch", "-arm64", str(binary)]
-    return [str(binary)]
+    # MuseScore 3.2.3 refuses files saved by later 3.x releases unless forced.
+    force = ["-f"] if os.environ.get("PRINT_HOLDOUT_MSCORE_FORCE") == "1" else []
+    return [str(binary), *force]
 
 
 def run_export(command, output, log):

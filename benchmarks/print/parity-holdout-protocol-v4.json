@@ -36,5 +36,9 @@
  "evaluator": "scripts/evaluate_print_holdout.py",
  "gate": "docs/engraving-parity.md gates 1-3 on every input: no unexplained omitted or wrong essential marks, no page-edge clipping or confirmed reading-obstructing collisions; staff space and typography floors hold; per-page assistant review finds no unresolved material Acorde disadvantage. Page and system counts are reported per score and per group against Verovio. Gate 4 (native/WASM agreement, three-OS tests, performance) is reported separately.",
  "run_rule": "Freeze candidate binaries, font, source and shared-input hashes first (scripts/freeze_print_holdout.py). Run once. Outputs are not inspected while algorithms change. Report pass or fail; on fail the cohort retires to development and any later claim needs a disjoint cohort.",
- "status": "fixed; not yet run"
+ "status": "run once on 2026-11-29 (freeze docs/archive/print-parity-freeze-v4.json); FAILED: three Acorde render errors (two MusicXML voice cursors moving backward, one InvalidSystemHeight), pitched events lost on import in two quartets, and the vocal group used more pages than Verovio (22 vs 17); cohort retired to development",
+ "run_deviations": [
+  "MuseScore 3.2.3 refused files saved by later MuseScore 3 releases; the first preparation (all six piano inputs failed) is kept outside the repository and preparation was rerun into a fresh directory with PRINT_HOLDOUT_MSCORE_FORCE=1 (-f).",
+  "fetch_print_holdout.py source id check was widened to allow dots (Liszt ids such as 161.05_...) after the freeze; scripts are not part of the frozen crate hashes."
+ ]
 }
