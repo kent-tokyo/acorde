@@ -68,3 +68,48 @@ fn spans_crossing_systems_are_drawn_on_each_system() {
         assert_eq!(spanning(|_, _| {}).matches(marker).count(), 0, "{label}");
     }
 }
+
+/// Two half notes in one measure joined by `mark`, at the given pitch.
+fn same_row(step: Step, octave: i8, mark: fn(&mut Note, &mut Note)) -> String {
+    let mut score = Score::new("Same row", 120, 4, 4, 0, 1);
+    let mut first = Note::new(Pitch::new(step.clone(), octave), Duration::Half);
+    let mut second = Note::new(Pitch::new(step, octave), Duration::Half);
+    mark(&mut first, &mut second);
+    score.parts[0].staves[0].measures[0].voices[0] = vec![first, second];
+    render_svg(&score, &SvgRenderOptions::default()).unwrap()
+}
+
+/// The `M x1,y1 Q cx,cy x2,y2` path of the element with `class`, as numbers.
+fn curve(svg: &str, class: &str) -> [f32; 6] {
+    let start = svg
+        .find(&format!(r#"class="{class}" d="M "#))
+        .unwrap_or_else(|| panic!("{class} drawn"));
+    let rest = &svg[start + class.len() + 13..];
+    let numbers: Vec<f32> = rest[..rest.find('"').unwrap()]
+        .split([' ', ','])
+        .filter_map(|token| token.parse().ok())
+        .collect();
+    numbers.try_into().unwrap()
+}
+
+#[test]
+fn same_row_trill_lines_and_glissandi_bow_away_from_the_stems() {
+    type Mark = fn(&mut Note, &mut Note);
+    let cases: [(&str, Mark); 2] = [
+        ("acorde-trill-line", |a, b| {
+            a.trill_line_start = true;
+            b.trill_line_end = true;
+        }),
+        ("acorde-glissando", |a, b| {
+            a.glissando_start = true;
+            b.glissando_end = true;
+        }),
+    ];
+    for (class, mark) in cases {
+        // Low notes have stems up, so the line bows above them; high notes bow below.
+        let [x1, y1, cx, cy, x2, y2] = curve(&same_row(Step::E, 4, mark), class);
+        assert!(x1 < cx && cx < x2 && cy < y1.min(y2), "{class} above");
+        let [_, y1, _, cy, _, y2] = curve(&same_row(Step::A, 5, mark), class);
+        assert!(cy > y1.max(y2), "{class} below");
+    }
+}
