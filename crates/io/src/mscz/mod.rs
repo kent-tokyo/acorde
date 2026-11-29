@@ -5878,6 +5878,26 @@ mod tests {
         assert!(parse_mscx(&bad).is_err());
     }
 
+    /// A voice's cursor location must be a fraction of a whole note; anything else would put
+    /// the following notes at a guessed time, so the file is rejected and says why.
+    #[test]
+    fn malformed_voice_locations_are_rejected_with_their_defect() {
+        for (fraction, message) in [
+            ("1", "invalid MSCX voice location fraction"),
+            ("a/4", "unsupported MSCX voice location offset"),
+            ("1/b", "invalid MSCX voice location denominator"),
+            ("1/0", "invalid MSCX voice location denominator"),
+        ] {
+            let xml = simple_mscx(&format!(
+                "<Measure number=\"1\"><voice><location><fractions>{fraction}</fractions></location>\
+                 <Chord><durationType>quarter</durationType><Note><pitch>60</pitch><tpc>14</tpc>\
+                 </Note></Chord></voice></Measure>"
+            ));
+            let error = parse_mscx(&xml).unwrap_err().to_string();
+            assert!(error.contains(message), "{fraction}: {error}");
+        }
+    }
+
     #[test]
     fn backward_direction_locations_can_advance_without_reaching_the_note_cursor() {
         let xml = simple_mscx(
