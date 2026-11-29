@@ -4104,4 +4104,63 @@ mod tests {
         assert!(error.starts_with("tie-handoff at measure 10: "), "{error}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
+
+    /// The `--fail-on-*` switches turn a report that found something into a command failure
+    /// that says how much it found, and pass when there is nothing to report.
+    #[test]
+    fn cli_report_gates_fail_with_the_count_they_found() {
+        let dir = std::env::temp_dir().join(format!("acorde-cli-gates-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let simple = fixture("simple.musicxml");
+        let simple = simple.to_str().unwrap();
+        let other = fixture("voice_leading_motion.musicxml");
+        let other = other.to_str().unwrap();
+
+        let error =
+            invoke(&["tab-performance-report", simple, "--fail-on-diagnostics"]).unwrap_err();
+        assert!(
+            error.starts_with("tablature performance report found "),
+            "{error}"
+        );
+        invoke(&["tab-performance-report", simple]).unwrap();
+
+        let events = |name: &str, path: &str| {
+            let score = parse_score(Path::new(path)).unwrap();
+            let file = dir.join(name);
+            std::fs::write(
+                &file,
+                serde_json::to_string(&acorde_core::to_playback_events(
+                    &score,
+                    &Default::default(),
+                ))
+                .unwrap(),
+            )
+            .unwrap();
+            file
+        };
+        let expected = events("expected.json", simple);
+        let actual = events("actual.json", other);
+        let (expected, actual) = (expected.to_str().unwrap(), actual.to_str().unwrap());
+        invoke(&["playback-compare", expected, expected, "--fail-on-mismatch"]).unwrap();
+        let error =
+            invoke(&["playback-compare", expected, actual, "--fail-on-mismatch"]).unwrap_err();
+        assert!(error.ends_with("mismatch(es)"), "{error}");
+
+        invoke(&[
+            "compatibility-report",
+            simple,
+            simple,
+            "--fail-on-differences",
+        ])
+        .unwrap();
+        let error = invoke(&[
+            "compatibility-report",
+            simple,
+            other,
+            "--fail-on-differences",
+        ])
+        .unwrap_err();
+        assert!(error.contains("semantic difference(s)"), "{error}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }
