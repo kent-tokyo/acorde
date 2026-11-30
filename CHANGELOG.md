@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Security: the ABC reader no longer hangs on a zero meter or unit-length
+  denominator. `M:4/0` or an inline `[M:3/0]` made `parse_abc` loop forever
+  while growing memory, so one untrusted ABC text could stall a native, CLI
+  or WASM host. A zero meter numerator or denominator and a zero `L:`
+  denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
+  an infinite measure length. Reported by antocreadev.
 - Measured print keeps each lyric verse on one line when a dynamic is authored
   below a sung staff. The dynamic now sits between the staff and the lyrics and
   the row's lyric line moves down to clear it; before, the syllable under the
