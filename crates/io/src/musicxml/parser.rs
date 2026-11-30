@@ -4158,6 +4158,36 @@ pub(crate) fn parse_musicxml_collecting(
                                         voice_index = voice;
                                         split_chord_member = true;
                                         hidden_chord_member = true;
+                                    } else if staff == target_staff_index
+                                        && !note_hidden
+                                        && m.voices[voice]
+                                            .last()
+                                            .is_some_and(|head| head.hidden && !head.is_rest)
+                                        && !note_is_grace
+                                        && spare_voice_slot(
+                                            m,
+                                            &source_voice_slots,
+                                            &voice_cursor_ticks,
+                                            target_staff_index,
+                                            voice,
+                                            start,
+                                        )
+                                        .is_some()
+                                    {
+                                        // The reverse case: a visible member of a chord whose
+                                        // first note is hidden is drawn from a spare voice,
+                                        // so hiding the chord does not hide it too. Later
+                                        // members of the chord join it there.
+                                        let mut diagnostic = crate::Diagnostic::warning(
+                                            "musicxml.visible-chord-member",
+                                            "a visible <chord/> member of a chord whose first note is hidden is imported as a visible note in a separate voice",
+                                        );
+                                        diagnostic.source_location = Some(format!(
+                                            "/score-partwise/measure[{current_measure_number}]/note"
+                                        ));
+                                        tolerated.push(diagnostic);
+                                        voice_index = voice;
+                                        split_chord_member = true;
                                     } else if staff == target_staff_index && voice != voice_index {
                                         // Some exporters number a chord member's <voice>
                                         // differently; it still belongs to its chord.

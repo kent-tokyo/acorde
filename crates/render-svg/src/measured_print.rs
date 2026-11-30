@@ -603,6 +603,14 @@ fn paginate_with_savings(
     }
 }
 
+/// SMuFL `lyricsElision`, drawn by the music text font.
+const SMUFL_LYRICS_ELISION: char = '\u{e551}';
+
+/// Undertie characters used to write an elision between syllables or words.
+fn is_elision(c: char) -> bool {
+    matches!(c, '\u{035c}' | '\u{203f}')
+}
+
 /// Remove decorative and private-use symbols the print font has no glyph for (for
 /// example U+2B1B or a legacy Opus code entered as direction words) from measure
 /// directions and lyrics, so one
@@ -628,7 +636,7 @@ fn drop_unprintable_characters(
         let decorative = matches!(
             u32::from(c),
             0x2190..=0x2BFF | 0xE000..=0xF8FF | 0x1F000..=0x1FAFF
-        );
+        ) || is_elision(c);
         let ok = match font.measure(c.encode_utf8(&mut [0; 4]), 1.0) {
             Ok(_) => true,
             Err(crate::font_metrics::FontMetricsError::MissingGlyph { .. }) if decorative => false,
@@ -645,6 +653,11 @@ fn drop_unprintable_characters(
                 out.push(c);
             } else {
                 changed = true;
+                // An elision tie the text font cannot draw (U+035C entered as
+                // direction words) prints as the SMuFL lyric elision instead.
+                if is_elision(c) && printable(SMUFL_LYRICS_ELISION)? {
+                    out.push(SMUFL_LYRICS_ELISION);
+                }
             }
         }
         Ok(changed.then_some(out))

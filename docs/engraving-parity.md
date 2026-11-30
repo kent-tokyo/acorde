@@ -9,14 +9,15 @@ Verovio.
 ## Current status
 
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
-2026-11-29), v9, v10 (24 inputs each) and v11 (22 inputs; all 2026-11-30) failed their frozen runs
-and are now development data. The v11 cohort was run once: Acorde did not render one Koželuch
-sonata whose staff texts carry a private-use character from the legacy Opus font, so it failed
-gate 1. On the 21 inputs both engines rendered, Acorde used 473 pages against Verovio 6.4.1's 513,
-every text class met its floor, every pitched event was imported, and the screen found 3 Acorde
-text/notation and 2 text/text collision candidates (Verovio: 1478 and 512). See
-[the v11 protocol](../benchmarks/print/parity-holdout-protocol-v11.json) and
-[its evaluation](archive/print-parity-holdout-v11-evaluation.json); earlier failed runs are in
+2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs) and v12 (24 inputs; all 2026-11-30) failed
+their frozen runs and are now development data. The v12 cohort was run once: Acorde did not render
+one quartet part whose direction text is a lone elision tie, so it failed gate 1; the run also found
+a visible chord note hidden with its hidden first note, harmony labels over volta numbers, and a long
+anthology title past the page edges. On the 23 inputs both engines rendered, Acorde used 370 pages
+against Verovio 6.4.1's 433 and every text class met its floor. See
+[the v12 protocol](../benchmarks/print/parity-holdout-protocol-v12.json) and
+[its evaluation](archive/print-parity-holdout-v12-evaluation.json); earlier failed runs are in
+[v11](archive/print-parity-holdout-v11-evaluation.json),
 [v10](archive/print-parity-holdout-v10-evaluation.json),
 [v9](archive/print-parity-holdout-v9-evaluation.json), [v8](archive/print-parity-holdout-v8-evaluation.json),
 [v7](archive/print-parity-holdout-v7-evaluation.json), [v6](archive/print-parity-holdout-v6-evaluation.json),

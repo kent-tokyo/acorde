@@ -222,6 +222,31 @@ pub(crate) fn resolve(
                 .map(|(row, _)| row)
                 .ok_or(Error::InvalidGeneratedGeometry)?;
             above[row][0] = above[row][0].max((tops[row][0] - top) / SPACE + 0.2);
+            // The ending number under the bracket is ink that directions and
+            // chord symbols must clear, as they clear notes.
+            if let Some(label) = volta
+                .next_siblings()
+                .skip(1)
+                .find(|n| n.is_element())
+                .filter(|n| n.attribute("class") == Some("acorde-volta-number"))
+            {
+                let value = |name: &str| {
+                    label
+                        .attribute(name)
+                        .and_then(|v| v.parse::<f32>().ok())
+                        .filter(|v| v.is_finite())
+                        .ok_or(Error::InvalidGeneratedGeometry)
+                };
+                let (x, y) = (value("x")?, value("y")?);
+                let ink = font.measure(label.text().unwrap_or(""), value("font-size")?)?;
+                ink_obstacles.push((
+                    row,
+                    x + ink.left_mm,
+                    x + ink.right_mm,
+                    y + ink.top_mm,
+                    y + ink.bottom_mm,
+                ));
+            }
         }
         for mark in doc
             .descendants()

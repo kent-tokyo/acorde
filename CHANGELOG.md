@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- MusicXML import keeps a visible chord note visible when the chord's first
+  note is hidden (`print-object="no"`): the visible member is drawn from a
+  spare voice, mirroring the existing handling of a hidden member of a visible
+  chord. The v12 print holdout run found a C. P. E. Bach sonata losing such a
+  note.
+- Measured print fixes the other v12 holdout failures: an elision tie entered
+  as direction words (U+035C) prints as the SMuFL lyric elision instead of
+  failing the score; a work title wider than the content width (a whole
+  anthology name) shrinks to fit instead of running past the paper edges; and
+  chord symbols and directions clear volta ending numbers. On the v12
+  development inputs all 24 scores render with no collision candidates and
+  Acorde uses 381 pages (Verovio 6.4.1: 448); the v10 and v11 inputs stay
+  clear (901 vs 990 pages) and the 99-score screen keeps 1534 pages (Verovio:
+  1811) with text/text candidates down from 1 to 0.
+
 - Measured print clears the collisions the v11 print holdout run found. A
   fingering on a grace note is placed where the note's reduced size draws it,
   so it no longer lands on the accidental of the following note; diamond
