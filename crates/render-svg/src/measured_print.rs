@@ -532,11 +532,12 @@ fn justify_measured_pages(
             - (last.top_mm + (g.top_u + g.system_u) * 1.8);
         // Spreading only uses the page's own margin: the exterior-ink allowance
         // stays for full pages, so a stretched page keeps its last marks clear of
-        // the page number.
+        // the page number. The full reservation counts, because a last system
+        // may keep a saving meant for a following system that is not there.
         let ink_room = page.height_mm
             - config.margin_bottom_mm
             - config.safe_bottom_mm
-            - (last.top_mm + last.height_mm);
+            - (last.top_mm + (g.top_u + g.system_u + g.bottom_u) * 1.8);
         let free = staff_room.min(ink_room);
         let gaps = (systems - 1) as f32;
         if !free.is_finite() || free <= 0.01 {

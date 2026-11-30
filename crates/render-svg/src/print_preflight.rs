@@ -1533,24 +1533,34 @@ pub(crate) fn resolve(
                             })
                             .filter_map(|c| c.range(left - CLEARANCE, right + CLEARANCE)),
                     );
-                    obstacles.sort_by(|a, b| {
-                        if under {
-                            a.0.total_cmp(&b.0)
-                        } else {
-                            b.1.total_cmp(&a.1)
-                        }
-                    });
-                    for (top, bottom) in obstacles {
-                        if y + metrics.bottom_mm + CLEARANCE > top
-                            && y + metrics.top_mm - CLEARANCE < bottom
-                        {
-                            y = if under {
-                                bottom + CLEARANCE - metrics.top_mm
+                    // Take the nearer side, so a direction below the lowest staff
+                    // is not pushed off the page when room exists above the curve.
+                    let clear = |downward: bool| {
+                        let mut sorted = obstacles.clone();
+                        sorted.sort_by(|a, b| {
+                            if downward {
+                                a.0.total_cmp(&b.0)
                             } else {
-                                top - CLEARANCE - metrics.bottom_mm
-                            };
+                                b.1.total_cmp(&a.1)
+                            }
+                        });
+                        let mut y = before;
+                        for (top, bottom) in sorted {
+                            if y + metrics.bottom_mm + CLEARANCE > top
+                                && y + metrics.top_mm - CLEARANCE < bottom
+                            {
+                                y = if downward {
+                                    bottom + CLEARANCE - metrics.top_mm
+                                } else {
+                                    top - CLEARANCE - metrics.bottom_mm
+                                };
+                            }
                         }
-                    }
+                        y
+                    };
+                    let (down, up) = (clear(true), clear(false));
+                    under = (down - before).abs() <= (before - up).abs();
+                    y = if under { down } else { up };
                     if (y - before).abs() < 0.001 {
                         return Err(Error::DirectionTooWide);
                     }
