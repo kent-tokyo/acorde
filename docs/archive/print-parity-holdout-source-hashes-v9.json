@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "5f07af6e2c2d778d835dfc99f4417341765e29635593107e3c76eb343c113ee0",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "l087-03_images_quelques",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_images/e9be32a9a7471142cdcaddcda625a400388d8df6/MS3/l087-03_images_quelques.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f9b160e5577c18d3ee5b0d35009872ef539e7eda",
+      "sha256": "c73a90efadff7428ad8a08e48f555efb4d1f6966f36dfbe3917ff43b7c8283c1",
+      "bytes": 947800,
+      "local_path": "piano/l087-03_images_quelques.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l087-01_images_lent",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_images/e9be32a9a7471142cdcaddcda625a400388d8df6/MS3/l087-01_images_lent.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7cdeb6d382a16992056ce00e701f01034ada33f4",
+      "sha256": "79c158d3078ad9a0d39ac3c4d93bf344c82187da7b146c0c6045d1d63b5e6d02",
+      "bytes": 425367,
+      "local_path": "piano/l087-01_images_lent.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l100-02_estampes_soiree",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_estampes/7fff184fb6a24eaeb9923c69fe5ae058db92f29a/MS3/l100-02_estampes_soiree.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "03f1031d05cd12060abf57d07f1472b145f86aac",
+      "sha256": "998042d43fdfb5369f65cc99a2c7c9ef709f2b83c6e86f65eb1c888e55ec6cfb",
+      "bytes": 912912,
+      "local_path": "piano/l100-02_estampes_soiree.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l100-01_estampes_pagode",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_estampes/7fff184fb6a24eaeb9923c69fe5ae058db92f29a/MS3/l100-01_estampes_pagode.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "686fa6759be7ae78df86642dd55e4d8919c9e746",
+      "sha256": "9972dc98f308e7e9a5866b4e3a9faddd21ad997562da5060a60d9e4a457cdc86",
+      "bytes": 1041332,
+      "local_path": "piano/l100-01_estampes_pagode.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l123-04_preludes_fees",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-04_preludes_fees.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "76bee3a987e5352f43ae6aaaa5118fccbb21e3db",
+      "sha256": "6b5536e594a2f03d0b1aac16a0dd25e99c99a6c166b5ebaff9fe45017df63d96",
+      "bytes": 1002695,
+      "local_path": "piano/l123-04_preludes_fees.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l117-10_preludes_cathedrale",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l117-10_preludes_cathedrale.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9a2652a1b435d431c6e545dfe7b6cfce061d4284",
+      "sha256": "79859b2ac053c5d071f8a7a959e06cca811119f064a76a7b439434b2a76ed99b",
+      "bytes": 593713,
+      "local_path": "piano/l117-10_preludes_cathedrale.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6261607",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/Au_pays_bleu/lc6261607.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3d6490972db55419c4184921d9b868bda3f30bea",
+      "sha256": "68b95452cdf599ce86d0a943162d4f7a851fddaea4e628de89b8962bab2f0d56",
+      "bytes": 13536,
+      "local_path": "vocal/lc6261607.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6233544",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Elgar%2C_Edward/2_Songs%2C_Op.60/1_The_Torch/lc6233544.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e4939235a20e332184de052fb6865b3b76d38b9d",
+      "sha256": "619f3a3f803600acd14c49f92b531609190a58fd1450bbfb974c99815529a31c",
+      "bytes": 10291,
+      "local_path": "vocal/lc6233544.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5052823",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mahler%2C_Gustav/Kindertotenlieder/5_In_diesem_Wetter/lc5052823.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c1dd9e94fe5608871c7d58f35fa22a3dbef3754b",
+      "sha256": "10d7e675bcdc9abf469dafae6483518733d27d32d4e607c41357be9ef70e3e0e",
+      "bytes": 25459,
+      "local_path": "vocal/lc5052823.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6060661",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/6_Lieder%2C_Op.12/1_Am_Wasserfall/lc6060661.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6bbd54d936f124fcd4f6666d0101d7c0a66777c8",
+      "sha256": "8df95634628d0ca5396fd5675261504370b28944b6530db5ad43e2fd8fbbaf49",
+      "bytes": 15026,
+      "local_path": "vocal/lc6060661.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5001925",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Reichardt%2C_Louise/12_Ges%C3%A4nge/07_Volkslied/lc5001925.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "85b89393f008f123b558e6481ae4925cb6658aa6",
+      "sha256": "f092304c0deee87556cd4d1c56635e931b41606fc6e38edb00a7815b75e1744c",
+      "bytes": 2645,
+      "local_path": "vocal/lc5001925.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5837811",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Ja%C3%ABll%2C_Marie/4_M%C3%A9lodies/2_%C3%89ternel_amour/lc5837811.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2cf38a9f05eeee5041f4f5c5877f88eea035e6a7",
+      "sha256": "2ef9bf283fd847f27332094420a543d553d8b9dbb35bc2254b48ce270bd21190",
+      "bytes": 17793,
+      "local_path": "vocal/lc5837811.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq19815031",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/Die_Worte_des_Erl%C3%B6sers_am_Kreuze%2C_Hob.III50%E2%80%9356%2C_Op.51/sq19815031.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a9fae1f2403c3fec6e196dcf04fb93d0653b2958",
+      "sha256": "99d0ce8e9500a2e5fe8f5868449a2d3e0dd8b8cd5424a204640234af9206b410",
+      "bytes": 370398,
+      "local_path": "chamber/sq19815031.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq8438999",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Saint-Georges%2C_Joseph_Bologne/String_Quartet_in_G_minor%2C_Op.1_No.5/sq8438999.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "15b12b37fa25f87b75c0db03d38b3e18185e80e2",
+      "sha256": "58b31eca28ebe890f4bd2daf5ba6955c7750f80eb21b76948c930feb77955411",
+      "bytes": 46102,
+      "local_path": "chamber/sq8438999.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq7078259",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major%2C_K.464_%28Op._10%2C_No._5%29/sq7078259.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ff2d9b9d7a55d017cb1eeb80a7575c1bec309fd4",
+      "sha256": "b344a81982638487ec77df6d2c85e29b822753b39541c4d8f5b7a1bfe17d3bb1",
+      "bytes": 60971,
+      "local_path": "chamber/sq7078259.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq27306844",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/String_Quartet_No.11%2C_Op.61/sq27306844.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "daa275bfe0055e4f11e4a5402695f9c2ff4a5cad",
+      "sha256": "066753c7c87d717a29b6ec237b28317ee65538e02a145e6d8b85121f91d26023",
+      "bytes": 463368,
+      "local_path": "chamber/sq27306844.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq9767416",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Stenhammar%2C_Wilhelm/String_Quartet_No.1%2C_Op.2/sq9767416.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a684cf08dd9b47327a0056023cfdc05067fb300b",
+      "sha256": "ab23debac5609d25c64b78b6ff11505a84c8ff1ea1191e40a3ca049ef8051cb1",
+      "bytes": 419144,
+      "local_path": "chamber/sq9767416.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq9811948",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Reger%2C_Max/String_Quartet_No.2%2C_Op.54_No.2/sq9811948.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0ebba327c3825671012ebc3693af97968d9d2801",
+      "sha256": "6216a9490084dce76811aa528882b278ae617cdedd2077c76d79d60643b2beba",
+      "bytes": 417435,
+      "local_path": "chamber/sq9811948.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq9790696",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Delius%2C_Frederick/String_Quartet_in_E_minor/sq9790696.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c924d97e3d0b7278ed911223f4d04349d74aec92",
+      "sha256": "1e8a0917aaf37a876f49fb88d40ce00f71f2c54f1a76443e4309c01fa4736297",
+      "bytes": 233349,
+      "local_path": "part/sq9790696.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq30897104",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schubert%2C_Franz/String_Quartet_in_B-flat_major%2C_D.36%2C_No.3/sq30897104.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "95a37189e533ed886dac40d326b0db5151e44c14",
+      "sha256": "ec55d51c09d923a7df58f5075af672212d37408ecf07397f6d68c04d97bf246c",
+      "bytes": 212452,
+      "local_path": "part/sq30897104.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq7556360",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_E_minor/sq7556360.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "597fc00412212bd9abaf828c671367fb7709f9da",
+      "sha256": "973e58b4e534d399eee257ec0eb934ddea46f23561d1d91c4613e6023f1fe01c",
+      "bytes": 205308,
+      "local_path": "part/sq7556360.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq10313029",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_G_minor%2C_Hob.III74%2C_Op.74_No.3_%28The_Horseman%29/sq10313029.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "bc805dcc835db77eee8533d21d6387729f635187",
+      "sha256": "022d272111d9351f7f9153e7d52ef727760ed3e2a4bf8270954c61f245bf4b29",
+      "bytes": 134583,
+      "local_path": "part/sq10313029.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq7384409",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Kalliwoda%2C_Johann_Wenzel/String_Quartet_No.3%2C_Op.90/sq7384409.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0675687c39fd696903a584556ff9ebe0c7ecd5dd",
+      "sha256": "ae9b033ea9210aadb2242df8b57c7a3daeaba7ea130271fae43830fbd0ea9f73",
+      "bytes": 274682,
+      "local_path": "part/sq7384409.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq27975730",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Spohr%2C_Louis/String_Quartet_No.1%2C_Op.4_No.1/sq27975730.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "540d03181b921f11dfe5be69668150b5747cf9bd",
+      "sha256": "6aad3cb803e69d128f2ccbf93e5046512250f23f2b753ca676e23ddff4a816e0",
+      "bytes": 186564,
+      "local_path": "part/sq27975730.mxl"
+    }
+  ]
+}
