@@ -157,6 +157,7 @@ pub(crate) fn resolve(
     let mut note_bounds = Vec::new();
     let mut rolls = Vec::new();
     let mut ink_obstacles = Vec::new();
+    let mut lyric_ink = Vec::new();
     let mut barlines = Vec::new();
     for svg in pages.iter() {
         let doc = roxmltree::Document::parse(svg).map_err(|_| Error::InvalidGeneratedGeometry)?;
@@ -415,6 +416,13 @@ pub(crate) fn resolve(
                 _ => 0.0,
             };
             if ink.has_ink {
+                lyric_ink.push((
+                    row,
+                    start + ink.left_mm,
+                    start + ink.right_mm,
+                    y + ink.top_mm,
+                    y + ink.bottom_mm,
+                ));
                 above[row][physical] =
                     above[row][physical].max((tops[row][physical] - (y + ink.top_mm)) / SPACE);
                 reserve_ink(
@@ -1406,6 +1414,7 @@ pub(crate) fn resolve(
                     }
                 }
             }
+            let mut lyric_flipped = false;
             let mut staff_scoped_text = text
                 .attribute("class")
                 .is_some_and(|class| class.starts_with("acorde-measure-text"))
@@ -1457,13 +1466,16 @@ pub(crate) fn resolve(
                 if staff_scoped_text {
                     // Text held to its staff cannot stack over a direction already
                     // placed there, so it takes a free lane beside it.
+                    // Between two staves of one instrument, directions placed for
+                    // either staff share the lane.
+                    // Side by side, two directions keep a word space between them.
                     for &(r, s, l, h, top, bottom) in &placed {
                         if r == row
-                            && s == staff
+                            && (s == staff || s + 1 == staff)
                             && y + metrics.bottom_mm + CLEARANCE > top
                             && y + metrics.top_mm - CLEARANCE < bottom
                         {
-                            blocked.push((l - width - CLEARANCE, h + CLEARANCE));
+                            blocked.push((l - width - SPACE, h + SPACE));
                         }
                     }
                     for &(r, s, x, top, bottom) in &stems {
@@ -1625,6 +1637,31 @@ pub(crate) fn resolve(
                         };
                     }
                 }
+                // A direction must not land on a syllable. One pushed down onto
+                // the lyrics of its own staff, which would read as belonging to
+                // the staff below them, moves above its staff once; otherwise it
+                // clears the syllable on its side.
+                if let Some(&(.., top, bottom)) =
+                    lyric_ink.iter().find(|&&(r, l, h, top, bottom)| {
+                        r == row
+                            && left < h
+                            && right > l
+                            && y + metrics.bottom_mm + CLEARANCE > top
+                            && y + metrics.top_mm - CLEARANCE < bottom
+                    })
+                {
+                    if under && !lyric_flipped && top > bottoms[row][staff] {
+                        lyric_flipped = true;
+                        under = false;
+                        y = tops[row][staff] - CLEARANCE - metrics.bottom_mm;
+                        continue;
+                    }
+                    y = if under {
+                        bottom + CLEARANCE - metrics.top_mm
+                    } else {
+                        top - CLEARANCE - metrics.bottom_mm
+                    };
+                }
                 // Note-owned marks can escape an interior lane when it cannot fit.
                 // Measure text belongs to its written staff: reserve its ink against
                 // that staff so reflow opens the lane instead of changing ownership.
@@ -1641,7 +1678,16 @@ pub(crate) fn resolve(
                     && refs[staff - 1].0 == p
                     && y + metrics.top_mm - CLEARANCE < bottoms[row][staff - 1]
                 {
-                    y = tops[row][staff] - CLEARANCE - metrics.bottom_mm;
+                    // Sit over the staff's own notes, not only its top line; the
+                    // reservation below then opens the gap above for this text.
+                    let ink_top = note_bounds
+                        .iter()
+                        .filter(|&&(r, s, l, h, ..)| {
+                            r == row && s == staff && left < h + CLEARANCE && right > l - CLEARANCE
+                        })
+                        .map(|&(.., t, _)| t)
+                        .fold(tops[row][staff], f32::min);
+                    y = ink_top - CLEARANCE - metrics.bottom_mm;
                 } else if !staff_scoped_text
                     && under
                     && staff + 1 < refs.len()
@@ -1661,6 +1707,26 @@ pub(crate) fn resolve(
                 }
                 if (y - previous).abs() < 0.001 {
                     break;
+                }
+            }
+            // A direction in the gap above another staff of its instrument must
+            // not touch that staff's notes. Lift it, by no more than the
+            // clearance it keeps from its own staff's ink.
+            if under && staff + 1 < refs.len() && refs[staff + 1].0 == p {
+                let lift = note_bounds
+                    .iter()
+                    .filter(|&&(r, s, l, h, t, b)| {
+                        r == row
+                            && s == staff + 1
+                            && left < h
+                            && right > l
+                            && y + metrics.bottom_mm > t
+                            && y + metrics.top_mm < b
+                    })
+                    .map(|&(.., t, _)| y + metrics.bottom_mm - t + 0.1 * SPACE)
+                    .fold(0.0_f32, f32::max);
+                if lift > 0.0 && lift <= CLEARANCE {
+                    y -= lift;
                 }
             }
             placed.push((

@@ -3281,3 +3281,97 @@ fn direction_without_a_lane_beside_a_cross_staff_slur_clears_it_vertically() {
             .any(|page| page.contains("data-text=\"zart und ausdrucksvoll\""))
     );
 }
+
+/// The print baseline of outlined text, including every translate up to the notation group.
+fn outlined_text_baseline(label: roxmltree::Node<'_, '_>) -> f32 {
+    let path = label
+        .descendants()
+        .find(|n| n.has_tag_name("path"))
+        .unwrap();
+    let values: Vec<f32> = path
+        .attribute("transform")
+        .unwrap()
+        .trim_start_matches("matrix(")
+        .trim_end_matches(')')
+        .split_whitespace()
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let mut baseline = values[5];
+    for ancestor in label.ancestors() {
+        if ancestor
+            .attribute("class")
+            .is_some_and(|c| c.contains("acorde-print-notation"))
+        {
+            break;
+        }
+        if let Some(value) = ancestor
+            .attribute("transform")
+            .and_then(|s| s.strip_prefix("translate("))
+            .and_then(|s| s.strip_suffix(')'))
+        {
+            let coordinates: Vec<f32> = value
+                .split(|c: char| c == ',' || c.is_whitespace())
+                .filter(|s| !s.is_empty())
+                .map(|s| s.parse().unwrap())
+                .collect();
+            if coordinates.len() == 2 {
+                baseline += coordinates[1];
+            }
+        }
+    }
+    baseline
+}
+
+#[test]
+fn piano_pedal_marks_sit_under_the_lowest_staff_clear_of_its_notes() {
+    // A pedal anchored on the upper staff of a grand staff, as some exports write it.
+    let staff = |clef: Clef, octave: i8, pedal: bool| {
+        let mut staff = Staff::new(clef);
+        let mut bar = Measure::empty(4, 4);
+        bar.voices[0] = [Step::C, Step::D, Step::E, Step::F]
+            .into_iter()
+            .map(|step| Note::new(Pitch::new(step, octave), Duration::Quarter))
+            .collect();
+        if pedal {
+            bar.voices[0][0].pedal_start = true;
+            bar.voices[0][2].pedal_end = true;
+        }
+        staff.measures.push(bar);
+        staff
+    };
+    let mut part = Part::new("Piano", "Pno.");
+    part.staves = vec![staff(Clef::Treble, 4, true), staff(Clef::Bass, 2, false)];
+    let mut score = Score::default();
+    score.parts = vec![part];
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lowest_ink = doc
+        .descendants()
+        .filter(|n| {
+            n.attribute("class")
+                .is_some_and(|c| c == "acorde-staff-line" || c == "acorde-stem")
+        })
+        .map(|n| {
+            let y = |name| n.attribute(name).unwrap().parse::<f32>().unwrap();
+            y("y1").max(y("y2"))
+        })
+        .fold(f32::NEG_INFINITY, f32::max);
+    let labels: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("data-text") == Some("Ped."))
+        .collect();
+    assert!(!labels.is_empty(), "no pedal label was printed");
+    for label in labels {
+        let baseline = outlined_text_baseline(label);
+        let size: f32 = label.attribute("data-font-size").unwrap().parse().unwrap();
+        let ink = TextFont::new(FONT, 0)
+            .unwrap()
+            .measure("Ped.", size)
+            .unwrap();
+        assert!(
+            baseline + ink.top_mm > lowest_ink,
+            "pedal label top {} reaches the lower staff's ink at {lowest_ink}",
+            baseline + ink.top_mm
+        );
+    }
+}

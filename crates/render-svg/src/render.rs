@@ -8901,6 +8901,23 @@ fn render_all_spans(
                     space,
                 )
                 .0
+            } else if measured_print_active() && spans::is_labelled_span(span) {
+                let right = if row == row1 {
+                    spans::label_extent_right(span, left, right, space)
+                } else {
+                    right
+                };
+                spans::labelled_span_anchor(
+                    score,
+                    points,
+                    beam_tip_points,
+                    staff_bottoms,
+                    span,
+                    row,
+                    (left, right),
+                    fallback,
+                    space,
+                )
             } else {
                 fallback
             }
@@ -9126,6 +9143,22 @@ fn render_all_spans(
         // An ottava above starts over the highest ink it covers on its staff,
         // not a fixed distance from its first note.
         let span_y1 = match span {
+            _ if measured_print_active() && spans::is_labelled_span(span) => {
+                spans::labelled_span_anchor(
+                    score,
+                    points,
+                    beam_tip_points,
+                    staff_bottoms,
+                    span,
+                    row1,
+                    (
+                        x1.min(x2),
+                        spans::label_extent_right(span, x1.min(x2), x1.max(x2), space),
+                    ),
+                    (y1 + y2) / 2.0,
+                    space,
+                )
+            }
             SpanMark::Ottava {
                 kind: acorde_core::OttavaKind::Va8 | acorde_core::OttavaKind::Ma15,
                 ..
@@ -10144,7 +10177,7 @@ const OTTAVA_CONTINUATION_INDENT_U: f32 = 4.0;
 const SPAN_LABEL_LINE_RAISE_U: f32 = 0.45;
 
 /// Where a span label's line starts after the label, in staff spaces.
-fn span_label_advance_u(label: &str) -> f32 {
+pub(crate) fn span_label_advance_u(label: &str) -> f32 {
     // Serif italic digits and lowercase letters average about 0.5 em.
     label.chars().count() as f32 * 0.5 * SPAN_LABEL_FONT_U + 0.4
 }
