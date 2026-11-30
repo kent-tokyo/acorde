@@ -3386,3 +3386,15 @@ fn dynamic_words_with_an_authored_line_break_print_on_one_line() {
         "the dynamic text should print as one line"
     );
 }
+
+/// A legacy symbol-font character entered as direction words (here U+F054 in
+/// the Opus font, as in the v11 Koželuch sonata) has no glyph in the print fonts
+/// and no standard meaning. It is left out instead of failing the score.
+#[test]
+fn private_use_words_without_a_glyph_do_not_fail_the_score() {
+    let xml = "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes><direction placement=\"above\"><direction-type><words font-family=\"Opus\">\u{f054}</words></direction-type></direction><direction placement=\"below\"><direction-type><words>dolce</words></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>";
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(output.pages[0].contains("dolce"));
+    assert!(!output.pages[0].contains('\u{f054}'));
+}

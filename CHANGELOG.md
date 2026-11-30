@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Measured print leaves out a private-use character that neither print font has
+  a glyph for, such as a legacy Opus-font code entered as staff text in the v11
+  Koželuch sonata, instead of failing the score. On the v11 development inputs
+  all 22 scores render and Acorde uses 478 pages (Verovio 6.4.1: 519).
+
 - Measured print renders a dynamic whose words carry an authored line break or
   indentation (as in the Janáček quartet the v10 print holdout run could not
   render) on one line, reading the break as a space, instead of failing on a

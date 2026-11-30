@@ -603,8 +603,9 @@ fn paginate_with_savings(
     }
 }
 
-/// Remove decorative symbols the print font has no glyph for (for example U+2B1B
-/// entered as direction words) from measure directions and lyrics, so one
+/// Remove decorative and private-use symbols the print font has no glyph for (for
+/// example U+2B1B or a legacy Opus code entered as direction words) from measure
+/// directions and lyrics, so one
 /// unsupported character cannot fail the whole score. A direction left without text is
 /// dropped; a syllable keeps its (possibly empty) slot so its note and extender stay.
 fn drop_unprintable_characters(
@@ -619,9 +620,15 @@ fn drop_unprintable_characters(
         if let Some(&ok) = known.get(&c) {
             return Ok(ok);
         }
-        // Only decorative symbols (shapes, arrows, dingbats, pictographs) may be
-        // dropped; a missing letter is content and still reports the font error.
-        let decorative = matches!(u32::from(c), 0x2190..=0x2BFF | 0x1F000..=0x1FAFF);
+        // Only decorative symbols (shapes, arrows, dingbats, pictographs) and
+        // private-use characters with no glyph in the text or music font (legacy
+        // symbol-font codes such as U+F054 in Opus, which carry no standard
+        // meaning) may be dropped; a missing letter is content and still reports
+        // the font error.
+        let decorative = matches!(
+            u32::from(c),
+            0x2190..=0x2BFF | 0xE000..=0xF8FF | 0x1F000..=0x1FAFF
+        );
         let ok = match font.measure(c.encode_utf8(&mut [0; 4]), 1.0) {
             Ok(_) => true,
             Err(crate::font_metrics::FontMetricsError::MissingGlyph { .. }) if decorative => false,
