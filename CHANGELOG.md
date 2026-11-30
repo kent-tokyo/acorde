@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Measured print clears the collisions the v11 print holdout run found. A
+  fingering on a grace note is placed where the note's reduced size draws it,
+  so it no longer lands on the accidental of the following note; diamond
+  (harmonic) noteheads count as note ink for nearby directions; and a direction
+  handed down to the next staff of its instrument still clears the directions
+  already placed there (the tempo and title words of Debussy's *Pour les
+  accords* no longer overprint). On the v10 and v11 development inputs (46
+  scores) Acorde has no text-over-notation or text-over-text candidates and uses
+  902 pages (Verovio 6.4.1: 990); the 99-score screen is unchanged at 1534 pages
+  (Verovio: 1811).
+
 - Measured print leaves out a private-use character that neither print font has
   a glyph for, such as a legacy Opus-font code entered as staff text in the v11
   Koželuch sonata, instead of failing the score. On the v11 development inputs
