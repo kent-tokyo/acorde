@@ -929,9 +929,12 @@ pub(crate) fn resolve(
                 }
                 // A slur whose end notes are drawn on another staff (cross-staff notes in
                 // one voice) joins those staves even when its voice belongs to one; its
-                // interior ink moves with their gap and must not reserve it.
+                // interior ink moves with their gap and must not reserve it. Only the
+                // slur's own part has such staves: an end high above its staff is still
+                // its staff's, however close another part's staff sits.
                 let nearest = |y: f32| {
                     (0..refs.len())
+                        .filter(|&staff| refs[staff].0 == part)
                         .min_by(|&a, &b| {
                             let distance = |staff: usize| {
                                 (tops[row][staff] - y).max(y - bottoms[row][staff]).max(0.0)

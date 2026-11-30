@@ -2821,7 +2821,9 @@ fn render_part_groups(
         let bottom = staff_y[last] + staff_heights_u[last] * space;
         let x = (left_margin_u - 0.35) * space;
         write_group_connector(body, group.symbol.clone(), "part", x, top, bottom, space);
-        if row_idx == 0 {
+        // Print labels every part at the paper's text size; repeating the first part's
+        // abbreviation here at 0.7 space would print it below the text floor.
+        if row_idx == 0 && !measured_print_active() {
             let label = score
                 .parts
                 .get(group.first_part)

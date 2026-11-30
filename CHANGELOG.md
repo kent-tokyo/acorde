@@ -8,6 +8,16 @@
   or WASM host. A zero meter numerator or denominator and a zero `L:`
   denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
   an infinite measure length. Reported by antocreadev.
+- Measured print fixes two v15 print holdout failures. A bracketed part group
+  no longer repeats its first part's abbreviation beside the bracket at 0.7
+  staff space (1.26 mm, under the text floor), since print labels every part.
+  A slur whose ends sit nearer another part's staff, as over high ledger-line
+  notes under a voice, is no longer taken for a connector between the parts,
+  so it reserves room and clears the lyrics above. A chord symbol between the
+  staves can still touch a cross-staff slur. On the v15 development inputs all
+  23 scores render with no text collision candidates and Acorde uses 244 pages
+  (Verovio 6.4.1: 277); v14 uses 440 (496), v12 384 (448), v10 and v11 905
+  (990), and the 99-score screen 1542 (1811).
 - Measured print fixes the v14 print holdout failures. A tuplet number set
   above (below) its notes is no longer reserved against a staff it lies wholly
   below (above), so triplets on a piano's lower staff stay in the gap instead

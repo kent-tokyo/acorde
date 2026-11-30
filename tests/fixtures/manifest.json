@@ -542,6 +542,16 @@
       "sha256": "0c510a7b81de2183f8a9b552cd70aacbb61ca7130e584a2ba8f232d71b9c8d4c",
       "round_trip": "import-only",
       "expected_losses": ["MusicXML rendering attributes"]
+    },
+    {
+      "path": "openscore_lieder_schubert_greisengesang.mxl",
+      "format": "mxl",
+      "license": "CC0-1.0",
+      "source_url": "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.60/1_Greisengesang%2C_D.778/lc4982505.mxl",
+      "source_revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+      "sha256": "97111a294cbf7de7df792989ce4527ad7bafac42280a7c338046f5733e413786",
+      "round_trip": "import-only",
+      "expected_losses": ["MusicXML rendering attributes"]
     }
   ]
 }
