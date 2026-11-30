@@ -674,8 +674,11 @@ pub(crate) fn resolve(
             rolls.push((row, l, r, t, b));
         }
         for mark in doc.descendants().filter(|n| {
-            n.attribute("class")
-                .is_some_and(|c| c == "acorde-notehead" || c.starts_with("acorde-accidental "))
+            n.attribute("class").is_some_and(|c| {
+                c == "acorde-notehead"
+                    || c.starts_with("acorde-notehead acorde-notehead-")
+                    || c.starts_with("acorde-accidental ")
+            })
         }) {
             if mark
                 .ancestors()
@@ -721,8 +724,46 @@ pub(crate) fn resolve(
                 (num("cx")?, num("cy")?, radius, radius)
             } else if mark.attribute("data-y").is_some() {
                 (num("data-x")?, num("data-y")?, 0.55 * SPACE, 1.5 * SPACE)
+            } else if let Some(points) = mark.attribute("points") {
+                // Shaped noteheads (diamond harmonics and the like) are polygons.
+                let values = points
+                    .split([' ', ','])
+                    .filter(|v| !v.is_empty())
+                    .map(str::parse::<f32>)
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|_| Error::InvalidGeneratedGeometry)?;
+                let (xs, ys): (Vec<f32>, Vec<f32>) = values
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|p| (p[0], p[1]))
+                    .unzip();
+                let fold = |v: &[f32], max: bool| {
+                    v.iter().copied().fold(
+                        if max {
+                            f32::NEG_INFINITY
+                        } else {
+                            f32::INFINITY
+                        },
+                        if max { f32::max } else { f32::min },
+                    )
+                };
+                let (l, r, t, b) = (
+                    fold(&xs, false),
+                    fold(&xs, true),
+                    fold(&ys, false),
+                    fold(&ys, true),
+                );
+                if !(l.is_finite() && r.is_finite() && t.is_finite() && b.is_finite()) {
+                    continue;
+                }
+                ((l + r) / 2.0, (t + b) / 2.0, (r - l) / 2.0, (b - t) / 2.0)
             } else {
                 continue;
+            };
+            let (x, y, rx, ry) = match note_scale(mark) {
+                Some((cx, cy, k)) => (cx + (x - cx) * k, cy + (y - cy) * k, rx * k, ry * k),
+                None => (x, y, rx, ry),
             };
             note_bounds.push((row, staff, x - rx, x + rx, y - ry, y + ry));
             above[row][staff] = above[row][staff].max((tops[row][staff] - y + ry) / SPACE);
@@ -1325,6 +1366,21 @@ pub(crate) fn resolve(
                 metrics.right_mm = right;
                 metrics.bottom_mm = bottom;
             }
+            // A fingering on a grace note is drawn inside the note's scaled
+            // group: place it in page coordinates and undo the scale on output.
+            let scale = note_scale(text);
+            let (x, original_y) = match scale {
+                Some((cx, cy, k)) => {
+                    metrics.advance_mm *= k;
+                    metrics.left_mm *= k;
+                    metrics.right_mm *= k;
+                    metrics.top_mm *= k;
+                    metrics.bottom_mm *= k;
+                    (cx + (x - cx) * k, cy + (original_y - cy) * k)
+                }
+                None => (x, original_y),
+            };
+            let local = scale.map_or(1.0, |(.., k)| k);
             let anchor = match text.attribute("text-anchor") {
                 Some("middle") => metrics.advance_mm / 2.0,
                 Some("end") => metrics.advance_mm,
@@ -1423,6 +1479,7 @@ pub(crate) fn resolve(
                 && refs[staff - 1].0 == p;
             for _ in 0..=(curves.len() + placed.len() + note_bounds.len() + rolls.len()).min(256) {
                 let previous = y;
+                let previous_staff = staff;
                 let width = right - left;
                 let mut blocked: Vec<_> = rolls
                     .iter()
@@ -1705,7 +1762,9 @@ pub(crate) fn resolve(
                     staff -= 1;
                     y = y.min(tops[row][staff] - CLEARANCE - metrics.bottom_mm);
                 }
-                if (y - previous).abs() < 0.001 {
+                // A text handed to the next staff must still clear what is
+                // already placed there, even when its height did not change.
+                if (y - previous).abs() < 0.001 && staff == previous_staff {
                     break;
                 }
             }
@@ -1746,8 +1805,9 @@ pub(crate) fn resolve(
                 replacements.push((
                     range.clone(),
                     format!(
-                        "<g transform=\"translate({shift_x} {})\">{}</g>",
-                        y - original_y,
+                        "<g transform=\"translate({} {})\">{}</g>",
+                        shift_x / local,
+                        (y - original_y) / local,
                         &svg[range]
                     ),
                 ));
@@ -1800,6 +1860,26 @@ pub(crate) fn resolve(
                 .any(|(a, b)| (a - b).abs() > 0.01);
     }
     Ok((changed, observed_gaps))
+}
+
+/// The scale a grace or cue note group applies about its anchor, as
+/// `(center_x, center_y, factor)`. Marks drawn inside such a group are placed
+/// in its local coordinates; the page sees them scaled about the center.
+fn note_scale(node: roxmltree::Node<'_, '_>) -> Option<(f32, f32, f32)> {
+    let group = node.ancestors().find(|n| {
+        n.attribute("data-acorde-kind")
+            .is_some_and(|k| k == "note" || k == "rest")
+    })?;
+    let transform = group.attribute("transform")?;
+    let rest = transform.strip_prefix("translate(")?;
+    let (center, rest) = rest.split_once(')')?;
+    let mut center = center.split([' ', ',']).filter(|v| !v.is_empty());
+    let cx = center.next()?.parse::<f32>().ok()?;
+    let cy = center.next()?.parse::<f32>().ok()?;
+    let factor = rest.trim_start().strip_prefix("scale(")?.split_once(')')?.0;
+    let factor = factor.trim().parse::<f32>().ok()?;
+    (cx.is_finite() && cy.is_finite() && factor.is_finite() && factor > 0.0)
+        .then_some((cx, cy, factor))
 }
 
 #[cfg(test)]

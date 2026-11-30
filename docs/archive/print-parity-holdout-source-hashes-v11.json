@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "8d3b0135212b6cf1e315d8b8a41ee2fdebdd174e341f245897f82aa58e314cb8",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "l136-12_etudes_accords",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_etudes/02e6b0610351a3687a652eb18195111f2fed57ca/MS3/l136-12_etudes_accords.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bbce4de09bcad6cbc0b452c51e027e7d583773d4",
+      "sha256": "683dae7755200f1e3b68e997207bebb3f9febcbcf63d204807fe7a2902415bd8",
+      "bytes": 944210,
+      "local_path": "piano/l136-12_etudes_accords.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l136-03_etudes_quartes",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_etudes/02e6b0610351a3687a652eb18195111f2fed57ca/MS3/l136-03_etudes_quartes.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c137f2bf09427bb3a3b601e1a83d2b033079d0aa",
+      "sha256": "8492f20ca387cbe726287e525f26d1c68642e011b1d102e161027d06fb0ce56e",
+      "bytes": 715055,
+      "local_path": "piano/l136-03_etudes_quartes.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "14op13no2c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/14op13no2c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "cfdcdeef2894116a095e0ce978d1e063861daf4f",
+      "sha256": "c8bc5c86c76567b2de7fbd3d5d05c2c2a83fdec92fb82dca7a61bbe7d805d316",
+      "bytes": 268919,
+      "local_path": "piano/14op13no2c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "25op26no1c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/25op26no1c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e5b9005c31553e25848c34bb3ac7398c030542a7",
+      "sha256": "d36aac13a4195d3b6e4b700be77d7b321c47e7c4dc57648db91c8ebee9de5064",
+      "bytes": 481791,
+      "local_path": "piano/25op26no1c.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6189637",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Coleridge-Taylor%2C_Samuel/6_Sorrow_Songs%2C_Op.57/3_Oh%2C_Roses_for_the_flush_of_youth/lc6189637.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "884d02698170e403f1f447d4c364a30014285e49",
+      "sha256": "5a9b558da783a7769fe4214fbd39f37f5cb99b2d74d4434ae33f6acccfd19370",
+      "bytes": 10844,
+      "local_path": "vocal/lc6189637.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6259106",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faisst%2C_Clara_Mathilda/4_Lieder%2C_Op.11/03_Die_innere_Stadt/lc6259106.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4e4bf59a20068c79e22eaafed27c3813e2a0f6eb",
+      "sha256": "3bedea0fdc2e85aadb1a85d8bac8efc845fc4a2f1a88867030ab0ae2eb5a9d29",
+      "bytes": 6827,
+      "local_path": "vocal/lc6259106.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6994174",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Satie%2C_Erik/Ludions/4_Air_du_po%C3%A8te/lc6994174.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "020cff0b3e5e0c1415bfff6dc36586b481eb77a0",
+      "sha256": "7bfb44d9c3bac20a72bfd23b35ef7dff6f6f69f74eacc9eb75abbcf27d6706db",
+      "bytes": 5810,
+      "local_path": "vocal/lc6994174.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6688176",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Parratt%2C_Walter/Choral_Songs_in_Honour_of_Her_Majesty_Queen_Victoria/11_A_thousand_years%2C_by_sea_and_land/lc6688176.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "08ff20395e9f5648876fa142083e58b5623f26c9",
+      "sha256": "c96ccea6ac3598cc970f418ff01778e161c2e0d8dd42fa4751a72ecc8da5007a",
+      "bytes": 27481,
+      "local_path": "vocal/lc6688176.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6587611",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chabrier%2C_Emmanuel/_/Ballade_des_gros_dindons/lc6587611.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d60a6f5c27ffc3c0ce94a4c35c026e16f38573fb",
+      "sha256": "dd86679b1e2bf50d6ee615f41371d62fb92686e9ce3876eb42cc33b9b9903c14",
+      "bytes": 20340,
+      "local_path": "vocal/lc6587611.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6617407",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gray%2C_Louisa/_/After_so_long/lc6617407.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "da528ea78e085ae482f83e3b4e79e31784540828",
+      "sha256": "8c0aba4c2dabcc9ee345cdc876c396a5408cd0bc13330423afe82864fe5c1986",
+      "bytes": 9871,
+      "local_path": "vocal/lc6617407.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq11154985",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Busoni%2C_Ferruccio/String_Quartet_No.1%2C_Op.19%2C_BV_208/sq11154985.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "16dafa35268e99427082d6e9a9381b255b0f83ae",
+      "sha256": "08144477ddde0708068fa5189e18f687ea753d8b405d184524af348c76f19be1",
+      "bytes": 254772,
+      "local_path": "chamber/sq11154985.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq7127785",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III65%2C_Op.64_No.1/sq7127785.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "24314f1cc9593b324119509e323f8a3c5e572833",
+      "sha256": "0f9ba2fff59cb0bed154450b510caa616c00eae44e2ca406de050a47f1381abc",
+      "bytes": 133404,
+      "local_path": "chamber/sq7127785.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq27309583",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Koechlin%2C_Charles/String_Quartet_No.1%2C_Op.51/sq27309583.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0e6d85a94106883399c6c3ed39d8c5c0398e7061",
+      "sha256": "0972ed3b3baadab4768bf1adc1aedb00d82304d2c2adab7cfafe5750ead9a824",
+      "bytes": 264611,
+      "local_path": "chamber/sq27309583.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq7353137",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.17_in_B-flat_major%2C_K.458_%28Op._10%2C_No._3%29/sq7353137.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "63c3f3a58db71289c01456e74ab6399f8f26a84b",
+      "sha256": "0309aa2bae6d92d9b728b0dd304cc53ebd65f0d3cb87c56fc31ede10a4fd9e9c",
+      "bytes": 174739,
+      "local_path": "chamber/sq7353137.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq26531671",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Stenhammar%2C_Wilhelm/String_Quartet_No.4/sq26531671.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b9c6ea2414d7865b9e271f581b2d1b5e3f380afd",
+      "sha256": "ec6877711603ad07b050ccd5b76f7be7c327994d5db467fa2bf8a1d02995eff7",
+      "bytes": 480164,
+      "local_path": "chamber/sq26531671.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq7555331",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Smyth%2C_Ethel/String_Quartet_in_E_minor/sq7555331.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ba8722353e5938357aebdcf2e61f741076839699",
+      "sha256": "f3baca3d9176d10b2fc67dd5197f8a0bbbeb829309a9f9e4a21a41f9954362f3",
+      "bytes": 386954,
+      "local_path": "chamber/sq7555331.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq25463992",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_A_major%2C_Hob.III7%2C_Op.2_No.1/sq25463992.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "966a85d63063f7772ff22a5211693830dad4356b",
+      "sha256": "6d7c0dfbb8dd0f7b5dbe0fe214349476df49e826a37ef343b7b95bccea51656a",
+      "bytes": 106882,
+      "local_path": "part/sq25463992.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq26846629",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.9_in_A_major%2C_K.169/sq26846629.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e53f2628e21e6208deda731381ad85fe7dfc16bc",
+      "sha256": "ee02a01e18c737450aa50e927a7e16b04f1366fadd51c3cd870f5d32dc5749bb",
+      "bytes": 108445,
+      "local_path": "part/sq26846629.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq7362818",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Elgar%2C_Edward/String_Quartet%2C_Op.83/sq7362818.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2e8230bd175fe124071ea8c9e0ffd3a8cec78fde",
+      "sha256": "21b061dca9cb6f3b84bbe6ff37ac64d4d6cd6dd3f4f2da88ec81e94764d8c54b",
+      "bytes": 276051,
+      "local_path": "part/sq7362818.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq9010547",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Schumann%2C_Robert/String_Quartet_No.1%2C_Op.41_No.1/sq9010547.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b035a6f5b761e2fe034fb4b01a07383891d2b819",
+      "sha256": "70fdb94d63512cc9e4d83ff3253b69f21ea10092cbfa755b82560626b8d015d4",
+      "bytes": 237621,
+      "local_path": "part/sq9010547.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq8661306",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Debussy%2C_Claude/String_Quartet_in_G_minor%2C_Op.10/sq8661306.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7ecbe4ff139f9939a97456528ad159f7768eb8ea",
+      "sha256": "eca80ee10ce9eff1df3a4352a68a84b0f2bc408d18745b42f367ffd6f7385621",
+      "bytes": 327874,
+      "local_path": "part/sq8661306.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq8811375",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Borodin%2C_Alexander/String_Quartet_No.1/sq8811375.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f7c80515d8db11381c2022ef9fcd16ec4169778a",
+      "sha256": "49fb91719cafca2a1657765f47fccfd14e419429eed40d67284769d919061872",
+      "bytes": 393321,
+      "local_path": "part/sq8811375.mxl"
+    }
+  ]
+}
