@@ -22,6 +22,8 @@ REPOSITORIES = {
     "DCMLab/wf_bach_sonatas", "DCMLab/bach_en_fr_suites", "DCMLab/debussy_childrens_corner",
     "DCMLab/debussy_estampes", "DCMLab/debussy_images", "DCMLab/debussy_pour_le_piano",
     "DCMLab/debussy_preludes", "DCMLab/frescobaldi_fiori_musicali",
+    "DCMLab/debussy_deux_arabesques", "DCMLab/debussy_etudes", "DCMLab/kozeluh_sonatas",
+    "DCMLab/schulhoff_suite_dansante_en_jazz", "DCMLab/sweelinck_keyboard",
 }
 
 
