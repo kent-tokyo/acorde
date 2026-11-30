@@ -148,15 +148,21 @@ pub(crate) fn plan_tuplet_with_display(
                 );
             }
         }
+        acorde_core::TupletNumberDisplay::Written(number) => {
+            svg.push_str(&glyphs::tuplet_number(number, x_mid, number_y, space))
+        }
         acorde_core::TupletNumberDisplay::None => {}
         _ => {}
     }
 
     // digit() has a 2-space control-point box and a 0.34-space stroke.
     let digit_space = 0.65 * space;
+    let shown = match show_number {
+        acorde_core::TupletNumberDisplay::Written(number) => number,
+        _ => actual_notes,
+    };
     let mut half_width =
-        f32::from(actual_notes.max(1).ilog10() as u8 + 1) * glyphs::DIGIT_WIDTH_U * digit_space
-            / 2.0;
+        f32::from(shown.max(1).ilog10() as u8 + 1) * glyphs::DIGIT_WIDTH_U * digit_space / 2.0;
     if show_number == acorde_core::TupletNumberDisplay::Both {
         half_width = half_width.max(
             f32::from(normal_notes.max(1).ilog10() as u8 + 1) * glyphs::DIGIT_WIDTH_U * digit_space
@@ -222,6 +228,22 @@ mod tests {
         // Just confirm both render distinct, non-empty geometry; exact y assertions live in
         // the crate's integration geometry tests where real notehead coordinates exist.
         assert_ne!(up.svg, down.svg);
+    }
+
+    #[test]
+    fn written_number_replaces_a_ratio_inferred_from_rounded_durations() {
+        use acorde_core::{TupletDisplay, TupletNumberDisplay};
+        let display = TupletDisplay {
+            bracket: None,
+            number: TupletNumberDisplay::Written(3),
+            above: None,
+        };
+        let xs = [0.0, 100.0];
+        let ys = [50.0, 50.0];
+        let written = plan_tuplet_with_display(&xs, &ys, 105, 47, true, true, 10.0, Some(&display));
+        let three = plan_tuplet(&xs, &ys, 3, true, true, 10.0);
+        assert_eq!(written.svg, three.svg);
+        assert_eq!(written.bounds, three.bounds);
     }
 
     #[test]

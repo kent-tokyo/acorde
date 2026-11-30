@@ -3471,3 +3471,196 @@ fn elision_tie_words_print_as_the_smufl_elision() {
     let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
     assert!(output.pages[0].contains('\u{e551}'));
 }
+
+#[test]
+fn a_restated_unchanged_meter_is_not_repeated_at_system_starts() {
+    // Debussy, "La terrasse des audiences du clair de lune": the source restates 6/8 in
+    // bars that do not change the meter. Only the opening and a real change print it.
+    let mut score = vocal_score("la", 12);
+    for bar in &mut score.parts[0].staves[0].measures {
+        bar.time_sig = Some(acorde_core::TimeSignature {
+            numerator: 4,
+            denominator: 4,
+        });
+    }
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 4;
+        value
+    };
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    let meters: usize = output
+        .pages
+        .iter()
+        .map(|page| {
+            roxmltree::Document::parse(page)
+                .unwrap()
+                .descendants()
+                .filter(|n| {
+                    n.attribute("class")
+                        .is_some_and(|c| c.split_whitespace().any(|c| c == "acorde-time-sig"))
+                })
+                .count()
+        })
+        .sum();
+    assert_eq!(meters, 1);
+}
+
+fn translated_y(node: roxmltree::Node<'_, '_>) -> f32 {
+    node.ancestors()
+        .filter_map(|n| n.attribute("transform"))
+        .filter_map(|s| s.strip_prefix("translate(")?.strip_suffix(')'))
+        .map(|s| {
+            s.split(|c: char| c == ',' || c.is_whitespace())
+                .filter(|v| !v.is_empty())
+                .nth(1)
+                .map_or(0.0, |y| y.parse().unwrap())
+        })
+        .sum()
+}
+
+#[test]
+fn hairpin_above_high_beamed_lower_staff_notes_clears_the_beams() {
+    // Ravel, "Oiseaux tristes" m. 13: a crescendo above the lower staff of a piano, over
+    // a run of high beamed notes, was held near that staff and drawn through the beams.
+    use acorde_core::{NotationSpanner, NotationSpannerKind, NoteAddr};
+    let mut score = Score::new("Wedge over beams", 120, 2, 4, 0, 1);
+    let upper = score.parts[0].staves[0].clone();
+    score.parts[0].staves.push(upper);
+    score.parts[0].staves[1].measures[0].voices[0] = [Step::E, Step::F, Step::G, Step::A]
+        .into_iter()
+        .cycle()
+        .take(8)
+        .enumerate()
+        .map(|(index, step)| {
+            let mut note = Note::new(Pitch::new(step, 6), Duration::Sixteenth);
+            note.stem_up = Some(true);
+            note.beam = match index % 4 {
+                0 => acorde_core::BeamState::Begin,
+                3 => acorde_core::BeamState::End,
+                _ => acorde_core::BeamState::Continue,
+            };
+            note
+        })
+        .collect();
+    let start = NoteAddr {
+        part: 0,
+        staff: 1,
+        measure: 0,
+        voice: 0,
+        note: 0,
+    };
+    let end = NoteAddr {
+        note: 7,
+        ..start.clone()
+    };
+    let mut wedge = NotationSpanner::new(
+        "wedge".to_string(),
+        NotationSpannerKind::HairpinCrescendo,
+        start,
+        end,
+    );
+    wedge.placement = Some("above".to_string());
+    score.spanners = vec![wedge];
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let numbers = |node: roxmltree::Node, attribute: &str| -> Vec<f32> {
+        node.attribute(attribute)
+            .unwrap()
+            .split(|c: char| c == ',' || c.is_whitespace())
+            .filter_map(|value| value.parse::<f32>().ok())
+            .collect()
+    };
+    let beam_top = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-beam"))
+        .flat_map(|n| {
+            let dy = translated_y(n);
+            numbers(n, "points")
+                .chunks(2)
+                .map(|p| p[1] + dy)
+                .collect::<Vec<_>>()
+        })
+        .fold(f32::INFINITY, f32::min);
+    assert!(beam_top.is_finite(), "beams drawn");
+    let hairpin = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-hairpin"))
+        .unwrap();
+    let dy = translated_y(hairpin);
+    let hairpin_bottom = numbers(hairpin, "d")
+        .chunks(2)
+        .map(|p| p[1] + dy)
+        .fold(f32::NEG_INFINITY, f32::max);
+    assert!(
+        hairpin_bottom < beam_top,
+        "hairpin bottom {hairpin_bottom} must clear beam top {beam_top}"
+    );
+}
+
+#[test]
+fn tuplet_numbers_over_high_lower_staff_notes_stay_between_the_staves() {
+    // Ravel, "Oiseaux tristes" m. 13: triplets on the lower staff of a piano, with stems
+    // up into the gap, had their numbers carried above the upper staff.
+    use acorde_core::{BeamState, TupletBoundary, TupletInfo};
+    let mut score = Score::new("Triplets in the gap", 120, 2, 4, 0, 1);
+    let upper = score.parts[0].staves[0].clone();
+    score.parts[0].staves.push(upper);
+    score.parts[0].staves[1].measures[0].voices[0] = [Step::C, Step::G, Step::A]
+        .into_iter()
+        .cycle()
+        .take(6)
+        .enumerate()
+        .map(|(index, step)| {
+            let mut note = Note::new(Pitch::new(step, 5), Duration::Eighth);
+            note.stem_up = Some(true);
+            note.tuplet = Some(TupletInfo {
+                actual_notes: 3,
+                normal_notes: 2,
+            });
+            (note.beam, note.tuplet_boundary) = match index % 3 {
+                0 => (BeamState::Begin, Some(TupletBoundary::Start)),
+                2 => (BeamState::End, Some(TupletBoundary::Stop)),
+                _ => (BeamState::Continue, None),
+            };
+            note
+        })
+        .collect();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let mut lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse::<f32>().unwrap() + translated_y(n))
+        .collect();
+    lines.sort_by(f32::total_cmp);
+    assert_eq!(lines.len(), 10);
+    let (upper_bottom, lower_top) = (lines[4], lines[5]);
+    let numbers: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-tuplet-number"))
+        .map(|n| {
+            let dy = translated_y(n);
+            let ys: Vec<f32> = n
+                .descendants()
+                .filter_map(|p| p.attribute("d"))
+                .flat_map(|d| {
+                    d.split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
+                        .filter_map(|v| v.parse::<f32>().ok())
+                        .collect::<Vec<_>>()
+                })
+                .collect::<Vec<_>>()
+                .chunks(2)
+                .map(|p| p[1] + dy)
+                .collect();
+            ys.iter().sum::<f32>() / ys.len() as f32
+        })
+        .collect();
+    assert_eq!(numbers.len(), 2);
+    for y in numbers {
+        assert!(
+            y > upper_bottom && y < lower_top,
+            "tuplet number at {y} outside the gap {upper_bottom}..{lower_top}"
+        );
+    }
+}

@@ -210,8 +210,101 @@ fn issue_509_nested_tuplet_keeps_the_duration_it_sounds() {
     expected.extend([1.0 / 3.0; 2]);
     expected.extend([2.0 / 15.0; 5]);
     assert_beats(&voice_beats(&score), &expected);
+    // The sounding ratio comes from <duration>; its number already matches the written one.
+    let first = &score.parts[0].staves[0].measures[0].voices[0][0];
+    assert_eq!(
+        first
+            .tuplet
+            .as_ref()
+            .map(|t| (t.actual_notes, t.normal_notes)),
+        Some((15, 8))
+    );
+    assert_eq!(
+        first.tuplet_display.as_ref().map(|d| d.number),
+        Some(acorde_core::TupletNumberDisplay::Actual)
+    );
     let reparsed = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
     assert_beats(&voice_beats(&reparsed), &expected);
+}
+
+#[test]
+fn nested_tuplet_with_rounded_dotted_duration_prints_its_written_number() {
+    // Ravel, "Oiseaux tristes" m. 13: a double-dotted 32nd inside two 3:2 brackets writes
+    // one 3:2 level, and its rounded <duration> implies 105:47. The group still reads "3".
+    let note = |duration: u32, brackets: &str| {
+        format!(
+            "<note><pitch><step>B</step><octave>4</octave></pitch><duration>{duration}</duration><voice>1</voice><type>32nd</type><dot/><dot/><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations>{brackets}</notations></note>"
+        )
+    };
+    let first = note(
+        47,
+        "<tuplet type=\"start\" number=\"1\"/><tuplet type=\"start\" number=\"2\"/>",
+    );
+    let second = note(
+        47,
+        "<tuplet type=\"stop\" number=\"2\"/><tuplet type=\"stop\" number=\"1\"/>",
+    );
+    let xml = format!(
+        "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>P</part-name></score-part></part-list>\
+         <part id=\"P1\"><measure number=\"1\"><attributes><divisions>480</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>{first}{second}</measure></part></score-partwise>"
+    );
+    let score = parse_musicxml(&xml).expect("imports");
+    let note = &score.parts[0].staves[0].measures[0].voices[0][0];
+    assert_eq!(
+        note.tuplet
+            .as_ref()
+            .map(|t| (t.actual_notes, t.normal_notes)),
+        Some((105, 47))
+    );
+    assert_eq!(
+        note.tuplet_display.as_ref().map(|d| d.number),
+        Some(acorde_core::TupletNumberDisplay::Written(3))
+    );
+    let reparsed = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
+    assert_eq!(
+        reparsed.parts[0].staves[0].measures[0].voices[0][0]
+            .tuplet_display
+            .as_ref()
+            .map(|d| d.number),
+        Some(acorde_core::TupletNumberDisplay::Written(3))
+    );
+}
+
+#[test]
+fn authored_tuplet_actual_number_is_printed_and_round_trips() {
+    // <tuplet-actual><tuplet-number> prints a number other than the ratio's.
+    let notes: String = (0..3)
+        .map(|index| {
+            let tuplet = match index {
+                0 => "<tuplet type=\"start\"><tuplet-actual><tuplet-number>6</tuplet-number></tuplet-actual></tuplet>",
+                2 => "<tuplet type=\"stop\"/>",
+                _ => "",
+            };
+            format!(
+                "<note><pitch><step>B</step><octave>4</octave></pitch><duration>160</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations>{tuplet}</notations></note>"
+            )
+        })
+        .collect();
+    let xml = format!(
+        "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>P</part-name></score-part></part-list>\
+         <part id=\"P1\"><measure number=\"1\"><attributes><divisions>240</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>{notes}</measure></part></score-partwise>"
+    );
+    let score = parse_musicxml(&xml).expect("imports");
+    let number = |score: &acorde_core::Score| {
+        score.parts[0].staves[0].measures[0].voices[0][0]
+            .tuplet_display
+            .as_ref()
+            .map(|d| d.number)
+    };
+    assert_eq!(
+        number(&score),
+        Some(acorde_core::TupletNumberDisplay::Written(6))
+    );
+    let reparsed = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
+    assert_eq!(
+        number(&reparsed),
+        Some(acorde_core::TupletNumberDisplay::Written(6))
+    );
 }
 
 #[test]

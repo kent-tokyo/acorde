@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "bafa0028cdfc668700204016b76ef66451ec23dd7e9aabf8dfcd226651de0f66",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "op06n02",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bartok_bagatelles/c6221f6ecb4dbcd476e827f6bf8705bdcb15c8a9/MS3/op06n02.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9aea54185f74cf90ff3b5caeec035ebdc0ea7830",
+      "sha256": "430a952ecfea789a28fc14111de5d0e8d477843f516afe17d7c8cf35af99b415",
+      "bytes": 196734,
+      "local_path": "piano/op06n02.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op06n07",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bartok_bagatelles/c6221f6ecb4dbcd476e827f6bf8705bdcb15c8a9/MS3/op06n07.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a8d398ea6a8db46c72887baf28358c4bc8861acf",
+      "sha256": "b09e0468295bce0a251ec5bfbea497bdab08a303bbc5a13052cfa28dd7fb1223",
+      "bytes": 431954,
+      "local_path": "piano/op06n07.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "Ravel_-_Miroirs_II._Oiseaux_tristes",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ravel_piano/5a97ccee5383a87dc38688733a59dba499ef44d9/MS3/Ravel_-_Miroirs_II._Oiseaux_tristes.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f7102efcf6f6667bb3540f47dcf3689c8f204199",
+      "sha256": "63c309e51bdc1b642d76529895334f59dc4b947e7c79f0beb820d0a81d3f0c9f",
+      "bytes": 624557,
+      "local_path": "piano/Ravel_-_Miroirs_II._Oiseaux_tristes.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "Ravel_-_Miroirs_I._Noctuelles",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ravel_piano/5a97ccee5383a87dc38688733a59dba499ef44d9/MS3/Ravel_-_Miroirs_I._Noctuelles.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1bd8238e9302a5b0b2505fd2241e5d788f529c56",
+      "sha256": "a58f3c455f9171d07aabeab0475c6bfa15ae74e677a9025acf4e5e5a46a9690b",
+      "bytes": 1338098,
+      "local_path": "piano/Ravel_-_Miroirs_I._Noctuelles.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l123-12_preludes_feux",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-12_preludes_feux.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "342632404b0a6b6afaa3299893f8172b1bf41fc2",
+      "sha256": "f2e0ed0af1121fdfee0f1ab1bd5a91c04b5cb8a3453d19597969e46f9a71b26d",
+      "bytes": 1339907,
+      "local_path": "piano/l123-12_preludes_feux.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l123-07_preludes_terrasse",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-07_preludes_terrasse.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "66255e28a457d5091fc30ba4f1a146b0a46d2244",
+      "sha256": "0b41b8f8246a680b8ceb0bacbad5b0d9200993c027fedae87a3a5e52eac7b925",
+      "bytes": 668709,
+      "local_path": "piano/l123-07_preludes_terrasse.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4978382",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schumann%2C_Robert/Dichterliebe%2C_Op.48/07_Ich_grolle_nicht/lc4978382.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0f6ecf1a99eb7901e85671351b85d4cc7a1adf95",
+      "sha256": "37b7eb77b4b07c3cd994b2128902f428c7eea1d43f55fcca72ee63544b5440ee",
+      "bytes": 8944,
+      "local_path": "vocal/lc4978382.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5046362",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Reichardt%2C_Louise/12_Ges%C3%A4nge%2C_Op.3/07_Die_Wiese/lc5046362.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "35fc58d2462a85fc2d4a3aec29ee02e2a760e911",
+      "sha256": "56667fb2c7262fbbeb7226eb19123d046c407b417cf2356698d672c786000548",
+      "bytes": 3259,
+      "local_path": "vocal/lc5046362.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5104275",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/6_Lieder%2C_Op.25/3_Barcarole/lc5104275.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e50f54615f338d80c951e30c780806a6a38abdc6",
+      "sha256": "e97daf42894d2a0fa6f303eac776e5f092570829f66c352231166e0b523fbd01",
+      "bytes": 8240,
+      "local_path": "vocal/lc5104275.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6622431",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Guest%2C_Jane_Mary/_/Marion%2C_or_Will_ye_gang_to_the_burn_side/lc6622431.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "50147df30d3e56b39f388ea54b03501a8db70893",
+      "sha256": "e4763bd8e8c3af9e971fc31ea538f0f0973f4076c17964b6f8f9815e29c8eb15",
+      "bytes": 16274,
+      "local_path": "vocal/lc6622431.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6166144",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kralik%2C_Mathilde/Blumenlieder/4_Flieder/lc6166144.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "23129910fbd62fe86cf02861e2c21de2500a685d",
+      "sha256": "4a3302ff22ab9100501747345affb41d60a026c95f96c1d3565787c5b0e4567a",
+      "bytes": 17108,
+      "local_path": "vocal/lc6166144.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5107106",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/8_Lieder_und_Ges%C3%A4nge%2C_Op.57/2_Wenn_du_nur_zuweilen_l%C3%A4chelst/lc5107106.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9de4f7937430c1b436c48895138adb170ef5c006",
+      "sha256": "9460584451d03c4a58255566b5941262d5c6fa8e2945d197b1200fd4d2c50b6b",
+      "bytes": 7002,
+      "local_path": "vocal/lc5107106.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq7294793",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.15_in_D_minor%2C_K.421417b_%28Op._10%2C_No._2%29/sq7294793.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0117a1b8717b29394018832d5b64c02c99bae7d3",
+      "sha256": "a8c8ad4b515f215dff949981175c91b51b9ce44f5569ff959d072a35cf40b9e1",
+      "bytes": 146629,
+      "local_path": "chamber/sq7294793.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq11164006",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Cherubini%2C_Luigi/String_Quartet_No.1/sq11164006.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b28bc7b55a5897059611f22a0d85d030bb13422f",
+      "sha256": "527142f5b4e38ca86e3944f765b1a2af6954536cec9b0d2a53f7339d4deeb2db",
+      "bytes": 291673,
+      "local_path": "chamber/sq11164006.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq7354505",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Indy%2C_Vincent_d%E2%80%99/String_Quartet_No.1%2C_Op.35/sq7354505.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7d5e55f21015e9b2ede09eb2062acdebe6e11baa",
+      "sha256": "faadea7b73c4f654ecd341394592cd36e5aee7b0281aa2a0e36e561446cc512f",
+      "bytes": 428969,
+      "local_path": "chamber/sq7354505.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq10328092",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III20%2C_Op.9_No.2/sq10328092.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "96d7ba0103ccc9a740ad61d32352a16c1ae400f3",
+      "sha256": "a5a215afc69df71cecc0ba8ee16c3e6ba6c3c333f2d907281cf3f1ea53eb54f5",
+      "bytes": 92487,
+      "local_path": "chamber/sq10328092.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq9719026",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.6%2C_Op.18_No.6/sq9719026.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4e490e1520050c2691b357b9c002c8780d751920",
+      "sha256": "d12a42dd9538f5c90ca5c6a8254acf94eb3f8c0d8a6cc05ad6ffaaf54effb58e",
+      "bytes": 183020,
+      "local_path": "chamber/sq9719026.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq7483523",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Smetana%2C_Bed%C5%99ich/String_Quartet_No.1/sq7483523.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0033783be77e18e851642a18a875f887b6fab4c7",
+      "sha256": "4fac212e1944c261bf74f2f170fc942b1e3c6ca32d8e22e40f2b2bdfd26bfbc8",
+      "bytes": 309997,
+      "local_path": "chamber/sq7483523.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq8806746",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_D_major%2C_Hob.III3%2C_Op.1_No.3/sq8806746.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "43227a35cd9d61245cd9930f9acc6f4d561a7ec1",
+      "sha256": "d5d32dfd9496ecb36031a607a806c532383be11a74e0988ec67262ca251587fb",
+      "bytes": 80051,
+      "local_path": "part/sq8806746.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq11539384",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.13_in_B%E2%99%AD_major%2C_Op.130/sq11539384.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0ca628fb8accbaabf15023a8eb85439c251d92bc",
+      "sha256": "5be3ded9a5af7ec600595ab68cc5c546132807203643068ae55cd445ebf6861c",
+      "bytes": 378084,
+      "local_path": "part/sq11539384.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq12113164",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.2_in_D_major%2C_K.155134a/sq12113164.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0d0c6a2a8998c76244c9b15a45ae305ae4d51018",
+      "sha256": "31ec0a96969c7819fbab88a311e8c1075ea72f60a3b24484ebef601603170fa0",
+      "bytes": 72117,
+      "local_path": "part/sq12113164.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq26595778",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III9%2C_Op.2_No.3/sq26595778.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a3c0eb67884e2eb6e51f77d970c0ddb2e065031e",
+      "sha256": "211b19ae93f7e69be2539e92e26e7cdfddfa6a73bfdac03ecf575c1c2f831ea8",
+      "bytes": 98101,
+      "local_path": "part/sq26595778.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq7123582",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B-flat_major%2C_Hob.III67%2C_Op.64_No.3/sq7123582.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0104607920a62f57bd2780b8573f03381464442b",
+      "sha256": "b62ced6c43fcaa356fba469750f2563d23b42c8eec6ce98aa639f08b77bd2bbf",
+      "bytes": 152152,
+      "local_path": "part/sq7123582.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq10372717",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_C_major%2C_Hob.III72%2C_Op.74_No.1/sq10372717.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c6efaadef4257e490102882b7cf1e8667d541d65",
+      "sha256": "9901f21b57d1410c56693e4436add821a5b55702d3a675cfe88e68eca5c82d8e",
+      "bytes": 164230,
+      "local_path": "part/sq10372717.mxl"
+    }
+  ]
+}

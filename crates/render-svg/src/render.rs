@@ -910,14 +910,7 @@ pub(crate) fn build_svg_with_metadata_placement(
         // the tallest header among the staves so measures still line up across staves.
         let draw_time = row_idx == 0
             || staff_refs.iter().enumerate().any(|(si_idx, &(pi, si))| {
-                row_staff_visible[si_idx]
-                    && score.parts[pi].staves[si]
-                        .measures
-                        .get(row_start_measure)
-                        .is_some_and(|measure| {
-                            !measure.time_sig_hidden
-                                && (measure.time_sig.is_some() || measure.time_symbol.is_some())
-                        })
+                row_staff_visible[si_idx] && meter_changes_at(score, pi, si, row_start_measure)
             });
         let previous_keys: Vec<i8> = staff_refs
             .iter()
@@ -3930,6 +3923,31 @@ struct EffectiveState {
     time_sig_hidden: bool,
 }
 
+/// Whether a measure shows a meter: one written there that differs from the meter in
+/// force before it. A source that restates an unchanged meter (an exporter writing
+/// `<time>` again on a later staff or measure) draws nothing, as engravers print it.
+fn meter_changes_at(score: &Score, part: usize, staff: usize, measure: usize) -> bool {
+    let Some(bar) = score.parts[part].staves[staff].measures.get(measure) else {
+        return false;
+    };
+    if bar.time_sig_hidden || (bar.time_sig.is_none() && bar.time_symbol.is_none()) {
+        return false;
+    }
+    if measure == 0 {
+        return true;
+    }
+    let Ok(previous) = effective_state(score, part, staff, measure - 1) else {
+        return true;
+    };
+    bar.time_sig
+        .as_ref()
+        .is_some_and(|t| *t != previous.time_sig)
+        || bar
+            .time_symbol
+            .is_some_and(|symbol| Some(symbol) != previous.time_symbol)
+        || (bar.time_symbol.is_none() && previous.time_symbol.is_some())
+}
+
 fn effective_state(
     score: &Score,
     part: usize,
@@ -6579,10 +6597,9 @@ pub(crate) fn measured_print_widths(
             let state = effective_state(score, p, s, measure)?;
             let previous = effective_state(score, p, s, measure.saturating_sub(1))?;
             let draw_time = measure == 0
-                || staff_refs.iter().any(|&(pi, si)| {
-                    let bar = &score.parts[pi].staves[si].measures[measure];
-                    !bar.time_sig_hidden && (bar.time_sig.is_some() || bar.time_symbol.is_some())
-                });
+                || staff_refs
+                    .iter()
+                    .any(|&(pi, si)| meter_changes_at(score, pi, si, measure));
             let cancellation = cancellation_count(previous.key_fifths, state.key_fifths) as f32
                 * key_signature_step_u(0);
             header = header.max(

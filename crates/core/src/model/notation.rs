@@ -607,6 +607,9 @@ pub enum TupletNumberDisplay {
     Actual,
     Both,
     None,
+    /// Print this number instead of the sounding ratio: a nested tuplet whose source gives
+    /// only its own level keeps the written number while its timing follows the duration.
+    Written(u8),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Default)]
