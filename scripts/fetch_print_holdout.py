@@ -47,8 +47,12 @@ def validate_selection(selection):
             raise ValueError("a work appears more than once")
         identities.add(identity)
         counts[work["group"]] += 1
-    if set(counts.values()) != {6}:
-        raise ValueError(f"expected six inputs per group: {counts}")
+    # Six inputs per group; piano may have fewer when the reserved keyboard pool
+    # runs short (v11: two corpora with MS3 files remain), but never none.
+    if (set(counts) != {"piano", "vocal", "chamber", "part"}
+            or any(counts[g] != 6 for g in ("vocal", "chamber", "part"))
+            or not 2 <= counts["piano"] <= 6):
+        raise ValueError(f"expected six inputs per group (piano two to six): {counts}")
 
 
 def fetch(selection_path, output_dir, allow_fetch=False):
