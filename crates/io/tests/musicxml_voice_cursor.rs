@@ -160,3 +160,35 @@ fn hidden_member_of_a_visible_chord_stays_hidden_in_a_spare_voice() {
     assert!(hidden[0].hidden);
     assert_eq!(format!("{:?}", hidden[0].pitches[0].step), "E");
 }
+
+/// A chord whose first note is hidden (print-object="no") but whose next
+/// member is visible keeps that member visible, as in the v12 C. P. E. Bach
+/// sonata Wq 55/4.
+#[test]
+fn visible_member_of_a_hidden_chord_stays_visible_in_a_spare_voice() {
+    let xml = score(
+        &format!(
+            "<note print-object=\"no\"><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>{}",
+            pitched("D", 1)
+        ),
+        1,
+    );
+    let report = parse_musicxml_with_report(&xml).unwrap();
+    assert!(
+        report
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "musicxml.visible-chord-member")
+    );
+    let measure = &report.score.parts[0].staves[0].measures[0];
+    let notes: Vec<_> = measure
+        .voices
+        .iter()
+        .flatten()
+        .filter(|note| !note.is_rest)
+        .map(|note| (format!("{:?}", note.pitches[0].step), note.hidden))
+        .collect();
+    assert!(notes.contains(&("C".to_string(), true)));
+    assert!(notes.contains(&("E".to_string(), false)));
+    assert!(notes.contains(&("D".to_string(), false)));
+}

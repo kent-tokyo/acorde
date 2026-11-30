@@ -658,6 +658,24 @@ fn write_publication(
         let mut credit_y = (system.top_mm - if second_line { 0.5 } else { 5.0 }) * scale;
         #[allow(unused_mut)]
         let mut movement_y = credit_y - subtitle_extra_mm * scale;
+        #[allow(unused_mut)]
+        let mut title_size = 5.5_f32;
+        #[cfg(feature = "font-metrics")]
+        if render::measured_print_active()
+            && let Some(widest) = page
+                .publication
+                .title
+                .lines()
+                .map(|line| crate::font_metrics::print_text_width(line, title_size))
+                .collect::<Option<Vec<_>>>()
+                .map(|widths| widths.into_iter().fold(0.0_f32, f32::max))
+            && widest > page.content_width_mm
+        {
+            // A long collection title (for example a whole anthology name as the
+            // work title) shrinks to the content width instead of running off
+            // the paper.
+            title_size = (title_size * page.content_width_mm / widest).max(3.0);
+        }
         #[cfg(feature = "font-metrics")]
         if render::measured_print_active() {
             let center_text = if has_movement_title {
@@ -691,7 +709,7 @@ fn write_publication(
                     svg,
                     "<text class=\"acorde-print-title\" x=\"{:.3}\" y=\"{y:.3}\" text-anchor=\"middle\" font-family=\"serif\" font-weight=\"bold\" font-size=\"{:.3}\">{}</text>",
                     page.width_mm * scale / 2.0,
-                    5.5 * scale,
+                    title_size * scale,
                     escape_xml(line)
                 );
             }

@@ -3398,3 +3398,14 @@ fn private_use_words_without_a_glyph_do_not_fail_the_score() {
     assert!(output.pages[0].contains("dolce"));
     assert!(!output.pages[0].contains('\u{f054}'));
 }
+
+/// An elision tie entered as direction words (U+035C, as in the v12 quartet
+/// part sq7224846) has no glyph in the text font; it prints as the SMuFL
+/// lyric elision instead of failing the score.
+#[test]
+fn elision_tie_words_print_as_the_smufl_elision() {
+    let xml = "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Violin</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes><direction><direction-type><words>\u{35c}</words></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>";
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(output.pages[0].contains('\u{e551}'));
+}
