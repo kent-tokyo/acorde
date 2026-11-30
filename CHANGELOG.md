@@ -19,7 +19,7 @@
   A time signature restated without a change is no longer printed again at
   system starts. On the v14 development inputs all 24 scores render with no
   collision candidates and Acorde uses 437 pages (Verovio 6.4.1: 496); v12
-  uses 383 (448)__MORE__.
+  uses 383 (448), v10 and v11 903 (990), and the 99-score screen 1532 (1811).
 - Measured print keeps each lyric verse on one line when a dynamic is authored
   below a sung staff. The dynamic now sits between the staff and the lyrics and
   the row's lyric line moves down to clear it; before, the syllable under the
