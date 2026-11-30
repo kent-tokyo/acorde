@@ -8,6 +8,18 @@
   or WASM host. A zero meter numerator or denominator and a zero `L:`
   denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
   an infinite measure length. Reported by antocreadev.
+- Measured print fixes the v14 print holdout failures. A tuplet number set
+  above (below) its notes is no longer reserved against a staff it lies wholly
+  below (above), so triplets on a piano's lower staff stay in the gap instead
+  of jumping over the upper staff. A hairpin now clears beams on its side of
+  its staff and is held from the staff's own ink rather than its top line.
+  MusicXML import keeps the written tuplet number (new
+  `TupletNumberDisplay::Written`) when a nested group's rounded `<duration>`
+  implies another ratio, so Ravel's double-dotted 32nds read "3", not "105".
+  A time signature restated without a change is no longer printed again at
+  system starts. On the v14 development inputs all 24 scores render with no
+  collision candidates and Acorde uses 437 pages (Verovio 6.4.1: 496); v12
+  uses 383 (448), v10 and v11 903 (990), and the 99-score screen 1532 (1811).
 - Measured print keeps each lyric verse on one line when a dynamic is authored
   below a sung staff. The dynamic now sits between the staff and the lyrics and
   the row's lyric line moves down to clear it; before, the syllable under the

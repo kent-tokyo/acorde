@@ -2161,6 +2161,7 @@ fn serialize_visible_notations(
                 acorde_core::TupletNumberDisplay::Actual => " show-number=\"actual\"",
                 acorde_core::TupletNumberDisplay::Both => " show-number=\"both\"",
                 acorde_core::TupletNumberDisplay::None => " show-number=\"none\"",
+                acorde_core::TupletNumberDisplay::Written(_) => " show-number=\"actual\"",
                 _ => "",
             });
             if let Some(above) = display.above {
@@ -2173,7 +2174,14 @@ fn serialize_visible_notations(
         } else {
             xml.push_str(" bracket=\"yes\"");
         }
-        xml.push_str("/>\n");
+        match note.tuplet_display.as_ref().map(|display| display.number) {
+            Some(acorde_core::TupletNumberDisplay::Written(number)) => {
+                xml.push_str(&format!(
+                    "><tuplet-actual><tuplet-number>{number}</tuplet-number></tuplet-actual></tuplet>\n"
+                ));
+            }
+            _ => xml.push_str("/>\n"),
+        }
     }
     if tuplet_marks.1 {
         xml.push_str("          <tuplet type=\"stop\"/>\n");

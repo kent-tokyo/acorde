@@ -1068,8 +1068,18 @@ pub(crate) fn resolve(
             );
             // A tuplet over notes moved onto another staff of the part is drawn
             // at that staff; reserve it there, or it moves with the gap it grows.
+            // A tuplet set above (below) its notes never belongs to a staff it lies
+            // wholly below (above): clearing that staff would carry it across it.
             let staff = (0..refs.len())
-                .filter(|&s| refs[s].0 == part)
+                .filter(|&s| {
+                    refs[s].0 == part
+                        && (s == staff
+                            || if under {
+                                top >= tops[row][s]
+                            } else {
+                                bottom <= bottoms[row][s]
+                            })
+                })
                 .min_by(|&a, &b| {
                     let distance = |s: usize| {
                         let center = (top + bottom) / 2.0;
@@ -1208,7 +1218,22 @@ pub(crate) fn resolve(
             } else {
                 (tops[row][staff] - CLEARANCE - bottom).min(0.0)
             };
-            for _ in 0..=(curves.len() + note_bounds.len() + placed.len()).min(256) {
+            let nearest_staff = |t: f32, b: f32| {
+                (0..refs.len())
+                    .min_by(|&x, &y| {
+                        let distance = |s: usize| {
+                            let center = (t + b) / 2.0;
+                            (tops[row][s] - center)
+                                .max(center - bottoms[row][s])
+                                .max(0.0)
+                        };
+                        distance(x).total_cmp(&distance(y))
+                    })
+                    .unwrap_or(staff)
+            };
+            for _ in
+                0..=(curves.len() + note_bounds.len() + placed.len() + ink_obstacles.len()).min(256)
+            {
                 let previous = shift;
                 for curve in curves
                     .iter()
@@ -1231,6 +1256,28 @@ pub(crate) fn resolve(
                 for &(r, s, l, h, t, b) in note_bounds.iter().chain(&placed) {
                     if r == row
                         && s == staff
+                        && left < h + CLEARANCE
+                        && right > l - CLEARANCE
+                        && top + shift - CLEARANCE < b
+                        && bottom + shift + CLEARANCE > t
+                    {
+                        shift = if under {
+                            b + CLEARANCE - top
+                        } else {
+                            t - CLEARANCE - bottom
+                        };
+                    }
+                }
+                // Beams and other drawn ink on the wedge's side of its staff: a wedge
+                // drawn through a beam reads as part of it.
+                for &(r, l, h, t, b) in &ink_obstacles {
+                    if r == row
+                        && (if under {
+                            t >= bottoms[row][staff] - 0.5 * SPACE
+                        } else {
+                            b <= tops[row][staff] + 0.5 * SPACE
+                        })
+                        && nearest_staff(t, b) == staff
                         && left < h + CLEARANCE
                         && right > l - CLEARANCE
                         && top + shift - CLEARANCE < b
@@ -1267,14 +1314,36 @@ pub(crate) fn resolve(
             // A wedge placed against cross-staff notes would follow them as the gap
             // grows, so reflow could never converge. Bound it by half the minimum
             // gap, a distance from its own staff that does not grow with the gap.
+            // The bound starts from the staff's own ink under the wedge (beams of
+            // high or low notes), which stays with its staff as the gap grows.
+            let own_ink = note_bounds
+                .iter()
+                .filter(|&&(r, s, l, h, ..)| {
+                    r == row && s == staff && left < h + CLEARANCE && right > l - CLEARANCE
+                })
+                .map(|&(.., t, b)| (t, b))
+                .chain(
+                    ink_obstacles
+                        .iter()
+                        .filter(|&&(r, l, h, t, b)| {
+                            r == row
+                                && nearest_staff(t, b) == staff
+                                && left < h + CLEARANCE
+                                && right > l - CLEARANCE
+                        })
+                        .map(|&(.., t, b)| (t, b)),
+                );
+            let (own_top, own_bottom) = own_ink.fold(
+                (tops[row][staff], bottoms[row][staff]),
+                |(lo, hi), (t, b)| (lo.min(t), hi.max(b)),
+            );
             if under && staff + 1 < refs.len() && refs[staff + 1].0 == start[0] {
-                let limit = bottoms[row][staff] + 0.5 * geometry[row].minimum_gaps_u[staff] * SPACE;
+                let limit = own_bottom + 0.5 * geometry[row].minimum_gaps_u[staff] * SPACE;
                 if top + shift > limit {
                     shift = limit - top;
                 }
             } else if !under && staff > 0 && refs[staff - 1].0 == start[0] {
-                let limit =
-                    tops[row][staff] - 0.5 * geometry[row].minimum_gaps_u[staff - 1] * SPACE;
+                let limit = own_top - 0.5 * geometry[row].minimum_gaps_u[staff - 1] * SPACE;
                 if bottom + shift < limit {
                     shift = limit - bottom;
                 }

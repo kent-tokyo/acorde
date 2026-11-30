@@ -794,6 +794,9 @@ pub(crate) fn parse_musicxml_collecting(
     let mut open_tuplets = 0u8;
     let mut note_tuplet_stops = 0u8;
     let mut note_tuplet_display: Option<acorde_core::TupletDisplay> = None;
+    // `<tuplet-actual><tuplet-number>` of a tuplet start: the number to print.
+    let mut in_tuplet_actual = false;
+    let mut note_tuplet_number: Option<u8> = None;
     let mut in_time_modification = false;
     let mut note_trill_line_start = false;
     let mut note_trill_line_end = false;
@@ -1379,6 +1382,7 @@ pub(crate) fn parse_musicxml_collecting(
                             note_tuplet_display = Some(display);
                         }
                     }
+                    "tuplet-actual" if in_notations => in_tuplet_actual = true,
                     "articulations" if in_notations => in_artic_block = true,
                     "ornaments" if in_notations => in_ornament_block = true,
                     "technical" if in_notations => in_technical_block = true,
@@ -1482,6 +1486,8 @@ pub(crate) fn parse_musicxml_collecting(
                         note_tuplet_normal = None;
                         note_tuplet_boundary = None;
                         note_tuplet_display = None;
+                        in_tuplet_actual = false;
+                        note_tuplet_number = None;
                         in_time_modification = false;
                         note_trill_line_start = false;
                         note_trill_line_end = false;
@@ -3645,6 +3651,10 @@ pub(crate) fn parse_musicxml_collecting(
                     "actual-notes" if in_time_modification => {
                         note_tuplet_actual = current_text.trim().parse().ok();
                     }
+                    "tuplet-actual" => in_tuplet_actual = false,
+                    "tuplet-number" if in_tuplet_actual => {
+                        note_tuplet_number = current_text.trim().parse().ok().filter(|&n| n > 0);
+                    }
                     "normal-notes" if in_time_modification => {
                         note_tuplet_normal = current_text.trim().parse().ok();
                     }
@@ -4493,6 +4503,19 @@ pub(crate) fn parse_musicxml_collecting(
                                         });
                                         note.tuplet_boundary = note_tuplet_boundary;
                                         note.tuplet_display = note_tuplet_display.clone();
+                                        // A ratio taken from the duration is the sounding
+                                        // one; the group still reads its written number,
+                                        // or the number its <tuplet-actual> prints.
+                                        if let Some(written) =
+                                            note_tuplet_number.or(note_tuplet_actual)
+                                            && written != actual_notes
+                                            && let Some(display) = note.tuplet_display.as_mut()
+                                            && display.number
+                                                == acorde_core::TupletNumberDisplay::Actual
+                                        {
+                                            display.number =
+                                                acorde_core::TupletNumberDisplay::Written(written);
+                                        }
                                     }
                                     let mut started_hairpins = Vec::new();
                                     if !note.is_grace {
