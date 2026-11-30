@@ -222,7 +222,41 @@ pub(crate) fn hairpin_baseline(
     fallback_y: f32,
     space: f32,
 ) -> (f32, bool) {
-    let physical_staff = if crate::render::measured_print_active() {
+    let above = hairpin_above(score, layout, span_index);
+    ink_clear_baseline(
+        score,
+        points,
+        beam_tips,
+        staff_bottoms,
+        start,
+        row,
+        x_range,
+        fallback_y,
+        space,
+        above,
+        None,
+    )
+}
+
+/// The center of a one-space-high lane that clears the notation of the start
+/// note's staff on one side over `x_range`, as used for hairpins.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn ink_clear_baseline(
+    score: &Score,
+    points: &HashMap<NoteKey, NotePoint>,
+    beam_tips: &HashMap<NoteKey, f32>,
+    staff_bottoms: &HashMap<(usize, usize, usize), f32>,
+    start: &NoteAddr,
+    row: usize,
+    x_range: (f32, f32),
+    fallback_y: f32,
+    space: f32,
+    above: bool,
+    staff_override: Option<usize>,
+) -> (f32, bool) {
+    let physical_staff = if let Some(staff) = staff_override {
+        staff
+    } else if crate::render::measured_print_active() {
         score
             .parts
             .get(start.part)
@@ -235,7 +269,6 @@ pub(crate) fn hairpin_baseline(
     } else {
         start.staff
     };
-    let above = hairpin_above(score, layout, span_index);
     let mut extreme: Option<f32> = None;
     let mut beam_extreme: Option<f32> = None;
     for (&key @ (part, staff, measure, voice, note_index), &(x, y, stem_up, point_row)) in points {
@@ -371,6 +404,13 @@ pub(crate) fn resolve_lane_offsets(
         };
         let slur_side = matches!(span, SpanMark::Slur { .. })
             .then(|| slur_above(score, layout, points, start, end, up1, up2, span_index));
+        let label_right = |row: usize, left: f32, right: f32| {
+            if row == row1 {
+                label_extent_right(span, left, right, space)
+            } else {
+                right
+            }
+        };
         let mut add_segment = |row: usize, left: f32, right: f32, anchor_y: f32, stem_up: bool| {
             let (baseline, above) = if matches!(span, SpanMark::Hairpin { .. }) {
                 hairpin_baseline(
@@ -387,16 +427,42 @@ pub(crate) fn resolve_lane_offsets(
                     space,
                 )
             } else {
+                let anchor_y = labelled_span_anchor(
+                    score,
+                    points,
+                    beam_tips,
+                    staff_bottoms,
+                    span,
+                    row,
+                    (left, label_right(row, left, right)),
+                    anchor_y,
+                    space,
+                );
                 slur_side
                     .map(|above| (anchor_y, above))
                     .unwrap_or_else(|| lane_baseline(span, anchor_y, stem_up, space))
             };
             keys.push((span_index, row));
             original_y.push(baseline);
+            let labelled = crate::render::measured_print_active() && is_labelled_span(span);
             let half_height = if matches!(span, SpanMark::Hairpin { .. }) {
                 0.49 * space
             } else {
                 0.4 * space
+            };
+            let (top, height) = if labelled {
+                // A label hangs above its baseline; its line sits within it.
+                (
+                    -SPAN_LABEL_ASCENT_U * space,
+                    (SPAN_LABEL_ASCENT_U + 0.15) * space,
+                )
+            } else {
+                (-half_height, 2. * half_height)
+            };
+            let right = if labelled {
+                label_right(row, left, right)
+            } else {
+                right
             };
             owner.push(
                 {
@@ -406,9 +472,9 @@ pub(crate) fn resolve_lane_offsets(
                         let mut value = GlyphMetrics::default();
                         value.advance_mm = 0.0;
                         value.left_mm = left.min(right);
-                        value.top_mm = -half_height;
+                        value.top_mm = top;
                         value.width_mm = (right - left).abs().max(0.1 * space);
-                        value.height_mm = 2. * half_height;
+                        value.height_mm = height;
                         value
                     };
                     value.x_mm = 0.0;
@@ -464,4 +530,83 @@ pub(crate) fn lane_baseline(
         }
         _ => (anchor_y, stem_up),
     }
+}
+
+/// Text height of a "Ped." or "8va" span label above its baseline, in staff spaces.
+pub(crate) const SPAN_LABEL_ASCENT_U: f32 = 1.35;
+
+/// Whether a span carries a text label that measured print keeps clear of notation.
+pub(crate) fn is_labelled_span(span: &SpanMark) -> bool {
+    matches!(span, SpanMark::Pedal { .. } | SpanMark::Ottava { .. })
+}
+
+/// The anchor a pedal or ottava segment is drawn from in measured print, chosen
+/// so that its label clears the notes, stems and beams of its staff over
+/// `x_range` instead of sitting a fixed distance from one note. Other spans and
+/// other paths keep `anchor_y`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn labelled_span_anchor(
+    score: &Score,
+    points: &HashMap<NoteKey, NotePoint>,
+    beam_tips: &HashMap<NoteKey, f32>,
+    staff_bottoms: &HashMap<(usize, usize, usize), f32>,
+    span: &SpanMark,
+    row: usize,
+    x_range: (f32, f32),
+    anchor_y: f32,
+    space: f32,
+) -> f32 {
+    if !crate::render::measured_print_active() || !is_labelled_span(span) {
+        return anchor_y;
+    }
+    let (default_baseline, above) = lane_baseline(span, anchor_y, false, space);
+    let (start, _) = span.endpoints();
+    let (lane, _) = ink_clear_baseline(
+        score,
+        points,
+        beam_tips,
+        staff_bottoms,
+        start,
+        row,
+        x_range,
+        anchor_y,
+        space,
+        above,
+        // Pedal marks belong under the lowest staff of their instrument.
+        matches!(span, SpanMark::Pedal { .. })
+            .then(|| {
+                score
+                    .parts
+                    .get(start.part)
+                    .map(|part| part.staves.len().saturating_sub(1))
+            })
+            .flatten(),
+    );
+    // The lane center clears noteheads by about a space; a label sits wholly
+    // on the far side of it, with room for accidentals beside those heads.
+    let baseline = if above {
+        lane - 0.3 * space
+    } else {
+        lane + (SPAN_LABEL_ASCENT_U + 0.3) * space
+    };
+    anchor_y + baseline - default_baseline
+}
+
+/// The right end of a pedal or ottava start segment once its label, drawn from
+/// the segment's left end, is included. Other spans keep `right`.
+pub(crate) fn label_extent_right(span: &SpanMark, left: f32, right: f32, space: f32) -> f32 {
+    let label = match span {
+        SpanMark::Pedal { .. } => "Ped.",
+        SpanMark::Ottava {
+            kind: acorde_core::OttavaKind::Ma15,
+            ..
+        } => "15ma",
+        SpanMark::Ottava {
+            kind: acorde_core::OttavaKind::Mb15,
+            ..
+        } => "15mb",
+        SpanMark::Ottava { .. } => "8va",
+        _ => return right,
+    };
+    right.max(left.min(right) + crate::render::span_label_advance_u(label) * space)
 }

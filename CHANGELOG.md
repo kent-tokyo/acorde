@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Measured print keeps pedal and octave-line labels, and directions near lyrics,
+  off the notation the v9 print holdout run found them on. "Ped." marks now sit
+  under the lowest staff of their instrument, clear of its notes, stems and
+  beams, instead of a fixed distance from the note they start on (which put them
+  inside a treble staff in Debussy's *Les fées sont d'exquises danseuses*);
+  "8va"/"8vb" labels clear the notes and accidentals they cover. A direction that
+  would be pushed onto a syllable moves above its staff once, or otherwise clears
+  the syllable on its side; two directions side by side keep a word space; and a
+  direction in the gap above a lower staff sits over that staff's notes. On the
+  v9 development inputs Acorde has no text-over-notation or text-over-text
+  candidates. On the 99-score screen pages stay at 1534 (Verovio 6.4.1: 1811),
+  text-over-notation candidates fall from 12 to 11 and text-over-text stays at 1.
 - Measured print renders the three v8 print holdout inputs that failed. A voice
   that opens a bar on the other staff of a piano part, as Bach's lower voices do
   in the English Suite No. 1 prelude, now crosses from its conventional staff when
