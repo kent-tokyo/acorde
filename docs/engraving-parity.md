@@ -8,17 +8,18 @@ Verovio.
 
 ## Current status
 
-All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7 and v8 (all
-2026-11-29, 24 inputs each) failed their frozen runs and are now development data. The v8 cohort was
-run once: Acorde did not render 3 of the 24 inputs (one Bach prelude with more than four source
-voices on a staff, and two inputs whose directions are wider than any system), so it failed gate 1.
-On the 21 inputs both engines rendered, Acorde used 353 pages against Verovio 6.4.1's 427, with fewer
-or equal pages in every group, every text class at or above its floor, and 2 text/notation and no
-text/text collision candidates (Verovio: 948 and 244). See
-[the v8 protocol](../benchmarks/print/parity-holdout-protocol-v8.json) and
-[its evaluation](archive/print-parity-holdout-v8-evaluation.json); earlier failed runs are in
-[v7](archive/print-parity-holdout-v7-evaluation.json), [v6](archive/print-parity-holdout-v6-evaluation.json),
-[v5](archive/print-parity-holdout-v5-evaluation.json) and [v4](archive/print-parity-holdout-v4-evaluation.json).
+All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
+2026-11-29) and v9 (2026-11-30, 24 inputs each) failed their frozen runs and are now development
+data. The v9 cohort was run once: both engines rendered all 24 inputs, Acorde imported every pitched
+event and used 441 pages against Verovio 6.4.1's 489, every text class met its floor, and the screen
+found 9 text/notation and 1 text/text collision candidates (Verovio: 1453 and 814). The per-page
+review confirmed some of those as reading-obstructing (pedal text inside a staff over accidentals,
+a dynamic over a lyric, and octave-line text touching noteheads), so v9 failed gates 1 and 3. See
+[the v9 protocol](../benchmarks/print/parity-holdout-protocol-v9.json) and
+[its evaluation](archive/print-parity-holdout-v9-evaluation.json); earlier failed runs are in
+[v8](archive/print-parity-holdout-v8-evaluation.json), [v7](archive/print-parity-holdout-v7-evaluation.json),
+[v6](archive/print-parity-holdout-v6-evaluation.json), [v5](archive/print-parity-holdout-v5-evaluation.json)
+and [v4](archive/print-parity-holdout-v4-evaluation.json).
 Following the user's 2026-11-15 instruction ([#390](https://github.com/kent-tokyo/acorde/issues/390)),
 the implementing assistant reviews every page at print size. That review is not independent
 evidence. Page count alone is not a quality score.
