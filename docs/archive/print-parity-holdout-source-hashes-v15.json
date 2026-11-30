@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "79f45bd7f82c2a2ac669f94754d7cb1e06c8583eab4690ba5e332e49cb74b243",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "op06n10",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bartok_bagatelles/c6221f6ecb4dbcd476e827f6bf8705bdcb15c8a9/MS3/op06n10.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "77f87fd5af075a53da2b780ea19a3573d72448db",
+      "sha256": "684fe5eecb8831f6afddb4dd2101950ce2cbefaac7b036f9d620bf7bb6be374d",
+      "bytes": 605534,
+      "local_path": "piano/op06n10.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op06n14",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bartok_bagatelles/c6221f6ecb4dbcd476e827f6bf8705bdcb15c8a9/MS3/op06n14.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "64a07a783580a8388c512f20f453fbfb2bbbf5cb",
+      "sha256": "5527533a1517788f49e7ce89b6f74b71e69f3627202c0d2c1e2065d4666a4767",
+      "bytes": 631137,
+      "local_path": "piano/op06n14.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K036",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K036.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "469a6e340b0e93d00bc30aaec1757b2967a1a460",
+      "sha256": "d0e12eb051968a86e3ebc459f83f4fe331a8bf0affc8e06fbd2ed916a11e9767",
+      "bytes": 245555,
+      "local_path": "piano/K036.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K057",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K057.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "103bf36ca140d83bfb6c84ca5dc3439dda752945",
+      "sha256": "a75e3a5a3115d414e8d62e15549ddc5bf8570a2e66ee8399515cf516dc65ab00",
+      "bytes": 517900,
+      "local_path": "piano/K057.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "n12",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/schumann_kinderszenen/ee929c1556bc937fe1ea7303cac4476e37caa4d1/MS3/n12.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f8fbdb2512827e2e79bb043f46b5d78a1badeab6",
+      "sha256": "944e04d85bc89580f4a4b287ff8098150c0b7240a4314f5ede48a3b1e08c4991",
+      "bytes": 181312,
+      "local_path": "piano/n12.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "n08",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/schumann_kinderszenen/ee929c1556bc937fe1ea7303cac4476e37caa4d1/MS3/n08.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "40e85c78c081f4fcfbcdb02f65436936cd2096e1",
+      "sha256": "ad074625b50729ac888d7dec007ff2941d97faa6df164262506ccd7796e3a6f6",
+      "bytes": 142887,
+      "local_path": "piano/n08.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5067672",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/4_Songs%2C_Op.43/4_Das_Lied_vom_Herrn_von_Falkenstein/lc5067672.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3e1b69545125dce7ab72d730716014249a1d0edf",
+      "sha256": "52c8c462665e604d077255c67ff8e902574d851cf55a09fbad4966c273fa6f42",
+      "bytes": 18666,
+      "local_path": "vocal/lc5067672.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6067231",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/3_Lieder%2C_Op.23/3_Der_Himmel_mit_all%E2%80%99_seinen_Sonnen_w%C3%A4r%E2%80%99_mein/lc6067231.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d1b1549f6525f5705d501a825f2d8e931a22ce27",
+      "sha256": "999bdbfcf62cb3738d3adc98f2c202327c4bbc9fa8e1af50152969888dedc9f1",
+      "bytes": 18232,
+      "local_path": "vocal/lc6067231.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5908953",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Paradis%2C_Maria_Theresia_von/12_Lieder%2C_1786/06_Erinnerung_ans_Schicksal/lc5908953.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "496e2e068ee50aeb3027485ca45347e953c79739",
+      "sha256": "822b06cd50341d5c98ecdce53932ada97e06cf710f541927eca99241fefa0c28",
+      "bytes": 8108,
+      "local_path": "vocal/lc5908953.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc7019213",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cornelius%2C_Peter/Weihnachtslieder%2C_Op.8/5_Christus_der_Kinderfreund/lc7019213.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8eb4937e2df992181f35ffa39aeeb65910ef3468",
+      "sha256": "a9a82b79faf05c6f1062d778c0db94791085c192d69badaf7d2499fa6684fad4",
+      "bytes": 10594,
+      "local_path": "vocal/lc7019213.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4982505",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.60/1_Greisengesang%2C_D.778/lc4982505.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0f659e02e09bc7564ec0557604ac580265903745",
+      "sha256": "97111a294cbf7de7df792989ce4527ad7bafac42280a7c338046f5733e413786",
+      "bytes": 13482,
+      "local_path": "vocal/lc4982505.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6641589",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Viardot%2C_Pauline/6_M%C3%A9lodies_et_une_havanaise/7c_Havanaise/lc6641589.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d4d235cc83a847afcbf8579454cc252f1c032a1b",
+      "sha256": "4a18e51ff99ac372453772c7736ecf32f9797422531e68e88d6c60d7cfce88db",
+      "bytes": 23351,
+      "local_path": "vocal/lc6641589.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq9199617",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.4_in_C_major%2C_K.157/sq9199617.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "409c4b5377822f40c37db7ad4037651aa7df7b6a",
+      "sha256": "490c5bb8b330fd5c526c193feea6d33751b6fd147a581c70609d94f8dc4530dd",
+      "bytes": 77153,
+      "local_path": "chamber/sq9199617.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq8806881",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III2%2C_Op.1_No.2/sq8806881.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5fbd1f5f21a83008b2fced547dc207fdf1fa8c64",
+      "sha256": "358f6110434af403650d7fb33eb4f34c2bc1e289d9e6e44a5cd623025e043257",
+      "bytes": 74519,
+      "local_path": "chamber/sq8806881.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq8853405",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Beethoven%2C_Ludwig_van/String_Quartet_No.2%2C_Op.18_No.2/sq8853405.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e67a43d42843afb2212e5da1bea3f91b5abe3d5c",
+      "sha256": "a535abad95ae789dda2da2fd149badb6b1837fbcefe4d488552a6af275445404",
+      "bytes": 192188,
+      "local_path": "chamber/sq8853405.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq8556926",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B-flat_major%2C_Hob.III5%2C_Op.1_No.5/sq8556926.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a0e75c857d645b6dad978e5534e5a3ac262b7f8f",
+      "sha256": "f035f0b3f090c6ba4f371a10f772ca79f2d6257b5efb0439bf4e335ba5dbc301",
+      "bytes": 80595,
+      "local_path": "chamber/sq8556926.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq8796660",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_A_major%2C_Hob.III36%2C_Op.20_No.6/sq8796660.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b6ef95062c415939e1b242d881f7373ca2203ae0",
+      "sha256": "0952e321d05ad7b6f19471adfa9c256a24eb119b2e67cdbcb51027beb0a6f514",
+      "bytes": 116649,
+      "local_path": "chamber/sq8796660.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq22779031",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III80%2C_Op.76_No.6/sq22779031.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "71c66886e797a3830f0a6ffb435b20367fcc926f",
+      "sha256": "fde640916c56a15933d4bcf547b3aafdd9c19b1c44d09e6ab4e6082fa404ad34",
+      "bytes": 173526,
+      "local_path": "chamber/sq22779031.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq9647458",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_B-flat_major%2C_Hob.III23%2C_Op.9_No.5/sq9647458.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "787cf1020bb2ff9e31c247478ab36705771e19eb",
+      "sha256": "cd38a49f065a55cee6dd1a757544bf3ecb74930fe652508c5b3b375da9709151",
+      "bytes": 118257,
+      "local_path": "part/sq9647458.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq10307350",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_F_major%2C_Hob.III73%2C_Op.74_No.2/sq10307350.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "bb71037c7e8ee0e94f758d18afb1924d3a486ff3",
+      "sha256": "6e8a62d23c26be36da42679f33705f072a14784aac2a85c54556fa02750eb942",
+      "bytes": 156057,
+      "local_path": "part/sq10307350.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq8075304",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_E-flat_major%2C_Hob.III31%2C_Op.20_No.1/sq8075304.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b709d913efee12e647a8f285ee44f3ad51a7ac18",
+      "sha256": "9b07098224c11e5a8e946d0368305d114f430d9f61da321c9f3cb962b9a33d5c",
+      "bytes": 98075,
+      "local_path": "part/sq8075304.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq10381459",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_G_major%2C_Hob.III21%2C_Op.9_No.3/sq10381459.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "fb0a3cd4295c4bcc66462ef0a278ad54c6c4c621",
+      "sha256": "08884360bc844cea88f2e0c9fcf33ba2901ec395e6dca4034c52960fe76f69c4",
+      "bytes": 99985,
+      "local_path": "part/sq10381459.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq8807040",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn%2C_Joseph/String_Quartet_in_F_minor%2C_Hob.III35%2C_Op.20_No.5/sq8807040.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cec3e3830a55a436ca6d3ea0d993954822c59c39",
+      "sha256": "93d9988138e3c691d73017b9d73a0132691397295b7e0d0dfec1d78650c5ea05",
+      "bytes": 132381,
+      "local_path": "part/sq8807040.mxl"
+    }
+  ]
+}

@@ -2058,6 +2058,78 @@ fn final_slur_geometry_clears_lyrics_on_the_previous_staff() {
 }
 
 #[test]
+fn slur_over_ledger_notes_clears_the_lyrics_of_the_part_above() {
+    // Schubert, "Greisengesang" D. 778 (v15 holdout): a piano slur over ledger-line
+    // notes ended nearer the voice staff than its own, so it was taken for a connector
+    // between the two parts, reserved no room and was drawn through the word "nach."
+    let score = acorde_io::parse_mxl(include_bytes!(
+        "../../../tests/fixtures/openscore_lieder_schubert_greisengesang.mxl"
+    ))
+    .unwrap();
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value
+    };
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    let font = TextFont::new(FONT, 0).unwrap();
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        let lyrics: Vec<[f32; 4]> = doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-lyric"))
+            .map(|n| {
+                let path = n.children().find(|c| c.has_tag_name("path")).unwrap();
+                let matrix: Vec<f32> = path
+                    .attribute("transform")
+                    .unwrap()
+                    .trim_start_matches("matrix(")
+                    .trim_end_matches(')')
+                    .split_whitespace()
+                    .map(|v| v.parse().unwrap())
+                    .collect();
+                let ink = font
+                    .measure(
+                        n.attribute("data-text").unwrap(),
+                        n.attribute("data-font-size").unwrap().parse().unwrap(),
+                    )
+                    .unwrap();
+                let dy = translated_y(n);
+                [
+                    matrix[4] + ink.left_mm,
+                    matrix[4] + ink.right_mm,
+                    matrix[5] + dy + ink.top_mm,
+                    matrix[5] + dy + ink.bottom_mm,
+                ]
+            })
+            .collect();
+        for slur in doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-slur"))
+        {
+            let v: Vec<f32> = slur
+                .attribute("d")
+                .unwrap()
+                .split(|c: char| c == ',' || c.is_whitespace())
+                .filter_map(|v| v.parse().ok())
+                .collect();
+            let dy = translated_y(slur);
+            for step in 0..=100 {
+                let t = step as f32 / 100.0;
+                let x = (1.0 - t).powi(2) * v[0] + 2.0 * t * (1.0 - t) * v[2] + t * t * v[4];
+                let y = (1.0 - t).powi(2) * v[1] + 2.0 * t * (1.0 - t) * v[3] + t * t * v[5] + dy;
+                for [l, r, top, bottom] in &lyrics {
+                    assert!(
+                        !(x > *l && x < *r && y > *top && y < *bottom),
+                        "slur point ({x}, {y}) inside lyric ink {l}..{r} x {top}..{bottom}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn hidden_notation_layers_are_absent_from_print_but_keep_visible_slurs() {
     let score = acorde_io::parse_musicxml(include_str!(
         "../../../tests/fixtures/musicxml_hidden_notations.musicxml"
@@ -3663,4 +3735,29 @@ fn tuplet_numbers_over_high_lower_staff_notes_stay_between_the_staves() {
             "tuplet number at {y} outside the gap {upper_bottom}..{lower_top}"
         );
     }
+}
+
+#[test]
+fn part_group_bracket_does_not_repeat_a_tiny_first_part_abbreviation() {
+    // Paradis, "Erinnerung ans Schicksal": a bracketed group printed the violin's
+    // abbreviation "Vln." beside the bracket at 1.26 mm, under the 2.7 mm text floor,
+    // although print already labels every part.
+    use acorde_core::{PartGroup, PartGroupSymbol, ScoreTemplate};
+    let mut score = Score::template(ScoreTemplate::StringQuartet);
+    score.part_groups.push(PartGroup {
+        first_part: 0,
+        last_part: 3,
+        symbol: PartGroupSymbol::Bracket,
+        barlines_connect: true,
+    });
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    assert!(
+        doc.descendants()
+            .any(|n| n.attribute("class") == Some("acorde-part-bracket"))
+    );
+    assert!(
+        !doc.descendants()
+            .any(|n| n.attribute("class") == Some("acorde-part-label"))
+    );
 }

@@ -48,11 +48,13 @@ def validate_selection(selection):
         identities.add(identity)
         counts[work["group"]] += 1
     # Six inputs per group; piano may have fewer when the reserved keyboard pool
-    # runs short (v11: two corpora with MS3 files remain), but never none.
+    # runs short (v11: two corpora with MS3 files remain), and parts when the
+    # string-quartet pool does (v15: five unseen works remain), but never none.
     if (set(counts) != {"piano", "vocal", "chamber", "part"}
-            or any(counts[g] != 6 for g in ("vocal", "chamber", "part"))
-            or not 2 <= counts["piano"] <= 6):
-        raise ValueError(f"expected six inputs per group (piano two to six): {counts}")
+            or any(counts[g] != 6 for g in ("vocal", "chamber"))
+            or not 2 <= counts["piano"] <= 6
+            or not 2 <= counts["part"] <= 6):
+        raise ValueError(f"expected six inputs per group (piano and part two to six): {counts}")
 
 
 def fetch(selection_path, output_dir, allow_fetch=False):

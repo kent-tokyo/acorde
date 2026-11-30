@@ -9,14 +9,14 @@ Verovio.
 ## Current status
 
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
-2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13 and v14 (24 inputs each; all
-2026-11-30) failed their frozen runs and are now development data. The v14 cohort was run once:
-every input rendered in both engines with no Acorde collision candidates, but in one Ravel measure
-tuplet numbers were carried above the wrong staff, a nested tuplet printed "105" and a hairpin
-crossed the beams, so it failed gate 1. Acorde used 438 pages against Verovio 6.4.1's 496 and every
-text class met its floor. See
-[the v14 protocol](../benchmarks/print/parity-holdout-protocol-v14.json) and
-[its evaluation](archive/print-parity-holdout-v14-evaluation.json); earlier failed runs are in
+2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each) and v15 (23
+inputs; all 2026-11-30) failed their frozen runs and are now development data. The v15 cohort was
+run once: every input rendered in both engines with no Acorde text collision candidates, but a part
+group repeated an abbreviation below the text floor and two slurs touched text, so it failed gates
+1 and 2. Acorde used 243 pages against Verovio 6.4.1's 277. See
+[the v15 protocol](../benchmarks/print/parity-holdout-protocol-v15.json) and
+[its evaluation](archive/print-parity-holdout-v15-evaluation.json); earlier failed runs are in
+[v14](archive/print-parity-holdout-v14-evaluation.json),
 [v13](archive/print-parity-holdout-v13-evaluation.json),
 [v12](archive/print-parity-holdout-v12-evaluation.json),
 [v11](archive/print-parity-holdout-v11-evaluation.json),
