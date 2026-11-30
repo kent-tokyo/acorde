@@ -2708,7 +2708,11 @@ fn dynamic_authored_under_a_sung_staff_sits_above_one_lyric_line() {
         node.ancestors()
             .filter_map(|n| n.attribute("transform"))
             .filter_map(|s| s.strip_prefix("translate(")?.strip_suffix(')'))
-            .map(|s| s.split_whitespace().nth(1).map_or(0.0, |y| y.parse().unwrap()))
+            .map(|s| {
+                s.split_whitespace()
+                    .nth(1)
+                    .map_or(0.0, |y| y.parse().unwrap())
+            })
             .sum()
     };
     let baselines: Vec<f32> = doc
