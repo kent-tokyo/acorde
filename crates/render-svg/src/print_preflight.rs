@@ -1862,20 +1862,6 @@ pub(crate) fn resolve(
     Ok((changed, observed_gaps))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn staff_gap_combines_only_horizontally_adjacent_ink() {
-        let upper = [(0.0, 10.0, 4.0 * SPACE)];
-        let lower_far = [(30.0, 40.0, 3.0 * SPACE)];
-        let lower_near = [(9.0, 20.0, 3.0 * SPACE)];
-        assert!((adjacent_gap(&upper, &lower_far) - 4.6).abs() < 0.001);
-        assert!((adjacent_gap(&upper, &lower_near) - 7.6).abs() < 0.001);
-    }
-}
-
 /// The scale a grace or cue note group applies about its anchor, as
 /// `(center_x, center_y, factor)`. Marks drawn inside such a group are placed
 /// in its local coordinates; the page sees them scaled about the center.
@@ -1894,4 +1880,18 @@ fn note_scale(node: roxmltree::Node<'_, '_>) -> Option<(f32, f32, f32)> {
     let factor = factor.trim().parse::<f32>().ok()?;
     (cx.is_finite() && cy.is_finite() && factor.is_finite() && factor > 0.0)
         .then_some((cx, cy, factor))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn staff_gap_combines_only_horizontally_adjacent_ink() {
+        let upper = [(0.0, 10.0, 4.0 * SPACE)];
+        let lower_far = [(30.0, 40.0, 3.0 * SPACE)];
+        let lower_near = [(9.0, 20.0, 3.0 * SPACE)];
+        assert!((adjacent_gap(&upper, &lower_far) - 4.6).abs() < 0.001);
+        assert!((adjacent_gap(&upper, &lower_near) - 7.6).abs() < 0.001);
+    }
 }
