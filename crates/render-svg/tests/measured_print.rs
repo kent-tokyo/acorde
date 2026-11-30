@@ -2697,6 +2697,68 @@ fn authored_dynamic_side_takes_precedence_over_the_lyric_policy() {
 }
 
 #[test]
+fn dynamic_authored_under_a_sung_staff_sits_above_one_lyric_line() {
+    let mut score = vocal_score("word", 1);
+    let note = &mut score.parts[0].staves[0].measures[0].voices[0][1];
+    note.dynamic = Some(acorde_core::Dynamic::F);
+    note.dynamic_above = Some(false);
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let shift = |node: roxmltree::Node| -> f32 {
+        node.ancestors()
+            .filter_map(|n| n.attribute("transform"))
+            .filter_map(|s| s.strip_prefix("translate(")?.strip_suffix(')'))
+            .map(|s| {
+                s.split_whitespace()
+                    .nth(1)
+                    .map_or(0.0, |y| y.parse().unwrap())
+            })
+            .sum()
+    };
+    let baselines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-lyric"))
+        .map(|n| {
+            let path = n.descendants().find(|c| c.has_tag_name("path")).unwrap();
+            let matrix: Vec<f32> = path
+                .attribute("transform")
+                .unwrap()
+                .trim_start_matches("matrix(")
+                .trim_end_matches(')')
+                .split_whitespace()
+                .map(|v| v.parse().unwrap())
+                .collect();
+            matrix[5] + shift(n)
+        })
+        .collect();
+    assert_eq!(baselines.len(), 4);
+    assert!(
+        baselines.iter().all(|y| (y - baselines[0]).abs() < 0.01),
+        "one lyric line: {baselines:?}"
+    );
+    let dynamic = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-dynamic"))
+        .unwrap();
+    let bottom = dynamic
+        .attribute("data-print-bottom")
+        .unwrap()
+        .parse::<f32>()
+        .unwrap()
+        + shift(dynamic);
+    let staff_bottom = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse::<f32>().unwrap())
+        .fold(f32::NEG_INFINITY, f32::max);
+    let lyric_top = baselines[0] - 2.0 * 7.2;
+    assert!(
+        bottom > staff_bottom && bottom < lyric_top,
+        "dynamic bottom {bottom} between staff {staff_bottom} and lyric top {lyric_top}"
+    );
+}
+
+#[test]
 fn grand_staff_expression_defaults_preserve_explicit_sides_and_lyric_space() {
     for (placement, lyrics, below) in [
         (None, false, true),

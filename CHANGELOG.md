@@ -8,6 +8,14 @@
   or WASM host. A zero meter numerator or denominator and a zero `L:`
   denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
   an infinite measure length. Reported by antocreadev.
+- Measured print keeps each lyric verse on one line when a dynamic is authored
+  below a sung staff. The dynamic now sits between the staff and the lyrics and
+  the row's lyric line moves down to clear it; before, the syllable under the
+  dynamic dropped to the next verse's line. The v13 print holdout run found
+  this in a Lied (lc5004632). On the v13 development inputs all 24 scores
+  render with no collision candidates and Acorde uses 460 pages (Verovio 6.4.1:
+  563); v12 uses 382 (448), v10 and v11 901 (990), and the 99-score screen
+  1534 (1811).
 
 - MusicXML import keeps a visible chord note visible when the chord's first
   note is hidden (`print-object="no"`): the visible member is drawn from a
