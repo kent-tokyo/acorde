@@ -2657,7 +2657,13 @@ impl Measure {
         }
         .total_beats();
         let mut voice0: Vec<Note> = Vec::new();
-        let mut remaining = total_beats;
+        // A zero denominator makes `total_beats` infinite; filling it with rests would
+        // never terminate, so such a measure starts with no rests.
+        let mut remaining = if total_beats.is_finite() {
+            total_beats
+        } else {
+            0.0
+        };
         while remaining > 1e-9 {
             let dur = Duration::whole_filling_beats(remaining);
             remaining -= dur.beats(0);
@@ -5847,6 +5853,12 @@ fn per_pitch_flag(flags: &[bool], pitch_count: usize, index: usize, chord: bool)
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn empty_measure_with_zero_denominator_terminates() {
+        let measure = super::Measure::empty(4, 0);
+        assert!(measure.voices.iter().all(Vec::is_empty));
+    }
+
     #[test]
     fn ottava_interval_covers_other_voices_only_at_matching_times() {
         use super::*;
