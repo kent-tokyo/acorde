@@ -100,6 +100,9 @@ pub(crate) fn render_measure_semantic_annotations(
         .any(|note| note.lyric.is_some() || !note.additional_lyrics.is_empty());
     // Stem tips reach about 3.5 spaces from the notehead.
     let stem_reach = 3.5 * space;
+    let dynamic_yields_to_lyrics = |class: &str, above: bool| {
+        class == "acorde-dynamic" && !above && has_lyrics && crate::render::measured_print_active()
+    };
 
     for (voice_idx, voice) in measure.voices.iter().enumerate() {
         for (note_idx, note) in voice.iter().enumerate() {
@@ -210,7 +213,13 @@ pub(crate) fn render_measure_semantic_annotations(
                             };
                             value.x_mm = x;
                             value.y_mm = y;
-                            value.priority = priority;
+                            // In print a lyric line keeps one baseline: a dynamic
+                            // authored below a sung staff yields to the syllables.
+                            value.priority = if dynamic_yields_to_lyrics(class, above) {
+                                0
+                            } else {
+                                priority
+                            };
                             value
                         },
                         GlyphCollisionClass::Annotation,
@@ -469,7 +478,11 @@ pub(crate) fn render_measure_semantic_annotations(
                     };
                     value.x_mm = x;
                     value.y_mm = y;
-                    value.priority = 1;
+                    value.priority = if dynamic_yields_to_lyrics("acorde-dynamic", above) {
+                        0
+                    } else {
+                        1
+                    };
                     value
                 },
                 GlyphCollisionClass::Annotation,

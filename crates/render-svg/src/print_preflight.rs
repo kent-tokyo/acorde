@@ -1495,6 +1495,15 @@ pub(crate) fn resolve(
                     }
                 }
             }
+            // A dynamic authored under a sung staff sits between the staff and
+            // its lyrics, as engravers set it: restart it next to the staff and
+            // lower the row's lyric line below it instead of displacing syllables.
+            let reserve_lyrics = text.attribute("class") == Some("acorde-dynamic")
+                && under
+                && lyric_verses[row][staff] > 0;
+            if reserve_lyrics {
+                y = bottoms[row][staff] + CLEARANCE - metrics.top_mm;
+            }
             let mut lyric_flipped = false;
             let mut staff_scoped_text = text
                 .attribute("class")
@@ -1725,7 +1734,8 @@ pub(crate) fn resolve(
                 // clears the syllable on its side.
                 if let Some(&(.., top, bottom)) =
                     lyric_ink.iter().find(|&&(r, l, h, top, bottom)| {
-                        r == row
+                        !reserve_lyrics
+                            && r == row
                             && left < h
                             && right > l
                             && y + metrics.bottom_mm + CLEARANCE > top
@@ -1825,6 +1835,13 @@ pub(crate) fn resolve(
                 above[row][staff].max((tops[row][staff] - y - metrics.top_mm) / SPACE + 0.45);
             below[row][staff] =
                 below[row][staff].max((y + metrics.bottom_mm - bottoms[row][staff]) / SPACE + 0.45);
+            if reserve_lyrics && lyric_verses[row][staff] > 0 {
+                geometry[row].lyric_baselines_u[staff] = geometry[row].lyric_baselines_u[staff]
+                    .max(
+                        (y + metrics.bottom_mm - bottoms[row][staff] + CLEARANCE) / SPACE
+                            + crate::render::print_lyric_font_size_u(),
+                    );
+            }
             if (y - original_y).abs() > 0.001 || shift_x.abs() > 0.001 {
                 let range = text.range().start..mark.map_or(text.range().end, |m| m.range().end);
                 replacements.push((
