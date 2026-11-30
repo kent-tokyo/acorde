@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Measured print renders the three v8 print holdout inputs that failed. A voice
+  that opens a bar on the other staff of a piano part, as Bach's lower voices do
+  in the English Suite No. 1 prelude, now crosses from its conventional staff when
+  the staff it is written on already holds four layers, instead of failing import;
+  every pitched event is kept. A direction that has no horizontal lane beside a
+  cross-staff slur or arpeggio now clears that ink on the nearer side instead of
+  failing with `DirectionTooWide`. Page spreading now measures the last system's
+  full reservation, so a spread page keeps low notes and text off the page edge.
+  On the 99-score development screen (51 earlier inputs, v7 and v8) every input
+  renders: 1534 pages against Verovio 6.4.1's 1811, with 12 text-over-notation
+  and 1 text-over-text candidates (Verovio: 4857 and 2164) and no page-edge
+  clipping.
 - Measured print sets word-bearing dynamics (such as "sempre pp") and chord names,
   including Roman numerals, at the 3.24 mm expression-text floor; the v7 print
   holdout run had found them at 1.8 mm and 2.43 mm. Systems are now spread down a

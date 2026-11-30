@@ -7,3 +7,11 @@ holders released it to the public domain; the original notice is in
 
 The font is used only by font-metrics and measured-print tests. Library callers
 supply their own licensed TrueType or OpenType text font.
+
+# Score excerpts
+
+`wolf_die_nacht_piano_m1-2.musicxml` is the piano part of bars 1–2 of Hugo Wolf,
+*Eichendorff-Lieder* No. 19 "Die Nacht" (OpenScore Lieder, CC0-1.0, upstream
+revision 38c5db51, blob 3c502e93), converted by MuseScore 3.2.3 with
+presentation-only elements removed. A cross-staff slur under "zart und
+ausdrucksvoll" leaves the direction no horizontal lane.
