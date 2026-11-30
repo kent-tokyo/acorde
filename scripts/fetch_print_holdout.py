@@ -19,7 +19,9 @@ REPOSITORIES = {
     "DCMLab/rachmaninoff_piano", "DCMLab/scarlatti_sonatas",
     "DCMLab/couperin_clavecin", "DCMLab/debussy_suite_bergamasque", "DCMLab/handel_keyboard",
     "DCMLab/jc_bach_sonatas", "DCMLab/poulenc_mouvements_perpetuels", "DCMLab/ravel_piano",
-    "DCMLab/wf_bach_sonatas",
+    "DCMLab/wf_bach_sonatas", "DCMLab/bach_en_fr_suites", "DCMLab/debussy_childrens_corner",
+    "DCMLab/debussy_estampes", "DCMLab/debussy_images", "DCMLab/debussy_pour_le_piano",
+    "DCMLab/debussy_preludes", "DCMLab/frescobaldi_fiori_musicali",
 }
 
 
