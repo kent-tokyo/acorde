@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print renders a dynamic whose words carry an authored line break or
+  indentation (as in the Janáček quartet the v10 print holdout run could not
+  render) on one line, reading the break as a space, instead of failing on a
+  missing newline glyph. On the v10 development inputs all 24 scores render,
+  Acorde uses 424 pages (Verovio 6.4.1: 471), and the screen finds no
+  text-over-notation, text-over-text or page-edge candidates.
+
 - Measured print keeps pedal and octave-line labels, and directions near lyrics,
   off the notation the v9 print holdout run found them on. "Ped." marks now sit
   under the lowest staff of their instrument, clear of its notes, stems and

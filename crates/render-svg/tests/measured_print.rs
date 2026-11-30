@@ -3375,3 +3375,14 @@ fn piano_pedal_marks_sit_under_the_lowest_staff_clear_of_its_notes() {
         );
     }
 }
+
+#[test]
+fn dynamic_words_with_an_authored_line_break_print_on_one_line() {
+    let xml = "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Viola</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>1</divisions><clef><sign>C</sign><line>3</line></clef></attributes><direction placement=\"below\"><direction-type><dynamics><p/><other-dynamics>  teskně - malinconico\n    (jako v pláči)</other-dynamics></dynamics></direction-type></direction><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>";
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(
+        output.pages[0].contains("p teskně - malinconico (jako v pláči)"),
+        "the dynamic text should print as one line"
+    );
+}

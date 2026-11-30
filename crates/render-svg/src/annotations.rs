@@ -428,6 +428,11 @@ pub(crate) fn render_measure_semantic_annotations(
                     })
                     .collect::<Vec<_>>()
                     .join(" ")
+                    // A dynamic direction is one line: authored line breaks and
+                    // indentation inside its words read as spaces.
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .join(" ")
             };
             let y = if above {
                 band.top_y - 2.0 * space
