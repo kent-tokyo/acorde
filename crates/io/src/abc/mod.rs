@@ -585,7 +585,7 @@ fn parse_abc_header_line(line: &str, context: AbcHeaderContext<'_>) -> Result<bo
         }
         "C" => score.metadata.composer = value.to_string(),
         "M" => {
-            let (numerator, denominator) = parse_meter(value);
+            let (numerator, denominator) = parse_meter(value)?;
             *time = TimeSignature {
                 numerator,
                 denominator,
@@ -598,7 +598,7 @@ fn parse_abc_header_line(line: &str, context: AbcHeaderContext<'_>) -> Result<bo
         }
         "L" => {
             if let Some(denominator) = value.split('/').nth(1) {
-                *unit_den = denominator.parse().unwrap_or(8);
+                *unit_den = parse_unit_denominator(denominator, 8)?;
             }
         }
         "Q" => {
@@ -1091,11 +1091,11 @@ fn parse_body_line(line: &str, context: AbcBodyContext<'_>) -> Result<(), Error>
                 match &field[..colon] {
                     "L" => {
                         if let Some(d) = fval.split('/').nth(1) {
-                            *unit_den = d.parse().unwrap_or(*unit_den);
+                            *unit_den = parse_unit_denominator(d, *unit_den)?;
                         }
                     }
                     "M" => {
-                        let (numerator, denominator) = parse_meter(fval);
+                        let (numerator, denominator) = parse_meter(fval)?;
                         *time = TimeSignature {
                             numerator,
                             denominator,
@@ -1828,8 +1828,10 @@ fn resolve_abc_pitch(
     )
 }
 
-fn parse_meter(m: &str) -> (u8, u8) {
-    match m.trim() {
+/// Parses an `M:` value. Unparsable parts fall back to 4; a zero numerator or
+/// denominator is rejected, since it has no finite measure length.
+fn parse_meter(m: &str) -> Result<(u8, u8), Error> {
+    let (num, den) = match m.trim() {
         "C" => (4, 4),
         "C|" | "c|" => (2, 2),
         _ => {
@@ -1844,6 +1846,23 @@ fn parse_meter(m: &str) -> (u8, u8) {
                 .unwrap_or(4);
             (num, den)
         }
+    };
+    if num == 0 || den == 0 {
+        return Err(Error::Abc(format!("invalid ABC meter: {}", m.trim())));
+    }
+    Ok((num, den))
+}
+
+/// Parses the denominator of an `L:` value. Unparsable text keeps `fallback`;
+/// zero is rejected.
+fn parse_unit_denominator(text: &str, fallback: u32) -> Result<u32, Error> {
+    match text.trim().parse::<u32>() {
+        Ok(0) => Err(Error::Abc(format!(
+            "invalid ABC unit note length denominator: {}",
+            text.trim()
+        ))),
+        Ok(den) => Ok(den),
+        Err(_) => Ok(fallback),
     }
 }
 
@@ -3252,6 +3271,56 @@ L:1/4
 Q:120
 K:C
 C D E F | G A B c |";
+
+    /// Runs `parse_abc` on a helper thread so a regression to an endless loop fails
+    /// the test instead of hanging the run.
+    fn parse_abc_with_timeout(input: &'static str) -> Result<Score, Error> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(parse_abc(input));
+        });
+        rx.recv_timeout(std::time::Duration::from_secs(5))
+            .expect("parse_abc did not return within 5 seconds")
+    }
+
+    #[test]
+    fn zero_meter_denominator_in_header_is_rejected() {
+        let result = parse_abc_with_timeout("X:1\nM:4/0\nL:1/4\nK:C\nC D E F |]\n");
+        assert!(matches!(result, Err(Error::Abc(_))), "{result:?}");
+    }
+
+    #[test]
+    fn zero_meter_denominator_inline_is_rejected() {
+        let result = parse_abc_with_timeout("X:1\nM:4/4\nL:1/4\nK:C\nC D E F | [M:3/0] C D E |]\n");
+        assert!(matches!(result, Err(Error::Abc(_))), "{result:?}");
+    }
+
+    #[test]
+    fn zero_meter_numerator_is_rejected() {
+        let result = parse_abc_with_timeout("X:1\nM:0/4\nL:1/4\nK:C\nC D E F |]\n");
+        assert!(matches!(result, Err(Error::Abc(_))), "{result:?}");
+    }
+
+    #[test]
+    fn zero_unit_length_denominator_is_rejected() {
+        for input in [
+            "X:1\nM:4/4\nL:1/0\nK:C\nC D E F |]\n",
+            "X:1\nM:4/4\nL:1/4\nK:C\nC D [L:1/0] E F |]\n",
+        ] {
+            let result = parse_abc_with_timeout(input);
+            assert!(
+                matches!(result, Err(Error::Abc(_))),
+                "{input:?}: {result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unparsable_meter_and_unit_length_keep_fallbacks() {
+        let score = parse_abc_with_timeout("X:1\nM:x/y\nL:1/z\nK:C\nC D E F |]\n").unwrap();
+        assert_eq!(score.settings.time_signature.numerator, 4);
+        assert_eq!(score.settings.time_signature.denominator, 4);
+    }
 
     #[test]
     fn empty_returns_err() {

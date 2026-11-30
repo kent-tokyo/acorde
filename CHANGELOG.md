@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Security: the ABC reader no longer hangs on a zero meter or unit-length
+  denominator. `M:4/0` or an inline `[M:3/0]` made `parse_abc` loop forever
+  while growing memory, so one untrusted ABC text could stall a native, CLI
+  or WASM host. A zero meter numerator or denominator and a zero `L:`
+  denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
+  an infinite measure length. Reported by antocreadev.
+
 - MusicXML import keeps a visible chord note visible when the chord's first
   note is hidden (`print-object="no"`): the visible member is drawn from a
   spare voice, mirroring the existing handling of a hidden member of a visible
