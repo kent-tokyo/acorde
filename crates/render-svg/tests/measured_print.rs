@@ -3954,3 +3954,86 @@ fn opening_words_over_a_bass_key_signature_clear_its_sharps() {
         );
     }
 }
+
+#[test]
+fn words_over_a_lower_staff_clear_its_rising_slur() {
+    // Brahms, "Heimweh III" (v18 holdout): "dolce", written for the piano's
+    // lower staff and set above it, touched the end of a short slur that rose
+    // over that staff's top line.
+    let score = acorde_io::parse_mxl(include_bytes!(
+        "../../../tests/fixtures/openscore_lieder_brahms_heimweh_iii.mxl"
+    ))
+    .unwrap();
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value.system_break_strategy = acorde_layout::PrintSystemBreakStrategy::NotationDensity;
+        value
+    };
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let shift_x = |node: roxmltree::Node<'_, '_>| -> f32 {
+        node.ancestors()
+            .filter_map(|n| n.attribute("transform"))
+            .filter_map(|s| s.strip_prefix("translate(")?.strip_suffix(')'))
+            .filter_map(|s| {
+                s.split(|c: char| c == ',' || c.is_whitespace())
+                    .find(|v| !v.is_empty())
+                    .map(|x| x.parse::<f32>().unwrap())
+            })
+            .sum()
+    };
+    let label = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("dolce"))
+        .unwrap();
+    let origin: Vec<f32> = label
+        .descendants()
+        .find_map(|n| n.attribute("transform"))
+        .unwrap()
+        .trim_start_matches("matrix(")
+        .trim_end_matches(')')
+        .split_whitespace()
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let size: f32 = label.attribute("data-font-size").unwrap().parse().unwrap();
+    let ink = TextFont::new(FONT, 0)
+        .unwrap()
+        .measure("dolce", size)
+        .unwrap();
+    let (x, y) = (origin[4] + shift_x(label), origin[5] + translated_y(label));
+    let (left, right) = (x + ink.left_mm, x + ink.right_mm);
+    let (top, bottom) = (y + ink.top_mm, y + ink.bottom_mm);
+    let mut checked = 0;
+    for slur in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-slur"))
+    {
+        let v: Vec<f32> = slur
+            .attribute("d")
+            .unwrap()
+            .split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
+            .filter_map(|v| v.parse().ok())
+            .collect();
+        let (dx, dy) = (shift_x(slur), translated_y(slur));
+        // Both edges of the crescent: start, control, end, then back.
+        for [x0, y0, cx, cy, x2, y2] in [
+            [v[0], v[1], v[2], v[3], v[4], v[5]],
+            [v[4], v[5], v[6], v[7], v[0], v[1]],
+        ] {
+            for i in 0..=64 {
+                let t = i as f32 / 64.0;
+                let px = (1.0 - t).powi(2) * x0 + 2.0 * t * (1.0 - t) * cx + t * t * x2 + dx;
+                let py = (1.0 - t).powi(2) * y0 + 2.0 * t * (1.0 - t) * cy + t * t * y2 + dy;
+                if px > left && px < right {
+                    checked += 1;
+                    assert!(
+                        py < top || py > bottom,
+                        "a slur at ({px}, {py}) touches \"dolce\" {left}..{right} x {top}..{bottom}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no slur passes under \"dolce\"");
+}

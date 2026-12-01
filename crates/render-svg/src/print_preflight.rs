@@ -1996,14 +1996,25 @@ pub(crate) fn resolve(
                     && refs[staff - 1].0 == p
                     && y + metrics.top_mm - CLEARANCE < bottoms[row][staff - 1]
                 {
-                    // Sit over the staff's own notes, not only its top line; the
-                    // reservation below then opens the gap above for this text.
+                    // Sit over the staff's own notes and slurs, not only its top
+                    // line; the reservation below then opens the gap above for
+                    // this text. (A slur rising over the top line otherwise
+                    // touched the text, as in a v18 print holdout song.)
                     let ink_top = note_bounds
                         .iter()
                         .filter(|&&(r, s, l, h, ..)| {
                             r == row && s == staff && left < h + CLEARANCE && right > l - CLEARANCE
                         })
                         .map(|&(.., t, _)| t)
+                        .chain(
+                            curves
+                                .iter()
+                                .filter(|c| {
+                                    c.row == row && c.first_staff == staff && c.last_staff == staff
+                                })
+                                .filter_map(|c| c.range(left - CLEARANCE, right + CLEARANCE))
+                                .map(|(low, _)| low),
+                        )
                         .fold(tops[row][staff], f32::min);
                     y = ink_top - CLEARANCE - metrics.bottom_mm;
                 } else if !staff_scoped_text

@@ -554,6 +554,16 @@
       "expected_losses": ["MusicXML rendering attributes"]
     },
     {
+      "path": "openscore_lieder_brahms_heimweh_iii.mxl",
+      "format": "mxl",
+      "license": "CC0-1.0",
+      "source_url": "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/9_Lieder_und_Ges%C3%A4nge%2C_Op.63/9_Heimweh_III/lc5940230.mxl",
+      "source_revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+      "sha256": "f19cb8aa0fd158b8a03928a44d502ebf86b234e1abcde5ff0fd6b490d4819c71",
+      "round_trip": "import-only",
+      "expected_losses": ["MusicXML rendering attributes"]
+    },
+    {
       "path": "openscore_lieder_schubert_greisengesang.mxl",
       "format": "mxl",
       "license": "CC0-1.0",
