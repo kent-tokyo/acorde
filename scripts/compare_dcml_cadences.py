@@ -11,7 +11,7 @@ elements from each MS3 score, and scores:
   scripts/compare_mozart_cadence_tools.py on MusicXML written by
   `acorde convert`.
 
-Usage: compare_dcml_cadences.py ACORDE DCML_ROOT SPLIT [--music21] [--out JSON]
+Usage: compare_dcml_cadences.py ACORDE DCML_ROOT SPLIT [--music21] [--out JSON] [--protocol JSON]
 DCML_ROOT holds one clone per corpus at the recorded commit.
 """
 import argparse, csv, hashlib, json, re, subprocess, sys, tempfile
@@ -20,7 +20,7 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROTOCOL = ROOT / "docs/archive/analysis-dcml-cadence-protocol-v1.json"
+PROTOCOL = ROOT / "docs/archive/analysis-dcml-cadence-protocol-v1.json"  # default; see --protocol
 KIND = {"PAC": "authentic", "IAC": "authentic", "HC": "half", "DC": "deceptive",
         "EC": "evaded", "PC": "plagal"}
 
@@ -91,8 +91,9 @@ def main():
     parser.add_argument("split", choices=["development", "holdout"])
     parser.add_argument("--music21", action="store_true")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--protocol", type=Path, default=PROTOCOL)
     args = parser.parse_args()
-    protocol = json.loads(PROTOCOL.read_text())
+    protocol = json.loads(args.protocol.read_text())
     tools = {"acorde-phrase": acorde_phrase, "acorde-vertical": acorde_vertical}
     if args.music21:
         tools["music21-recipe-v1"] = None
@@ -121,9 +122,14 @@ def main():
                     counts["gold"] += len(expected)
                     counts["predicted"] += len(found)
                     counts["correct"] += sum(expected.get(p) == k for p, k in found.items())
+                    for kind in set(expected.values()) | set(found.values()):
+                        counts[f"gold_{kind}"] += sum(k == kind for k in expected.values())
+                        counts[f"predicted_{kind}"] += sum(k == kind for k in found.values())
+                        counts[f"correct_{kind}"] += sum(
+                            k == kind and expected.get(p) == k for p, k in found.items())
     result = {tool: {group: {**counts, "f1": f1(counts)} for group, counts in groups.items()}
               for tool, groups in totals.items()}
-    text = json.dumps({"protocol": PROTOCOL.name, "split": args.split, "results": result},
+    text = json.dumps({"protocol": args.protocol.name, "split": args.split, "results": result},
                       indent=2, sort_keys=True)
     if args.out:
         args.out.write_text(text + "\n")
