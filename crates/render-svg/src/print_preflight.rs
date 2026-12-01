@@ -188,6 +188,45 @@ pub(crate) fn resolve(
                 }
             }
         }
+        // Key signatures are drawn outside measure groups. A sharp high on a bass
+        // staff reaches above it, where a direction at the system start would sit.
+        for accidental in doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-key-sig"))
+            .flat_map(|n| n.descendants())
+            .filter(|n| n.has_tag_name("path"))
+        {
+            let values: Vec<f32> = accidental
+                .attribute("d")
+                .unwrap_or("")
+                .split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
+                .filter_map(|v| v.parse::<f32>().ok())
+                .collect();
+            if values.len() < 2 || values.iter().any(|v| !v.is_finite()) {
+                continue;
+            }
+            let (xs, ys) = values.as_chunks::<2>().0.iter().fold(
+                (
+                    (f32::INFINITY, f32::NEG_INFINITY),
+                    (f32::INFINITY, f32::NEG_INFINITY),
+                ),
+                |((l, r), (t, b)), p| ((l.min(p[0]), r.max(p[0])), (t.min(p[1]), b.max(p[1]))),
+            );
+            let centre = (ys.0 + ys.1) / 2.0;
+            let row = (0..tops.len())
+                .filter(|&row| !tops[row].is_empty())
+                .min_by(|&a, &b| {
+                    let distance = |row: usize| {
+                        (tops[row][0] - centre)
+                            .max(centre - bottoms[row][bottoms[row].len() - 1])
+                            .max(0.0)
+                    };
+                    distance(a).total_cmp(&distance(b))
+                });
+            if let Some(row) = row {
+                ink_obstacles.push((row, xs.0, xs.1, ys.0, ys.1));
+            }
+        }
         // Continued volta brackets are drawn outside their originating measure and can
         // extend above a later system's notes. Reserve the actual bracket height on
         // every system, including systems with no local start or stop marker.

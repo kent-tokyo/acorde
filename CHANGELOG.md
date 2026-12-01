@@ -8,6 +8,17 @@
   or WASM host. A zero meter numerator or denominator and a zero `L:`
   denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
   an infinite measure length. Reported by antocreadev.
+- MusicXML import and measured print fix two v16 print holdout failures. A
+  `<forward>` after a `<backup>` that reached before the bar start (clamped
+  with a `musicxml.backup-underflow` warning) first moves back up through the
+  clamped amount, so MuseScore's export of Debussy's "Doctor Gradus ad
+  Parnassum" imports instead of failing with a forward cursor overflow. Key
+  signature accidentals are now obstacles for directions, so words moved
+  beside another direction at a system start no longer land on high sharps.
+  A dynamic's text can still touch a slur end. On the v16 development inputs
+  all 23 prepared scores render with no text collision candidates and Acorde
+  uses 202 pages (Verovio 6.4.1: 231); the 99-score screen's text/notation
+  candidates fall from 10 to 7.
 - Measured print keeps more text clear of slurs. A slur whose apex only
   dips into the gap toward the next staff of its part stays its own staff's
   ink instead of joining the two staves, so it reserves room in the gap. An

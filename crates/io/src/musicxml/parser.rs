@@ -951,6 +951,9 @@ pub(crate) fn parse_musicxml_collecting(
     let mut in_backup = false;
     let mut in_forward = false;
     let mut measure_cursor_ticks = 0u32;
+    // How far a clamped `<backup>` reached before the measure start; a later
+    // `<forward>` first moves back up through it, as the exporter intended.
+    let mut backup_deficit_ticks = 0u32;
     // Furthest cursor position reached in the current measure (notes and `<forward>`).
     let mut measure_content_ticks = 0u32;
     let mut voice_cursor_ticks: HashMap<(usize, usize), u32> = HashMap::new();
@@ -1634,6 +1637,7 @@ pub(crate) fn parse_musicxml_collecting(
                             score.parts[pi].staves[0].measures.push(m);
                         }
                         measure_cursor_ticks = 0;
+                        backup_deficit_ticks = 0;
                         figured_bass_offset_beats = 0.0;
                         measure_content_ticks = 0;
                         voice_cursor_ticks.clear();
@@ -3603,6 +3607,8 @@ pub(crate) fn parse_musicxml_collecting(
                         measure_cursor_ticks = match measure_cursor_ticks.checked_sub(duration) {
                             Some(cursor) => cursor,
                             None => {
+                                backup_deficit_ticks = backup_deficit_ticks
+                                    .saturating_add(duration - measure_cursor_ticks);
                                 let mut diagnostic = crate::Diagnostic::warning(
                                     "musicxml.backup-underflow",
                                     "<backup> moves before the measure start; clamped to the start",
@@ -3622,6 +3628,9 @@ pub(crate) fn parse_musicxml_collecting(
                             .trim()
                             .parse::<u32>()
                             .map_err(|_| Error::Xml("invalid forward duration".into()))?;
+                        let repaid = duration.min(backup_deficit_ticks);
+                        backup_deficit_ticks -= repaid;
+                        let duration = duration - repaid;
                         let measure_ticks =
                             musicxml_measure_ticks(&current_time, current_divisions)?;
                         measure_cursor_ticks = measure_cursor_ticks
@@ -5752,6 +5761,24 @@ mod tests {
         // Content past the bar imports as an irregular length, but not without bound.
         let runaway = r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>100</duration><type>whole</type></note></measure></part></score-partwise>"#;
         assert!(parse_musicxml(runaway).is_err());
+    }
+
+    #[test]
+    fn a_forward_repays_a_backup_that_went_before_the_measure_start() {
+        // Debussy, "Doctor Gradus ad Parnassum" m. 47 as MuseScore 3.2.3 exports it:
+        // a backup of 716 in a 16-tick bar, then a forward of 688. The forward first
+        // moves back up through the clamped deficit instead of running past the bar.
+        let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>C</step><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note><backup><duration>716</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>12</duration><voice>2</voice><type>half</type><dot/></note><forward><duration>688</duration></forward><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice><type>quarter</type></note><forward><duration>12</duration></forward></measure></part></score-partwise>"#;
+        let mut tolerated = Vec::new();
+        let score = parse_musicxml_collecting(xml, &mut tolerated).expect("the bar imports");
+        assert_eq!(tolerated[0].code, "musicxml.backup-underflow");
+        let second: Vec<_> = score.parts[0].staves[0].measures[0]
+            .voices
+            .iter()
+            .flatten()
+            .filter(|n| n.pitches.first().is_some_and(|p| p.octave == 4))
+            .collect();
+        assert_eq!(second.len(), 2);
     }
 
     #[test]
