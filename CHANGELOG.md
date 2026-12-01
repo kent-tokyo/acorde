@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Analysis: music21's melodic measures on note sequences: `npvi` and
+  `melodic_interval_variability` (Patel), `thomassen_melodic_accents`,
+  `pitch_span` (ambitus) and `simplify_enharmonics` (music21's enharmonic
+  simplifier, melodic and chord rules), plus
+  `PitchClassSet::distinct_transpositions`. A committed music21 10.5.2 oracle
+  built from every part of 60 Bach chorales and random sequences agrees on
+  all 7,088 rows.
+
 - Analysis: `roman_numeral_from_chord` reads any spelled chord as a Roman
   numeral the way music21's `romanNumeralFromChord` does (inversion figures,
   altered and borrowed degrees, augmented sixths, minor-key sixth and seventh

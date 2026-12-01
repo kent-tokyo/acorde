@@ -2,6 +2,11 @@
 
 mod chord_identity;
 mod chord_names_table;
+mod melodic;
+pub use melodic::{
+    MAX_ENHARMONIC_PITCHES, melodic_interval_variability, npvi, pitch_span, simplify_enharmonics,
+    thomassen_melodic_accents,
+};
 mod roman;
 pub use roman::{HarmonicFunction, RomanNumeralLabel, roman_numeral_from_chord};
 mod chordify;
