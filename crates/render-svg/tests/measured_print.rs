@@ -3761,3 +3761,98 @@ fn part_group_bracket_does_not_repeat_a_tiny_first_part_abbreviation() {
             .any(|n| n.attribute("class") == Some("acorde-part-label"))
     );
 }
+
+#[test]
+fn ottava_over_a_rising_slur_is_lifted_clear_of_the_curve() {
+    // Debussy, "Feux d'artifice": an 8va label and line held at their lane over the
+    // notes were crossed by a slur that bowed higher above the same notes.
+    use acorde_core::{NotationSpanner, NotationSpannerKind, NoteAddr, OttavaKind};
+    let mut score = Score::new("Ottava over slur", 120, 4, 4, 0, 1);
+    let upper = score.parts[0].staves[0].clone();
+    score.parts[0].staves.push(upper);
+    let staff = |octave: i8| {
+        [(Step::C, 0_i8), (Step::E, 0), (Step::G, 0), (Step::C, 2)]
+            .into_iter()
+            .map(|(step, raise)| {
+                let mut note = Note::new(Pitch::new(step, octave + raise), Duration::Quarter);
+                note.stem_up = Some(false);
+                note
+            })
+            .collect::<Vec<_>>()
+    };
+    score.parts[0].staves[0].measures[0].voices[0] = staff(5);
+    score.parts[0].staves[1].measures[0].voices[0] = staff(4);
+    let notes = &mut score.parts[0].staves[0].measures[0].voices[0];
+    notes[2].ottava_start = Some(OttavaKind::Va8);
+    notes[3].ottava_end = true;
+    // A slur rising from the lower staff to the top note of the upper one.
+    let address = |staff, note| NoteAddr {
+        part: 0,
+        staff,
+        measure: 0,
+        voice: 0,
+        note,
+    };
+    let mut slur = NotationSpanner::new(
+        "rising",
+        NotationSpannerKind::Slur,
+        address(1, 0),
+        address(0, 3),
+    );
+    slur.placement = Some("above".into());
+    score.spanners.push(slur);
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-slur"))
+        .unwrap();
+    let v: Vec<f32> = slur
+        .attribute("d")
+        .unwrap()
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let slur_dy = translated_y(slur);
+    let ottava = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-ottava"))
+        .unwrap();
+    let dy = translated_y(ottava);
+    let label = ottava
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("8va"))
+        .unwrap();
+    let advance: f32 = label
+        .attribute("data-text-advance")
+        .unwrap()
+        .parse()
+        .unwrap();
+    let origin: Vec<f32> = label
+        .descendants()
+        .find_map(|n| n.attribute("transform"))
+        .unwrap()
+        .trim_start_matches("matrix(")
+        .trim_end_matches(')')
+        .split_whitespace()
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let (x1, x2, baseline) = (origin[4], origin[4] + advance, origin[5] + dy);
+    // The slur's upper edge, wherever it runs under the ottava label.
+    let slur_top = (0..=200)
+        .map(|step| {
+            let t = step as f32 / 200.0;
+            let at = |a: usize, b: usize, c: usize| {
+                (1.0 - t).powi(2) * v[a] + 2.0 * t * (1.0 - t) * v[b] + t * t * v[c]
+            };
+            (at(0, 2, 4), at(1, 3, 5) + slur_dy)
+        })
+        .filter(|&(x, _)| x >= x1 && x <= x2)
+        .map(|(_, y)| y)
+        .fold(f32::INFINITY, f32::min);
+    assert!(slur_top.is_finite(), "slur runs under the ottava label");
+    assert!(
+        baseline < slur_top,
+        "ottava label baseline {baseline} must clear slur top {slur_top}"
+    );
+}

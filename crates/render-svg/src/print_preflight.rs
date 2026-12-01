@@ -159,7 +159,10 @@ pub(crate) fn resolve(
     let mut ink_obstacles = Vec::new();
     let mut lyric_ink = Vec::new();
     let mut barlines = Vec::new();
-    for svg in pages.iter() {
+    // Ottava marks wait for the slurs: (page, source range, placed above, owned boxes).
+    type OwnedBox = (usize, usize, bool, f32, f32, f32, f32);
+    let mut pending_ottavas: Vec<(usize, std::ops::Range<usize>, bool, Vec<OwnedBox>)> = Vec::new();
+    for (page_index, svg) in pages.iter().enumerate() {
         let doc = roxmltree::Document::parse(svg).map_err(|_| Error::InvalidGeneratedGeometry)?;
         // System barlines can span the spaces between staves. Their geometry is
         // emitted outside measure groups, so associate each with its physical row.
@@ -474,6 +477,9 @@ pub(crate) fn resolve(
                 && n.attribute("data-above").is_some()
         }) {
             let place_above = mark.attribute("data-above") == Some("true");
+            let mark_above = place_above;
+            let is_ottava = mark.attribute("class") == Some("acorde-ottava");
+            let mut owned: Vec<OwnedBox> = Vec::new();
             let mut boxes: Vec<(f32, f32, f32, f32)> = Vec::new();
             for node in mark.descendants() {
                 let number = |name| {
@@ -543,6 +549,10 @@ pub(crate) fn resolve(
                     physical += 1;
                     place_above = true;
                 }
+                if is_ottava {
+                    owned.push((row, physical, place_above, left, right, top, bottom));
+                    continue;
+                }
                 // Directions and dynamics placed later keep clear of the label and line.
                 ink_obstacles.push((row, left, right, top, bottom));
                 if place_above {
@@ -559,6 +569,9 @@ pub(crate) fn resolve(
                     &bottoms,
                     (row, physical, left, right, top, bottom),
                 );
+            }
+            if is_ottava && !owned.is_empty() {
+                pending_ottavas.push((page_index, mark.range(), mark_above, owned));
             }
         }
         for tie in doc
@@ -958,13 +971,16 @@ pub(crate) fn resolve(
                 // A slur arched over cross-staff notes reaches toward the other
                 // staff and moves with their gap. Its apex then joins both staves
                 // for the room it reserves; marks placed later still avoid it.
+                // An apex that only dips into the gap, nearer the other staff than
+                // its own, stays its own staff's ink: only one that reaches that
+                // staff (over notes drawn there) joins it.
                 if let Some((low, high)) = curve.range(f32::NEG_INFINITY, f32::INFINITY) {
                     let same_part = |s: usize| refs[s].0 == part;
                     let (a, b) = (nearest(low), nearest(high));
-                    if same_part(a) {
+                    if same_part(a) && (a >= first || low <= bottoms[row][a]) {
                         first = first.min(a);
                     }
-                    if same_part(b) {
+                    if same_part(b) && (b <= last || high >= tops[row][b]) {
                         last = last.max(b);
                     }
                 }
@@ -1029,9 +1045,106 @@ pub(crate) fn resolve(
     for &ink in &note_bounds {
         reserve_ink(&mut upper_ink, &mut lower_ink, &tops, &bottoms, ink);
     }
-    for svg in pages.iter_mut() {
+    // An ottava's label and line sit at a fixed lane over the notes, but a slur
+    // or a note on its side may rise past that lane: move the whole mark out
+    // beyond them, then reserve it where it is drawn.
+    let mut ottava_shifts: Vec<(usize, std::ops::Range<usize>, f32)> = Vec::new();
+    // Ottavas already placed, so two starting together stay stacked.
+    let mut placed: Vec<(usize, usize, usize, f32, f32, f32, f32)> = Vec::new();
+    for (page_index, range, mark_above, owned) in pending_ottavas {
+        let mut dy = 0.0_f32;
+        // A mark drawn on the other side of the staff it was placed for (in
+        // the gap, counted with the neighbouring staff) keeps its lane: moving
+        // it away from that staff's ink would carry it into the gap's notes.
+        let movable = owned.iter().all(|&(_, _, above, ..)| above == mark_above);
+        for _ in 0..if movable { 64 } else { 0 } {
+            let previous = dy;
+            for &(row, physical, place_above, left, right, top, bottom) in &owned {
+                let (top, bottom) = (top + dy, bottom + dy);
+                let obstacles = curves
+                    .iter()
+                    .filter(|c| {
+                        // A cross-staff slur bows over this staff too where it meets it.
+                        c.row == row && c.first_staff <= physical && physical <= c.last_staff
+                    })
+                    .filter_map(|c| c.range(left - CLEARANCE, right + CLEARANCE))
+                    .chain(
+                        note_bounds
+                            .iter()
+                            .filter(|&&(r, s, l, h, ..)| {
+                                r == row
+                                    && s == physical
+                                    && left < h + CLEARANCE
+                                    && right > l - CLEARANCE
+                            })
+                            .map(|&(.., t, b)| (t, b)),
+                    )
+                    .chain(
+                        placed
+                            .iter()
+                            .filter(|&&(p, r, s, l, h, ..)| {
+                                p == page_index
+                                    && r == row
+                                    && s == physical
+                                    && left < h + CLEARANCE
+                                    && right > l - CLEARANCE
+                            })
+                            .map(|&(.., t, b)| (t, b)),
+                    );
+                for (t, b) in obstacles {
+                    if top + dy - previous < b + CLEARANCE && bottom + dy - previous > t - CLEARANCE
+                    {
+                        if place_above {
+                            dy = dy.min(previous + t - CLEARANCE - bottom);
+                        } else {
+                            dy = dy.max(previous + b + CLEARANCE - top);
+                        }
+                    }
+                }
+            }
+            if (dy - previous).abs() < 0.001 {
+                break;
+            }
+        }
+        for &(row, physical, place_above, left, right, top, bottom) in &owned {
+            let (top, bottom) = (top + dy, bottom + dy);
+            placed.push((page_index, row, physical, left, right, top, bottom));
+            // Directions and dynamics placed later keep clear of the label and line.
+            ink_obstacles.push((row, left, right, top, bottom));
+            if place_above {
+                above[row][physical] =
+                    above[row][physical].max((tops[row][physical] - top) / SPACE);
+            } else {
+                below[row][physical] =
+                    below[row][physical].max((bottom - bottoms[row][physical]) / SPACE);
+            }
+            reserve_ink(
+                &mut upper_ink,
+                &mut lower_ink,
+                &tops,
+                &bottoms,
+                (row, physical, left, right, top, bottom),
+            );
+        }
+        if dy.abs() > 0.001 {
+            ottava_shifts.push((page_index, range, dy));
+        }
+    }
+    for (page_index, svg) in pages.iter_mut().enumerate() {
         let doc = roxmltree::Document::parse(svg).map_err(|_| Error::InvalidGeneratedGeometry)?;
         let mut replacements = Vec::new();
+        for (_, range, dy) in ottava_shifts
+            .iter()
+            .filter(|(page, ..)| *page == page_index)
+        {
+            replacements.push((
+                range.clone(),
+                format!(
+                    "<g transform=\"translate(0 {dy})\">{}</g>",
+                    &svg[range.clone()]
+                ),
+            ));
+        }
         let mut placed: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
         // Tuplet digits and brackets must clear the final slur curves, including
         // curves connecting the two staves of a keyboard part. Place these before

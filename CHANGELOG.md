@@ -8,6 +8,19 @@
   or WASM host. A zero meter numerator or denominator and a zero `L:`
   denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
   an infinite measure length. Reported by antocreadev.
+- Measured print keeps more text clear of slurs. A slur whose apex only
+  dips into the gap toward the next staff of its part stays its own staff's
+  ink instead of joining the two staves, so it reserves room in the gap. An
+  ottava label and line are placed after the slurs and moved out past any
+  slur (including a cross-staff one), note or earlier ottava on their side of
+  the staff. Across the development screens text/slur and text/stem contact
+  candidates fall from 44 to 15; v15 uses 244 pages (Verovio 6.4.1: 277), v14
+  442 (496), v12 385 (448), v10 and v11 907 (990), and the 99-score screen
+  1544 (1811).
+- The v16 print holdout cohort is selected (24 works). Chamber scores and
+  parts now come from DCMLab ABC movements of the Beethoven quartets that no
+  earlier cohort drew from any edition (Nos. 7, 8, 10, 11 and 15); a part is
+  cut from MuseScore's export of the whole movement.
 - Measured print fixes two v15 print holdout failures. A bracketed part group
   no longer repeats its first part's abbreviation beside the bracket at 0.7
   staff space (1.26 mm, under the text floor), since print labels every part.

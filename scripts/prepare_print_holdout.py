@@ -94,7 +94,15 @@ def main():
         try:
             if work["group"] == "part" and os.environ.get("PRINT_HOLDOUT_PARTS") == "xml":
                 index = work["part_index"]
-                root = source_root(source)
+                if source.suffix == ".mscx":
+                    # An MS3 quartet (v16) is exported whole first; the part is
+                    # then cut from that MusicXML like any other.
+                    full = out / (name + "-full.musicxml")
+                    row["exports"].append(run_export([*musescore(mscore), "-o", str(full), str(source)],
+                        full, out / (name + "-full.log")))
+                    root = source_root(full)
+                else:
+                    root = source_root(source)
                 if index >= len(root.findall("part")):
                     raise ValueError("part index past the source's parts")
                 prepared = copy.deepcopy(root)
