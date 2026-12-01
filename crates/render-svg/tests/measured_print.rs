@@ -3856,3 +3856,101 @@ fn ottava_over_a_rising_slur_is_lifted_clear_of_the_curve() {
         "ottava label baseline {baseline} must clear slur top {slur_top}"
     );
 }
+
+#[test]
+fn opening_words_over_a_bass_key_signature_clear_its_sharps() {
+    // Chaminade, "Auprès de ma mie" (v16 holdout): "col Ped.", set beside "dolce."
+    // at the piano's first note, moved left over the lower staff's key signature
+    // and through its high sharps.
+    let score = acorde_io::parse_mxl(include_bytes!(
+        "../../../tests/fixtures/openscore_lieder_chaminade_aupres_de_ma_mie.mxl"
+    ))
+    .unwrap();
+    let config = {
+        let mut value = PrintConfig::default();
+        value.measures_per_system = 8;
+        value.system_break_strategy = acorde_layout::PrintSystemBreakStrategy::NotationDensity;
+        value
+    };
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let label = doc
+        .descendants()
+        .find(|n| {
+            n.attribute("data-text")
+                .is_some_and(|t| t.starts_with("col"))
+        })
+        .unwrap();
+    let origin: Vec<f32> = label
+        .descendants()
+        .find_map(|n| n.attribute("transform"))
+        .unwrap()
+        .trim_start_matches("matrix(")
+        .trim_end_matches(')')
+        .split_whitespace()
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let size: f32 = label.attribute("data-font-size").unwrap().parse().unwrap();
+    let ink = TextFont::new(FONT, 0)
+        .unwrap()
+        .measure(label.attribute("data-text").unwrap(), size)
+        .unwrap();
+    // The label may be moved sideways as well as up or down.
+    let dx: f32 = label
+        .ancestors()
+        .filter_map(|n| n.attribute("transform"))
+        .filter_map(|s| s.strip_prefix("translate(")?.strip_suffix(')'))
+        .filter_map(|s| {
+            s.split(|c: char| c == ',' || c.is_whitespace())
+                .find(|v| !v.is_empty())
+                .map(|x| x.parse::<f32>().unwrap())
+        })
+        .sum();
+    let (x, y) = (origin[4] + dx, origin[5] + translated_y(label));
+    let (left, right) = (x + ink.left_mm - 0.5, x + ink.right_mm + 0.5);
+    let (top, bottom) = (y + ink.top_mm, y + ink.bottom_mm);
+    let sharps: Vec<(f32, f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-key-sig"))
+        .flat_map(|n| n.descendants())
+        .filter(|n| n.has_tag_name("path"))
+        .map(|path| {
+            // The signature sits in the system's indented group.
+            let shift: f32 = path
+                .ancestors()
+                .filter_map(|n| n.attribute("transform"))
+                .filter_map(|s| s.strip_prefix("translate(")?.strip_suffix(')'))
+                .filter_map(|s| {
+                    s.split(|c: char| c == ',' || c.is_whitespace())
+                        .find(|v| !v.is_empty())
+                        .map(|x| x.parse::<f32>().unwrap())
+                })
+                .sum();
+            let (dy, path) = (translated_y(path), path);
+            let values: Vec<f32> = path
+                .attribute("d")
+                .unwrap()
+                .split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
+                .filter_map(|v| v.parse().ok())
+                .collect();
+            let pairs = values.chunks(2).filter(|p| p.len() == 2);
+            let (l, r, t, b) = pairs.fold(
+                (
+                    f32::INFINITY,
+                    f32::NEG_INFINITY,
+                    f32::INFINITY,
+                    f32::NEG_INFINITY,
+                ),
+                |(l, r, t, b), p| (l.min(p[0]), r.max(p[0]), t.min(p[1]), b.max(p[1])),
+            );
+            (l + shift, r + shift, t + dy, b + dy)
+        })
+        .collect();
+    assert!(!sharps.is_empty());
+    for (l, r, t, b) in sharps {
+        assert!(
+            r < left || l > right || bottom < t || top > b,
+            "words {top}..{bottom} over {left}..{right} touch a sharp {t}..{b} over {l}..{r}"
+        );
+    }
+}

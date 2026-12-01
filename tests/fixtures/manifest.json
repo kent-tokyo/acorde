@@ -544,6 +544,16 @@
       "expected_losses": ["MusicXML rendering attributes"]
     },
     {
+      "path": "openscore_lieder_chaminade_aupres_de_ma_mie.mxl",
+      "format": "mxl",
+      "license": "CC0-1.0",
+      "source_url": "https://github.com/OpenScore/Lieder/blob/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/Aupr%C3%A8s_de_ma_mie/lc4999309.mxl",
+      "source_revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+      "sha256": "6d36787f38ddda3b649763a7f1881edc9398dd2f8fffb9c41c71e4314a05249b",
+      "round_trip": "import-only",
+      "expected_losses": ["MusicXML rendering attributes"]
+    },
+    {
       "path": "openscore_lieder_schubert_greisengesang.mxl",
       "format": "mxl",
       "license": "CC0-1.0",
