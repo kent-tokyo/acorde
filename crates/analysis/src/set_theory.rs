@@ -280,6 +280,21 @@ impl PitchClassSet {
             .filter(|&n| self.transpose(i32::from(n)) == self)
             .collect()
     }
+
+    /// Normal orders of the distinct transpositions T0, T1, … in that order
+    /// (music21 `analysis.transposition.TranspositionChecker
+    /// .listDistinctNormalOrders`); its length is
+    /// `numDistinctTranspositions`.
+    pub fn distinct_transpositions(self) -> Vec<Vec<u8>> {
+        let mut seen: Vec<Vec<u8>> = Vec::new();
+        for n in 0..12 {
+            let order = self.transpose(n).normal_order();
+            if !seen.contains(&order) {
+                seen.push(order);
+            }
+        }
+        seen
+    }
 }
 
 impl FromIterator<u8> for PitchClassSet {
