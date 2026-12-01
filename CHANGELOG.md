@@ -8,6 +8,13 @@
   or WASM host. A zero meter numerator or denominator and a zero `L:`
   denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
   an infinite measure length. Reported by antocreadev.
+- Measured print no longer fails a score as too wide when a direction finds
+  no free lane in a row that a cross-staff slur closes elsewhere but no curve
+  stands in its own way (a v17 print holdout failure: the three-line footnote
+  of Debussy's "Serenade for the Doll"). It keeps its authored position and
+  the vertical passes clear the ink around it. On the v17 development inputs
+  all 21 scores render with no text collision candidates and Acorde uses 177
+  pages (Verovio 6.4.1: 208); the other screens are unchanged.
 - MusicXML import and measured print fix two v16 print holdout failures. A
   `<forward>` after a `<backup>` that reached before the bar start (clamped
   with a `musicxml.backup-underflow` warning) first moves back up through the
