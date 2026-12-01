@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Analysis: `roman_numeral_from_chord` reads any spelled chord as a Roman
+  numeral the way music21's `romanNumeralFromChord` does (inversion figures,
+  altered and borrowed degrees, augmented sixths, minor-key sixth and seventh
+  degrees, optional secondary dominants), with music21's functionality score
+  and Riemannian harmonic function (`T`, `Sp`, `dP`, …). `SpelledQuartet`
+  adds `opens_incorrectly` and `closes_incorrectly`. A committed music21
+  10.5.2 oracle (8,304 chords, 6,521 quartets) agrees on every row.
+
 - Analysis: `SpelledChord` names and classifies spelled chords the way
   music21's `Chord` does (root, bass, inversion, quality, common name, triad,
   seventh and augmented-sixth tests), `SpelledInterval` gives music21 interval

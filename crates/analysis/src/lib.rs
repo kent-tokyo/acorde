@@ -2,6 +2,8 @@
 
 mod chord_identity;
 mod chord_names_table;
+mod roman;
+pub use roman::{HarmonicFunction, RomanNumeralLabel, roman_numeral_from_chord};
 mod chordify;
 pub use chord_identity::{
     ChordQuality, MotionType, SpelledChord, SpelledInterval, SpelledKey, SpelledQuartet, pitch_name,

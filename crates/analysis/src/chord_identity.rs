@@ -40,7 +40,7 @@ const INVERSION_ORDINALS: [&str; 7] = [
     "Zeroth", "First", "Second", "Third", "Fourth", "Fifth", "Sixth",
 ];
 
-fn step_index(step: &Step) -> i32 {
+pub(crate) fn step_index(step: &Step) -> i32 {
     match step {
         Step::C => 0,
         Step::D => 1,
@@ -56,11 +56,11 @@ fn diatonic_number(pitch: &Pitch) -> i32 {
     i32::from(pitch.octave) * 7 + step_index(&pitch.step) + 1
 }
 
-fn semitone(pitch: &Pitch) -> i32 {
+pub(crate) fn semitone(pitch: &Pitch) -> i32 {
     i32::from(pitch.to_midi())
 }
 
-fn pitch_class(pitch: &Pitch) -> i32 {
+pub(crate) fn pitch_class(pitch: &Pitch) -> i32 {
     semitone(pitch).rem_euclid(12)
 }
 
@@ -469,7 +469,7 @@ impl SpelledChord {
         self.check_triad("3-12", 4, 8)
     }
 
-    fn is_seventh_of_type(&self, allowed: [i32; 4]) -> bool {
+    pub(crate) fn is_seventh_of_type(&self, allowed: [i32; 4]) -> bool {
         if !self.is_seventh() {
             return false;
         }
@@ -846,7 +846,48 @@ impl SpelledKey {
         let expected = (pitch_class(&self.tonic) + pattern[degree as usize]).rem_euclid(12);
         (pitch_class(pitch) == expected).then_some(degree as u8 + 1)
     }
+
+    /// Scale degree (1–7) by letter name, and how far the pitch is altered
+    /// from the natural-scale pitch on that degree (music21's
+    /// `getScaleDegreeAndAccidentalFromPitch`).
+    pub fn degree_and_alteration(&self, pitch: &Pitch) -> (u8, i32) {
+        let degree = (step_index(&pitch.step) - step_index(&self.tonic.step)).rem_euclid(7);
+        (
+            degree as u8 + 1,
+            i32::from(pitch.alter) - self.scale_alter(degree),
+        )
+    }
+
+    /// The natural-scale pitch on a degree (1–7), without octave meaning.
+    pub fn pitch_from_degree(&self, degree: u8) -> Pitch {
+        let degree = (i32::from(degree) - 1).rem_euclid(7);
+        let step = STEPS[((step_index(&self.tonic.step) + degree) % 7) as usize].clone();
+        let mut pitch = Pitch::new(step, 4);
+        pitch.alter = self.scale_alter(degree) as i8;
+        pitch
+    }
+
+    fn scale_alter(&self, degree: i32) -> i32 {
+        const MAJOR: [i32; 7] = [0, 2, 4, 5, 7, 9, 11];
+        const MINOR: [i32; 7] = [0, 2, 3, 5, 7, 8, 10];
+        const NATURAL: [i32; 7] = [0, 2, 4, 5, 7, 9, 11];
+        let pattern = if self.minor { MINOR } else { MAJOR };
+        let tonic = step_index(&self.tonic.step);
+        let target = (tonic + degree) % 7;
+        let natural = (NATURAL[target as usize] - NATURAL[tonic as usize]).rem_euclid(12);
+        i32::from(self.tonic.alter) + pattern[degree as usize] - natural
+    }
 }
+
+pub(crate) const STEPS: [Step; 7] = [
+    Step::C,
+    Step::D,
+    Step::E,
+    Step::F,
+    Step::G,
+    Step::A,
+    Step::B,
+];
 
 /// music21's motion classification of a voice-leading quartet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1066,6 +1107,45 @@ impl SpelledQuartet {
         }
     }
 
+    /// music21's `opensIncorrectly`: the opening must be a unison or fifth
+    /// between the voices over a tonic or dominant. `None` without a key.
+    pub fn opens_incorrectly(&self) -> Option<bool> {
+        let key = self.key.as_ref()?;
+        let [first, second] = self.vertical();
+        let perfect = |i: SpelledInterval| matches!(simple_name(i).as_str(), "P1" | "P5");
+        let tonic_or_dominant = |a: &Pitch, b: &Pitch| identify_tonic_or_dominant(&[a, b], key);
+        Some(
+            !((perfect(first) || perfect(second))
+                && (tonic_or_dominant(&self.v1n1, &self.v2n1)
+                    || tonic_or_dominant(&self.v1n2, &self.v2n2))),
+        )
+    }
+
+    /// music21's `closesIncorrectly`: the close must move by contrary motion
+    /// from a sixth or third to a unison or octave on the tonic, with the
+    /// leading tone rising in minor. `None` without a key.
+    pub fn closes_incorrectly(&self) -> Option<bool> {
+        let key = self.key.as_ref()?;
+        let raised_correctly = if key.minor {
+            let mut leading = key.pitch_from_degree(7);
+            leading.alter += 1;
+            let leading = pitch_name(&leading);
+            (leading == pitch_name(&self.v1n1) || leading == pitch_name(&self.v2n1))
+                && key.scale_degree(&self.v1n2, false) == Some(1)
+        } else {
+            true
+        };
+        let [first, second] = self.vertical();
+        let tonic = pitch_name(&key.tonic);
+        Some(
+            !(matches!(first.simple_undirected(), 6 | 3)
+                && second.simple_undirected() == 1
+                && raised_correctly
+                && (pitch_name(&self.v1n2) == tonic || pitch_name(&self.v2n2) == tonic)
+                && self.contrary_motion()),
+        )
+    }
+
     /// A leap in one voice not balanced by a step (or held note) in the other.
     pub fn leap_not_set_with_step(&self) -> bool {
         if self.no_motion() {
@@ -1086,4 +1166,37 @@ impl SpelledQuartet {
             false
         }
     }
+}
+
+/// music21's `identifyAsTonicOrDominant`, reduced to whether it names one.
+fn identify_tonic_or_dominant(pitches: &[&Pitch], key: &SpelledKey) -> bool {
+    let names: Vec<String> = pitches.iter().map(|p| pitch_name(p)).collect();
+    let degree = |d: u8, raise: bool| {
+        let mut pitch = key.pitch_from_degree(d);
+        if raise {
+            pitch.alter += 1;
+        }
+        pitch_name(&pitch)
+    };
+    if names.contains(&degree(1, false)) || names.contains(&degree(5, false)) {
+        return true;
+    }
+    let tonic_seventh = [
+        degree(1, false),
+        degree(3, key.minor),
+        degree(5, false),
+        degree(7, false),
+    ];
+    let dominant_seventh = [
+        degree(5, false),
+        degree(7, key.minor),
+        degree(2, false),
+        degree(4, false),
+    ];
+    let matches = |chord: &[String; 4]| {
+        let mut distinct: Vec<&String> = chord.iter().filter(|n| names.contains(n)).collect();
+        distinct.dedup();
+        distinct.len()
+    };
+    matches(&tonic_seventh) != matches(&dominant_seventh)
 }
