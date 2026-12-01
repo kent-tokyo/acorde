@@ -1715,6 +1715,9 @@ fn fixture_manifest_sha256_matches_checked_in_files() {
             "openscore_lieder_chaminade_aupres_de_ma_mie.mxl" => include_bytes!(
                 "../../../tests/fixtures/openscore_lieder_chaminade_aupres_de_ma_mie.mxl"
             ),
+            "openscore_lieder_brahms_heimweh_iii.mxl" => {
+                include_bytes!("../../../tests/fixtures/openscore_lieder_brahms_heimweh_iii.mxl")
+            }
             "openscore_lieder_schubert_greisengesang.mxl" => include_bytes!(
                 "../../../tests/fixtures/openscore_lieder_schubert_greisengesang.mxl"
             ),

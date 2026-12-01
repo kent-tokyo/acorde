@@ -33,6 +33,15 @@
   or WASM host. A zero meter numerator or denominator and a zero `L:`
   denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
   an infinite measure length. Reported by antocreadev.
+- Measured print sets words held over a piano's lower staff (such as
+  "dolce" between the staves) above that staff's slurs as well as its notes.
+  A short slur rising over the top line touched "dolce" in Brahms's "Heimweh
+  III", a v18 print holdout failure. The v18 cohort (24 inputs, chamber
+  scores and parts from DCMLab's Corelli, Pleyel and Mendelssohn corpora)
+  rendered every input in 83 pages against Verovio 6.4.1's 96 but failed
+  gate 2; a crescendo crossing the stem of a cross-staff chord in Schulhoff's
+  "Stomp" remains open. The v18, v17, v16, v10 and v11 development screens
+  are otherwise unchanged.
 - Measured print no longer fails a score as too wide when a direction finds
   no free lane in a row that a cross-staff slur closes elsewhere but no curve
   stands in its own way (a v17 print holdout failure: the three-line footnote
