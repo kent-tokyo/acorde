@@ -24,7 +24,8 @@ REPOSITORIES = {
     "DCMLab/debussy_preludes", "DCMLab/frescobaldi_fiori_musicali",
     "DCMLab/debussy_deux_arabesques", "DCMLab/debussy_etudes", "DCMLab/kozeluh_sonatas",
     "DCMLab/schulhoff_suite_dansante_en_jazz", "DCMLab/sweelinck_keyboard",
-    "DCMLab/ABC",
+    "DCMLab/ABC", "DCMLab/corelli", "DCMLab/pleyel_quartets",
+    "DCMLab/mendelssohn_quartets",
 }
 
 

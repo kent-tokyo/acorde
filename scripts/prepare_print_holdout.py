@@ -93,7 +93,6 @@ def main():
         shared = out / (name + ".musicxml")
         try:
             if work["group"] == "part" and os.environ.get("PRINT_HOLDOUT_PARTS") == "xml":
-                index = work["part_index"]
                 if source.suffix == ".mscx":
                     # An MS3 quartet (v16) is exported whole first; the part is
                     # then cut from that MusicXML like any other.
@@ -103,6 +102,11 @@ def main():
                     root = source_root(full)
                 else:
                     root = source_root(source)
+                # From v18 a selection cannot know a source's part count from
+                # metadata, so it gives no index and the part is the rank's
+                # first eight hex digits modulo the exported part count.
+                index = work["part_index"] if "part_index" in work else \
+                    int(work["selection_rank"][:8], 16) % len(root.findall("part"))
                 if index >= len(root.findall("part")):
                     raise ValueError("part index past the source's parts")
                 prepared = copy.deepcopy(root)
@@ -131,7 +135,8 @@ def main():
                 row["exports"].append(run_export([*musescore(mscore), "--score-parts",
                     "-o", str(parts_json), str(source)], parts_json, out / (name + "-parts.log")))
                 parts = json.loads(parts_json.read_text())
-                index = work["part_index"]
+                index = work["part_index"] if "part_index" in work else \
+                    int(work["selection_rank"][:8], 16) % len(parts["parts"])
                 if len(parts["parts"]) != len(source_root(source).findall("part")):
                     raise ValueError("exported part inventory differs from source")
                 row["part_index"] = index
