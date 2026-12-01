@@ -10,14 +10,14 @@ Verovio.
 
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
-inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs) and v18 (24 inputs; all 2026-12-01)
-failed their frozen runs and are now development data. The v18 cohort, whose chamber scores and
-parts come from DCMLab's Corelli, Pleyel and Mendelssohn corpora, was run once: all 24 inputs
-rendered, but on one song "dolce" touched a slur rising over the piano's lower staff and in one
-piano piece a crescendo crossed the stem of a cross-staff chord, so it failed gate 2. Acorde used
-83 pages against Verovio 6.4.1's 96. See
-[the v18 protocol](../benchmarks/print/parity-holdout-protocol-v18.json) and
-[its evaluation](archive/print-parity-holdout-v18-evaluation.json); earlier failed runs are in
+inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18 and v19 (24 inputs each; all
+2026-12-01) failed their frozen runs and are now development data. The v19 cohort was run once:
+all 24 inputs rendered, but in a cross-staff passage of Debussy's "Pour les huit doigts" an "8va"
+mark sat on a staff line, a slur crossed noteheads and a diminuendo crossed stems, so it failed
+gate 2. Acorde used 112 pages against Verovio 6.4.1's 134. See
+[the v19 protocol](../benchmarks/print/parity-holdout-protocol-v19.json) and
+[its evaluation](archive/print-parity-holdout-v19-evaluation.json); earlier failed runs are in
+[v18](archive/print-parity-holdout-v18-evaluation.json),
 [v17](archive/print-parity-holdout-v17-evaluation.json),
 [v16](archive/print-parity-holdout-v16-evaluation.json),
 [v15](archive/print-parity-holdout-v15-evaluation.json),
