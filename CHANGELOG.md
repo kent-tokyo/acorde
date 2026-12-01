@@ -33,6 +33,11 @@
   or WASM host. A zero meter numerator or denominator and a zero `L:`
   denominator now return `Error::Abc`, and `Measure::empty` no longer loops on
   an infinite measure length. Reported by antocreadev.
+- Print parity: the v19 holdout cohort (24 inputs) rendered every input in
+  112 pages against Verovio 6.4.1's 134 but failed gate 2. In a cross-staff
+  passage of Debussy's "Pour les huit doigts" an "8va" mark sat on a staff
+  line, a slur crossed noteheads and a diminuendo crossed stems; these stay
+  open.
 - Measured print sets words held over a piano's lower staff (such as
   "dolce" between the staves) above that staff's slurs as well as its notes.
   A short slur rising over the top line touched "dolce" in Brahms's "Heimweh
