@@ -1,0 +1,41 @@
+{
+ "schema_version": 1,
+ "classification": "final v17 print holdout protocol; fixed before any v17 source is opened or rendered",
+ "fixed_on": "2026-12-01",
+ "selection": "benchmarks/print/parity-holdout-selection-v17.json",
+ "selection_sha256": "c0c1dd75f381ad7035868191c0cead7fe428884d762fea2c211ca3eca00009e4",
+ "source_hash_receipt": "docs/archive/print-parity-holdout-source-hashes-v17.json (written by scripts/fetch_print_holdout.py at fetch time)",
+ "verovio": {
+  "package": "verovio",
+  "version": "6.4.1",
+  "page_width": 2100,
+  "page_height": 2970,
+  "page_margin_top": 160,
+  "page_margin_bottom": 160,
+  "page_margin_left": 140,
+  "page_margin_right": 140,
+  "layout": "default automatic breaks",
+  "script": "scripts/export_verovio_pages.mjs"
+ },
+ "acorde": {
+  "strategy": "measured",
+  "paper": "A4",
+  "margin_top_mm": 16.0,
+  "margin_bottom_mm": 16.0,
+  "margin_left_mm": 14.0,
+  "margin_right_mm": 14.0,
+  "staff_space_mm": 1.8,
+  "measures_per_system": 8,
+  "font": "crates/pdf/tests/fixtures/Tuffy.ttf",
+  "examples": [
+   "print_mxl",
+   "measured_print"
+  ]
+ },
+ "shared_input": "Prepared once by scripts/prepare_print_holdout.py on Linux with PRINT_HOLDOUT_PARTS=xml, PRINT_BREAKS=stripped and PRINT_HOLDOUT_MSCORE_FORCE=1 (MuseScore -f, so files saved by later MuseScore 3 releases convert): DCMLab MSCX converted by MuseScore 3.2.3 (Ubuntu musescore3), MXL unpacked, a part group input is the selected <part> of the source MusicXML (for a DCMLab ABC movement, of MuseScore's export of the whole quartet) with the other parts removed, and encoded system/page breaks are removed so both engines choose their own breaks. Acorde does not prepare any input.",
+ "evaluator": "scripts/evaluate_print_holdout.py",
+ "gate": "docs/engraving-parity.md gates 1-3 on every input: no unexplained omitted or wrong essential marks, no page-edge clipping or confirmed reading-obstructing collisions; staff space and typography floors hold; per-page assistant review finds no unresolved material Acorde disadvantage. Page and system counts are reported per score and per group against Verovio. Gate 4 (native/WASM agreement, three-OS tests, performance) is reported separately.",
+ "run_rule": "Freeze candidate binaries, font, source and shared-input hashes first (scripts/freeze_print_holdout.py). Run once. Outputs are not inspected while algorithms change. Report pass or fail; on fail the cohort retires to development and any later claim needs a disjoint cohort.",
+ "status": "selected 2026-12-01; not yet frozen or run. Piano: unseen works from DCMLab corpora earlier cohorts used; vocal: OpenScore Lieder; chamber and part: the DCMLab ABC movements of Beethoven quartets Nos. 7, 8, 10, 11 and 15 that v16 left (nine, so six chamber scores and three parts). After v17 no unseen quartet movement remains in either quartet source.",
+ "failure_rule": "Every selected input counts. An input that Acorde cannot import or render, including one whose shared MuseScore conversion is defective, is an Acorde failure for this run; nothing is excluded after the freeze."
+}
