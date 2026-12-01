@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "c0c1dd75f381ad7035868191c0cead7fe428884d762fea2c211ca3eca00009e4",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "l075-02_suite_menuet",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_suite_bergamasque/322ece590e536924308a551a69d9c1520248d3d5/MS3/l075-02_suite_menuet.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c18d69c2a75b87fba0985af835a5cb8fe40d363e",
+      "sha256": "8e5f264c461cd7befc3aa58c98b65a35c31f2d0a2a81fd1489a7c755c5844fa3",
+      "bytes": 715871,
+      "local_path": "piano/l075-02_suite_menuet.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l075-01_suite_prelude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_suite_bergamasque/322ece590e536924308a551a69d9c1520248d3d5/MS3/l075-01_suite_prelude.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b7c53085a47bcfa1584576b01cbad2a8a49ac296",
+      "sha256": "607cad1a115edfe54db6da46f08dd8add63d68f8b96230ed55f3c763cb4db332",
+      "bytes": 644359,
+      "local_path": "piano/l075-01_suite_prelude.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI61-5op07-5",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI61-5op07-5.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5843d36936334e9cbee7cae0bb171ce28a821212",
+      "sha256": "1836953b2bf528ab2963c1a1055c80b03e680d0976b949114e24cb8cb898231d",
+      "bytes": 104003,
+      "local_path": "piano/BI61-5op07-5.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI153-2op56-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI153-2op56-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "db81dd36aab2d87a9393382c0d9c573c5667d23e",
+      "sha256": "514b43d4cf8750b3c067d5c8763c8568624c849bb5b6682e2303c8ef4c24b43b",
+      "bytes": 285671,
+      "local_path": "piano/BI153-2op56-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l113-06_childrens_golliwoggs",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_childrens_corner/f4bf168540a369a360550c9136fe2954cc8402d5/MS3/l113-06_childrens_golliwoggs.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "804fc677ad63309dfba84abb387fb46979cfcc7f",
+      "sha256": "e414fe9d8177b378445943392eea988cd20a6bdfc0a5cd1574a99d1b437dd160",
+      "bytes": 615331,
+      "local_path": "piano/l113-06_childrens_golliwoggs.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l113-03_childrens_serenade",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_childrens_corner/f4bf168540a369a360550c9136fe2954cc8402d5/MS3/l113-03_childrens_serenade.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4a3fc16a2e9ab349c64df8bd4928ae9176bbf7b0",
+      "sha256": "246f130d951cbd0dffc919f2e115a3a4b783ce238d353633492675115d45972f",
+      "bytes": 516308,
+      "local_path": "piano/l113-03_childrens_serenade.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6154108",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gurney%2C_Ivor/5_Elizabethan_Songs/2_Tears/lc6154108.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "eaa144fca5204cdeb83dc1e2bba3b0b97d93f304",
+      "sha256": "11e7d29798fed438a6f3d16557ae7b743b7e57c805d9dc1d2f39fb3694b065a7",
+      "bytes": 9965,
+      "local_path": "vocal/lc6154108.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6629808",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hardelot%2C_Guy_d%E2%80%99/_/The_Little_White_Town/lc6629808.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b246c1b5b0a425b60199d4afc0604c860578d7c8",
+      "sha256": "045062450fb8d5005cf3d3ce34c9791a65880470b49edecae99b125795731a89",
+      "bytes": 11917,
+      "local_path": "vocal/lc6629808.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5079494",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bizet%2C_Georges/Feuilles_d%E2%80%99album/1_%C3%80_une_Fleur/lc5079494.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0e252e842e2e98c6d1c75e7bc86851e574c6c583",
+      "sha256": "372bfeb8ace7ec872652ac871db3ae4156f6750e677718132b01f3674a758810",
+      "bytes": 20150,
+      "local_path": "vocal/lc5079494.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6564424",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Beach%2C_Amy/3_Shakespeare_Songs%2C_Op.37/1_O_Mistress_Mine/lc6564424.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "11752955a6cd823afe2aa570971c71dba9a313b6",
+      "sha256": "59621509fb58d5aed8703059a5f1edc53f581e79096c14ccc0587c36bca308f4",
+      "bytes": 14893,
+      "local_path": "vocal/lc6564424.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6211877",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Somervell%2C_Arthur/A_Shropshire_Lad/04_In_Summer-time_on_Bredon/lc6211877.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d9aae40ca77b57d8844a20c3b2923413ff5e14fa",
+      "sha256": "1308e5abd2b1e9735a6cdc12d89c7feeda94c9482c361b43cb2f9ea74c7eaff6",
+      "bytes": 15176,
+      "local_path": "vocal/lc6211877.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6800506",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Franz%2C_Robert/6_Ges%C3%A4nge%2C_Op.16/3_Der_Fichtenbaum/lc6800506.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1dae699cec719fec14f2381c1a0ee441c15ecb0d",
+      "sha256": "84aa60534c1ea13aa3df25c1e87c9612aaf19c2ab0d145ddd37fcdb48434f514",
+      "bytes": 9716,
+      "local_path": "vocal/lc6800506.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "n10op74_03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n10op74_03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5b87da0e97034e9f9bf5ba6dc1502a75df8f03ee",
+      "sha256": "1fa6c283b9c7fe2218093e17cb9aff0a36fe26c80c2c3271c01eb22d9bb35a3b",
+      "bytes": 1716491,
+      "local_path": "chamber/n10op74_03.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "n08op59-2_03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n08op59-2_03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1990db6c3c4f05cd67fb9d4acb180ba6d5462884",
+      "sha256": "fda601075f7da56b6dbf1d4ffdf99a65b788fcd7c184f0397a5a2c9c0b67bb56",
+      "bytes": 857980,
+      "local_path": "chamber/n08op59-2_03.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "n15op132_03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n15op132_03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f58c9afddece7e877fcb4b172a6316e248986f8e",
+      "sha256": "b97bd6e8d7b38b5f9e9e77ce3666fa1454b412a3b68254bae335cb764cd8090f",
+      "bytes": 1844071,
+      "local_path": "chamber/n15op132_03.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "n07op59-1_01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n07op59-1_01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a746a090936807fcb59fceed3bf6eba5e340197c",
+      "sha256": "82605e42455cce6d37d4be0c0690249f355032df8e06910bb58508a42df61941",
+      "bytes": 2674564,
+      "local_path": "chamber/n07op59-1_01.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "n11op95_04",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n11op95_04.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "aa6a9f9418ea6936e90b67315dada09636aa6d9a",
+      "sha256": "418e40194eb927d6033084c898bafb543bf0ccb6c1048f97433aab82e1269b86",
+      "bytes": 1584853,
+      "local_path": "chamber/n11op95_04.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "n08op59-2_02",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n08op59-2_02.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8f0c1e8104cabdbe95bb54c2739649766eb9b26a",
+      "sha256": "8ea739800907a7cc3ec5326edfed2c8a643fe142826e6b2bd352129319d31b4e",
+      "bytes": 1532493,
+      "local_path": "chamber/n08op59-2_02.mscx"
+    },
+    {
+      "group": "part",
+      "id": "n15op132_01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n15op132_01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0190fff6e57858197e231e91bc5d2972d5faa755",
+      "sha256": "6e1277f22ef8d61fecf005804af8391d20e52340bc07ff437f07d24f9e336ec8",
+      "bytes": 2487214,
+      "local_path": "part/n15op132_01.mscx"
+    },
+    {
+      "group": "part",
+      "id": "n07op59-1_04",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n07op59-1_04.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4356a2763d2abb1f5c4f4039784aa4088091af4f",
+      "sha256": "3cdad0210bea7e33cd590f44a0cbe1704fbf381fbd2e70188c64159d75dba83f",
+      "bytes": 2609399,
+      "local_path": "part/n07op59-1_04.mscx"
+    },
+    {
+      "group": "part",
+      "id": "n15op132_04",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n15op132_04.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2361614a34ad09a1f721ce9bd38a240faa6b19f6",
+      "sha256": "a75663fd3c2c451e140e628ad0f94241702fd303f5bbb27b73943182d870a72d",
+      "bytes": 345298,
+      "local_path": "part/n15op132_04.mscx"
+    }
+  ]
+}

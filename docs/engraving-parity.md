@@ -10,13 +10,14 @@ Verovio.
 
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
-inputs; all 2026-11-30) and v16 (24 inputs; 2026-12-01) failed their frozen runs and are now
-development data. The v16 cohort was run once: Acorde could not import one piano input (a
-MuseScore export moved its cursor before the bar start) and MuseScore's conversion of another was
-not well-formed XML; on one song a direction overlapped a key signature and another touched a slur,
-so it failed gates 1 and 2. On the 22 inputs both engines rendered, Acorde used 197 pages against
-Verovio 6.4.1's 226. See [the v16 protocol](../benchmarks/print/parity-holdout-protocol-v16.json)
-and [its evaluation](archive/print-parity-holdout-v16-evaluation.json); earlier failed runs are in
+inputs; all 2026-11-30), v16 (24 inputs) and v17 (21 inputs; both 2026-12-01) failed their frozen
+runs and are now development data. The v17 cohort was run once: one piano input failed because a
+wrapped footnote found no lane beside a cross-staff slur, and on one song a direction touched
+staccato dots and another a slur, so it failed gates 1 and 2. On the 20 inputs Acorde rendered it
+used 172 pages against Verovio 6.4.1's 202. See
+[the v17 protocol](../benchmarks/print/parity-holdout-protocol-v17.json) and
+[its evaluation](archive/print-parity-holdout-v17-evaluation.json); earlier failed runs are in
+[v16](archive/print-parity-holdout-v16-evaluation.json),
 [v15](archive/print-parity-holdout-v15-evaluation.json),
 [v14](archive/print-parity-holdout-v14-evaluation.json),
 [v13](archive/print-parity-holdout-v13-evaluation.json),

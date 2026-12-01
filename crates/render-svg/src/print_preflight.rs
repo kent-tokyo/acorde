@@ -1886,12 +1886,14 @@ pub(crate) fn resolve(
                         y
                     };
                     let (down, up) = (clear(true), clear(false));
-                    under = (down - before).abs() <= (before - up).abs();
-                    y = if under { down } else { up };
-                    if (y - before).abs() < 0.001 {
-                        return Err(Error::DirectionTooWide);
+                    // With no curve or roll in its way, the lane is closed by
+                    // notes, stems or other directions: keep the authored
+                    // position and let the vertical passes below clear that ink.
+                    if (down - before).abs() >= 0.001 || (up - before).abs() >= 0.001 {
+                        under = (down - before).abs() <= (before - up).abs();
+                        y = if under { down } else { up };
+                        continue;
                     }
-                    continue;
                 }
                 for curve in curves
                     .iter()
