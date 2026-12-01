@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Analysis: `SpelledChord` names and classifies spelled chords the way
+  music21's `Chord` does (root, bass, inversion, quality, common name, triad,
+  seventh and augmented-sixth tests), `SpelledInterval` gives music21 interval
+  names, and `SpelledQuartet` runs music21's full `VoiceLeadingQuartet` test
+  set (hidden fifths and octaves, voice overlap and crossing, resolution of
+  P4/A4/d5/m7 with an optional key, motion type). Committed music21 10.5.2
+  oracles cover 5,237 chords, 1,999 intervals and 8,521 quartets, and all
+  agree.
+
 - Security: the ABC reader no longer hangs on a zero meter or unit-length
   denominator. `M:4/0` or an inline `[M:3/0]` made `parse_abc` loop forever
   while growing memory, so one untrusted ABC text could stall a native, CLI

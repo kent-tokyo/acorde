@@ -1,6 +1,11 @@
 //! Deterministic, explainable music analysis over [`acorde_core::Score`].
 
+mod chord_identity;
+mod chord_names_table;
 mod chordify;
+pub use chord_identity::{
+    ChordQuality, MotionType, SpelledChord, SpelledInterval, SpelledKey, SpelledQuartet, pitch_name,
+};
 mod features;
 mod neo_riemannian;
 mod phrase_cadences;
