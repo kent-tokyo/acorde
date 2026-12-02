@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## 3.0.0 - 2026-12-02
+
+Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extensible-public-types-and-experimental-arrangement-apis).
+
 - Analysis: music21's melodic measures on note sequences: `npvi` and
   `melodic_interval_variability` (Patel), `thomassen_melodic_accents`,
   `pitch_span` (ambitus) and `simplify_enharmonics` (music21's enharmonic
@@ -272,10 +276,6 @@
   no longer arcs over notes of its voice drawn on another staff. A Chaminade song whose
   piano right hand starts on the left-hand staff failed with `InvalidSystemHeight`
   because each reflow pass widened the grand staff.
-
-## 3.0.0 - 2026-11-29
-
-Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extensible-public-types-and-experimental-arrangement-apis).
 
 - Public enums and public structs with five or more public fields are `#[non_exhaustive]` (#496),
   so later minor releases can add variants and fields. `match` outside the crate needs a
