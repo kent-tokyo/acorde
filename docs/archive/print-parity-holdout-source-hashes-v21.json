@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "c347fa460f4deafca0ffc923c79674c852a6319ce88ee912e0ff797c0375e906",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "07-1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/07-1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6006086aa1a617f5dd728677ca29d93e31aadbfa",
+      "sha256": "8f6b8f0852f5aad62138c4b5c16ff7b19369f228502de365dd102edf3e2dab31",
+      "bytes": 1247643,
+      "local_path": "piano/07-1.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "10-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/10-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bd98c0533767702695d954822ac15b88b866b20f",
+      "sha256": "6047e5b2375b3e45bdbc7dbceb3a22d39c756290e1ff264ddebd238ad86e630a",
+      "bytes": 852463,
+      "local_path": "piano/10-3.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq56n04a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq56n04a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "21300f33c7ef80720817055e58a3a3217c7f6236",
+      "sha256": "d7919705d65a19dc5d62cc5c3ad01e38deffef5a72696acf16df8562f1d0b8f4",
+      "bytes": 320780,
+      "local_path": "piano/wq56n04a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq50n02b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq50n02b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "3a2d56f396564f695915300ffeddc96613b2cc97",
+      "sha256": "9a5749120af646afaa3f6e38a3761351424e3d8db0d42da0e2dc30e6b1c855d1",
+      "bytes": 183412,
+      "local_path": "piano/wq50n02b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K010",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K010.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "57eb092b30d93c377a0c32e316c29d5f9902aa9c",
+      "sha256": "cc1dc39c73ac971311530bd80e5cbcc92ea3199388d73abffd5d7be34a30981e",
+      "bytes": 237929,
+      "local_path": "piano/K010.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K006",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K006.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "48b980c472db0c7b6b0255b69b250b02ca9f2ca7",
+      "sha256": "32287d7b2890a0c090aa8714a4f14015ff6282bac375ff0d4bea8627dd0ede39",
+      "bytes": 271074,
+      "local_path": "piano/K006.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6660097",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Netzel%2C_Laura/3_Lieder%2C_Op.44/3_Gruss/lc6660097.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e8defe6926fcef098b71759357004e624f8f9b72",
+      "sha256": "e8b6ede45764f3f8e820e970bc3c77d37d93cc0f81c317ea87c3b7ec07e154c4",
+      "bytes": 8204,
+      "local_path": "vocal/lc6660097.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6813842",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Franz%2C_Robert/6_Lieder%2C_Op.25/5_Im_wundersch%C3%B6nen_Monat_Mai/lc6813842.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1300029618b8605caffc2a16bf1bdc82910b44be",
+      "sha256": "09fb324f453a9d053aaf8d9461e9751cbeca942c937b3d6ce5b6c71423c9d7ea",
+      "bytes": 8065,
+      "local_path": "vocal/lc6813842.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29748062",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gounod%2C_Charles/_/Le_soir%2C_CG_441/lc29748062.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5950dc914346b5e84c0d5a4417a2028dbe9ee653",
+      "sha256": "48c4927eed7b621f78f2b3e7b590b3372d80e691e02e51e9178dcef57676d59e",
+      "bytes": 31563,
+      "local_path": "vocal/lc29748062.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6112984",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/3_Lieder%2C_Op.36/1_Es_sang_vor_langen_Jahren_wohl_auch_die_Nachtigall/lc6112984.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1b5ad636bace94977f0f264c49b06693a3b3f8e8",
+      "sha256": "df1703640ae6ca94761b3e0c4ed22fda28b9d87776162c48be93d455c871f483",
+      "bytes": 14924,
+      "local_path": "vocal/lc6112984.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6471199",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Burleigh%2C_Harry_Thacker/5_Songs_of_Laurence_Hope/5_Till_I_Wake/lc6471199.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "52ec19644a94520a49294c38cd0d03988f6de80c",
+      "sha256": "d168250ffa8453df0e1fe35723f52e27cffdd3ff94e23f1f07174b06e57d2f6c",
+      "bytes": 13322,
+      "local_path": "vocal/lc6471199.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6482928",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cowen%2C_Frederic_Hymen/_/Hail%21/lc6482928.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "92fd2ad779fbaaf8b9d9d7e7c89cdc760c1fedd9",
+      "sha256": "87328c8f0300037de961f014182117b683ecb07255a5b7b0e2c62a523414bb4c",
+      "bytes": 10905,
+      "local_path": "vocal/lc6482928.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "op01n08b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op01n08b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9381256bd9423116939e59beff95db020173bdb8",
+      "sha256": "c934f2267ec97f8a82285d4ecf139a477d4f51a4c12c5f172e4c57274075fad8",
+      "bytes": 168813,
+      "local_path": "chamber/op01n08b.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op03n11c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op03n11c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5b2b2c0ac659fa90df4a50ec911d2792c3d03748",
+      "sha256": "f9c7f8e9f1ab3823df3a5f74028640c49c8ec1a4aa716a92c2b6602e1e4e6c53",
+      "bytes": 108338,
+      "local_path": "chamber/op03n11c.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op03n06d",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op03n06d.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "fc584ec8db9c2353b617db0087120597d6375e3c",
+      "sha256": "4acbfaa9946c0188b631b6a33128589f2a56c729145141c459e2a52b11428196",
+      "bytes": 216910,
+      "local_path": "chamber/op03n06d.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op03n12a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op03n12a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0fdcd69ace95e75a65f135adf17b79db93f66e10",
+      "sha256": "d47a1fb371121b2814d39dff8cfafcde716c988695c6f1c6abfc31ddd46701e1",
+      "bytes": 94709,
+      "local_path": "chamber/op03n12a.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op03n03d",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op03n03d.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9fb5625d4860a49bba68bdd7768ec7cd0267fbdd",
+      "sha256": "c7203616da91d57f284d6771b7abb2734f960ec01e9f2ee23249993456ae6403",
+      "bytes": 366871,
+      "local_path": "chamber/op03n03d.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op04n07b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op04n07b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d2d5d4ce141186195c866c858388e3a0d8da9818",
+      "sha256": "0efa36ba712394a6815580e07e26265d3edd963f7eb25605204b43b95b1b5fa7",
+      "bytes": 129880,
+      "local_path": "chamber/op04n07b.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op04n10a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op04n10a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "62dda0ffd2ce15ec4559fd3ce1ae65c227944a0c",
+      "sha256": "01e7ef2f825a6a0a686882e8b2194fa455a290e317d4d0e16f23e6fc09ddf8f7",
+      "bytes": 17882,
+      "local_path": "part/op04n10a.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op04n06b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op04n06b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e009fbdaa1aed100b9a49bd2eef061708a29662c",
+      "sha256": "a0876f61d6c2b1be2071d68d45210698344444e92fc90567187f6b7320068e46",
+      "bytes": 78398,
+      "local_path": "part/op04n06b.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op04n11b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op04n11b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4b9ebfb2c9f6bdebc0361b5d30c40b2c4151c7a7",
+      "sha256": "c6551d96802275336d92544f07f2de1f22d82bdf97ddf78a5dfbcaa1b6be924f",
+      "bytes": 263019,
+      "local_path": "part/op04n11b.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op04n04d",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op04n04d.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0379971a8ee407ae2522a152f52a8b9aff9b1d3f",
+      "sha256": "4aa9c95c77cbeb8afde6a11667958c7d169b2948866681584ccfdfab368bcf9d",
+      "bytes": 250944,
+      "local_path": "part/op04n04d.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op04n08b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op04n08b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8863ccc06fa1d6fcd9994d2b8ec31756a70e84ec",
+      "sha256": "9edbf09beda718eb51a5aff9ac3f18fd8a75aa9dae5e239f6238374a5b0ed254",
+      "bytes": 217561,
+      "local_path": "part/op04n08b.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op01n07b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/corelli/5d58a0f3982da87de3d1e74cf1808c807d72fafb/MS3/op01n07b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "473b517f150cfa045b0de9532d009f600789884f",
+      "sha256": "2289b74250159d7a1d5a5090b6b551d7a6ea02db29430a28716b5807d8214090",
+      "bytes": 85528,
+      "local_path": "part/op01n07b.mscx"
+    }
+  ]
+}

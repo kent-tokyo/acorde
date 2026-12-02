@@ -4,7 +4,7 @@ use crate::{FontMetricsError, PrintRenderError, RenderError, TextFont};
 use acorde_core::Score;
 use acorde_layout::{
     LayoutConfig, PartLayoutPolicy, PrintConfig, PrintLayoutResult, PrintMeasurements,
-    break_measured_print_systems, compute_layout,
+    break_measured_print_systems, break_measured_print_systems_relaxed, compute_layout,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -56,6 +56,27 @@ pub fn engrave_print_pages(
     config: &PrintConfig,
     font_bytes: &[u8],
 ) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    // Lines relaxed into more systems are kept only when they need no more pages than
+    // the fewest systems; the system-count estimate behind them can be wrong.
+    let (relaxed, changed) = engrave_print_pages_with(score, config, font_bytes, true)?;
+    if !changed {
+        return Ok(relaxed);
+    }
+    let (fewest, _) = engrave_print_pages_with(score, config, font_bytes, false)?;
+    Ok(if relaxed.layout.pages.len() <= fewest.layout.pages.len() {
+        relaxed
+    } else {
+        fewest
+    })
+}
+
+fn engrave_print_pages_with(
+    score: &Score,
+    config: &PrintConfig,
+    font_bytes: &[u8],
+    relax: bool,
+) -> Result<(MeasuredPrintOutput, bool), MeasuredEngravingError> {
+    let mut relaxed_rows = false;
     if config.scale != 1.0 {
         return Err(MeasuredEngravingError::UnsupportedScale);
     }
@@ -229,7 +250,20 @@ pub fn engrave_print_pages(
                 *header += repeated_row_inset_mm;
             }
         }
-        let rows = break_measured_print_systems(score, config, &breaking_measurements)?;
+        let mut rows = break_measured_print_systems(score, config, &breaking_measurements)?;
+        if relax {
+            let relaxed =
+                break_measured_print_systems_relaxed(score, config, &breaking_measurements)?;
+            if relaxed.len() != rows.len()
+                || relaxed
+                    .iter()
+                    .zip(&rows)
+                    .any(|(a, b)| a.measure_indices != b.measure_indices)
+            {
+                relaxed_rows = true;
+                rows = relaxed;
+            }
+        }
         let mut geometry = rows
             .iter()
             .map(|row| {
@@ -483,14 +517,17 @@ pub fn engrave_print_pages(
                     continue;
                 }
             }
-            return Ok(MeasuredPrintOutput {
-                layout,
-                pages,
-                staff_space_mm: 1.8,
-                first_system_inset_mm: first_row_inset_mm,
-                system_insets_mm,
-                measurements,
-            });
+            return Ok((
+                MeasuredPrintOutput {
+                    layout,
+                    pages,
+                    staff_space_mm: 1.8,
+                    first_system_inset_mm: first_row_inset_mm,
+                    system_insets_mm,
+                    measurements,
+                },
+                relaxed_rows,
+            ));
         }
         if !needs_new_breaks {
             return Err(MeasuredEngravingError::CollisionReflowLimit);

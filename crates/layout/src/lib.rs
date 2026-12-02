@@ -30,7 +30,7 @@ pub use print::{
     PublicationFrame, PublicationFramePlacement, PublicationImagePlacement,
     PublicationImageResource, PublicationPageTemplate, PublicationSection, PublicationSpacer,
     PublicationTextAlignment, PublicationTextBlock, PublicationTextRole, SpanSegment,
-    SystemAddress, SystemHeightPolicy, SystemLayout, SystemSpacing, break_measured_print_systems,
+    SystemAddress, SystemHeightPolicy, SystemLayout, SystemSpacing, break_measured_print_systems, break_measured_print_systems_relaxed,
     compute_measured_print_layout, compute_print_layout, compute_print_layout_for_view,
     distribute_glyph_spacing, glyph_extents, paginate_measured_systems, resolve_glyph_collisions,
     resolve_glyph_collisions_checked, resolve_glyph_collisions_constrained,

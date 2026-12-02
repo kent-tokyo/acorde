@@ -127,6 +127,7 @@ pub fn break_measured_systems(
         max_measures,
         max_measures,
         &vec![1; widths.len()],
+        None,
     )
 }
 
@@ -142,6 +143,7 @@ pub(crate) fn break_measured_systems_with_columns(
     max_measures: usize,
     first_max: usize,
     columns: &[usize],
+    line_penalty: Option<f64>,
 ) -> Result<Vec<MeasuredSystem>, SpacingError> {
     validate_widths(widths)?;
     if headers_mm.len() != widths.len()
@@ -204,16 +206,23 @@ pub(crate) fn break_measured_systems_with_columns(
                 } else {
                     ((available - preferred) / available).max(0.0)
                 };
-                let cost =
-                    1.0 + 4.0 * compression.powi(2) + 2.0 * expansion.powi(2) + costs[end + 1];
+                let cost = line_penalty.unwrap_or(1.0)
+                    + 4.0 * compression.powi(2)
+                    + 2.0 * expansion.powi(2)
+                    + costs[end + 1];
                 let lines = line_counts[end + 1].saturating_add(1);
                 // All feasible lines already preserve measured ink clearances.
-                // Minimize the number of systems first, then their deformation;
-                // an arbitrary stretch penalty must not create nearly empty pages.
-                if cost.is_finite()
-                    && (lines < line_counts[start]
-                        || (lines == line_counts[start] && cost <= costs[start]))
-                {
+                // Without a line penalty, minimize the number of systems first, then
+                // their deformation; an arbitrary stretch penalty must not create
+                // nearly empty pages. A caller that has bounded the system count
+                // trades systems against deformation with its own penalty.
+                let better = if line_penalty.is_some() {
+                    cost <= costs[start]
+                } else {
+                    lines < line_counts[start]
+                        || (lines == line_counts[start] && cost <= costs[start])
+                };
+                if cost.is_finite() && better {
                     costs[start] = cost;
                     line_counts[start] = lines;
                     next[start] = Some(end + 1);
