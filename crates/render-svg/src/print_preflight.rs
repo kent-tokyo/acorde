@@ -87,14 +87,23 @@ fn floating_gap(
     let overlaps =
         |l: f32, r: f32, left: f32, right: f32| l < right + CLEARANCE && r > left - CLEARANCE;
     let mut delta = f32::NEG_INFINITY;
-    // Only ink that already lies on the side it is kept to, overlapping by at most 1.5
-    // staff spaces, counts: ink drawn across or beyond floating ink (a slur over a
-    // cross-staff beam, crossing its stems) was placed against it and moves with it.
+    // Only ink that already lies on the side it is kept to counts: ink drawn across or
+    // beyond floating ink (a slur over a cross-staff beam, crossing its stems) was
+    // placed against it and moves with it. Against a short item (a mark, a beam) ink
+    // counts unless it reaches past the item; against a long stem, only near its ends.
+    let sides = |t: f32, b: f32| {
+        if b - t < 3.0 * SPACE {
+            (b, t)
+        } else {
+            (t + 1.5 * SPACE, b - 1.5 * SPACE)
+        }
+    };
     for &(.., left, right, t, ft, b, fb) in ink {
+        let (above_limit, below_limit) = sides(t, b);
         if ft > 0.001 {
             delta = delta.max((bottom + pad - t) / ft);
             for &(l, r, d) in upper {
-                if overlaps(l, r, left, right) && bottom + d <= t + 1.5 * SPACE {
+                if overlaps(l, r, left, right) && bottom + d <= above_limit {
                     delta = delta.max((bottom + d + pad - t) / ft);
                 }
             }
@@ -102,14 +111,13 @@ fn floating_gap(
         if fb < 0.999 {
             delta = delta.max((b + pad - top) / (1.0 - fb));
             for &(l, r, d) in lower {
-                if overlaps(l, r, left, right) && top - d >= b - 1.5 * SPACE {
+                if overlaps(l, r, left, right) && top - d >= below_limit {
                     delta = delta.max((b + pad - (top - d)) / (1.0 - fb));
                 }
             }
         }
         for &(_, _, l, r, other_top, other_ft, ..) in ink {
-            if other_ft > fb + 0.001 && overlaps(l, r, left, right) && other_top >= b - 1.5 * SPACE
-            {
+            if other_ft > fb + 0.001 && overlaps(l, r, left, right) && other_top >= below_limit {
                 delta = delta.max((b + pad - other_top) / (other_ft - fb));
             }
         }
