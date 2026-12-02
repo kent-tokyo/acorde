@@ -4067,6 +4067,42 @@ pub(crate) fn parse_musicxml_collecting(
                                 .measures
                                 .last_mut()
                             {
+                                // A slot that only holds hidden notes and rests moved out of
+                                // another voice (overlapping rests, hidden chord members) is
+                                // given up when a fifth numbered voice needs it: the model has
+                                // four voices per staff, and these draw nothing.
+                                if !source_voice_slots
+                                    .contains_key(&(target_staff_index, note_voice))
+                                    && (0..m.voices.len()).all(|slot| {
+                                        source_voice_slots.iter().any(|(&(staff, _), &mapped)| {
+                                            staff == target_staff_index && mapped == slot
+                                        })
+                                    })
+                                {
+                                    let reclaimable = source_voice_slots
+                                        .iter()
+                                        .filter(|&(&(staff, number), &slot)| {
+                                            staff == target_staff_index
+                                                && number >= OVERLAP_VOICE_BASE
+                                                && m.voices[slot].iter().all(|note| note.hidden)
+                                        })
+                                        .map(|(&key, &slot)| (key, slot))
+                                        .min_by_key(|&(_, slot)| slot);
+                                    if let Some((key, slot)) = reclaimable {
+                                        source_voice_slots.remove(&key);
+                                        m.voices[slot].clear();
+                                        m.source_voice_numbers[slot] = None;
+                                        voice_cursor_ticks.remove(&(target_staff_index, slot));
+                                        let mut diagnostic = crate::Diagnostic::warning(
+                                            "musicxml.dropped-hidden-voice",
+                                            "hidden notes or rests moved out of their voice were dropped to make room for a further numbered voice (four voices per staff)",
+                                        );
+                                        diagnostic.source_location = Some(format!(
+                                            "/score-partwise/measure[{current_measure_number}]/note"
+                                        ));
+                                        tolerated.push(diagnostic);
+                                    }
+                                }
                                 let mut voice_index = musicxml_voice_slot(
                                     m,
                                     &mut source_voice_slots,

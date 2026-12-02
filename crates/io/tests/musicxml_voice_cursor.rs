@@ -230,3 +230,53 @@ fn cue_member_of_a_full_size_chord_keeps_its_cue_size_and_written_voice() {
     // It is still written in voice 1.
     assert_eq!(measure.source_voice_numbers[slot], Some(1));
 }
+
+#[test]
+fn a_fifth_voice_takes_the_slot_of_hidden_rests_moved_out_of_an_overlapping_voice() {
+    // Debussy, Préludes I "Danseuses de Delphes" bar 9: voice 5 writes a hidden whole rest
+    // and then backs up over it with a hidden quarter rest, and voices 6-8 follow on the
+    // same staff. The overlapping rest took the fourth slot that voice 8 needed.
+    let hidden_rest = |duration: u32, voice: u32| {
+        format!(
+            "<note print-object=\"no\"><rest/><duration>{duration}</duration><voice>{voice}</voice></note>"
+        )
+    };
+    let voice = |step: &str, voice: u32| {
+        format!(
+            "<backup><duration>4</duration></backup><note><pitch><step>{step}</step><octave>4</octave></pitch><duration>4</duration><voice>{voice}</voice><type>whole</type></note>"
+        )
+    };
+    let xml = score(
+        &format!(
+            "{}<backup><duration>1</duration></backup>{}{}{}{}",
+            hidden_rest(4, 5),
+            hidden_rest(1, 5),
+            voice("C", 6),
+            voice("E", 7),
+            voice("G", 8)
+        ),
+        1,
+    );
+    let report = parse_musicxml_with_report(&xml).unwrap();
+    assert!(
+        report
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "musicxml.dropped-hidden-voice")
+    );
+    let measure = &report.score.parts[0].staves[0].measures[0];
+    let pitched: Vec<_> = measure
+        .voices
+        .iter()
+        .flatten()
+        .filter(|note| !note.is_rest)
+        .map(|note| note.pitches[0].step.clone())
+        .collect();
+    assert_eq!(pitched.len(), 3);
+    assert_eq!(
+        measure.source_voice_numbers.iter().flatten().count(),
+        4,
+        "{:?}",
+        measure.source_voice_numbers
+    );
+}

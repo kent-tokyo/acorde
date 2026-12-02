@@ -11,13 +11,15 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21 and v22 (24 inputs each, 2026-12-02) failed their frozen runs and are now
-development data. The v22 cohort was run once: all 24 inputs rendered with no text-collision
-candidates, but a cue note sounding in the voice's chord in Chaminade's "Fleur jetée" was printed
-at full size as part of the chord, a pitched-event audit difference (gate 1). Acorde used 82 pages
-against Verovio 6.4.1's 95. See
-[the v22 protocol](../benchmarks/print/parity-holdout-protocol-v22.json) and
-[its evaluation](archive/print-parity-holdout-v22-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22 and v23 (24 inputs each, 2026-12-02) failed their frozen runs and are
+now development data. The v23 cohort was run once: two Debussy preludes did not render. "Danseuses
+de Delphes" stopped on the model's four voices per staff, because hidden rests that overlap their
+own voice had taken a spare slot. MuseScore 3 wrote a malformed element into the shared MusicXML of
+"La fille aux cheveux de lin" (gate 1). The other 22 inputs rendered with no text-collision
+candidates and no pitched-event differences, in 60 pages against Verovio 6.4.1's 69. See
+[the v23 protocol](../benchmarks/print/parity-holdout-protocol-v23.json) and
+[its evaluation](archive/print-parity-holdout-v23-evaluation.json); earlier failed runs are in
+[v22](archive/print-parity-holdout-v22-evaluation.json),
 [v21](archive/print-parity-holdout-v21-evaluation.json),
 [v20](archive/print-parity-holdout-v20-evaluation.json),
 [v19](archive/print-parity-holdout-v19-evaluation.json),
