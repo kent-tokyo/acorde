@@ -2478,14 +2478,41 @@ pub(crate) fn resolve(
                 replacements.push((line.range(), String::new()));
                 continue;
             }
+            // The line stays level with its word; a stem hanging through that height
+            // (a lower voice's down-stem) interrupts it rather than being crossed.
+            let mut crossings: Vec<f32> = stems
+                .iter()
+                .filter(|&&(r, s, x, top, bottom)| {
+                    r == row && s == staff && x > start && x < end && top < y && bottom > y
+                })
+                .map(|&(.., x, _, _)| x)
+                .collect();
+            crossings.sort_by(f32::total_cmp);
+            let mut segments = Vec::new();
+            let mut from = start;
+            for x in crossings {
+                if x - 0.4 * SPACE - from >= 0.5 * SPACE {
+                    segments.push((from, x - 0.4 * SPACE));
+                }
+                // A flag hangs to the right of its stem.
+                from = from.max(x + 1.2 * SPACE);
+            }
+            if end - from >= 0.5 * SPACE {
+                segments.push((from, end));
+            }
             let attribute = |name: &str| line.attribute(name).unwrap_or_default();
-            let moved = format!(
-                "<line class=\"acorde-dashes\" data-acorde-span-id=\"{}\" x1=\"{start:.2}\" y1=\"{y:.2}\" x2=\"{end:.2}\" y2=\"{y:.2}\" stroke=\"{}\" stroke-width=\"{}\" stroke-dasharray=\"{}\"/>",
-                crate::render::escape_xml(attribute("data-acorde-span-id")),
-                attribute("stroke"),
-                attribute("stroke-width"),
-                attribute("stroke-dasharray"),
-            );
+            let moved: String = segments
+                .iter()
+                .map(|&(start, end)| {
+                    format!(
+                        "<line class=\"acorde-dashes\" data-acorde-span-id=\"{}\" x1=\"{start:.2}\" y1=\"{y:.2}\" x2=\"{end:.2}\" y2=\"{y:.2}\" stroke=\"{}\" stroke-width=\"{}\" stroke-dasharray=\"{}\"/>",
+                        crate::render::escape_xml(attribute("data-acorde-span-id")),
+                        attribute("stroke"),
+                        attribute("stroke-width"),
+                        attribute("stroke-dasharray"),
+                    )
+                })
+                .collect();
             replacements.push((line.range(), moved));
         }
         for &ink in &placed {

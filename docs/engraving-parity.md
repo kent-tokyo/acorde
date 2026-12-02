@@ -11,14 +11,14 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20 and v21 (24 inputs each, 2026-12-02) failed their frozen runs and are now
-development data. The v21 cohort was run once: all 24 inputs rendered with no text-collision
-candidates and no pitched-event differences, but Corelli's continuo printed the figures of one
-group in a row, so a 4/2 followed by a 6 read as three figures on successive notes (gate 1), and a
-12/8 giga squeezed six bars into each of five systems on an otherwise empty page where Verovio
-used nine (gate 3). Acorde used 79 pages against Verovio 6.4.1's 95. See
-[the v21 protocol](../benchmarks/print/parity-holdout-protocol-v21.json) and
-[its evaluation](archive/print-parity-holdout-v21-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21 and v22 (24 inputs each, 2026-12-02) failed their frozen runs and are now
+development data. The v22 cohort was run once: all 24 inputs rendered with no text-collision
+candidates, but a cue note sounding in the voice's chord in Chaminade's "Fleur jetée" was printed
+at full size as part of the chord, a pitched-event audit difference (gate 1). Acorde used 82 pages
+against Verovio 6.4.1's 95. See
+[the v22 protocol](../benchmarks/print/parity-holdout-protocol-v22.json) and
+[its evaluation](archive/print-parity-holdout-v22-evaluation.json); earlier failed runs are in
+[v21](archive/print-parity-holdout-v21-evaluation.json),
 [v20](archive/print-parity-holdout-v20-evaluation.json),
 [v19](archive/print-parity-holdout-v19-evaluation.json),
 [v18](archive/print-parity-holdout-v18-evaluation.json),

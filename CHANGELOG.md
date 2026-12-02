@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- A cue note written as a member of a full-size chord (`<cue/>` with
+  `<chord/>`) keeps its cue size: it is imported as a cue note of the same
+  written voice at the chord's onset, stands in the chord's column and keeps
+  its tie. It was printed at full size as part of the chord (Chaminade,
+  "Fleur jetée", a v22 print holdout failure).
+- Measured print no longer indents a whole system for a word drawn far left
+  of its measure, since the word is kept inside its measure anyway (Handel,
+  "The Harmonious Blacksmith" Aria, where the tempo words indented the first
+  system by about 26 mm).
+- A dashed "cresc. - - -" stays level with its word and breaks around the
+  stems and flags of another voice instead of running through them.
+- Print parity: the v22 holdout cohort (24 inputs) rendered every input in
+  82 pages against Verovio 6.4.1's 95, with no text-collision candidates, but
+  failed gate 1 on the Chaminade cue note above.
+
 - Figured bass prints the figures of one group as a column, read top to
   bottom. They were joined into one row, so a 4/2 followed by a 6 read as
   three figures on successive notes (Corelli op. 3 no. 3, a v21 print
