@@ -4202,3 +4202,66 @@ fn long_cross_staff_slur_clears_the_notes_it_climbs_over() {
     }
     assert!(checked >= 6, "only {checked} noteheads lie under the slur");
 }
+
+#[test]
+fn dashed_continuation_follows_its_word_clear_of_the_notes() {
+    // Handel, "The Harmonious Blacksmith" variation 5 bar 4: "cresc. - - -" was moved
+    // below the notes while its dashes stayed at the start note's depth, through the
+    // noteheads and the slur of a falling run.
+    let score =
+        acorde_io::parse_musicxml(include_str!("fixtures/dashes_after_words.musicxml")).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let line = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-dashes"))
+        .expect("the dashes are drawn");
+    let attr = |node: roxmltree::Node<'_, '_>, name: &str| {
+        node.attribute(name).unwrap().parse::<f32>().unwrap()
+    };
+    let (x1, x2) = (attr(line, "x1"), attr(line, "x2"));
+    let y = attr(line, "y1") + translated_y(line);
+    let word = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("cresc."))
+        .unwrap();
+    let origin: Vec<f32> = word
+        .descendants()
+        .find_map(|n| n.attribute("transform"))
+        .unwrap()
+        .trim_start_matches("matrix(")
+        .trim_end_matches(')')
+        .split_whitespace()
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let size: f32 = word.attribute("data-font-size").unwrap().parse().unwrap();
+    let ink = TextFont::new(FONT, 0)
+        .unwrap()
+        .measure("cresc.", size)
+        .unwrap();
+    let word_y = origin[5] + translated_y(word);
+    assert!(
+        x1 > origin[4] + ink.right_mm,
+        "the dashes start inside the word"
+    );
+    assert!(
+        y > word_y + ink.top_mm && y < word_y + ink.bottom_mm + 1.0,
+        "the dashes at {y} are not level with the word ({}..{})",
+        word_y + ink.top_mm,
+        word_y + ink.bottom_mm
+    );
+    for head in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-notehead"))
+    {
+        let (x, rx) = (attr(head, "cx"), attr(head, "rx"));
+        if x + rx < x1 || x - rx > x2 {
+            continue;
+        }
+        let bottom = attr(head, "cy") + translated_y(head) + attr(head, "ry");
+        assert!(
+            y > bottom,
+            "the dashes at {y} cross a notehead reaching {bottom}"
+        );
+    }
+}

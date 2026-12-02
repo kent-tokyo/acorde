@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- `FinalPagePolicy::Balance` is now the default (also for the CLI's
+  `--final-page-policy`): automatic pagination redistributes systems so the
+  final page does not hold a single system, as in Grieg's "Salon" (a v20
+  print holdout failure). Set `FinalPagePolicy::AllowSingleSystem` to fill
+  every page to capacity as before.
+- Measured print continues a dashed "cresc. - - -" from the word's placed
+  position, below any noteheads it passes and before the next word, instead
+  of at the start note's depth through notes and slurs (Handel, "The
+  Harmonious Blacksmith" variations 1 and 5, a v20 failure).
+
 - MusicXML import applies a key change to every staff of a part. Only the
   first staff took the new key, so a piano's lower staff kept the old key
   signature after a modulation and opened with the score's last key (Grieg,

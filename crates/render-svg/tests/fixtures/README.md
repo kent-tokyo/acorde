@@ -26,3 +26,8 @@ label sat on the upper staff's bottom line.
 source). A slur spans two beamed runs of sixteenths that each start on the lower
 staff and climb above the upper one: the shape of the long slur in the same
 Debussy bar, which was drawn through the high noteheads.
+
+`dashes_after_words.musicxml` was written for these tests (no upstream
+source). "cresc." with a dashed continuation sits under a beamed run that falls
+below the staff: the shape of Handel's "Harmonious Blacksmith" variation 5, bar
+4, where the dashes ran through the noteheads the word had been moved below.

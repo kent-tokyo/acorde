@@ -662,9 +662,9 @@ pub enum PageNumbering {
 #[non_exhaustive]
 pub enum FinalPagePolicy {
     /// Preserve the configured page capacity, even when the final page is short.
-    #[default]
     AllowSingleSystem,
     /// Redistribute automatically paginated systems as evenly as possible across pages.
+    #[default]
     Balance,
 }
 
@@ -1139,7 +1139,7 @@ impl Default for PrintConfig {
             notation_break_policy: NotationBreakPolicy::Preserve,
             systems_per_page: None,
             page_numbering: PageNumbering::OneBased,
-            final_page_policy: FinalPagePolicy::AllowSingleSystem,
+            final_page_policy: FinalPagePolicy::Balance,
             color_policy: PrintColorPolicy::Monochrome,
             crop_mark_policy: CropMarkPolicy::None,
             glyph_resources: GlyphResourcePolicy::BuiltInVector,
@@ -4303,7 +4303,11 @@ mod tests {
                 measure_indices: vec![i],
             })
             .collect::<Vec<_>>();
-        let config = PrintConfig::default();
+        // Fill pages to capacity; balancing is covered separately.
+        let config = PrintConfig {
+            final_page_policy: FinalPagePolicy::AllowSingleSystem,
+            ..PrintConfig::default()
+        };
         let result =
             paginate_measured_systems(&score, &config, &rows, &[100.0, 150.0, 80.0]).unwrap();
         assert_eq!(result.pages.len(), 2);
