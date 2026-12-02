@@ -1276,6 +1276,28 @@ pub(crate) fn build_svg_with_metadata_placement(
             }
             let _ = (pi, si); // staff-scoped state only; part/staff used below for data-* attrs
         }
+        // A system of more than one staff opens with one line joining all of them, whether
+        // or not its parts are grouped; without it the staves of one system read as separate
+        // systems.
+        let visible_ranges: Vec<(f32, f32)> = staff_line_ranges
+            .iter()
+            .zip(&row_staff_visible)
+            .filter_map(|(range, &visible)| visible.then_some(*range))
+            .collect();
+        if let (true, Some(first), Some(last)) = (
+            visible_ranges.len() > 1,
+            visible_ranges.first(),
+            visible_ranges.last(),
+        ) {
+            let _ = write!(
+                body,
+                r#"<line class="acorde-system-barline" x1="{x}" y1="{y1}" x2="{x}" y2="{y2}" stroke="black" stroke-width="{sw}"/>"#,
+                x = f(left_margin_u * space),
+                y1 = f(first.0),
+                y2 = f(last.1),
+                sw = f(0.09 * space)
+            );
+        }
         if !score.part_groups.is_empty()
             || score
                 .parts
@@ -3827,6 +3849,32 @@ pub(crate) fn measure_text_entries(measure: &Measure) -> Vec<StyledText> {
                 used.push(true);
             }
         }
+    }
+    // A figured-bass group's figures stand in one column, read top to bottom. Give each
+    // figure its own entry at the group's position so the lane stacks them instead of
+    // printing "4 2" as a row of separate figures.
+    let mut index = 0;
+    while index < entries.len() {
+        if entries[index].style == TextStyle::FiguredBass {
+            let figures: Vec<String> = entries[index]
+                .text
+                .split_whitespace()
+                .map(str::to_owned)
+                .collect();
+            if figures.len() > 1 {
+                let template = entries[index].clone();
+                for (offset, figure) in figures.into_iter().enumerate() {
+                    if offset == 0 {
+                        entries[index].text = figure;
+                    } else {
+                        let mut value = template.clone();
+                        value.text = figure;
+                        entries.insert(index + offset, value);
+                    }
+                }
+            }
+        }
+        index += 1;
     }
     for pedal in measure.timed_pedals.iter().filter(|pedal| !pedal.hide_sign) {
         entries.push({
@@ -7854,7 +7902,8 @@ fn render_measure_text(
         }
     }
 
-    let mut used_figured_groups = vec![false; measure.figured_bass_groups.len()];
+    let mut used_figured_groups: Vec<Vec<usize>> =
+        vec![Vec::new(); measure.figured_bass_groups.len()];
     for ((text_index, styled), placement) in entries
         .into_iter()
         .enumerate()
@@ -7939,31 +7988,50 @@ fn render_measure_text(
                 };
             render_metronome_mark(body, mark, mark_x, y, size);
         }
-        let matching_figured_group = (styled.style == TextStyle::FiguredBass)
+        // Each figure of a group is its own entry; find the unused figure it shows.
+        let matching_figure = (styled.style == TextStyle::FiguredBass)
             .then(|| {
                 measure
                     .figured_bass_groups
                     .iter()
                     .enumerate()
-                    .find(|(index, group)| {
-                        !used_figured_groups[*index]
-                            && (group.position_beats - styled.position_beats.unwrap_or(0.0)).abs()
-                                < 1e-7
-                            && figured_bass_figures_display_text(&group.figures).as_deref()
-                                == Some(styled.text.as_str())
+                    .filter(|(_, group)| {
+                        (group.position_beats - styled.position_beats.unwrap_or(0.0)).abs() < 1e-7
+                    })
+                    .find_map(|(group_index, group)| {
+                        group
+                            .figures
+                            .iter()
+                            .enumerate()
+                            .find_map(|(figure_index, figure)| {
+                                (!used_figured_groups[group_index].contains(&figure_index)
+                                    && figured_bass_figures_display_text(std::slice::from_ref(
+                                        figure,
+                                    ))
+                                    .as_deref()
+                                        == Some(styled.text.as_str()))
+                                .then_some((group_index, figure_index))
+                            })
                     })
             })
             .flatten()
-            .map(|(index, group)| {
-                used_figured_groups[index] = true;
-                group
+            .map(|(group_index, figure_index)| {
+                used_figured_groups[group_index].push(figure_index);
+                let group = &measure.figured_bass_groups[group_index];
+                (group, &group.figures[figure_index])
             });
-        let figured_extends = matching_figured_group.map_or_else(
+        let matching_figured_group = matching_figure.map(|(group, _)| group);
+        let figured_extends = matching_figure.map_or_else(
             || {
                 measure.figured_bass_groups.is_empty()
-                    && measure.figured_bass.iter().any(|figure| figure.extender)
+                    && measure.figured_bass.iter().any(|figure| {
+                        figure.extender
+                            && figured_bass_figures_display_text(std::slice::from_ref(figure))
+                                .as_deref()
+                                == Some(styled.text.as_str())
+                    })
             },
-            |group| group.figures.iter().any(|figure| figure.extender),
+            |(_, figure)| figure.extender,
         );
         if styled.style == acorde_core::TextStyle::FiguredBass && figured_extends {
             let line_start = text_x

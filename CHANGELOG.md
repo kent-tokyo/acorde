@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- Figured bass prints the figures of one group as a column, read top to
+  bottom. They were joined into one row, so a 4/2 followed by a 6 read as
+  three figures on successive notes (Corelli op. 3 no. 3, a v21 print
+  holdout failure).
+- Every system of more than one staff opens with a line joining all its
+  staves, also when the parts form no group, as in a trio sonata exported as
+  four separate parts.
+- Measured print no longer squeezes every system to its ink minimum when the
+  page has room. It estimates how many systems the same number of pages
+  holds and lets the lines relax into them, so a 12/8 giga that filled a
+  quarter of its page with six crowded bars per line now uses eight systems
+  on the same page (Corelli op. 4 no. 4, a v21 failure).
+- Print parity: the v21 holdout cohort (24 inputs) rendered every input in
+  79 pages against Verovio 6.4.1's 95, with no text-collision candidates or
+  pitched-event differences, but failed gates 1 and 3 on the two Corelli
+  findings above.
 - `FinalPagePolicy::Balance` is now the default (also for the CLI's
   `--final-page-policy`): automatic pagination redistributes systems so the
   final page does not hold a single system, as in Grieg's "Salon" (a v20

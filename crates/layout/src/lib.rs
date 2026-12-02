@@ -31,12 +31,12 @@ pub use print::{
     PublicationImageResource, PublicationPageTemplate, PublicationSection, PublicationSpacer,
     PublicationTextAlignment, PublicationTextBlock, PublicationTextRole, SpanSegment,
     SystemAddress, SystemHeightPolicy, SystemLayout, SystemSpacing, break_measured_print_systems,
-    compute_measured_print_layout, compute_print_layout, compute_print_layout_for_view,
-    distribute_glyph_spacing, glyph_extents, paginate_measured_systems, resolve_glyph_collisions,
-    resolve_glyph_collisions_checked, resolve_glyph_collisions_constrained,
-    resolve_glyph_collisions_with_classes, resolve_glyph_horizontal_collisions,
-    resolve_glyph_horizontal_collisions_checked, resolve_glyph_horizontal_collisions_with_classes,
-    validate_glyph_placements,
+    break_measured_print_systems_relaxed, compute_measured_print_layout, compute_print_layout,
+    compute_print_layout_for_view, distribute_glyph_spacing, glyph_extents,
+    paginate_measured_systems, resolve_glyph_collisions, resolve_glyph_collisions_checked,
+    resolve_glyph_collisions_constrained, resolve_glyph_collisions_with_classes,
+    resolve_glyph_horizontal_collisions, resolve_glyph_horizontal_collisions_checked,
+    resolve_glyph_horizontal_collisions_with_classes, validate_glyph_placements,
 };
 
 use acorde_core::{HairpinKind, NotationSpanner, OttavaKind};

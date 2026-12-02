@@ -1,0 +1,41 @@
+{
+ "schema_version": 1,
+ "classification": "final v21 print holdout protocol; fixed before any v21 source is opened or rendered",
+ "fixed_on": "2026-12-02",
+ "selection": "benchmarks/print/parity-holdout-selection-v21.json",
+ "selection_sha256": "c347fa460f4deafca0ffc923c79674c852a6319ce88ee912e0ff797c0375e906",
+ "source_hash_receipt": "docs/archive/print-parity-holdout-source-hashes-v21.json (written by scripts/fetch_print_holdout.py at fetch time)",
+ "verovio": {
+  "package": "verovio",
+  "version": "6.4.1",
+  "page_width": 2100,
+  "page_height": 2970,
+  "page_margin_top": 160,
+  "page_margin_bottom": 160,
+  "page_margin_left": 140,
+  "page_margin_right": 140,
+  "layout": "default automatic breaks",
+  "script": "scripts/export_verovio_pages.mjs"
+ },
+ "acorde": {
+  "strategy": "measured",
+  "paper": "A4",
+  "margin_top_mm": 16.0,
+  "margin_bottom_mm": 16.0,
+  "margin_left_mm": 14.0,
+  "margin_right_mm": 14.0,
+  "staff_space_mm": 1.8,
+  "measures_per_system": 8,
+  "font": "crates/pdf/tests/fixtures/Tuffy.ttf",
+  "examples": [
+   "print_mxl",
+   "measured_print"
+  ]
+ },
+ "shared_input": "Prepared once by scripts/prepare_print_holdout.py on Linux with PRINT_HOLDOUT_PARTS=xml, PRINT_BREAKS=stripped and PRINT_HOLDOUT_MSCORE_FORCE=1 (MuseScore -f, so files saved by later MuseScore 3 releases convert): DCMLab MSCX converted by MuseScore 3.2.3 (Ubuntu musescore3), MXL unpacked, a part group input is the selected <part> of the source MusicXML (for a DCMLab MSCX movement, of MuseScore's export of the whole movement; the part is the first eight selection-rank hex digits modulo that export's part count) with the other parts removed, and encoded system/page breaks are removed so both engines choose their own breaks. Acorde does not prepare any input.",
+ "evaluator": "scripts/evaluate_print_holdout.py",
+ "gate": "docs/engraving-parity.md gates 1-3 on every input: no unexplained omitted or wrong essential marks, no page-edge clipping or confirmed reading-obstructing collisions; staff space and typography floors hold; per-page assistant review finds no unresolved material Acorde disadvantage. Page and system counts are reported per score and per group against Verovio. Gate 4 (native/WASM agreement, three-OS tests, performance) is reported separately.",
+ "run_rule": "Freeze candidate binaries, font, source and shared-input hashes first (scripts/freeze_print_holdout.py). Run once. Outputs are not inspected while algorithms change. Report pass or fail; on fail the cohort retires to development and any later claim needs a disjoint cohort.",
+ "status": "run once on 2026-12-02 (freeze docs/archive/print-parity-holdout-v21-freeze.json at 455915a). FAILED gate 1 and gate 3. Chamber op03n03d (Corelli op. 3 no. 3, iv): the continuo's two-figure groups are printed in one row, so the 4/2 at m. 4 followed by a 6 reads as three figures (4, 2, 6) on successive notes, and the 5/4 at m. 5 as 5 then 4; the same affects every multi-figure group in the chamber inputs. Part op04n04d (Corelli op. 4 no. 4, Giga, 12/8): measured breaking squeezed six bars into each of five systems, filling the top quarter of the page with crowded rests and two-note slurs flattened to carets, where Verovio uses nine systems on the same single page. Also recorded: systems of ungrouped parts (the Corelli chamber inputs, the Beethoven sonatas exported as two parts) have no line joining their staves at the left edge, and Franz op. 25 no. 5 takes 3 pages (2+2+3 systems after final-page balancing) against Verovio's 2 because its lyric clearances allow three bars per system where Verovio prints four. The per-page review stopped after these findings. Acorde rendered all 24 inputs with no text/notation or text/text candidates and no pitched-event audit differences, and used 79 pages against Verovio 6.4.1's 95 (more pages only on vocal lc6813842, 3/2). Cohort retired to development.",
+ "failure_rule": "Every selected input counts. An input that Acorde cannot import or render, including one whose shared MuseScore conversion is defective, is an Acorde failure for this run; nothing is excluded after the freeze."
+}
