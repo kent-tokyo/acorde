@@ -4149,3 +4149,56 @@ fn marks_between_staves_clear_a_beam_joining_them() {
         }
     }
 }
+
+#[test]
+fn long_cross_staff_slur_clears_the_notes_it_climbs_over() {
+    // Debussy, Étude "pour les huit doigts" bar 34: a slur from a lower-staff note over
+    // a run that climbs above the upper staff was held to a short bow and drawn through
+    // the high noteheads.
+    let score =
+        acorde_io::parse_musicxml(include_str!("fixtures/cross_staff_long_slur.musicxml")).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-slur"))
+        .expect("the slur is drawn");
+    let dy = translated_y(slur);
+    let v: Vec<f32> = slur
+        .attribute("d")
+        .unwrap()
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let ((x0, y0), (cx, cy), (x2, y2)) = ((v[0], v[1] + dy), (v[2], v[3] + dy), (v[4], v[5] + dy));
+    assert!((cx - (x0 + x2) / 2.0).abs() < 0.01);
+    let curve_at = |x: f32| {
+        let t = (x - x0) / (x2 - x0);
+        (1.0 - t).powi(2) * y0 + 2.0 * t * (1.0 - t) * cy + t * t * y2
+    };
+    let mut checked = 0;
+    for head in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-notehead"))
+    {
+        let attr = |name: &str| head.attribute(name).unwrap().parse::<f32>().unwrap();
+        let (x, y, rx, ry) = (
+            attr("cx"),
+            attr("cy") + translated_y(head),
+            attr("rx"),
+            attr("ry"),
+        );
+        if x - rx <= x0 || x + rx >= x2 {
+            continue;
+        }
+        checked += 1;
+        for edge in [x - rx, x, x + rx] {
+            assert!(
+                curve_at(edge) < y - ry,
+                "the slur at {edge} (y {}) crosses the notehead at ({x}, {y})",
+                curve_at(edge)
+            );
+        }
+    }
+    assert!(checked >= 6, "only {checked} noteheads lie under the slur");
+}
