@@ -4037,3 +4037,115 @@ fn words_over_a_lower_staff_clear_its_rising_slur() {
     }
     assert!(checked > 0, "no slur passes under \"dolce\"");
 }
+
+#[test]
+fn marks_between_staves_clear_a_beam_joining_them() {
+    // A kneed beam moves by half of any change in the gap between the staves it
+    // joins. The gap must grow until the ottava hung over it clears the upper
+    // staff, and the wedge under it clears the beam, without moving them off it.
+    let score =
+        acorde_io::parse_musicxml(include_str!("fixtures/cross_staff_gap_marks.musicxml")).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let upper_bottom = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-staff"))
+        .unwrap()
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse::<f32>().unwrap())
+        .fold(f32::NEG_INFINITY, f32::max);
+    let space = 1.8 * 4.0;
+    let beams: Vec<(f32, f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-beam"))
+        .map(|beam| {
+            let v: Vec<f32> = beam
+                .attribute("points")
+                .unwrap()
+                .split(|c: char| c == ',' || c.is_whitespace())
+                .filter_map(|v| v.parse().ok())
+                .collect();
+            let dy = translated_y(beam);
+            let (xs, ys): (Vec<f32>, Vec<f32>) = v.chunks(2).map(|p| (p[0], p[1] + dy)).unzip();
+            (
+                xs.iter().copied().fold(f32::INFINITY, f32::min),
+                xs.iter().copied().fold(f32::NEG_INFINITY, f32::max),
+                ys.iter().copied().fold(f32::INFINITY, f32::min),
+                ys.iter().copied().fold(f32::NEG_INFINITY, f32::max),
+            )
+        })
+        .collect();
+    assert!(!beams.is_empty());
+    for &(.., top, _) in &beams {
+        assert!(
+            top > upper_bottom + 0.5 * space,
+            "a beam at {top} touches the upper staff ending at {upper_bottom}"
+        );
+    }
+    let label = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("8va"))
+        .unwrap();
+    let origin: Vec<f32> = label
+        .descendants()
+        .find_map(|n| n.attribute("transform"))
+        .unwrap()
+        .trim_start_matches("matrix(")
+        .trim_end_matches(')')
+        .split_whitespace()
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let size: f32 = label.attribute("data-font-size").unwrap().parse().unwrap();
+    let ink = TextFont::new(FONT, 0)
+        .unwrap()
+        .measure("8va", size)
+        .unwrap();
+    let (x, y) = (origin[4], origin[5] + translated_y(label));
+    let (left, right, top, bottom) = (
+        x + ink.left_mm,
+        x + ink.right_mm,
+        y + ink.top_mm,
+        y + ink.bottom_mm,
+    );
+    assert!(
+        top > upper_bottom + 0.25 * space,
+        "the ottava label at {top} touches the upper staff ending at {upper_bottom}"
+    );
+    for &(l, r, beam_top, _) in &beams {
+        if l < right && r > left {
+            assert!(
+                bottom < beam_top,
+                "the ottava label reaching {bottom} overlaps a beam at {beam_top}"
+            );
+        }
+    }
+    let hairpin = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-hairpin"))
+        .unwrap();
+    let v: Vec<f32> = hairpin
+        .attribute("d")
+        .unwrap()
+        .split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let dy = translated_y(hairpin);
+    let (xs, ys): (Vec<f32>, Vec<f32>) = v.chunks(2).map(|p| (p[0], p[1] + dy)).unzip();
+    let (left, right) = (
+        xs.iter().copied().fold(f32::INFINITY, f32::min),
+        xs.iter().copied().fold(f32::NEG_INFINITY, f32::max),
+    );
+    let (top, bottom) = (
+        ys.iter().copied().fold(f32::INFINITY, f32::min),
+        ys.iter().copied().fold(f32::NEG_INFINITY, f32::max),
+    );
+    for &(l, r, beam_top, beam_bottom) in &beams {
+        if l < right && r > left {
+            assert!(
+                bottom < beam_top || top > beam_bottom,
+                "the wedge {top}..{bottom} crosses a beam {beam_top}..{beam_bottom}"
+            );
+        }
+    }
+}
