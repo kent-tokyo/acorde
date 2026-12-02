@@ -2007,8 +2007,54 @@ fn structured_figured_bass_is_rendered_once() {
     ];
 
     let svg = render_svg(&score, &opts()).unwrap();
-    assert_eq!(svg.matches(">b6 4</text>").count(), 1);
-    assert_eq!(svg.matches("acorde-measure-text-figured-bass").count(), 1);
+    // One group, two figures: each is drawn once, the second under the first.
+    assert_eq!(svg.matches(">b6</text>").count(), 1, "{svg}");
+    assert_eq!(svg.matches(">4</text>").count(), 1, "{svg}");
+    assert_eq!(svg.matches("acorde-measure-text-figured-bass").count(), 2);
+    let figures = figured_bass_positions(&svg);
+    assert!((figures[0].0 - figures[1].0).abs() < 0.1, "{figures:?}");
+    assert!(figures[1].1 > figures[0].1, "{figures:?}");
+}
+
+fn figured_bass_positions(svg: &str) -> Vec<(f32, f32)> {
+    svg.split(r#"class="acorde-measure-text acorde-measure-text-figured-bass" x=""#)
+        .skip(1)
+        .map(|text| {
+            let x = text.split('"').next().unwrap().parse().unwrap();
+            let y = text
+                .split(r#"y=""#)
+                .nth(1)
+                .unwrap()
+                .split('"')
+                .next()
+                .unwrap()
+                .parse()
+                .unwrap();
+            (x, y)
+        })
+        .collect()
+}
+
+#[test]
+fn figures_of_one_musicxml_group_stand_in_a_column() {
+    // Corelli op. 3 no. 3, iv, continuo m. 4: a 4/2 chord then a 6. Printed in one row the
+    // three figures read as 4, 2 and 6 on successive notes.
+    let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Bass</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><figured-bass><figure><figure-number>4</figure-number></figure><figure><figure-number>2</figure-number></figure></figured-bass><note><pitch><step>F</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note><figured-bass><figure><figure-number>6</figure-number></figure></figured-bass><note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let svg = render_svg(&score, &opts()).unwrap();
+    assert!(!svg.contains(">4 2</text>"), "{svg}");
+    let figures = figured_bass_positions(&svg);
+    assert_eq!(figures.len(), 3, "{svg}");
+    let (four, two, six) = (figures[0], figures[1], figures[2]);
+    assert!(
+        (four.0 - two.0).abs() < 0.1,
+        "2 must stand under 4: {figures:?}"
+    );
+    assert!(two.1 > four.1, "2 must stand under 4: {figures:?}");
+    assert!(
+        six.0 > four.0 + 1.0,
+        "6 belongs to the next note: {figures:?}"
+    );
 }
 
 #[test]
@@ -6822,4 +6868,51 @@ fn abc_voice_groups_render_brace_bracket_and_shared_staff() {
     assert_eq!(svg.matches("acorde-part-bracket").count(), 1);
     assert_eq!(choir.parts[0].staves[0].measures[0].voices[1].len(), 1);
     assert_well_formed_xml(&svg);
+}
+
+#[test]
+fn a_system_of_ungrouped_parts_opens_with_one_joining_line() {
+    // Corelli trio sonatas arrive as four parts with no part group. Each system still
+    // needs one line at its left edge joining all staves, or its staves read as separate
+    // systems.
+    let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Violin</part-name></score-part><score-part id="P2"><part-name>Bass</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note></measure></part><part id="P2"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let svg = render_svg(&score, &opts()).unwrap();
+    assert_eq!(svg.matches("acorde-system-barline").count(), 1, "{svg}");
+    let line = svg
+        .split(r#"class="acorde-system-barline""#)
+        .nth(1)
+        .unwrap();
+    let attr = |name: &str| -> f32 {
+        line.split(&format!(r#"{name}=""#))
+            .nth(1)
+            .unwrap()
+            .split('"')
+            .next()
+            .unwrap()
+            .parse()
+            .unwrap()
+    };
+    let staff_ys: Vec<f32> = svg
+        .split(r#"class="acorde-staff-line""#)
+        .skip(1)
+        .map(|line| {
+            line.split(r#"y1=""#)
+                .nth(1)
+                .unwrap()
+                .split('"')
+                .next()
+                .unwrap()
+                .parse()
+                .unwrap()
+        })
+        .collect();
+    let top = staff_ys.iter().copied().fold(f32::INFINITY, f32::min);
+    let bottom = staff_ys.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    assert!((attr("y1") - top).abs() < 0.1, "{line}");
+    assert!((attr("y2") - bottom).abs() < 0.1, "{line}");
+
+    let single = acorde_core::Score::new("one staff", 120, 4, 4, 0, 1);
+    let svg = render_svg(&single, &opts()).unwrap();
+    assert!(!svg.contains("acorde-system-barline"));
 }

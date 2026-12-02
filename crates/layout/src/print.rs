@@ -662,9 +662,9 @@ pub enum PageNumbering {
 #[non_exhaustive]
 pub enum FinalPagePolicy {
     /// Preserve the configured page capacity, even when the final page is short.
-    #[default]
     AllowSingleSystem,
     /// Redistribute automatically paginated systems as evenly as possible across pages.
+    #[default]
     Balance,
 }
 
@@ -1139,7 +1139,7 @@ impl Default for PrintConfig {
             notation_break_policy: NotationBreakPolicy::Preserve,
             systems_per_page: None,
             page_numbering: PageNumbering::OneBased,
-            final_page_policy: FinalPagePolicy::AllowSingleSystem,
+            final_page_policy: FinalPagePolicy::Balance,
             color_policy: PrintColorPolicy::Monochrome,
             crop_mark_policy: CropMarkPolicy::None,
             glyph_resources: GlyphResourcePolicy::BuiltInVector,
@@ -3275,6 +3275,28 @@ pub fn break_measured_print_systems(
     config: &PrintConfig,
     measurements: &PrintMeasurements,
 ) -> Result<Vec<crate::RowLayout>, MeasuredPrintError> {
+    break_measured_print_systems_with(score, config, measurements, false)
+}
+
+/// Like [`break_measured_print_systems`], but when the fewest systems would squeeze
+/// their lines while the pages they need have room for more, let the lines relax into
+/// the systems that `measurements.system_height_mm` suggests those pages hold. The
+/// estimate can be wrong; a caller that paginates should keep these breaks only when
+/// they need no more pages than the fewest systems.
+pub fn break_measured_print_systems_relaxed(
+    score: &Score,
+    config: &PrintConfig,
+    measurements: &PrintMeasurements,
+) -> Result<Vec<crate::RowLayout>, MeasuredPrintError> {
+    break_measured_print_systems_with(score, config, measurements, true)
+}
+
+fn break_measured_print_systems_with(
+    score: &Score,
+    config: &PrintConfig,
+    measurements: &PrintMeasurements,
+    relax: bool,
+) -> Result<Vec<crate::RowLayout>, MeasuredPrintError> {
     use crate::{BreakConstraint, SpacingError};
     let layout_score = score_for_part_layout(score, config.part_layout)?;
     let (page_width, page_height, _) = validate_print_config(config)?;
@@ -3371,16 +3393,47 @@ pub fn break_measured_print_systems(
         .iter()
         .map(|&i| measurements.headers_mm[i])
         .collect::<Vec<_>>();
-    let systems = crate::spacing::break_measured_systems_with_columns(
-        &widths,
-        &headers,
-        &constraints,
-        content_width,
-        content_width,
-        config.measures_per_system.max(1),
-        first_capacity.unwrap_or(config.measures_per_system).max(1),
-        &columns,
-    )?;
+    let solve = |line_penalty| {
+        crate::spacing::break_measured_systems_with_columns(
+            &widths,
+            &headers,
+            &constraints,
+            content_width,
+            content_width,
+            config.measures_per_system.max(1),
+            first_capacity.unwrap_or(config.measures_per_system).max(1),
+            &columns,
+            line_penalty,
+        )
+    };
+    let mut systems = solve(None)?;
+    // The fewest systems can squeeze every line to its ink minimum while the last page
+    // stays mostly empty. Estimate how many systems the same number of pages holds and
+    // let the lines relax into that many, so spacing improves without adding a page.
+    let fill = 0.85 * f64::from(content_height);
+    let system_height = f64::from(measurements.system_height_mm);
+    if relax && system_height > 0.0 && fill > system_height {
+        let fewest = systems.len();
+        let pages = (fewest as f64 * system_height / fill).ceil().max(1.0);
+        let budget = ((pages * fill / system_height).floor() as usize).saturating_sub(1);
+        if budget > fewest {
+            let (mut low, mut high) = (0.0_f64, 64.0_f64);
+            let mut best = None;
+            for _ in 0..24 {
+                let penalty = (low + high) / 2.0;
+                let candidate = solve(Some(penalty))?;
+                if candidate.len() <= budget {
+                    best = Some(candidate);
+                    high = penalty;
+                } else {
+                    low = penalty;
+                }
+            }
+            if let Some(best) = best {
+                systems = best;
+            }
+        }
+    }
     let rows = systems
         .iter()
         .map(|system| crate::RowLayout {
@@ -4296,6 +4349,43 @@ mod tests {
     }
 
     #[test]
+    fn measured_breaks_relax_squeezed_lines_when_the_page_has_room() {
+        // Twelve measures whose minimums fit six to a line but whose preferred widths
+        // fit three: two squeezed systems would leave the page almost empty.
+        let score = score_with_measures(12);
+        let config = PrintConfig {
+            measures_per_system: 8,
+            ..PrintConfig::default()
+        };
+        let measurements = PrintMeasurements {
+            measures: vec![
+                crate::MeasuredSpacing {
+                    minimum_mm: 25.0,
+                    preferred_mm: 55.0,
+                };
+                12
+            ],
+            headers_mm: vec![10.0; 12],
+            system_height_mm: 20.0,
+        };
+        let fewest = break_measured_print_systems(&score, &config, &measurements).unwrap();
+        assert_eq!(fewest.len(), 2, "{fewest:?}");
+        let rows = break_measured_print_systems_relaxed(&score, &config, &measurements).unwrap();
+        assert!(rows.len() > 2, "{rows:?}");
+        assert!(
+            rows.iter().all(|row| row.measure_indices.len() <= 4),
+            "{rows:?}"
+        );
+        // A page-filling score keeps its fewest systems: relaxing must not add a page.
+        let tall = PrintMeasurements {
+            system_height_mm: 120.0,
+            ..measurements
+        };
+        let rows = break_measured_print_systems_relaxed(&score, &config, &tall).unwrap();
+        assert_eq!(rows.len(), 2, "{rows:?}");
+    }
+
+    #[test]
     fn measured_pagination_uses_each_system_height_without_shrinking() {
         let score = score_with_measures(3);
         let rows = (0..3)
@@ -4303,7 +4393,11 @@ mod tests {
                 measure_indices: vec![i],
             })
             .collect::<Vec<_>>();
-        let config = PrintConfig::default();
+        // Fill pages to capacity; balancing is covered separately.
+        let config = PrintConfig {
+            final_page_policy: FinalPagePolicy::AllowSingleSystem,
+            ..PrintConfig::default()
+        };
         let result =
             paginate_measured_systems(&score, &config, &rows, &[100.0, 150.0, 80.0]).unwrap();
         assert_eq!(result.pages.len(), 2);

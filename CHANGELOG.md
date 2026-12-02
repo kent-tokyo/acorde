@@ -14,6 +14,62 @@
   Bach chorales they agree with music21 10.5.2 on all 4,980 slices (with and
   without secondary dominants) and all 266 parts.
 
+- A cue note written as a member of a full-size chord (`<cue/>` with
+  `<chord/>`) keeps its cue size: it is imported as a cue note of the same
+  written voice at the chord's onset, stands in the chord's column and keeps
+  its tie. It was printed at full size as part of the chord (Chaminade,
+  "Fleur jetée", a v22 print holdout failure).
+- Measured print no longer indents a whole system for a word drawn far left
+  of its measure, since the word is kept inside its measure anyway (Handel,
+  "The Harmonious Blacksmith" Aria, where the tempo words indented the first
+  system by about 26 mm).
+- A dashed "cresc. - - -" stays level with its word and breaks around the
+  stems and flags of another voice instead of running through them.
+- Print parity: the v22 holdout cohort (24 inputs) rendered every input in
+  82 pages against Verovio 6.4.1's 95, with no text-collision candidates, but
+  failed gate 1 on the Chaminade cue note above.
+
+- Figured bass prints the figures of one group as a column, read top to
+  bottom. They were joined into one row, so a 4/2 followed by a 6 read as
+  three figures on successive notes (Corelli op. 3 no. 3, a v21 print
+  holdout failure).
+- Every system of more than one staff opens with a line joining all its
+  staves, also when the parts form no group, as in a trio sonata exported as
+  four separate parts.
+- Measured print no longer squeezes every system to its ink minimum when the
+  page has room. It estimates how many systems the same number of pages
+  holds and lets the lines relax into them, so a 12/8 giga that filled a
+  quarter of its page with six crowded bars per line now uses eight systems
+  on the same page (Corelli op. 4 no. 4, a v21 failure).
+- Print parity: the v21 holdout cohort (24 inputs) rendered every input in
+  79 pages against Verovio 6.4.1's 95, with no text-collision candidates or
+  pitched-event differences, but failed gates 1 and 3 on the two Corelli
+  findings above.
+- `FinalPagePolicy::Balance` is now the default (also for the CLI's
+  `--final-page-policy`): automatic pagination redistributes systems so the
+  final page does not hold a single system, as in Grieg's "Salon" (a v20
+  print holdout failure). Set `FinalPagePolicy::AllowSingleSystem` to fill
+  every page to capacity as before.
+- Measured print continues a dashed "cresc. - - -" from the word's placed
+  position, below any noteheads it passes and before the next word, instead
+  of at the start note's depth through notes and slurs (Handel, "The
+  Harmonious Blacksmith" variations 1 and 5, a v20 failure).
+
+- MusicXML import applies a key change to every staff of a part. Only the
+  first staff took the new key, so a piano's lower staff kept the old key
+  signature after a modulation and opened with the score's last key (Grieg,
+  Lyric Pieces op. 12 no. 6, a v20 print holdout failure).
+- Print parity: the v20 holdout cohort (24 inputs) rendered every input in
+  79 pages against Verovio 6.4.1's 92, with no text-collision candidates, but
+  failed gates 1 and 2: the key-signature import above, dashed "dim." and
+  "cresc." extensions drawn through noteheads and slurs in two Handel
+  variations (open), and a one-system final page in Grieg's "Salon" (open).
+- Measured print sizes the gap between a piano's staves by the beams and
+  stems that join them, so an ottava or hairpin hung between the staves
+  clears both the staff lines and the beams, and draws long slurs over runs
+  that climb from the lower staff above the upper one clear of the high
+  noteheads (Debussy, Étude "pour les huit doigts", bar 34, a v19 failure).
+
 ## 3.0.0 - 2026-12-02
 
 Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extensible-public-types-and-experimental-arrangement-apis).

@@ -1475,6 +1475,8 @@ pub(crate) fn resolve(
             ));
         }
         let mut placed: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
+        // Placed expression words ("cresc.", "dim."), for the dashed lines that continue them.
+        let mut words: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
         // Tuplet digits and brackets must clear the final slur curves, including
         // curves connecting the two staves of a keyboard part. Place these before
         // directions/hairpins so subsequent marks see their final ink bounds.
@@ -2372,6 +2374,19 @@ pub(crate) fn resolve(
                 y + metrics.top_mm,
                 y + metrics.bottom_mm,
             ));
+            if text
+                .attribute("class")
+                .is_some_and(|c| c.contains("acorde-measure-text-expression"))
+            {
+                words.push((
+                    row,
+                    staff,
+                    left,
+                    right,
+                    y + metrics.top_mm,
+                    y + metrics.bottom_mm,
+                ));
+            }
             above[row][staff] =
                 above[row][staff].max((tops[row][staff] - y - metrics.top_mm) / SPACE + 0.45);
             below[row][staff] =
@@ -2395,6 +2410,110 @@ pub(crate) fn resolve(
                     ),
                 ));
             }
+        }
+        // A dashed line continuing a word ("cresc. - - -") is drawn from its note at a fixed
+        // depth, which can run through notes the word itself was moved clear of. Continue it
+        // from the word's placed middle instead, below any noteheads it passes over.
+        for line in doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-dashes"))
+        {
+            let coordinate = |name: &str| {
+                line.attribute(name)
+                    .and_then(|v| v.parse::<f32>().ok())
+                    .filter(|v| v.is_finite())
+                    .ok_or(Error::InvalidGeneratedGeometry)
+            };
+            let (x1, y1, x2) = (coordinate("x1")?, coordinate("y1")?, coordinate("x2")?);
+            let Some(&(row, staff, _, right, top, bottom)) = words
+                .iter()
+                .filter(|&&(_, _, left, right, top, bottom)| {
+                    left < x1 + 12.0 * SPACE
+                        && left < x2
+                        && right > x1 - 4.0 * SPACE
+                        && (top + bottom) / 2.0 > y1 - 6.0 * SPACE
+                        && (top + bottom) / 2.0 < y1 + 6.0 * SPACE
+                })
+                .min_by(|a, b| (x1 - a.2).abs().total_cmp(&(x1 - b.2).abs()))
+            else {
+                continue;
+            };
+            let mut start = right + 0.5 * SPACE;
+            let middle = (top + bottom) / 2.0;
+            let y = if middle > bottoms[row][staff] {
+                note_bounds
+                    .iter()
+                    .filter(|&&(r, s, l, h, _, _)| r == row && s == staff && h > start && l < x2)
+                    .map(|&(.., b)| b + 0.5 * SPACE)
+                    .fold(middle, f32::max)
+            } else {
+                note_bounds
+                    .iter()
+                    .filter(|&&(r, s, l, h, _, _)| r == row && s == staff && h > start && l < x2)
+                    .map(|&(.., t, _)| t - 0.5 * SPACE)
+                    .fold(middle, f32::min)
+            };
+            // Other words at that height ("cresc. sosten. - - -") come before the line;
+            // one further on ends it.
+            let mut end = x2;
+            let mut others: Vec<_> = placed
+                .iter()
+                .filter(|&&(r, _, l, h, t, b)| {
+                    r == row && t < y + 0.2 * SPACE && b > y - 0.2 * SPACE && h > start && l < end
+                })
+                .collect();
+            others.sort_by(|a, b| a.2.total_cmp(&b.2));
+            for &&(_, _, l, h, _, _) in &others {
+                if h <= start || l >= end {
+                    continue;
+                }
+                if l < start + 3.0 * SPACE {
+                    start = h + 0.5 * SPACE;
+                } else {
+                    end = l - 0.5 * SPACE;
+                }
+            }
+            if end - start < SPACE {
+                // The word already says it; a line too short to read is left out.
+                replacements.push((line.range(), String::new()));
+                continue;
+            }
+            // The line stays level with its word; a stem hanging through that height
+            // (a lower voice's down-stem) interrupts it rather than being crossed.
+            let mut crossings: Vec<f32> = stems
+                .iter()
+                .filter(|&&(r, s, x, top, bottom)| {
+                    r == row && s == staff && x > start && x < end && top < y && bottom > y
+                })
+                .map(|&(.., x, _, _)| x)
+                .collect();
+            crossings.sort_by(f32::total_cmp);
+            let mut segments = Vec::new();
+            let mut from = start;
+            for x in crossings {
+                if x - 0.4 * SPACE - from >= 0.5 * SPACE {
+                    segments.push((from, x - 0.4 * SPACE));
+                }
+                // A flag hangs to the right of its stem.
+                from = from.max(x + 1.2 * SPACE);
+            }
+            if end - from >= 0.5 * SPACE {
+                segments.push((from, end));
+            }
+            let attribute = |name: &str| line.attribute(name).unwrap_or_default();
+            let moved: String = segments
+                .iter()
+                .map(|&(start, end)| {
+                    format!(
+                        "<line class=\"acorde-dashes\" data-acorde-span-id=\"{}\" x1=\"{start:.2}\" y1=\"{y:.2}\" x2=\"{end:.2}\" y2=\"{y:.2}\" stroke=\"{}\" stroke-width=\"{}\" stroke-dasharray=\"{}\"/>",
+                        crate::render::escape_xml(attribute("data-acorde-span-id")),
+                        attribute("stroke"),
+                        attribute("stroke-width"),
+                        attribute("stroke-dasharray"),
+                    )
+                })
+                .collect();
+            replacements.push((line.range(), moved));
         }
         for &ink in &placed {
             // A mark resting on ink that moves with a gap, rather than on its staff or

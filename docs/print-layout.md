@@ -29,8 +29,9 @@ non-finite geometry, and invalid page metadata are rejected.
 
 Explicit system/page breaks are preserved. Keep-together ranges and notation-aware repeat/volta
 policies either fit a system/page or return a typed error; they are never silently split.
-Multirests retain their underlying physical extent. `FinalPagePolicy::Balance` balances automatic
-pagination, but does not override explicit breaks. Extracted-part layout is an explicit view and
+Multirests retain their underlying physical extent. `FinalPagePolicy::Balance`, the default,
+balances automatic pagination so a final page does not hold a single system; it does not
+override explicit breaks. `FinalPagePolicy::AllowSingleSystem` keeps the configured page capacity. Extracted-part layout is an explicit view and
 does not mutate the score.
 The configured system height and any explicit systems-per-page request must fit the usable page
 height. Persisted layouts reject systems that overlap or extend beyond the physical page instead
