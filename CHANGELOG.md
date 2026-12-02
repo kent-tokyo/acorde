@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- MusicXML import applies a key change to every staff of a part. Only the
+  first staff took the new key, so a piano's lower staff kept the old key
+  signature after a modulation and opened with the score's last key (Grieg,
+  Lyric Pieces op. 12 no. 6, a v20 print holdout failure).
+- Print parity: the v20 holdout cohort (24 inputs) rendered every input in
+  79 pages against Verovio 6.4.1's 92, with no text-collision candidates, but
+  failed gates 1 and 2: the key-signature import above, dashed "dim." and
+  "cresc." extensions drawn through noteheads and slurs in two Handel
+  variations (open), and a one-system final page in Grieg's "Salon" (open).
+- Measured print sizes the gap between a piano's staves by the beams and
+  stems that join them, so an ottava or hairpin hung between the staves
+  clears both the staff lines and the beams, and draws long slurs over runs
+  that climb from the lower staff above the upper one clear of the high
+  noteheads (Debussy, Étude "pour les huit doigts", bar 34, a v19 failure).
+
 ## 3.0.0 - 2026-12-02
 
 Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extensible-public-types-and-experimental-arrangement-apis).

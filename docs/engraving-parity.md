@@ -10,13 +10,15 @@ Verovio.
 
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
-inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18 and v19 (24 inputs each; all
-2026-12-01) failed their frozen runs and are now development data. The v19 cohort was run once:
-all 24 inputs rendered, but in a cross-staff passage of Debussy's "Pour les huit doigts" an "8va"
-mark sat on a staff line, a slur crossed noteheads and a diminuendo crossed stems, so it failed
-gate 2. Acorde used 112 pages against Verovio 6.4.1's 134. See
-[the v19 protocol](../benchmarks/print/parity-holdout-protocol-v19.json) and
-[its evaluation](archive/print-parity-holdout-v19-evaluation.json); earlier failed runs are in
+inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
+2026-12-01) and v20 (24 inputs, 2026-12-02) failed their frozen runs and are now development
+data. The v20 cohort was run once: all 24 inputs rendered with no text-collision candidates, but
+the lower staff of Grieg's "Norsk" kept its old key signature after the part changed key (gate
+1), the dashed extensions of "dim." and "cresc." in two Handel variations ran through noteheads
+and slurs, and Grieg's "Salon" ended on a one-system page (gate 2). Acorde used 79 pages against
+Verovio 6.4.1's 92. See [the v20 protocol](../benchmarks/print/parity-holdout-protocol-v20.json)
+and [its evaluation](archive/print-parity-holdout-v20-evaluation.json); earlier failed runs are in
+[v19](archive/print-parity-holdout-v19-evaluation.json),
 [v18](archive/print-parity-holdout-v18-evaluation.json),
 [v17](archive/print-parity-holdout-v17-evaluation.json),
 [v16](archive/print-parity-holdout-v16-evaluation.json),

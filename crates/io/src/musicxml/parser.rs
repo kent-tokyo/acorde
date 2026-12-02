@@ -5189,12 +5189,16 @@ fn pad_declared_staff_measures(part: &mut Part) {
             measure.voices[0].clear();
             staff.measures.push(measure);
         }
-        // Time signatures and bar lengths belong to the whole part: a staff whose bar was
-        // created before the part's <time> change must not keep the old meter.
+        // Time signatures, key signatures and bar lengths belong to the whole part: a staff
+        // whose bar was created before the part's <time> or <key> change must not keep the old
+        // meter or key, and a lower staff must not fall back to the score's last key.
         for (index, measure) in staff.measures.iter_mut().enumerate() {
             let Some(source) = first.measures.get(index) else {
                 break;
             };
+            if measure.key_sig.is_none() && source.key_sig.is_some() {
+                measure.key_sig = source.key_sig.clone();
+            }
             if measure.time_sig.is_none() && source.time_sig.is_some() {
                 measure.time_sig = source.time_sig.clone();
                 measure.time_sig_hidden = source.time_sig_hidden;
