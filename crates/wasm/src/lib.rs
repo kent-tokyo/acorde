@@ -1238,6 +1238,52 @@ pub fn analyze_voice_leading_quartets(score_json: &str) -> Result<String, JsValu
         .map_err(|error| js_err(format!("voice-leading serialization failed: {error}")))
 }
 
+/// Read every sounding slice as a Roman numeral as JSON.
+///
+/// `key` is a key name such as `f# minor` (empty for the Aarden-Essen
+/// estimate of the whole score); `local_radius` ≥ 0 estimates a key per
+/// measure instead and is ignored when `key` is given. The result has the
+/// same `score_fingerprint` and `roman_numerals` fields as the
+/// `acorde analyze-roman` CLI command.
+#[wasm_bindgen]
+pub fn analyze_roman_numerals(
+    score_json: &str,
+    key: &str,
+    local_radius: i32,
+    prefer_secondary_dominants: bool,
+) -> Result<String, JsValue> {
+    use acorde_analysis::{RomanKeySource, SpelledKey};
+    let source = if !key.trim().is_empty() {
+        RomanKeySource::Fixed(
+            SpelledKey::parse(key).ok_or_else(|| js_err(format!("unrecognized key name: {key}")))?,
+        )
+    } else if let Ok(radius) = usize::try_from(local_radius) {
+        RomanKeySource::Local(radius)
+    } else {
+        RomanKeySource::Global
+    };
+    let score = validated_score_from_json(score_json)?;
+    let report = serde_json::json!({
+        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+        "roman_numerals": acorde_analysis::analyze_roman_numerals(&score, &source, prefer_secondary_dominants),
+    });
+    serde_json::to_string(&report)
+        .map_err(|error| js_err(format!("roman numeral serialization failed: {error}")))
+}
+
+/// Melodic profile of every part and staff as JSON, with the same
+/// `score_fingerprint` and `melodies` fields as `acorde analyze-melody`.
+#[wasm_bindgen]
+pub fn analyze_melody(score_json: &str) -> Result<String, JsValue> {
+    let score = validated_score_from_json(score_json)?;
+    let report = serde_json::json!({
+        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+        "melodies": acorde_analysis::analyze_melody(&score),
+    });
+    serde_json::to_string(&report)
+        .map_err(|error| js_err(format!("melodic profile serialization failed: {error}")))
+}
+
 /// Rank all major/minor keys in a score by the Aarden-Essen profile.
 ///
 /// The returned JSON is an array of `KeyEstimate` objects. This opt-in route

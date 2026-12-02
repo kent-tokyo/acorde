@@ -1,0 +1,429 @@
+{
+ "music21": "10.5.2",
+ "prefer_secondary_dominants": true,
+ "files": [
+  {
+   "path": "bwv1.6.musicxml",
+   "music21": 143,
+   "acorde": 143,
+   "agree": 143,
+   "first_differences": []
+  },
+  {
+   "path": "bwv10.7.musicxml",
+   "music21": 67,
+   "acorde": 67,
+   "agree": 67,
+   "first_differences": []
+  },
+  {
+   "path": "bwv101.7.musicxml",
+   "music21": 62,
+   "acorde": 62,
+   "agree": 62,
+   "first_differences": []
+  },
+  {
+   "path": "bwv102.7.musicxml",
+   "music21": 72,
+   "acorde": 72,
+   "agree": 72,
+   "first_differences": []
+  },
+  {
+   "path": "bwv103.6.musicxml",
+   "music21": 86,
+   "acorde": 86,
+   "agree": 86,
+   "first_differences": []
+  },
+  {
+   "path": "bwv104.6.musicxml",
+   "music21": 68,
+   "acorde": 68,
+   "agree": 68,
+   "first_differences": []
+  },
+  {
+   "path": "bwv108.6.musicxml",
+   "music21": 97,
+   "acorde": 97,
+   "agree": 97,
+   "first_differences": []
+  },
+  {
+   "path": "bwv11.6.musicxml",
+   "music21": 107,
+   "acorde": 107,
+   "agree": 107,
+   "first_differences": []
+  },
+  {
+   "path": "bwv110.7.musicxml",
+   "music21": 68,
+   "acorde": 68,
+   "agree": 68,
+   "first_differences": []
+  },
+  {
+   "path": "bwv111.6.musicxml",
+   "music21": 124,
+   "acorde": 124,
+   "agree": 124,
+   "first_differences": []
+  },
+  {
+   "path": "bwv112.5-sc.musicxml",
+   "music21": 75,
+   "acorde": 75,
+   "agree": 75,
+   "first_differences": []
+  },
+  {
+   "path": "bwv112.5.musicxml",
+   "music21": 97,
+   "acorde": 97,
+   "agree": 97,
+   "first_differences": []
+  },
+  {
+   "path": "bwv113.8.musicxml",
+   "music21": 74,
+   "acorde": 74,
+   "agree": 74,
+   "first_differences": []
+  },
+  {
+   "path": "bwv114.7.musicxml",
+   "music21": 71,
+   "acorde": 71,
+   "agree": 71,
+   "first_differences": []
+  },
+  {
+   "path": "bwv115.6.musicxml",
+   "music21": 61,
+   "acorde": 61,
+   "agree": 61,
+   "first_differences": []
+  },
+  {
+   "path": "bwv116.6.musicxml",
+   "music21": 70,
+   "acorde": 70,
+   "agree": 70,
+   "first_differences": []
+  },
+  {
+   "path": "bwv117.4.musicxml",
+   "music21": 71,
+   "acorde": 71,
+   "agree": 71,
+   "first_differences": []
+  },
+  {
+   "path": "bwv119.9.musicxml",
+   "music21": 62,
+   "acorde": 62,
+   "agree": 62,
+   "first_differences": []
+  },
+  {
+   "path": "bwv12.7.musicxml",
+   "music21": 91,
+   "acorde": 91,
+   "agree": 91,
+   "first_differences": []
+  },
+  {
+   "path": "bwv120.6.musicxml",
+   "music21": 92,
+   "acorde": 92,
+   "agree": 92,
+   "first_differences": []
+  },
+  {
+   "path": "bwv120.8-a.musicxml",
+   "music21": 105,
+   "acorde": 105,
+   "agree": 105,
+   "first_differences": []
+  },
+  {
+   "path": "bwv121.6.musicxml",
+   "music21": 99,
+   "acorde": 99,
+   "agree": 99,
+   "first_differences": []
+  },
+  {
+   "path": "bwv122.6.musicxml",
+   "music21": 49,
+   "acorde": 49,
+   "agree": 49,
+   "first_differences": []
+  },
+  {
+   "path": "bwv123.6.musicxml",
+   "music21": 56,
+   "acorde": 56,
+   "agree": 56,
+   "first_differences": []
+  },
+  {
+   "path": "bwv124.6.musicxml",
+   "music21": 90,
+   "acorde": 90,
+   "agree": 90,
+   "first_differences": []
+  },
+  {
+   "path": "bwv125.6.musicxml",
+   "music21": 70,
+   "acorde": 70,
+   "agree": 70,
+   "first_differences": []
+  },
+  {
+   "path": "bwv126.6.musicxml",
+   "music21": 170,
+   "acorde": 170,
+   "agree": 170,
+   "first_differences": []
+  },
+  {
+   "path": "bwv127.5.musicxml",
+   "music21": 79,
+   "acorde": 79,
+   "agree": 79,
+   "first_differences": []
+  },
+  {
+   "path": "bwv128.5.musicxml",
+   "music21": 94,
+   "acorde": 94,
+   "agree": 94,
+   "first_differences": []
+  },
+  {
+   "path": "bwv13.6.musicxml",
+   "music21": 64,
+   "acorde": 64,
+   "agree": 64,
+   "first_differences": []
+  },
+  {
+   "path": "bwv130.6.musicxml",
+   "music21": 79,
+   "acorde": 79,
+   "agree": 79,
+   "first_differences": []
+  },
+  {
+   "path": "bwv133.6.musicxml",
+   "music21": 57,
+   "acorde": 57,
+   "agree": 57,
+   "first_differences": []
+  },
+  {
+   "path": "bwv135.6.musicxml",
+   "music21": 101,
+   "acorde": 101,
+   "agree": 101,
+   "first_differences": []
+  },
+  {
+   "path": "bwv136.6.musicxml",
+   "music21": 83,
+   "acorde": 83,
+   "agree": 83,
+   "first_differences": []
+  },
+  {
+   "path": "bwv137.5.musicxml",
+   "music21": 71,
+   "acorde": 71,
+   "agree": 71,
+   "first_differences": []
+  },
+  {
+   "path": "bwv139.6.musicxml",
+   "music21": 72,
+   "acorde": 72,
+   "agree": 72,
+   "first_differences": []
+  },
+  {
+   "path": "bwv14.5.musicxml",
+   "music21": 77,
+   "acorde": 77,
+   "agree": 77,
+   "first_differences": []
+  },
+  {
+   "path": "bwv140.7.musicxml",
+   "music21": 99,
+   "acorde": 99,
+   "agree": 99,
+   "first_differences": []
+  },
+  {
+   "path": "bwv144.3.musicxml",
+   "music21": 65,
+   "acorde": 65,
+   "agree": 65,
+   "first_differences": []
+  },
+  {
+   "path": "bwv144.6.musicxml",
+   "music21": 88,
+   "acorde": 88,
+   "agree": 88,
+   "first_differences": []
+  },
+  {
+   "path": "bwv145-a.musicxml",
+   "music21": 77,
+   "acorde": 77,
+   "agree": 77,
+   "first_differences": []
+  },
+  {
+   "path": "bwv145.5.musicxml",
+   "music21": 57,
+   "acorde": 57,
+   "agree": 57,
+   "first_differences": []
+  },
+  {
+   "path": "bwv146.8.musicxml",
+   "music21": 97,
+   "acorde": 97,
+   "agree": 97,
+   "first_differences": []
+  },
+  {
+   "path": "bwv148.6.musicxml",
+   "music21": 72,
+   "acorde": 72,
+   "agree": 72,
+   "first_differences": []
+  },
+  {
+   "path": "bwv149.7.musicxml",
+   "music21": 181,
+   "acorde": 181,
+   "agree": 181,
+   "first_differences": []
+  },
+  {
+   "path": "bwv151.5.musicxml",
+   "music21": 54,
+   "acorde": 54,
+   "agree": 54,
+   "first_differences": []
+  },
+  {
+   "path": "bwv153.1.musicxml",
+   "music21": 64,
+   "acorde": 64,
+   "agree": 64,
+   "first_differences": []
+  },
+  {
+   "path": "bwv153.5.musicxml",
+   "music21": 55,
+   "acorde": 55,
+   "agree": 55,
+   "first_differences": []
+  },
+  {
+   "path": "bwv153.9.musicxml",
+   "music21": 39,
+   "acorde": 39,
+   "agree": 39,
+   "first_differences": []
+  },
+  {
+   "path": "bwv154.3.musicxml",
+   "music21": 67,
+   "acorde": 67,
+   "agree": 67,
+   "first_differences": []
+  },
+  {
+   "path": "bwv154.8.musicxml",
+   "music21": 89,
+   "acorde": 89,
+   "agree": 89,
+   "first_differences": []
+  },
+  {
+   "path": "bwv155.5.musicxml",
+   "music21": 77,
+   "acorde": 77,
+   "agree": 77,
+   "first_differences": []
+  },
+  {
+   "path": "bwv156.6.musicxml",
+   "music21": 66,
+   "acorde": 66,
+   "agree": 66,
+   "first_differences": []
+  },
+  {
+   "path": "bwv157.5.musicxml",
+   "music21": 84,
+   "acorde": 84,
+   "agree": 84,
+   "first_differences": []
+  },
+  {
+   "path": "bwv158.4.musicxml",
+   "music21": 89,
+   "acorde": 89,
+   "agree": 89,
+   "first_differences": []
+  },
+  {
+   "path": "bwv159.5.musicxml",
+   "music21": 102,
+   "acorde": 102,
+   "agree": 102,
+   "first_differences": []
+  },
+  {
+   "path": "bwv16.6.musicxml",
+   "music21": 66,
+   "acorde": 66,
+   "agree": 66,
+   "first_differences": []
+  },
+  {
+   "path": "bwv161.6.musicxml",
+   "music21": 162,
+   "acorde": 162,
+   "agree": 162,
+   "first_differences": []
+  },
+  {
+   "path": "bwv162.6-lpz.musicxml",
+   "music21": 100,
+   "acorde": 100,
+   "agree": 100,
+   "first_differences": []
+  },
+  {
+   "path": "bwv164.6.musicxml",
+   "music21": 56,
+   "acorde": 56,
+   "agree": 56,
+   "first_differences": []
+  }
+ ],
+ "agree": 4980,
+ "music21_slices": 4980,
+ "acorde_slices": 4980
+}

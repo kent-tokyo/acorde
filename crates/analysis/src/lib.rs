@@ -4,11 +4,14 @@ mod chord_identity;
 mod chord_names_table;
 mod melodic;
 pub use melodic::{
-    MAX_ENHARMONIC_PITCHES, melodic_interval_variability, npvi, pitch_span, simplify_enharmonics,
-    thomassen_melodic_accents,
+    MAX_ENHARMONIC_PITCHES, MelodicProfile, analyze_melody, melodic_interval_variability, npvi,
+    pitch_span, simplify_enharmonics, thomassen_melodic_accents,
 };
 mod roman;
-pub use roman::{HarmonicFunction, RomanNumeralLabel, roman_numeral_from_chord};
+pub use roman::{
+    HarmonicFunction, RomanKeySource, RomanNumeralLabel, RomanNumeralObservation,
+    analyze_roman_numerals, roman_numeral_from_chord,
+};
 mod chordify;
 pub use chord_identity::{
     ChordQuality, MotionType, SpelledChord, SpelledInterval, SpelledKey, SpelledQuartet, pitch_name,
@@ -583,8 +586,29 @@ pub struct VoiceLeadingQuartet {
     pub parallel_octave: bool,
     /// music21's keyless P4/A4/d5/m7 resolution rule on the four written notes.
     pub proper_resolution_without_key: bool,
+    /// music21 `VoiceLeadingQuartet` tests on the same written notes, with
+    /// the first voice as music21's voice 1. See [`SpelledQuartet`].
+    #[serde(default)]
+    pub parallel_unison: bool,
+    #[serde(default)]
+    pub hidden_fifth: bool,
+    #[serde(default)]
+    pub hidden_octave: bool,
+    #[serde(default)]
+    pub voice_crossing: bool,
+    #[serde(default)]
+    pub voice_overlap: bool,
+    #[serde(default)]
+    pub leap_not_set_with_step: bool,
+    /// music21 `motionType()` (anti-parallel motion reported as contrary).
+    #[serde(default = "default_motion_type")]
+    pub motion_type: MotionType,
     pub rule_id: String,
     pub evidence: Vec<NoteAddr>,
+}
+
+fn default_motion_type() -> MotionType {
+    MotionType::Unclassified
 }
 
 /// A typed SATB constraint finding with source addresses for UI selection.
@@ -3372,7 +3396,20 @@ pub fn analyze_voice_leading_quartets(score: &Score) -> Vec<VoiceLeadingQuartet>
                         first_motion,
                         second_motion,
                     );
+                    let spelled = SpelledQuartet::new(
+                        first_before.pitch.clone(),
+                        first_after.pitch.clone(),
+                        second_before.pitch.clone(),
+                        second_after.pitch.clone(),
+                    );
                     quartets.push(VoiceLeadingQuartet {
+                        parallel_unison: spelled.parallel_unison(),
+                        hidden_fifth: spelled.hidden_fifth(),
+                        hidden_octave: spelled.hidden_octave(),
+                        voice_crossing: spelled.voice_crossing(),
+                        voice_overlap: spelled.voice_overlap(),
+                        leap_not_set_with_step: spelled.leap_not_set_with_step(),
+                        motion_type: spelled.motion_type(false),
                         first_before: first_before.clone(),
                         first_after: first_after.clone(),
                         second_before: second_before.clone(),
