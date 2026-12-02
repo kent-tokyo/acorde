@@ -271,7 +271,7 @@ enum Commands {
         #[arg(long, value_enum, default_value_t = PrintSystemHeightPolicyArg::StaffAware)]
         system_height_policy: PrintSystemHeightPolicyArg,
         /// Final-page distribution policy
-        #[arg(long, value_enum, default_value_t = PrintFinalPagePolicyArg::AllowSingleSystem)]
+        #[arg(long, value_enum, default_value_t = PrintFinalPagePolicyArg::Balance)]
         final_page_policy: PrintFinalPagePolicyArg,
         /// Notation-aware system/page break policy
         #[arg(long, value_enum, default_value_t = PrintNotationBreakPolicyArg::Preserve)]
