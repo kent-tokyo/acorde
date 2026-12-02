@@ -21,3 +21,8 @@ source). One beamed run of sixteenths starts on the lower staff and rises above
 the upper one, with an ottava and a diminuendo hung between the staves: the
 pattern of Debussy's Étude "pour les huit doigts", bar 34, where the ottava
 label sat on the upper staff's bottom line.
+
+`cross_staff_long_slur.musicxml` was written for these tests (no upstream
+source). A slur spans two beamed runs of sixteenths that each start on the lower
+staff and climb above the upper one: the shape of the long slur in the same
+Debussy bar, which was drawn through the high noteheads.

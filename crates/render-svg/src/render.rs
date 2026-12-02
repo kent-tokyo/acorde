@@ -9792,6 +9792,7 @@ fn slur_control_y(
     (start_y, end_y): (f32, f32),
     slur_extreme: Option<f32>,
     slur_clearance_control: Option<f32>,
+    max_bow: f32,
     space: f32,
 ) -> f32 {
     let side = if above { -1.0 } else { 1.0 };
@@ -9809,8 +9810,8 @@ fn slur_control_y(
     // Keep very close endpoints from producing an unbounded bow. The cap
     // makes clearance best-effort when notation is already too crowded.
     match slur_clearance_control {
-        Some(required) if above => control_y.min(required.max(control_y - 8.0 * space)),
-        Some(required) => control_y.max(required.min(control_y + 8.0 * space)),
+        Some(required) if above => control_y.min(required.max(control_y - max_bow)),
+        Some(required) => control_y.max(required.min(control_y + max_bow)),
         None => control_y,
     }
 }
@@ -9958,9 +9959,17 @@ fn same_row_slur_geometry(
         // are not under or over this slur.
         let physical_range =
             measured_print_active().then(|| slur_physical_staves(score, points, start, end, row1));
+        let cross_staves = physical_range.is_some_and(|(first, last)| first != last);
         for other_voice in [false, true] {
-            let own_control =
-                slur_control_y(above, (y1, y2), slur_anchors, extreme, control, space);
+            let own_control = slur_control_y(
+                above,
+                (y1, y2),
+                slur_anchors,
+                extreme,
+                control,
+                8.0 * space,
+                space,
+            );
             for (key @ (part, staff, measure, voice, index), (x, y, stem_up, row)) in points {
                 if *part != start.part
                     || *staff < start.staff.min(end.staff)
@@ -10061,32 +10070,59 @@ fn same_row_slur_geometry(
                 } else {
                     *x
                 };
-                let t = (clearance_x - left) / (right - left);
-                if !(t > 0.0 && t < 1.0) {
-                    continue;
+                // A long slur climbing across staves is steep: keep it clear
+                // of both edges of the head, not only of its center.
+                // The slur's own end notes are left to its anchors.
+                let half = (glyphs::NOTEHEAD_RX_U + 0.3) * space;
+                let edges = if cross_staves
+                    && (x2 - x1).abs() > 12.0 * space
+                    && clearance_x == *x
+                    && (x - x1).abs() > 2.0 * half
+                    && (x - x2).abs() > 2.0 * half
+                {
+                    vec![*x - half, *x, *x + half]
+                } else {
+                    vec![clearance_x]
+                };
+                for clearance_x in edges {
+                    let t = (clearance_x - left) / (right - left);
+                    if !(t > 0.0 && t < 1.0) {
+                        continue;
+                    }
+                    let remaining = 1.0 - t;
+                    // Grace and cue heads are drawn smaller; a full-size head's
+                    // clearance near a slur endpoint can force a disproportionate bow.
+                    let head_scale = if measured_print_active() && (note.is_grace || note.is_cue) {
+                        GRACE_SCALE
+                    } else {
+                        1.0
+                    };
+                    let desired_note = y + offset + side * 0.8 * head_scale * space;
+                    let desired =
+                        if *stem_up == above && !(measured_print_active() && note.is_grace) {
+                            beam_tip_points.get(key).map_or(desired_note, |tip| {
+                                select(desired_note, tip + offset + side * 0.6 * space)
+                            })
+                        } else {
+                            desired_note
+                        };
+                    let value = (desired - remaining * remaining * start_y - t * t * end_y)
+                        / (2.0 * t * remaining);
+                    control = Some(control.map_or(value, |a| select(a, value)));
                 }
-                let remaining = 1.0 - t;
-                // Grace and cue heads are drawn smaller; a full-size head's
-                // clearance near a slur endpoint can force a disproportionate bow.
-                let head_scale = if measured_print_active() && (note.is_grace || note.is_cue) {
-                    GRACE_SCALE
-                } else {
-                    1.0
-                };
-                let desired_note = y + offset + side * 0.8 * head_scale * space;
-                let desired = if *stem_up == above && !(measured_print_active() && note.is_grace) {
-                    beam_tip_points.get(key).map_or(desired_note, |tip| {
-                        select(desired_note, tip + offset + side * 0.6 * space)
-                    })
-                } else {
-                    desired_note
-                };
-                let value = (desired - remaining * remaining * start_y - t * t * end_y)
-                    / (2.0 * t * remaining);
-                control = Some(control.map_or(value, |a| select(a, value)));
             }
         }
         (extreme, control)
+    };
+    // A slur whose notes cross to another staff may have to climb over a
+    // whole staff of notes; its bow may then grow with its length.
+    let max_bow = if measured_print_active() && {
+        let (first, last) = slur_physical_staves(score, points, start, end, row1);
+        first != last
+    } {
+        (8.0 * space).max(0.6 * (x2 - x1).abs())
+    } else {
+        8.0 * space
     };
     let control = slur_control_y(
         above,
@@ -10094,6 +10130,7 @@ fn same_row_slur_geometry(
         slur_anchors,
         slur_extreme,
         slur_clearance_control,
+        max_bow,
         space,
     );
     let direction = if x2 >= x1 { 1.0 } else { -1.0 };
@@ -10151,7 +10188,15 @@ fn render_same_row_span(
                         (x1 + direction * 0.3 * space, anchors.0),
                         (
                             (x1 + x2) / 2.0,
-                            slur_control_y(above, (y1, y2), anchors, None, None, space),
+                            slur_control_y(
+                                above,
+                                (y1, y2),
+                                anchors,
+                                None,
+                                None,
+                                8.0 * space,
+                                space,
+                            ),
                         ),
                         (x2 - direction * 0.3 * space, anchors.1),
                         above,
