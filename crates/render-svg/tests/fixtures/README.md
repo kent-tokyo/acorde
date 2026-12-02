@@ -15,3 +15,9 @@ supply their own licensed TrueType or OpenType text font.
 revision 38c5db51, blob 3c502e93), converted by MuseScore 3.2.3 with
 presentation-only elements removed. A cross-staff slur under "zart und
 ausdrucksvoll" leaves the direction no horizontal lane.
+
+`cross_staff_gap_marks.musicxml` was written for these tests (no upstream
+source). One beamed run of sixteenths starts on the lower staff and rises above
+the upper one, with an ottava and a diminuendo hung between the staves: the
+pattern of Debussy's Étude "pour les huit doigts", bar 34, where the ottava
+label sat on the upper staff's bottom line.

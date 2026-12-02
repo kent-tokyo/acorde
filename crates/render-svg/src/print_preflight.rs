@@ -11,6 +11,112 @@ const CLEARANCE: f32 = 0.45 * SPACE;
 /// Horizontal interval and outward distance from a staff edge, in renderer units.
 type EdgeInk = (f32, f32, f32);
 
+/// Ink in the gap below the upper of two staves of one part, in renderer units:
+/// `(row, upper staff, left, right, top, top anchor, bottom, bottom anchor)`. An anchor
+/// is the fraction of a change in the gap by which that edge moves down: 0 when it
+/// stays with the upper staff, 1 when it moves with the lower one.
+type GapInk = (usize, usize, f32, f32, f32, f32, f32, f32);
+
+/// The anchor of a mark between two staves of a part, when the nearest ink between it
+/// and the staff it rests toward (below it when `on_below`) moves with their gap.
+/// Such a mark was placed against that ink and moves with it, so the gap grows to
+/// clear it. Returns the gap's upper staff and the anchor.
+#[allow(clippy::too_many_arguments)]
+fn resting_on_gap_ink(
+    mark: (usize, f32, f32, f32, f32),
+    on_below: bool,
+    refs: &[(usize, usize)],
+    tops: &[Vec<f32>],
+    bottoms: &[Vec<f32>],
+    gap_ink: &[GapInk],
+    upper_ink: &[Vec<Vec<EdgeInk>>],
+    lower_ink: &[Vec<Vec<EdgeInk>>],
+) -> Option<(usize, f32)> {
+    let (row, left, right, top, bottom) = mark;
+    let center = (top + bottom) / 2.0;
+    let overlaps = |l: f32, r: f32| l < right + CLEARANCE && r > left - CLEARANCE;
+    let u = (0..tops[row].len().saturating_sub(1)).find(|&u| {
+        refs[u].0 == refs[u + 1].0 && center > bottoms[row][u] && center < tops[row][u + 1]
+    })?;
+    if on_below {
+        let rigid = upper_ink[row][u + 1]
+            .iter()
+            .filter(|&&(l, r, _)| overlaps(l, r))
+            .map(|&(.., d)| tops[row][u + 1] - d)
+            .filter(|&t| t >= center)
+            .fold(tops[row][u + 1], f32::min);
+        gap_ink
+            .iter()
+            .filter(|&&(r, g, l, h, t, ..)| {
+                r == row && g == u && overlaps(l, h) && t >= center && t < rigid
+            })
+            .min_by(|a, b| a.4.total_cmp(&b.4))
+            .map(|&(.., ft, _, _)| (u, ft))
+    } else {
+        let rigid = lower_ink[row][u]
+            .iter()
+            .filter(|&&(l, r, _)| overlaps(l, r))
+            .map(|&(.., d)| bottoms[row][u] + d)
+            .filter(|&b| b <= center)
+            .fold(bottoms[row][u], f32::max);
+        gap_ink
+            .iter()
+            .filter(|&&(r, g, l, h, .., b, _)| {
+                r == row && g == u && overlaps(l, h) && b <= center && b > rigid
+            })
+            .max_by(|a, b| a.6.total_cmp(&b.6))
+            .map(|&(.., fb)| (u, fb))
+    }
+}
+
+/// Room between ink kept apart by growing a gap, in staff spaces, as `adjacent_gap` adds.
+const GAP_PAD_U: f32 = 0.6;
+
+/// The gap, in staff spaces, at which ink that moves with it clears the ink above and
+/// below it. Each pair whose lower member moves down faster as the gap grows separates
+/// linearly, so one pass reaches the gap a converged layout needs.
+fn floating_gap(
+    current: f32,
+    ink: &[GapInk],
+    staff: (f32, f32),
+    upper: &[EdgeInk],
+    lower: &[EdgeInk],
+) -> f32 {
+    let (bottom, top) = staff;
+    let pad = GAP_PAD_U * SPACE;
+    let overlaps =
+        |l: f32, r: f32, left: f32, right: f32| l < right + CLEARANCE && r > left - CLEARANCE;
+    let mut delta = f32::NEG_INFINITY;
+    // Only ink that already lies on the side it is kept to, overlapping by at most 1.5
+    // staff spaces, counts: ink drawn across or beyond floating ink (a slur over a
+    // cross-staff beam, crossing its stems) was placed against it and moves with it.
+    for &(.., left, right, t, ft, b, fb) in ink {
+        if ft > 0.001 {
+            delta = delta.max((bottom + pad - t) / ft);
+            for &(l, r, d) in upper {
+                if overlaps(l, r, left, right) && bottom + d <= t + 1.5 * SPACE {
+                    delta = delta.max((bottom + d + pad - t) / ft);
+                }
+            }
+        }
+        if fb < 0.999 {
+            delta = delta.max((b + pad - top) / (1.0 - fb));
+            for &(l, r, d) in lower {
+                if overlaps(l, r, left, right) && top - d >= b - 1.5 * SPACE {
+                    delta = delta.max((b + pad - (top - d)) / (1.0 - fb));
+                }
+            }
+        }
+        for &(_, _, l, r, other_top, other_ft, ..) in ink {
+            if other_ft > fb + 0.001 && overlaps(l, r, left, right) && other_top >= b - 1.5 * SPACE
+            {
+                delta = delta.max((b + pad - other_top) / (other_ft - fb));
+            }
+        }
+    }
+    current + delta / SPACE
+}
+
 fn adjacent_gap(upper: &[EdgeInk], lower: &[EdgeInk]) -> f32 {
     let mut gap = upper
         .iter()
@@ -157,6 +263,12 @@ pub(crate) fn resolve(
     let mut note_bounds = Vec::new();
     let mut rolls = Vec::new();
     let mut ink_obstacles = Vec::new();
+    // Ink between two staves of a part that moves with the gap between them (cross-staff
+    // beams, their stems and marks placed against them), and its boxes for text placement.
+    let mut gap_ink: Vec<GapInk> = Vec::new();
+    let mut floating_obstacles = Vec::new();
+    // Beams of cross-staff groups: (row, upper staff, left, right, top, bottom, anchor).
+    let mut cross_beams: Vec<(usize, usize, f32, f32, f32, f32, f32)> = Vec::new();
     let mut lyric_ink = Vec::new();
     let mut barlines = Vec::new();
     // Ottava marks wait for the slurs: (page, source range, placed above, owned boxes).
@@ -383,8 +495,56 @@ pub(crate) fn resolve(
                 y.clone().fold(f32::INFINITY, f32::min),
                 y.fold(f32::NEG_INFINITY, f32::max),
             );
-            ink_obstacles.push((row, left, right, top, bottom));
             let part = index(owner, "data-part")?;
+            // A beam joining two staves moves with their gap by the fraction the
+            // renderer records; it sizes that gap with the marks placed in it.
+            let anchor = beam
+                .ancestors()
+                .find(|n| n.attribute("data-print-gap-anchor").is_some())
+                .map(|group| -> Result<_, Error> {
+                    let f = group
+                        .attribute("data-print-gap-anchor")
+                        .and_then(|v| v.parse::<f32>().ok())
+                        .filter(|v| v.is_finite())
+                        .ok_or(Error::InvalidGeneratedGeometry)?;
+                    let upper = refs
+                        .iter()
+                        .position(|r| {
+                            *r == (
+                                part,
+                                index(group, "data-print-gap-staff").unwrap_or(usize::MAX),
+                            )
+                        })
+                        .ok_or(Error::InvalidGeneratedGeometry)?;
+                    Ok((upper, f.clamp(0.0, 1.0)))
+                })
+                .transpose()?
+                .filter(|&(upper, _)| upper + 1 < refs.len() && refs[upper + 1].0 == part);
+            if let Some((upper, f)) = anchor {
+                cross_beams.push((row, upper, left, right, top, bottom, f));
+                if f > 0.001 && f < 0.999 {
+                    gap_ink.push((row, upper, left, right, top, f, bottom, f));
+                    floating_obstacles.push((row, left, right, top, bottom));
+                } else {
+                    ink_obstacles.push((row, left, right, top, bottom));
+                    reserve_ink(
+                        &mut upper_ink,
+                        &mut lower_ink,
+                        &tops,
+                        &bottoms,
+                        (
+                            row,
+                            upper + usize::from(f >= 0.999),
+                            left,
+                            right,
+                            top,
+                            bottom,
+                        ),
+                    );
+                }
+                continue;
+            }
+            ink_obstacles.push((row, left, right, top, bottom));
             let staff = index(owner, "data-staff")?;
             let measure = index(owner, "data-measure")?;
             let bar = score
@@ -569,6 +729,24 @@ pub(crate) fn resolve(
                 let Some((row, mut physical, _)) = owner else {
                     continue;
                 };
+                // The renderer cleared this mark's lane over one staff's ink: it moves
+                // with that staff (or with a beam over it, found below), whichever
+                // staff it now sits nearer.
+                let anchor = mark
+                    .ancestors()
+                    .find_map(|n| n.attribute("data-print-anchor-staff"))
+                    .and_then(|v| v.parse::<usize>().ok())
+                    .and_then(|s| {
+                        let part = refs[physical].0;
+                        refs.iter().position(|r| *r == (part, s))
+                    });
+                if let Some(staff) = anchor {
+                    if is_ottava {
+                        owned.push((row, staff, place_above, left, right, top, bottom));
+                        continue;
+                    }
+                    physical = staff;
+                }
                 // A mark drawn from a cross-staff note can sit in the gap nearer the
                 // other staff. It moves with that staff, so it reserves room on that
                 // staff's side; owning it here would grow the gap without end.
@@ -945,6 +1123,76 @@ pub(crate) fn resolve(
                 above[row][staff] = above[row][staff].max((tops[row][staff] - y1.min(y2)) / SPACE);
                 below[row][staff] =
                     below[row][staff].max((y1.max(y2) - bottoms[row][staff]) / SPACE);
+            } else if let Some(note) = stem
+                .ancestors()
+                .find(|n| n.attribute("data-acorde-kind") == Some("note"))
+            {
+                // A cross-staff stem runs from its note, which stays with the staff it
+                // is drawn on, to its beam, which moves with the gap as the beam does.
+                // A flagged stem has no beam: all of it stays with its note's staff.
+                let physical = score
+                    .parts
+                    .get(part)
+                    .and_then(|p| p.staves.get(refs[staff].1))
+                    .and_then(|s| s.measures.get(measure))
+                    .and_then(|m| m.voices.get(index(note, "data-voice").ok()?))
+                    .and_then(|v| v.get(index(note, "data-note").ok()?))
+                    .map(|n| {
+                        n.cross_staff
+                            .as_ref()
+                            .map_or(refs[staff].1, |c| c.target_staff)
+                    })
+                    .and_then(|s| refs.iter().position(|r| *r == (part, s)))
+                    .ok_or(Error::InvalidGeneratedGeometry)?;
+                let (top, bottom) = (y1.min(y2), y1.max(y2));
+                let beam = cross_beams.iter().find(|&&(r, _, l, h, t, b, _)| {
+                    r == row
+                        && l - 0.5 * SPACE <= x
+                        && x <= h + 0.5 * SPACE
+                        && ((t - SPACE..=b + SPACE).contains(&top)
+                            || (t - SPACE..=b + SPACE).contains(&bottom))
+                });
+                let flagged = stem.parent().is_some_and(|p| {
+                    p.children()
+                        .any(|n| n.attribute("class") == Some("acorde-flag"))
+                });
+                let ink = (x - 0.15 * SPACE, x + 0.15 * SPACE);
+                match beam {
+                    Some(&(_, upper, .., t, b, f))
+                        if !flagged && (physical == upper || physical == upper + 1) =>
+                    {
+                        let side = if physical == upper { 0.0 } else { 1.0 };
+                        let beam_at_top =
+                            (top - (t + b) / 2.0).abs() < (bottom - (t + b) / 2.0).abs();
+                        let (ft, fb) = if beam_at_top { (f, side) } else { (side, f) };
+                        if (ft - fb).abs() < 0.001 && !(0.001..=0.999).contains(&ft) {
+                            reserve_ink(
+                                &mut upper_ink,
+                                &mut lower_ink,
+                                &tops,
+                                &bottoms,
+                                (
+                                    row,
+                                    upper + usize::from(ft > 0.999),
+                                    ink.0,
+                                    ink.1,
+                                    top,
+                                    bottom,
+                                ),
+                            );
+                        } else {
+                            gap_ink.push((row, upper, ink.0, ink.1, top, ft, bottom, fb));
+                        }
+                    }
+                    _ if flagged => reserve_ink(
+                        &mut upper_ink,
+                        &mut lower_ink,
+                        &tops,
+                        &bottoms,
+                        (row, physical, ink.0, ink.1, top, bottom),
+                    ),
+                    _ => {}
+                }
             }
         }
         for group in doc
@@ -1095,7 +1343,25 @@ pub(crate) fn resolve(
         // A mark drawn on the other side of the staff it was placed for (in
         // the gap, counted with the neighbouring staff) keeps its lane: moving
         // it away from that staff's ink would carry it into the gap's notes.
-        let movable = owned.iter().all(|&(_, _, above, ..)| above == mark_above);
+        // An ottava hung in a gap from ink that moves with it (a beam joining the
+        // staves) moves with that ink, and the gap grows to clear it instead.
+        let floating: Vec<Option<(usize, f32)>> = owned
+            .iter()
+            .map(|&(row, _, _, left, right, top, bottom)| {
+                resting_on_gap_ink(
+                    (row, left, right, top, bottom),
+                    mark_above,
+                    &refs,
+                    &tops,
+                    &bottoms,
+                    &gap_ink,
+                    &upper_ink,
+                    &lower_ink,
+                )
+            })
+            .collect();
+        let movable = floating.iter().all(Option::is_none)
+            && owned.iter().all(|&(_, _, above, ..)| above == mark_above);
         for _ in 0..if movable { 64 } else { 0 } {
             let previous = dy;
             for &(row, physical, place_above, left, right, top, bottom) in &owned {
@@ -1103,8 +1369,17 @@ pub(crate) fn resolve(
                 let obstacles = curves
                     .iter()
                     .filter(|c| {
-                        // A cross-staff slur bows over this staff too where it meets it.
-                        c.row == row && c.first_staff <= physical && physical <= c.last_staff
+                        // A cross-staff slur bows over this staff too where it meets it,
+                        // but only outside the staves it joins: inside their gap it moves
+                        // with the gap, and an ottava pushed past it would follow it.
+                        c.row == row
+                            && if place_above {
+                                c.first_staff == physical
+                            } else {
+                                c.last_staff == physical
+                            }
+                            && (c.first_staff == c.last_staff
+                                || place_above == (physical == c.first_staff))
                     })
                     .filter_map(|c| c.range(left - CLEARANCE, right + CLEARANCE))
                     .chain(
@@ -1145,7 +1420,14 @@ pub(crate) fn resolve(
                 break;
             }
         }
-        for &(row, physical, place_above, left, right, top, bottom) in &owned {
+        for (&(row, physical, place_above, left, right, top, bottom), floating) in
+            owned.iter().zip(&floating)
+        {
+            if let Some((u, f)) = *floating {
+                gap_ink.push((row, u, left, right, top, f, bottom, f));
+                floating_obstacles.push((row, left, right, top, bottom));
+                continue;
+            }
             let (top, bottom) = (top + dy, bottom + dy);
             placed.push((page_index, row, physical, left, right, top, bottom));
             // Directions and dynamics placed later keep clear of the label and line.
@@ -1425,7 +1707,7 @@ pub(crate) fn resolve(
                 }
                 // Beams and other drawn ink on the wedge's side of its staff: a wedge
                 // drawn through a beam reads as part of it.
-                for &(r, l, h, t, b) in &ink_obstacles {
+                for &(r, l, h, t, b) in ink_obstacles.iter().chain(&floating_obstacles) {
                     if r == row
                         && (if under {
                             t >= bottoms[row][staff] - 0.5 * SPACE
@@ -1492,7 +1774,21 @@ pub(crate) fn resolve(
                 (tops[row][staff], bottoms[row][staff]),
                 |(lo, hi), (t, b)| (lo.min(t), hi.max(b)),
             );
-            if under && staff + 1 < refs.len() && refs[staff + 1].0 == start[0] {
+            // A wedge resting on a beam joining the staves moves with it as the gap
+            // grows, and the gap clears it: the bound does not apply.
+            let floating = resting_on_gap_ink(
+                (row, left, right, top + shift, bottom + shift),
+                !under,
+                &refs,
+                &tops,
+                &bottoms,
+                &gap_ink,
+                &upper_ink,
+                &lower_ink,
+            )
+            .is_some();
+            if floating {
+            } else if under && staff + 1 < refs.len() && refs[staff + 1].0 == start[0] {
                 let limit = own_bottom + 0.5 * geometry[row].minimum_gaps_u[staff] * SPACE;
                 if top + shift > limit {
                     shift = limit - top;
@@ -1925,7 +2221,7 @@ pub(crate) fn resolve(
                         };
                     }
                 }
-                for &(r, l, h, top, bottom) in &ink_obstacles {
+                for &(r, l, h, top, bottom) in ink_obstacles.iter().chain(&floating_obstacles) {
                     if r == row
                         && left < h + CLEARANCE
                         && right > l - CLEARANCE
@@ -2093,7 +2389,25 @@ pub(crate) fn resolve(
             }
         }
         for &ink in &placed {
-            reserve_ink(&mut upper_ink, &mut lower_ink, &tops, &bottoms, ink);
+            // A mark resting on ink that moves with a gap, rather than on its staff or
+            // the staff's own ink, moves with it: the gap grows to clear it instead.
+            let (row, staff, left, right, top, bottom) = ink;
+            // Under its staff a mark rests on the ink above it; over it, on the ink below.
+            let on_below = (top + bottom) / 2.0 < tops[row][staff];
+            if let Some((u, f)) = resting_on_gap_ink(
+                (row, left, right, top, bottom),
+                on_below,
+                &refs,
+                &tops,
+                &bottoms,
+                &gap_ink,
+                &upper_ink,
+                &lower_ink,
+            ) {
+                gap_ink.push((row, u, left, right, top, f, bottom, f));
+            } else {
+                reserve_ink(&mut upper_ink, &mut lower_ink, &tops, &bottoms, ink);
+            }
         }
         replacements.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
         for (range, replacement) in replacements {
@@ -2118,6 +2432,22 @@ pub(crate) fn resolve(
         let mut row_observed_gaps = Vec::with_capacity(g.gaps_u.len());
         for (staff, gap) in g.gaps_u.iter_mut().enumerate() {
             let required = adjacent_gap(&lower_ink[row][staff], &upper_ink[row][staff + 1]);
+            let floating: Vec<GapInk> = gap_ink
+                .iter()
+                .filter(|ink| ink.0 == row && ink.1 == staff)
+                .copied()
+                .collect();
+            let required = if floating.is_empty() {
+                required
+            } else {
+                required.max(floating_gap(
+                    old[row].gaps_u[staff],
+                    &floating,
+                    (bottoms[row][staff], tops[row][staff + 1]),
+                    &lower_ink[row][staff],
+                    &upper_ink[row][staff + 1],
+                ))
+            };
             let target = required.max(g.minimum_gaps_u[staff]);
             row_observed_gaps.push(target);
             if target > *gap + 0.01 {

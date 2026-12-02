@@ -592,6 +592,26 @@ pub(crate) fn labelled_span_anchor(
     anchor_y + baseline - default_baseline
 }
 
+/// The staff whose ink a pedal or ottava lane clears in measured print: the
+/// lowest staff of the instrument for a pedal, else the staff its first note is
+/// drawn on.
+pub(crate) fn labelled_span_staff(score: &Score, span: &SpanMark) -> Option<usize> {
+    let (start, _) = span.endpoints();
+    let part = score.parts.get(start.part)?;
+    if matches!(span, SpanMark::Pedal { .. }) {
+        return Some(part.staves.len().saturating_sub(1));
+    }
+    Some(
+        part.staves
+            .get(start.staff)
+            .and_then(|s| s.measures.get(start.measure))
+            .and_then(|m| m.voices.get(start.voice))
+            .and_then(|v| v.get(start.note))
+            .and_then(|n| n.cross_staff.as_ref())
+            .map_or(start.staff, |c| c.target_staff),
+    )
+}
+
 /// The right end of a pedal or ottava start segment once its label, drawn from
 /// the segment's left end, is included. Other spans keep `right`.
 pub(crate) fn label_extent_right(span: &SpanMark, left: f32, right: f32, space: f32) -> f32 {

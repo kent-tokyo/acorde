@@ -7223,7 +7223,31 @@ fn plan_measure_beams(
             })
             .collect();
         let kneed = stem_ups.iter().any(|&u| u) && stem_ups.iter().any(|&u| !u);
-        let plan = if kneed {
+        // Which of the two staves each note is drawn on: 0 for the upper, 1 for the lower.
+        let sides: Vec<f32> = frames
+            .iter()
+            .map(|&frame| {
+                if (frame - top_frame).abs() > 0.5 {
+                    1.0
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        // The note that bounds the beam on one stem side, by its attach height.
+        let binding = |ys: &[f32], ups: &[bool], up: bool| {
+            ys.iter()
+                .zip(ups)
+                .enumerate()
+                .filter(|(_, (_, u))| **u == up)
+                .map(|(local, (y, _))| (local, *y))
+                .reduce(|a, b| {
+                    // Up stems end above the highest head, down stems below the lowest.
+                    if (b.1 < a.1) == up { b } else { a }
+                })
+                .map(|(local, _)| sides[local])
+        };
+        let (plan, anchor) = if kneed {
             let attach_ys: Vec<f32> = valid_indices
                 .iter()
                 .zip(&stem_ups)
@@ -7237,21 +7261,56 @@ fn plan_measure_beams(
             for (&i, &stem_up) in valid_indices.iter().zip(&stem_ups) {
                 stem_dirs.insert(i, stem_up);
             }
-            beams::plan_kneed_beam_group(
-                &durations,
-                &group_xs,
-                &attach_ys,
-                &stem_ups,
-                space,
-                spans_staves,
+            // A kneed beam sits midway between the clearance its up and down stems need.
+            let anchor = match (
+                binding(&attach_ys, &stem_ups, false),
+                binding(&attach_ys, &stem_ups, true),
+            ) {
+                (Some(low), Some(high)) => (low + high) / 2.0,
+                (Some(side), None) | (None, Some(side)) => side,
+                (None, None) => 0.0,
+            };
+            (
+                beams::plan_kneed_beam_group(
+                    &durations,
+                    &group_xs,
+                    &attach_ys,
+                    &stem_ups,
+                    space,
+                    spans_staves,
+                ),
+                anchor,
             )
         } else {
-            beams::plan_beam_group(&durations, &group_xs, &attach_ys, group_stem_up, space)
+            (
+                beams::plan_beam_group(&durations, &group_xs, &attach_ys, group_stem_up, space),
+                binding(&attach_ys, &stem_ups, group_stem_up).unwrap_or(0.0),
+            )
         };
         for (local_i, tip) in plan.tips {
             beam_tips.insert(valid_indices[local_i], tip);
         }
-        beam_svg.push_str(&plan.svg);
+        if spans_staves && measured_print_active() {
+            // Measured print sizes the gap between the staves from this beam's ink. The
+            // beam moves with the gap by this fraction (0 with the upper staff, 1 with
+            // the lower), so the gap can grow until it clears marks on either staff.
+            let upper = valid_indices
+                .iter()
+                .map(|&i| {
+                    notes[i]
+                        .cross_staff
+                        .as_ref()
+                        .map_or(staff, |c| c.target_staff)
+                })
+                .min()
+                .unwrap_or(staff);
+            beam_svg.push_str(&format!(
+                "<g data-print-gap-staff=\"{upper}\" data-print-gap-anchor=\"{anchor}\">{}</g>",
+                plan.svg
+            ));
+        } else {
+            beam_svg.push_str(&plan.svg);
+        }
     }
     (beam_tips, beam_svg, stem_dirs)
 }
@@ -9233,6 +9292,13 @@ fn render_all_spans(
             }
             _ => y1,
         };
+        // Measured print keeps a pedal or ottava with the staff its lane was cleared on.
+        let labelled_staff = (measured_print_active() && spans::is_labelled_span(span))
+            .then(|| spans::labelled_span_staff(score, span))
+            .flatten();
+        if let Some(staff) = labelled_staff {
+            let _ = write!(body, r#"<g data-print-anchor-staff="{staff}">"#);
+        }
         render_same_row_span(
             body,
             span,
@@ -9246,6 +9312,9 @@ fn render_all_spans(
             slur_above,
             slur_geometry,
         );
+        if labelled_staff.is_some() {
+            body.push_str("</g>");
+        }
         if measured_slur {
             body.push_str("</g>");
         }
