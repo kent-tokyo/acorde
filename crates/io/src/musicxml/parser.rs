@@ -4127,6 +4127,7 @@ pub(crate) fn parse_musicxml_collecting(
                                 // becomes its own note at the chord's onset on that staff.
                                 let mut split_chord_member = false;
                                 let mut hidden_chord_member = false;
+                                let mut cue_chord_member = false;
                                 // Cue notes take time in MusicXML (their <duration> moves the
                                 // cursor, and a later <backup> counts it) even though the model
                                 // gives them none; see the voice cursor below.
@@ -4207,6 +4208,35 @@ pub(crate) fn parse_musicxml_collecting(
                                         tolerated.push(diagnostic);
                                         voice_index = voice;
                                         split_chord_member = true;
+                                    } else if staff == target_staff_index
+                                        && !note_is_grace
+                                        && m.voices[voice]
+                                            .last()
+                                            .is_some_and(|head| head.is_cue != note_is_cue)
+                                        && spare_voice_slot(
+                                            m,
+                                            &source_voice_slots,
+                                            &voice_cursor_ticks,
+                                            target_staff_index,
+                                            voice,
+                                            start,
+                                        )
+                                        .is_some()
+                                    {
+                                        // The model's cue size belongs to a whole chord. A cue
+                                        // member of a full-size chord (or the reverse) is drawn
+                                        // from a spare voice at the chord's onset instead.
+                                        let mut diagnostic = crate::Diagnostic::warning(
+                                            "musicxml.cue-chord-member",
+                                            "a <chord/> member whose cue size differs from its chord is imported as a separate note in another voice",
+                                        );
+                                        diagnostic.source_location = Some(format!(
+                                            "/score-partwise/measure[{current_measure_number}]/note"
+                                        ));
+                                        tolerated.push(diagnostic);
+                                        voice_index = voice;
+                                        split_chord_member = true;
+                                        cue_chord_member = true;
                                     } else if staff == target_staff_index && voice != voice_index {
                                         // Some exporters number a chord member's <voice>
                                         // differently; it still belongs to its chord.
@@ -4270,7 +4300,13 @@ pub(crate) fn parse_musicxml_collecting(
                                         );
                                         if let Some(slot) = spare {
                                             let synthetic_number = OVERLAP_VOICE_BASE + slot as u32;
-                                            m.source_voice_numbers[slot] = Some(synthetic_number);
+                                            // A cue chord member still belongs to its chord's
+                                            // written voice; only its slot is separate.
+                                            m.source_voice_numbers[slot] = if cue_chord_member {
+                                                m.source_voice_numbers[voice_index]
+                                            } else {
+                                                Some(synthetic_number)
+                                            };
                                             source_voice_slots.insert(
                                                 (target_staff_index, synthetic_number),
                                                 slot,

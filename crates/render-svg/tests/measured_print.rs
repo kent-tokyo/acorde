@@ -3225,9 +3225,11 @@ fn measured_systems_share_room_between_staggered_ink() {
 }
 
 #[test]
-fn offset_direction_indents_only_the_system_it_starts() {
-    // One direction drawn far left of its measure must not widen the left margin
-    // of every system; only a system that starts at that measure needs the room.
+fn offset_direction_does_not_indent_its_system() {
+    // One direction drawn far left of its measure must not widen the left margin of
+    // its system: measured print keeps a beat-anchored word inside its measure, so
+    // indenting the system for the authored offset only wastes the line (Handel,
+    // "The Harmonious Blacksmith" Aria: a tempo word at relative-x -155.8).
     let score = |offset: &str| {
         let mut measures = String::new();
         for number in 1..=24 {
@@ -3258,8 +3260,9 @@ fn offset_direction_indents_only_the_system_it_starts() {
     let plain = engrave_print_pages(&score("0"), &config, FONT).unwrap();
     let offset = engrave_print_pages(&score("-150"), &config, FONT).unwrap();
     let headers = &offset.measurements.headers_mm;
-    assert!(headers[19] > headers[18] + 20.0, "{headers:?}");
-    assert!((headers[18] - plain.measurements.headers_mm[18]).abs() < 0.01);
+    for (offset, plain) in headers.iter().zip(&plain.measurements.headers_mm) {
+        assert!((offset - plain).abs() < 0.01, "{headers:?}");
+    }
     let first_staff_x = |output: &acorde_render_svg::MeasuredPrintOutput| {
         let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
         doc.descendants()
@@ -4264,4 +4267,108 @@ fn dashed_continuation_follows_its_word_clear_of_the_notes() {
             "the dashes at {y} cross a notehead reaching {bottom}"
         );
     }
+}
+
+#[test]
+fn dashed_continuation_breaks_around_stems_it_would_cross() {
+    // Handel, "The Harmonious Blacksmith" Aria bar 6: "cresc. - - -" under the treble staff
+    // ran through the down-stems and flags of the lower voice. It stays level with its word
+    // and leaves a gap at each stem instead.
+    let score =
+        acorde_io::parse_musicxml(include_str!("fixtures/dashes_across_stems.musicxml")).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let attr = |node: roxmltree::Node<'_, '_>, name: &str| {
+        node.attribute(name).unwrap().parse::<f32>().unwrap()
+    };
+    let segments: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-dashes"))
+        .map(|line| {
+            (
+                attr(line, "x1"),
+                attr(line, "x2"),
+                attr(line, "y1") + translated_y(line),
+            )
+        })
+        .collect();
+    assert!(
+        segments.len() > 1,
+        "the dashes are not interrupted: {segments:?}"
+    );
+    let y = segments[0].2;
+    assert!(segments.iter().all(|s| (s.2 - y).abs() < 0.01));
+    let mut crossed = 0;
+    for stem in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-stem"))
+    {
+        let dy = translated_y(stem);
+        let (x, top, bottom) = (
+            attr(stem, "x1"),
+            attr(stem, "y1").min(attr(stem, "y2")) + dy,
+            attr(stem, "y1").max(attr(stem, "y2")) + dy,
+        );
+        if top < y && bottom > y && x > segments[0].0 && x < segments.last().unwrap().1 {
+            crossed += 1;
+            assert!(
+                segments.iter().all(|s| x < s.0 || x > s.1),
+                "a dash segment runs through the stem at {x}: {segments:?}"
+            );
+        }
+    }
+    assert!(crossed >= 2, "only {crossed} stems reach the dashes");
+}
+
+#[test]
+fn cue_member_of_a_chord_stands_in_its_column_and_keeps_its_tie() {
+    // Chaminade, "Fleur jetée" bars 32-33: a cue G4 over the voice's tied G3 was printed full
+    // size; as its own cue note it must stay in the chord's column and keep its tie.
+    let note = |cue: bool, octave: u8, kind: &str, duration: u32, tie: &str| {
+        format!(
+            "<note>{}{}<pitch><step>G</step><octave>{octave}</octave></pitch><duration>{duration}</duration><voice>1</voice><type>{kind}</type><stem>up</stem><notations><tied type=\"{tie}\"/></notations></note>",
+            if cue { "<cue/>" } else { "" },
+            if cue { "<chord/>" } else { "" },
+        )
+    };
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}{}</measure><measure number="2">{}{}<note><rest/><duration>6</duration><voice>1</voice></note></measure></part></score-partwise>"#,
+        note(false, 3, "whole", 8, "start"),
+        note(true, 4, "whole", 8, "start"),
+        note(false, 3, "quarter", 2, "stop"),
+        note(true, 4, "quarter", 2, "stop"),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    for measure in ["0", "1"] {
+        let heads: Vec<(bool, f32)> = doc
+            .descendants()
+            .filter(|n| {
+                n.attribute("data-acorde-kind") == Some("note")
+                    && n.attribute("data-measure") == Some(measure)
+            })
+            .map(|n| {
+                let head = n
+                    .descendants()
+                    .find(|h| h.attribute("class") == Some("acorde-notehead"))
+                    .unwrap();
+                (
+                    n.attribute("class").unwrap().contains("acorde-cue"),
+                    head.attribute("cx").unwrap().parse().unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(heads.len(), 2, "bar {measure}: {heads:?}");
+        assert_ne!(heads[0].0, heads[1].0, "one full and one cue head");
+        assert!(
+            (heads[0].1 - heads[1].1).abs() < 0.01,
+            "bar {measure}: the cue head stands apart from its chord: {heads:?}"
+        );
+    }
+    assert_eq!(
+        output.pages[0].matches(r#"class="acorde-tie""#).count(),
+        2,
+        "both ties are drawn"
+    );
 }

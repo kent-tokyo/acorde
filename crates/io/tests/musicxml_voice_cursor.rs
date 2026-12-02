@@ -192,3 +192,41 @@ fn visible_member_of_a_hidden_chord_stays_visible_in_a_spare_voice() {
     assert!(notes.contains(&("E".to_string(), false)));
     assert!(notes.contains(&("D".to_string(), false)));
 }
+
+#[test]
+fn cue_member_of_a_full_size_chord_keeps_its_cue_size_and_written_voice() {
+    let xml = score(
+        &format!(
+            "{}<note><cue/><chord/><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>{}",
+            pitched("C", 1),
+            pitched("D", 1)
+        ),
+        1,
+    );
+    let report = parse_musicxml_with_report(&xml).unwrap();
+    assert!(
+        report
+            .diagnostics
+            .iter()
+            .any(|item| item.code == "musicxml.cue-chord-member")
+    );
+    let measure = &report.score.parts[0].staves[0].measures[0];
+    let full: Vec<_> = measure.voices[0]
+        .iter()
+        .filter(|note| !note.is_rest)
+        .map(|note| (note.pitches.len(), note.is_cue))
+        .collect();
+    // C4 stays a one-note full-size chord and D4 still follows it.
+    assert_eq!(full, [(1, false), (1, false)]);
+    let (slot, cue) = measure
+        .voices
+        .iter()
+        .enumerate()
+        .skip(1)
+        .find_map(|(slot, voice)| voice.iter().find(|n| !n.is_rest).map(|n| (slot, n)))
+        .expect("cue member in a spare voice");
+    assert!(cue.is_cue);
+    assert_eq!(cue.pitches[0].octave, 5);
+    // It is still written in voice 1.
+    assert_eq!(measure.source_voice_numbers[slot], Some(1));
+}
