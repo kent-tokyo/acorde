@@ -4816,3 +4816,181 @@ fn short_slur_climbing_from_a_bass_chord_keeps_a_gentle_bow() {
         x2 - x0
     );
 }
+
+#[test]
+fn dashed_continuation_stops_before_an_upper_staffs_lyrics() {
+    // Pergolesi, Stabat Mater "Quando corpus morietur" bar 14: the alto's "cresc. - - -"
+    // shared the height of the soprano's lyrics and its dashes ran over a hyphen; a later
+    // system's continuation ran through whole syllables.
+    let score =
+        acorde_io::parse_musicxml(include_str!("fixtures/dashes_beside_upper_lyrics.musicxml"))
+            .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let attr = |node: roxmltree::Node<'_, '_>, name: &str| {
+        node.attribute(name).unwrap().parse::<f32>().unwrap()
+    };
+    let lines: Vec<(f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-dashes"))
+        .map(|n| {
+            (
+                attr(n, "x1"),
+                attr(n, "x2"),
+                attr(n, "y1") + translated_y(n),
+            )
+        })
+        .collect();
+    assert!(!lines.is_empty(), "the dashes are drawn");
+    let font = TextFont::new(FONT, 0).unwrap();
+    let mut syllables = 0;
+    for text in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-lyric"))
+    {
+        let word = text.attribute("data-text").unwrap();
+        let ink = font.measure(word, attr(text, "data-font-size")).unwrap();
+        let origin: Vec<f32> = text
+            .descendants()
+            .find_map(|n| n.attribute("transform"))
+            .unwrap()
+            .trim_start_matches("matrix(")
+            .trim_end_matches(')')
+            .split_whitespace()
+            .map(|v| v.parse().unwrap())
+            .collect();
+        let y = origin[5] + translated_y(text);
+        let (left, right, top, bottom) = (
+            origin[4] + ink.left_mm,
+            origin[4] + ink.right_mm,
+            y + ink.top_mm,
+            y + ink.bottom_mm,
+        );
+        syllables += 1;
+        for &(x1, x2, ly) in &lines {
+            assert!(
+                !(ly > top && ly < bottom && x1.min(x2) < right && x1.max(x2) > left),
+                "the dashes at y {ly} from {x1} to {x2} cross the syllable {word:?}"
+            );
+        }
+    }
+    assert_eq!(syllables, 4);
+}
+
+fn translated_x(node: roxmltree::Node<'_, '_>) -> f32 {
+    node.ancestors()
+        .filter_map(|n| n.attribute("transform"))
+        .filter_map(|s| s.strip_prefix("translate(")?.strip_suffix(')'))
+        .filter_map(|s| {
+            s.split(|c: char| c == ',' || c.is_whitespace())
+                .find(|v| !v.is_empty())
+                .map(|x| x.parse::<f32>().unwrap())
+        })
+        .sum()
+}
+
+/// Ink box of an outlined text group: (left, right, top, bottom) on the page.
+fn outlined_text_box(text: roxmltree::Node<'_, '_>) -> (f32, f32, f32, f32) {
+    let shift_x = translated_x(text);
+    let word = text.attribute("data-text").unwrap();
+    let size: f32 = text.attribute("data-font-size").unwrap().parse().unwrap();
+    let ink = TextFont::new(FONT, 0).unwrap().measure(word, size).unwrap();
+    let origin: Vec<f32> = text
+        .descendants()
+        .find_map(|n| n.attribute("transform"))
+        .unwrap()
+        .trim_start_matches("matrix(")
+        .trim_end_matches(')')
+        .split_whitespace()
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let (x, y) = (origin[4] + shift_x, origin[5] + translated_y(text));
+    (
+        x + ink.left_mm,
+        x + ink.right_mm,
+        y + ink.top_mm,
+        y + ink.bottom_mm,
+    )
+}
+
+#[test]
+fn chord_symbols_under_an_upper_staff_slur_stay_clear_of_it() {
+    // Tchaikovsky, "The Seasons" op. 37a no. 6 bars 84-85 (v35 holdout): a long slur
+    // under the upper staff's lower voice sagged into the lane of the lower staff's
+    // harmony labels and ran through "i-V(64)".
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/label_under_upper_staff_slur.musicxml"
+    ))
+    .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let labels: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-chord-symbol"))
+        .map(|n| (n.attribute("data-text").unwrap(), outlined_text_box(n)))
+        .collect();
+    assert!(labels.len() >= 8);
+    let mut checked = 0;
+    for slur in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-slur"))
+    {
+        let v: Vec<f32> = slur
+            .attribute("d")
+            .unwrap()
+            .split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
+            .filter_map(|v| v.parse().ok())
+            .collect();
+        let (dx, dy) = (translated_x(slur), translated_y(slur));
+        for [x0, y0, cx, cy, x2, y2] in [
+            [v[0], v[1], v[2], v[3], v[4], v[5]],
+            [v[4], v[5], v[6], v[7], v[0], v[1]],
+        ] {
+            for i in 0..=64 {
+                let t = i as f32 / 64.0;
+                let px = (1.0 - t).powi(2) * x0 + 2.0 * t * (1.0 - t) * cx + t * t * x2 + dx;
+                let py = (1.0 - t).powi(2) * y0 + 2.0 * t * (1.0 - t) * cy + t * t * y2 + dy;
+                for &(word, (left, right, top, bottom)) in &labels {
+                    if px > left && px < right {
+                        checked += 1;
+                        assert!(
+                            py < top || py > bottom,
+                            "a slur at ({px}, {py}) runs through {word:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no slur passes over a label");
+}
+
+#[test]
+fn melisma_line_stops_before_another_voices_syllable() {
+    // OpenScore Lieder lc4999332 bar 5 (v35 holdout): the second verse's "full,"
+    // held over a tie drew its melisma line through "the", sung by the staff's
+    // other voice before the first voice's next syllable.
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/extender_before_other_voice_syllable.musicxml"
+    ))
+    .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let the = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("the"))
+        .expect("the syllable is drawn");
+    let (left, ..) = outlined_text_box(the);
+    let line = doc
+        .descendants()
+        .find(|n| {
+            n.attribute("class") == Some("acorde-lyric-extender")
+                && n.attribute("data-verse") == Some("2")
+        })
+        .expect("the melisma line is drawn");
+    let x2 = line.attribute("x2").unwrap().parse::<f32>().unwrap() + translated_x(line);
+    assert!(
+        x2 < left,
+        "the melisma line ends at {x2}, past \"the\" at {left}"
+    );
+}

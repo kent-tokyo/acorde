@@ -88,6 +88,29 @@ pub(crate) fn render(
                 .map(|m| m.voices.len())
                 .max()
                 .unwrap_or(0);
+            // Every placed syllable of this staff: (voice, verse, row, centre x, text).
+            let mut syllables: Vec<(usize, u8, usize, f32, &Lyric)> = Vec::new();
+            for (m, bar) in staff.measures.iter().enumerate() {
+                for (v, voice) in bar.voices.iter().enumerate() {
+                    for (n, note) in voice.iter().enumerate() {
+                        let Some(&point) = points.get(&(p, s, m, v, n)) else {
+                            continue;
+                        };
+                        let verses = note
+                            .lyric
+                            .iter()
+                            .map(|l| (1, l))
+                            .chain(note.additional_lyrics.iter().map(|l| (l.verse, &l.lyric)));
+                        for (verse, text) in verses {
+                            if let Some(placement) =
+                                placed.get(placement_key((p, s, m, v, n), verse).as_str())
+                            {
+                                syllables.push((v, verse, point.3, placement.x_mm, text));
+                            }
+                        }
+                    }
+                }
+            }
             for v in 0..voice_count {
                 let mut events = Vec::new();
                 let mut verses = BTreeSet::new();
@@ -219,6 +242,15 @@ pub(crate) fn render(
                             } else {
                                 right - 0.3 * space
                             };
+                            // A syllable of the same verse sung by another voice of the
+                            // staff ends the line before it rather than standing on it.
+                            let x2 = syllables
+                                .iter()
+                                .filter(|&&(voice, sv, r, x, _)| {
+                                    voice != v && sv == verse && r == row && x > x1
+                                })
+                                .map(|&(_, _, _, x, t)| x - width(t) / 2.0 - 0.18 * space)
+                                .fold(x2, f32::min);
                             let written_staff = |e: &Event<'_>| {
                                 e.note.cross_staff.as_ref().map_or(s, |c| c.target_staff)
                             };
