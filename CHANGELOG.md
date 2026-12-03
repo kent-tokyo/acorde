@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+- MusicXML import keeps the spaces around escaped characters in direction
+  words: "passage &lt;i&gt;piano" no longer reads "passage<i>piano", and
+  "Instruments &amp; voices" no longer "Instruments&voices" (Kinkel,
+  "Rette Vater", a v40 print holdout failure).
+- Print parity: the v40 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 131 pages against Verovio
+  6.4.1's 162, with matching pitches in every input.
+- Measured print keeps a direction written between the staves of an
+  instrument in its own bar: crowded out after its beat, it clears
+  vertically instead of moving over the barline into the next bar
+  (Lehmann, "When Love is Kind", a v39 print holdout failure).
+- Print parity: the v39 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 85 pages against Verovio
+  6.4.1's 97, with matching pitches in every input.
+- Measured print keeps directions such as "cresc." off lyric hyphens and
+  melisma lines as well as syllables, moving such a mark above its staff
+  (Franz, "Frage nicht", a v38 print holdout failure).
+- Print parity: the v38 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 82 pages against Verovio
+  6.4.1's 94, with matching pitched events in every input.
+- Measured print places pedal marks like ottava marks, after the slurs on
+  their side are known, moving a "Ped." label and line beyond a long slur
+  under the staff instead of letting the slur run through them (Debussy,
+  "Ondine", a v37 print holdout failure).
+- Print parity: the v37 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 87 pages against Verovio
+  6.4.1's 105, with matching pitches in every input.
 - Measured print keeps a dynamic or label between two staves of an instrument
   clear of the marks placed in that gap for the neighbouring staff, instead of
   drawing a lower staff's "p" over an upper staff's harmony label (Pergolesi,

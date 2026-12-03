@@ -11,13 +11,16 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35 and v36 failed their frozen runs and are
-now development data. The v36 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
-94 pages against Verovio 6.4.1's 115, and every pitch matched (one Debussy étude's irregular tuplets carry rounded durations
-in the shared input), but the per-page review failed gate 3: in a Pergolesi continuo part a dynamic and a harmony label
-between the staves were drawn over each other, and in a Schütz motet a slur carried over a system break ran through a tenor clef's "8".
-See [the v36 protocol](../benchmarks/print/parity-holdout-protocol-v36.json) and
-[its evaluation](archive/print-parity-holdout-v36-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39 and v40 failed their frozen runs and are
+now development data. The v40 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
+131 pages against Verovio 6.4.1's 162, and every pitch matched (two Liszt inputs write notes shorter than their written values),
+but the per-page review failed gate 3: in Kinkel's "Rette Vater" a footnote lost the spaces around escaped characters.
+See [the v40 protocol](../benchmarks/print/parity-holdout-protocol-v40.json) and
+[its evaluation](archive/print-parity-holdout-v40-evaluation.json); earlier failed runs are in
+[v39](archive/print-parity-holdout-v39-evaluation.json),
+[v38](archive/print-parity-holdout-v38-evaluation.json),
+[v37](archive/print-parity-holdout-v37-evaluation.json),
+[v36](archive/print-parity-holdout-v36-evaluation.json),
 [v35](archive/print-parity-holdout-v35-evaluation.json),
 [v34](archive/print-parity-holdout-v34-evaluation.json),
 [v33](archive/print-parity-holdout-v33-evaluation.json),

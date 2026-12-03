@@ -688,16 +688,17 @@ pub(crate) fn resolve(
                 );
             }
         }
-        // Pedal and ottava marks belong to the staff on their side. Reserve
-        // their label and line so a neighboring staff's lyrics or notes keep
-        // clear of them when the gap shrinks to the ink it actually needs.
+        // Pedal and ottava marks belong to the staff on their side. They are placed
+        // once the slurs are known, below, so a long slur on their side does not
+        // run through a label or line (a pedal under Debussy's "Ondine", bars
+        // 49–52); then their ink is reserved so a neighboring staff's lyrics or
+        // notes keep clear of them when the gap shrinks to the ink it needs.
         for mark in doc.descendants().filter(|n| {
             matches!(n.attribute("class"), Some("acorde-pedal" | "acorde-ottava"))
                 && n.attribute("data-above").is_some()
         }) {
             let place_above = mark.attribute("data-above") == Some("true");
             let mark_above = place_above;
-            let is_ottava = mark.attribute("class") == Some("acorde-ottava");
             let mut owned: Vec<OwnedBox> = Vec::new();
             let mut boxes: Vec<(f32, f32, f32, f32)> = Vec::new();
             for node in mark.descendants() {
@@ -761,11 +762,8 @@ pub(crate) fn resolve(
                         refs.iter().position(|r| *r == (part, s))
                     });
                 if let Some(staff) = anchor {
-                    if is_ottava {
-                        owned.push((row, staff, place_above, left, right, top, bottom));
-                        continue;
-                    }
-                    physical = staff;
+                    owned.push((row, staff, place_above, left, right, top, bottom));
+                    continue;
                 }
                 // A mark drawn from a cross-staff note can sit in the gap nearer the
                 // other staff. It moves with that staff, so it reserves room on that
@@ -786,28 +784,9 @@ pub(crate) fn resolve(
                     physical += 1;
                     place_above = true;
                 }
-                if is_ottava {
-                    owned.push((row, physical, place_above, left, right, top, bottom));
-                    continue;
-                }
-                // Directions and dynamics placed later keep clear of the label and line.
-                ink_obstacles.push((row, left, right, top, bottom));
-                if place_above {
-                    above[row][physical] =
-                        above[row][physical].max((tops[row][physical] - top) / SPACE);
-                } else {
-                    below[row][physical] =
-                        below[row][physical].max((bottom - bottoms[row][physical]) / SPACE);
-                }
-                reserve_ink(
-                    &mut upper_ink,
-                    &mut lower_ink,
-                    &tops,
-                    &bottoms,
-                    (row, physical, left, right, top, bottom),
-                );
+                owned.push((row, physical, place_above, left, right, top, bottom));
             }
-            if is_ottava && !owned.is_empty() {
+            if !owned.is_empty() {
                 pending_ottavas.push((page_index, mark.range(), mark_above, owned));
             }
         }
@@ -2078,6 +2057,7 @@ pub(crate) fn resolve(
                 && !under
                 && staff > 0
                 && refs[staff - 1].0 == p;
+            let between_own_staves = staff_scoped_text;
             // Set once a neighbouring staff's slur leaves a chord symbol no free
             // height: it then looks for a lane beside the slur as well.
             let mut beside_neighbour_slur = false;
@@ -2111,6 +2091,22 @@ pub(crate) fn resolve(
                     {
                         blocked.push((l - width - CLEARANCE, h + CLEARANCE));
                     }
+                }
+                // A word between the staves of its instrument that fits in its own bar
+                // keeps to it sideways too: a "rit:" pushed by the stems after its beat
+                // over the barline read as the next bar's, set against its "p dolce"
+                // (Lehmann, "When Love is Kind"). Without a lane there it clears
+                // vertically.
+                if between_own_staves
+                    && let Some(bar_left) = own_bar_left
+                    && let Some(next_bar) = barlines
+                        .iter()
+                        .filter(|&&(r, l, ..)| r == row && l > bar_left + CLEARANCE)
+                        .map(|&(_, l, ..)| l)
+                        .min_by(f32::total_cmp)
+                    && next_bar - bar_left > width + 2.0 * CLEARANCE
+                {
+                    blocked.push((next_bar - width - CLEARANCE, f32::INFINITY));
                 }
                 let mut unbarred_blocked = blocked.clone();
                 for &(bar_row, bar_left, bar_right, bar_top, bar_bottom) in &barlines {
@@ -2424,19 +2420,23 @@ pub(crate) fn resolve(
                         };
                     }
                 }
-                // A direction must not land on a syllable. One pushed down onto
+                // A direction must not land on a syllable, hyphen or melisma line.
+                // One pushed down onto
                 // the lyrics of its own staff, which would read as belonging to
                 // the staff below them, moves above its staff once; otherwise it
                 // clears the syllable on its side.
                 if let Some(&(.., top, bottom)) =
-                    lyric_ink.iter().find(|&&(r, l, h, top, bottom)| {
-                        !reserve_lyrics
-                            && r == row
-                            && left < h
-                            && right > l
-                            && y + metrics.bottom_mm + CLEARANCE > top
-                            && y + metrics.top_mm - CLEARANCE < bottom
-                    })
+                    lyric_ink
+                        .iter()
+                        .chain(&lyric_lines)
+                        .find(|&&(r, l, h, top, bottom)| {
+                            !reserve_lyrics
+                                && r == row
+                                && left < h
+                                && right > l
+                                && y + metrics.bottom_mm + CLEARANCE > top
+                                && y + metrics.top_mm - CLEARANCE < bottom
+                        })
                 {
                     if under && !lyric_flipped && top > bottoms[row][staff] {
                         lyric_flipped = true;

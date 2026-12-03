@@ -1299,10 +1299,10 @@ pub(crate) fn parse_musicxml_collecting(
                     // Print-style position attributes belong on the text element; they take
                     // precedence over the legacy acorde placement on <direction>.
                     "words" | "rehearsal" if in_direction_type => {
-                        if tag == "rehearsal" {
-                            // Spaces may separate successive formatted components.
-                            reader.config_mut().trim_text(false);
-                        }
+                        // Spaces may separate successive formatted components, and
+                        // spaces around XML references arrive in separate events
+                        // ("passage &lt;i&gt;piano" lost its space).
+                        reader.config_mut().trim_text(false);
                         if tag == "rehearsal" && pending_rehearsal.is_none() {
                             pending_rehearsal_enclosure = attr_str(e, b"enclosure");
                         } else if tag == "words" {
@@ -3122,6 +3122,7 @@ pub(crate) fn parse_musicxml_collecting(
                         }
                     }
                     "words" if in_direction_type => {
+                        reader.config_mut().trim_text(true);
                         let text = current_text.trim().to_string();
                         if !text.is_empty() {
                             if let Some(nav) = words_to_navigation(&text) {

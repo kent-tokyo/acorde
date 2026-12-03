@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "d6f29873c689401ef8c571cdf0ddcad3cb325f07144bfef09306d31e3d67a577",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "12.19_Kyrie__Tema_E_1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.19_Kyrie%2C_Tema_E_1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d5b2d6df4ff2eb2883ef7f8e32b3a3eb6937eafb",
+      "sha256": "3d83b6e3573e41badea8ad6d3bff7760c3b4096bee96d709d5599f27ebdd8d82",
+      "bytes": 68266,
+      "local_path": "piano/12.19_Kyrie__Tema_E_1.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.11_Kyrie_ultimo",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.11_Kyrie_ultimo.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c997f0fa61c04e1c4d5f3d5cb8b3678f43c6e7ae",
+      "sha256": "da8c8ce2a4a6b0c8cc6b1a892f8103b4885d92b9eca922f9fd9b963802fd512e",
+      "bytes": 85659,
+      "local_path": "piano/12.11_Kyrie_ultimo.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV814_07_Gigue",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV814_07_Gigue.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5b082062e985aba6491a99cb6ea91ab0826aa976",
+      "sha256": "bf38ba8f0eb00061a311796a6ca3a37c1e29c64feb445d4a7fc508d64ef513e6",
+      "bytes": 167460,
+      "local_path": "piano/BWV814_07_Gigue.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV806_03_Courante_I",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV806_03_Courante_I.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a3235668deaea3067dcdc4ff6744b3ae6f7ba5a2",
+      "sha256": "fffa87ae81e2a28e45b40bcc120bb2d02a8f1f7ac186455d44cd5f1f942795be",
+      "bytes": 118459,
+      "local_path": "piano/BWV806_03_Courante_I.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l136-01_etudes_cinq",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_etudes/02e6b0610351a3687a652eb18195111f2fed57ca/MS3/l136-01_etudes_cinq.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e0168072b417766090d7f8d4385bf327daa7ad45",
+      "sha256": "5db7a24dc306e87f8d46a639925d16bbd48bfc67ee768fab40abded3d9358c9f",
+      "bytes": 749266,
+      "local_path": "piano/l136-01_etudes_cinq.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l136-11_etudes_arpeges",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_etudes/02e6b0610351a3687a652eb18195111f2fed57ca/MS3/l136-11_etudes_arpeges.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "68d211a9d86ac7f3c080cd897da104578ed6f361",
+      "sha256": "b81f245d5725fdceeeb7ffaffbde109715d9ed1df4244efa04d5d92666f490dd",
+      "bytes": 887556,
+      "local_path": "piano/l136-11_etudes_arpeges.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6620711",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gray%2C_Louisa/_/Unforgotten/lc6620711.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7fbc0cb6cac46159c35572b8e30b8c915ee45833",
+      "sha256": "30778a7481b5556a8795e9f90f03dae3f51f60d199c8c5d6bb52ae19aadefd63",
+      "bytes": 8919,
+      "local_path": "vocal/lc6620711.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6577199",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/6_Deutsche_Lieder%2C_Op.11/1_Antwort/lc6577199.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "301d5f0188a00b1bdeb33f451a4b49c4ea9d68d3",
+      "sha256": "cf96d99edf63ab1e7109edb092ecb5af2e69df41f19bbe190718370b0d658480",
+      "bytes": 8047,
+      "local_path": "vocal/lc6577199.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6645039",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lehmann%2C_Amelia/_/When_Love_is_Kind/lc6645039.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c4f798797f324f7c3fd1852ab092ecd469ad28b1",
+      "sha256": "3ad3d19d0b988913805ad1dc629ca6117889c2ed0bb352a560402db41291cde6",
+      "bytes": 8970,
+      "local_path": "vocal/lc6645039.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6128281",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/3_Duetten%2C_Op.11/1_Das_Lied_der_Nachtigall/lc6128281.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a667354cecb9dd7356b1a56b8c2c876d1ac50ae7",
+      "sha256": "d51a39f0e0a9d923a7827e037f05ee0e764eafb1bc4324939c4a7d6dcc2e942a",
+      "bytes": 14978,
+      "local_path": "vocal/lc6128281.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6581778",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Viardot%2C_Pauline/_/Rossignol%2C_rossignolet%2C_VWV_1071/lc6581778.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "79cd7781934537375d77e7a36e5ce49c97ee33c1",
+      "sha256": "9d4e497bcc62dd2d43d6ab01c2b8506fb60cf2d4705226f93b03baf8d7b19402",
+      "bytes": 15532,
+      "local_path": "vocal/lc6581778.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5667843",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/6_Songs%2C_Op.3/1_Liebestreu/lc5667843.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "03b9a682424bc502cc1434dc5e3639e6f782a81c",
+      "sha256": "2631490fd15d394fde812679bea16f3369aa099b89aee264d8f6a8c44e2e5587",
+      "bytes": 14231,
+      "local_path": "vocal/lc5667843.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "c04n06_rigaudon",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c04n06_rigaudon.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1cf9584598f4f6a412f1de004eea9cfcd3fe8f9d",
+      "sha256": "27f708f66abb95885430261eb7be015e1decd78a6af5e5e916e87439ea4b1374",
+      "bytes": 129967,
+      "local_path": "chamber/c04n06_rigaudon.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n08swv313_Bone_Jesu__verbum_Patris",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n08swv313_Bone_Jesu%2C_verbum_Patris.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a8997bbdcfb95b2adb03ea8780cf9f381460f4aa",
+      "sha256": "f52da738ef50f6ee7dcad9e9f83ed4a45523f722013197aa877fa05a5c175c73",
+      "bytes": 469518,
+      "local_path": "chamber/op09n08swv313_Bone_Jesu__verbum_Patris.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c14n03_sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c14n03_sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "77595ef615b97b47cf47d98fabc575cd4452c78d",
+      "sha256": "c6bec1765263877b64e7be5a7343f71d19d7e00fd7f7395f10e64448574854f1",
+      "bytes": 101214,
+      "local_path": "chamber/c14n03_sarabande.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c06n04_air_diable",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c06n04_air_diable.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5181052f5a9f03b46cd3f6700fb14be738a814f0",
+      "sha256": "426a5330131ff6664b1b31d8b783d3b59c83ad9103ed0b99bf1ea4b717a63e96",
+      "bytes": 165046,
+      "local_path": "chamber/c06n04_air_diable.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n30swv335_Was_betr_bst_du_dich__meine_Seele",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n30swv335_Was_betr%C3%BCbst_du_dich%2C_meine_Seele.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "658d560e88eef83bef9197d04cc46882961586bf",
+      "sha256": "53bea126f07e496b7dc96214b0e3f7a04a3c9856e007cf6ceaee14de5bc111c0",
+      "bytes": 511433,
+      "local_path": "chamber/op09n30swv335_Was_betr_bst_du_dich__meine_Seele.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c08n04_air_tendre",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n04_air_tendre.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b230831c22f5f4ead6922246afdc3631d04c3e09",
+      "sha256": "298f99dba20ea010d2e8cf898e677c7f15c124d30fd8a02d0ecee70ba19744c5",
+      "bytes": 72560,
+      "local_path": "chamber/c08n04_air_tendre.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c05n03_sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c05n03_sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7012e5118408cdc6d18d45af37ecd251e1832582",
+      "sha256": "aa75352a132f8d25cf18366a4a43414b5f56b58a959ff24204fb84ae3e98edbc",
+      "bytes": 95853,
+      "local_path": "part/c05n03_sarabande.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op08n20swv301_Nun_komm_der_Heiden_Heiland",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n20swv301_Nun_komm_der_Heiden_Heiland.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e5c86f8d361b0bac7beef94355a814f98bc1f1bc",
+      "sha256": "905df8df0efb20b1ab7bd1637f1271db878cfd2c3644bbc96ef322fac9f28986",
+      "bytes": 432360,
+      "local_path": "part/op08n20swv301_Nun_komm_der_Heiden_Heiland.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c09n08_caetera",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c09n08_caetera.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "69843f767343b97a3d543d0b3bd54d3889be75fb",
+      "sha256": "2e51e194806a72e4b1b8ea9c44a5f7e9dd2844ffff8e3fc4cfff1d3534e8f091",
+      "bytes": 138628,
+      "local_path": "part/c09n08_caetera.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c04n03_courante_francoise",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c04n03_courante_francoise.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2d361490e3f32f168ce7285a424cb114a5fde296",
+      "sha256": "dbbf2ebd2925f95fc3c53c491e8848be95d1a9d999ce69e4cc75165dbabc51d5",
+      "bytes": 160156,
+      "local_path": "part/c04n03_courante_francoise.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n18swv323_Joseph__du_Sohn_David",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n18swv323_Joseph%2C_du_Sohn_David.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2da0ca7bcdc3d82cf8972e613678c399daeeda4e",
+      "sha256": "15d8bd086832d39a8ee1c205c72a72b8390f1b1f94bcc6ce136eddeb230b0dd9",
+      "bytes": 296648,
+      "local_path": "part/op09n18swv323_Joseph__du_Sohn_David.mscx"
+    },
+    {
+      "group": "part",
+      "id": "parnasse_01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/parnasse_01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9f77d5a3d4d093044c94b0b8edefb09e24069580",
+      "sha256": "6201d42e4070300d45c790f45f2d926cd5584bf705526c0fa141dc2255c25fe1",
+      "bytes": 179091,
+      "local_path": "part/parnasse_01.mscx"
+    }
+  ]
+}
