@@ -3536,6 +3536,18 @@ fn private_use_words_without_a_glyph_do_not_fail_the_score() {
     assert!(!output.pages[0].contains('\u{f054}'));
 }
 
+/// A superscript letter in an abbreviated direction ("Mouvᵗ", U+1D57, as in the
+/// v49 Debussy prelude "Minstrels") has no glyph in the text font; it prints as
+/// its plain letter instead of failing the score.
+#[test]
+fn superscript_letter_words_print_as_the_plain_letter() {
+    let xml = "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes><direction placement=\"above\"><direction-type><words>Mouv\u{1d57}</words></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>";
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(output.pages[0].contains("Mouvt"));
+    assert!(!output.pages[0].contains('\u{1d57}'));
+}
+
 /// An elision tie entered as direction words (U+035C, as in the v12 quartet
 /// part sq7224846) has no glyph in the text font; it prints as the SMuFL
 /// lyric elision instead of failing the score.

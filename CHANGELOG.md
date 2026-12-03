@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Measured print draws a superscript letter or digit that the text font has
+  no glyph for, such as the "t" of "Mouvᵗ", as its plain form instead of
+  failing the score (Debussy, "Minstrels", a v49 print holdout failure).
+- Print parity: the v49 holdout cohort (24 inputs) failed gate 1, because one
+  input could not be rendered. The other 23 rendered in 178 pages against
+  Verovio 6.4.1's 214, with matching pitches.
 - Measured print sets grace notes that end a measure after its last note,
   reserving their width and that of their written accidentals, instead of
   drawing them on top of that note (Bishop, "Home, Sweet Home", a v48 print
