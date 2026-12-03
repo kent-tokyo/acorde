@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "39227e2a5ef506f801637cb1b3e06dc3c3fafab2f6cde737f9645a49e466c2d7",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "09op08no1a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/09op08no1a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "858cbc470e595cd6965bc394da09dda75f57ac8c",
+      "sha256": "34f4ff6298c9e7b70985f86cfe864a91b53848a15b92b367ae4c37ae048466f7",
+      "bytes": 560625,
+      "local_path": "piano/09op08no1a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "24op20no3a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/24op20no3a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f6b91beaa3aa36674d73569de90a8a19175f8b94",
+      "sha256": "09f7ad26a3d9f036a934d41adeb24d403d1f4e399b85ce3758f2a6071b287044",
+      "bytes": 677288,
+      "local_path": "piano/24op20no3a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wa05op05no5b_Adagio",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa05op05no5b_Adagio.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "21482d4e27cf918a78cd46afe9805a8a54f1a1a4",
+      "sha256": "0cc5e199008b30b68f472a3cf861de7551e2d06fa40744c0f7c3f038aec828ba",
+      "bytes": 296588,
+      "local_path": "piano/wa05op05no5b_Adagio.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wa07op17no1a_Minuetto_Con_Variatione",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa07op17no1a_Minuetto_Con_Variatione.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f2df16ec25506a6b8657d723a6718d1e3a166404",
+      "sha256": "d83c3de8de76f357341c86468f54293d4deaa68ea412068c0d668d6f44828c12",
+      "bytes": 391431,
+      "local_path": "piano/wa07op17no1a_Minuetto_Con_Variatione.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.34_Toccata_avanti_la_Messa_della_Madonna",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.34_Toccata_avanti_la_Messa_della_Madonna.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "61a185438a89094b50bee177d6eec252cd320197",
+      "sha256": "1e7516615b2e01d6c3bd2d4dce9aafd6def0737846763f13f67dc8503ead5cc7",
+      "bytes": 70943,
+      "local_path": "piano/12.34_Toccata_avanti_la_Messa_della_Madonna.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.08_Kyrie__Tema_C",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.08_Kyrie%2C_Tema_C.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "42702d6e7915186bd237b81b4b86669f46dd7e29",
+      "sha256": "e590f1d309636b28afe62106bced68ce983f11603f79161b5c63374a8f422e4e",
+      "bytes": 66714,
+      "local_path": "piano/12.08_Kyrie__Tema_C.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6990723",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Satie%2C_Erik/4_Petites_m%C3%A9lodies/2_Danseuse/lc6990723.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9acbd426e7fce10ef2bf6b8242bab48fa9aa9648",
+      "sha256": "59ecf07137c9f95cac0a31b72adf8830578fda961ebb9029f90c5ec01c9cf3df",
+      "bytes": 9985,
+      "local_path": "vocal/lc6990723.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6575283",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Viardot%2C_Pauline/_/Le_ch%C3%AAne_et_le_roseau%2C_VWV_1036/lc6575283.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2238a0f246fa101b91367e50d6fd8464290d2c6f",
+      "sha256": "01e2533b1e3dbe001bb31ecc2ede97777d137894f5a87b6d020c02443fc058b0",
+      "bytes": 26081,
+      "local_path": "vocal/lc6575283.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6214840",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Butterworth%2C_George/6_Songs_from_A_Shropshire_Lad/1_Loveliest_of_trees%2C_the_Cherry_now/lc6214840.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d8b769b601a82925ce00d5a2d91980f4a200e42c",
+      "sha256": "112e13210e318a1631af346dca2d674c23728574eb61c6d4e4bef2795dfd559e",
+      "bytes": 9391,
+      "local_path": "vocal/lc6214840.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6600532",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Dickson%2C_Ellen/_/The_Brook/lc6600532.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "506930cab1e23766fbe96cb0f018fcbde2b35b9b",
+      "sha256": "4d209025a6c58239acf5b4dddc98272317c32d7b268e4bba81fd43d22a50c7a0",
+      "bytes": 18866,
+      "local_path": "vocal/lc6600532.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5187781",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schumann%2C_Clara/Lieder%2C_Op.12/02_Er_ist_gekommen_in_Sturm_und_Regen/lc5187781.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e27719743a16d5f1925e60f78d6395de30099dcf",
+      "sha256": "8b888a3799fb625f46c47672a59b90de6c7fa3b354138574f6cec8dcec79f2c9",
+      "bytes": 13825,
+      "local_path": "vocal/lc5187781.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6573780",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mayer%2C_Emilie/_/Der_Erlk%C3%B6nig/lc6573780.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d7bb8e56fcad3f440036b1d8aecd892a68db369f",
+      "sha256": "c749ad2d6f31f4c5de6c2816292a1ec3d5efe19443a40c71f3a7b3aa54d047d9",
+      "bytes": 24700,
+      "local_path": "vocal/lc6573780.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "c09n03_graces",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c09n03_graces.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6f9e3df35b74975ef2d9e9531302e91b8657cb53",
+      "sha256": "10f0afb6cca65789ec3dfb8c1f25e384cdfa12797b980889aac6a04545631b65",
+      "bytes": 155520,
+      "local_path": "chamber/c09n03_graces.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n13swv318_Die_Furcht_des_Herren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n13swv318_Die_Furcht_des_Herren.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f04b3615912c75a22fd580b358afafee7715b745",
+      "sha256": "c82270f089b85331237f21230516f463e4c2085398bb9584b616ac087cfa37ae",
+      "bytes": 173881,
+      "local_path": "chamber/op09n13swv318_Die_Furcht_des_Herren.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c07n04_fuguete",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c07n04_fuguete.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "13d471133c392cf1543b15a7c4ea85c084eaf071",
+      "sha256": "9c53a4c984fb3c3458e76b2eabdf4ebb0e2cf5ee945a863c319b5c1d5ea3597b",
+      "bytes": 297931,
+      "local_path": "chamber/c07n04_fuguete.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c04n07_forlane",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c04n07_forlane.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "81bc8ecd40bf490bdd5cb679267cb75f320c7657",
+      "sha256": "f62da9f8ad20b186eb161c611b102e31a2ba47e8426c9a3348a5e9f8dee5685a",
+      "bytes": 241124,
+      "local_path": "chamber/c04n07_forlane.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c08n02_ritournele",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n02_ritournele.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "11a88344eb58937879578c918a229b164819c4a3",
+      "sha256": "b8e5dba969ed654be391e361b05b2383d68e431a32a64d7e19aa3e57c97c8d9b",
+      "bytes": 244285,
+      "local_path": "chamber/c08n02_ritournele.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "parnasse_03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/parnasse_03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "783854f510c72b3a8b4081f65f5549adf596db3c",
+      "sha256": "8eb6818d37805080975d5a8477b576d09d4902cc6337f82c6c81a4034147df1c",
+      "bytes": 286578,
+      "local_path": "chamber/parnasse_03.mscx"
+    },
+    {
+      "group": "part",
+      "id": "parnasse_02",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/parnasse_02.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "46c40acc14bf2a075e74510b55387d163c2a3b8e",
+      "sha256": "ab190b4d511e323e19aae71f5b9acb1bcd02704eab0749f58acf3320acfdfb21",
+      "bytes": 510994,
+      "local_path": "part/parnasse_02.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n32swv337_Aufer_immensam",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n32swv337_Aufer_immensam.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5a7f8e09870c1a7798acbc3b70f62abb3470ca21",
+      "sha256": "1ce4034f68cc38a608c1a704409a6c73b1726c69eebfce96b2388f55dc840826",
+      "bytes": 901712,
+      "local_path": "part/op09n32swv337_Aufer_immensam.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op08n24swv305_Ich_hab_mein_Sach_Gott_heimgestellt",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n24swv305_Ich_hab_mein_Sach_Gott_heimgestellt.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8d00ba2cc23943738062ec4a8a853e7d549bedca",
+      "sha256": "39719865174cbb18f8eded8bd52a45f8db76fc54f936b448cf59e87d79bf2f4d",
+      "bytes": 1416493,
+      "local_path": "part/op08n24swv305_Ich_hab_mein_Sach_Gott_heimgestellt.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c09n07_douceur",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c09n07_douceur.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7dbd6d070f22b48d5c99e59eec1ee303af9ea000",
+      "sha256": "13b6190e221dd781e65fdeb4274857c9c80f34ba390c1d0c913580be7cb48574",
+      "bytes": 179319,
+      "local_path": "part/c09n07_douceur.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c13n04_chaconne",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c13n04_chaconne.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "979223c0f6a28997e11a868f0dae26c55297f2ef",
+      "sha256": "eb8839a3ba24da68b76a978bc692016cac4da089e4dc8b67797821f67a77ccd7",
+      "bytes": 245090,
+      "local_path": "part/c13n04_chaconne.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c01n02_allemande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c01n02_allemande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "23dc1d4d1ad5b5260be1369980361488e75130a8",
+      "sha256": "78c134bad22e0abac0a5548b97967e549be0b6bcd95d12804aa0ca3bd45d6d4a",
+      "bytes": 160560,
+      "local_path": "part/c01n02_allemande.mscx"
+    }
+  ]
+}

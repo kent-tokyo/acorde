@@ -5333,3 +5333,39 @@ fn slur_from_a_grace_note_passes_under_its_principals_stem_without_a_spike() {
         (apex - stem_tip) / space
     );
 }
+
+#[test]
+fn a_sentence_long_movement_title_stays_inside_the_margins() {
+    // Couperin, "Le Parnasse" (v42 print holdout): a scene description written as the
+    // movement title ran from one edge of the paper to the other.
+    let score =
+        acorde_io::parse_musicxml(include_str!("fixtures/long_movement_title.musicxml")).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    // The composer credit is set flush with the right edge of the content area.
+    let staff_right = outlined_text_box(
+        doc.descendants()
+            .find(|n| n.attribute("class") == Some("acorde-print-composer"))
+            .unwrap(),
+    )
+    .1;
+    let page_width: f32 = doc
+        .root_element()
+        .attribute("viewBox")
+        .unwrap()
+        .split_whitespace()
+        .nth(2)
+        .unwrap()
+        .parse()
+        .unwrap();
+    let title = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-print-movement-title"))
+        .unwrap();
+    let (left, right, _, _) = outlined_text_box(title);
+    assert!(
+        left >= page_width - staff_right - 0.5 && right <= staff_right + 0.5,
+        "the movement title spans {left}..{right}; the margins are at {} and {staff_right}",
+        page_width - staff_right
+    );
+}
