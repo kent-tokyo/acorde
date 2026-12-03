@@ -787,6 +787,10 @@ pub(crate) fn parse_musicxml_collecting(
     let mut note_grace_slash = false;
     let mut note_is_cue = false;
     let mut note_hidden = false;
+    // `<notehead>none</notehead>` with `<stem>none</stem>`: a note that sounds (a sustained
+    // tone written as a tied tuplet, say) but is not drawn, which the model calls hidden.
+    let mut note_head_none = false;
+    let mut note_stem_none = false;
     let mut note_tuplet_actual: Option<u8> = None;
     let mut note_tuplet_normal: Option<u8> = None;
     let mut note_tuplet_boundary: Option<TupletBoundary> = None;
@@ -1452,6 +1456,8 @@ pub(crate) fn parse_musicxml_collecting(
                     "note" => {
                         in_note = true;
                         note_hidden = attr_str(e, b"print-object").as_deref() == Some("no");
+                        note_head_none = false;
+                        note_stem_none = false;
                         note_lyrics.clear();
                         note_inline_dynamic = None;
                         note_inline_dynamic_above = None;
@@ -3851,6 +3857,8 @@ pub(crate) fn parse_musicxml_collecting(
                         };
                     }
                     "stem" if in_note => {
+                        note_stem_none = current_text.trim() == "none";
+                        note_hidden |= note_stem_none && note_head_none;
                         note_stem_up = match current_text.trim() {
                             "up" => Some(true),
                             "down" => Some(false),
@@ -3858,6 +3866,8 @@ pub(crate) fn parse_musicxml_collecting(
                         };
                     }
                     "notehead" if in_note => {
+                        note_head_none = current_text.trim() == "none";
+                        note_hidden |= note_stem_none && note_head_none;
                         pending_note_head = Some(match current_text.trim() {
                             "diamond" => NoteHead::Diamond,
                             "x" => NoteHead::X,
@@ -4163,7 +4173,6 @@ pub(crate) fn parse_musicxml_collecting(
                                 // becomes its own note at the chord's onset on that staff.
                                 let mut split_chord_member = false;
                                 let mut hidden_chord_member = false;
-                                let mut cue_chord_member = false;
                                 // Cue notes take time in MusicXML (their <duration> moves the
                                 // cursor, and a later <backup> counts it) even though the model
                                 // gives them none; see the voice cursor below.
@@ -4272,7 +4281,6 @@ pub(crate) fn parse_musicxml_collecting(
                                         tolerated.push(diagnostic);
                                         voice_index = voice;
                                         split_chord_member = true;
-                                        cue_chord_member = true;
                                     } else if staff == target_staff_index && voice != voice_index {
                                         // Some exporters number a chord member's <voice>
                                         // differently; it still belongs to its chord.
@@ -4336,13 +4344,12 @@ pub(crate) fn parse_musicxml_collecting(
                                         );
                                         if let Some(slot) = spare {
                                             let synthetic_number = OVERLAP_VOICE_BASE + slot as u32;
-                                            // A cue chord member still belongs to its chord's
-                                            // written voice; only its slot is separate.
-                                            m.source_voice_numbers[slot] = if cue_chord_member {
-                                                m.source_voice_numbers[voice_index]
-                                            } else {
-                                                Some(synthetic_number)
-                                            };
+                                            // The moved note still belongs to its written voice;
+                                            // only its slot is separate (the synthetic number
+                                            // keys the slot while this measure is read).
+                                            m.source_voice_numbers[slot] = m.source_voice_numbers
+                                                [voice_index]
+                                                .or(Some(synthetic_number));
                                             source_voice_slots.insert(
                                                 (target_staff_index, synthetic_number),
                                                 slot,

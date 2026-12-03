@@ -41,12 +41,15 @@ def xml_events(root):
                     pitch = node.find("pitch")
                     if pitch is None:
                         continue
-                    ties = {n.get("type") for n in node.findall("notations/tied")}
+                    # The model keeps one tie flag for the sounding <tie> and the drawn <tied>.
+                    ties = {n.get("type") for n in node.findall("notations/tied") + node.findall("tie")}
+                    # A note with no head and no stem sounds but is not drawn: hidden.
+                    undrawn = node.findtext("notehead") == "none" and node.findtext("stem") == "none"
                     events[(pi, mi, int(node.findtext("staff", "1"))-1,
                             int(node.findtext("voice", "1")), str(onset), str(duration),
                             pitch.findtext("step"), int(pitch.findtext("octave")),
                             str(F(pitch.findtext("alter", "0"))*100), grace, node.find("cue") is not None,
-                            node.get("print-object") == "no", "start" in ties, "stop" in ties)] += 1
+                            node.get("print-object") == "no" or undrawn, "start" in ties, "stop" in ties)] += 1
     return events
 
 

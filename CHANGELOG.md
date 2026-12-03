@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- MusicXML import treats a note written with `notehead="none"` and
+  `stem="none"` as hidden, and measured print draws no tie to or from a hidden
+  note. Such notes that only carry a sounding `<tie>` were printed as visible
+  tied notes (a v24 print holdout failure).
+- Notes moved to a spare voice slot to resolve an overlap keep their written
+  voice number instead of a synthetic one.
+- Print parity: the v24 holdout cohort (24 inputs) failed gate 1 on the
+  pitched-event audit. All 24 inputs rendered in 88 pages against Verovio
+  6.4.1's 102, with no text-collision candidates.
+
 - MusicXML import no longer fails when a fifth numbered voice on a staff
   needs the slot that hidden notes or rests moved out of an overlapping voice
   had taken. Those hidden events are dropped with a

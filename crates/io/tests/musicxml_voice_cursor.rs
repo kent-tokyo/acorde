@@ -280,3 +280,31 @@ fn a_fifth_voice_takes_the_slot_of_hidden_rests_moved_out_of_an_overlapping_voic
         measure.source_voice_numbers
     );
 }
+
+#[test]
+fn a_note_without_head_or_stem_is_hidden_and_moved_notes_keep_their_voice_number() {
+    // Wolf (OpenScore Lieder lc5846184): sustained piano tones written as notes with
+    // `<notehead>none</notehead>` and `<stem>none</stem>`, tied for sound only, were drawn as
+    // ordinary heads. Such a note sounds but is not drawn.
+    let xml = score(
+        &format!(
+            "<note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><tie type=\"start\"/><voice>1</voice><type>half</type><stem>none</stem><notehead>none</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><tie type=\"stop\"/><voice>1</voice><type>half</type><stem>none</stem><notehead>none</notehead></note><backup><duration>3</duration></backup>{}",
+            pitched("C", 1)
+        ),
+        1,
+    );
+    let report = parse_musicxml_with_report(&xml).unwrap();
+    let measure = &report.score.parts[0].staves[0].measures[0];
+    let undrawn: Vec<_> = measure.voices[0].iter().filter(|n| !n.is_rest).collect();
+    assert_eq!(undrawn.len(), 2);
+    assert!(undrawn.iter().all(|note| note.hidden));
+    // C4 starts before voice 1's cursor and moves to another slot, still as voice 1.
+    let (slot, _) = measure
+        .voices
+        .iter()
+        .enumerate()
+        .skip(1)
+        .find(|(_, voice)| voice.iter().any(|n| !n.is_rest))
+        .expect("C4 in a spare slot");
+    assert_eq!(measure.source_voice_numbers[slot], Some(1));
+}
