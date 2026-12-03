@@ -745,6 +745,19 @@ fn transpose_perfect_fifth(pitch: &Pitch) -> Pitch {
 mod tests {
     use super::*;
 
+    #[test]
+    fn key_names_parse_and_round_trip() {
+        for name in ["C major", "f# minor", "B- major", "e- minor"] {
+            assert_eq!(SpelledKey::parse(name).unwrap().name(), name);
+        }
+        assert_eq!(SpelledKey::parse("Bb major").unwrap().name(), "B- major");
+        assert_eq!(SpelledKey::parse("g").unwrap().name(), "g minor");
+        assert_eq!(SpelledKey::parse("A").unwrap().name(), "A major");
+        assert!(SpelledKey::parse("H major").is_none());
+        assert!(SpelledKey::parse("C dorian").is_none());
+        assert!(SpelledKey::parse("").is_none());
+    }
+
     fn p(text: &str) -> Pitch {
         let mut chars = text.chars();
         let step = match chars.next().unwrap() {
@@ -831,6 +844,77 @@ pub struct SpelledKey {
 }
 
 impl SpelledKey {
+    /// The key a key signature names, spelled on the line of fifths
+    /// (`fifths` 2, major → D major; `fifths` -3, minor → C minor).
+    pub fn from_key_signature(key: &acorde_core::KeySignature) -> Self {
+        let minor = key.mode == "minor";
+        let position = i32::from(key.fifths) + if minor { 3 } else { 0 } + 1;
+        const ORDER: [Step; 7] = [
+            Step::F,
+            Step::C,
+            Step::G,
+            Step::D,
+            Step::A,
+            Step::E,
+            Step::B,
+        ];
+        let mut tonic = Pitch::new(ORDER[position.rem_euclid(7) as usize].clone(), 4);
+        tonic.alter = position.div_euclid(7) as i8;
+        SpelledKey { tonic, minor }
+    }
+
+    /// Reads a key name: `C major`, `f# minor`, `B- major`, `Bb major`, or a
+    /// bare tonic where upper case means major and lower case minor (`F#`,
+    /// `e-`), as music21 `key.Key` accepts.
+    pub fn parse(name: &str) -> Option<Self> {
+        let mut words = name.split_whitespace();
+        let tonic = words.next()?;
+        let mode = words.next();
+        if words.next().is_some() {
+            return None;
+        }
+        let mut chars = tonic.chars();
+        let letter = chars.next()?;
+        let step = match letter.to_ascii_uppercase() {
+            'C' => Step::C,
+            'D' => Step::D,
+            'E' => Step::E,
+            'F' => Step::F,
+            'G' => Step::G,
+            'A' => Step::A,
+            'B' => Step::B,
+            _ => return None,
+        };
+        let mut alter: i8 = 0;
+        for c in chars {
+            alter += match c {
+                '#' => 1,
+                '-' | 'b' => -1,
+                _ => return None,
+            };
+        }
+        let minor = match mode.map(str::to_ascii_lowercase).as_deref() {
+            None => letter.is_ascii_lowercase(),
+            Some("major") => false,
+            Some("minor") => true,
+            Some(_) => return None,
+        };
+        let mut tonic = Pitch::new(step, 4);
+        tonic.alter = alter;
+        Some(SpelledKey { tonic, minor })
+    }
+
+    /// `C major`, `f# minor`-style name as music21 prints keys (`C major`,
+    /// `f# minor`, `B- major`).
+    pub fn name(&self) -> String {
+        let tonic = pitch_name(&self.tonic);
+        if self.minor {
+            format!("{} minor", tonic.to_lowercase())
+        } else {
+            format!("{tonic} major")
+        }
+    }
+
     /// Scale degree (1–7) of a spelled pitch in the natural scale of this
     /// key, or in ascending melodic minor when `melodic` is set.
     pub fn scale_degree(&self, pitch: &Pitch, melodic: bool) -> Option<u8> {

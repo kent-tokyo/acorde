@@ -28,10 +28,17 @@ pub fn npvi(durations: &[f64]) -> Option<f64> {
 /// pitch-space numbers). `None` below three pitches, and when every step is
 /// zero, where music21 divides by zero.
 pub fn melodic_interval_variability(pitches: &[f64]) -> Option<f64> {
-    let steps: Vec<f64> = pitches
+    variability_of_steps(&steps_of(pitches))
+}
+
+fn steps_of(pitches: &[f64]) -> Vec<f64> {
+    pitches
         .windows(2)
         .map(|p| (p[1] - p[0]).abs().trunc())
-        .collect();
+        .collect()
+}
+
+fn variability_of_steps(steps: &[f64]) -> Option<f64> {
     if steps.len() < 2 {
         return None;
     }
@@ -266,6 +273,140 @@ pub fn simplify_enharmonics(pitches: &[Pitch], chord_rules: bool) -> Option<Vec<
     }
 }
 
+/// Melodic measures of one staff (music21 reads each staff as a part).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub struct MelodicProfile {
+    pub part: usize,
+    pub staff: usize,
+    /// Notes, chords and rests in score order (all voices by onset).
+    pub event_count: usize,
+    /// Single-pitch notes, the input of the pitch measures below.
+    pub notes: Vec<acorde_core::NoteAddr>,
+    /// nPVI of every note, chord and rest duration (music21 `nPVI` on
+    /// `flatten().notesAndRests`).
+    pub npvi: Option<f64>,
+    /// Patel's melodic interval variability over the steps between
+    /// consecutive notes, not across rests; a chord counts as its first
+    /// written pitch (music21 `melodicIntervalVariability` on the part).
+    pub melodic_interval_variability: Option<f64>,
+    /// Thomassen accent of each entry of `notes`.
+    pub melodic_accents: Vec<f64>,
+    /// Lowest and highest sounding pitch (`D3`, `B-4`) and the interval
+    /// between them (`Major Tenth`), as music21 `Ambitus`.
+    pub lowest: Option<String>,
+    pub highest: Option<String>,
+    pub ambitus: Option<String>,
+    /// Number of notes in each run of single-pitch notes between rests
+    /// (music21 `segmentByRests.Segmenter.getSegmentsList`).
+    pub segments: Vec<usize>,
+}
+
+/// [`MelodicProfile`] for every staff of the score, in score order.
+pub fn analyze_melody(score: &acorde_core::Score) -> Vec<MelodicProfile> {
+    let starts = crate::vertical_measure_starts(score);
+    let mut out = Vec::new();
+    for (part_index, part) in score.parts.iter().enumerate() {
+        for (staff_index, staff) in part.staves.iter().enumerate() {
+            // (onset, voice, measure, note) -> event
+            let mut events = Vec::new();
+            for (measure_index, &offset) in starts[part_index][staff_index]
+                .iter()
+                .enumerate()
+                .take(staff.measures.len())
+            {
+                for written in crate::written_staff_measure_events(
+                    score,
+                    part_index,
+                    staff_index,
+                    measure_index,
+                ) {
+                    if written.note.is_cue {
+                        continue;
+                    }
+                    let transpose = crate::sounding_transpose(score, &written.address).unwrap_or(0);
+                    events.push((
+                        offset + written.start,
+                        written.end - written.start,
+                        written.address.clone(),
+                        written.note,
+                        transpose,
+                    ));
+                }
+            }
+            events.sort_by(|a, b| {
+                a.0.total_cmp(&b.0)
+                    .then(a.2.measure.cmp(&b.2.measure))
+                    .then(a.2.voice.cmp(&b.2.voice))
+                    .then(a.2.note.cmp(&b.2.note))
+            });
+            // A hidden rest closing the staff is the filler of an incomplete
+            // last bar (MusicXML `<forward>`); music21 drops it on import.
+            while events.last().is_some_and(|e| e.3.is_rest && e.3.hidden) {
+                events.pop();
+            }
+            let durations: Vec<f64> = events.iter().map(|e| e.1).collect();
+            let mut notes = Vec::new();
+            let mut midi = Vec::new();
+            let mut all_pitches: Vec<Pitch> = Vec::new();
+            let mut segments = Vec::new();
+            let mut run = 0;
+            let mut steps = Vec::new();
+            let mut previous: Option<f64> = None;
+            for (_, _, address, note, transpose) in &events {
+                if note.is_rest {
+                    if run > 0 {
+                        segments.push(run);
+                    }
+                    run = 0;
+                    previous = None;
+                    continue;
+                }
+                if note.is_unpitched {
+                    continue;
+                }
+                for pitch in &note.pitches {
+                    all_pitches.push(crate::chordify::concert_pitch(pitch, *transpose));
+                }
+                if let Some(first) = note.pitches.first() {
+                    let ps = f64::from(
+                        crate::chordify::concert_pitch(first, *transpose).to_midi_cents(),
+                    ) / 100.0;
+                    if let Some(before) = previous {
+                        steps.extend(steps_of(&[before, ps]));
+                    }
+                    previous = Some(ps);
+                }
+                if note.pitches.len() == 1 {
+                    let pitch = crate::chordify::concert_pitch(&note.pitches[0], *transpose);
+                    midi.push(f64::from(pitch.to_midi_cents()) / 100.0);
+                    notes.push(address.clone());
+                    run += 1;
+                }
+            }
+            if run > 0 {
+                segments.push(run);
+            }
+            let span = pitch_span(&all_pitches);
+            let name = |p: &Pitch| format!("{}{}", pitch_name(p), p.octave);
+            out.push(MelodicProfile {
+                part: part_index,
+                staff: staff_index,
+                event_count: events.len(),
+                npvi: npvi(&durations),
+                melodic_interval_variability: variability_of_steps(&steps),
+                melodic_accents: thomassen_melodic_accents(&midi),
+                lowest: span.as_ref().map(|(low, _, _)| name(low)),
+                highest: span.as_ref().map(|(_, high, _)| name(high)),
+                ambitus: span.map(|(_, _, interval)| interval.nice_name()),
+                notes,
+                segments,
+            });
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -299,5 +440,36 @@ mod tests {
                 .len(),
             12
         );
+    }
+
+    #[test]
+    fn melody_profile_splits_at_rests_and_drops_closing_hidden_rest() {
+        use acorde_core::{Duration, Note, Pitch, Score, Step};
+        let mut score = Score::new("melody", 120, 4, 4, 0, 2);
+        let mut filler = Note::rest(Duration::Quarter);
+        filler.hidden = true;
+        score.parts[0].staves[0].measures[0].voices[0] = vec![
+            Note::new(Pitch::new(Step::C, 4), Duration::Quarter),
+            Note::new(Pitch::new(Step::G, 4), Duration::Quarter),
+            Note::rest(Duration::Quarter),
+            filler.clone(),
+        ];
+        score.parts[0].staves[0].measures[1].voices[0] = vec![
+            Note::new(Pitch::new(Step::E, 4), Duration::Quarter),
+            Note::new(Pitch::new(Step::D, 4), Duration::Quarter),
+            Note::new(Pitch::new(Step::C, 4), Duration::Quarter),
+            filler,
+        ];
+        let profile = &analyze_melody(&score)[0];
+        // The mid-piece hidden rest stays an event; the closing one is dropped.
+        assert_eq!(profile.event_count, 7);
+        assert_eq!(profile.segments, [2, 3]);
+        assert_eq!(profile.notes.len(), 5);
+        // Steps 7 | 2, 2: the rest breaks the G→E step.
+        let expected = melodic_interval_variability(&[0.0, 7.0, 9.0, 11.0]).unwrap();
+        assert!((profile.melodic_interval_variability.unwrap() - expected).abs() < 1e-12);
+        assert_eq!(profile.lowest.as_deref(), Some("C4"));
+        assert_eq!(profile.highest.as_deref(), Some("G4"));
+        assert_eq!(profile.ambitus.as_deref(), Some("Perfect Fifth"));
     }
 }

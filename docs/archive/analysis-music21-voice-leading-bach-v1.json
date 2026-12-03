@@ -1,0 +1,567 @@
+{
+ "music21": "10.5.2",
+ "files": [
+  {
+   "path": "bwv1.6.musicxml",
+   "quartets": 1198,
+   "first_differences": []
+  },
+  {
+   "path": "bwv10.7.musicxml",
+   "quartets": 354,
+   "first_differences": []
+  },
+  {
+   "path": "bwv101.7.musicxml",
+   "quartets": 332,
+   "first_differences": []
+  },
+  {
+   "path": "bwv102.7.musicxml",
+   "quartets": 374,
+   "first_differences": []
+  },
+  {
+   "path": "bwv103.6.musicxml",
+   "quartets": 432,
+   "first_differences": []
+  },
+  {
+   "path": "bwv104.6.musicxml",
+   "quartets": 343,
+   "first_differences": []
+  },
+  {
+   "path": "bwv108.6.musicxml",
+   "quartets": 516,
+   "first_differences": []
+  },
+  {
+   "path": "bwv11.6.musicxml",
+   "quartets": 508,
+   "first_differences": []
+  },
+  {
+   "path": "bwv110.7.musicxml",
+   "quartets": 349,
+   "first_differences": []
+  },
+  {
+   "path": "bwv111.6.musicxml",
+   "quartets": 631,
+   "first_differences": []
+  },
+  {
+   "path": "bwv112.5-sc.musicxml",
+   "quartets": 1153,
+   "first_differences": []
+  },
+  {
+   "path": "bwv112.5.musicxml",
+   "quartets": 507,
+   "first_differences": []
+  },
+  {
+   "path": "bwv113.8.musicxml",
+   "quartets": 370,
+   "first_differences": []
+  },
+  {
+   "path": "bwv114.7.musicxml",
+   "quartets": 362,
+   "first_differences": []
+  },
+  {
+   "path": "bwv115.6.musicxml",
+   "quartets": 302,
+   "first_differences": []
+  },
+  {
+   "path": "bwv116.6.musicxml",
+   "quartets": 359,
+   "first_differences": []
+  },
+  {
+   "path": "bwv117.4.musicxml",
+   "quartets": 358,
+   "first_differences": []
+  },
+  {
+   "path": "bwv119.9.musicxml",
+   "quartets": 302,
+   "first_differences": []
+  },
+  {
+   "path": "bwv12.7.musicxml",
+   "quartets": 714,
+   "first_differences": []
+  },
+  {
+   "path": "bwv120.6.musicxml",
+   "quartets": 480,
+   "first_differences": []
+  },
+  {
+   "path": "bwv120.8-a.musicxml",
+   "quartets": 1630,
+   "first_differences": [
+    {
+     "evidence": {
+      "measure": 12,
+      "note": 0,
+      "part": 2,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 17,
+      "note": 0,
+      "part": 2,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 13,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 18,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 26,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    }
+   ]
+  },
+  {
+   "path": "bwv121.6.musicxml",
+   "quartets": 507,
+   "first_differences": []
+  },
+  {
+   "path": "bwv122.6.musicxml",
+   "quartets": 250,
+   "first_differences": []
+  },
+  {
+   "path": "bwv123.6.musicxml",
+   "quartets": 294,
+   "first_differences": []
+  },
+  {
+   "path": "bwv124.6.musicxml",
+   "quartets": 788,
+   "first_differences": [
+    {
+     "evidence": {
+      "measure": 2,
+      "note": 6,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 10,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 12,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    }
+   ]
+  },
+  {
+   "path": "bwv125.6.musicxml",
+   "quartets": 369,
+   "first_differences": []
+  },
+  {
+   "path": "bwv126.6.musicxml",
+   "quartets": 852,
+   "first_differences": []
+  },
+  {
+   "path": "bwv127.5.musicxml",
+   "quartets": 409,
+   "first_differences": []
+  },
+  {
+   "path": "bwv128.5.musicxml",
+   "quartets": 1098,
+   "first_differences": [
+    {
+     "evidence": {
+      "measure": 1,
+      "note": 3,
+      "part": 0,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 6,
+      "note": 0,
+      "part": 0,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 13,
+      "note": 0,
+      "part": 0,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 13,
+      "note": 1,
+      "part": 0,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 4,
+      "note": 2,
+      "part": 1,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    }
+   ]
+  },
+  {
+   "path": "bwv13.6.musicxml",
+   "quartets": 340,
+   "first_differences": []
+  },
+  {
+   "path": "bwv130.6.musicxml",
+   "quartets": 818,
+   "first_differences": [
+    {
+     "evidence": {
+      "measure": 3,
+      "note": 0,
+      "part": 2,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 3,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 7,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 11,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 15,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    }
+   ]
+  },
+  {
+   "path": "bwv133.6.musicxml",
+   "quartets": 282,
+   "first_differences": []
+  },
+  {
+   "path": "bwv135.6.musicxml",
+   "quartets": 494,
+   "first_differences": []
+  },
+  {
+   "path": "bwv136.6.musicxml",
+   "quartets": 656,
+   "first_differences": []
+  },
+  {
+   "path": "bwv137.5.musicxml",
+   "quartets": 1455,
+   "first_differences": [
+    {
+     "evidence": {
+      "measure": 2,
+      "note": 0,
+      "part": 2,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 7,
+      "note": 0,
+      "part": 2,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 3,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 8,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    },
+    {
+     "evidence": {
+      "measure": 16,
+      "note": 2,
+      "part": 3,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    }
+   ]
+  },
+  {
+   "path": "bwv139.6.musicxml",
+   "quartets": 377,
+   "first_differences": []
+  },
+  {
+   "path": "bwv14.5.musicxml",
+   "quartets": 392,
+   "first_differences": []
+  },
+  {
+   "path": "bwv140.7.musicxml",
+   "quartets": 478,
+   "first_differences": []
+  },
+  {
+   "path": "bwv144.3.musicxml",
+   "quartets": 334,
+   "first_differences": []
+  },
+  {
+   "path": "bwv144.6.musicxml",
+   "quartets": 451,
+   "first_differences": []
+  },
+  {
+   "path": "bwv145-a.musicxml",
+   "quartets": 384,
+   "first_differences": []
+  },
+  {
+   "path": "bwv145.5.musicxml",
+   "quartets": 301,
+   "first_differences": []
+  },
+  {
+   "path": "bwv146.8.musicxml",
+   "quartets": 482,
+   "first_differences": []
+  },
+  {
+   "path": "bwv148.6.musicxml",
+   "quartets": 346,
+   "first_differences": []
+  },
+  {
+   "path": "bwv149.7.musicxml",
+   "quartets": 1029,
+   "first_differences": []
+  },
+  {
+   "path": "bwv151.5.musicxml",
+   "quartets": 275,
+   "first_differences": []
+  },
+  {
+   "path": "bwv153.1.musicxml",
+   "quartets": 325,
+   "first_differences": []
+  },
+  {
+   "path": "bwv153.5.musicxml",
+   "quartets": 296,
+   "first_differences": []
+  },
+  {
+   "path": "bwv153.9.musicxml",
+   "quartets": 221,
+   "first_differences": []
+  },
+  {
+   "path": "bwv154.3.musicxml",
+   "quartets": 343,
+   "first_differences": []
+  },
+  {
+   "path": "bwv154.8.musicxml",
+   "quartets": 434,
+   "first_differences": [
+    {
+     "evidence": {
+      "measure": 1,
+      "note": 1,
+      "part": 1,
+      "staff": 0,
+      "voice": 0
+     },
+     "differences": "[('parallel_octave', True, False)]"
+    }
+   ]
+  },
+  {
+   "path": "bwv155.5.musicxml",
+   "quartets": 378,
+   "first_differences": []
+  },
+  {
+   "path": "bwv156.6.musicxml",
+   "quartets": 338,
+   "first_differences": []
+  },
+  {
+   "path": "bwv157.5.musicxml",
+   "quartets": 435,
+   "first_differences": []
+  },
+  {
+   "path": "bwv158.4.musicxml",
+   "quartets": 446,
+   "first_differences": []
+  },
+  {
+   "path": "bwv159.5.musicxml",
+   "quartets": 503,
+   "first_differences": []
+  },
+  {
+   "path": "bwv16.6.musicxml",
+   "quartets": 333,
+   "first_differences": []
+  },
+  {
+   "path": "bwv161.6.musicxml",
+   "quartets": 977,
+   "first_differences": []
+  },
+  {
+   "path": "bwv162.6-lpz.musicxml",
+   "quartets": 500,
+   "first_differences": []
+  },
+  {
+   "path": "bwv164.6.musicxml",
+   "quartets": 297,
+   "first_differences": []
+  }
+ ],
+ "quartets": 30861,
+ "agree": 30837,
+ "fields": {
+  "parallel_fifth": "30861 / 30861",
+  "parallel_octave": "30837 / 30861",
+  "parallel_unison": "30861 / 30861",
+  "hidden_fifth": "30861 / 30861",
+  "hidden_octave": "30861 / 30861",
+  "voice_crossing": "30861 / 30861",
+  "voice_overlap": "30861 / 30861",
+  "leap_not_set_with_step": "30861 / 30861",
+  "similar_motion": "30861 / 30861",
+  "contrary_motion": "30861 / 30861",
+  "motion_type": "30861 / 30861",
+  "proper_resolution_without_key": "30861 / 30861"
+ }
+}

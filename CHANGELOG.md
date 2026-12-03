@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Analysis: music21's Roman numeral and melodic analysis now run on whole
+  scores. `analyze_roman_numerals` reads every `chordify` slice in the
+  estimated key, a given key (`SpelledKey::parse("f# minor")`) or a key per
+  measure; `analyze_melody` gives each staff's nPVI, melodic interval
+  variability, Thomassen accents, ambitus and rest-separated segments; and
+  `VoiceLeadingQuartet` adds music21's parallel-unison, hidden-interval,
+  crossing, overlap, leap and motion-type tests. New CLI commands
+  `analyze-roman` and `analyze-melody` and WASM exports `analyze_roman_numerals`
+  and `analyze_melody`. `SoundingSlice` now carries spelled `pitches`. On 60
+  Bach chorales they agree with music21 10.5.2 on all 4,980 slices (with and
+  without secondary dominants) and all 266 parts.
+
 - MusicXML import no longer fails when a fifth numbered voice on a staff
   needs the slot that hidden notes or rests moved out of an overlapping voice
   had taken. Those hidden events are dropped with a
