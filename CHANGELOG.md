@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Measured print arches a slur over a rising cross-staff line when it runs
+  from a note on the lower staff to a higher note on the upper staff, and
+  lifts its lower end along the climb so the curve clears the notes inside
+  it, instead of hanging below the system (Chaminade, "Les Rêves", a v29
+  print holdout failure).
+- Print parity: the v29 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 74 pages against Verovio
+  6.4.1's 92, with no text-collision candidates.
 - MusicXML figured-bass prefixes and suffixes print as signs: `backslash`
   and `slash` as the raised-figure strokes, `cross` and `plus` as `+`, and
   the slashed and doubled accidentals as accidentals, instead of their

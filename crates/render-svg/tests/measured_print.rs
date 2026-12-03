@@ -4589,3 +4589,68 @@ fn slur_joining_two_staves_ignores_the_other_staffs_same_numbered_voice() {
         bow / space
     );
 }
+
+#[test]
+fn slur_from_a_bass_note_to_a_rising_arpeggio_arches_over_the_climb() {
+    // Chaminade, "Les Rêves" bar 7: a slur from a bass half note to the top of
+    // a sixteenth arpeggio climbing into the right hand hung far below the
+    // system and cut through the arpeggio's beams and heads.
+    let sixteenth = |step: &str, octave: u8, staff: u8, beam: &str, slur: &str| {
+        format!(
+            "<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><staff>{staff}</staff><beam number=\"1\">{beam}</beam><beam number=\"2\">{beam}</beam>{slur}</note>"
+        )
+    };
+    let arpeggio = [
+        sixteenth("D", 2, 2, "begin", ""),
+        sixteenth("A", 2, 2, "continue", ""),
+        sixteenth("F", 3, 2, "end", ""),
+        sixteenth("A", 3, 1, "begin", ""),
+        sixteenth("D", 4, 1, "continue", ""),
+        sixteenth("F", 4, 1, "continue", ""),
+        sixteenth("A", 4, 1, "continue", ""),
+        sixteenth("D", 5, 1, "end", ""),
+    ]
+    .concat();
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>{arpeggio}<note><pitch><step>A</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><slur type="stop" number="1"/></notations></note><backup><duration>12</duration></backup><note><pitch><step>D</step><octave>2</octave></pitch><duration>8</duration><voice>2</voice><type>half</type><stem>down</stem><staff>2</staff><notations><slur type="start" number="1"/></notations></note><note><rest/><duration>4</duration><voice>2</voice><type>quarter</type><staff>2</staff></note></measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-slur"))
+        .expect("the slur is drawn");
+    let v: Vec<f32> = slur
+        .attribute("d")
+        .unwrap()
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let ((x0, y0), (cx, cy), (x2, y2)) = ((v[0], v[1]), (v[2], v[3]), (v[4], v[5]));
+    assert!(cy < y0.min(y2), "the slur arches over the climb: {v:?}");
+    let curve_at = |x: f32| {
+        // Solve x(t) for the quadratic, then evaluate y(t).
+        let (a, b, c) = (x0 - 2.0 * cx + x2, 2.0 * (cx - x0), x0 - x);
+        let t = if a.abs() < 1e-4 {
+            -c / b
+        } else {
+            (-b + (b * b - 4.0 * a * c).sqrt()) / (2.0 * a)
+        };
+        (1.0 - t).powi(2) * y0 + 2.0 * t * (1.0 - t) * cy + t * t * y2
+    };
+    let space = 1.8 * 4.0;
+    for head in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-notehead"))
+    {
+        let x: f32 = head.attribute("cx").unwrap().parse().unwrap();
+        let y: f32 = head.attribute("cy").unwrap().parse().unwrap();
+        if x > x0 + space && x < x2 - space {
+            assert!(
+                curve_at(x) < y - 0.5 * space,
+                "the slur cuts the head at ({x}, {y}): {v:?}"
+            );
+        }
+    }
+}

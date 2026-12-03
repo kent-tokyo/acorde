@@ -10040,6 +10040,7 @@ fn same_row_slur_geometry(
         };
         (anchor(start, y1, up1), anchor(end, y2, up2))
     };
+    let mut clearance_requirements: Vec<(f32, f32)> = Vec::new();
     let (slur_extreme, slur_clearance_control) = {
         let side = if above { -1.0 } else { 1.0 };
         let direction = if x2 >= x1 { 1.0 } else { -1.0 };
@@ -10187,10 +10188,6 @@ fn same_row_slur_geometry(
                 };
                 for clearance_x in edges {
                     let t = (clearance_x - left) / (right - left);
-                    if !(t > 0.0 && t < 1.0) {
-                        continue;
-                    }
-                    let remaining = 1.0 - t;
                     // Grace and cue heads are drawn smaller; a full-size head's
                     // clearance near a slur endpoint can force a disproportionate bow.
                     let head_scale = if measured_print_active() && (note.is_grace || note.is_cue) {
@@ -10207,8 +10204,22 @@ fn same_row_slur_geometry(
                         } else {
                             desired_note
                         };
+                    if !(t > 0.0 && t < 1.0) {
+                        // A stem or beam standing at an end (another voice's
+                        // beamed note above a bass note) only constrains where
+                        // a climbing slur may leave that end.
+                        let margin = space / (right - left).abs().max(space);
+                        if t > -margin && t <= 0.0 {
+                            clearance_requirements.push((0.0, desired));
+                        } else if t >= 1.0 && t < 1.0 + margin {
+                            clearance_requirements.push((1.0, desired));
+                        }
+                        continue;
+                    }
+                    let remaining = 1.0 - t;
                     let value = (desired - remaining * remaining * start_y - t * t * end_y)
                         / (2.0 * t * remaining);
+                    clearance_requirements.push((t, desired));
                     control = Some(control.map_or(value, |a| select(a, value)));
                 }
             }
@@ -10236,11 +10247,60 @@ fn same_row_slur_geometry(
         max_bow,
         space,
     );
+    // A slur climbing from a note on a lower staff to one on a higher staff
+    // (a bass note joined to the top of a rising arpeggio) cannot bow far
+    // enough to clear the climb from the bass note itself. Its inner end then
+    // leaves the note to rise with the climb, as engravers draw it.
+    let mut anchors = slur_anchors;
+    if measured_print_active() && {
+        let physical = |address: &acorde_layout::NoteAddr| {
+            score
+                .parts
+                .get(address.part)
+                .and_then(|p| p.staves.get(address.staff))
+                .and_then(|s| s.measures.get(address.measure))
+                .and_then(|m| m.voices.get(address.voice))
+                .and_then(|v| v.get(address.note))
+                .and_then(|n| n.cross_staff.as_ref())
+                .map_or(address.staff, |c| c.target_staff)
+        };
+        start.part == end.part && physical(start) != physical(end)
+    } {
+        let side = if above { -1.0 } else { 1.0 };
+        // The end lying further inside the curve is the one to move.
+        let start_inner = (anchors.0 - anchors.1) * side < 0.0;
+        for &(t, desired) in &clearance_requirements {
+            let (t, inner, outer) = if start_inner {
+                (t, anchors.0, anchors.1)
+            } else {
+                (1.0 - t, anchors.1, anchors.0)
+            };
+            let remaining = 1.0 - t;
+            if remaining <= f32::EPSILON {
+                continue;
+            }
+            let needed =
+                (desired - 2.0 * t * remaining * control - t * t * outer) / (remaining * remaining);
+            // Never past the other end.
+            let lifted = if above {
+                needed.max(outer)
+            } else {
+                needed.min(outer)
+            };
+            if (lifted - inner) * side > 0.0 {
+                if start_inner {
+                    anchors.0 = lifted;
+                } else {
+                    anchors.1 = lifted;
+                }
+            }
+        }
+    }
     let direction = if x2 >= x1 { 1.0 } else { -1.0 };
     (
-        (x1 + direction * 0.3 * space, slur_anchors.0),
+        (x1 + direction * 0.3 * space, anchors.0),
         ((x1 + x2) / 2.0, control),
-        (x2 - direction * 0.3 * space, slur_anchors.1),
+        (x2 - direction * 0.3 * space, anchors.1),
         above,
     )
 }
