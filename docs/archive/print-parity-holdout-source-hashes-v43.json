@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "fc075a7ef2fc84df392a4757adada8ea3007a01162053255857dba5d361e81f8",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "20op17no2b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/20op17no2b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "523738d462d8a4d4aeb158aa6afefa35e274a1bb",
+      "sha256": "f9a6221a929579464f7d6f82e57a68bc1582916fd6b5aa4bf411ec5362764bff",
+      "bytes": 440124,
+      "local_path": "piano/20op17no2b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "22op20no1c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/22op20no1c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "54529c94df25b6f5874cbffcd59c5538e8887031",
+      "sha256": "96570ada02c2c0628f87a2692972febe12325e2e03e2105af4b1ec6b5cd92435",
+      "bytes": 560407,
+      "local_path": "piano/22op20no1c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op34n01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/medtner_tales/1d2e58ba8d329463829e45e75900af43be4256bf/MS3/op34n01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "84def0cf16e05bd33ace7158a6e7687655626d1f",
+      "sha256": "069937deee9fcc275095eaab7880004bff891d763f0ba3b4932515f0d8273a84",
+      "bytes": 1506301,
+      "local_path": "piano/op34n01.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op34n02",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/medtner_tales/1d2e58ba8d329463829e45e75900af43be4256bf/MS3/op34n02.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "97d2bbca8d975591fbf042612ea59022f66aed5c",
+      "sha256": "8dd006025448fa2fb207d4453ad16b97770422d30f59c7ec8146b3ebf2167942",
+      "bytes": 646365,
+      "local_path": "piano/op34n02.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op08n09",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/f228006fcd8696c809cfc8e701ed215cec3d07f1/MS3/op08n09.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1ca525608b6b5d95524643b810029c2c585d88d7",
+      "sha256": "f8f1626268f4e785aa4897c0ac7efc0cd2db615c2b816f025bd6f9a7273757e6",
+      "bytes": 223656,
+      "local_path": "piano/op08n09.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op08n10",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/f228006fcd8696c809cfc8e701ed215cec3d07f1/MS3/op08n10.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "88b844b377ab38034c31ca8c5ca0c6eb55582245",
+      "sha256": "5de6557c88d5d0f6b7f1565c21755482bd8be5fec77793988d6fd776dcb8854c",
+      "bytes": 280105,
+      "local_path": "piano/op08n10.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6601058",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Dickson%2C_Ellen/_/Drifting/lc6601058.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5561de09e9db2530476b6b015f8865507881be31",
+      "sha256": "b462f65a54f165d58d03f6aefba6c8ae8df683d00398be2e69fc7f6c41befc7f",
+      "bytes": 11334,
+      "local_path": "vocal/lc6601058.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6263726",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/L%E2%80%99amour_captif/lc6263726.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "506232dad39f717f8c8542214638093924a6ac64",
+      "sha256": "a2da66e94079310c4c2f30856ecd165644338e5da54bb84dfb7b96277b5c8cd9",
+      "bytes": 13681,
+      "local_path": "vocal/lc6263726.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6644591",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lehmann%2C_Amelia/_/Bouton_de_Rose/lc6644591.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "de924bfa2f94843d69e361093aaf212f9ac7b45e",
+      "sha256": "c7a794a8296739ec3070b8784e4c42627aab8bf530d1b07a2b067f3c0a82193b",
+      "bytes": 13989,
+      "local_path": "vocal/lc6644591.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29244491",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.3/2_Meeres_Stille%2C_D.215a/lc29244491.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "29d66dba97df003f143a8509b9cf1c8923546726",
+      "sha256": "a8ea8f2f2c437e2522ff0e957ffd1696628a49d7d6ce2af1d14c49dcedac9ad2",
+      "bytes": 6865,
+      "local_path": "vocal/lc29244491.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5667745",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/5_Poems%2C_Op.19/5_An_eine_%C3%84olsharfe/lc5667745.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7b544046d70b3809f5d04b53b0233dc4eac54511",
+      "sha256": "2cf61ae758b92b04537f331b745cdf9cb48cc8d87fbe901d9c83e0cc10ddc66b",
+      "bytes": 15702,
+      "local_path": "vocal/lc5667745.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5823419",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mayer%2C_Emilie/2_Ges%C3%A4nge/1_Abendglocken/lc5823419.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ac2efc8e775369ab939b9d0629e86e071b6f356e",
+      "sha256": "bf1a2552c54823d389cfd8d33da0416ced956032ba8a4918bda9e83ab1647a70",
+      "bytes": 7989,
+      "local_path": "vocal/lc5823419.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n05swv286_Der_Herr_ist_gross",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n05swv286_Der_Herr_ist_gross.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4bc0bcfddbbc73d7b37fbadfa3dc319184934c3f",
+      "sha256": "deb47249c66b9731b21a09347f48b316eb2f9bec3ac77e51f990c2b1299290b6",
+      "bytes": 237667,
+      "local_path": "chamber/op08n05swv286_Der_Herr_ist_gross.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c11n06_sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c11n06_sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b1d0e849d20395ba9b3854c72cb0f2efffa2f96a",
+      "sha256": "82b55078b0e2f3c0c2c1c01da3b0c0c7101c3de019a9661d8610ceb184862e06",
+      "bytes": 141688,
+      "local_path": "chamber/c11n06_sarabande.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n17swv322_Rorate__rorate_coeli",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n17swv322_Rorate%2C_rorate_coeli.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "38212f5889c528daa3da1da1e1730c80e65373ca",
+      "sha256": "840ba7aa5d86eca09b591e00e6f5002e2cbd08eb1031a5ec464aa2158c93e286",
+      "bytes": 326686,
+      "local_path": "chamber/op09n17swv322_Rorate__rorate_coeli.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n07swv288_Ihr_Heiligen__lobsinget_dem_Herren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n07swv288_Ihr_Heiligen%2C_lobsinget_dem_Herren.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "97388c9c1c28b1d54fcc9a7d36a55639a717d777",
+      "sha256": "11084368ad8cb2f8536f4a6c7d4c5fae2851717c6e3fd02217206abbb093685a",
+      "bytes": 209353,
+      "local_path": "chamber/op08n07swv288_Ihr_Heiligen__lobsinget_dem_Herren.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c05n05_musete",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c05n05_musete.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7a1032b8e7ec082e4ef78da6261f0625cfecccff",
+      "sha256": "7d6398fdf671b629a6a55d87e843077a48bf0ea620a97cc4f52173c2afd94286",
+      "bytes": 248670,
+      "local_path": "chamber/c05n05_musete.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n17swv298_Das_Blut_Jesu_Christi",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n17swv298_Das_Blut_Jesu_Christi.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9365a9f9d0bb770b2330ecb95895c43bba599b95",
+      "sha256": "58be7e242d031473b1332247bfa05b0bc0e18a7ac3dff9795ba3b656e1e8cd71",
+      "bytes": 199595,
+      "local_path": "chamber/op08n17swv298_Das_Blut_Jesu_Christi.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c11n03_seconde_allemande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c11n03_seconde_allemande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "058d0084824115dfbd2f4090e49bf2fc859ff7a9",
+      "sha256": "0a72f7cd6b5cb1febc0abe3a1ea0e27f2f93abef511f3d80eecba20593c99ab6",
+      "bytes": 185845,
+      "local_path": "part/c11n03_seconde_allemande.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n10swv315_Hodie_Christus_natus_est",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n10swv315_Hodie_Christus_natus_est.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b1b74f4082878e8d005191314a8cdf790fa4daab",
+      "sha256": "1806c412d6e824ae1403c52d00dcaf7720118c4a0b509bc3d8eafd0aa08ec35f",
+      "bytes": 361410,
+      "local_path": "part/op09n10swv315_Hodie_Christus_natus_est.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c06n05_siciliene",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c06n05_siciliene.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4cac809eb851458edf6b2f51c5c139150d02e6c3",
+      "sha256": "b4f8cdae3c115d174d6a84d5d74f79e75699e9d7836a3ba756cffa6da5fbb784",
+      "bytes": 203483,
+      "local_path": "part/c06n05_siciliene.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c02n01_prelude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c02n01_prelude.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8bbbaa77dae0d66b4337dfb0449e65b1275988e6",
+      "sha256": "fcf7290f19c100584b0f2bec534af6fff5bdfa11a93810b37e9961c2f2302cca",
+      "bytes": 147913,
+      "local_path": "part/c02n01_prelude.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n26swv331_Die_Stimm_des_Herren_gehet_auf_den_Wassern",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n26swv331_Die_Stimm_des_Herren_gehet_auf_den_Wassern.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ecc80e3e9984115ae3bec871f113f7e2697dbdf2",
+      "sha256": "b62207cba6a3d858752851f9ac08c9e83a44efa87d31c8f36be5e8e08b01404e",
+      "bytes": 522148,
+      "local_path": "part/op09n26swv331_Die_Stimm_des_Herren_gehet_auf_den_Wassern.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n16swv321_Herr__wenn_ich_nur_dich",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n16swv321_Herr%2C_wenn_ich_nur_dich.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "993ab4be95445167f0d997dc6881130627a12779",
+      "sha256": "c8fbd37c00735e50f033e0511ef59a150adc5c5a4654067fb1051c6a9dbf5791",
+      "bytes": 328718,
+      "local_path": "part/op09n16swv321_Herr__wenn_ich_nur_dich.mscx"
+    }
+  ]
+}

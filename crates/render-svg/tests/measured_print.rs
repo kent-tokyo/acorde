@@ -5369,3 +5369,54 @@ fn a_sentence_long_movement_title_stays_inside_the_margins() {
         page_width - staff_right
     );
 }
+
+#[test]
+fn a_bar_number_beside_a_labelled_system_stays_off_the_clef() {
+    // Schütz, "Das Blut Jesu Christi" SWV 298 (v43 print holdout): on a system indented
+    // for part abbreviations, the bar number set in the margin beside the first staff
+    // was pulled in to the indent and printed on the treble clef.
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/bar_number_beside_labelled_system.musicxml"
+    ))
+    .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let mut beside = 0;
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        let lines: Vec<(f32, f32)> = doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+            .map(|n| {
+                let v = |a: &str| n.attribute(a).unwrap().parse::<f32>().unwrap();
+                (v("x1") + translated_x(n), v("y1") + translated_y(n))
+            })
+            .collect();
+        for number in doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-measure-number"))
+        {
+            let (_, right, _, bottom) = outlined_text_box(number);
+            // The top line of the staff the number stands over.
+            let (staff_left, staff_top) = lines
+                .iter()
+                .copied()
+                .filter(|&(_, y)| y > bottom)
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+                .unwrap();
+            let space = lines
+                .iter()
+                .map(|&(_, y)| y - staff_top)
+                .filter(|&d| d > 0.1)
+                .fold(f32::MAX, f32::min);
+            // The clef rises about two spaces over the staff, just right of its start.
+            let over_clef = right > staff_left && bottom > staff_top - 2.0 * space;
+            assert!(
+                !over_clef,
+                "bar number {} ends at {right}, {bottom} over the clef of the staff at {staff_left}, {staff_top}",
+                number.attribute("data-text").unwrap()
+            );
+            beside += usize::from(right <= staff_left);
+        }
+    }
+    assert!(beside > 0, "no bar number was set beside a labelled system");
+}

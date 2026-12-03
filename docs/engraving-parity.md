@@ -11,13 +11,14 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41 and v42 failed their frozen runs and are
-now development data. The v42 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
-98 pages against Verovio 6.4.1's 123, and every pitch matched,
-but the per-page review failed gate 3: in Couperin's "Le Parnasse" a sentence-long movement title ran from one edge of
-the paper to the other.
-See [the v42 protocol](../benchmarks/print/parity-holdout-protocol-v42.json) and
-[its evaluation](archive/print-parity-holdout-v42-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42 and v43 failed their frozen runs and are
+now development data. The v43 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
+102 pages against Verovio 6.4.1's 121, and every pitch matched apart from one septuplet whose source durations round,
+but the per-page review failed gate 3: in Schütz's "Das Blut Jesu Christi" a bar number at the start of a system
+indented for part abbreviations was printed on the treble clef.
+See [the v43 protocol](../benchmarks/print/parity-holdout-protocol-v43.json) and
+[its evaluation](archive/print-parity-holdout-v43-evaluation.json); earlier failed runs are in
+[v42](archive/print-parity-holdout-v42-evaluation.json),
 [v41](archive/print-parity-holdout-v41-evaluation.json),
 [v40](archive/print-parity-holdout-v40-evaluation.json),
 [v39](archive/print-parity-holdout-v39-evaluation.json),

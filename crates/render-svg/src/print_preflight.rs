@@ -1965,7 +1965,14 @@ pub(crate) fn resolve(
                 .copied()
                 .ok_or(Error::InvalidGeneratedGeometry)?
                 * 4.0;
-            let mut minimum_left = row_left + 0.25 * SPACE;
+            // A bar number set beside a system's first staff sits in the margin
+            // before the system's inset on purpose; pulling it in to the inset
+            // put it on the clef.
+            let mut minimum_left = if text.attribute("class") == Some("acorde-measure-number") {
+                0.0
+            } else {
+                row_left + 0.25 * SPACE
+            };
             if matches!(
                 text.attribute("data-acorde-enclosure"),
                 Some("rectangle" | "square")
