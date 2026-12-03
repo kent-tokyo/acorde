@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print keeps an ottava line clear of tuplet digits and brackets on
+  its side, also when the tuplet belongs to another voice than the notes the
+  ottava starts on (Faltis, "Zeig mir dein wahres Bild", a v47 print holdout
+  failure).
+- Print parity: the v47 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 172 pages against Verovio
+  6.4.1's 213, with matching pitches.
 - Measured print counts ties over notes outside their staff in the gap to the
   neighbouring staff, so lyrics above clear them instead of running through
   them (Berlioz, "Absence", a v46 print holdout failure).
