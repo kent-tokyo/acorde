@@ -75,3 +75,8 @@ upstream source). A slur below the notes starts on a grace note and runs past
 its principal note, whose stem points down toward the slur: the shape of
 Couperin's Concert Royal no. 4, Sarabande, bar 9, where the slur dived several
 spaces below the staff to clear that stem from the grace note's head.
+
+`long_movement_title.musicxml` was written for these tests (no upstream
+source). A movement title written as a whole sentence: the shape of
+Couperin's "Le Parnasse, ou L'Apothéose de Corelli", whose scene
+descriptions ran from one edge of the paper to the other.

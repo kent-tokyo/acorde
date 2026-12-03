@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print shrinks a movement title wider than the content area to the
+  content width, as it already did for a long work title, instead of running
+  it from one edge of the paper to the other (Couperin, "Le Parnasse", a v42
+  print holdout failure).
+- Print parity: the v42 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 98 pages against Verovio
+  6.4.1's 123, with matching pitches in every input.
 - Measured print starts a slur that runs on from a grace note past its
   principal note below the principal's stem tip when that stem points toward
   the slur, instead of diving several spaces to clear it from the grace head

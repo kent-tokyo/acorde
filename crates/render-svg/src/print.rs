@@ -676,6 +676,25 @@ fn write_publication(
             // the paper.
             title_size = (title_size * page.content_width_mm / widest).max(3.0);
         }
+        #[allow(unused_mut)]
+        let mut movement_size = 4.0_f32;
+        #[cfg(feature = "font-metrics")]
+        if render::measured_print_active()
+            && has_movement_title
+            && let Some(widest) = page
+                .publication
+                .movement_title
+                .lines()
+                .map(|line| crate::font_metrics::print_text_width(line, movement_size))
+                .collect::<Option<Vec<_>>>()
+                .map(|widths| widths.into_iter().fold(0.0_f32, f32::max))
+            && widest > page.content_width_mm
+        {
+            // A movement title written as a sentence (Couperin's "Le Parnasse"
+            // describes each scene) shrinks to the content width instead of
+            // reaching the paper's edges.
+            movement_size = (movement_size * page.content_width_mm / widest).max(3.0);
+        }
         #[cfg(feature = "font-metrics")]
         if render::measured_print_active() {
             let center_text = if has_movement_title {
@@ -683,7 +702,11 @@ fn write_publication(
             } else {
                 &page.publication.title
             };
-            let center_size = if has_movement_title { 4.0 } else { 5.5 };
+            let center_size = if has_movement_title {
+                movement_size
+            } else {
+                title_size
+            };
             if let (Some(center_width), Some(composer_width)) = (
                 center_text
                     .lines()
@@ -721,7 +744,7 @@ fn write_publication(
                     svg,
                     "<text class=\"acorde-print-movement-title\" x=\"{:.3}\" y=\"{y:.3}\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"{:.3}\">{}</text>",
                     page.width_mm * scale / 2.0,
-                    4.0 * scale,
+                    movement_size * scale,
                     escape_xml(line)
                 );
             }
