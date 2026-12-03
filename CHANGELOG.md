@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Measured print lets a heading written above the first bar's top staff (a
+  chorale's number and title) span later bars instead of widening that bar,
+  no longer prints the placeholder title "Untitled Score", and keeps a
+  composer credit without a title inside the top margin (Bach chorales, a v51
+  print holdout failure). A row whose minimum widths fill the line to within
+  rounding no longer fails to fit.
+- Print parity: the v51 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 83 pages against Verovio
+  6.4.1's 142, with matching pitches.
 - Measured print condenses a score whose full system is taller than the page
   (an opera scene of many roles): each system leaves out the staves it has
   nothing for and names the parts it shows, instead of failing with
