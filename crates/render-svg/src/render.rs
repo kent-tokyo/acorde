@@ -10078,7 +10078,15 @@ fn same_row_slur_geometry(
                 {
                     continue;
                 }
-                if (*voice != start.voice && *voice != end.voice) != other_voice {
+                // Voice indices are per staff: a slur joining two staves owns
+                // only its start staff's voice and its end staff's voice.
+                let own_voice = if measured_print_active() && start.staff != end.staff {
+                    (*staff == start.staff && *voice == start.voice)
+                        || (*staff == end.staff && *voice == end.voice)
+                } else {
+                    *voice == start.voice || *voice == end.voice
+                };
+                if own_voice == other_voice {
                     continue;
                 }
                 let Some(note) = score

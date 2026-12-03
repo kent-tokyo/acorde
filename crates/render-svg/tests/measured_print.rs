@@ -4524,3 +4524,68 @@ fn cue_member_of_a_chord_stands_in_its_column_and_keeps_its_tie() {
         "both ties are drawn"
     );
 }
+
+#[test]
+fn slur_joining_two_staves_ignores_the_other_staffs_same_numbered_voice() {
+    // Guy d'Hardelot, "In 1822" bars 57-58: a slur from a left-hand arpeggio to a
+    // right-hand note climbed over the right hand's tied chords, because those
+    // chords were the first voice of their staff, as the arpeggio was of its own.
+    let chord = |tie: &str| {
+        ["E", "G", "C"]
+            .iter()
+            .zip([5u8, 5, 6])
+            .enumerate()
+            .map(|(i, (step, octave))| {
+                format!(
+                    "<note>{}<pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>8</duration><voice>1</voice><type>whole</type><staff>1</staff><notations><tied type=\"{tie}\"/></notations></note>",
+                    if i > 0 { "<chord/>" } else { "" }
+                )
+            })
+            .collect::<String>()
+    };
+    let arpeggio: String = [("C", 2), ("G", 2), ("C", 3), ("E", 3), ("G", 3), ("C", 4), ("E", 4), ("G", 4)]
+        .iter()
+        .enumerate()
+        .map(|(i, (step, octave))| {
+            let beam = match i {
+                0 | 4 => "begin",
+                3 | 7 => "end",
+                _ => "continue",
+            };
+            let slur = if i == 0 {
+                "<notations><slur type=\"start\" number=\"1\"/></notations>"
+            } else {
+                ""
+            };
+            format!(
+                "<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>1</duration><voice>5</voice><type>eighth</type><staff>2</staff><beam number=\"1\">{beam}</beam>{slur}</note>"
+            )
+        })
+        .collect();
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>{}<backup><duration>8</duration></backup>{arpeggio}</measure><measure number="2">{}<backup><duration>8</duration></backup><note><pitch><step>G</step><octave>4</octave></pitch><duration>8</duration><voice>5</voice><type>whole</type><staff>1</staff><notations><slur type="stop" number="1"/></notations></note><backup><duration>8</duration></backup><note><rest/><duration>8</duration><voice>5</voice><staff>2</staff></note></measure></part></score-partwise>"#,
+        chord("start"),
+        chord("stop"),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-slur"))
+        .expect("the slur is drawn");
+    let v: Vec<f32> = slur
+        .attribute("d")
+        .unwrap()
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let (y0, cy, y2) = (v[1], v[3], v[5]);
+    let space = 1.8 * 4.0;
+    let bow = y0.min(y2) - cy;
+    assert!(
+        bow <= 8.0 * space,
+        "the slur's control point lies {} staff spaces beyond its ends",
+        bow / space
+    );
+}
