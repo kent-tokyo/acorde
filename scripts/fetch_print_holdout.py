@@ -27,7 +27,7 @@ REPOSITORIES = {
     "DCMLab/ABC", "DCMLab/corelli", "DCMLab/pleyel_quartets",
     "DCMLab/mendelssohn_quartets", "DCMLab/couperin_concerts",
     "DCMLab/pergolesi_stabat_mater", "DCMLab/kleine_geistliche_konzerte",
-    "DCMLab/monteverdi_madrigals",
+    "DCMLab/monteverdi_madrigals", "DCMLab/peri_euridice", "DCMLab/bach_chorales",
 }
 
 
