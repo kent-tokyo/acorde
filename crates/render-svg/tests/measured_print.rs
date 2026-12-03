@@ -3536,6 +3536,18 @@ fn private_use_words_without_a_glyph_do_not_fail_the_score() {
     assert!(!output.pages[0].contains('\u{f054}'));
 }
 
+/// A superscript letter in an abbreviated direction ("Mouvᵗ", U+1D57, as in the
+/// v49 Debussy prelude "Minstrels") has no glyph in the text font; it prints as
+/// its plain letter instead of failing the score.
+#[test]
+fn superscript_letter_words_print_as_the_plain_letter() {
+    let xml = "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes><direction placement=\"above\"><direction-type><words>Mouv\u{1d57}</words></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>";
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(output.pages[0].contains("Mouvt"));
+    assert!(!output.pages[0].contains('\u{1d57}'));
+}
+
 /// An elision tie entered as direction words (U+035C, as in the v12 quartet
 /// part sq7224846) has no glyph in the text font; it prints as the SMuFL
 /// lyric elision instead of failing the score.
@@ -5654,9 +5666,6 @@ fn second_lyric_line_clears_a_tie_over_a_high_chord_on_the_staff_below() {
 #[test]
 fn ottava_line_below_clears_the_tuplet_digit_under_its_beam() {
     // Synthetic reduction of the v47 holdout finding (Faltis, "Zeig mir dein
-    // wahres Bild", bar 12): an 8vb line under a stem-down triplet ran
-    // through the triplet's digit.
-    // Synthetic reduction of the v47 holdout finding (Faltis, "Zeig mir dein
     // wahres Bild", bar 12): an 8vb line started on one voice's note ran
     // through the digit under another voice's stem-down triplet.
     let note = |step: &str, octave: u8, chord: bool, beam: &str, tuplet: &str| {
@@ -5722,4 +5731,77 @@ fn ottava_line_below_clears_the_tuplet_digit_under_its_beam() {
         line_y > tuplet_bottom,
         "tuplet bottom {tuplet_bottom}, ottava line {line_y}"
     );
+}
+
+#[test]
+fn grace_notes_ending_a_measure_stand_after_its_last_note() {
+    // Synthetic reduction of the v48 holdout finding (Bishop, "Home, Sweet Home",
+    // bar 32): four grace notes after the measure's last eighth were drawn on top
+    // of it and of each other instead of after it.
+    let grace = |step: &str, alter: i8, accidental: &str| {
+        format!(
+            r#"<note><grace/><pitch><step>{step}</step>{}<octave>4</octave></pitch><voice>1</voice><type>16th</type><stem>up</stem>{}</note>"#,
+            if alter == 0 {
+                String::new()
+            } else {
+                format!("<alter>{alter}</alter>")
+            },
+            if accidental.is_empty() {
+                String::new()
+            } else {
+                format!("<accidental>{accidental}</accidental>")
+            },
+        )
+    };
+    let eighth = |step: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem></note>"#
+        )
+    };
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}{}{}{}{}{}{}</measure><measure number="2"><note><pitch><step>E</step><octave>4</octave></pitch><duration>3</duration><voice>1</voice><type>quarter</type><dot/></note></measure></part></score-partwise>"#,
+        eighth("B"),
+        eighth("A"),
+        eighth("F"),
+        grace("E", 1, "sharp"),
+        grace("G", 0, ""),
+        grace("F", 0, ""),
+        grace("E", 0, "natural"),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let head = |note: roxmltree::Node| {
+        let ellipse = note
+            .descendants()
+            .find(|n| n.attribute("class") == Some("acorde-notehead"))
+            .unwrap();
+        let number = |name| ellipse.attribute(name).unwrap().parse::<f32>().unwrap();
+        (number("cx"), number("rx"))
+    };
+    let notes: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("data-measure") == Some("0") && n.attribute("data-note").is_some())
+        .collect();
+    let principal = head(
+        *notes
+            .iter()
+            .find(|n| n.attribute("data-note") == Some("2"))
+            .unwrap(),
+    );
+    let graces: Vec<_> = notes
+        .iter()
+        .filter(|n| n.attribute("class") == Some("acorde-note acorde-grace"))
+        .map(|n| head(*n))
+        .collect();
+    assert_eq!(graces.len(), 4);
+    let mut right = principal.0 + principal.1;
+    for (cx, rx) in graces {
+        let left = cx - rx * 0.68;
+        assert!(
+            left > right,
+            "grace head at {cx} overlaps ink ending at {right}"
+        );
+        right = cx + rx * 0.68;
+    }
 }

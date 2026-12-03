@@ -648,6 +648,50 @@ fn is_elision(c: char) -> bool {
     matches!(c, '\u{035c}' | '\u{203f}')
 }
 
+/// The plain letter or digit behind a superscript (modifier) letter or digit, such as
+/// the "t" of the abbreviation "Mouvᵗ" (mouvement) in French directions, printed
+/// when the text font has no glyph for the superscript form.
+fn superscript_base(c: char) -> Option<char> {
+    Some(match c {
+        'ᵃ' => 'a',
+        'ᵇ' => 'b',
+        'ᶜ' => 'c',
+        'ᵈ' => 'd',
+        'ᵉ' => 'e',
+        'ᶠ' => 'f',
+        'ᵍ' => 'g',
+        'ʰ' => 'h',
+        'ⁱ' => 'i',
+        'ʲ' => 'j',
+        'ᵏ' => 'k',
+        'ˡ' => 'l',
+        'ᵐ' => 'm',
+        'ⁿ' => 'n',
+        'ᵒ' => 'o',
+        'ᵖ' => 'p',
+        'ʳ' => 'r',
+        'ˢ' => 's',
+        'ᵗ' => 't',
+        'ᵘ' => 'u',
+        'ᵛ' => 'v',
+        'ʷ' => 'w',
+        'ˣ' => 'x',
+        'ʸ' => 'y',
+        'ᶻ' => 'z',
+        '⁰' => '0',
+        '¹' => '1',
+        '²' => '2',
+        '³' => '3',
+        '⁴' => '4',
+        '⁵' => '5',
+        '⁶' => '6',
+        '⁷' => '7',
+        '⁸' => '8',
+        '⁹' => '9',
+        _ => return None,
+    })
+}
+
 /// Remove decorative and private-use symbols the print font has no glyph for (for
 /// example U+2B1B or a legacy Opus code entered as direction words) from measure
 /// directions and lyrics, so one
@@ -668,14 +712,16 @@ fn drop_unprintable_characters(
         // Only decorative symbols (shapes, arrows, dingbats, pictographs) and
         // private-use characters with no glyph in the text or music font (legacy
         // symbol-font codes such as U+F054 in Opus, which carry no standard
-        // meaning) may be dropped; a missing letter is content and still reports
-        // the font error.
+        // meaning) may be dropped, and a superscript letter or digit prints as its
+        // plain form; any other missing letter is content and still reports the
+        // font error.
         let decorative = matches!(
             u32::from(c),
             // Double diacritics (U+035C-U+0362, such as the overtie U+0361) entered
             // alone as direction words draw a tie sign, not a letter.
             0x035C..=0x0362 | 0x2190..=0x2BFF | 0xE000..=0xF8FF | 0x1F000..=0x1FAFF
-        ) || is_elision(c);
+        ) || is_elision(c)
+            || superscript_base(c).is_some();
         let ok = match font.measure(c.encode_utf8(&mut [0; 4]), 1.0) {
             Ok(_) => true,
             Err(crate::font_metrics::FontMetricsError::MissingGlyph { .. }) if decorative => false,
@@ -696,6 +742,12 @@ fn drop_unprintable_characters(
                 // direction words) prints as the SMuFL lyric elision instead.
                 if is_elision(c) && printable(SMUFL_LYRICS_ELISION)? {
                     out.push(SMUFL_LYRICS_ELISION);
+                }
+                // A superscript letter the font lacks prints as its plain letter.
+                if let Some(base) = superscript_base(c)
+                    && printable(base)?
+                {
+                    out.push(base);
                 }
             }
         }

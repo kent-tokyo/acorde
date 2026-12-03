@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "a3e2dfcc73517cb1f7d0008ffc6d93e57a7862cc5385ff62286bc47efb5a184a",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "l123-10_preludes_canope",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-10_preludes_canope.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "fb0451927f2bb8c6e96f398547664047e6580c74",
+      "sha256": "840d5e684f2fad0af866ff3e1de59589e24e03d01f6055267ce052ffb7f7cb45",
+      "bytes": 237771,
+      "local_path": "piano/l123-10_preludes_canope.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l123-02_preludes_feuilles",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-02_preludes_feuilles.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1b5b29f827ae506b407ed25cb9c269902b8e9679",
+      "sha256": "a3b4ed1436eaee8c85ee86bc2b0de2327633966fec14c3577ca7816de212e9e9",
+      "bytes": 363725,
+      "local_path": "piano/l123-02_preludes_feuilles.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "n09",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/schumann_kinderszenen/ee929c1556bc937fe1ea7303cac4476e37caa4d1/MS3/n09.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6e872957c34c48e477e3951ebc4eec233ea94e1d",
+      "sha256": "8ed686c90879b009badea6a99a899f29cd8e0fd173df7f201b87f93a7860dcda",
+      "bytes": 85652,
+      "local_path": "piano/n09.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "n10",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/schumann_kinderszenen/ee929c1556bc937fe1ea7303cac4476e37caa4d1/MS3/n10.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e40594ca2ae28d2c6048e37083ad6ce39ce4177b",
+      "sha256": "57ec070f7a9087eeacce7c895538604afa00052e50e6fc389df3879a0c6147f5",
+      "bytes": 237475,
+      "local_path": "piano/n10.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l133_page",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_other_piano_pieces/74224fd3979ddec4a4a818cca51a883f6d91ca94/MS3/l133_page.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4c24a69dd6e30b4fe4f1aab7dd1975561ec65415",
+      "sha256": "f87c2024dbcc27bbda37eb46c5f06a785c8acc6acc03d06530b6417364b9fb4d",
+      "bytes": 143508,
+      "local_path": "piano/l133_page.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l115_hommage",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_other_piano_pieces/74224fd3979ddec4a4a818cca51a883f6d91ca94/MS3/l115_hommage.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bbe16e7a994af33dd891116af6fe7e86efecef20",
+      "sha256": "a75895be4c3bbd2cccc6402c929ff10aa60a9e30ae60cb567eb88e2eb8f54dd1",
+      "bytes": 534658,
+      "local_path": "piano/l115_hommage.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc7346348",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Paladilhe%2C_%C3%89mile/_/Les_roses_d%E2%80%99Ispahan/lc7346348.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "994cefda9c91730fb449e3e56235dff921e17487",
+      "sha256": "1dcc2091bcf0decdf8139e4a888e3b13fcb71a724812fecc0d992de9884d6d1e",
+      "bytes": 42717,
+      "local_path": "vocal/lc7346348.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6605890",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Philp%2C_Elizabeth/_/Bye-and-Bye/lc6605890.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "daaf68a0ad2789ae5e1709200d07b6c12bd58c1f",
+      "sha256": "d7b0202f46ebc41acae06e27eb750e5ba5f397207b05a99ab89e6daf400ff164",
+      "bytes": 5604,
+      "local_path": "vocal/lc6605890.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29989154",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faur%C3%A9%2C_Gabriel/Op.39/4_Les_roses_d%E2%80%99Ispahan/lc29989154.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b47bcb3371153a56cb0c83010fb098e20f5fd403",
+      "sha256": "820d501d7ab8deb5710b793f97f4c4172addf74e59fce6fd160b0e818e26b8b9",
+      "bytes": 23777,
+      "local_path": "vocal/lc29989154.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29161331",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Arne%2C_Thomas/_/A_Favorite_Glee_%28To_Soften_Care%29/lc29161331.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "31214892da5e649dff0c14377b49ba832e69a2bf",
+      "sha256": "cfbc8575c6eceb4ec8eb90e40501c798864a37655242e7a6ef7380a92873f276",
+      "bytes": 15768,
+      "local_path": "vocal/lc29161331.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc30065840",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Liszt%2C_Franz/3_sonetti_di_Petrarca%2C_S.270b/2_Pace_non_trovo/lc30065840.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "92d7147fb535d6d1ac521abb1ede32852f531211",
+      "sha256": "145ecc36a375d82dae29ce76cd81f0433fb1ad395b919ac3edb43ec15425a3f1",
+      "bytes": 33364,
+      "local_path": "vocal/lc30065840.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6663427",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Poldowski/_/Sur_l%E2%80%99herbe/lc6663427.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "38878f82a86d265da844e6a42e7296f9d601b996",
+      "sha256": "a167c17590210d3783ade24af02669e4d469ecbdac1b5af73e01a9ae8d7db51a",
+      "bytes": 10856,
+      "local_path": "vocal/lc6663427.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "079_Heut_triumphieret_Gottes_Sohn",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/079%20Heut%20triumphieret%20Gottes%20Sohn.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b85b3a76663ea8d8c9107270ffaba3a83962a826",
+      "sha256": "90c06f71020240276aff2f9e90a2064c77c00f7969065d05f2feed2332e2b02d",
+      "bytes": 55640,
+      "local_path": "chamber/079_Heut_triumphieret_Gottes_Sohn.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "peri_euridice_scene_5",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/peri_euridice/f02fc6643ac489776aaed5418c1109e88381648f/MS3/peri_euridice_scene_5.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7b4495718b762e13ef810075802e242093b5d5c1",
+      "sha256": "b696fe6ed37ecfe03d7d3cd372d3fa62ce7655f4059f8486929714d4f7e3d03f",
+      "bytes": 1888631,
+      "local_path": "chamber/peri_euridice_scene_5.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "n14op131_04",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/ABC/b6b7d38500bacb30c81db7e09d8790df1a2edd46/MS3/n14op131_04.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5efefae2238e64c5a1f25508af4b8acf596ed496",
+      "sha256": "e1d026f13f8d5e45b2f7bdc2ca2b41606d908666213bc22eb501f93f025bf82e",
+      "bytes": 2864205,
+      "local_path": "chamber/n14op131_04.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "090_Hast_du_denn__Jesu__dein_",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/090%20Hast%20du%20denn%2C%20Jesu%2C%20dein....mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ad5f7262a31fad3684d72bcbc2fbbd30a13dda25",
+      "sha256": "c86ff3e61fa63dfb9d048dd578d0b12f99706a28a24350ce12a0c3e786703731",
+      "bytes": 37089,
+      "local_path": "chamber/090_Hast_du_denn__Jesu__dein_.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "133_Wir_glauben_all_an_einen_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/133%20Wir%20glauben%20all%20an%20einen%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "43be4a9606e2dcb9cd0ebca3847ea5f1c582b806",
+      "sha256": "8d32af0308065fa3074893e8da1732bc6fd97f2875bd3b5cd4a1fc00c3a0f2d3",
+      "bytes": 157428,
+      "local_path": "chamber/133_Wir_glauben_all_an_einen_Gott.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "359_Wir_Christenleut",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/359%20Wir%20Christenleut.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ba583175cd97841245f08f7b0f60225a1002d338",
+      "sha256": "5b3581ee420fbc3641d7d3855dae0f5666d98088d73f51490d3e847dc417df21",
+      "bytes": 55475,
+      "local_path": "chamber/359_Wir_Christenleut.mscx"
+    },
+    {
+      "group": "part",
+      "id": "082_Jesu_Leiden__Pein_und_Tod",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/082%20Jesu%20Leiden%2C%20Pein%20und%20Tod.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ac6846db14119b61e9d6b8de04dd118f44d79cd9",
+      "sha256": "305b50b00e125e29c590418fd10befd5b57b19efb66a26d912bf86ff952d2eb6",
+      "bytes": 59676,
+      "local_path": "part/082_Jesu_Leiden__Pein_und_Tod.mscx"
+    },
+    {
+      "group": "part",
+      "id": "peri_euridice_scene_4",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/peri_euridice/f02fc6643ac489776aaed5418c1109e88381648f/MS3/peri_euridice_scene_4.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "744b29cd42ffb0153e41d12dceaef718876642b0",
+      "sha256": "efd80e69d6e1fc3533e9f724d04848f31a3fb0f699e4a56d1ce9a35180efe765",
+      "bytes": 1792311,
+      "local_path": "part/peri_euridice_scene_4.mscx"
+    },
+    {
+      "group": "part",
+      "id": "347_Meinen_Jesum_la__ich_nicht__weil",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/347%20Meinen%20Jesum%20la%C3%9F%20ich%20nicht%2C%20weil.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "699d8d4abc29fdb8a65a58c0f9cafc6a69a58f03",
+      "sha256": "571a361edbe0d7254ed9497c8ce0a7caa7e7d26fab39d7f6c5ca968ab291d786",
+      "bytes": 53309,
+      "local_path": "part/347_Meinen_Jesum_la__ich_nicht__weil.mscx"
+    },
+    {
+      "group": "part",
+      "id": "116_Nun_lob__mein_Seel__den_Herren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/116%20Nun%20lob%2C%20mein%20Seel%2C%20den%20Herren.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "799b826b12543f617469991bb5dc3832b314f09f",
+      "sha256": "7fa339649c46672a75bd20146532b9db5f1c70564e6594c1dd0301cc511b1f4b",
+      "bytes": 104508,
+      "local_path": "part/116_Nun_lob__mein_Seel__den_Herren.mscx"
+    },
+    {
+      "group": "part",
+      "id": "021_Herzlich_tut_mich_verlangen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/021%20Herzlich%20tut%20mich%20verlangen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "63f9f84e0cb4b311f81e28c4a965e136983c7dbe",
+      "sha256": "dc3bd64e9a25ab24b634dbccfd6495807c2d2c65b6b97acec148688f7c581dab",
+      "bytes": 46390,
+      "local_path": "part/021_Herzlich_tut_mich_verlangen.mscx"
+    },
+    {
+      "group": "part",
+      "id": "321_Wenn_mein_St_ndlein_vorhanden_ist",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/321%20Wenn%20mein%20St%C3%BCndlein%20vorhanden%20ist.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "961ff7aae6ff313fc1498719b4d799e9c09b45fa",
+      "sha256": "f5d9572233423ab517eb769e2cf826d3793c6a6e2ddb68772c03d7ec395b0728",
+      "bytes": 66634,
+      "local_path": "part/321_Wenn_mein_St_ndlein_vorhanden_ist.mscx"
+    }
+  ]
+}
