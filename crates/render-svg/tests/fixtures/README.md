@@ -46,3 +46,15 @@ Lieder song (lc4999332, bar 5), where the melisma line ran through "the".
 upstream source). A long slur under the upper staff's lower voice sags toward
 the lower staff's chord symbols: the shape of Tchaikovsky's "The Seasons" no. 6,
 bars 84–85, where the slur ran through a harmony label.
+
+`dynamic_beside_label_between_staves.musicxml` was written for these tests (no
+upstream source). A lower-staff "p" written above that staff shares the gap
+between the staves with harmony labels at the same beat: the shape of the
+continuo part of Pergolesi's "Eja mater fons amoris", bar 6, where the dynamic
+and the "i6" label were drawn over each other.
+
+`tie_and_slur_across_tenor_clef_break.musicxml` was written for these tests (no
+upstream source). A tie and a slur carried over a system break in a voice
+written in the octave-transposing treble clef: the shape of Schütz's "Eins
+bitte ich vom Herren", where the continued slur was drawn through the clef's
+"8".

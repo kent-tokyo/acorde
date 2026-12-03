@@ -11,13 +11,14 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34 and v35 failed their frozen runs and are
-now development data. The v35 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
-84 pages against Verovio 6.4.1's 99, and the pitched-event audits were clean, but the per-page review failed
-gate 3: in Tchaikovsky's Seasons no. 6 a long slur under the upper staff ran through a chord label between the staves,
-and in an OpenScore song a verse-2 melisma line ran through another voice's syllable.
-See [the v35 protocol](../benchmarks/print/parity-holdout-protocol-v35.json) and
-[its evaluation](archive/print-parity-holdout-v35-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35 and v36 failed their frozen runs and are
+now development data. The v36 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
+94 pages against Verovio 6.4.1's 115, and every pitch matched (one Debussy étude's irregular tuplets carry rounded durations
+in the shared input), but the per-page review failed gate 3: in a Pergolesi continuo part a dynamic and a harmony label
+between the staves were drawn over each other, and in a Schütz motet a slur carried over a system break ran through a tenor clef's "8".
+See [the v36 protocol](../benchmarks/print/parity-holdout-protocol-v36.json) and
+[its evaluation](archive/print-parity-holdout-v36-evaluation.json); earlier failed runs are in
+[v35](archive/print-parity-holdout-v35-evaluation.json),
 [v34](archive/print-parity-holdout-v34-evaluation.json),
 [v33](archive/print-parity-holdout-v33-evaluation.json),
 [v32](archive/print-parity-holdout-v32-evaluation.json),

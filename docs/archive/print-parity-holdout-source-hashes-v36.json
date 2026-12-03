@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "e651d55b99c55aa9b278f4799e813077cf8b19c395cc952b0a92f607b327165d",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "12.36_Kyrie__Tema_K",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.36_Kyrie%2C_Tema_K.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f9fcd4e5041b2b5f2b63b09ededcae886b2b1562",
+      "sha256": "f2bafd017147bdea84cdc49e3b726c0f3e9d646f8b9be9d5f6457e9db28eb928",
+      "bytes": 68647,
+      "local_path": "piano/12.36_Kyrie__Tema_K.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.46_Bergamasca",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.46_Bergamasca.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "66800cda2c0e047b6db715801c0370751e434904",
+      "sha256": "8ef58fef1db35fe8ebeba05b7eaef3a1001e546cf8b9a0e5fc531651f69ba781",
+      "bytes": 495030,
+      "local_path": "piano/12.46_Bergamasca.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l068_reverie",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_other_piano_pieces/74224fd3979ddec4a4a818cca51a883f6d91ca94/MS3/l068_reverie.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9fdea96f72795f95d6541def4c993bf5f50f8ca0",
+      "sha256": "ccc8674068aab0da8e28f57aa281db1f4115b52f598f2cf57196a23ac36585da",
+      "bytes": 521164,
+      "local_path": "piano/l068_reverie.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l108_morceau",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_other_piano_pieces/74224fd3979ddec4a4a818cca51a883f6d91ca94/MS3/l108_morceau.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "df37760ea4ef7abee5d1940fe0bc2e225a6ec615",
+      "sha256": "f101fa9b178729a620eef19b148ba6abd26fab17988669dcdc9f29326a6ca769",
+      "bytes": 179018,
+      "local_path": "piano/l108_morceau.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l136-08_etudes_agrements",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_etudes/02e6b0610351a3687a652eb18195111f2fed57ca/MS3/l136-08_etudes_agrements.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1ab585725401b4bbb575efeea39d00b0d8525a13",
+      "sha256": "64ff5fa550d0d55b5fc57fa24f7b4ee96f5a444766eacb394a145dc73ea34ef3",
+      "bytes": 893260,
+      "local_path": "piano/l136-08_etudes_agrements.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l136-05_etudes_octaves",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_etudes/02e6b0610351a3687a652eb18195111f2fed57ca/MS3/l136-05_etudes_octaves.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0eae5129f34257e20057dfac3498e8c2d6f41d97",
+      "sha256": "a3ed3103f136295807d20553680af148fcdd823551f6fe79414ad3100ad9a645",
+      "bytes": 701993,
+      "local_path": "piano/l136-05_etudes_octaves.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6629643",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hardelot%2C_Guy_d%E2%80%99/_/I_knew/lc6629643.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cb96870a4766fa7f2439f3b22851dfe2c46bb3dc",
+      "sha256": "0548c75ab3ea18ea405029439cb6771bb0b7e632a4d798be00035cb74b0821dc",
+      "bytes": 10445,
+      "local_path": "vocal/lc6629643.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29027279",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Massenet%2C_Jules/Po%C3%A8me_pastoral/1_Ch%C5%93ur_des_Pastorale%2C_DO.287/lc29027279.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1034c60d19dc6922fbda34457c764292f56b4c5d",
+      "sha256": "a939864ac9730074b69b896a2f236588312ae531fae267eb1363149d5fd5bf7d",
+      "bytes": 34479,
+      "local_path": "vocal/lc29027279.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29747756",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.92/1_Der_Musensohn%2C_D.764/lc29747756.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "dbb1417dbb8502d60083c13f66031c168a0d8d91",
+      "sha256": "2c2c103cc7781c5c6fe5657d4c153ce6a6be7a96aa519023c2ddda96c6bd05a8",
+      "bytes": 20355,
+      "local_path": "vocal/lc29747756.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc7076589",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mendelssohn%2C_Felix/6_Duets%2C_Op.63/2_Abschiedslied_der_Zugv%C3%B6gel%2C_MWV_J_9/lc7076589.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b85dd3a9dbce41a93045f156222f5f1ebf0cbf19",
+      "sha256": "18bcd9f5f824a696e94da9a19ab28cc5ffae2f8b4488906b110ef175876705c1",
+      "bytes": 12597,
+      "local_path": "vocal/lc7076589.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6611874",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gonzaga%2C_Chiquinha/_/Trigueira/lc6611874.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d2c174a8c729bb34e0c380e760db9eea804a0d81",
+      "sha256": "dcaceed6e62079abb34f57a02fff4131e85cb976a96aae90e319b06376c4cf71",
+      "bytes": 6975,
+      "local_path": "vocal/lc6611874.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6575233",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Viardot%2C_Pauline/_/Lamento%2C_VWV_1139/lc6575233.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "66132551a100eaa79e185f267deefafb2fe9a71f",
+      "sha256": "8f83153f54daba0ef373f6652953d77f3f0bc4b6b72017bd5bc327b00d58f13f",
+      "bytes": 12534,
+      "local_path": "vocal/lc6575233.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "c08n01_ouverture",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n01_ouverture.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7a55c10b8ccdfc8321b9e72ccaf752aaaaedae98",
+      "sha256": "c078bc807ad0291cad147c8e1ba0a90cadbd6e5d0ea5693be74b25ea8a344f5f",
+      "bytes": 251327,
+      "local_path": "chamber/c08n01_ouverture.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n04swv309_O_misericordissime_Jesu",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n04swv309_O_misericordissime_Jesu.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "087fd3a0923474620a1a3421b987b9dd449a9d97",
+      "sha256": "9e5f47133b1383671c84b15cb880b87dc5fd087a50c1eff8e04d7a2a9d9089af",
+      "bytes": 231089,
+      "local_path": "chamber/op09n04swv309_O_misericordissime_Jesu.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "10._Fac_ut_portem_Christi_mortem",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/pergolesi_stabat_mater/b24d5432884d641ba98cf49b107c47d199d38100/MS3/10.%20Fac%20ut%20portem%20Christi%20mortem.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5324d78949e1b1829d6244c30ac7ece1299c9cc6",
+      "sha256": "3aa9a7fc72fd929e69e3a7f71bd6c277dea97a21656e3b1d6e1e16ad19bbf38e",
+      "bytes": 312233,
+      "local_path": "chamber/10._Fac_ut_portem_Christi_mortem.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c06n03_sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c06n03_sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "10fa29b8deddcfac168a62c2146f4fcafaba9706",
+      "sha256": "35239cdb3c35290ca4f6b005b687500739d29ae9359aad06306b99145749faab",
+      "bytes": 221674,
+      "local_path": "chamber/c06n03_sarabande.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n13swv294_Eins_bitte_ich_vom_Herren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n13swv294_Eins_bitte_ich_vom_Herren.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "60302cff50e51193107ae20cf4d1ff922f751d93",
+      "sha256": "a307aebe324cbfb9e0c58844906681148f52b019ad82ec3598f3b17a3a55aaee",
+      "bytes": 217956,
+      "local_path": "chamber/op08n13swv294_Eins_bitte_ich_vom_Herren.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n23swv304_Siehe__mein_F_rsprecher_im_Himmel",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n23swv304_Siehe%2C_mein_F%C3%BCrsprecher_im_Himmel.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8b78186c129ad07df5b28df48d9c1eade2d546cd",
+      "sha256": "1eaee27e31c351ba6b653baf86b4dd170513af3a5d3663985f97e69aaf6ef8de",
+      "bytes": 371280,
+      "local_path": "chamber/op08n23swv304_Siehe__mein_F_rsprecher_im_Himmel.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c03n03_courante",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c03n03_courante.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b8653b3cbf938bd2c7d2289fc4852831a28ef504",
+      "sha256": "16105fe332b856a30343bf2e0f552ad181dd5a11f84259290ff2266ddb4165ff",
+      "bytes": 205993,
+      "local_path": "part/c03n03_courante.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op08n15swv296_F_rchte_dich_nicht",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n15swv296_F%C3%BCrchte_dich_nicht.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9d22264bf11d44dc8b4622e8459ca0a32c8f58df",
+      "sha256": "ffd855b13d2405af1bdcfe869c7229fa6a44b7851b5f04897e965c8e2deb8d6c",
+      "bytes": 228488,
+      "local_path": "part/op08n15swv296_F_rchte_dich_nicht.mscx"
+    },
+    {
+      "group": "part",
+      "id": "07._Eja__Mater_fons_amois",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/pergolesi_stabat_mater/b24d5432884d641ba98cf49b107c47d199d38100/MS3/07.%20Eja%2C%20Mater%20fons%20amois.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5e0c63a3f823a8226625b17075d824bf7e841d8a",
+      "sha256": "65d695be8f8ffba44e63faee01fc231680c12d98668a3ec19d935a09ad3880c4",
+      "bytes": 442471,
+      "local_path": "part/07._Eja__Mater_fons_amois.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c07n02_allemande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c07n02_allemande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "3eee0ddc9506ecb555cf72b19c5d3f97a036ffd6",
+      "sha256": "e066a2962f3576367e3f55eea990c7a8d46f8cb6addb64dc609953bab8bb41e1",
+      "bytes": 217602,
+      "local_path": "part/c07n02_allemande.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c06n02_allemande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c06n02_allemande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f981e8ef93779e4a47ac03491fbd91735e9cf145",
+      "sha256": "17acd9379b2ac102e8b218f5d5e2ef1dbcd2144ce8162d25419081136e982e60",
+      "bytes": 204169,
+      "local_path": "part/c06n02_allemande.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op08n22swv303_Wir_glauben_all_an_einen_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n22swv303_Wir_glauben_all_an_einen_Gott.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e660ea55fd0aec23f9ed178906ba3d7bc3aefacc",
+      "sha256": "114bbdd7cd810fa9549c9ee6cbd4833d39d22e78284168142a633d2bd46023e4",
+      "bytes": 475744,
+      "local_path": "part/op08n22swv303_Wir_glauben_all_an_einen_Gott.mscx"
+    }
+  ]
+}
