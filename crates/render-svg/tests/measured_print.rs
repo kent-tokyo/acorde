@@ -3547,6 +3547,18 @@ fn elision_tie_words_print_as_the_smufl_elision() {
     assert!(output.pages[0].contains('\u{e551}'));
 }
 
+/// An overtie entered alone as direction words (U+0361, as in Debussy's "Danseuses de
+/// Delphes", a v23 holdout input) has no glyph in the text font; it is left out instead
+/// of failing the score.
+#[test]
+fn overtie_words_without_a_glyph_are_left_out() {
+    let xml = "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes><direction><direction-type><words>\u{361}</words></direction-type></direction><direction><direction-type><words>dolce</words></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>";
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(output.pages[0].contains("dolce"));
+    assert!(!output.pages[0].contains('\u{361}'));
+}
+
 #[test]
 fn a_restated_unchanged_meter_is_not_repeated_at_system_starts() {
     // Debussy, "La terrasse des audiences du clair de lune": the source restates 6/8 in

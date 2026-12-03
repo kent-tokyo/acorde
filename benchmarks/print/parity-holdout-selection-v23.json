@@ -1,0 +1,2514 @@
+{
+ "schema_version": 1,
+ "classification": "reserved final v23 metadata selection; score content and renderings unopened",
+ "selected_on": "2026-12-02",
+ "seed": "acorde-print-final-v23-20261202",
+ "selection_rule": "Ascending SHA-256(seed, group, repository, path) over upstream Git trees at HEAD, complete files with no size, difficulty or feature filters. Piano: three DCMLab corpora that earlier cohorts (v1-v19) drew piano works from, ranked by SHA-256(seed, 'piano-corpus', repository), two unseen MS3 files each (a file is seen when its stem equals an excluded work id or extends it after '-', '_' or '.'); a corpus with fewer than two unseen MS3 files is skipped. Vocal: OpenScore Lieder, six different composers, excluding every v1-v19 cycle. Chamber and part: MS3 movements (one movement is one work) of DCMLab corelli, pleyel_quartets and mendelssohn_quartets, excluding Mendelssohn quartets earlier cohorts drew from OpenScore, ranked together, six each: first one movement from each corpus, then different sonatas or quartets, and one repeats, by rank, only when no other remains; one movement appears in at most one group. A part is the first eight rank hex digits modulo the part count of the prepared export.",
+ "stop_rule": "Freeze candidate, font, source and shared-input hashes before any render. Run once. Do not inspect outputs while changing algorithms. A failed or inspected-to-tune cohort becomes development data.",
+ "retired_selection_sha256": {
+  "parity-holdout-selection-v1.json": "27c2e9dbf8f61c606e39a875aa1ad2026f769b9a7b7f733547f4505c56f74cab",
+  "parity-holdout-selection-v2.json": "806a0f0a7323d63f3f7c941d5505aac225ad99e7ef12038710f9018f6cbe020b",
+  "parity-holdout-selection-v3.json": "657e1334b8f1ab888fd97336bd3474f5e44e7fe8547b79eca60715cb9e54b218",
+  "parity-holdout-selection-v4.json": "90ea9579583ba58d9df703ef507afe010473ac314c056bfde94a26cfbb79d8af",
+  "parity-holdout-selection-v5.json": "48159b02aa4b88b1fd4c6bf5d12920d89452e99a9431a26b9498be8a83eb7f08",
+  "parity-holdout-selection-v6.json": "51058757a6dcefd8ba3306950db5b370e4d6f7d4fde57fa994d983398e43d5e2",
+  "parity-holdout-selection-v7.json": "5dcd07cde2c0881fbd05ec5c6aff2b0f99b4ef266b1c9b02cac1d2afa5aa2681",
+  "parity-holdout-selection-v8.json": "e891621b5dd773497dbc0725e437200e4622c8cb965b359ba1a0f57dcc6991c3",
+  "parity-holdout-selection-v9.json": "5f07af6e2c2d778d835dfc99f4417341765e29635593107e3c76eb343c113ee0",
+  "parity-holdout-selection-v10.json": "95189b275a6f53a600a40ce72dc97a5a120be1dc7074304ca743c325e7b049a3",
+  "parity-holdout-selection-v11.json": "8d3b0135212b6cf1e315d8b8a41ee2fdebdd174e341f245897f82aa58e314cb8",
+  "parity-holdout-selection-v12.json": "286fdd0ca5bcf1b123722b5878907545fb20ba975bbc14a6361546fb0b8ff054",
+  "parity-holdout-selection-v13.json": "35e57f31f9d54d947284c5b9d48e4867979483f61862a56c342d2278d3238d3e",
+  "parity-holdout-selection-v14.json": "bafa0028cdfc668700204016b76ef66451ec23dd7e9aabf8dfcd226651de0f66",
+  "parity-holdout-selection-v15.json": "79f45bd7f82c2a2ac669f94754d7cb1e06c8583eab4690ba5e332e49cb74b243",
+  "parity-holdout-selection-v16.json": "af1d4481532ccf195ff522b3a9e577b092aeb7af5eebbed54de1a96673789163",
+  "parity-holdout-selection-v17.json": "c0c1dd75f381ad7035868191c0cead7fe428884d762fea2c211ca3eca00009e4",
+  "parity-holdout-selection-v18.json": "8f147d1e9096cf079f24b746b885053ea6f441cd40b011a29e535e1713bd6f04",
+  "parity-holdout-selection-v19.json": "37042cd4850dddb6bfe44d5e7ddca3b98cec3d3d2d4f357318d9793721176160",
+  "parity-holdout-selection-v20.json": "cd77aeaef475a329980bbcf226a364fcc751c4a923644d281edd1a467a1b392e",
+  "parity-holdout-selection-v21.json": "c347fa460f4deafca0ffc923c79674c852a6319ce88ee912e0ff797c0375e906",
+  "parity-holdout-selection-v22.json": "df31333c9226e5c608c681b57e68a9b9b40435e470bf54ba1af1666b1fcbdaa5"
+ },
+ "metadata_inventories": [
+  {
+   "repository": "DCMLab/poulenc_mouvements_perpetuels",
+   "revision": "7793981bf4bc9dbcc1d14de4c17abb4cb412ce4b",
+   "tree_listing_sha256": "d0485545fb71ecc9c25d8e20b40ee6af321fbeda9f93802204e1cdafeb8f7d30",
+   "files": 45
+  },
+  {
+   "repository": "DCMLab/rachmaninoff_piano",
+   "revision": "a73f3246a764215863000357c81309b210a43f15",
+   "tree_listing_sha256": "abd3ba4cb8cc9e37ee7366fd6fe5037710a06ff5bedfee9915e45646d8788dc4",
+   "files": 253
+  },
+  {
+   "repository": "DCMLab/debussy_preludes",
+   "revision": "1d3d5d2fad9bc80029bce10aa8af486efe983b7f",
+   "tree_listing_sha256": "64d214e30fdc618bd964a2030064bcf8c96767469f89af27196df6a7bfa670e0",
+   "files": 82
+  },
+  {
+   "repository": "DCMLab/debussy_other_piano_pieces",
+   "revision": "74224fd3979ddec4a4a818cca51a883f6d91ca94",
+   "tree_listing_sha256": "f23831feda0ef686e168bc20e3caf185bc39687375baa796b74a8d087c0a56ad",
+   "files": 69
+  },
+  {
+   "repository": "OpenScore/Lieder",
+   "revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+   "tree_listing_sha256": "84c5251c0faceccf0fe2eef2e8b52b1bead0cfa481c6669c1881e6c462510949",
+   "files": 8703
+  },
+  {
+   "repository": "DCMLab/corelli",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "tree_listing_sha256": "e87b876c9cf927fda7138713fabcf193679d76646e46986dc4bc4b9a9e23e195",
+   "files": 1753
+  },
+  {
+   "repository": "DCMLab/pleyel_quartets",
+   "revision": "8b3d7f5e966290631571274067de6d3a9206a737",
+   "tree_listing_sha256": "4e7608aefd29fa205376feea292f70198a27060069304389e76a74a08ce36df4",
+   "files": 79
+  },
+  {
+   "repository": "DCMLab/mendelssohn_quartets",
+   "revision": "b92a90c5ce2423a3f0d32536dc5c1304fe6d0369",
+   "tree_listing_sha256": "e17953e25217dd2da924c99ba2ce9608db137b40ded1876cf4004043f49b5264",
+   "files": 279
+  }
+ ],
+ "excluded_work_keys": [
+  [
+   "DCMLab/ABC",
+   "n07op59-1_01"
+  ],
+  [
+   "DCMLab/ABC",
+   "n07op59-1_02"
+  ],
+  [
+   "DCMLab/ABC",
+   "n07op59-1_03"
+  ],
+  [
+   "DCMLab/ABC",
+   "n07op59-1_04"
+  ],
+  [
+   "DCMLab/ABC",
+   "n08op59-2_01"
+  ],
+  [
+   "DCMLab/ABC",
+   "n08op59-2_02"
+  ],
+  [
+   "DCMLab/ABC",
+   "n08op59-2_03"
+  ],
+  [
+   "DCMLab/ABC",
+   "n08op59-2_04"
+  ],
+  [
+   "DCMLab/ABC",
+   "n10op74_01"
+  ],
+  [
+   "DCMLab/ABC",
+   "n10op74_02"
+  ],
+  [
+   "DCMLab/ABC",
+   "n10op74_03"
+  ],
+  [
+   "DCMLab/ABC",
+   "n10op74_04"
+  ],
+  [
+   "DCMLab/ABC",
+   "n11op95_01"
+  ],
+  [
+   "DCMLab/ABC",
+   "n11op95_02"
+  ],
+  [
+   "DCMLab/ABC",
+   "n11op95_03"
+  ],
+  [
+   "DCMLab/ABC",
+   "n11op95_04"
+  ],
+  [
+   "DCMLab/ABC",
+   "n15op132_01"
+  ],
+  [
+   "DCMLab/ABC",
+   "n15op132_02"
+  ],
+  [
+   "DCMLab/ABC",
+   "n15op132_03"
+  ],
+  [
+   "DCMLab/ABC",
+   "n15op132_04"
+  ],
+  [
+   "DCMLab/ABC",
+   "n15op132_05"
+  ],
+  [
+   "DCMLab/bach_en_fr_suites",
+   "BWV806_01_Prelude"
+  ],
+  [
+   "DCMLab/bach_en_fr_suites",
+   "BWV808_05_Gavotte_I"
+  ],
+  [
+   "DCMLab/bach_en_fr_suites",
+   "BWV813_06_Gigue"
+  ],
+  [
+   "DCMLab/bach_en_fr_suites",
+   "BWV816_07_Gigue"
+  ],
+  [
+   "DCMLab/bartok_bagatelles",
+   "op06n01"
+  ],
+  [
+   "DCMLab/bartok_bagatelles",
+   "op06n02"
+  ],
+  [
+   "DCMLab/bartok_bagatelles",
+   "op06n03"
+  ],
+  [
+   "DCMLab/bartok_bagatelles",
+   "op06n04"
+  ],
+  [
+   "DCMLab/bartok_bagatelles",
+   "op06n07"
+  ],
+  [
+   "DCMLab/bartok_bagatelles",
+   "op06n10"
+  ],
+  [
+   "DCMLab/bartok_bagatelles",
+   "op06n11"
+  ],
+  [
+   "DCMLab/bartok_bagatelles",
+   "op06n14"
+  ],
+  [
+   "DCMLab/beethoven_piano_sonatas",
+   "03-4"
+  ],
+  [
+   "DCMLab/beethoven_piano_sonatas",
+   "07-1"
+  ],
+  [
+   "DCMLab/beethoven_piano_sonatas",
+   "10-2"
+  ],
+  [
+   "DCMLab/beethoven_piano_sonatas",
+   "10-3"
+  ],
+  [
+   "DCMLab/beethoven_piano_sonatas",
+   "12"
+  ],
+  [
+   "DCMLab/beethoven_piano_sonatas",
+   "14"
+  ],
+  [
+   "DCMLab/beethoven_piano_sonatas",
+   "16-2"
+  ],
+  [
+   "DCMLab/beethoven_piano_sonatas",
+   "31-3"
+  ],
+  [
+   "DCMLab/chopin_mazurkas",
+   "BI105"
+  ],
+  [
+   "DCMLab/chopin_mazurkas",
+   "BI105-1op30-1"
+  ],
+  [
+   "DCMLab/chopin_mazurkas",
+   "BI115"
+  ],
+  [
+   "DCMLab/chopin_mazurkas",
+   "BI115-1op33-1"
+  ],
+  [
+   "DCMLab/chopin_mazurkas",
+   "BI153-2op56-2"
+  ],
+  [
+   "DCMLab/chopin_mazurkas",
+   "BI61-5op07-5"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n01b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n03c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n04c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n05c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n06a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n07b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n08b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n10a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n10c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op01n12b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n01a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n01b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n01d"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n02b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n02d"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n03d"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n04a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n05c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n06b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n06d"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n08c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n09a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n09c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n10c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n11a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n11c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n12a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n12f"
+  ],
+  [
+   "DCMLab/corelli",
+   "op03n12g"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n01c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n02d"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n03b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n04c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n04d"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n05a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n05b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n05d"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n06b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n06c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n06e"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n07a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n07b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n07c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n08b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n08c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n09b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n09c"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n10a"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n11b"
+  ],
+  [
+   "DCMLab/corelli",
+   "op04n12a"
+  ],
+  [
+   "DCMLab/couperin_clavecin",
+   "00_allemande"
+  ],
+  [
+   "DCMLab/couperin_clavecin",
+   "01_premier_prelude"
+  ],
+  [
+   "DCMLab/cpe_bach_keyboard",
+   "wq117n11"
+  ],
+  [
+   "DCMLab/cpe_bach_keyboard",
+   "wq117n12"
+  ],
+  [
+   "DCMLab/cpe_bach_keyboard",
+   "wq50n02b"
+  ],
+  [
+   "DCMLab/cpe_bach_keyboard",
+   "wq55n04c"
+  ],
+  [
+   "DCMLab/cpe_bach_keyboard",
+   "wq56n04a"
+  ],
+  [
+   "DCMLab/cpe_bach_keyboard",
+   "wq57n06c"
+  ],
+  [
+   "DCMLab/debussy_childrens_corner",
+   "l113-01_childrens_doctor"
+  ],
+  [
+   "DCMLab/debussy_childrens_corner",
+   "l113-02_childrens_jimbos"
+  ],
+  [
+   "DCMLab/debussy_childrens_corner",
+   "l113-03_childrens_serenade"
+  ],
+  [
+   "DCMLab/debussy_childrens_corner",
+   "l113-04_childrens_snow"
+  ],
+  [
+   "DCMLab/debussy_childrens_corner",
+   "l113-05_childrens_little"
+  ],
+  [
+   "DCMLab/debussy_childrens_corner",
+   "l113-06_childrens_golliwoggs"
+  ],
+  [
+   "DCMLab/debussy_deux_arabesques",
+   "l066-01_arabesques_premiere"
+  ],
+  [
+   "DCMLab/debussy_deux_arabesques",
+   "l066-02_arabesques_deuxieme"
+  ],
+  [
+   "DCMLab/debussy_estampes",
+   "l100-01_estampes_pagode"
+  ],
+  [
+   "DCMLab/debussy_estampes",
+   "l100-02_estampes_soiree"
+  ],
+  [
+   "DCMLab/debussy_etudes",
+   "l136-02_etudes_tierces"
+  ],
+  [
+   "DCMLab/debussy_etudes",
+   "l136-03_etudes_quartes"
+  ],
+  [
+   "DCMLab/debussy_etudes",
+   "l136-06_etudes_huit"
+  ],
+  [
+   "DCMLab/debussy_etudes",
+   "l136-12_etudes_accords"
+  ],
+  [
+   "DCMLab/debussy_images",
+   "l087-01_images_lent"
+  ],
+  [
+   "DCMLab/debussy_images",
+   "l087-02_images_souvenir"
+  ],
+  [
+   "DCMLab/debussy_images",
+   "l087-03_images_quelques"
+  ],
+  [
+   "DCMLab/debussy_images",
+   "l110-02_images_hommage"
+  ],
+  [
+   "DCMLab/debussy_images",
+   "l110-03_images_mouvement"
+  ],
+  [
+   "DCMLab/debussy_images",
+   "l111-01_images_cloches"
+  ],
+  [
+   "DCMLab/debussy_other_piano_pieces",
+   "l067_mazurka"
+  ],
+  [
+   "DCMLab/debussy_other_piano_pieces",
+   "l082_nocturne"
+  ],
+  [
+   "DCMLab/debussy_other_piano_pieces",
+   "l099_cahier"
+  ],
+  [
+   "DCMLab/debussy_other_piano_pieces",
+   "l114_petit"
+  ],
+  [
+   "DCMLab/debussy_pour_le_piano",
+   "l095-01_pour_prelude"
+  ],
+  [
+   "DCMLab/debussy_pour_le_piano",
+   "l095-02_pour_sarabande"
+  ],
+  [
+   "DCMLab/debussy_preludes",
+   "l117-10_preludes_cathedrale"
+  ],
+  [
+   "DCMLab/debussy_preludes",
+   "l123-04_preludes_fees"
+  ],
+  [
+   "DCMLab/debussy_preludes",
+   "l123-07_preludes_terrasse"
+  ],
+  [
+   "DCMLab/debussy_preludes",
+   "l123-12_preludes_feux"
+  ],
+  [
+   "DCMLab/debussy_suite_bergamasque",
+   "l075-01_suite_prelude"
+  ],
+  [
+   "DCMLab/debussy_suite_bergamasque",
+   "l075-02_suite_menuet"
+  ],
+  [
+   "DCMLab/debussy_suite_bergamasque",
+   "l075-03_suite_clair"
+  ],
+  [
+   "DCMLab/debussy_suite_bergamasque",
+   "l075-04_suite_passepied"
+  ],
+  [
+   "DCMLab/dvorak_silhouettes",
+   "op08n02"
+  ],
+  [
+   "DCMLab/dvorak_silhouettes",
+   "op08n03"
+  ],
+  [
+   "DCMLab/dvorak_silhouettes",
+   "op08n05"
+  ],
+  [
+   "DCMLab/dvorak_silhouettes",
+   "op08n08"
+  ],
+  [
+   "DCMLab/frescobaldi_fiori_musicali",
+   "12.45_Toccata_per_l'Elevatione"
+  ],
+  [
+   "DCMLab/frescobaldi_fiori_musicali",
+   "12.47_Capriccio_sopra_la_Girolmeta"
+  ],
+  [
+   "DCMLab/grieg_lyric_pieces",
+   "op12n06"
+  ],
+  [
+   "DCMLab/grieg_lyric_pieces",
+   "op38n08"
+  ],
+  [
+   "DCMLab/grieg_lyric_pieces",
+   "op47n01"
+  ],
+  [
+   "DCMLab/grieg_lyric_pieces",
+   "op65n04"
+  ],
+  [
+   "DCMLab/handel_keyboard",
+   "hwv430d_Grobschmied_Aria"
+  ],
+  [
+   "DCMLab/handel_keyboard",
+   "hwv430d_Grobschmied_Var1"
+  ],
+  [
+   "DCMLab/handel_keyboard",
+   "hwv430d_Grobschmied_Var2"
+  ],
+  [
+   "DCMLab/handel_keyboard",
+   "hwv430d_Grobschmied_Var3"
+  ],
+  [
+   "DCMLab/handel_keyboard",
+   "hwv430d_Grobschmied_Var4"
+  ],
+  [
+   "DCMLab/handel_keyboard",
+   "hwv430d_Grobschmied_Var5"
+  ],
+  [
+   "DCMLab/jc_bach_sonatas",
+   "wa02op05no2c_Minuetto"
+  ],
+  [
+   "DCMLab/jc_bach_sonatas",
+   "wa03op05no3a_Allegro"
+  ],
+  [
+   "DCMLab/kozeluh_sonatas",
+   "14op13no2c"
+  ],
+  [
+   "DCMLab/kozeluh_sonatas",
+   "25op26no1c"
+  ],
+  [
+   "DCMLab/liszt_pelerinage",
+   "161.01_Sposalizio"
+  ],
+  [
+   "DCMLab/liszt_pelerinage",
+   "161.05_Sonetto_104_del_Petrarca"
+  ],
+  [
+   "DCMLab/medtner_tales",
+   "op26n01"
+  ],
+  [
+   "DCMLab/medtner_tales",
+   "op26n02"
+  ],
+  [
+   "DCMLab/medtner_tales",
+   "op26n04"
+  ],
+  [
+   "DCMLab/medtner_tales",
+   "op35n01"
+  ],
+  [
+   "DCMLab/medtner_tales",
+   "op42n01"
+  ],
+  [
+   "DCMLab/medtner_tales",
+   "op48n01"
+  ],
+  [
+   "DCMLab/mendelssohn_quartets",
+   "05op44,3a"
+  ],
+  [
+   "DCMLab/mendelssohn_quartets",
+   "05op44,3b"
+  ],
+  [
+   "DCMLab/mendelssohn_quartets",
+   "05op44,3c"
+  ],
+  [
+   "DCMLab/mendelssohn_quartets",
+   "05op44,3d"
+  ],
+  [
+   "DCMLab/mozart_piano_sonatas",
+   "K311"
+  ],
+  [
+   "DCMLab/mozart_piano_sonatas",
+   "K332-1"
+  ],
+  [
+   "DCMLab/mozart_piano_sonatas",
+   "K333-3"
+  ],
+  [
+   "DCMLab/mozart_piano_sonatas",
+   "K570"
+  ],
+  [
+   "DCMLab/pleyel_quartets",
+   "b307op2n1a"
+  ],
+  [
+   "DCMLab/pleyel_quartets",
+   "b307op2n1b"
+  ],
+  [
+   "DCMLab/pleyel_quartets",
+   "b307op2n1c"
+  ],
+  [
+   "DCMLab/pleyel_quartets",
+   "b309op2n3a"
+  ],
+  [
+   "DCMLab/pleyel_quartets",
+   "b309op2n3b"
+  ],
+  [
+   "DCMLab/pleyel_quartets",
+   "b309op2n3c"
+  ],
+  [
+   "DCMLab/poulenc_mouvements_perpetuels",
+   "02_tres_modere"
+  ],
+  [
+   "DCMLab/poulenc_mouvements_perpetuels",
+   "03_alerte"
+  ],
+  [
+   "DCMLab/rachmaninoff_piano",
+   "op42_05"
+  ],
+  [
+   "DCMLab/rachmaninoff_piano",
+   "op42_06"
+  ],
+  [
+   "DCMLab/rachmaninoff_piano",
+   "op42_13b"
+  ],
+  [
+   "DCMLab/rachmaninoff_piano",
+   "op42_17"
+  ],
+  [
+   "DCMLab/ravel_piano",
+   "Ravel_-_Miroirs_I._Noctuelles"
+  ],
+  [
+   "DCMLab/ravel_piano",
+   "Ravel_-_Miroirs_II._Oiseaux_tristes"
+  ],
+  [
+   "DCMLab/ravel_piano",
+   "Ravel_-_Miroirs_III._Une_Barque_sur_l'ocean"
+  ],
+  [
+   "DCMLab/ravel_piano",
+   "Ravel_-_Miroirs_IV._Alborada_del_gracioso"
+  ],
+  [
+   "DCMLab/scarlatti_sonatas",
+   "K006"
+  ],
+  [
+   "DCMLab/scarlatti_sonatas",
+   "K010"
+  ],
+  [
+   "DCMLab/scarlatti_sonatas",
+   "K036"
+  ],
+  [
+   "DCMLab/scarlatti_sonatas",
+   "K050"
+  ],
+  [
+   "DCMLab/scarlatti_sonatas",
+   "K056"
+  ],
+  [
+   "DCMLab/scarlatti_sonatas",
+   "K057"
+  ],
+  [
+   "DCMLab/schulhoff_suite_dansante_en_jazz",
+   "suite_dansante_en_jazz_1_stomp"
+  ],
+  [
+   "DCMLab/schulhoff_suite_dansante_en_jazz",
+   "suite_dansante_en_jazz_2_strait"
+  ],
+  [
+   "DCMLab/schulhoff_suite_dansante_en_jazz",
+   "suite_dansante_en_jazz_3_waltz"
+  ],
+  [
+   "DCMLab/schulhoff_suite_dansante_en_jazz",
+   "suite_dansante_en_jazz_4_tango"
+  ],
+  [
+   "DCMLab/schulhoff_suite_dansante_en_jazz",
+   "suite_dansante_en_jazz_5_slow"
+  ],
+  [
+   "DCMLab/schulhoff_suite_dansante_en_jazz",
+   "suite_dansante_en_jazz_6_fox-trot"
+  ],
+  [
+   "DCMLab/schumann_kinderszenen",
+   "n02"
+  ],
+  [
+   "DCMLab/schumann_kinderszenen",
+   "n07"
+  ],
+  [
+   "DCMLab/schumann_kinderszenen",
+   "n08"
+  ],
+  [
+   "DCMLab/schumann_kinderszenen",
+   "n12"
+  ],
+  [
+   "DCMLab/schumann_kinderszenen",
+   "schumann-kinderszenen-n02"
+  ],
+  [
+   "DCMLab/schumann_kinderszenen",
+   "schumann-kinderszenen-n07"
+  ],
+  [
+   "DCMLab/tchaikovsky_seasons",
+   "op37a02"
+  ],
+  [
+   "DCMLab/tchaikovsky_seasons",
+   "op37a05"
+  ],
+  [
+   "DCMLab/tchaikovsky_seasons",
+   "op37a11"
+  ],
+  [
+   "DCMLab/tchaikovsky_seasons",
+   "op37a12"
+  ],
+  [
+   "DCMLab/wf_bach_sonatas",
+   "F001_n08a"
+  ],
+  [
+   "DCMLab/wf_bach_sonatas",
+   "F003_n04b"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Abbott,_Jane_Bingham/_/Just_for_Today"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Arne,_Thomas/_/Celia’s_Complaint"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Bantock,_Granville/5_Songs_from_the_Chinese_Poets,_1st_Series"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Barns,_Ethel/_/Sleep,_Weary_Heart"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Beach,_Amy/3_Browning_Songs,_Op.44"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Beach,_Amy/3_Browning_Songs,_Op.44/1_The_Year’s_at_the_Spring"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Beach,_Amy/3_Shakespeare_Songs,_Op.37"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Beach,_Amy/4_Songs,_Op.51"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Bizet,_Georges/20_Mélodies,_Op.21"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Bizet,_Georges/Feuilles_d’album"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Boulanger,_Lili/Clairières_dans_le_ciel"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Boulton,_Harold/12_New_Songs"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Brahms,_Johannes/2_Gesänge,_Op.91"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Brahms,_Johannes/2_Gesänge,_Op.91/1_Gestillte_Sehnsucht"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Brahms,_Johannes/4_Songs,_Op.43"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Brahms,_Johannes/5_Lieder,_Op.49"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Brahms,_Johannes/6_Songs,_Op.7"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Brahms,_Johannes/8_Lieder_and_Romances,_Op.14"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.57"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.58"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.63"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Bridge,_Frank/_/Adoration,_H.57"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Burleigh,_Harry_Thacker/5_Songs_of_Laurence_Hope"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Burleigh,_Harry_Thacker/_/Nobody_Knows_de_Trouble_I’ve_Seen"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Butterworth,_George/Bredon_Hill_and_Other_Songs"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chabrier,_Emmanuel/_/Ballade_des_gros_dindons"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chabrier,_Emmanuel/_/Villanelle_des_petits_canards"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chaminade,_Cécile/_/Alleluia"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chaminade,_Cécile/_/Au_pays_bleu"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chaminade,_Cécile/_/Auprès_de_ma_mie"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chaminade,_Cécile/_/Chanson_de_neige"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chaminade,_Cécile/_/Fleur_jetée"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chaminade,_Cécile/_/Ritournelle"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chaminade,_Cécile/_/Rosemonde"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chausson,_Ernest/7_Mélodies,_Op.2"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Chausson,_Ernest/Serres_chaudes,_Op.24"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Coleridge-Taylor,_Samuel/6_Sorrow_Songs,_Op.57"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Coleridge-Taylor,_Samuel/_/Viking_Song"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Cornelius,_Peter/Trauer_und_Trost,_Op.3"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Cornelius,_Peter/Weihnachtslieder,_Op.8"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Cowen,_Frederic_Hymen/_/Hail!"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Davies,_Walford/8_New_Nursery_Rhymes,_Op.23"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Debussy,_Claude/Cinq_Poëmes_de_Baudelaire"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Debussy,_Claude/Trois_Chansons_de_Bilitis"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Dickson,_Ellen/_/Destiny"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Dickson,_Ellen/_/The_Land_of_Long_Ago"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Elgar,_Edward/2_Songs,_Op.60"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Elgar,_Edward/7_Lieder"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Faisst,_Clara_Mathilda/2_Lieder,_Op.8"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Faisst,_Clara_Mathilda/4_Lieder,_Op.11"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Faisst,_Clara_Mathilda/4_Lieder,_Op.18"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Faisst,_Clara_Mathilda/5_Lieder,_Op.3"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Fauré,_Gabriel/3_Songs,_Op.7"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Fauré,_Gabriel/Op.83"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Franz,_Robert/12_Gesänge,_Op.1"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Franz,_Robert/6_Gesänge,_Op.16"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Franz,_Robert/6_Gesänge,_Op.26"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Franz,_Robert/6_Gesänge,_Op.6"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Franz,_Robert/6_Lieder,_Op.25"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Gonzaga,_Chiquinha/_/Dona_Adelaide"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Gounod,_Charles/6_Mélodies"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Gounod,_Charles/_/Le_soir,_CG_441"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Grandval,_Clémence_de/6_Nouvelles_mélodies"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Grandval,_Clémence_de/_/La_délaissée"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Gray,_Louisa/_/After_so_long"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Guest,_Jane_Mary/_/Marion,_or_Will_ye_gang_to_the_burn_side"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Gurney,_Ivor/5_Elizabethan_Songs"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Hahn,_Reynaldo/7_Chansons_grises"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Hardelot,_Guy_d’/_/The_Little_White_Town"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Haydn,_Joseph/10_Canzonets"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Hensel,_Fanny/6_Lieder,_Op.1"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Hensel,_Fanny/Gartenlieder,_Op.3"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Hodges,_Faustina_Hasse/_/Dreams"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Holmès,_Augusta_Mary_Anne/20_Mélodies"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Holmès,_Augusta_Mary_Anne/Contes_divins"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Holmès,_Augusta_Mary_Anne/Les_Sept_Ivresses"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Holmès,_Augusta_Mary_Anne/_/À_Trianon"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Jaëll,_Marie/4_Mélodies"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Jaëll,_Marie/Les_Orientales"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Kinkel,_Johanna/6_Lieder,_Op.16"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Kinkel,_Johanna/6_Lieder,_Op.19"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Kinkel,_Johanna/6_Lieder,_Op.6"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Kralik,_Mathilde/Blumenlieder"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Lang,_Josephine/3_Lieder,_Op.23"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Lang,_Josephine/3_Lieder,_Op.36"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Lang,_Josephine/6_Lieder,_Op.10"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Lang,_Josephine/6_Lieder,_Op.12"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Lang,_Josephine/6_Lieder,_Op.25"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Le_Beau,_Luise_Adolpha/5_Lieder,_Op.7"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Lehmann,_Liza/5_Little_Love_Songs"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Lehmann,_Liza/Bird_Songs"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Lehmann,_Liza/Songs_of_Love_and_Spring"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Lehmann,_Liza/Songs_of_a_“Flapper”"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Liliuokalani,_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Mackenzie,_Alexander/Spring_Songs,_Op.44"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Mahler,_Gustav/Kindertotenlieder"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Mounsey_Bartholomew,_Ann/Songs_of_Remembrance"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Munktell,_Helena/10_Songs"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Munktell,_Helena/_/Fjerran_på_enslig_stig"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Netzel,_Laura/3_Lieder,_Op.44"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Paradis,_Maria_Theresia_von/12_Lieder,_1786"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Parratt,_Walter/Choral_Songs_in_Honour_of_Her_Majesty_Queen_Victoria"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Parry,_Hubert/English_Lyrics_(1st_Set)"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Parry,_Hubert/_/A_Hymn_for_Aviators"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Phillips,_Elizabeth/_/Cushla_Machree"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Quilter,_Roger/To_Julia,_Op.8"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Reichardt,_Louise/12_Deutsche_und_Italiänische_Romantische_Gesänge"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Reichardt,_Louise/12_Gesänge"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Reichardt,_Louise/12_Gesänge,_Op.3"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Satie,_Erik/Ludions"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Satie,_Erik/Socrate"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schröter,_Corona/25_Lieder"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schubert,_Franz/4_Gesänge_aus_„Wilhelm_Meister“,_D.877"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schubert,_Franz/4_Gesänge_aus_„Wilhelm_Meister“,_D.877/1_Mignon_und_der_Harfner"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schubert,_Franz/Die_schöne_Müllerin,_D.795"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schubert,_Franz/Op.60"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schubert,_Franz/Schwanengesang,_D.957"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schubert,_Franz/Winterreise,_D.911"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schubert,_Franz/_/Auflösung,_D.807"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schubert,_Franz/_/Gretchen_am_Spinnrade,_D.118"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schumann,_Clara/6_Lieder,_Op.13"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schumann,_Clara/6_Lieder,_Op.13/1_Ich_stand_in_dunklen_Träumen"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schumann,_Clara/6_Lieder,_Op.23"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schumann,_Robert/5_Lieder_und_Gesänge,_Op.127"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schumann,_Robert/Dichterliebe,_Op.48"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schumann,_Robert/Frauenliebe_und_Leben,_Op.42"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schumann,_Robert/Liederkreis,_Op.39"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Schumann,_Robert/Myrthen,_Op.25"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Somervell,_Arthur/A_Shropshire_Lad"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Stanford,_Charles_Villiers/Songs_of_a_Roving_Celt,_Op.157"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Tegnér,_Alice/_/Walzer"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Viardot,_Pauline/6_Mélodies,_VWV_1133-11371176"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Viardot,_Pauline/6_Mélodies_et_une_havanaise"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Wagner,_Richard/5_Gedichte_für_eine_Frauenstimme_(Wesendonck-Lieder),_WWV_91"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Warlock,_Peter/Saudades"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Webern,_Anton/5_Lieder_aus_“Der_siebente_Ring”,_Op.3"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Webern,_Anton/5_Lieder_nach_Gedichten_von_Stefan_George,_Op.4"
+  ],
+  [
+   "OpenScore/Lieder",
+   "Wolf,_Hugo/Eichendorff-Lieder"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Andrée,_Elfrida/String_Quartet_in_A_major"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.1_in_D_minor"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.2_in_A_major"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.3_in_E-flat_Major"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Bartók,_Béla/String_Quartet_No.1,_Op.7_(Sz.40)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Bartók,_Béla/String_Quartet_No.2,_Op.17_(Sz.67)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beach,_Amy/String_Quartet,_Op._89"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/Grosse_Fuge_in_B-flat_major,_Op.133"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.1,_Op.18_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.12,_Op.127"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.13_in_B♭_major,_Op.130"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.14_in_C♯_minor,_Op.131"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.16_in_F_major,_Op.135"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.2,_Op.18_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.3,_Op.18_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.4,_Op.18_No.4"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.5,_Op.18_No.5"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.6,_Op.18_No.6"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Beethoven,_Ludwig_van/String_Quartet_No.9,_Op.59_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Berg,_Alban/String_Quartet,_Op.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Boccherini,_Luigi/String_Quartet_in_A_major,_G.213_(Op.39)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Borodin,_Alexander/String_Quartet_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Borodin,_Alexander/String_Quartet_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Brahms,_Johannes/String_Quartet_No.1,_Op.51_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Brahms,_Johannes/String_Quartet_No.2,_Op.51_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Brahms,_Johannes/String_Quartet_No.3,_Op.67"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Bridge,_Frank/String_Quartet_No.1,_H.70"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Bridge,_Frank/String_Quartet_No.2,_H.115"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Busoni,_Ferruccio/String_Quartet_No.1,_Op.19,_BV_208"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Busoni,_Ferruccio/String_Quartet_No.2,_Op.26,_BV_225"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Carreño,_Teresa/String_Quartet"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Cherubini,_Luigi/String_Quartet_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Cras,_Jean/String_Quartet"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Debussy,_Claude/String_Quartet_in_G_minor,_Op.10"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Delius,_Frederick/String_Quartet_in_E_minor"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dittersdorf,_Carl_Ditters_von/String_Quartet_in_B-flat_major,_Kr.192"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dittersdorf,_Carl_Ditters_von/String_Quartet_in_D_major,_Kr.191"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dittersdorf,_Carl_Ditters_von/String_Quartet_in_G_major,_Kr.193"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dvořák,_Antonín/Echo_of_Songs,_B.152"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dvořák,_Antonín/String_Quartet_No.10,_Op.51"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dvořák,_Antonín/String_Quartet_No.11,_Op.61"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dvořák,_Antonín/String_Quartet_No.12,_Op.96_(“American”)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dvořák,_Antonín/String_Quartet_No.14,_Op.105"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dvořák,_Antonín/String_Quartet_No.8,_Op.80"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Dvořák,_Antonín/String_Quartet_No.9,_Op.34"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Elgar,_Edward/String_Quartet,_Op.83"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Fauré,_Gabriel/String_Quartet,_Op.121"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Franck,_César/String_Quartet"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Glazunov,_Alexander/String_Quartet_No.1,_Op.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Glinka,_Mikhail/String_Quartet"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Gossec,_François_Joseph/String_Quartet_in_C_minor,_RH_189"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Gounod,_Charles/String_Quartet_No.3_in_A_minor"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Gouvy,_Théodore/String_Quartet,_Op.16_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Grieg,_Edvard/String_Quartet_No.1,_Op.27"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/Die_Worte_des_Erlösers_am_Kreuze,_Hob.III50–56,_Op.51"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_A_major,_Hob.III24,_Op.9_No.6"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_A_major,_Hob.III36,_Op.20_No.6"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_A_major,_Hob.III7,_Op.2_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III12,_Op.2_No.6"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III23,_Op.9_No.5"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III5,_Op.1_No.5"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III67,_Op.64_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III78,_Op.76_No.4"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_B-flat_major_(“La_Chasse”),_Hob._III1,_Op.1_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_B_minor,_Hob.III68,_Op.64_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III19,_Op.9_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III32,_Op.20_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III6,_Op.1_No.6"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III65,_Op.64_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III72,_Op.74_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III3,_Op.1_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III34,_Op.20_No.4"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III63,_Op.64_No.5"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III79,_Op.76_No.5"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_D_minor,_Hob.III22,_Op.9_No.4"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_D_minor,_Hob.III76,_Op.76_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III2,_Op.1_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III20,_Op.9_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III31,_Op.20_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III64,_Op.64_No.6"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III80,_Op.76_No.6"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III9,_Op.2_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_E_major,_Hob.III8,_Op.2_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_F_major,_Hob.III73,_Op.74_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_F_minor,_Hob.III35,_Op.20_No.5"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III21,_Op.9_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III4,_Op.1_No.4"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III66,_Op.64,_No.4"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III75,_Op.76_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_G_minor,_Hob.III33,_Op.20_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Haydn,_Joseph/String_Quartet_in_G_minor,_Hob.III74,_Op.74_No.3_(The_Horseman)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Hensel,_Fanny_(Mendelssohn)/String_Quartet_in_E-flat_major,_Op._277"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Hoffmeister,_Franz_Anton/String_Quartet_No.9_in_D_major"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Indy,_Vincent_d’/String_Quartet_No.1,_Op.35"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Janáček,_Leoš/String_Quartet_No.1_“Kreutzer_Sonata”"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Janáček,_Leoš/String_Quartet_No.2_“Intimate_Letters”"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Kalliwoda,_Johann_Wenzel/String_Quartet_No.3,_Op.90"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Koechlin,_Charles/String_Quartet_No.1,_Op.51"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Krzyżanowska,_Halina/String_Quartet,_Op.44"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Lalo,_Edouard/String_Quartet,_Op.19"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Maier,_Amanda/String_Quartet_in_A_major"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mayer,_Emilie/String_Quartet_in_A_Major"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mayer,_Emilie/String_Quartet_in_D_Major"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mayer,_Emilie/String_Quartet_in_D_Minor"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mayer,_Emilie/String_Quartet_in_E_minor"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mayer,_Emilie/String_Quartet_in_F_Major"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mayer,_Emilie/String_Quartet_in_G_minor,_Op.14"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mendelssohn,_Felix/String_Quartet_No.1,_Op.12"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mendelssohn,_Felix/String_Quartet_No.2,_Op.13"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mendelssohn,_Felix/String_Quartet_No.3,_Op.44_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mendelssohn,_Felix/String_Quartet_No.4_in_E_minor,_Op.44_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mendelssohn,_Felix/String_Quartet_No.6_in_F_Minor,_Op.80"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Moeran,_Ernest_John/String_Quartet_in_A_minor"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.14_in_G_major,_K.387_(Op._10,_No._1)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.15_in_D_minor,_K.421417b_(Op._10,_No._2)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.16_in_E-flat_major,_K.428421b_(Op._10,_No._4)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.17_in_B-flat_major,_K.458_(Op._10,_No._3)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major,_K.464_(Op._10,_No._5)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.19_in_C_major,_K.465_(Op._10,_No._6)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.1_in_G_major,_K.8073f"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.20_in_D_major,_K.499"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.21_in_D_major,_K.575"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.22_in_B-flat_major,_K.589"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.23_in_F_major,_K.590"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.2_in_D_major,_K.155134a"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.3_in_G_major,_K.156_(K._134b)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.4_in_C_major,_K.157"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.5_in_F_major,_K.158"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.6_in_B-flat_major,_K.159"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.7_in_E-flat_major,_K.160159a"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.8_in_F_major,_K.168"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_No.9_in_A_major,_K.169"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Mozart,_Wolfgang_Amadeus/String_Quartet_in_C_major,_K.170"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Müller-Hermann,_Johanna/String_Quartet,_Op.6"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Nielsen,_Carl/String_Quartet_No.1,_Op.13"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Onslow,_George/String_Quartet_No.28_in_E-flat_major,_Op.54"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Ravel,_Maurice/String_Quartet_in_F_major"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Reger,_Max/String_Quartet_No.1,_Op.54_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Reger,_Max/String_Quartet_No.2,_Op.54_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Reger,_Max/String_Quartet_No.3,_Op.74"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Reger,_Max/String_Quartet_No.4,_Op.109"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Reger,_Max/String_Quartet_No.5,_Op.121"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Saint-Georges,_Joseph_Bologne/String_Quartet_in_C_major,_Op.1_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Saint-Georges,_Joseph_Bologne/String_Quartet_in_C_minor,_Op.1_No.4"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Saint-Georges,_Joseph_Bologne/String_Quartet_in_D_major,_Op.1_No.6"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Saint-Georges,_Joseph_Bologne/String_Quartet_in_E-flat_major,_Op.1_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Saint-Georges,_Joseph_Bologne/String_Quartet_in_G_minor,_Op.1_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Saint-Georges,_Joseph_Bologne/String_Quartet_in_G_minor,_Op.1_No.5"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schubert,_Franz/String_Quartet_in_A_minor,_D.804,_No.13"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schubert,_Franz/String_Quartet_in_B-flat_major,_D.36,_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schubert,_Franz/String_Quartet_in_C_minor,_D.703,_No.12"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schubert,_Franz/String_Quartet_in_E-flat_major,_D.87,_No.10"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schubert,_Franz/String_Quartet_in_E_major,_D.353,_No.11"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schubert,_Franz/String_Quartet_in_G_major,_D.887,_No.15"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schubert,_Franz/String_Quartet_in_G_minor,_D.18,_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schulhoff,_Erwin/String_Quartet_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schumann,_Robert/String_Quartet_No.1,_Op.41_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schumann,_Robert/String_Quartet_No.2,_Op.41_No.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Schumann,_Robert/String_Quartet_No.3,_Op.41_No.3"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Smetana,_Bedřich/String_Quartet_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Smyth,_Ethel/String_Quartet_in_E_minor"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Spohr,_Louis/String_Quartet_No.1,_Op.4_No.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Stanford,_Charles_Villiers/String_Quartet_No.1,_Op.44"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Stenhammar,_Wilhelm/String_Quartet_No.1,_Op.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Stenhammar,_Wilhelm/String_Quartet_No.4"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Strauss,_Richard/String_Quartet_in_A_major,_Op.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Suk,_Josef/String_Quartet_No.1,_Op.11"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Tchaikovsky,_Pyotr_Ilyich/String_Quartet_No.1,_Op.11"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Verdi,_Giuseppe/String_Quartet"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Vieuxtemps,_Henri/String_Quartet_No.1,_Op.44"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Viotti,_Giovanni_Battista/String_Quartet_in_E_minor,_W_2a.2"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Viotti,_Giovanni_Battista/String_Quartet_in_G_minor,_W_2a.1"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Wolf,_Hugo/Italian_Serenade"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Wolf,_Hugo/String_Quartet"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Zemlinsky,_Alexander_von/String_Quartet_No.1,_Op.4"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Zemlinsky,_Alexander_von/String_Quartet_No.2,_Op.15"
+  ],
+  [
+   "OpenScore/StringQuartets",
+   "Zemlinsky,_Alexander_von/String_Quartet_No.3,_Op.19"
+  ]
+ ],
+ "works": [
+  {
+   "group": "piano",
+   "id": "op42_11",
+   "repository": "DCMLab/rachmaninoff_piano",
+   "path": "MS3/op42_11.mscx",
+   "revision": "a73f3246a764215863000357c81309b210a43f15",
+   "git_blob_sha1": "0f486f9743deaa50306565a11c7a50a946477aea",
+   "work_id": "op42_11",
+   "selection_rank": "10129f25c4123b5bf89f38d3474a98e8f2ea78250e986fcb3742915d595c6dbe",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 130601
+  },
+  {
+   "group": "piano",
+   "id": "op42_16",
+   "repository": "DCMLab/rachmaninoff_piano",
+   "path": "MS3/op42_16.mscx",
+   "revision": "a73f3246a764215863000357c81309b210a43f15",
+   "git_blob_sha1": "a9ccb81f08da4771caadc6b0c256e2f01a1ef6ee",
+   "work_id": "op42_16",
+   "selection_rank": "163bf5b885dd35ba97e513e4e19063e787a2a6326ccc268ef868074d17ddfa06",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 181537
+  },
+  {
+   "group": "piano",
+   "id": "l117-08_preludes_fille",
+   "repository": "DCMLab/debussy_preludes",
+   "path": "MS3/l117-08_preludes_fille.mscx",
+   "revision": "1d3d5d2fad9bc80029bce10aa8af486efe983b7f",
+   "git_blob_sha1": "e7f81b6d57e13233ad5153234964e7c77f727f64",
+   "work_id": "l117-08_preludes_fille",
+   "selection_rank": "0bc8f09627045ad39201241b5f60d245bf0149762d2f3293036059b58763097e",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 284366
+  },
+  {
+   "group": "piano",
+   "id": "l117-01_preludes_danseuses",
+   "repository": "DCMLab/debussy_preludes",
+   "path": "MS3/l117-01_preludes_danseuses.mscx",
+   "revision": "1d3d5d2fad9bc80029bce10aa8af486efe983b7f",
+   "git_blob_sha1": "a1bc025c57d41592c377a4308b52cd5b5c0b0271",
+   "work_id": "l117-01_preludes_danseuses",
+   "selection_rank": "0d8c73a581c59a89bc9883f9f4d5ccbed8da5ce34a580af7ff49e60cb5fb7fcd",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 382927
+  },
+  {
+   "group": "piano",
+   "id": "l000_soirs",
+   "repository": "DCMLab/debussy_other_piano_pieces",
+   "path": "MS3/l000_soirs.mscx",
+   "revision": "74224fd3979ddec4a4a818cca51a883f6d91ca94",
+   "git_blob_sha1": "094f7b78932ff4fcd237230bddb67dbadc631982",
+   "work_id": "l000_soirs",
+   "selection_rank": "05183f545218bcb57137a03a0856baecbc18c2b9a426c84b1d5419bf6dacacc2",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 190953
+  },
+  {
+   "group": "piano",
+   "id": "l069_tarentelle",
+   "repository": "DCMLab/debussy_other_piano_pieces",
+   "path": "MS3/l069_tarentelle.mscx",
+   "revision": "74224fd3979ddec4a4a818cca51a883f6d91ca94",
+   "git_blob_sha1": "86de3d7e87e1daa2574cc4ea2dd4e7d5e2138f0c",
+   "work_id": "l069_tarentelle",
+   "selection_rank": "0c32de9c210c53f717ff78966c12ef50535a1a2ca307f3d47ae60c763e36393d",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 1341979
+  },
+  {
+   "group": "vocal",
+   "id": "lc6686901",
+   "repository": "OpenScore/Lieder",
+   "path": "scores/Brahms,_Johannes/4_Serious_Songs,_Op.121/2_Ich_wandte_mich_und_sahe/lc6686901.mxl",
+   "revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+   "git_blob_sha1": "8a3ff3295a59b16dc3fbf6e38b364aa30eb24e72",
+   "work_id": "Brahms,_Johannes/4_Serious_Songs,_Op.121",
+   "selection_rank": "00b230f3f538b9e7383a61fbb5f7c8f93ccccc9b8c1a9bdc05649eae6938ac24",
+   "license": "CC0-1.0",
+   "bytes": 11392
+  },
+  {
+   "group": "vocal",
+   "id": "lc29477528",
+   "repository": "OpenScore/Lieder",
+   "path": "scores/Wolf,_Hugo/Mörike-Lieder/12_Verborgenheit/lc29477528.mxl",
+   "revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+   "git_blob_sha1": "529d9c4dce5a052ca743c4611436f327e6a8f149",
+   "work_id": "Wolf,_Hugo/Mörike-Lieder",
+   "selection_rank": "0142a437581de061c841da3663553280072e961ab8cd14cc4a424d43decef868",
+   "license": "CC0-1.0",
+   "bytes": 19747
+  },
+  {
+   "group": "vocal",
+   "id": "lc6202530",
+   "repository": "OpenScore/Lieder",
+   "path": "scores/White,_Maude_Valérie/3_Little_Songs/2_A_Memory/lc6202530.mxl",
+   "revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+   "git_blob_sha1": "04ba973e16a01cb92da43e1020642ceea3e7d02f",
+   "work_id": "White,_Maude_Valérie/3_Little_Songs",
+   "selection_rank": "016cc0ef2b1b16e32ad967986224d1299e4514d4a9b130bfa587863c735cd9e7",
+   "license": "CC0-1.0",
+   "bytes": 8968
+  },
+  {
+   "group": "vocal",
+   "id": "lc6636042",
+   "repository": "OpenScore/Lieder",
+   "path": "scores/Horrocks,_Amy_Elsie/_/The_Cuckoo/lc6636042.mxl",
+   "revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+   "git_blob_sha1": "c4debc0a048a495e9c31b023cfb1339ef19b2470",
+   "work_id": "Horrocks,_Amy_Elsie/_/The_Cuckoo",
+   "selection_rank": "01f8c2d9207e018c931f1a9f34d665f7ce8fbe468a04d3a89e68e597d393b376",
+   "license": "CC0-1.0",
+   "bytes": 15185
+  },
+  {
+   "group": "vocal",
+   "id": "lc6207025",
+   "repository": "OpenScore/Lieder",
+   "path": "scores/Kralik,_Mathilde/Jugend-Lieder/04_Morgengesang/lc6207025.mxl",
+   "revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+   "git_blob_sha1": "0400340a5a56757a6a970ff9afb31dbe5313bfe1",
+   "work_id": "Kralik,_Mathilde/Jugend-Lieder",
+   "selection_rank": "0237e2bac5e91c39f70eec03d14d9a9602727adfdeee6b678dccd099cacf50c8",
+   "license": "CC0-1.0",
+   "bytes": 9090
+  },
+  {
+   "group": "vocal",
+   "id": "lc6205693",
+   "repository": "OpenScore/Lieder",
+   "path": "scores/Stanford,_Charles_Villiers/3_Songs_of_Robert_Bridges,_Op.43/2_I_praise_the_tender_flower/lc6205693.mxl",
+   "revision": "38c5db510224d9facdc4b08d741fc788cfb58ea8",
+   "git_blob_sha1": "fb33f55cad3ed23855c227d356ee22e42fcb1fdf",
+   "work_id": "Stanford,_Charles_Villiers/3_Songs_of_Robert_Bridges,_Op.43",
+   "selection_rank": "02a432c9ae1260d77da1b41604c4b91455596a086527a770bc5b73001eea5a40",
+   "license": "CC0-1.0",
+   "bytes": 9587
+  },
+  {
+   "group": "chamber",
+   "id": "op01n09a",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op01n09a.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "b7ca35e937b50aff3255e4c95adf4fd1df8fb763",
+   "work_id": "op01n09a",
+   "selection_rank": "00a76c954b25d21c05fed0f4f0456840c7d642973bf2f467a455c49e13341d40",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 155070
+  },
+  {
+   "group": "chamber",
+   "id": "op04n01d",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op04n01d.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "0d687e527a62139e92cbe02956bb48768be31a05",
+   "work_id": "op04n01d",
+   "selection_rank": "0258ba16430c2cdc6a6c406e55803625dedba7ac7d53cbcc7ac5ea175461db55",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 217876
+  },
+  {
+   "group": "chamber",
+   "id": "op01n06d",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op01n06d.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "ec3086706a73af0eccd45b5404d667f9820d4e8a",
+   "work_id": "op01n06d",
+   "selection_rank": "035f40156b2275ca688ca1a250a3c33ff69b77d00796da29fda1b11f825258b9",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 267980
+  },
+  {
+   "group": "chamber",
+   "id": "op04n06f",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op04n06f.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "7761b650f28568128a98aea5611001fdcaae27fe",
+   "work_id": "op04n06f",
+   "selection_rank": "0d9f14b2c4e8e0586a0f24cbdccb9d1b907d333e7c850ed8887bff48b0d971d2",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 131121
+  },
+  {
+   "group": "chamber",
+   "id": "op04n02a",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op04n02a.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "0a654ae0cee3a84a93282d41ff6ac213e9644c73",
+   "work_id": "op04n02a",
+   "selection_rank": "0f1cb12225ef4bf1e87740b3ecc67fd31a5e802aef39602028facc9664a24046",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 146712
+  },
+  {
+   "group": "chamber",
+   "id": "op04n11a",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op04n11a.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "10c21de38e5a5d5ffc52a1b83e67da4704263b44",
+   "work_id": "op04n11a",
+   "selection_rank": "14bb2876add417cead138605ff72744c64830fac7689aa7e735429cf4fa179af",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 185937
+  },
+  {
+   "group": "part",
+   "id": "op03n08d",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op03n08d.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "fc43cb9a202d4a8a63035142252f76864a3c38be",
+   "work_id": "op03n08d",
+   "selection_rank": "012f9d8e344c219515b2018bbb1af27e92b78187b8fcb2e8139a35a42ad5eaaa",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 293136
+  },
+  {
+   "group": "part",
+   "id": "op03n12b",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op03n12b.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "cf1dcb39f923f19fd46f52ec68c800e98df9f775",
+   "work_id": "op03n12b",
+   "selection_rank": "06a65ee287255a9e879e96f14eaec02ebd5cb2c0651560827cac952cb8715ae7",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 143100
+  },
+  {
+   "group": "part",
+   "id": "op01n03d",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op01n03d.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "d8d8bb47df165fbecc58080d76a19debfee03481",
+   "work_id": "op01n03d",
+   "selection_rank": "08c1a934ca53b11bc9160b8409fbd456b0ced341cae3909fcb90370a13de005a",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 340478
+  },
+  {
+   "group": "part",
+   "id": "op01n01a",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op01n01a.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "458f8c873416c5a0a94393b0de63026963658a5c",
+   "work_id": "op01n01a",
+   "selection_rank": "09cf1abde300589d6c14aacec0a4c74e0afac7b6c41d4de75369868dba86dfcb",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 137226
+  },
+  {
+   "group": "part",
+   "id": "op01n05b",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op01n05b.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "4b5e4054fa5033be5005cdce9ffff3ab27371aa1",
+   "work_id": "op01n05b",
+   "selection_rank": "09e9a98deb08a45ec0c3cec978a5bec8a1d64f6b2a53f3bbcbe2d2491f7c17e9",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 327715
+  },
+  {
+   "group": "part",
+   "id": "op03n05a",
+   "repository": "DCMLab/corelli",
+   "path": "MS3/op03n05a.mscx",
+   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "git_blob_sha1": "0c7ada1aa82ff688b37d9429853601233a904be9",
+   "work_id": "op03n05a",
+   "selection_rank": "0f6fe741200bb86f0552f8ace70f9eb19bbeaaac942675bfeca634ba479a6925",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 149907
+  }
+ ]
+}

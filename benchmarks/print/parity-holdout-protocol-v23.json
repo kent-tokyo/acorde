@@ -1,0 +1,41 @@
+{
+ "schema_version": 1,
+ "classification": "final v23 print holdout protocol; fixed before any v23 source is opened or rendered",
+ "fixed_on": "2026-12-02",
+ "selection": "benchmarks/print/parity-holdout-selection-v23.json",
+ "selection_sha256": "86e0ad9109ba74066bfecd58818bc3a6e06e4479e9f580d22a2d9309708c2425",
+ "source_hash_receipt": "docs/archive/print-parity-holdout-source-hashes-v23.json (written by scripts/fetch_print_holdout.py at fetch time)",
+ "verovio": {
+  "package": "verovio",
+  "version": "6.4.1",
+  "page_width": 2100,
+  "page_height": 2970,
+  "page_margin_top": 160,
+  "page_margin_bottom": 160,
+  "page_margin_left": 140,
+  "page_margin_right": 140,
+  "layout": "default automatic breaks",
+  "script": "scripts/export_verovio_pages.mjs"
+ },
+ "acorde": {
+  "strategy": "measured",
+  "paper": "A4",
+  "margin_top_mm": 16.0,
+  "margin_bottom_mm": 16.0,
+  "margin_left_mm": 14.0,
+  "margin_right_mm": 14.0,
+  "staff_space_mm": 1.8,
+  "measures_per_system": 8,
+  "font": "crates/pdf/tests/fixtures/Tuffy.ttf",
+  "examples": [
+   "print_mxl",
+   "measured_print"
+  ]
+ },
+ "shared_input": "Prepared once by scripts/prepare_print_holdout.py on Linux with PRINT_HOLDOUT_PARTS=xml, PRINT_BREAKS=stripped and PRINT_HOLDOUT_MSCORE_FORCE=1 (MuseScore -f, so files saved by later MuseScore 3 releases convert): DCMLab MSCX converted by MuseScore 3.2.3 (Ubuntu musescore3), MXL unpacked, a part group input is the selected <part> of the source MusicXML (for a DCMLab MSCX movement, of MuseScore's export of the whole movement; the part is the first eight selection-rank hex digits modulo that export's part count) with the other parts removed, and encoded system/page breaks are removed so both engines choose their own breaks. Acorde does not prepare any input.",
+ "evaluator": "scripts/evaluate_print_holdout.py",
+ "gate": "docs/engraving-parity.md gates 1-3 on every input: no unexplained omitted or wrong essential marks, no page-edge clipping or confirmed reading-obstructing collisions; staff space and typography floors hold; per-page assistant review finds no unresolved material Acorde disadvantage. Page and system counts are reported per score and per group against Verovio. Gate 4 (native/WASM agreement, three-OS tests, performance) is reported separately.",
+ "run_rule": "Freeze candidate binaries, font, source and shared-input hashes first (scripts/freeze_print_holdout.py). Run once. Outputs are not inspected while algorithms change. Report pass or fail; on fail the cohort retires to development and any later claim needs a disjoint cohort.",
+ "status": "run once on 2026-12-02 (freeze docs/archive/print-parity-holdout-v23-freeze.json at 1d78902). FAILED gate 1. Piano l117-01 (Debussy, Préludes I \"Danseuses de Delphes\") did not import: bar 9 of the lower staff writes a hidden whole rest in voice 5 and backs up over it with a second hidden rest, which took a spare voice slot, so voice 8 found none of the model's four (\"more than four distinct source voice numbers\"); once imported it also stopped on an overtie (U+0361) entered alone as words, which the print font cannot draw. Piano l117-08 (\"La fille aux cheveux de lin\") failed source preparation: MuseScore 3 wrote a nameless element for a keyboard symbol, so the shared MusicXML is not well formed; Acorde's import of it stopped on the same four-voice limit. Also recorded in the per-page review of Debussy's Tarentelle: in 6/8 bars of rest-eighth pairs the flag of an unbeamed eighth can touch the following eighth rest, and the words \"à voir\" above the lower staff at the end of bar 131 were carried sideways two bars back to the system start. The per-page review stopped after these findings. Acorde rendered the other 22 inputs with no text/notation or text/text candidates and no pitched-event audit differences, in 60 pages against Verovio 6.4.1's 69 (more pages only on vocal lc29477528, 4/3). Cohort retired to development.",
+ "failure_rule": "Every selected input counts. An input that Acorde cannot import or render, including one whose shared MuseScore conversion is defective, is an Acorde failure for this run; nothing is excluded after the freeze."
+}
