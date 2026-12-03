@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Measured print continues a dashed "cresc. - - -" on later systems at its
+  word's side of the staff, clear of noteheads and of staccato dots and other
+  marks under or over them, instead of at the depth of its end note. Words
+  beside a volta bracket no longer sit on its line (Beethoven, Sonata no. 13,
+  a v25 print holdout failure).
+- Print parity: the v25 holdout cohort (24 inputs) failed gate 1 in the
+  per-page review. All 24 inputs rendered in 81 pages against Verovio
+  6.4.1's 96, with no pitched-event differences or text-collision candidates.
+
 - Analysis: music21's Roman numeral and melodic analysis now run on whole
   scores. `analyze_roman_numerals` reads every `chordify` slice in the
   estimated key, a given key (`SpelledKey::parse("f# minor")`) or a key per

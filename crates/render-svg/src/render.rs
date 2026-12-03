@@ -9467,8 +9467,12 @@ fn render_all_spans(
             }
             let _ = write!(
                 body,
-                r#"<line class="acorde-dashes" data-acorde-span-id="{}" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/>"#,
+                r#"<line class="acorde-dashes" data-acorde-span-id="{}" data-part="{}" data-staff="{}" data-print-above="{}" data-row="{}" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/>"#,
                 escape_xml(&span.id),
+                span.start.part,
+                span.start.staff,
+                above,
+                row,
                 f(start_x),
                 f(y),
                 f(end_x),

@@ -4333,6 +4333,85 @@ fn dashed_continuation_breaks_around_stems_it_would_cross() {
 }
 
 #[test]
+fn dashed_continuation_on_later_systems_passes_under_staccato_notes() {
+    // Beethoven, Sonata no. 13 bars 48-53: "cresc. - - -" under the treble staff continued
+    // onto the next system at the depth of its end note, through low staccato notes. A
+    // continuation keeps to the word's side of the staff and passes under their dots.
+    let mut measures = String::new();
+    for number in 1..=16 {
+        let start = if number == 1 {
+            r#"<direction placement="below"><direction-type><words font-style="italic">cresc.</words></direction-type><direction-type><dashes type="start" number="1"/></direction-type></direction>"#
+        } else {
+            ""
+        };
+        let stop = if number == 16 {
+            r#"<direction placement="below"><direction-type><dashes type="stop" number="1"/></direction-type></direction>"#
+        } else {
+            ""
+        };
+        let attributes = if number == 1 {
+            "<attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"
+        } else {
+            ""
+        };
+        measures.push_str(&format!(
+            r#"<measure number="{number}">{attributes}{start}<note><rest/><duration>1</duration><voice>1</voice><type>quarter</type></note>{stop}<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><articulations><staccato placement="below"/></articulations></notations></note><note><rest/><duration>1</duration><voice>1</voice><type>quarter</type></note></measure>"#
+        ));
+    }
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">{measures}</part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let attr = |node: roxmltree::Node<'_, '_>, name: &str| {
+        node.attribute(name).unwrap().parse::<f32>().unwrap()
+    };
+    let lines: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-dashes"))
+        .map(|line| {
+            (
+                attr(line, "x1"),
+                attr(line, "x2"),
+                attr(line, "y1") + translated_y(line),
+            )
+        })
+        .collect();
+    let dots: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("data-print-articulation") == Some("true"))
+        .map(|mark| {
+            let dy = translated_y(mark);
+            (
+                attr(mark, "data-print-left"),
+                attr(mark, "data-print-right"),
+                attr(mark, "data-print-top") + dy,
+                attr(mark, "data-print-bottom") + dy,
+            )
+        })
+        .collect();
+    assert!(lines.len() > 1, "the dashes do not continue: {lines:?}");
+    assert!(dots.len() >= 16, "staccato marks not found: {dots:?}");
+    let mut passed = 0;
+    for &(left, right, top, bottom) in &dots {
+        for &(x1, x2, y) in &lines {
+            if right > x1 && left < x2 && y > top - 15.0 && y < bottom + 15.0 {
+                passed += 1;
+                assert!(
+                    y > bottom,
+                    "a dash line at {y} runs through a staccato dot {top}..{bottom}"
+                );
+            }
+        }
+    }
+    assert!(
+        passed > 0,
+        "no dash line passes the dots: {lines:?} {dots:?}"
+    );
+}
+
+#[test]
 fn cue_member_of_a_chord_stands_in_its_column_and_keeps_its_tie() {
     // Chaminade, "Fleur jetée" bars 32-33: a cue G4 over the voice's tied G3 was printed full
     // size; as its own cue note it must stay in the chord's column and keep its tie.
