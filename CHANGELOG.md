@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- MusicXML import keeps the spaces around escaped characters in direction
+  words: "passage &lt;i&gt;piano" no longer reads "passage<i>piano", and
+  "Instruments &amp; voices" no longer "Instruments&voices" (Kinkel,
+  "Rette Vater", a v40 print holdout failure).
+- Print parity: the v40 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 131 pages against Verovio
+  6.4.1's 162, with matching pitches in every input.
 - Measured print keeps a direction written between the staves of an
   instrument in its own bar: crowded out after its beat, it clears
   vertically instead of moving over the barline into the next bar

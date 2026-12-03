@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "cc4ba9ce59d557aac2e2dea46f31f9d80f521ee977ec725aa0bc0d5ed0e5d083",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "K457-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K457-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8b0ed7ef13793e9a2e3e4b80c484b52f8af1534d",
+      "sha256": "91dab72b44d16c1122dd6f76e5006e3e4713cbb10980fbb052e20eb31a5861ba",
+      "bytes": 651748,
+      "local_path": "piano/K457-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K457-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K457-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f9b1abacd809c5f759bf9508d093515bf6209186",
+      "sha256": "20e4034ac053f0b4448bf3212e87db387cd2c29ebb1cce2084d809967d916056",
+      "bytes": 780362,
+      "local_path": "piano/K457-3.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op37a09",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/tchaikovsky_seasons/5af15033c5f9c282f38fcf71234b86349e61e8c3/MS3/op37a09.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1075d15f9a1ff91fd7bb6dbb3e1a320892fd2de3",
+      "sha256": "588021c4ed36d3a9c73423d6e323ca2025e00bbeefc91c3309cb6a34b1973915",
+      "bytes": 649563,
+      "local_path": "piano/op37a09.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op37a07",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/tchaikovsky_seasons/5af15033c5f9c282f38fcf71234b86349e61e8c3/MS3/op37a07.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8b3e0013f4dc91d3e2fa7a6afc082b4c17f3b285",
+      "sha256": "b63455c45d40c179afe79877f1727ea27d18c9827872d1193e26a21fb11cc276",
+      "bytes": 394988,
+      "local_path": "piano/op37a07.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "161.07_Apres_une_lecture_du_Dante",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/161.07_Apres_une_lecture_du_Dante.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "90b8602b45a03a0bab6291bac0888a040fba09be",
+      "sha256": "ce0f8fc52e036293f53eee4541b11901a353c0da8e7c0b6c1e41a139c6e29679",
+      "bytes": 3567655,
+      "local_path": "piano/161.07_Apres_une_lecture_du_Dante.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "160.01_Chapelle_de_Guillaume_Tell",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/160.01_Chapelle_de_Guillaume_Tell.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bd7e7b222d4a57ec43083c4bd09837e9f0bc312a",
+      "sha256": "54027e444eda9fdf89d31d30dfe57870ce770513f5619fcce56cced4a4bf24a8",
+      "bytes": 736858,
+      "local_path": "piano/160.01_Chapelle_de_Guillaume_Tell.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6013171",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hensel%2C_Fanny/3_Lieder/3_Die_Nonne/lc6013171.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a3455409d7c39a9004717b07c89798dbe8fdcccf",
+      "sha256": "532d4abd7787a3fbb99744baed60623076a8c78408921d318e556d1ff3008b31",
+      "bytes": 5186,
+      "local_path": "vocal/lc6013171.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4926375",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/8_Lieder_und_Ges%C3%A4nge%2C_Op.59/6_Eine_gute%2C_gute_Nacht/lc4926375.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "972b3cfd186f06d4777c54843ebd7cdabb0a02be",
+      "sha256": "4ec8161d456ac62398b786a860901b67f0d8f15414f8193e1a84b5456176331b",
+      "bytes": 8237,
+      "local_path": "vocal/lc4926375.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6249298",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/6_Lieder%2C_Op.15/5_Rette_Vater%2C_dein_geliebtes_Kind%21/lc6249298.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f680840a9d98497ba960ddda5fe003380c45a618",
+      "sha256": "c410699c8f00d1f695c7a0988b6e93173bade07dd566e1809a6be719318cf752",
+      "bytes": 11094,
+      "local_path": "vocal/lc6249298.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6609847",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gonzaga%2C_Chiquinha/_/C%C3%A1_por_coisas%21/lc6609847.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5f4c3d59ac82684b12ea620015af2410daa9270b",
+      "sha256": "320b7400d37f280b318aa93e3934c1b00a126366833b521a7b467655aa5ed923",
+      "bytes": 8379,
+      "local_path": "vocal/lc6609847.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6984631",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schumann%2C_Robert/Lieder_und_Ges%C3%A4nge%2C_Vol.IV%2C_Op.96/4_Gesungen/lc6984631.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "072c4b63930fe8bbbb32916ad85dad351ccc5122",
+      "sha256": "6022c181a617e59d40c7754596c3490e6d35dff27de472a04de390d00c76c4df",
+      "bytes": 8964,
+      "local_path": "vocal/lc6984631.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6665104",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Smyth%2C_Ethel/3_Songs/1_The_Clown/lc6665104.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b41bf12442bfe33b3714db964716d8e386900b38",
+      "sha256": "5181bc0724337e15822e22913a95669c02a197adc2ac3ce9fc220faf70fe4978",
+      "bytes": 21815,
+      "local_path": "vocal/lc6665104.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n06swv311_Habe_deine_Lust_an_dem_Herren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n06swv311_Habe_deine_Lust_an_dem_Herren.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e5930267e5f7c62576fc40d216b38e280163835b",
+      "sha256": "e136214276e5e9805f9c5ac400d38fd24a28ef3b13e3e33d1f50e2944ab7e184",
+      "bytes": 520899,
+      "local_path": "chamber/op09n06swv311_Habe_deine_Lust_an_dem_Herren.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c08n09_air_leger",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n09_air_leger.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bb00af34e9458706ff5c4946a889c409d4fc5386",
+      "sha256": "beebb001828de9920c118b1efa2c9d8a45bce1b09295c3270f920c812bf4c334",
+      "bytes": 81697,
+      "local_path": "chamber/c08n09_air_leger.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c07n03_sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c07n03_sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0992e732927d48a4d6e22bd3cf39a65f8ecfab25",
+      "sha256": "a6cb60ad755e227774bf40123a3dfd2d31689b0df2c3654ddc08648bb8a48df7",
+      "bytes": 134191,
+      "local_path": "chamber/c07n03_sarabande.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n09swv290_Wohl_dem__der_nicht_wandelt_im_Rat_der_Gottlosen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n09swv290_Wohl_dem%2C_der_nicht_wandelt_im_Rat_der_Gottlosen.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c618303e02b68e46b03648d538cb4c2d589ed557",
+      "sha256": "fa1dd10568356b2a81903b31bbe93373e247259789dbbe25c013e9964a277d08",
+      "bytes": 375567,
+      "local_path": "chamber/op08n09swv290_Wohl_dem__der_nicht_wandelt_im_Rat_der_Gottlosen.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c11n07_gigue",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c11n07_gigue.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "80ebf82153a72a435600affffde88dc461bee346",
+      "sha256": "b2b7058df1f6d29e512638913a5fbd064c0d31d0b2df06a30c29fda18d600b4a",
+      "bytes": 230461,
+      "local_path": "chamber/c11n07_gigue.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c01n01_prelude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c01n01_prelude.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8e51c41095445c48d3eb45b450dab9d383492634",
+      "sha256": "8c330ec6d7fd7e2b5cf82bdedfe104046fcbc731295622ecd769c8c3bf32d14d",
+      "bytes": 194021,
+      "local_path": "chamber/c01n01_prelude.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c01n06_menuet_en_trio",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c01n06_menuet_en_trio.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "549101583fb9d4e0d352a2ed971ba6fba8e78519",
+      "sha256": "6a62963537cc998b87669acec95e1f2a924d22f9bf7eef2008a870ca21cc5c72",
+      "bytes": 114117,
+      "local_path": "part/c01n06_menuet_en_trio.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n05swv310_Ich_liege_und_schlafe",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n05swv310_Ich_liege_und_schlafe.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8e22b109e80d889ee7d7c93a54f0df41977789b3",
+      "sha256": "7894e01e3b0b0feacaea84593eb4ef83087f830829dd2e97c64c3ea99ecae8d3",
+      "bytes": 195270,
+      "local_path": "part/op09n05swv310_Ich_liege_und_schlafe.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c04n02_allemande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c04n02_allemande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8847afd7921c4dfc1981bcb3dd8029ed51b5b734",
+      "sha256": "3139836b6e6690d580c8ba1d22c81db32c92977e56e330db5a402cd44c7cdccd",
+      "bytes": 129053,
+      "local_path": "part/c04n02_allemande.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c12n03_air",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c12n03_air.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4607ff1486ffcec77b79bd94c475f8ef6473aa63",
+      "sha256": "340f972c9c1b0e22d30189a270d8394ca810ea9325d23b583e083879a2c94ad3",
+      "bytes": 216000,
+      "local_path": "part/c12n03_air.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c14n02_allemande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c14n02_allemande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c4b8cbff6846498d772a0a7c8fbedd81c9204a39",
+      "sha256": "5dae3df5568fa5d51f4b2e82b55ed2751c4c4193f39244c822822c77d8cb30dc",
+      "bytes": 158392,
+      "local_path": "part/c14n02_allemande.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c11n04_courante",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c11n04_courante.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "18e317c1abab96d7712d3ff2ddfeb066227fcb74",
+      "sha256": "3f49a56fb20a19fa2486138824d4c71419d4366ef906394e855aa8ca104ddf5c",
+      "bytes": 142440,
+      "local_path": "part/c11n04_courante.mscx"
+    }
+  ]
+}

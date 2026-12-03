@@ -42,3 +42,28 @@ fn later_measure_marks_and_second_staff_tablature_round_trip() {
         serde_json::to_value(score.parts[0].staves[1].tablature.as_ref().unwrap()).unwrap()
     );
 }
+
+#[test]
+fn words_keep_the_spaces_around_escaped_characters() {
+    // An OpenScore song (Kinkel, "Rette Vater", v40 print holdout) writes MuseScore's
+    // italic markup as escaped text: "passage &lt;i&gt;piano&lt;/i&gt; and". The
+    // references arrive as separate events, and trimming each lost the spaces.
+    let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+      <direction placement="above"><direction-type><words>play this passage &lt;i&gt;piano&lt;/i&gt; and &amp; more </words></direction-type></direction>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    assert_eq!(
+        score.parts[0].staves[0].measures[0]
+            .expression_text
+            .as_deref(),
+        Some("play this passage <i>piano</i> and & more")
+    );
+}
