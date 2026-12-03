@@ -80,14 +80,7 @@ fn attach_pending_figured_bass(
 }
 
 fn figured_bass_modifier_display(value: &str) -> &str {
-    match value {
-        "sharp" => "♯",
-        "flat" => "♭",
-        "natural" => "♮",
-        "double-sharp" => "𝄪",
-        "flat-flat" => "𝄫",
-        other => other,
-    }
+    acorde_core::FiguredBassFigure::modifier_display(value)
 }
 
 const MAX_ELEMENTS: usize = 500_000;

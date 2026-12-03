@@ -11,14 +11,14 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26 and v27 failed their frozen runs and are
-now development data. The v27 cohort (24 inputs, 2026-12-03) was run once. Its automated text
-checks were clean, its two pitched-event differences come from defective source durations, and
-Acorde used 89 pages against Verovio 6.4.1's 107, but the per-page review failed gate 3 on
-Guy d'Hardelot's "In 1822": a slur from a left-hand arpeggio to a right-hand note climbed far
-over the right hand's tied chords.
-See [the v27 protocol](../benchmarks/print/parity-holdout-protocol-v27.json) and
-[its evaluation](archive/print-parity-holdout-v27-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27 and v28 failed their frozen runs and are
+now development data. The v28 cohort (24 inputs, 2026-12-03) was run once. Its automated text
+checks were clean, its one pitched-event difference comes from a defective source duration, and
+Acorde used 100 pages against Verovio 6.4.1's 114, but the per-page review failed gate 1 on the
+Corelli inputs: figured-bass suffixes were printed as words such as "6backslash".
+See [the v28 protocol](../benchmarks/print/parity-holdout-protocol-v28.json) and
+[its evaluation](archive/print-parity-holdout-v28-evaluation.json); earlier failed runs are in
+[v27](archive/print-parity-holdout-v27-evaluation.json),
 [v26](archive/print-parity-holdout-v26-evaluation.json),
 [v25](archive/print-parity-holdout-v25-evaluation.json),
 [v24](archive/print-parity-holdout-v24-evaluation.json),
