@@ -80,3 +80,8 @@ spaces below the staff to clear that stem from the grace note's head.
 source). A movement title written as a whole sentence: the shape of
 Couperin's "Le Parnasse, ou L'Apothéose de Corelli", whose scene
 descriptions ran from one edge of the paper to the other.
+
+`bar_number_beside_labelled_system.musicxml` was written for these tests (no
+upstream source). Three parts with part abbreviations over several pages: the
+layout of Schütz's "Das Blut Jesu Christi", where a system indented for the
+abbreviations had its bar number pulled onto the treble clef.

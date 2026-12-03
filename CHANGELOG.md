@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Measured print keeps a bar number set in the margin beside a system's first
+  staff in the margin, instead of pulling it in to the indent for part
+  abbreviations onto the clef (Schütz, "Das Blut Jesu Christi", a v43 print
+  holdout failure).
+- Print parity: the v43 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 102 pages against Verovio
+  6.4.1's 121; every pitch matched apart from one septuplet with rounded
+  source durations.
 - Measured print shrinks a movement title wider than the content area to the
   content width, as it already did for a long work title, instead of running
   it from one edge of the paper to the other (Couperin, "Le Parnasse", a v42
