@@ -5245,3 +5245,38 @@ fn expression_text_clears_lyric_melisma_lines_and_hyphens() {
     }
     assert!(texts > 0, "the cresc. marks are drawn");
 }
+
+#[test]
+fn measure_text_does_not_move_sideways_into_the_next_bar() {
+    // Lehmann, "When Love is Kind" (v39 print holdout): a "rit:" between the piano staves,
+    // crowded out by the stems after its beat, moved over the barline into the next bar
+    // and ran into that bar's "p dolce". Two words side by side keep a word space.
+    const SPACE: f32 = 7.2;
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/rit_before_next_bars_dynamic.musicxml"
+    ))
+    .unwrap();
+    let mut config = PrintConfig::default();
+    config.measures_per_system = 8;
+    config.system_break_strategy = acorde_layout::PrintSystemBreakStrategy::NotationDensity;
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    let mut rits = 0;
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        let boxes: Vec<_> = doc
+            .descendants()
+            .filter(|n| n.attribute("data-acorde-outlined-text") == Some("true"))
+            .map(|n| (n.attribute("data-text").unwrap(), outlined_text_box(n)))
+            .collect();
+        for &(_, (left, right, top, bottom)) in boxes.iter().filter(|(t, _)| *t == "rit:") {
+            rits += 1;
+            for &(other, (l, r, t, b)) in boxes.iter().filter(|(t, _)| *t != "rit:") {
+                assert!(
+                    !(t < bottom && b > top && l < right + SPACE && r > left - SPACE),
+                    "\"rit:\" at {left}..{right} runs into {other:?} at {l}..{r}"
+                );
+            }
+        }
+    }
+    assert!(rits > 0, "the rit. marks are drawn");
+}

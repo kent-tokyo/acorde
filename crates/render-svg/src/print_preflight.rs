@@ -2057,6 +2057,7 @@ pub(crate) fn resolve(
                 && !under
                 && staff > 0
                 && refs[staff - 1].0 == p;
+            let between_own_staves = staff_scoped_text;
             // Set once a neighbouring staff's slur leaves a chord symbol no free
             // height: it then looks for a lane beside the slur as well.
             let mut beside_neighbour_slur = false;
@@ -2090,6 +2091,22 @@ pub(crate) fn resolve(
                     {
                         blocked.push((l - width - CLEARANCE, h + CLEARANCE));
                     }
+                }
+                // A word between the staves of its instrument that fits in its own bar
+                // keeps to it sideways too: a "rit:" pushed by the stems after its beat
+                // over the barline read as the next bar's, set against its "p dolce"
+                // (Lehmann, "When Love is Kind"). Without a lane there it clears
+                // vertically.
+                if between_own_staves
+                    && let Some(bar_left) = own_bar_left
+                    && let Some(next_bar) = barlines
+                        .iter()
+                        .filter(|&&(r, l, ..)| r == row && l > bar_left + CLEARANCE)
+                        .map(|&(_, l, ..)| l)
+                        .min_by(f32::total_cmp)
+                    && next_bar - bar_left > width + 2.0 * CLEARANCE
+                {
+                    blocked.push((next_bar - width - CLEARANCE, f32::INFINITY));
                 }
                 let mut unbarred_blocked = blocked.clone();
                 for &(bar_row, bar_left, bar_right, bar_top, bar_bottom) in &barlines {

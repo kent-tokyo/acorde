@@ -21,6 +21,12 @@ op. 14 No. 6 "Frage nicht" (OpenScore Lieder, CC0-1.0, upstream revision
 38c5db51, blob 7df4f609), converted by MuseScore 3.2.3 with page layout and
 credits removed. The "cresc." in bar 2 sits beside the melisma line of "Dein,".
 
+`rit_before_next_bars_dynamic.musicxml` is bars 1–26 of Amelia Lehmann, "When
+Love is Kind" (OpenScore Lieder, CC0-1.0, upstream revision 38c5db51, blob
+c4f79879), converted by MuseScore 3.2.3 with page layout and credits removed.
+The piano's "rit:" in bar 25 sits between the staves just before bar 26's
+"p dolce".
+
 `cross_staff_gap_marks.musicxml` was written for these tests (no upstream
 source). One beamed run of sixteenths starts on the lower staff and rises above
 the upper one, with an ottava and a diminuendo hung between the staves: the
