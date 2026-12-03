@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Print parity: the v50 holdout cohort (24 inputs) failed gate 1. Acorde
+  could not print scene 5 of Peri's Euridice, whose 17 parts make one system
+  taller than the page. The other 23 rendered in 92 pages against Verovio
+  6.4.1's 105, with matching pitches. Its chamber and part pool adds DCMLab's
+  Peri Euridice and Bach chorales.
 - Measured print draws a superscript letter or digit that the text font has
   no glyph for, such as the "t" of "Mouvᵗ", as its plain form instead of
   failing the score (Debussy, "Minstrels", a v49 print holdout failure).
