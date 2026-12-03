@@ -4727,3 +4727,47 @@ fn directions_on_a_staff_without_notes_follow_the_bar_beats() {
         "the dim. stands at the bar's last eighth ({dim_x} against {last})"
     );
 }
+
+#[test]
+fn slur_ending_on_an_unprinted_rest_stays_level_with_its_start() {
+    // Pergolesi, "Quis est homo" (piano part) bar 48: the lower voice's slur
+    // ends on an unprinted rest, whose nominal height inside the staff made
+    // the slur sag far below the system through a cautionary accidental.
+    let upper = r#"<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>12</duration><voice>1</voice><type>quarter</type><dot/><stem>up</stem><staff>1</staff></note><note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><beam number="1">begin</beam></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><beam number="1">continue</beam></note><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>eighth</type><accidental parentheses="yes">natural</accidental><stem>up</stem><staff>1</staff><beam number="1">end</beam></note>"#;
+    let lower = r#"<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">begin</beam><notations><slur type="start" placement="below" number="1"/></notations></note><note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam></note><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">end</beam></note><note><pitch><step>B</step><octave>3</octave></pitch><duration>8</duration><voice>2</voice><type>quarter</type><accidental>natural</accidental><stem>down</stem><staff>1</staff></note><note print-object="no"><rest/><duration>4</duration><voice>2</voice><type>eighth</type><staff>1</staff><notations><slur type="stop" number="1"/></notations></note>"#;
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>8</divisions><key><fifths>-3</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{upper}<backup><duration>24</duration></backup>{lower}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slur = doc
+        .descendants()
+        .find(|n| {
+            n.attribute("data-print-slur") == Some("true")
+                && n.attribute("data-start-note-addr")
+                    .is_some_and(|a| a.ends_with(":1:0"))
+        })
+        .and_then(|n| {
+            n.children()
+                .find(|c| c.attribute("class") == Some("acorde-slur"))
+        })
+        .expect("the lower voice's slur is drawn");
+    let v: Vec<f32> = slur
+        .attribute("d")
+        .unwrap()
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let (y0, cy, y2) = (v[1], v[3], v[5]);
+    let space = 1.8 * 4.0;
+    assert!(
+        (y2 - y0).abs() < 0.5 * space,
+        "the slur ends level with its start: {v:?}"
+    );
+    let apex = (y0 + 2.0 * cy + y2) / 4.0;
+    assert!(
+        apex - y0.max(y2) < 1.5 * space,
+        "the slur does not sag far below its ends: {v:?}"
+    );
+}
