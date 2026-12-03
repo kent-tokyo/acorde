@@ -6730,18 +6730,24 @@ pub(crate) fn measured_measure_spacing_u(
         spacing.minimum_mm += 3.0;
         spacing.preferred_mm += 3.0;
     }
-    // The opening tempo belongs above the system and may span several bars.
-    // Other directions still reserve their real width in their own bar.
+    // The opening tempo, and any other heading written above the first bar's top
+    // staff (a chorale's number and title, as in the v51 Bach chorales), belongs
+    // above the system and may span several bars, as in published scores. Other directions
+    // still reserve their real width in their own bar.
     let direction = score
         .parts
         .iter()
         .flat_map(|p| &p.staves)
-        .filter_map(|s| s.measures.get(measure))
-        .flat_map(|bar| {
+        .enumerate()
+        .filter_map(|(index, s)| s.measures.get(measure).map(|bar| (index, bar)))
+        .flat_map(|(index, bar)| {
             measure_text_entries(bar).into_iter().filter(move |text| {
                 !(measure == 0
-                    && text.style == TextStyle::Generic
-                    && bar.tempo_text.as_deref() == Some(text.text.as_str())
+                    && ((text.style == TextStyle::Generic
+                        && bar.tempo_text.as_deref() == Some(text.text.as_str()))
+                        || (index == 0
+                            && matches!(text.style, TextStyle::Generic | TextStyle::Expression)
+                            && text.placement.as_deref() == Some("above")))
                     && text.placement.as_deref() != Some("below"))
             })
         })

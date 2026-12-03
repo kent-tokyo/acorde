@@ -56,6 +56,20 @@ pub fn engrave_print_pages(
     config: &PrintConfig,
     font_bytes: &[u8],
 ) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    // A score without a title (a chorale exported with only its number and name as
+    // directions, as in the v51 Bach chorales) keeps the model's placeholder title;
+    // print no heading for it rather than "Untitled Score".
+    let untitled;
+    let score = if score.metadata.print_title.trim().is_empty()
+        && score.metadata.title == acorde_core::ScoreMetadata::default().title
+    {
+        let mut copy = score.clone();
+        copy.metadata.title.clear();
+        untitled = copy;
+        &untitled
+    } else {
+        score
+    };
     // Lines relaxed into more systems are kept only when they need no more pages than
     // the fewest systems; the system-count estimate behind them can be wrong.
     let (relaxed, changed) = engrave_print_pages_with(score, config, font_bytes, true)?;

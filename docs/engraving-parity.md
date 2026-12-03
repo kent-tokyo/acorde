@@ -11,12 +11,14 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49 and v50 failed their frozen runs and are
-now development data. The v50 cohort (24 inputs, 2026-12-03) was run once and failed gate 1: Acorde could not print
-scene 5 of Peri's Euridice, whose 17 parts make one system taller than the page (Verovio cut off its lowest staves). The other
-23 inputs rendered in 92 pages against Verovio 6.4.1's 105, and every pitch matched apart from a source's unmarked triplets.
-See [the v50 protocol](../benchmarks/print/parity-holdout-protocol-v50.json) and
-[its evaluation](archive/print-parity-holdout-v50-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50 and v51 failed their frozen runs and are
+now development data. The v51 cohort (24 inputs, 2026-12-03) was run once and failed gate 3 in the per-page review. All 24
+inputs rendered in 83 pages against Verovio 6.4.1's 142, with matching pitches, but a Bach chorale's pickup bar was as wide as
+two full bars because the chorale's number and name above it reserved their width, and scores without a title printed the
+placeholder "Untitled Score".
+See [the v51 protocol](../benchmarks/print/parity-holdout-protocol-v51.json) and
+[its evaluation](archive/print-parity-holdout-v51-evaluation.json); earlier failed runs are in
+[v50](archive/print-parity-holdout-v50-evaluation.json),
 [v49](archive/print-parity-holdout-v49-evaluation.json),
 [v48](archive/print-parity-holdout-v48-evaluation.json),
 [v47](archive/print-parity-holdout-v47-evaluation.json),

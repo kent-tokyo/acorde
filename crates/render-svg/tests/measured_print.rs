@@ -5855,3 +5855,75 @@ fn a_system_taller_than_the_page_leaves_out_its_empty_staves() {
         "a role silent throughout is left out of every system"
     );
 }
+
+#[test]
+fn a_heading_above_the_pickup_does_not_widen_it_and_no_placeholder_title_prints() {
+    // Synthetic reduction of the v51 holdout finding (Bach chorales, e.g. "Ein
+    // feste Burg ist unser Gott"): the chorale's number and name, written as
+    // directions above its one-beat pickup, made that bar as wide as two full
+    // bars, and the untitled score printed the placeholder "Untitled Score".
+    let bar = |number: u32, beats: u32, extra: &str| {
+        let notes: String = (0..beats)
+            .map(|_| r#"<note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>"#)
+            .collect();
+        format!(r#"<measure number="{number}">{extra}{notes}</measure>"#)
+    };
+    let xml = format!(
+        r#"<score-partwise><identification><creator type="composer">J. S. Bach</creator></identification><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{}{}{}</part></score-partwise>"#,
+        bar(
+            0,
+            1,
+            r#"<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><words>020 Ein feste Burg ist unser Gott</words></direction-type></direction><direction placement="above"><direction-type><words>(BWV 302; R 074)</words></direction-type></direction>"#
+        ),
+        bar(1, 4, ""),
+        bar(2, 4, ""),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let page = &output.pages[0];
+    assert!(
+        !page.contains("Untitled"),
+        "a placeholder title was printed"
+    );
+    let doc = roxmltree::Document::parse(page).unwrap();
+    // Without the title line, the composer still keeps its own lane inside the
+    // top margin instead of moving up to the paper's edge.
+    let composer = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-print-composer"))
+        .expect("composer credit");
+    let baseline_px: f32 = composer
+        .descendants()
+        .find_map(|n| {
+            n.attribute("transform")?
+                .strip_prefix("matrix(1 0 0 1 ")?
+                .strip_suffix(')')?
+                .split(' ')
+                .nth(1)?
+                .parse()
+                .ok()
+        })
+        .expect("composer baseline");
+    // Ink may use 6 mm of the top margin; the 4 mm composer's capitals
+    // (about 0.7 of its size) must stay below that limit.
+    let ink_limit_px = (PrintConfig::default().margin_top_mm - 6.0) * 4.0;
+    let capital_top_px = baseline_px - 0.7 * 4.0 * 4.0;
+    assert!(
+        capital_top_px >= ink_limit_px,
+        "composer capitals at {capital_top_px} above the {ink_limit_px} ink limit"
+    );
+    let lefts: Vec<f32> = doc
+        .descendants()
+        .filter(|n| {
+            n.attribute("class") == Some("acorde-measure") && n.attribute("data-staff") == Some("0")
+        })
+        .filter_map(|n| n.attribute("data-print-measure-left")?.parse().ok())
+        .collect();
+    assert!(lefts.len() >= 3, "{lefts:?}");
+    let pickup = lefts[1] - lefts[0];
+    let full = lefts[2] - lefts[1];
+    assert!(
+        pickup < full * 0.6,
+        "pickup {pickup} against a full bar {full}"
+    );
+}

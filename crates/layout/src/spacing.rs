@@ -80,6 +80,12 @@ pub fn allocate_measured_widths(
         .map(|width| f64::from(width.preferred_mm))
         .sum();
     let available = f64::from(available_mm);
+    // Callers pass row widths measured in f32; a row whose minimum exactly
+    // fills the line can exceed it by a rounding step (65.268 against
+    // 65.26799 mm). Such a row fits; give it its minimums.
+    if minimum > available && minimum - available <= 1e-4 * available.max(1.0) {
+        return Ok(widths.iter().map(|width| width.minimum_mm).collect());
+    }
     if minimum > available {
         return Err(SpacingError::InsufficientWidth {
             required_mm: minimum as f32,

@@ -3661,7 +3661,14 @@ fn compute_print_layout_with_rows(
         .and_then(|h| h.first())
         .copied()
         .unwrap_or(scaled_system_height_mm);
-    let opening_credit_reserve_mm = if has_opening_credits {
+    // A composer line without a work title still needs its own lane: printed
+    // at the opening system's top, it would sit in the paper's unprintable edge.
+    let composer_only_credit = !config.publication.title_page
+        && score.metadata.display_title().trim().is_empty()
+        && !score.metadata.composer.trim().is_empty();
+    let opening_credit_reserve_mm = if composer_only_credit {
+        8.0_f32.min((content_height_mm - first_system_height).max(0.0))
+    } else if has_opening_credits {
         let title_extra = score
             .metadata
             .display_title()
