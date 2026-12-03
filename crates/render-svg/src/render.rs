@@ -10622,7 +10622,8 @@ fn render_ties(
                 for measure in 0..s.measures.len() {
                     let notes = &s.measures[measure].voices[voice];
                     for (note, current) in notes.iter().enumerate() {
-                        if !current.tie_start || current.is_rest {
+                        // A hidden note sounds through its tie; nothing is drawn for it.
+                        if !current.tie_start || current.is_rest || current.hidden {
                             continue;
                         }
                         let Some(&a) = points.get(&(part, staff, measure, voice, note)) else {
@@ -10715,6 +10716,7 @@ fn render_ties(
                                 points.get(&key).map(|&point| (next, key, point))
                             })
                             .filter(|(next, _, _)| !next.is_rest || measured_print_active())
+                            .filter(|(next, _, _)| !next.hidden)
                         else {
                             if measured_print_active() {
                                 render_outgoing_partial_ties(
