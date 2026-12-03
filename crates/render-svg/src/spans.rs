@@ -54,6 +54,17 @@ pub(crate) fn slur_above(
         }
     }
     if start.voice != end.voice {
+        // A slur climbing from a note drawn on a lower staff to one drawn on
+        // a higher staff, such as a bass note joined to the top of a rising
+        // arpeggio, arches over the climb rather than under the bass.
+        if crate::render::measured_print_active()
+            && start.part == end.part
+            && let (Some(low), Some(high)) =
+                (physical_staff(score, start), physical_staff(score, end))
+            && low > high
+        {
+            return true;
+        }
         return start.voice == 0;
     }
     if start.voice > 0 {
@@ -98,6 +109,25 @@ pub(crate) fn slur_above(
                         )
                 })
         })
+}
+
+/// The staff a note is drawn on, following a cross-staff move.
+fn physical_staff(score: &Score, address: &NoteAddr) -> Option<usize> {
+    let note = score
+        .parts
+        .get(address.part)?
+        .staves
+        .get(address.staff)?
+        .measures
+        .get(address.measure)?
+        .voices
+        .get(address.voice)?
+        .get(address.note)?;
+    Some(
+        note.cross_staff
+            .as_ref()
+            .map_or(address.staff, |c| c.target_staff),
+    )
 }
 
 /// Detect another written voice sounding below the slurred first voice at the same time.
