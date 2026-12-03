@@ -828,6 +828,19 @@ pub(crate) fn resolve(
                 };
                 (c(0), c(1))
             };
+            // A tie over a high note or under a low one stands outside its
+            // staff like the note it joins: the gap to a neighbouring staff
+            // and that staff's lyrics must clear it too.
+            let middle = (p[1] + p[7]) / 2.0;
+            let staff = tops[row]
+                .iter()
+                .enumerate()
+                .min_by(|(_, a), (_, b)| {
+                    (*a + 2.0 * SPACE - middle)
+                        .abs()
+                        .total_cmp(&(*b + 2.0 * SPACE - middle).abs())
+                })
+                .map(|(i, _)| i);
             for segment in 0..32 {
                 let (x, y) = point(segment as f32 / 32.0);
                 let (a, b) = point((segment + 1) as f32 / 32.0);
@@ -838,6 +851,15 @@ pub(crate) fn resolve(
                     y.min(b) - 0.15 * SPACE,
                     y.max(b) + 0.15 * SPACE,
                 ));
+                if let Some(staff) = staff {
+                    reserve_ink(
+                        &mut upper_ink,
+                        &mut lower_ink,
+                        &tops,
+                        &bottoms,
+                        (row, staff, x.min(a), x.max(a), y.min(b), y.max(b)),
+                    );
+                }
             }
         }
         for line in doc.descendants().filter(|n| {

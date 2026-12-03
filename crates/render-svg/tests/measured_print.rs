@@ -5535,3 +5535,118 @@ fn slur_from_a_bass_first_voice_to_a_treble_first_voice_arches_over_the_climb() 
     let (y0, cy, y2) = (v[1], v[3], v[5]);
     assert!(cy < y0.min(y2), "the slur arches over the climb: {v:?}");
 }
+
+#[test]
+fn second_lyric_line_clears_a_tie_over_a_high_chord_on_the_staff_below() {
+    // Synthetic reduction of the v46 holdout finding (bar 53 of Berlioz's
+    // "Absence"): the piano's upper voice holds a ledger-line dyad tied on
+    // into the next system, and the voice above sings two lyric lines. The
+    // ties stood in the gap under the voice and ran through the second line.
+    let note = |step: &str,
+                octave: u8,
+                duration: u8,
+                kind: &str,
+                voice: u8,
+                staff: u8,
+                extra: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>{duration}</duration>{extra}<voice>{voice}</voice><type>{kind}</type><staff>{staff}</staff></note>"#
+        )
+    };
+    let rest = |duration: u8, kind: &str, voice: u8, staff: u8| {
+        format!(
+            r#"<note><rest/><duration>{duration}</duration><voice>{voice}</voice><type>{kind}</type><staff>{staff}</staff></note>"#
+        )
+    };
+    let chord = |pitches: &[(&str, u8)], voice: u8, staff: u8| {
+        pitches
+            .iter()
+            .enumerate()
+            .map(|(i, (step, octave))| {
+                let tie = r#"<tie type="start"/>"#;
+                let mut text = note(step, *octave, 8, "half", voice, staff, tie);
+                if i > 0 {
+                    text = text.replacen("<note>", "<note><chord/>", 1);
+                }
+                text.replacen(
+                    "</note>",
+                    r#"<notations><tied type="start"/></notations></note>"#,
+                    1,
+                )
+            })
+            .collect::<String>()
+    };
+    let sung = |syllable: &str, duration: u8, kind: &str| {
+        note("C", 5, duration, kind, 1, 1, "").replacen(
+            "</note>",
+            &format!(
+                r#"<lyric number="1"><syllabic>single</syllabic><text>{syllable}</text></lyric><lyric number="2"><syllabic>single</syllabic><text>{syllable}</text></lyric></note>"#
+            ),
+            1,
+        )
+    };
+    let voice = format!(
+        "{}{}{}{}{}",
+        rest(4, "quarter", 1, 1),
+        rest(2, "eighth", 1, 1),
+        sung("Re", 2, "eighth"),
+        sung("turn,", 2, "eighth"),
+        sung("re", 2, "eighth"),
+    );
+    let piano = format!(
+        "{}{}<backup><duration>12</duration></backup>{}{}<backup><duration>12</duration></backup>{}{}",
+        rest(4, "quarter", 1, 1),
+        chord(&[("C", 6), ("A", 6)], 1, 1),
+        rest(4, "quarter", 2, 1),
+        chord(&[("F", 4), ("A", 4), ("C", 5), ("F", 5)], 2, 1),
+        rest(4, "quarter", 5, 2),
+        chord(&[("F", 3), ("A", 3), ("C", 4)], 5, 2),
+    );
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part><score-part id="P2"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><key><fifths>5</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{voice}</measure></part><part id="P2"><measure number="1"><attributes><divisions>4</divisions><key><fifths>5</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>{piano}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let font = TextFont::new(FONT, 0).unwrap();
+    let lyric_bottom = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-lyric"))
+        .map(|lyric| {
+            let baseline: f32 = lyric
+                .children()
+                .find(|node| node.has_tag_name("path"))
+                .unwrap()
+                .attribute("transform")
+                .unwrap()
+                .split_whitespace()
+                .last()
+                .unwrap()
+                .trim_end_matches(')')
+                .parse()
+                .unwrap();
+            let size: f32 = lyric.attribute("data-font-size").unwrap().parse().unwrap();
+            let text = lyric.attribute("data-text").unwrap();
+            baseline + font.measure(text, size).unwrap().bottom_mm
+        })
+        .fold(f32::NEG_INFINITY, f32::max);
+    let tie_top = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-tie"))
+        .flat_map(|tie| {
+            tie.attribute("d")
+                .unwrap()
+                .split(|c: char| c == ',' || c.is_whitespace())
+                .filter_map(|v| v.parse::<f32>().ok())
+                .collect::<Vec<_>>()
+                .chunks(2)
+                .map(|pair| pair[1])
+                .collect::<Vec<_>>()
+        })
+        .fold(f32::INFINITY, f32::min);
+    assert!(tie_top.is_finite(), "expected ties");
+    assert!(
+        tie_top > lyric_bottom,
+        "lyric bottom {lyric_bottom}, tie top {tie_top}"
+    );
+}
