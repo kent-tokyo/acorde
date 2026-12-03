@@ -52,7 +52,7 @@ pub(crate) fn step_index(step: &Step) -> i32 {
     }
 }
 
-fn diatonic_number(pitch: &Pitch) -> i32 {
+pub(crate) fn diatonic_number(pitch: &Pitch) -> i32 {
     i32::from(pitch.octave) * 7 + step_index(&pitch.step) + 1
 }
 

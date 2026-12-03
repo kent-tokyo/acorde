@@ -50,8 +50,9 @@ Aarden-Essen key of the score, a `--key` such as `f# minor`, or a key per
 measure (`--local RADIUS`); `--secondary` prefers secondary dominants.
 `analyze-melody` gives each staff's nPVI, melodic interval variability,
 Thomassen accents, ambitus and rest-separated segments. On 60 Bach chorales
-both agree with music21 10.5.2 on every slice and part
-([parity notes](../../docs/music21-analysis-parity.md)).
+both agree with music21 10.5.2 on every slice and part.
+`realize-roman FIGURE --key K` gives the pitches of a figure such as `V65/V`,
+as music21 does ([parity notes](../../docs/music21-analysis-parity.md)).
 
 `auto-tab-report`, `tab-performance-report`, and `fingering-report` provide deterministic
 tablature and fingering diagnostics. `playback-report` produces the expected event schedule, while
