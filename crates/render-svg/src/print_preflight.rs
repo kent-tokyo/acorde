@@ -2458,10 +2458,10 @@ pub(crate) fn resolve(
             let (x1, y1, x2) = (coordinate("x1")?, coordinate("y1")?, coordinate("x2")?);
             // The line belongs to its start note's staff; on a later system it has no word
             // of its own and continues at the side of the staff the word was written on.
-            let staff_of_line = match (
+            let staff_ref = |attribute: &str| match (
                 line.attribute("data-part")
                     .and_then(|v| v.parse::<usize>().ok()),
-                line.attribute("data-staff")
+                line.attribute(attribute)
                     .and_then(|v| v.parse::<usize>().ok()),
             ) {
                 (Some(part), Some(source_staff)) => {
@@ -2469,41 +2469,56 @@ pub(crate) fn resolve(
                 }
                 _ => None,
             };
+            let staff_of_line = staff_ref("data-staff");
             let above = line.attribute("data-print-above") == Some("true");
             // The line's own system, or else the one whose staff band lies nearest it.
             let drawn_row = line
                 .attribute("data-row")
                 .and_then(|v| v.parse::<usize>().ok());
-            let line_row = staff_of_line.and_then(|staff| {
-                (0..tops.len())
-                    .filter(|&r| staff < tops[r].len() && drawn_row.is_none_or(|d| d == r))
-                    .min_by(|&a, &b| {
-                        let d = |r: usize| {
-                            if y1 < tops[r][staff] {
-                                tops[r][staff] - y1
-                            } else {
-                                (y1 - bottoms[r][staff]).max(0.0)
-                            }
-                        };
-                        d(a).total_cmp(&d(b))
-                    })
-                    .map(|row| (row, staff))
-            });
-            let word = words
-                .iter()
-                .filter(|&&(r, s, left, right, top, bottom)| {
-                    left < x1 + 12.0 * SPACE
-                        && left < x2
-                        && right > x1 - 4.0 * SPACE
-                        && match line_row {
-                            Some(at) => (r, s) == at,
-                            None => {
-                                (top + bottom) / 2.0 > y1 - 6.0 * SPACE
-                                    && (top + bottom) / 2.0 < y1 + 6.0 * SPACE
-                            }
-                        }
+            let row_of = |staff: Option<usize>| {
+                staff.and_then(|staff| {
+                    (0..tops.len())
+                        .filter(|&r| staff < tops[r].len() && drawn_row.is_none_or(|d| d == r))
+                        .min_by(|&a, &b| {
+                            let d = |r: usize| {
+                                if y1 < tops[r][staff] {
+                                    tops[r][staff] - y1
+                                } else {
+                                    (y1 - bottoms[r][staff]).max(0.0)
+                                }
+                            };
+                            d(a).total_cmp(&d(b))
+                        })
+                        .map(|row| (row, staff))
                 })
-                .min_by(|a, b| (x1 - a.2).abs().total_cmp(&(x1 - b.2).abs()));
+            };
+            let word_at = |at: Option<(usize, usize)>| {
+                words
+                    .iter()
+                    .filter(|&&(r, s, left, right, top, bottom)| {
+                        left < x1 + 12.0 * SPACE
+                            && left < x2
+                            && right > x1 - 4.0 * SPACE
+                            && match at {
+                                Some(at) => (r, s) == at,
+                                None => {
+                                    (top + bottom) / 2.0 > y1 - 6.0 * SPACE
+                                        && (top + bottom) / 2.0 < y1 + 6.0 * SPACE
+                                }
+                            }
+                    })
+                    .min_by(|a, b| (x1 - a.2).abs().total_cmp(&(x1 - b.2).abs()))
+            };
+            let mut line_row = row_of(staff_of_line);
+            let mut word = word_at(line_row);
+            // A start note written across to the other staff: its word may stand there.
+            if word.is_none() {
+                let drawn = row_of(staff_ref("data-drawn-staff"));
+                if let Some(found) = drawn.and_then(|at| word_at(Some(at))) {
+                    word = Some(found);
+                    line_row = drawn;
+                }
+            }
             let (row, staff, mut start, middle) = match (word, line_row) {
                 (Some(&(row, staff, _, right, top, bottom)), _) => {
                     (row, staff, right + 0.5 * SPACE, (top + bottom) / 2.0)

@@ -38,6 +38,39 @@ pub(crate) const LYRIC_FONT_SIZE_U: f32 = 1.6;
 pub(crate) const PRINT_LYRIC_FONT_SIZE_U: f32 = 1.9;
 thread_local! {
     static MEASURED_MEASURE_LIMIT_U: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
+    /// Each drawn bar's shared beat grid, `(part, measure) -> [(beat, x)]`, from every staff
+    /// of its part. A staff with no notes of its own in a bar (its music written across from
+    /// the other staff) places its timed text on this grid.
+    static PART_BEAT_GRIDS: std::cell::RefCell<PartBeatGrids> =
+        std::cell::RefCell::new(HashMap::new());
+}
+
+type PartBeatGrids = HashMap<(usize, usize), Vec<(f64, f32)>>;
+
+/// While alive, the bars' shared beat grids are recorded; dropping it clears them.
+struct PartBeatGridScope;
+
+impl PartBeatGridScope {
+    fn new() -> Self {
+        PART_BEAT_GRIDS.with(|grids| grids.borrow_mut().clear());
+        Self
+    }
+}
+
+impl Drop for PartBeatGridScope {
+    fn drop(&mut self) {
+        PART_BEAT_GRIDS.with(|grids| grids.borrow_mut().clear());
+    }
+}
+
+fn part_beat_grid(part: usize, measure_idx: usize) -> Vec<(f64, f32)> {
+    PART_BEAT_GRIDS.with(|grids| {
+        grids
+            .borrow()
+            .get(&(part, measure_idx))
+            .cloned()
+            .unwrap_or_default()
+    })
 }
 
 /// While alive, measured print compresses a single measure wider than `limit_u` staff
@@ -696,6 +729,7 @@ pub(crate) fn build_svg_with_metadata_placement(
         });
     }
     let _music_font = smufl::scope(music_font);
+    let _beat_grids = PartBeatGridScope::new();
     if options.measures_per_system == 0 {
         return Err(RenderError::InvalidOptions {
             reason: "measures_per_system must be positive".into(),
@@ -5056,6 +5090,37 @@ fn render_measure(
         width: clef_gap_px,
         knots: &lyric_knots,
     };
+    if measured_print_active() && total_beats > 0.0 {
+        let mut onsets = vec![0.0f64];
+        for other in &score.parts[part].staves {
+            let Some(other_measure) = other.measures.get(measure_idx) else {
+                continue;
+            };
+            for voice in &other_measure.voices {
+                let mut beat = 0.0;
+                for note in voice {
+                    if !note.is_grace && beat < total_beats {
+                        onsets.push(beat);
+                    }
+                    beat += note.beats();
+                }
+            }
+        }
+        onsets.sort_by(f64::total_cmp);
+        onsets.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
+        let grid = onsets
+            .into_iter()
+            .map(|beat| {
+                (
+                    beat,
+                    clef_gap_layout.x(content_x0, content_w, total_beats, beat),
+                )
+            })
+            .collect();
+        PART_BEAT_GRIDS.with(|grids| {
+            grids.borrow_mut().insert((part, measure_idx), grid);
+        });
+    }
 
     let active_voices = measure
         .voices
@@ -8262,6 +8327,10 @@ pub(crate) fn measure_text_beat_x(
             cursor += note.beats();
         }
     }
+    if anchors.is_empty() && measured_print_active() {
+        // No note of this staff is drawn in the bar: read the beat on the bar's shared grid.
+        anchors = part_beat_grid(part, measure_idx);
+    }
     if let Some(anchor) = end_anchor {
         anchors.push(anchor);
     }
@@ -9436,6 +9505,12 @@ fn render_all_spans(
             continue;
         };
         let above = span.placement.as_deref() == Some("above");
+        // A start note written across to the other staff is drawn there, and the word may
+        // stand on either staff; measured print looks for it on the drawn one as well.
+        let drawn_staff = measured_print_active()
+            .then(|| spans::physical_staff(score, &span.start))
+            .flatten()
+            .filter(|&staff| staff != span.start.staff);
         for row in row1..=row2 {
             let anchor_y = if row == row1 {
                 y1
@@ -9460,10 +9535,13 @@ fn render_all_spans(
             }
             let _ = write!(
                 body,
-                r#"<line class="acorde-dashes" data-acorde-span-id="{}" data-part="{}" data-staff="{}" data-print-above="{}" data-row="{}" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/>"#,
+                r#"<line class="acorde-dashes" data-acorde-span-id="{}" data-part="{}" data-staff="{}"{} data-print-above="{}" data-row="{}" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/>"#,
                 escape_xml(&span.id),
                 span.start.part,
                 span.start.staff,
+                drawn_staff.map_or_else(String::new, |staff| format!(
+                    r#" data-drawn-staff="{staff}""#
+                )),
                 above,
                 row,
                 f(start_x),

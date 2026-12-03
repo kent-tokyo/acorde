@@ -11,13 +11,15 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28 and v29 failed their frozen runs and are
-now development data. The v29 cohort (24 inputs, 2026-12-03) was run once. Its automated text
-checks and pitched-event audit were clean, and Acorde used 74 pages against Verovio 6.4.1's 92
-with no input above Verovio, but the per-page review failed gate 3 on Chaminade's "Les Rêves":
-a slur from a bass note to the top of a rising cross-staff arpeggio hung below the system.
-See [the v29 protocol](../benchmarks/print/parity-holdout-protocol-v29.json) and
-[its evaluation](archive/print-parity-holdout-v29-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29 and v30 failed their frozen runs and are
+now development data. The v30 cohort (24 inputs, 2026-12-03) was run once. Acorde used 77 pages
+against Verovio 6.4.1's 88, and its one pitched-event difference comes from rounded tuplet
+durations in the source, but the per-page review failed gate 1 on Debussy's "Poissons d'or":
+on a staff with no notes of its own in the bar, a forte was drawn at the end of the bar and a
+"dim." over the other staff's notes.
+See [the v30 protocol](../benchmarks/print/parity-holdout-protocol-v30.json) and
+[its evaluation](archive/print-parity-holdout-v30-evaluation.json); earlier failed runs are in
+[v29](archive/print-parity-holdout-v29-evaluation.json),
 [v28](archive/print-parity-holdout-v28-evaluation.json),
 [v27](archive/print-parity-holdout-v27-evaluation.json),
 [v26](archive/print-parity-holdout-v26-evaluation.json),
