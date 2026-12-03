@@ -1295,6 +1295,46 @@ pub fn realize_roman_numeral(figure: &str, key: &str) -> Result<String, JsValue>
         .map_err(|error| js_err(format!("roman numeral serialization failed: {error}")))
 }
 
+/// Pitches of a scale as JSON (`kind`, `tonic`, `pitches`), as music21's
+/// `getPitches(minPitch, maxPitch, direction)`; `min`, `max` and
+/// `direction` (`asc`, `desc` or `bi`) may be empty.
+#[wasm_bindgen]
+pub fn scale_pitches(
+    kind: &str,
+    tonic: &str,
+    min: &str,
+    max: &str,
+    direction: &str,
+) -> Result<String, JsValue> {
+    use acorde_analysis::ScaleDirection;
+    let pitch = |text: &str| {
+        acorde_analysis::parse_pitch_name(text)
+            .ok_or_else(|| js_err(format!("unrecognized pitch name: {text}")))
+    };
+    let optional = |text: &str| (!text.is_empty()).then(|| pitch(text)).transpose();
+    let kind = acorde_analysis::ScaleKind::parse(kind)
+        .ok_or_else(|| js_err(format!("unknown scale kind: {kind}")))?;
+    let direction = match direction {
+        "" => None,
+        "asc" => Some(ScaleDirection::Ascending),
+        "desc" => Some(ScaleDirection::Descending),
+        "bi" => Some(ScaleDirection::Bidirectional),
+        other => return Err(js_err(format!("direction must be asc, desc or bi, not {other}"))),
+    };
+    let scale = acorde_analysis::ConcreteScale::new(kind, pitch(tonic)?);
+    let pitches = scale
+        .pitches(optional(min)?.as_ref(), optional(max)?.as_ref(), direction)
+        .map_err(|error| js_err(format!("cannot realize the scale: {error}")))?;
+    let name = |p: &acorde_core::Pitch| format!("{}{}", acorde_analysis::pitch_name(p), p.octave);
+    let report = serde_json::json!({
+        "kind": kind.name(),
+        "tonic": name(scale.tonic()),
+        "pitches": pitches.iter().map(name).collect::<Vec<_>>(),
+    });
+    serde_json::to_string(&report)
+        .map_err(|error| js_err(format!("scale serialization failed: {error}")))
+}
+
 /// Melodic profile of every part and staff as JSON, with the same
 /// `score_fingerprint` and `melodies` fields as `acorde analyze-melody`.
 #[wasm_bindgen]

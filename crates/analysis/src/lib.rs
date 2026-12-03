@@ -32,6 +32,10 @@ pub use key_profiles::{
     correlate_key_profile, estimate_key_with_profile, floating_keys, pitch_class_durations,
     windowed_key_analysis,
 };
+mod scale;
+pub use scale::{
+    ConcreteScale, PitchComparison, ScaleDirection, ScaleError, ScaleKind, parse_pitch_name,
+};
 mod set_theory;
 pub use chordify::{SetClassObservation, SoundingSlice, analyze_set_classes, chordify};
 pub use set_theory::{PitchClassSet, SetClass, SetOrientation};

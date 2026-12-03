@@ -53,6 +53,10 @@ Thomassen accents, ambitus and rest-separated segments. On 60 Bach chorales
 both agree with music21 10.5.2 on every slice and part.
 `realize-roman FIGURE --key K` gives the pitches of a figure such as `V65/V`,
 as music21 does ([parity notes](../../docs/music21-analysis-parity.md)).
+`scale KIND TONIC` lists a scale's pitches (for example
+`scale melodic_minor A4 --direction desc`), and `derive-scale KIND PITCH...`
+names the scales of a kind that hold the given pitches, both as music21's
+`scale` module does.
 
 `auto-tab-report`, `tab-performance-report`, and `fingering-report` provide deterministic
 tablature and fingering diagnostics. `playback-report` produces the expected event schedule, while

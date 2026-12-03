@@ -369,6 +369,31 @@ enum Commands {
         #[arg(long)]
         key: String,
     },
+    /// Pitches of a scale (music21 `getPitches`), e.g. `scale melodic_minor A4 --direction desc`
+    Scale {
+        /// major, minor, dorian, ..., hypodorian, ..., harmonic_minor, melodic_minor, octatonic,
+        /// octatonic_half_whole, whole_tone or chromatic
+        kind: String,
+        /// Tonic such as `E-4`, `Eb4` or `f#` (octave 4 when omitted)
+        tonic: String,
+        /// Lowest pitch of the range
+        #[arg(long)]
+        min: Option<String>,
+        /// Highest pitch of the range
+        #[arg(long)]
+        max: Option<String>,
+        /// asc, desc or bi
+        #[arg(long)]
+        direction: Option<String>,
+    },
+    /// Scales of a kind that hold the given pitches (music21 `deriveAll` and `deriveRanked`)
+    DeriveScale {
+        /// Scale kind, as for `scale`
+        kind: String,
+        /// Pitches such as `C4 E-4 G4`
+        #[arg(required = true)]
+        pitches: Vec<String>,
+    },
     /// Melodic profile of every part and staff (nPVI, interval variability, Thomassen accents, ambitus) as JSON
     AnalyzeMelody {
         /// Input score file
@@ -812,6 +837,20 @@ fn run(cli: &Cli) -> Result<(), String> {
         } => cmd_analyze_roman(input, key.as_deref(), *local, *secondary),
         Commands::AnalyzeMelody { input } => cmd_analyze_melody(input),
         Commands::RealizeRoman { figure, key } => cmd_realize_roman(figure, key),
+        Commands::Scale {
+            kind,
+            tonic,
+            min,
+            max,
+            direction,
+        } => cmd_scale(
+            kind,
+            tonic,
+            min.as_deref(),
+            max.as_deref(),
+            direction.as_deref(),
+        ),
+        Commands::DeriveScale { kind, pitches } => cmd_derive_scale(kind, pitches),
         Commands::AnalyzeKeyProfile {
             input,
             profile,
@@ -1466,6 +1505,75 @@ fn cmd_realize_roman(figure: &str, key: &str) -> Result<(), String> {
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("roman numeral serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn scale_pitch(text: &str) -> Result<acorde_core::Pitch, String> {
+    acorde_analysis::parse_pitch_name(text)
+        .ok_or_else(|| format!("unrecognized pitch name: {text}"))
+}
+
+fn scale_kind(text: &str) -> Result<acorde_analysis::ScaleKind, String> {
+    acorde_analysis::ScaleKind::parse(text).ok_or_else(|| format!("unknown scale kind: {text}"))
+}
+
+fn spelled(p: &acorde_core::Pitch) -> String {
+    format!("{}{}", acorde_analysis::pitch_name(p), p.octave)
+}
+
+fn cmd_scale(
+    kind: &str,
+    tonic: &str,
+    min: Option<&str>,
+    max: Option<&str>,
+    direction: Option<&str>,
+) -> Result<(), String> {
+    use acorde_analysis::ScaleDirection;
+    let scale = acorde_analysis::ConcreteScale::new(scale_kind(kind)?, scale_pitch(tonic)?);
+    let min = min.map(scale_pitch).transpose()?;
+    let max = max.map(scale_pitch).transpose()?;
+    let direction = match direction {
+        None => None,
+        Some("asc") => Some(ScaleDirection::Ascending),
+        Some("desc") => Some(ScaleDirection::Descending),
+        Some("bi") => Some(ScaleDirection::Bidirectional),
+        Some(other) => return Err(format!("direction must be asc, desc or bi, not {other}")),
+    };
+    let pitches = scale
+        .pitches(min.as_ref(), max.as_ref(), direction)
+        .map_err(|error| format!("cannot realize the scale: {error}"))?;
+    let output = serde_json::json!({
+        "kind": scale.kind().name(),
+        "tonic": spelled(scale.tonic()),
+        "pitches": pitches.iter().map(spelled).collect::<Vec<_>>(),
+    });
+    let json = serde_json::to_string_pretty(&output)
+        .map_err(|error| format!("scale serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn cmd_derive_scale(kind: &str, pitches: &[String]) -> Result<(), String> {
+    let kind = scale_kind(kind)?;
+    let pitches = pitches
+        .iter()
+        .map(|p| scale_pitch(p))
+        .collect::<Result<Vec<_>, _>>()?;
+    let scale = acorde_analysis::ConcreteScale::new(kind, scale_pitch("C4")?);
+    let failed = |error: acorde_analysis::ScaleError| format!("cannot derive scales: {error}");
+    let matches = scale.derive_all(&pitches).map_err(failed)?;
+    let ranked = scale.derive_ranked(&pitches, 4).map_err(failed)?;
+    let output = serde_json::json!({
+        "kind": kind.name(),
+        "tonics_holding_all": matches.iter().map(acorde_analysis::pitch_name).collect::<Vec<_>>(),
+        "ranked": ranked.iter().map(|(count, tonic)| serde_json::json!({
+            "tonic": acorde_analysis::pitch_name(tonic),
+            "matched": count,
+        })).collect::<Vec<_>>(),
+    });
+    let json = serde_json::to_string_pretty(&output)
+        .map_err(|error| format!("scale serialization failed: {error}"))?;
     println!("{json}");
     Ok(())
 }
