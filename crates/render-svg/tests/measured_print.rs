@@ -5650,3 +5650,76 @@ fn second_lyric_line_clears_a_tie_over_a_high_chord_on_the_staff_below() {
         "lyric bottom {lyric_bottom}, tie top {tie_top}"
     );
 }
+
+#[test]
+fn ottava_line_below_clears_the_tuplet_digit_under_its_beam() {
+    // Synthetic reduction of the v47 holdout finding (Faltis, "Zeig mir dein
+    // wahres Bild", bar 12): an 8vb line under a stem-down triplet ran
+    // through the triplet's digit.
+    // Synthetic reduction of the v47 holdout finding (Faltis, "Zeig mir dein
+    // wahres Bild", bar 12): an 8vb line started on one voice's note ran
+    // through the digit under another voice's stem-down triplet.
+    let note = |step: &str, octave: u8, chord: bool, beam: &str, tuplet: &str| {
+        format!(
+            r#"<note>{}<pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>2</duration><voice>2</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><stem>down</stem>{}<notations>{tuplet}</notations></note>"#,
+            if chord { "<chord/>" } else { "" },
+            if beam.is_empty() {
+                String::new()
+            } else {
+                format!(r#"<beam number="1">{beam}</beam>"#)
+            },
+        )
+    };
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>3</divisions><time><beats>1</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><direction placement="below"><direction-type><octave-shift type="up" size="8" number="1"/></direction-type></direction><note><pitch><step>E</step><octave>2</octave></pitch><duration>3</duration><voice>1</voice><type>quarter</type><stem>up</stem></note><backup><duration>3</duration></backup>{}{}{}{}{}{}</measure><measure number="2"><note><pitch><step>E</step><octave>2</octave></pitch><duration>3</duration><voice>1</voice><type>quarter</type><stem>up</stem></note><direction placement="below"><direction-type><octave-shift type="stop" size="8" number="1"/></direction-type></direction></measure></part></score-partwise>"#,
+        note(
+            "B",
+            1,
+            false,
+            "begin",
+            r#"<tuplet type="start" bracket="no"/>"#
+        ),
+        note("B", 2, true, "", ""),
+        note("A", 1, false, "continue", ""),
+        note("A", 2, true, "", ""),
+        note("G", 1, false, "end", r#"<tuplet type="stop"/>"#),
+        note("G", 2, true, "", ""),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let offset = |node: roxmltree::Node| -> f32 {
+        node.ancestors()
+            .filter_map(|n| n.attribute("transform"))
+            .filter_map(|t| t.strip_prefix("translate(0 "))
+            .filter_map(|t| t.trim_end_matches(')').parse::<f32>().ok())
+            .sum()
+    };
+    let tuplet = doc
+        .descendants()
+        .find(|n| n.attribute("data-print-tuplet") == Some("true"))
+        .expect("a tuplet");
+    let tuplet_bottom: f32 = tuplet
+        .attribute("data-print-bottom")
+        .unwrap()
+        .parse::<f32>()
+        .unwrap()
+        + offset(tuplet)
+        - tuplet
+            .attribute("transform")
+            .and_then(|t| t.strip_prefix("translate(0 "))
+            .and_then(|t| t.trim_end_matches(')').parse::<f32>().ok())
+            .unwrap_or(0.0);
+    let line = doc
+        .descendants()
+        .find(|n| {
+            n.has_tag_name("line")
+                && n.parent().and_then(|p| p.attribute("class")) == Some("acorde-ottava")
+        })
+        .expect("an ottava line");
+    let line_y = line.attribute("y1").unwrap().parse::<f32>().unwrap() + offset(line);
+    assert!(
+        line_y > tuplet_bottom,
+        "tuplet bottom {tuplet_bottom}, ottava line {line_y}"
+    );
+}

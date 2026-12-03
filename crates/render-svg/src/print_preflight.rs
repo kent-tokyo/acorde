@@ -284,6 +284,8 @@ pub(crate) fn resolve(
     // Ottava marks wait for the slurs: (page, source range, placed above, owned boxes).
     type OwnedBox = (usize, usize, bool, f32, f32, f32, f32);
     let mut pending_ottavas: Vec<(usize, std::ops::Range<usize>, bool, Vec<OwnedBox>)> = Vec::new();
+    // Tuplet digits and brackets as drawn: (row, staff, left, right, top, bottom).
+    let mut tuplet_bounds: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
     for (page_index, svg) in pages.iter().enumerate() {
         let doc = roxmltree::Document::parse(svg).map_err(|_| Error::InvalidGeneratedGeometry)?;
         // System barlines can span the spaces between staves. Their geometry is
@@ -686,6 +688,43 @@ pub(crate) fn resolve(
                         y + ink.bottom_mm,
                     ),
                 );
+            }
+        }
+        // A tuplet's digit and bracket stand next to their notes, inside an
+        // ottava line on the same side: the line keeps clear of them like the
+        // notes themselves.
+        for mark in doc
+            .descendants()
+            .filter(|n| n.attribute("data-print-tuplet") == Some("true"))
+        {
+            let under = mark.attribute("data-print-above") == Some("false");
+            let value = |name: &str| mark.attribute(name).and_then(|v| v.parse::<f32>().ok());
+            let part = mark
+                .attribute("data-part")
+                .and_then(|v| v.parse::<usize>().ok());
+            let staff = mark
+                .attribute(if under {
+                    "data-last-staff"
+                } else {
+                    "data-first-staff"
+                })
+                .and_then(|v| v.parse::<usize>().ok());
+            let row = mark
+                .attribute("data-measure")
+                .and_then(|v| v.parse::<usize>().ok())
+                .and_then(|m| row_for_measure.get(&m).copied());
+            if let (Some(part), Some(staff), Some(row), Some(l), Some(r), Some(t), Some(b)) = (
+                part,
+                staff,
+                row,
+                value("data-print-left"),
+                value("data-print-right"),
+                value("data-print-top"),
+                value("data-print-bottom"),
+            ) && let Some(physical) = refs.iter().position(|s| *s == (part, staff))
+                && [l, r, t, b].iter().all(|v| v.is_finite())
+            {
+                tuplet_bounds.push((row, physical, l, r, t, b));
             }
         }
         // Pedal and ottava marks belong to the staff on their side. They are placed
@@ -1413,6 +1452,7 @@ pub(crate) fn resolve(
                     .chain(
                         note_bounds
                             .iter()
+                            .chain(&tuplet_bounds)
                             .filter(|&&(r, s, l, h, ..)| {
                                 r == row
                                     && s == physical
