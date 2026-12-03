@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print starts a slur that runs on from a grace note past its
+  principal note below the principal's stem tip when that stem points toward
+  the slur, instead of diving several spaces to clear it from the grace head
+  (Couperin, Concert Royal no. 4, Sarabande, a v41 print holdout failure).
+- Print parity: the v41 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 124 pages against Verovio
+  6.4.1's 140, with matching pitches in every input.
 - MusicXML import keeps the spaces around escaped characters in direction
   words: "passage &lt;i&gt;piano" no longer reads "passage<i>piano", and
   "Instruments &amp; voices" no longer "Instruments&voices" (Kinkel,
