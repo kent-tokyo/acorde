@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Measured print condenses a score whose full system is taller than the page
+  (an opera scene of many roles): each system leaves out the staves it has
+  nothing for and names the parts it shows, instead of failing with
+  InvalidSystemHeight (Peri, Euridice, a v50 print holdout failure).
+  `PaperSize::dimensions_mm` is now public.
 - Print parity: the v50 holdout cohort (24 inputs) failed gate 1. Acorde
   could not print scene 5 of Peri's Euridice, whose 17 parts make one system
   taller than the page. The other 23 rendered in 92 pages against Verovio

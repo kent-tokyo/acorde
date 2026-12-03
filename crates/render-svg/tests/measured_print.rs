@@ -5805,3 +5805,53 @@ fn grace_notes_ending_a_measure_stand_after_its_last_note() {
         right = cx + rx * 0.68;
     }
 }
+
+#[test]
+fn a_system_taller_than_the_page_leaves_out_its_empty_staves() {
+    // Synthetic reduction of the v50 holdout finding (Peri, Euridice, scene 5):
+    // seventeen parts made one system taller than the page, and the print layout
+    // stopped with InvalidSystemHeight. Such a score is now printed condensed:
+    // each system keeps only the staves it has something for, and names them.
+    let parts = 20;
+    let part_list: String = (0..parts)
+        .map(|p| format!(r#"<score-part id="P{p}"><part-name>Role{p}</part-name></score-part>"#))
+        .collect();
+    let body: String = (0..parts)
+        .map(|p| {
+            let measures: String = (1..=8)
+                .map(|m| {
+                    let attributes = if m == 1 {
+                        "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"
+                    } else {
+                        ""
+                    };
+                    // Role 0 sings throughout, role 1 only in the last bar.
+                    let note = if p == 0 || (p == 1 && m == 8) {
+                        r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>"#
+                    } else {
+                        r#"<note><rest measure="yes"/><duration>4</duration><voice>1</voice></note>"#
+                    };
+                    format!(r#"<measure number="{m}">{attributes}{note}</measure>"#)
+                })
+                .collect();
+            format!(r#"<part id="P{p}">{measures}</part>"#)
+        })
+        .collect();
+    let xml =
+        format!(r#"<score-partwise><part-list>{part_list}</part-list>{body}</score-partwise>"#);
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let all = output.pages.join("");
+    assert!(
+        all.contains("<title>Role0</title>"),
+        "the singing role is named"
+    );
+    assert!(
+        all.contains("<title>Role1</title>"),
+        "the role entering in the last bar is named"
+    );
+    assert!(
+        !all.contains("<title>Role7</title>"),
+        "a role silent throughout is left out of every system"
+    );
+}
