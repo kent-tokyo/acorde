@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- MusicXML figured-bass prefixes and suffixes print as signs: `backslash`
+  and `slash` as the raised-figure strokes, `cross` and `plus` as `+`, and
+  the slashed and doubled accidentals as accidentals, instead of their
+  words (Corelli, a v28 print holdout failure).
+- Print parity: the v28 holdout cohort (24 inputs) failed gate 1 in the
+  per-page review. All 24 inputs rendered in 100 pages against Verovio
+  6.4.1's 114, with no text-collision candidates.
 - Measured print treats only a cross-staff slur's own two voices, each on
   its own staff, as the slur's notes. The other staff's voice with the same
   number no longer lifts the slur far over its chords (Guy d'Hardelot,

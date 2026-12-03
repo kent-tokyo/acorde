@@ -972,6 +972,29 @@ pub struct FiguredBassFigure {
     pub extender: bool,
 }
 
+impl FiguredBassFigure {
+    /// Printed sign for a MusicXML figure prefix or suffix value, such as
+    /// `sharp` or `backslash`. Unknown values are returned unchanged.
+    #[must_use]
+    pub fn modifier_display(value: &str) -> &str {
+        match value {
+            "sharp" => "♯",
+            "flat" => "♭",
+            "natural" => "♮",
+            "double-sharp" => "𝄪",
+            "flat-flat" => "𝄫",
+            "sharp-sharp" => "♯♯",
+            "slash-sharp" | "slash-double-sharp" => "♯",
+            "slash-flat" | "double-slash-flat" => "♭",
+            // Raised-figure strokes and the augmented cross.
+            "backslash" => "\\",
+            "slash" => "/",
+            "cross" | "plus" => "+",
+            other => other,
+        }
+    }
+}
+
 /// A MusicXML figured-bass group at a score-time position in the measure.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 #[non_exhaustive]

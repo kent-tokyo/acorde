@@ -3893,14 +3893,7 @@ pub(crate) fn measure_text_entries(measure: &Measure) -> Vec<StyledText> {
 }
 
 fn figured_bass_modifier_display(value: &str) -> &str {
-    match value {
-        "sharp" => "♯",
-        "flat" => "♭",
-        "natural" => "♮",
-        "double-sharp" => "𝄪",
-        "flat-flat" => "𝄫",
-        other => other,
-    }
+    acorde_core::FiguredBassFigure::modifier_display(value)
 }
 
 fn figured_bass_display_text(measure: &Measure) -> Option<String> {
@@ -14027,6 +14020,23 @@ mod tests {
         assert_eq!(
             super::figured_bass_display_text(&measure).as_deref(),
             Some("♯")
+        );
+    }
+
+    #[test]
+    fn figured_bass_raised_and_augmented_suffixes_print_as_signs() {
+        // Corelli, op. 1 no. 6 (a v28 print holdout failure): MusicXML's
+        // `backslash` and `cross` suffixes were printed as the words.
+        let mut measure = Measure::empty(4, 4);
+        for (number, suffix) in [("6", "backslash"), ("4", "cross"), ("5", "slash")] {
+            let mut value = acorde_core::FiguredBassFigure::default();
+            value.number = number.into();
+            value.suffix = Some(suffix.into());
+            measure.figured_bass.push(value);
+        }
+        assert_eq!(
+            super::figured_bass_display_text(&measure).as_deref(),
+            Some("6\\ 4+ 5/")
         );
     }
 
