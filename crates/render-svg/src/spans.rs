@@ -112,7 +112,7 @@ pub(crate) fn slur_above(
 }
 
 /// The staff a note is drawn on, following a cross-staff move.
-fn physical_staff(score: &Score, address: &NoteAddr) -> Option<usize> {
+pub(crate) fn physical_staff(score: &Score, address: &NoteAddr) -> Option<usize> {
     let note = score
         .parts
         .get(address.part)?

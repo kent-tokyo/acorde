@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Measured print places the dynamics and words of a staff with no notes of
+  its own in a bar (its music written from the other staff) at their beats
+  on the bar's shared spacing, instead of a downbeat forte at the end of the
+  bar and a late "dim." at its start. A dashed continuation of such a word
+  follows the word rather than the far staff (Debussy, "Poissons d'or", a
+  v30 print holdout failure).
+- Print parity: the v30 holdout cohort (24 inputs) failed gate 1 in the
+  per-page review. All 24 inputs rendered in 77 pages against Verovio
+  6.4.1's 88.
 - Measured print arches a slur over a rising cross-staff line when it runs
   from a note on the lower staff to a higher note on the upper staff, and
   lifts its lower end along the climb so the curve clears the notes inside

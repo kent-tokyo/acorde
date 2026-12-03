@@ -4654,3 +4654,76 @@ fn slur_from_a_bass_note_to_a_rising_arpeggio_arches_over_the_climb() {
         }
     }
 }
+
+#[test]
+fn directions_on_a_staff_without_notes_follow_the_bar_beats() {
+    // Debussy, "Poissons d'or" bar 101: the middle staff's notes are all written
+    // from the lower staff, so the bar has no note of its own there. Its forte at
+    // the downbeat was drawn at the end of the bar and its "dim." near the start.
+    let eighth = |step: &str| {
+        format!(
+            "<note><pitch><step>{step}</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>"
+        )
+    };
+    let notes: String = ["C", "D", "E", "F", "G", "A", "B", "C"]
+        .iter()
+        .map(|step| eighth(step))
+        .collect();
+    let lower: String = ["C", "D", "E", "F", "G", "A", "B", "C"]
+        .iter()
+        .map(|step| {
+            format!(
+                "<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>2</duration><voice>5</voice><type>eighth</type><staff>3</staff></note>"
+            )
+        })
+        .collect();
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>3</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>G</sign><line>2</line></clef><clef number="3"><sign>G</sign><line>2</line></clef></attributes>{notes}<backup><duration>16</duration></backup><direction placement="below"><direction-type><dynamics><f/></dynamics></direction-type><staff>2</staff></direction><forward><duration>14</duration></forward><direction placement="below"><direction-type><words font-style="italic">dim.</words></direction-type><staff>2</staff></direction><backup><duration>14</duration></backup>{lower}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    assert!(
+        score.parts[0].staves[1].measures[0]
+            .voices
+            .iter()
+            .all(|voice| voice.is_empty()),
+        "the middle staff has no notes of its own"
+    );
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let head_xs: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-notehead"))
+        .filter_map(|n| n.attribute("cx")?.parse().ok())
+        .collect();
+    let first = head_xs.iter().copied().fold(f32::INFINITY, f32::min);
+    let last = head_xs.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    let forte: f32 = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-dynamic"))
+        .and_then(|n| n.attribute("data-x")?.parse().ok())
+        .expect("the forte is drawn");
+    let space = 1.8 * 4.0;
+    assert!(
+        (forte - first).abs() < 2.0 * space,
+        "the forte stands at the downbeat ({forte} against {first})"
+    );
+    let dim = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("dim."))
+        .expect("the dim. is drawn");
+    let dim_x: f32 = dim
+        .descendants()
+        .find_map(|n| {
+            n.attribute("transform")?
+                .strip_prefix("matrix(")?
+                .split(' ')
+                .nth(4)?
+                .parse()
+                .ok()
+        })
+        .expect("the dim. is placed");
+    assert!(
+        (dim_x - last).abs() < 2.0 * space,
+        "the dim. stands at the bar's last eighth ({dim_x} against {last})"
+    );
+}
