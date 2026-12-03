@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Measured print keeps a dynamic or label between two staves of an instrument
+  clear of the marks placed in that gap for the neighbouring staff, instead of
+  drawing a lower staff's "p" over an upper staff's harmony label (Pergolesi,
+  "Eja mater fons amoris", a v36 print holdout failure).
+- A slur or tie carried over a system break resumes after the new system's
+  clef and key signature instead of starting at the staff's edge and crossing
+  them; the curve keeps its shape and does not rise higher (Schütz, "Eins
+  bitte ich vom Herren", a v36 print holdout failure).
+- Print parity: the v36 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 94 pages against Verovio
+  6.4.1's 115, with matching pitches in every input.
 - Measured print keeps a chord symbol between the staves clear of a slur on
   the neighbouring staff, moving it within the gap or widening the gap,
   instead of letting the slur run through it (Tchaikovsky, The Seasons no. 6,

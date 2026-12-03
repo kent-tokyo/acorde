@@ -2097,6 +2097,21 @@ pub(crate) fn resolve(
                     })
                     .map(|&(_, l, r, _, _)| (l - width - CLEARANCE, r + CLEARANCE))
                     .collect();
+                // A mark placed for the neighbouring staff of the instrument in the gap
+                // they share closes its lane too: a lower staff's "p" written above it and
+                // an upper staff's label below it otherwise met at one beat (Pergolesi,
+                // "Eja mater fons amoris").
+                for &(r, s, l, h, top, bottom) in &placed {
+                    if r == row
+                        && refs[s].0 == p
+                        && ((under && s == staff + 1 && bottom <= tops[row][s])
+                            || (!under && s + 1 == staff && top >= bottoms[row][s]))
+                        && y + metrics.bottom_mm + CLEARANCE > top
+                        && y + metrics.top_mm - CLEARANCE < bottom
+                    {
+                        blocked.push((l - width - CLEARANCE, h + CLEARANCE));
+                    }
+                }
                 let mut unbarred_blocked = blocked.clone();
                 for &(bar_row, bar_left, bar_right, bar_top, bar_bottom) in &barlines {
                     if bar_row == row

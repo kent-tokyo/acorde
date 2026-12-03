@@ -4994,3 +4994,107 @@ fn melisma_line_stops_before_another_voices_syllable() {
         "the melisma line ends at {x2}, past \"the\" at {left}"
     );
 }
+
+#[test]
+fn dynamic_and_label_between_staves_stay_apart_in_the_gap() {
+    // Pergolesi, "Eja mater fons amoris" bar 6 (v36 holdout): the lower staff's "p",
+    // written above that staff, and the "i6" label at the same beat were placed for
+    // different staves and drawn over each other; a lane too narrow for both sent
+    // the "p" over the upper staff instead of widening the gap.
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/dynamic_beside_label_between_staves.musicxml"
+    ))
+    .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .take(10)
+        .map(|n| n.attribute("y1").unwrap().parse::<f32>().unwrap() + translated_y(n))
+        .collect();
+    let upper_bottom = lines[..5].iter().copied().fold(f32::MIN, f32::max);
+    let lower_top = lines[5..].iter().copied().fold(f32::MAX, f32::min);
+    let labels: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("data-text") == Some("i6"))
+        .map(outlined_text_box)
+        .collect();
+    let dynamics: Vec<_> = doc
+        .descendants()
+        .filter(|n| {
+            n.attribute("class") == Some("acorde-dynamic") && n.attribute("data-text") == Some("p")
+        })
+        .collect();
+    assert_eq!(dynamics.len(), 2);
+    for dynamic in dynamics {
+        let value = |name: &str| dynamic.attribute(name).unwrap().parse::<f32>().unwrap();
+        let shift = translated_y(dynamic);
+        let (left, right) = (
+            value("data-print-left") + translated_x(dynamic),
+            value("data-print-right") + translated_x(dynamic),
+        );
+        let (top, bottom) = (
+            value("data-print-top") + shift,
+            value("data-print-bottom") + shift,
+        );
+        assert!(
+            top > upper_bottom && bottom < lower_top,
+            "the p at {top}..{bottom} left the gap {upper_bottom}..{lower_top}"
+        );
+        for &(l, r, t, b) in &labels {
+            assert!(
+                r <= left || l >= right || b <= top || t >= bottom,
+                "the p at {left}..{right}, {top}..{bottom} meets i6 at {l}..{r}, {t}..{b}"
+            );
+        }
+    }
+}
+
+#[test]
+fn tie_and_slur_resume_after_the_next_systems_clef() {
+    // Schütz, "Eins bitte ich vom Herren" (v36 holdout): a slur carried over a system
+    // break restarted at the staff's edge and ran through the tenor clef's "8".
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/tie_and_slur_across_tenor_clef_break.musicxml"
+    ))
+    .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let numbers = |d: &str| -> Vec<f32> {
+        d.split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+            .filter(|v| !v.is_empty())
+            .map(|v| v.parse().unwrap())
+            .collect()
+    };
+    // The second system's clef: its right edge and vertical extent on the page.
+    let clef = doc
+        .descendants()
+        .rfind(|n| n.attribute("class") == Some("acorde-clef acorde-clef-treble"))
+        .expect("the second system draws its clef");
+    let points = numbers(clef.attribute("d").unwrap());
+    // Notation shares the staff's frame, so the drawn coordinates compare directly.
+    let clef_right = points.iter().step_by(2).copied().fold(f32::MIN, f32::max);
+    let ys: Vec<f32> = points.iter().skip(1).step_by(2).copied().collect();
+    let (clef_top, clef_bottom) = (
+        ys.iter().copied().fold(f32::MAX, f32::min),
+        ys.iter().copied().fold(f32::MIN, f32::max),
+    );
+    for class in ["acorde-tie", "acorde-slur"] {
+        let starts: Vec<f32> = doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some(class))
+            .filter_map(|n| {
+                let start = numbers(n.attribute("d")?);
+                let (x, y) = (start[0], start[1]);
+                (y > clef_top && y < clef_bottom + 10.0).then_some(x)
+            })
+            .collect();
+        assert_eq!(starts.len(), 1, "{class}");
+        assert!(
+            starts[0] > clef_right,
+            "the continued {class} starts at {} inside the clef ending at {clef_right}",
+            starts[0]
+        );
+    }
+}

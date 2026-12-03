@@ -9197,6 +9197,22 @@ fn render_all_spans(
                 } else {
                     row_edges[row].0
                 };
+                // A slur carried over a system break resumes after the new system's
+                // clef and key signature, as engravers set it, not across them (a
+                // continuation drawn through a tenor clef's "8" in a Schütz motet).
+                // The curve keeps its shape from the staff's edge and is cut there,
+                // so it never rises higher than before.
+                let resume = (!first)
+                    .then(|| {
+                        layout
+                            .rows
+                            .get(row)
+                            .and_then(|r| r.measure_indices.first())
+                            .and_then(|&measure| measure_lefts.get(&(row, measure)))
+                            .copied()
+                    })
+                    .flatten()
+                    .filter(|&x| x > left);
                 let right = if last {
                     x2 - 0.3 * space
                 } else {
@@ -9273,16 +9289,26 @@ fn render_all_spans(
                 if measured_print_active() {
                     write_measured_slur_owner(body, score, points, start, end, row);
                 }
+                let (start_x, start_y, control_x, control_y) = match resume {
+                    // Cut before the apex, the piece keeps its arch; a short slur
+                    // cut past it is drawn whole from the resume point instead.
+                    Some(x) if x < left + 0.4 * (right - left) => {
+                        let t = (x - left) / (right - left);
+                        let middle = (left + right) / 2.0;
+                        (
+                            x,
+                            (1.0 - t) * (1.0 - t) * anchor
+                                + 2.0 * t * (1.0 - t) * control
+                                + t * t * anchor,
+                            (1.0 - t) * middle + t * right,
+                            (1.0 - t) * control + t * anchor,
+                        )
+                    }
+                    Some(x) if x < right - 0.5 * space => (x, anchor, (x + right) / 2.0, control),
+                    _ => (left, anchor, (left + right) / 2.0, control),
+                };
                 render_slur_ribbon(
-                    body,
-                    left,
-                    anchor,
-                    (left + right) / 2.0,
-                    control,
-                    right,
-                    anchor,
-                    above,
-                    space,
+                    body, start_x, start_y, control_x, control_y, right, anchor, above, space,
                 );
                 if measured_print_active() {
                     body.push_str("</g>");
@@ -10799,15 +10825,19 @@ fn render_ties(
                 above,
                 space,
             );
-            write_tie_curve(
-                body,
-                row_edges[row2].0,
-                y2 + lift,
-                x2 - head,
-                y2 + lift,
-                above,
-                space,
-            );
+            // Resume after the new system's clef and key signature, as a carried
+            // slur does, rather than across them.
+            let resume = measure_lefts
+                .iter()
+                .filter(|((row, _), _)| *row == row2)
+                .map(|(_, &x)| x)
+                .fold(f32::INFINITY, f32::min);
+            let resume = if resume.is_finite() {
+                resume.max(row_edges[row2].0).min(x2 - head - space)
+            } else {
+                row_edges[row2].0
+            };
+            write_tie_curve(body, resume, y2 + lift, x2 - head, y2 + lift, above, space);
         }
     };
     for (part, p) in score.parts.iter().enumerate() {
@@ -13921,7 +13951,7 @@ mod tests {
 
     #[cfg(feature = "font-metrics")]
     #[test]
-    fn cross_system_slur_continues_from_the_indented_staff_edge() {
+    fn cross_system_slur_resumes_after_the_indented_systems_clef() {
         use acorde_core::{Duration, Note, Pitch, Score, Step};
         let mut score = Score::new("Slur", 120, 4, 4, 0, 2);
         let mut first = Note::new(Pitch::new(Step::C, 4), Duration::Whole);
@@ -13978,7 +14008,16 @@ mod tests {
             .unwrap()
             .parse::<f32>()
             .unwrap();
-        assert!((start_x - second_staff_x).abs() < 0.02, "{path}");
+        // It resumes after the indented system's clef, not across it, and still
+        // before the note it ends on.
+        let end_x = path
+            .split(' ')
+            .nth(4)
+            .and_then(|point| point.split(',').next())
+            .and_then(|x| x.parse::<f32>().ok())
+            .unwrap();
+        assert!(start_x > second_staff_x + 20.0, "{path} {second_staff_x}");
+        assert!(start_x < end_x, "{path}");
     }
 
     #[test]
