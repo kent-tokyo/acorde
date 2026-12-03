@@ -11,13 +11,14 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44 and v45 failed their frozen runs and are
-now development data. The v45 cohort (22 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
-87 pages against Verovio 6.4.1's 109, and every pitch matched apart from tuplets whose source durations round in two
-Debussy preludes, but the per-page review failed gate 3: in Horrocks's "The Bird and the Rose" a slur climbing from a bass
-note to a treble eighth hooked under the bass beam and through the treble crescendo instead of arching over the climb.
-See [the v45 protocol](../benchmarks/print/parity-holdout-protocol-v45.json) and
-[its evaluation](archive/print-parity-holdout-v45-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45 and v46 failed their frozen runs and are
+now development data. The v46 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
+147 pages against Verovio 6.4.1's 177, and every pitch matched apart from tuplets whose source durations round in a Grieg
+lyric piece, but gate 3 failed: in Berlioz's "Absence" the piano's ties on a ledger-line dyad ran through the voice's second
+lyric line, because the gap between staves reserved the notes but not their ties.
+See [the v46 protocol](../benchmarks/print/parity-holdout-protocol-v46.json) and
+[its evaluation](archive/print-parity-holdout-v46-evaluation.json); earlier failed runs are in
+[v45](archive/print-parity-holdout-v45-evaluation.json),
 [v44](archive/print-parity-holdout-v44-evaluation.json),
 [v43](archive/print-parity-holdout-v43-evaluation.json),
 [v42](archive/print-parity-holdout-v42-evaluation.json),

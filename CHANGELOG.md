@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Measured print counts ties over notes outside their staff in the gap to the
+  neighbouring staff, so lyrics above clear them instead of running through
+  them (Berlioz, "Absence", a v46 print holdout failure).
+- Print parity: the v46 holdout cohort (24 inputs) failed gate 3. All 24
+  inputs rendered in 147 pages against Verovio 6.4.1's 177, with matching
+  pitches apart from rounded tuplet durations in a Grieg lyric piece.
 - Measured print arches a slur climbing from a lower staff to a higher one over
   the climb also when both ends are the first voice of their staff, instead of
   hooking under the bass and up through the marks between the staves
