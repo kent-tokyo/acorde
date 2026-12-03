@@ -5098,3 +5098,104 @@ fn tie_and_slur_resume_after_the_next_systems_clef() {
         );
     }
 }
+
+#[test]
+fn pedal_marks_clear_a_long_slur_under_the_staff() {
+    // Debussy, "Ondine" bars 49–52 (v37 holdout): a slur over two bars of the lowest
+    // staff sagged through the pedal labels and lines drawn under it.
+    let bar = |slur_start: bool, slur_end: bool| {
+        let mut bar = Measure::empty(4, 4);
+        bar.voices[0] = (0..16)
+            .map(|index| {
+                let pitch = if index % 4 == 0 {
+                    Pitch::new(Step::C, 2)
+                } else {
+                    Pitch::new(Step::A, 3)
+                };
+                let mut note = Note::new(pitch, Duration::Sixteenth);
+                note.stem_up = Some(true);
+                note.pedal_start = index % 8 == 0;
+                note.pedal_end = index % 8 == 7;
+                note.slur_start = slur_start && index == 0;
+                note.slur_end = slur_end && index == 15;
+                note
+            })
+            .collect();
+        bar
+    };
+    let mut treble = Staff::new(Clef::Treble);
+    let mut bass = Staff::new(Clef::Bass);
+    for index in 0..4 {
+        let mut upper = Measure::empty(4, 4);
+        upper.voices[0] = vec![Note::new(Pitch::new(Step::E, 5), Duration::Whole)];
+        treble.measures.push(upper);
+        bass.measures.push(bar(index % 2 == 0, index % 2 == 1));
+    }
+    let mut part = Part::new("Piano", "Pno.");
+    part.staves = vec![treble, bass];
+    let mut score = Score::default();
+    score.parts = vec![part];
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        // The slur's outer edge as a quadratic: (x0, y0), control, (x1, y1).
+        let slurs: Vec<[f32; 6]> = doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-slur"))
+            .map(|n| {
+                let v: Vec<f32> = n
+                    .attribute("d")
+                    .unwrap()
+                    .split(|c: char| c == ',' || c.is_whitespace())
+                    .filter_map(|v| v.parse().ok())
+                    .collect();
+                let (dx, dy) = (translated_x(n), translated_y(n));
+                [
+                    v[0] + dx,
+                    v[1] + dy,
+                    v[2] + dx,
+                    v[3] + dy,
+                    v[4] + dx,
+                    v[5] + dy,
+                ]
+            })
+            .collect();
+        let crosses = |left: f32, right: f32, top: f32, bottom: f32| {
+            slurs.iter().any(|&[x0, y0, cx, cy, x1, y1]| {
+                (0..=64).any(|i| {
+                    let t = i as f32 / 64.0;
+                    let x = (1.0 - t) * (1.0 - t) * x0 + 2.0 * t * (1.0 - t) * cx + t * t * x1;
+                    let y = (1.0 - t) * (1.0 - t) * y0 + 2.0 * t * (1.0 - t) * cy + t * t * y1;
+                    x > left && x < right && y > top && y < bottom
+                })
+            })
+        };
+        let mut checked = 0;
+        for pedal in doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-pedal"))
+        {
+            for label in pedal
+                .descendants()
+                .filter(|n| n.attribute("data-text") == Some("Ped."))
+            {
+                let (left, right, top, bottom) = outlined_text_box(label);
+                assert!(
+                    !crosses(left, right, top, bottom),
+                    "a slur runs through the pedal label at {left}..{right}, {top}..{bottom}"
+                );
+                checked += 1;
+            }
+            for line in pedal.descendants().filter(|n| n.has_tag_name("line")) {
+                let value = |name: &str| line.attribute(name).unwrap().parse::<f32>().unwrap();
+                let (dx, dy) = (translated_x(line), translated_y(line));
+                let (x1, x2, y) = (value("x1") + dx, value("x2") + dx, value("y1") + dy);
+                assert!(
+                    !crosses(x1.min(x2), x1.max(x2), y - 0.5, y + 0.5),
+                    "a slur crosses the pedal line at {x1}..{x2}, {y}"
+                );
+            }
+        }
+        assert!(checked > 0, "no pedal label was printed");
+    }
+}

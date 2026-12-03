@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print places pedal marks like ottava marks, after the slurs on
+  their side are known, moving a "Ped." label and line beyond a long slur
+  under the staff instead of letting the slur run through them (Debussy,
+  "Ondine", a v37 print holdout failure).
+- Print parity: the v37 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 87 pages against Verovio
+  6.4.1's 105, with matching pitches in every input.
 - Measured print keeps a dynamic or label between two staves of an instrument
   clear of the marks placed in that gap for the neighbouring staff, instead of
   drawing a lower staff's "p" over an upper staff's harmony label (Pergolesi,

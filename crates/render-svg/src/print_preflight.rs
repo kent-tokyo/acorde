@@ -688,16 +688,17 @@ pub(crate) fn resolve(
                 );
             }
         }
-        // Pedal and ottava marks belong to the staff on their side. Reserve
-        // their label and line so a neighboring staff's lyrics or notes keep
-        // clear of them when the gap shrinks to the ink it actually needs.
+        // Pedal and ottava marks belong to the staff on their side. They are placed
+        // once the slurs are known, below, so a long slur on their side does not
+        // run through a label or line (a pedal under Debussy's "Ondine", bars
+        // 49–52); then their ink is reserved so a neighboring staff's lyrics or
+        // notes keep clear of them when the gap shrinks to the ink it needs.
         for mark in doc.descendants().filter(|n| {
             matches!(n.attribute("class"), Some("acorde-pedal" | "acorde-ottava"))
                 && n.attribute("data-above").is_some()
         }) {
             let place_above = mark.attribute("data-above") == Some("true");
             let mark_above = place_above;
-            let is_ottava = mark.attribute("class") == Some("acorde-ottava");
             let mut owned: Vec<OwnedBox> = Vec::new();
             let mut boxes: Vec<(f32, f32, f32, f32)> = Vec::new();
             for node in mark.descendants() {
@@ -761,11 +762,8 @@ pub(crate) fn resolve(
                         refs.iter().position(|r| *r == (part, s))
                     });
                 if let Some(staff) = anchor {
-                    if is_ottava {
-                        owned.push((row, staff, place_above, left, right, top, bottom));
-                        continue;
-                    }
-                    physical = staff;
+                    owned.push((row, staff, place_above, left, right, top, bottom));
+                    continue;
                 }
                 // A mark drawn from a cross-staff note can sit in the gap nearer the
                 // other staff. It moves with that staff, so it reserves room on that
@@ -786,28 +784,9 @@ pub(crate) fn resolve(
                     physical += 1;
                     place_above = true;
                 }
-                if is_ottava {
-                    owned.push((row, physical, place_above, left, right, top, bottom));
-                    continue;
-                }
-                // Directions and dynamics placed later keep clear of the label and line.
-                ink_obstacles.push((row, left, right, top, bottom));
-                if place_above {
-                    above[row][physical] =
-                        above[row][physical].max((tops[row][physical] - top) / SPACE);
-                } else {
-                    below[row][physical] =
-                        below[row][physical].max((bottom - bottoms[row][physical]) / SPACE);
-                }
-                reserve_ink(
-                    &mut upper_ink,
-                    &mut lower_ink,
-                    &tops,
-                    &bottoms,
-                    (row, physical, left, right, top, bottom),
-                );
+                owned.push((row, physical, place_above, left, right, top, bottom));
             }
-            if is_ottava && !owned.is_empty() {
+            if !owned.is_empty() {
                 pending_ottavas.push((page_index, mark.range(), mark_above, owned));
             }
         }

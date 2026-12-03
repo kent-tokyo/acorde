@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "0d84d2e9e84200c1f2dc1ace8dcaef5ee388fc76ed2740f1af77c3201b7f01fd",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "161.02_Il_Pensieroso",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/161.02_Il_Pensieroso.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f8dae35cf8f628e3fe5c9821f591c7e731691e74",
+      "sha256": "13bceb9e15349870f894fbac9730cf886b744f9e7e61c0e71c9a120e23cdcdac",
+      "bytes": 234388,
+      "local_path": "piano/161.02_Il_Pensieroso.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "161.03_Canzonetta_del_Salvator_Rosa",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/161.03_Canzonetta_del_Salvator_Rosa.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4c4fa7985024e237a50e13b7e3fbaee76fb11cc8",
+      "sha256": "9161b5ee0a64ad1abe435840a64d78ee1003e1a22fe35e2a33ab1b3b273f791f",
+      "bytes": 415507,
+      "local_path": "piano/161.03_Canzonetta_del_Salvator_Rosa.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l123-08_preludes_ondine",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-08_preludes_ondine.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "176204ec84525735cde8f41372930f94c1b6ee96",
+      "sha256": "5ec286558a5cc6b80c568a63c8eb8ea256b49d57305c2cde22944c55f275c744",
+      "bytes": 822547,
+      "local_path": "piano/l123-08_preludes_ondine.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l117-06_preludes_pas",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l117-06_preludes_pas.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "efd64619e58626a690c8026521282a28ba33444b",
+      "sha256": "dba3efa5d778d7f031443182184933e57de9ed2dad9cdf1f8232128b03b65c4b",
+      "bytes": 314329,
+      "local_path": "piano/l117-06_preludes_pas.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K061",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K061.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c042983f1a5189be486f7e7e2ccf4fb256ed4b62",
+      "sha256": "fdc75823bbfc53089156b3ad8bf0ab0eb85f7bbb2b0cb401e24ec80b4e351dd8",
+      "bytes": 535268,
+      "local_path": "piano/K061.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K099",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K099.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "540f2ddb93e0fea2203b5e3a11c9d1201eff688d",
+      "sha256": "c29576d087984824a5c24af815e2d933bfeb750186cbedf330defadae726a5c9",
+      "bytes": 359327,
+      "local_path": "piano/K099.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29588081",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gounod%2C_Charles/_/S%C3%A9r%C3%A9nade%2C_CG_437/lc29588081.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "38daccf4b0cd8be38877922ab2746c062281277a",
+      "sha256": "154306143698960785980b05b6faa0fd9164f3859e1601998a4d0abb6e686328",
+      "bytes": 22278,
+      "local_path": "vocal/lc29588081.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6622814",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Barnard%2C_Charlotte_Alington/_/Milly%E2%80%99s_Faith/lc6622814.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b084b615af8f6861844d063ade80f7527a5b4ec3",
+      "sha256": "6866b030a3d16f7af9db39f37b8717d1e54a2eb8bcb756d034167054e35a5242",
+      "bytes": 15871,
+      "local_path": "vocal/lc6622814.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29477486",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Verdi%2C_Giuseppe/6_Romanze/3_In_solitaria_stanza/lc29477486.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c120ed2217fa8bbd59fd8802acc07d505b4f765d",
+      "sha256": "fe86dfa8319d14944026bac3899076fca8d13fe7ad94881f42cf152666e63038",
+      "bytes": 27675,
+      "local_path": "vocal/lc29477486.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6611820",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gonzaga%2C_Chiquinha/_/Roda_Y%C3%B4y%C3%B4/lc6611820.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f5d00bbc7410dfc68a883f03af1470edba23d534",
+      "sha256": "fbff0c5d96827491f25a103a6081dcca232f742a1c72e002e722666e976c5a14",
+      "bytes": 8361,
+      "local_path": "vocal/lc6611820.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6635424",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bonis%2C_Mel/_/Allons_prier%21/lc6635424.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "45cd159d50e774dae8d391b4705410222d7306d4",
+      "sha256": "3f59b25afeab8deef9b674744fb95eb0342c51615807dcb5268320a7b196bb6e",
+      "bytes": 9790,
+      "local_path": "vocal/lc6635424.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6652787",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Munktell%2C_Helena/_/%C3%96sterns_natt/lc6652787.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "961e77439c66126dd4adf0519f1077ad3d64d19b",
+      "sha256": "6dcf52e48d0055b8d88f37c9b45b8415e4a17eef97cf840868c417357bfa3936",
+      "bytes": 22263,
+      "local_path": "vocal/lc6652787.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "c08n08_sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n08_sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "75985ef09cdab57f492cbe92e20186a6b04dda02",
+      "sha256": "d930c3d7579d57667e8dffd44e7f12f1e738bcf02b88ced18d3739d09d1376f1",
+      "bytes": 80859,
+      "local_path": "chamber/c08n08_sarabande.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n14swv295_O_hilf__Christe_Gottes_Sohn",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n14swv295_O_hilf%2C_Christe_Gottes_Sohn.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "dce43fc80bbd25c9d94ba2531ecbd2c0378a526a",
+      "sha256": "fd3731c93f5e92064d4ab04f349aeb8da0cfefc46d3eb47ec3a59d32f39479aa",
+      "bytes": 222140,
+      "local_path": "chamber/op08n14swv295_O_hilf__Christe_Gottes_Sohn.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c13n01_unisson",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c13n01_unisson.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a3c6f77bdfd0415186b68a1c107511bc00351900",
+      "sha256": "6a2339e4d1dbf219411990e2cf377cf07512004f36f1fd1eace50ade2e24953b",
+      "bytes": 119542,
+      "local_path": "chamber/c13n01_unisson.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c03n06_musette_1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c03n06_musette_1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1289b72a85bb54df03cd5b7bc7ede2c8ff7676b3",
+      "sha256": "366c1d9c9e1e39f91807f2da9669c6484961434620c341dbb1babee48104578e",
+      "bytes": 93494,
+      "local_path": "chamber/c03n06_musette_1.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c02n05_echos",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c02n05_echos.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "13aca74a078cc16cdcb27f50e5c54acb05ab37f6",
+      "sha256": "f74541307802376283a582a3037d81f426ed29e42852389e88db6aa272538b0c",
+      "bytes": 329395,
+      "local_path": "chamber/c02n05_echos.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n01swv306_Ich_will_den_Herren_loben_allezeit",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n01swv306_Ich_will_den_Herren_loben_allezeit.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a4cf55f40d0a03c768dba690fac6951e3993371f",
+      "sha256": "108f463da2a9cd99958193e504d701f9fcd1dd3ecb19f9573b320ae6bd1bac6f",
+      "bytes": 224496,
+      "local_path": "chamber/op09n01swv306_Ich_will_den_Herren_loben_allezeit.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c09n01_charme",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c09n01_charme.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c79ca24ac3d6e542deaf163e41ed5b018db61616",
+      "sha256": "618799f005f2e02f56c3be4e107642e82219728f49bbaa34d83ab42a131c3197",
+      "bytes": 177240,
+      "local_path": "part/c09n01_charme.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n07swv312_Herr__ich_hoffe_darauf",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n07swv312_Herr%2C_ich_hoffe_darauf.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a0b0b453d11124d34a2ed89c06ab13f416d8743f",
+      "sha256": "b85d8969555569fc9b64c630375ff3804eeeaa7c5ff555ced26f36a887a6e30d",
+      "bytes": 267759,
+      "local_path": "part/op09n07swv312_Herr__ich_hoffe_darauf.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c12n01_pointe",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c12n01_pointe.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5292c2024fadf16c3ca346adf152400c810dfc30",
+      "sha256": "3860ba9e2735c7308667f42db38d77fcfa7642d7291928f82141ab7280ca9c64",
+      "bytes": 152920,
+      "local_path": "part/c12n01_pointe.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c08n05_air_leger",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n05_air_leger.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "99adcebdbc132156537f5a66da92ad6963155e8a",
+      "sha256": "663d72c35e0924157064421dc1ca8aeca02d18b1e0cbed35e09b9de9b9f09db2",
+      "bytes": 95204,
+      "local_path": "part/c08n05_air_leger.mscx"
+    },
+    {
+      "group": "part",
+      "id": "parnasse_04",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/parnasse_04.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "20677df2c80f93835b71280315b5f08fa761ee65",
+      "sha256": "f02bc4f43f6d3f1480c6fd8c69537e5d894498dcb8713dbb9d68504dcb28eea3",
+      "bytes": 235090,
+      "local_path": "part/parnasse_04.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c03n08_chaconne_legere",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c03n08_chaconne_legere.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "45ef89453b849546fdb0b2342282ab71a5a7b5ba",
+      "sha256": "58b225ba0375ae507be2c93a3b2f5b318134d1eb167f2752fab30639e48ce54a",
+      "bytes": 446340,
+      "local_path": "part/c03n08_chaconne_legere.mscx"
+    }
+  ]
+}
