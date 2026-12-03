@@ -2403,19 +2403,23 @@ pub(crate) fn resolve(
                         };
                     }
                 }
-                // A direction must not land on a syllable. One pushed down onto
+                // A direction must not land on a syllable, hyphen or melisma line.
+                // One pushed down onto
                 // the lyrics of its own staff, which would read as belonging to
                 // the staff below them, moves above its staff once; otherwise it
                 // clears the syllable on its side.
                 if let Some(&(.., top, bottom)) =
-                    lyric_ink.iter().find(|&&(r, l, h, top, bottom)| {
-                        !reserve_lyrics
-                            && r == row
-                            && left < h
-                            && right > l
-                            && y + metrics.bottom_mm + CLEARANCE > top
-                            && y + metrics.top_mm - CLEARANCE < bottom
-                    })
+                    lyric_ink
+                        .iter()
+                        .chain(&lyric_lines)
+                        .find(|&&(r, l, h, top, bottom)| {
+                            !reserve_lyrics
+                                && r == row
+                                && left < h
+                                && right > l
+                                && y + metrics.bottom_mm + CLEARANCE > top
+                                && y + metrics.top_mm - CLEARANCE < bottom
+                        })
                 {
                     if under && !lyric_flipped && top > bottoms[row][staff] {
                         lyric_flipped = true;

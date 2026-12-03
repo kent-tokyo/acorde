@@ -5199,3 +5199,49 @@ fn pedal_marks_clear_a_long_slur_under_the_staff() {
         assert!(checked > 0, "no pedal label was printed");
     }
 }
+
+#[test]
+fn expression_text_clears_lyric_melisma_lines_and_hyphens() {
+    // Franz, "Frage nicht" op. 14 no. 6 (v38 print holdout): a "cresc." under the voice
+    // was set at the height of the first verse, over the melisma line of "Dein," before
+    // the next syllable.
+    let score =
+        acorde_io::parse_musicxml(include_str!("fixtures/cresc_beside_melisma_line.musicxml"))
+            .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let mut texts = 0;
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        let attr = |node: roxmltree::Node<'_, '_>, name: &str| {
+            node.attribute(name).unwrap().parse::<f32>().unwrap()
+        };
+        let lines: Vec<(f32, f32, f32)> = doc
+            .descendants()
+            .filter(|n| {
+                matches!(
+                    n.attribute("class"),
+                    Some("acorde-lyric-extender" | "acorde-lyric-hyphen")
+                )
+            })
+            .map(|n| {
+                let (dx, dy) = (translated_x(n), translated_y(n));
+                (attr(n, "x1") + dx, attr(n, "x2") + dx, attr(n, "y1") + dy)
+            })
+            .collect();
+        for text in doc
+            .descendants()
+            .filter(|n| n.attribute("data-text") == Some("cresc."))
+        {
+            texts += 1;
+            let (left, right, top, bottom) = outlined_text_box(text);
+            for &(x1, x2, y) in &lines {
+                assert!(
+                    !(y > top && y < bottom && x1.min(x2) < right && x1.max(x2) > left),
+                    "\"cresc.\" at ({left}, {top})-({right}, {bottom}) crosses the lyric line \
+                     at y {y} from {x1} to {x2}"
+                );
+            }
+        }
+    }
+    assert!(texts > 0, "the cresc. marks are drawn");
+}

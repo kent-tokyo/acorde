@@ -16,6 +16,11 @@ revision 38c5db51, blob 3c502e93), converted by MuseScore 3.2.3 with
 presentation-only elements removed. A cross-staff slur under "zart und
 ausdrucksvoll" leaves the direction no horizontal lane.
 
+`cresc_beside_melisma_line.musicxml` is bars 1–4 of Robert Franz, 6 Gesänge
+op. 14 No. 6 "Frage nicht" (OpenScore Lieder, CC0-1.0, upstream revision
+38c5db51, blob 7df4f609), converted by MuseScore 3.2.3 with page layout and
+credits removed. The "cresc." in bar 2 sits beside the melisma line of "Dein,".
+
 `cross_staff_gap_marks.musicxml` was written for these tests (no upstream
 source). One beamed run of sixteenths starts on the lower staff and rises above
 the upper one, with an ottava and a diminuendo hung between the staves: the

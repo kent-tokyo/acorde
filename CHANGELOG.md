@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Measured print keeps directions such as "cresc." off lyric hyphens and
+  melisma lines as well as syllables, moving such a mark above its staff
+  (Franz, "Frage nicht", a v38 print holdout failure).
+- Print parity: the v38 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 82 pages against Verovio
+  6.4.1's 94, with matching pitched events in every input.
 - Measured print places pedal marks like ottava marks, after the slurs on
   their side are known, moving a "Ped." label and line beyond a long slur
   under the staff instead of letting the slur run through them (Debussy,

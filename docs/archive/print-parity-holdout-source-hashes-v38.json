@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "19da7466c782317e8d0a24fba1ece3e0c3136a55c91afec124c7179fa40118b2",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "wq50n02c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq50n02c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2652310674bb57c02f792a98ef113a2a4296b593",
+      "sha256": "e622bff170463db1c17d07966a66fff4ca13ca05de1ffdbf6309b46e2af51032",
+      "bytes": 402186,
+      "local_path": "piano/wq50n02c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq55n06c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq55n06c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1e507d03faab29dc74590c0b4d29e5d5efb0ca76",
+      "sha256": "0b4b29a89f8625c3d2863665d5770ffb797216609dade3641b99ea79ee457631",
+      "bytes": 487334,
+      "local_path": "piano/wq55n06c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "n06",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/schumann_kinderszenen/ee929c1556bc937fe1ea7303cac4476e37caa4d1/MS3/n06.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a80b1e9d488048dad713db226c0dd9affbbbcdfb",
+      "sha256": "7360ea86f9a3df23695a8455e4cea5d81fac380adf4e85d2a2cd254a36f77bd4",
+      "bytes": 122009,
+      "local_path": "piano/n06.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "n01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/schumann_kinderszenen/ee929c1556bc937fe1ea7303cac4476e37caa4d1/MS3/n01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a083d5a4ae28a798c9ba164550634575b1027ea0",
+      "sha256": "a429734372753b7447e95c7cf8fc290da5d506c66f7ead355c4245ca0eaf4bc7",
+      "bytes": 105390,
+      "local_path": "piano/n01.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K075",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K075.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2c7a50b8392d96e7793541d5cd989e0884d95ea2",
+      "sha256": "000d7921b87368aabb3798e24d845c257e3460caa701e04168c76a431dff3140",
+      "bytes": 156309,
+      "local_path": "piano/K075.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K051",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K051.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bb52927d394d23512a22373a4e82656b2b0c1278",
+      "sha256": "1bf3982fd79c7e96019358e4d900b7a4cb5e70926fbaa5b06238b306e120346c",
+      "bytes": 332692,
+      "local_path": "piano/K051.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6118156",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/6_Lieder%2C_Op.26/4_Fr%C3%BChes_Sterben/lc6118156.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "038cbc480f9894139df8ef38393f5ab8571f02ca",
+      "sha256": "a1e27af97a766bcc51a46e5bfe4656d155162715f3f36542874abe7cb3fc075d",
+      "bytes": 5752,
+      "local_path": "vocal/lc6118156.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5987806",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hensel%2C_Fanny/6_Lieder%2C_Op.7/2_Erwin/lc5987806.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a5060e6e79201bb572d9c3d76a99b2f1a7a43466",
+      "sha256": "28500be823a4c60177e8e457fbfebbb186fb31758fe456c27f037ab4fa3565b9",
+      "bytes": 5611,
+      "local_path": "vocal/lc5987806.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6834411",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/_/Himmelsfunken%2C_D.651/lc6834411.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "435162311833bca6a1c59853afe207144a2a08ca",
+      "sha256": "2289a91088bc2d2f8d4121b6ff6f855e3b4e862156470fa3f54f522a6e482bd2",
+      "bytes": 5541,
+      "local_path": "vocal/lc6834411.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5118522",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Franz%2C_Robert/6_Ges%C3%A4nge%2C_Op.14/6_Frage_nicht/lc5118522.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7df4f60967be11ccd7c30103e0ede13392f53bd3",
+      "sha256": "5d1458c34b230bfc3d3067892324cba7a98e4ce4f0fffaac4dbaa8fc4ca3e17a",
+      "bytes": 9413,
+      "local_path": "vocal/lc5118522.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6480111",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cellier%2C_Alfred/_/Oh%21_Woman%2C_Sweet_Woman/lc6480111.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "831caa4b225dbaf2988420d34d294c1b39d4e7c8",
+      "sha256": "93e35bb4bec44ed03fca7cb3195440726955d08e7dbf4bc5ae9324b35a823b78",
+      "bytes": 12812,
+      "local_path": "vocal/lc6480111.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6608395",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gonzaga%2C_Chiquinha/_/A_mulatinha/lc6608395.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4a95521b513d141c316d18ec9b5a666e7ac573c7",
+      "sha256": "6272ef33093571c45cb4786c81bf723e06f27000fa56c2fcd84d57db27052e5e",
+      "bytes": 7772,
+      "local_path": "vocal/lc6608395.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n21swv302_Ein_Kind_ist_uns_geboren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n21swv302_Ein_Kind_ist_uns_geboren.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e66fc743474e5c51848852b2cc0df7c568438532",
+      "sha256": "1c01bf1c3fe7841e380772a7ead900b10622fec4c61c191370f7ce91d5f84353",
+      "bytes": 533093,
+      "local_path": "chamber/op08n21swv302_Ein_Kind_ist_uns_geboren.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c14n01_gravement",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c14n01_gravement.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "340545241aa23d6a096b5b452e2d14db141cf4e7",
+      "sha256": "911987102ef89aefbf545ca7d65b2372697f8403558e2383ad5683492d1a55c9",
+      "bytes": 142456,
+      "local_path": "chamber/c14n01_gravement.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n19swv324_Ich_bin_die_Auferstehung",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n19swv324_Ich_bin_die_Auferstehung.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8ec1243357d03e880b041cae5834c8ec0bf28f00",
+      "sha256": "c7e42eeff924722cfdc94dc834c04f49b5db12f3b8a2b8740167ba0684a9f39e",
+      "bytes": 420574,
+      "local_path": "chamber/op09n19swv324_Ich_bin_die_Auferstehung.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c10n03_plainte",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c10n03_plainte.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5e7788ff2c8d2f5bfdb8fa5ae35e1775d84a7e72",
+      "sha256": "d9c209d65af4ff7ac8192c54ed44980d387d768629d413fa8326133ba1477832",
+      "bytes": 235167,
+      "local_path": "chamber/c10n03_plainte.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n20swv325_Die_Seele_Christi_heilige_mich",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n20swv325_Die_Seele_Christi_heilige_mich.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "356706ff66b531e1e83806e6cfabc00690125e83",
+      "sha256": "fe3cc543327836c5a44aafd7e1caa72ff5f9c45fc33deaad530fcf6ef9bdd163",
+      "bytes": 394875,
+      "local_path": "chamber/op09n20swv325_Die_Seele_Christi_heilige_mich.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n11swv292_Der_Herr_schauet_vom_Himmel_auf_der_Menschen_Kinder",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n11swv292_Der_Herr_schauet_vom_Himmel_auf_der_Menschen_Kinder.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "651d902bd17231e8e212fa7b2b7a3110ac9bdfc9",
+      "sha256": "4aaf6d8d48ed837bc2ae4197f67b5b1559f5c04af4642559dc5277f78f49aa32",
+      "bytes": 207096,
+      "local_path": "chamber/op08n11swv292_Der_Herr_schauet_vom_Himmel_auf_der_Menschen_Kinder.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op08n16swv297_O_Herr_hilf",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n16swv297_O_Herr_hilf.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2704cce8e3aecacae32f2a36edf3e25b07acfc78",
+      "sha256": "3781444cbd378a63af6ebcdad5fab8c2fecc3cb8e3b3b3533d21fbd4fc71cb06",
+      "bytes": 252072,
+      "local_path": "part/op08n16swv297_O_Herr_hilf.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c12n02_badinage",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c12n02_badinage.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c05629deb6b307b6f00f13bea5c35827373c4e03",
+      "sha256": "118410caa936e2d37a1b418de9f6a78c4d1198ac690a8457af7ec380506409e7",
+      "bytes": 282380,
+      "local_path": "part/c12n02_badinage.mscx"
+    },
+    {
+      "group": "part",
+      "id": "parnasse_05",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/parnasse_05.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c80e2d1c41260b738264ed9a3cb93f5308243605",
+      "sha256": "eedbb88301e264040364289a6bcb1adc5bb7cc9e1edc92ff7bf90d80b3069883",
+      "bytes": 210644,
+      "local_path": "part/parnasse_05.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op08n19swv300_Himmel_und_Erde_vergehen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n19swv300_Himmel_und_Erde_vergehen.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b30d3a2e96405091806ba41ef66e73c9b40d34a8",
+      "sha256": "1612e2d01e71e24c68e97e333e13e57d2d89ea4f3a62f64c32ba9abc95c152cf",
+      "bytes": 176928,
+      "local_path": "part/op08n19swv300_Himmel_und_Erde_vergehen.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c08n07_air",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n07_air.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a2b07847d37e2e79a286daa99847b45aed41e476",
+      "sha256": "c1ec2a3199f6c78aa525d82034bb02fb8182497541725b3e558ae97120c398ba",
+      "bytes": 98880,
+      "local_path": "part/c08n07_air.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c09n04_Lejene",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c09n04_Lejene.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2d72c70d2e6c7597ee51a151a5324924950545b0",
+      "sha256": "6216f81e07f3b556be9cb5f8475cfb0d5c6e9c88c63c443892155c00cec2ac69",
+      "bytes": 161895,
+      "local_path": "part/c09n04_Lejene.mscx"
+    }
+  ]
+}

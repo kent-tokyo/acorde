@@ -11,13 +11,13 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36 and v37 failed their frozen runs and are
-now development data. The v37 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
-87 pages against Verovio 6.4.1's 105, and every pitch matched (two inputs differ only in durations the shared input
-writes inconsistently or rounds), but the per-page review failed gate 3: in Debussy's "Ondine" long slurs under the
-lowest staff ran through the pedal marks.
-See [the v37 protocol](../benchmarks/print/parity-holdout-protocol-v37.json) and
-[its evaluation](archive/print-parity-holdout-v37-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37 and v38 failed their frozen runs and are
+now development data. The v38 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
+82 pages against Verovio 6.4.1's 94, and every pitched event matched, but the per-page review failed gate 3: in Franz's
+"Frage nicht" a "cresc." under the voice was set over a melisma line and a lyric hyphen.
+See [the v38 protocol](../benchmarks/print/parity-holdout-protocol-v38.json) and
+[its evaluation](archive/print-parity-holdout-v38-evaluation.json); earlier failed runs are in
+[v37](archive/print-parity-holdout-v37-evaluation.json),
 [v36](archive/print-parity-holdout-v36-evaluation.json),
 [v35](archive/print-parity-holdout-v35-evaluation.json),
 [v34](archive/print-parity-holdout-v34-evaluation.json),
