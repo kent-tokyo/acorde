@@ -10161,6 +10161,59 @@ fn same_row_slur_geometry(
                 (true, false) => a1 = a2,
                 _ => {}
             }
+            // A slur running on from a grace note past its principal note
+            // starts beside the principal's stem. When that stem points
+            // toward the slur, the curve cannot clear its tip from the grace
+            // head without a spike: the end leaves below the stem tip instead.
+            let side = if above { -1.0 } else { 1.0 };
+            let grace_at = |addr: &acorde_layout::NoteAddr| {
+                score
+                    .parts
+                    .get(addr.part)
+                    .and_then(|p| p.staves.get(addr.staff))
+                    .and_then(|s| s.measures.get(addr.measure))
+                    .and_then(|m| m.voices.get(addr.voice))
+                    .and_then(|v| v.get(addr.note))
+                    .is_some_and(|note| note.is_grace)
+            };
+            let clear_principal = |anchor: &mut f32, x: f32, key: NoteKey| {
+                if let Some(&(px, _, stem_up, _)) = points.get(&key)
+                    && stem_up == above
+                    && (px - x).abs() <= 2.0 * space
+                    && let Some(tip) = beam_tip_points.get(&key)
+                {
+                    let clearance = tip + offset + side * 0.5 * space;
+                    *anchor = if above {
+                        anchor.min(clearance)
+                    } else {
+                        anchor.max(clearance)
+                    };
+                }
+            };
+            let same_voice = start.part == end.part
+                && start.staff == end.staff
+                && start.measure == end.measure
+                && start.voice == end.voice;
+            if same_voice && grace_at(start) && end.note > start.note + 1 {
+                clear_principal(
+                    &mut a1,
+                    x1,
+                    (
+                        start.part,
+                        start.staff,
+                        start.measure,
+                        start.voice,
+                        start.note + 1,
+                    ),
+                );
+            }
+            if same_voice && grace_at(end) && end.note > start.note + 1 {
+                clear_principal(
+                    &mut a2,
+                    x2,
+                    (end.part, end.staff, end.measure, end.voice, end.note - 1),
+                );
+            }
         }
         (a1, a2)
     };

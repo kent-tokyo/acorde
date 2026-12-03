@@ -5280,3 +5280,56 @@ fn measure_text_does_not_move_sideways_into_the_next_bar() {
     }
     assert!(rits > 0, "the rit. marks are drawn");
 }
+
+#[test]
+fn slur_from_a_grace_note_passes_under_its_principals_stem_without_a_spike() {
+    // Couperin, Concert Royal no. 4, Sarabande, bar 9 (v41 print holdout): a slur below
+    // the notes from a grace note to a later sixteenth had to clear the down-stem of the
+    // grace note's principal, standing right beside its start, and dived several spaces.
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/grace_slur_past_principal_stem.musicxml"
+    ))
+    .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse().unwrap())
+        .collect();
+    let space = (lines[0] - lines[1]).abs();
+    let stem_tip = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-stem"))
+        .map(|n| {
+            let y1: f32 = n.attribute("y1").unwrap().parse().unwrap();
+            let y2: f32 = n.attribute("y2").unwrap().parse().unwrap();
+            y1.max(y2)
+        })
+        .fold(f32::MIN, f32::max);
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("data-start-note-addr") == Some("0:0:0:0:1"))
+        .unwrap();
+    let path = slur
+        .descendants()
+        .find(|n| n.has_tag_name("path"))
+        .unwrap()
+        .attribute("d")
+        .unwrap();
+    let numbers: Vec<f32> = path
+        .split([' ', ','])
+        .filter_map(|s| s.parse().ok())
+        .collect();
+    let (start_y, control_y, end_y) = (numbers[1], numbers[3], numbers[5]);
+    let apex = 0.25 * start_y + 0.5 * control_y + 0.25 * end_y;
+    assert!(
+        apex > stem_tip,
+        "the slur at {apex} must pass under the stems ending at {stem_tip}"
+    );
+    assert!(
+        apex - stem_tip < 2.0 * space,
+        "the slur dives to {apex}, {} spaces under the stems ending at {stem_tip}",
+        (apex - stem_tip) / space
+    );
+}

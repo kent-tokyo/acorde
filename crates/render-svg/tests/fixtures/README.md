@@ -69,3 +69,9 @@ upstream source). A tie and a slur carried over a system break in a voice
 written in the octave-transposing treble clef: the shape of Schütz's "Eins
 bitte ich vom Herren", where the continued slur was drawn through the clef's
 "8".
+
+`grace_slur_past_principal_stem.musicxml` was written for these tests (no
+upstream source). A slur below the notes starts on a grace note and runs past
+its principal note, whose stem points down toward the slur: the shape of
+Couperin's Concert Royal no. 4, Sarabande, bar 9, where the slur dived several
+spaces below the staff to clear that stem from the grace note's head.

@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "4f24aba0be96f8ff7fdcf08a1a7893c66b56d820a90aa7238534aa943989923e",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "op08n06",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/f228006fcd8696c809cfc8e701ed215cec3d07f1/MS3/op08n06.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "95a617bce6237aa4c6c8bec4c3a89e317bd904da",
+      "sha256": "090f9dd8cc8d258261fee47b0481fceacd711cab4b1c9249cd7f8e20cc0ce072",
+      "bytes": 425871,
+      "local_path": "piano/op08n06.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op08n07",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/f228006fcd8696c809cfc8e701ed215cec3d07f1/MS3/op08n07.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8500b4e7e47fdc7b0fbf40924c89254fa347a16a",
+      "sha256": "8b64d7de50c5f027fc7660a45e2f6078a8fd447b3b90c5ce6aa12f424b554a0e",
+      "bytes": 234967,
+      "local_path": "piano/op08n07.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l123-11_preludes_tierces",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-11_preludes_tierces.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "51452be6342b0084919cf1c5debf86225c806d81",
+      "sha256": "a262b1f5893f8657fa4fa9aef739da60e95a8c060eabe71c610fe8c4fe549ba7",
+      "bytes": 617176,
+      "local_path": "piano/l123-11_preludes_tierces.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l123-06_preludes_general",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-06_preludes_general.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "300b96daf63be8006770b75978f7f9fbcb0d5158",
+      "sha256": "6617ef27e21c3efa88a048a6bb4b33469f88d668ac26acc3dbd79da3e4737c1c",
+      "bytes": 572942,
+      "local_path": "piano/l123-06_preludes_general.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K281-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K281-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9a5d2eba5eec6da7262046b38df3b916365692c5",
+      "sha256": "bd84b4184e2b991a6f5f16cbbe8a96bcd84a1248a24977c6843f1c6f5403f8bd",
+      "bytes": 401681,
+      "local_path": "piano/K281-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K281-1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K281-1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c50d15c86a8a2ec2fddd2cd534b778088c6c6dd6",
+      "sha256": "525b66ab51b43613d2509cdfa97401ed10b76c3274b13f936bb4608ae99a66fc",
+      "bytes": 573600,
+      "local_path": "piano/K281-1.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6259569",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faisst%2C_Clara_Mathilda/5_Lieder%2C_Op.6/4_Jugend/lc6259569.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "214380a1944a168fdff03858c346aa267b34738e",
+      "sha256": "51ffb94d4162df51381e3e7842421e1cbe64b11829c2990f8ff00abc4fefd373",
+      "bytes": 9626,
+      "local_path": "vocal/lc6259569.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc28789279",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/_/Im_Gegenw%C3%A4rtigen_Vergangenes%2C_D.710/lc28789279.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d52f7c529d553e104e52523312c42c911e2fe7c6",
+      "sha256": "f9621ebe1cdfdcd9af7ea7c6d8bf3dcd7f1e9042d720ca4ca4053652a66c2897",
+      "bytes": 78759,
+      "local_path": "vocal/lc28789279.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6210474",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Parry%2C_Hubert/_/There_rolls_the_deep/lc6210474.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "72288290df1cc35e35b3c01a92bf5e95667e2936",
+      "sha256": "3f5a7b129d6bdc1493fa20c71c13099139c9d9b4457b2798890e11d23e17ac9c",
+      "bytes": 15974,
+      "local_path": "vocal/lc6210474.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6257518",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bridge%2C_Frank/_/Fair_Daffodils%2C_H.51/lc6257518.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "08be0338660eb013a4977467060bd97e51fc0226",
+      "sha256": "769d7bd712fde6eaac03c20e2f4cf0cf8ee06bee449494c0d3ce19c9bd896efc",
+      "bytes": 14066,
+      "local_path": "vocal/lc6257518.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29749511",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Berg%2C_Alban/7_fr%C3%BChe_Lieder/1_Nacht/lc29749511.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d76067a4043fac07a91da18a12ef5ce08fc55662",
+      "sha256": "4007896a47bacabe72c0cae6a9a0148b8cef2aa08805542e5ad60f5be4ff8f9b",
+      "bytes": 35902,
+      "local_path": "vocal/lc29749511.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5712149",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/Les_Heures/3_L%E2%80%99Heure_de_Pourpre/lc5712149.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cfb05fb6596f134196636cd6c89954c72a4ba97c",
+      "sha256": "9a34ac93504c6e8db32bc64a578f3bec04e08221e005dbc5470b09591a71ebfe",
+      "bytes": 18021,
+      "local_path": "vocal/lc5712149.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "c14n04_fuguete",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c14n04_fuguete.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "30a78be7681eb692d2643492f55dc3fd16308d9e",
+      "sha256": "fadc17903a6ff80dda7b2438c786ef5a2f2cd54b192d50d907f763996f5e74fb",
+      "bytes": 342475,
+      "local_path": "chamber/c14n04_fuguete.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n09swv314_Verbum_caro_factum",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n09swv314_Verbum_caro_factum.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7c079925811a7fc217dd9195085dc8209aef757e",
+      "sha256": "afafd5894dd5c833b8a77c38642b12c380bf847bc63ad0b84bcbd35ed79d7ff0",
+      "bytes": 342696,
+      "local_path": "chamber/op09n09swv314_Verbum_caro_factum.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n01swv282_Eile_mich__Gott__zu_erretten",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n01swv282_Eile_mich%2C_Gott%2C_zu_erretten.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6df8aebcfde58c91e2145c5ac0329d8fe424eeed",
+      "sha256": "df25c449a88bd87b78447ef66350544f5dc79e57e9480661e801f06d71429331",
+      "bytes": 123739,
+      "local_path": "chamber/op08n01swv282_Eile_mich__Gott__zu_erretten.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c11n02_allemande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c11n02_allemande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "3edc427ac718adc0f6602bf8ab107f6367b2c78f",
+      "sha256": "933ab07be18802af51b7f83133b67fa557ffa8453579aa364461f3dc2c23c916",
+      "bytes": 199791,
+      "local_path": "chamber/c11n02_allemande.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n10swv291_Schaffe_in_mir__Gott__ein_reines_Herz",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n10swv291_Schaffe_in_mir%2C_Gott%2C_ein_reines_Herz.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "98e450a4fcb701f7e24742f9e86ab0256d259045",
+      "sha256": "cf383db93bcc58fc7c1aa80c9e53640a69e7ce86763e410df4c12032f395bc5d",
+      "bytes": 186956,
+      "local_path": "chamber/op08n10swv291_Schaffe_in_mir__Gott__ein_reines_Herz.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n28swv333_Sei_gegr__et__Maria",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n28swv333_Sei_gegr%C3%BC%C3%9Fet%2C_Maria.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "669f56f646f04b897b64f3d0e6009f1fb6ed6ca8",
+      "sha256": "5e3a08e10eedcf3d168be3881ffbd47b9b43ec9b6488f47a92b3847d56490124",
+      "bytes": 668787,
+      "local_path": "chamber/op09n28swv333_Sei_gegr__et__Maria.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c01n05_gigue",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c01n05_gigue.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "37dde67aef158c7f4d0ab304c03ea3d8a3b7037a",
+      "sha256": "4d13ace253f1fe55439cd61c37754bab33182dc9b97b3a4df1f8b57f2cca4967",
+      "bytes": 173634,
+      "local_path": "part/c01n05_gigue.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op08n06swv287_O_lieber_Herre_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n06swv287_O_lieber_Herre_Gott.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1d40a5a2c93872cd7aa1b980e80085cd077cba18",
+      "sha256": "024f5df5a8e74a410591885dbbb5abfe9b56431af61991d156840fae7236810e",
+      "bytes": 263199,
+      "local_path": "part/op08n06swv287_O_lieber_Herre_Gott.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c04n05_sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c04n05_sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bfc59899bb120cb49cedd6c898a1d5da9658bd6c",
+      "sha256": "30dfb75ed77c71cbf85c74d20f6dc35242fab682ae765e56b73c1c5118c0fe35",
+      "bytes": 98263,
+      "local_path": "part/c04n05_sarabande.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c08n03_air",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n03_air.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7f29d3027b99264fe35bfe9c85c4c8c681e9fdb6",
+      "sha256": "a1c7cfe334f3a5466a10499cb0dee64f1998cc43e61f349253e815e3f8c1c745",
+      "bytes": 120524,
+      "local_path": "part/c08n03_air.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n31swv336_Quemadmodum_desiderat_cervus",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n31swv336_Quemadmodum_desiderat_cervus.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "eb7e9f4576a0b53f4997847a8588419aaaf7797d",
+      "sha256": "c2b3b7c42c03a6d95f8945631d7a57e2ebe857d630336b33881aa69541c9ac21",
+      "bytes": 1033924,
+      "local_path": "part/op09n31swv336_Quemadmodum_desiderat_cervus.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c02n04_air_contrefugue",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c02n04_air_contrefugue.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "cfb531850be4eb4e55e9b0ee915be31235822627",
+      "sha256": "5bdeed4f19550e2a4a7fba3a6f053f3e797c7178e9da5d4c3d8b65ad93f77a62",
+      "bytes": 306892,
+      "local_path": "part/c02n04_air_contrefugue.mscx"
+    }
+  ]
+}
