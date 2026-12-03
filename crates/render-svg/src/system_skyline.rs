@@ -343,7 +343,7 @@ pub(crate) fn row_skylines(
             let row = system.system_index;
             let g = geometry.get(row).ok_or(Error::InvalidGeneratedGeometry)?;
             let top = (page_offset + system.top_mm) * 4.0 + g.top_u * SPACE;
-            let staves = crate::render::print_staff_offsets(score, &g.gaps_u);
+            let staves = crate::render::print_staff_offsets(score, &g.gaps_u, &g.hidden);
             let (_, offset, height) = staves.last().ok_or(Error::InvalidGeneratedGeometry)?;
             spans.push((row, top, top + (offset + height) * SPACE));
             for &m in &system.measure_indices {

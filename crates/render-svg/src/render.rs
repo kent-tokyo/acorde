@@ -38,6 +38,7 @@ pub(crate) const LYRIC_FONT_SIZE_U: f32 = 1.6;
 pub(crate) const PRINT_LYRIC_FONT_SIZE_U: f32 = 1.9;
 thread_local! {
     static MEASURED_MEASURE_LIMIT_U: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
+    static CONDENSE_EMPTY_STAVES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Each drawn bar's shared beat grid, `(part, measure) -> [(beat, x)]`, from every staff
     /// of its part. A staff with no notes of its own in a bar (its music written across from
     /// the other staff) places its timed text on this grid.
@@ -87,6 +88,52 @@ impl Drop for MeasuredMeasureLimitScope {
     fn drop(&mut self) {
         MEASURED_MEASURE_LIMIT_U.with(|cell| cell.set(self.0));
     }
+}
+
+/// While alive, measured print condenses systems: a cutaway staff that a system leaves
+/// empty gives up its vertical slot instead of keeping it, as in opera and choral scores
+/// printed with empty staves hidden.
+pub(crate) struct CondenseEmptyStavesScope(bool);
+
+impl CondenseEmptyStavesScope {
+    pub(crate) fn new() -> Self {
+        Self(CONDENSE_EMPTY_STAVES.with(|cell| cell.replace(true)))
+    }
+}
+
+impl Drop for CondenseEmptyStavesScope {
+    fn drop(&mut self) {
+        CONDENSE_EMPTY_STAVES.with(|cell| cell.set(self.0));
+    }
+}
+
+pub(crate) fn condense_empty_staves() -> bool {
+    CONDENSE_EMPTY_STAVES.with(std::cell::Cell::get)
+}
+
+/// Per staff reference, whether a condensed system drops it: an empty cutaway staff.
+/// One staff always stays, so a system of rests keeps its first staff.
+pub(crate) fn row_hidden_staves(
+    score: &Score,
+    refs: &[(usize, usize)],
+    measure_indices: &[usize],
+) -> Vec<bool> {
+    if !condense_empty_staves() {
+        return vec![false; refs.len()];
+    }
+    let mut hidden: Vec<bool> = refs
+        .iter()
+        .map(|&(p, s)| {
+            let staff = &score.parts[p].staves[s];
+            staff.presentation.cutaway && !staff_has_visible_content(staff, measure_indices)
+        })
+        .collect();
+    if hidden.iter().all(|&h| h)
+        && let Some(first) = hidden.first_mut()
+    {
+        *first = false;
+    }
+    hidden
 }
 
 fn measured_measure_limit_u() -> Option<f32> {
@@ -202,6 +249,8 @@ pub(crate) struct MeasuredRowGeometry {
     pub gaps_u: Vec<f32>,
     pub minimum_gaps_u: Vec<f32>,
     pub lyric_baselines_u: Vec<f32>,
+    /// Staves a condensed system leaves out (see `CondenseEmptyStavesScope`).
+    pub hidden: Vec<bool>,
 }
 
 pub(crate) fn measured_row_geometry(
@@ -224,14 +273,39 @@ pub(crate) fn measured_row_geometry(
                 .collect();
         }
     }
+    let all_refs = collect_staff_refs(&selected);
+    let hidden = row_hidden_staves(score, &all_refs, &row.measure_indices);
+    let lyric_baselines_u = all_refs
+        .iter()
+        .map(|&(p, s)| staff_lyric_baseline_u(&selected.parts[p].staves[s]).0)
+        .collect();
+    // A condensed system measures only the staves it keeps; a dropped staff has no
+    // height and no gap of its own.
+    for (&(p, s), &drop) in all_refs.iter().zip(&hidden) {
+        if drop {
+            selected.parts[p].staves[s].presentation.visible = false;
+        }
+    }
     let logical = acorde_layout::compute_layout(&selected, &acorde_layout::LayoutConfig::default());
     // Final per-staff ink reservations grow only the gap that needs room. A
     // score-wide hairpin maximum would unnecessarily enlarge every other gap.
-    let gaps_u = required_lyric_staff_gaps(&selected, 6.0);
+    let kept_gaps_u = required_lyric_staff_gaps(&selected, 6.0);
     let refs = collect_staff_refs(&selected);
     if refs.is_empty() {
         return Err(RenderError::EmptyScore);
     }
+    // The gap after each staff of the full list: a kept staff followed by another
+    // kept staff keeps the gap measured between them; every other gap is empty.
+    let mut kept = kept_gaps_u.iter().copied();
+    let gaps_u: Vec<f32> = (0..hidden.len().saturating_sub(1))
+        .map(|index| {
+            if hidden[index] || hidden[index + 1..].iter().all(|&drop| drop) {
+                0.0
+            } else {
+                kept.next().unwrap_or(0.0)
+            }
+        })
+        .collect();
     let top_u = content_margins(&selected, &logical, &refs[..1]).0;
     let bottom_u = content_margins(&selected, &logical, &refs[refs.len() - 1..]).1;
     let system_u = refs
@@ -239,10 +313,6 @@ pub(crate) fn measured_row_geometry(
         .map(|&(p, s)| staff_height_u(score, p, s))
         .sum::<f32>()
         + gaps_u.iter().sum::<f32>();
-    let lyric_baselines_u = refs
-        .iter()
-        .map(|&(p, s)| staff_lyric_baseline_u(&selected.parts[p].staves[s]).0)
-        .collect();
     Ok(MeasuredRowGeometry {
         top_u,
         system_u,
@@ -250,6 +320,7 @@ pub(crate) fn measured_row_geometry(
         minimum_gaps_u: gaps_u.clone(),
         gaps_u,
         lyric_baselines_u,
+        hidden,
     })
 }
 
@@ -636,14 +707,22 @@ pub(crate) fn print_row_metrics(
     Ok((top, system, bottom))
 }
 
-pub(crate) fn print_staff_offsets(score: &Score, staff_gaps: &[f32]) -> Vec<(usize, f32, f32)> {
+pub(crate) fn print_staff_offsets(
+    score: &Score,
+    staff_gaps: &[f32],
+    hidden: &[bool],
+) -> Vec<(usize, f32, f32)> {
     let mut offset = 0.0;
     let staff_refs = collect_staff_refs(score);
     staff_refs
         .into_iter()
         .enumerate()
         .map(|(index, (part, staff))| {
-            let height = staff_height_u(score, part, staff);
+            let height = if hidden.get(index).copied().unwrap_or(false) {
+                0.0
+            } else {
+                staff_height_u(score, part, staff)
+            };
             let result = (part, offset, height);
             offset += height + staff_gaps.get(index).copied().unwrap_or(0.0);
             result
@@ -840,7 +919,11 @@ pub(crate) fn build_svg_with_metadata_placement(
                 rows.len() != layout.rows.len()
                     || rows.iter().any(|gaps| {
                         gaps.len() != staff_refs.len().saturating_sub(1)
-                            || gaps.iter().any(|gap| !gap.is_finite() || *gap <= 0.0)
+                            || gaps.iter().any(|gap| {
+                                !gap.is_finite()
+                                    || *gap < 0.0
+                                    || (*gap == 0.0 && !condense_empty_staves())
+                            })
                     })
             })
             || placement.row_lyric_baselines_u.is_some_and(|rows| {
@@ -1189,6 +1272,12 @@ pub(crate) fn build_svg_with_metadata_placement(
                     .and_then(|gaps| gaps.get(index))
                     .copied()
                     .unwrap_or(staff_gap);
+                // A staff a condensed system leaves out gives up its slot.
+                let staff_height = if condense_empty_staves() && !row_staff_visible[index] {
+                    0.0
+                } else {
+                    staff_height
+                };
                 y += (staff_height + gap) * space;
             }
         }

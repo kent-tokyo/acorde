@@ -221,7 +221,9 @@ pub(crate) fn resolve(
             row_widths[row] = page.content_width_mm * 4.0;
             let g = old.get(row).ok_or(Error::InvalidGeneratedGeometry)?;
             let top = (page_offset + system.top_mm) * 4.0 + g.top_u * SPACE;
-            for (_, offset, height) in crate::render::print_staff_offsets(score, &g.gaps_u) {
+            for (_, offset, height) in
+                crate::render::print_staff_offsets(score, &g.gaps_u, &g.hidden)
+            {
                 tops[row].push(top + offset * SPACE);
                 bottoms[row].push(top + (offset + height) * SPACE);
             }

@@ -628,7 +628,8 @@ pub enum PaperSize {
 }
 
 impl PaperSize {
-    fn dimensions_mm(self) -> (f32, f32) {
+    /// Portrait `(width, height)` of the paper in millimetres.
+    pub fn dimensions_mm(self) -> (f32, f32) {
         match self {
             Self::A4 => (210.0, 297.0),
             Self::Letter => (215.9, 279.4),

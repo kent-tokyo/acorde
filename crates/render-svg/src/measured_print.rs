@@ -219,16 +219,56 @@ fn engrave_print_pages_with(
     let gap = crate::render::required_hairpin_staff_gap(render_score, &logical, base_gap);
     let gaps = crate::render::required_lyric_staff_gaps(render_score, gap);
     let (top, system, bottom) = crate::render::print_row_metrics(render_score, &logical, &gaps)?;
-    let measurements = PrintMeasurements {
+    let mut measurements = PrintMeasurements {
         measures,
         headers_mm,
         system_height_mm: (top + system + bottom) * 1.8 + 0.001,
+    };
+    // A system of every staff taller than the page (an opera scene of many roles)
+    // is printed condensed: each system leaves out the staves it has nothing for,
+    // as such scores are published. Each staff becomes a cutaway staff whose empty
+    // systems give up their slot.
+    let (paper_width_mm, paper_height_mm) = config.paper_size.dimensions_mm();
+    let page_height_mm = if matches!(
+        config.orientation,
+        acorde_layout::PageOrientation::Landscape
+    ) {
+        paper_width_mm
+    } else {
+        paper_height_mm
+    } - ink_config.margin_top_mm
+        - ink_config.margin_bottom_mm
+        - config.safe_top_mm
+        - config.safe_bottom_mm;
+    let condensed;
+    let _condense_scope;
+    let condense = measurements.system_height_mm > page_height_mm;
+    let render_score = if condense {
+        let mut copy = render_score.clone();
+        for staff in copy.parts.iter_mut().flat_map(|part| &mut part.staves) {
+            staff.presentation.cutaway = true;
+        }
+        condensed = copy;
+        _condense_scope = crate::render::CondenseEmptyStavesScope::new();
+        measurements.system_height_mm = page_height_mm;
+        &condensed
+    } else {
+        render_score
     };
     // Page starts are discovered after pagination. Remember every start seen so
     // far and reserve its inset in the next break pass. The set only grows, so
     // changing page boundaries cannot cycle indefinitely; old starts may be
     // conservatively narrower in the solver even if they move within a page.
     let mut page_starts = std::collections::BTreeSet::new();
+    // A condensed system's staves change from system to system, so every system
+    // names its parts: each may start a row with the label lane, and parts without
+    // an abbreviation keep their full name.
+    let repeated_row_inset_mm = if condense {
+        page_starts.extend(1..render_score.measure_count());
+        repeated_row_inset_mm.max(first_row_inset_mm)
+    } else {
+        repeated_row_inset_mm
+    };
     // Geometry depends only on the score and the row's physical measures.
     // Page-start discovery can revisit the same rows many times.
     let mut geometry_cache: std::collections::HashMap<
@@ -352,7 +392,12 @@ fn engrave_print_pages_with(
                 .collect::<Vec<_>>();
             let mut system_insets_mm = vec![0.0; rows.len()];
             for page in &layout.pages {
-                if let Some(system) = page.systems.first() {
+                let labelled = if condense {
+                    &page.systems[..]
+                } else {
+                    &page.systems[..page.systems.len().min(1)]
+                };
+                for system in labelled {
                     let row = system.system_index;
                     let inset = if row == 0 {
                         first_row_inset_mm

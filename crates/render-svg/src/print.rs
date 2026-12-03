@@ -357,7 +357,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
                 .max(1),
             interactive: false,
         };
-        let staff_offsets = render::print_staff_offsets(score, &staff_gaps);
+        let staff_offsets = render::print_staff_offsets(score, &staff_gaps, &[]);
         let config = SvgRenderConfig::new(options)
             .with_staff_gap(staff_gap)
             .with_staff_gaps(staff_gaps.clone())
@@ -519,14 +519,37 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             }
         }
         svg.push_str("</g>");
-        let measured_staff_offsets = measured_geometry
-            .as_ref()
-            .and_then(|rows| {
-                page.systems
-                    .first()
-                    .and_then(|system| rows.get(system.system_index))
+        // Part labels stand at the page's first system, or at every system of a
+        // condensed score, beside the staves that system keeps.
+        let labelled = if render::condense_empty_staves() {
+            page.systems.len()
+        } else {
+            1
+        };
+        let label_rows: Vec<LabelRow> = page
+            .systems
+            .iter()
+            .take(labelled)
+            .map(|system| {
+                let offsets = measured_geometry
+                    .as_ref()
+                    .and_then(|rows| rows.get(system.system_index))
+                    .map_or_else(
+                        || staff_offsets.clone(),
+                        |row| {
+                            render::print_staff_offsets(score, &row.gaps_u, &row.hidden)
+                                .into_iter()
+                                .enumerate()
+                                .filter(|(index, _)| {
+                                    !row.hidden.get(*index).copied().unwrap_or(false)
+                                })
+                                .map(|(_, offset)| offset)
+                                .collect()
+                        },
+                    );
+                (system.system_index, offsets)
             })
-            .map(|row| render::print_staff_offsets(score, &row.gaps_u));
+            .collect();
         write_publication(
             &mut svg,
             page,
@@ -534,7 +557,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             offset * PX_PER_MM,
             &row_tops_px,
             space_px,
-            measured_staff_offsets.as_ref().unwrap_or(&staff_offsets),
+            &label_rows,
             measured_label_width_mm,
             system_insets_mm,
         );
@@ -614,6 +637,9 @@ fn print_row_width_factors(
         .collect())
 }
 
+/// A labelled system's index and the `(part, offset, height)` of the staves it shows.
+type LabelRow = (usize, Vec<(usize, f32, f32)>);
+
 #[allow(clippy::too_many_arguments)]
 fn write_publication(
     svg: &mut String,
@@ -622,7 +648,7 @@ fn write_publication(
     offset_px: f32,
     row_tops_px: &[f32],
     space_px: f32,
-    staff_offsets: &[(usize, f32, f32)],
+    label_rows: &[LabelRow],
     measured_label_width_mm: Option<f32>,
     system_insets_mm: Option<&[f32]>,
 ) {
@@ -759,9 +785,11 @@ fn write_publication(
             );
         }
     }
-    if let Some(system) = page.systems.first()
-        && let Some(&row_top) = row_tops_px.get(system.system_index)
-    {
+    for (system_index, staff_offsets) in label_rows {
+        let system_index = *system_index;
+        let Some(&row_top) = row_tops_px.get(system_index) else {
+            continue;
+        };
         for label in &page.publication.part_labels {
             let Some((_, first_top, _)) = staff_offsets
                 .iter()
@@ -776,14 +804,17 @@ fn write_publication(
                 continue;
             };
             let first_inset = system_insets_mm
-                .and_then(|insets| insets.get(system.system_index))
+                .and_then(|insets| insets.get(system_index))
                 .copied()
                 .unwrap_or(0.0);
-            let text = if system.system_index > 0 && label.short_name_hidden {
+            let text = if system_index > 0 && label.short_name_hidden {
                 ""
-            } else if system.system_index > 0 && !label.short_name.is_empty() {
+            } else if system_index > 0 && !label.short_name.is_empty() {
                 &label.short_name
-            } else if system.system_index > 0 && render::measured_print_active() {
+            } else if system_index > 0
+                && render::measured_print_active()
+                && !render::condense_empty_staves()
+            {
                 // As in published scores, later systems carry only an authored
                 // abbreviation; without one the full name stays on the first system.
                 ""
