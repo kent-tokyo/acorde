@@ -5511,3 +5511,27 @@ fn a_system_bar_number_does_not_share_a_line_with_the_previous_figures() {
     }
     assert!(numbers > 1);
 }
+
+#[test]
+fn slur_from_a_bass_first_voice_to_a_treble_first_voice_arches_over_the_climb() {
+    // Horrocks, "The Bird and the Rose" bar 1: a slur from a stem-up bass
+    // note to the last of three treble eighths joins the first voice of each
+    // staff. It dipped under the bass beam and rose through the treble
+    // crescendo instead of arching over the climb.
+    let xml = r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>12</divisions><key><fifths>-1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><rest/><duration>24</duration><voice>1</voice><type>half</type><staff>1</staff></note><note><rest/><duration>6</duration><voice>1</voice><type>eighth</type><staff>1</staff></note><direction placement="below"><direction-type><wedge type="crescendo" number="1"/></direction-type><staff>1</staff></direction><note><pitch><step>F</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><beam number="1">begin</beam></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><beam number="1">continue</beam></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><beam number="1">end</beam><notations><slur type="stop" number="1"/></notations></note><backup><duration>48</duration></backup><note><pitch><step>F</step><octave>2</octave></pitch><duration>12</duration><voice>5</voice><type>quarter</type><stem>up</stem><staff>2</staff><notations><slur type="start" number="1"/></notations></note><note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><voice>5</voice><type>eighth</type><stem>down</stem><staff>2</staff><beam number="1">begin</beam></note><note><pitch><step>F</step><octave>3</octave></pitch><duration>6</duration><voice>5</voice><type>eighth</type><stem>down</stem><staff>2</staff><beam number="1">end</beam></note><note><pitch><step>A</step><octave>3</octave></pitch><duration>12</duration><voice>5</voice><type>quarter</type><stem>down</stem><staff>2</staff></note><note><rest/><duration>12</duration><voice>5</voice><type>quarter</type><staff>2</staff></note><direction placement="below"><direction-type><wedge type="stop" number="1"/></direction-type><staff>1</staff></direction></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-slur"))
+        .expect("the slur is drawn");
+    let v: Vec<f32> = slur
+        .attribute("d")
+        .unwrap()
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let (y0, cy, y2) = (v[1], v[3], v[5]);
+    assert!(cy < y0.min(y2), "the slur arches over the climb: {v:?}");
+}

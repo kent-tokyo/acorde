@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Measured print arches a slur climbing from a lower staff to a higher one over
+  the climb also when both ends are the first voice of their staff, instead of
+  hooking under the bass and up through the marks between the staves
+  (Horrocks, "The Bird and the Rose", a v45 print holdout failure).
+- Print parity: the v45 holdout cohort (22 inputs) failed gate 3 in the
+  per-page review. All 22 inputs rendered in 87 pages against Verovio
+  6.4.1's 109, with matching pitches apart from rounded tuplet durations in
+  two Debussy preludes.
 - Measured print starts and ends a slur over another voice's stems when both
   of its ends stand under stems pointing to its side, instead of rising from
   beside its noteheads over them in a spike (W. F. Bach, Keyboard Sonata in D
