@@ -6349,9 +6349,10 @@ fn measured_columns(
                 let mut lane = Vec::new();
                 let mut beat = 0.0;
                 let mut grace_width = 0.0;
+                let mut last_event = None;
                 for (note_index, note) in voice.iter().enumerate() {
                     if note.is_grace {
-                        grace_width += CONSECUTIVE_GRACE_CLEARANCE_U;
+                        grace_width += CONSECUTIVE_GRACE_CLEARANCE_U + grace_accidental_u(note);
                         continue;
                     }
                     if !note.hidden {
@@ -6401,6 +6402,7 @@ fn measured_columns(
                             .cross_staff
                             .as_ref()
                             .map_or(staff_index, |c| c.target_staff);
+                        last_event = Some(events.len());
                         events.push((beat, left, right, part_index, physical_staff));
                         // The renderer can switch between shared and separated
                         // voice alignment. Reserve both possible endpoints so
@@ -6425,6 +6427,15 @@ fn measured_columns(
                     }
                     grace_width = 0.0;
                     beat += note.beats();
+                }
+                // Grace notes that end the measure (a turn or nachschlag after the last
+                // note) stand before the bar line, after that note: reserve their width
+                // on its right side rather than leaving them on top of it.
+                if grace_width > 0.0
+                    && let Some(index) = last_event
+                {
+                    let event: &mut (f64, f32, f32, usize, usize) = &mut events[index];
+                    event.2 += grace_width + GRACE_NOTEHEAD_CLEARANCE_U;
                 }
                 lanes.push((lane, lyrics_cross_barline));
             }
@@ -8419,8 +8430,29 @@ fn grace_note_offset(notes: &[Note], index: usize) -> f32 {
         .iter()
         .position(|note| !note.is_grace)
         .map_or(notes.len(), |position| index + position);
-    let preceding_graces = run_end.saturating_sub(index + 1);
-    -(GRACE_NOTEHEAD_CLEARANCE_U + preceding_graces as f32 * CONSECUTIVE_GRACE_CLEARANCE_U)
+    // Each later grace of the run stands one grace notehead plus its own written
+    // accidental further right.
+    let later: f32 = notes[index + 1..run_end]
+        .iter()
+        .map(|note| CONSECUTIVE_GRACE_CLEARANCE_U + grace_accidental_u(note))
+        .sum();
+    -(GRACE_NOTEHEAD_CLEARANCE_U + later)
+}
+
+/// Width of the accidentals written on a grace note, which stand left of its small
+/// notehead between it and the previous grace.
+fn grace_accidental_u(note: &Note) -> f32 {
+    if note.is_unpitched {
+        return 0.0;
+    }
+    note.pitches
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| {
+            note.accidental_display(*index) != acorde_core::AccidentalDisplay::Auto
+        })
+        .map(|(_, pitch)| glyphs::accidental_width_u(pitch.alter) * GRACE_SCALE + 0.1)
+        .fold(0.0, f32::max)
 }
 
 /// Return the minimum center-to-center separation for simultaneous voice events. The base

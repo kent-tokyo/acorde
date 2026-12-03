@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print sets grace notes that end a measure after its last note,
+  reserving their width and that of their written accidentals, instead of
+  drawing them on top of that note (Bishop, "Home, Sweet Home", a v48 print
+  holdout failure). Grace runs before a note also reserve their accidentals.
+- Print parity: the v48 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 162 pages against Verovio
+  6.4.1's 188, with matching pitches.
 - Measured print keeps an ottava line clear of tuplet digits and brackets on
   its side, also when the tuplet belongs to another voice than the notes the
   ottava starts on (Faltis, "Zeig mir dein wahres Bild", a v47 print holdout
