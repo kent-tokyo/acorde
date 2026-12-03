@@ -31,3 +31,18 @@ Debussy bar, which was drawn through the high noteheads.
 source). "cresc." with a dashed continuation sits under a beamed run that falls
 below the staff: the shape of Handel's "Harmonious Blacksmith" variation 5, bar
 4, where the dashes ran through the noteheads the word had been moved below.
+
+`dashes_beside_upper_lyrics.musicxml` was written for these tests (no upstream
+source). A lower part's "cresc." with a dashed continuation shares its height
+with the upper part's lyrics: the shape of Pergolesi's "Quando corpus
+morietur", bar 14, where the alto's dashes ran over the soprano's hyphen.
+
+`extender_before_other_voice_syllable.musicxml` was written for these tests (no
+upstream source). The second verse's syllable holds over a tie while the staff's
+other voice sings the next second-verse syllable: the shape of an OpenScore
+Lieder song (lc4999332, bar 5), where the melisma line ran through "the".
+
+`label_under_upper_staff_slur.musicxml` was written for these tests (no
+upstream source). A long slur under the upper staff's lower voice sags toward
+the lower staff's chord symbols: the shape of Tchaikovsky's "The Seasons" no. 6,
+bars 84–85, where the slur ran through a harmony label.

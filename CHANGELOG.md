@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Measured print keeps a chord symbol between the staves clear of a slur on
+  the neighbouring staff, moving it within the gap or widening the gap,
+  instead of letting the slur run through it (Tchaikovsky, The Seasons no. 6,
+  a v35 print holdout failure).
+- Measured print ends a melisma line before another voice's syllable of the
+  same verse on the staff (a v35 print holdout failure).
+- Print parity: the v35 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 84 pages against Verovio
+  6.4.1's 99, with clean pitched-event audits.
 - Measured print ends a dashed continuation ("cresc. - - -") before a lyric
   syllable, hyphen or melisma line at its height, instead of running over an
   upper staff's lyrics (Pergolesi, "Quando corpus morietur", a v34 print

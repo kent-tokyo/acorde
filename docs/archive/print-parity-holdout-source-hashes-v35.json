@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "48e9ce4ae815ebd45410aae695f397b27fb3479fd890d23140654479255846f1",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "op42_20",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/rachmaninoff_piano/a73f3246a764215863000357c81309b210a43f15/MS3/op42_20.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f0f6b99a283cb8a836e5b5c0f3196ba92d7571ea",
+      "sha256": "c30ca799ee6267672c8e55e1a04dfb7ad56a8f37af6f72ad74d11178780cc514",
+      "bytes": 377231,
+      "local_path": "piano/op42_20.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op42_12",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/rachmaninoff_piano/a73f3246a764215863000357c81309b210a43f15/MS3/op42_12.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "44dc16115771dc0b65bfc90f808ba88eda3a4b6d",
+      "sha256": "6faaf8610b88b72f3a8021167db2056f2ebed98feebdda939ba12e3530a3dc93",
+      "bytes": 106809,
+      "local_path": "piano/op42_12.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op37a06",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/tchaikovsky_seasons/5af15033c5f9c282f38fcf71234b86349e61e8c3/MS3/op37a06.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f70e1b93a332acae7281a658c9244aad724bc0b4",
+      "sha256": "bbbe625822c1b67fa7efe7dfb5e5de6fad6c57b38aaf3f8e45f9cdcd409353f3",
+      "bytes": 623198,
+      "local_path": "piano/op37a06.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op37a01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/tchaikovsky_seasons/5af15033c5f9c282f38fcf71234b86349e61e8c3/MS3/op37a01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d6c54f89fbd84cc081abd0904100ba5fa086c785",
+      "sha256": "429def7bd3ea09615a6598e5406c152af6ed4c2cd6766deda049b9432b20a8a5",
+      "bytes": 742534,
+      "local_path": "piano/op37a01.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "17op15no2b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/17op15no2b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "34064b5c546b09a1dd800a5b46f8d8d6010d4e78",
+      "sha256": "3203a03aea4f1c1a07bd320405f51f4054622259ad619fbc20707cb132f19ebb",
+      "bytes": 236680,
+      "local_path": "piano/17op15no2b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "10op08no2a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/10op08no2a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "33c54f03fb7bf4131dee89578ea23d292a37a749",
+      "sha256": "2f564ea4d023cb67db5ab61f5b52368c0607482bfe3ee6e95d25b6517e99e956",
+      "bytes": 589542,
+      "local_path": "piano/10op08no2a.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5071654",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/4_Ges%C3%A4nge%2C_Op.46/3_Die_Schale_der_Vergessenheit/lc5071654.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f59789a208dd7e52e705f384d1bd3c415441c03c",
+      "sha256": "6709a53435a046426c0a984be93e845d2b6096a505eeb9d2c8884532432fab5a",
+      "bytes": 12975,
+      "local_path": "vocal/lc5071654.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc31741250",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bridge%2C_Frank/_/Blow%2C_Blow_Thou_Winter_Wind%2C_H.33/lc31741250.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3c3a5fbc477737c2cf721450d5136cdeb754443e",
+      "sha256": "3c8481b64d451904ea8a590ab6be61d56dd3a5288e62dfacc4abf776f80c7277",
+      "bytes": 25703,
+      "local_path": "vocal/lc31741250.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4999332",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/L%E2%80%99Id%C3%A9al/lc4999332.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7d14034d38c093b4cc91828cd9170c9931040a1e",
+      "sha256": "39bc3be69c4f90f38c4b10e990eecb7812ab7cc59b9c29d1e4addb92208b0ae8",
+      "bytes": 9061,
+      "local_path": "vocal/lc4999332.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6604249",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gail%2C_Sophie/_/Le_serment/lc6604249.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "eacb0519da1d8b0e1b13d05e94629ab0bf42bd96",
+      "sha256": "86d3a2c6f878b90da04f662ee7307fcee915b4e8f40c1ebf855b9e2f128b235d",
+      "bytes": 9470,
+      "local_path": "vocal/lc6604249.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6230258",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Delius%2C_Frederick/4_Old_English_Lyrics/2_So_White%2C_so_Soft%2C_so_Sweet_is_She/lc6230258.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2cd05ff99281e6d1ef7dbe5d0761021b969233cd",
+      "sha256": "1d054ff804b9c089eece1707cb1d4b1b31509c1bc1a5cdecf453813487ded3c0",
+      "bytes": 6997,
+      "local_path": "vocal/lc6230258.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6663350",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Poldowski/_/L%E2%80%99heure_exquise/lc6663350.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "960507791d3bc95c4b6a951d8e26c904d363baf2",
+      "sha256": "2262c7c36c3b313a9b8a22ee010dcc1cd98a9056ac5af5012a2b01715d499403",
+      "bytes": 11455,
+      "local_path": "vocal/lc6663350.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "c11n01_majestueusement",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c11n01_majestueusement.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1e2057c2e014169c2458d7f0abc37876b68caf46",
+      "sha256": "f12773601cc02692870fffe8422a78b23d6b63434b0b2bf42dea28db5f8a53c1",
+      "bytes": 151050,
+      "local_path": "chamber/c11n01_majestueusement.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n25swv330_Wer_will_uns_scheiden_von_der_Liebe_Gottes",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n25swv330_Wer_will_uns_scheiden_von_der_Liebe_Gottes.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "de6cbab90b66e32d5c9827de45e253f27d510bbc",
+      "sha256": "0b06e3ba5783b38e79ffc098e4e286e7528943cd7fd0856bb7cb14c4a7c90624",
+      "bytes": 399245,
+      "local_path": "chamber/op09n25swv330_Wer_will_uns_scheiden_von_der_Liebe_Gottes.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "03._O_quam_tristis_et_afflicta",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/pergolesi_stabat_mater/b24d5432884d641ba98cf49b107c47d199d38100/MS3/03.%20O%20quam%20tristis%20et%20afflicta.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4aef7b9ee348c687c304f7136ec6888957794e9a",
+      "sha256": "ed98b5b93f95b22772580dc194e56223b299b18852181769547f3db78538bfe6",
+      "bytes": 266137,
+      "local_path": "chamber/03._O_quam_tristis_et_afflicta.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c07n05_gavote",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c07n05_gavote.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6dd923e7b872d4a02533f675dba4fbd97c5c2198",
+      "sha256": "7498c1b459ff8bb9236bc366efb05cb4b4dd6f1c77025ab0f5db1ad3b079e5f6",
+      "bytes": 117551,
+      "local_path": "chamber/c07n05_gavote.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c09n05_vivacite",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c09n05_vivacite.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f15a18f9bbd65d21b579f3a92a5a2f4d46fd6923",
+      "sha256": "984f3d3829ba8fabac3392d36a98f0d7520e3c10d5ddf9edd1f22e1feed30b98",
+      "bytes": 264245,
+      "local_path": "chamber/c09n05_vivacite.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n03swv308_O_Jesu__nomen_dulce",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n03swv308_O_Jesu%2C_nomen_dulce.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5aeecdd0fde8d876caa8860012fd9995b689be92",
+      "sha256": "9754dbfd6c8afecac6df28524434f70a40c2b4b6a8d1de9a702a28189be1404a",
+      "bytes": 190691,
+      "local_path": "chamber/op09n03swv308_O_Jesu__nomen_dulce.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c08n06_Loure",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n06_Loure.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "27c5e13fdead3f186064e47a241149ec82609c05",
+      "sha256": "95063a0a0e24129073a8dd287533a5bafeefece27732c17c7d202d5a7fd1b461",
+      "bytes": 125732,
+      "local_path": "part/c08n06_Loure.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op08n02swv283_Bringt_her_dem_Herren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n02swv283_Bringt_her_dem_Herren.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ea0f1e3437833dfd5d6c9548d0bd031287f2d7e5",
+      "sha256": "358fc73b305702821aec6364913d0b78bd3082dd31b7ef27cf2f97da7ab4d6e6",
+      "bytes": 177993,
+      "local_path": "part/op08n02swv283_Bringt_her_dem_Herren.mscx"
+    },
+    {
+      "group": "part",
+      "id": "08._Fac_ut_ardeat_cor_meum",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/pergolesi_stabat_mater/b24d5432884d641ba98cf49b107c47d199d38100/MS3/08.%20Fac%20ut%20ardeat%20cor%20meum.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "df6fc3e8f88d5e4719fc7de735acdd1574bb3d87",
+      "sha256": "2467d5d90bd758c12d4732a2fb4588d956b9726be4a62fe9216c4567e5953d8b",
+      "bytes": 666140,
+      "local_path": "part/08._Fac_ut_ardeat_cor_meum.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c07n06_siciliene",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c07n06_siciliene.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f75783a580a5b4329c5a550201e76b4e011a47ba",
+      "sha256": "c5886a00c58703e7ea820bac2c54a7480d4bd3c3891d48840f355f7f41abdf34",
+      "bytes": 151411,
+      "local_path": "part/c07n06_siciliene.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c03n01_prelude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c03n01_prelude.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e9d4f09cdb97854f0e7a09bc97bc2694bc20147f",
+      "sha256": "9e05992673b2561654835b368894900554bd3578870359b6f5b89d5f5a9cede3",
+      "bytes": 184021,
+      "local_path": "part/c03n01_prelude.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c01n04_gavotte",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c01n04_gavotte.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "9c90a0de3770ac64e7ad435f3a016fa4bff7b38d",
+      "sha256": "5d4d18602acf4c2a884c03beb9a8bee9733f04631cc4bcbf2e50db841b623fe2",
+      "bytes": 97553,
+      "local_path": "part/c01n04_gavotte.mscx"
+    }
+  ]
+}

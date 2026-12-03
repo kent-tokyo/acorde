@@ -2078,6 +2078,9 @@ pub(crate) fn resolve(
                 && !under
                 && staff > 0
                 && refs[staff - 1].0 == p;
+            // Set once a neighbouring staff's slur leaves a chord symbol no free
+            // height: it then looks for a lane beside the slur as well.
+            let mut beside_neighbour_slur = false;
             for _ in 0..=(curves.len() + placed.len() + note_bounds.len() + rolls.len()).min(256) {
                 let previous = y;
                 let previous_staff = staff;
@@ -2105,9 +2108,17 @@ pub(crate) fn resolve(
                 }
                 for curve in curves.iter().filter(|c| {
                     c.row == row
-                        && c.first_staff != c.last_staff
-                        && c.first_staff <= staff
-                        && staff <= c.last_staff
+                        && ((c.first_staff != c.last_staff
+                            && c.first_staff <= staff
+                            && staff <= c.last_staff)
+                            || (beside_neighbour_slur
+                                && c.first_staff == c.last_staff
+                                && refs[c.first_staff].0 == p
+                                && if under {
+                                    c.first_staff == staff + 1
+                                } else {
+                                    c.last_staff + 1 == staff
+                                }))
                 }) {
                     for segment in 0..32 {
                         let a = curve.p[0] + (curve.p[4] - curve.p[0]) * segment as f32 / 32.0;
@@ -2238,6 +2249,104 @@ pub(crate) fn resolve(
                     if (down - before).abs() >= 0.001 || (up - before).abs() >= 0.001 {
                         under = (down - before).abs() <= (before - up).abs();
                         y = if under { down } else { up };
+                        continue;
+                    }
+                }
+                // A slur of the neighbouring staff of the same instrument that sags
+                // into the lane between them (an upper-staff slur under its notes)
+                // is cleared on the nearer side that meets no other slur there.
+                let lane_curves: Vec<(f32, f32, bool)> = curves
+                    .iter()
+                    .filter(|c| {
+                        c.row == row
+                            && refs[c.first_staff].0 == p
+                            && ((c.first_staff <= staff && staff <= c.last_staff)
+                                || (c.first_staff == c.last_staff
+                                    && if under {
+                                        c.first_staff == staff + 1
+                                    } else {
+                                        c.last_staff + 1 == staff
+                                    }))
+                    })
+                    .filter_map(|c| {
+                        c.range(left - CLEARANCE, right + CLEARANCE)
+                            .map(|(low, high)| {
+                                (
+                                    low,
+                                    high,
+                                    c.first_staff == c.last_staff && c.first_staff != staff,
+                                )
+                            })
+                    })
+                    .collect();
+                let hits = |y: f32, (low, high): (f32, f32)| {
+                    y + metrics.bottom_mm + CLEARANCE > low && y + metrics.top_mm - CLEARANCE < high
+                };
+                if let Some(&(low, high, _)) =
+                    lane_curves.iter().find(|&&(low, high, neighbour)| {
+                        // Only ink actually crossed counts; a curve merely within the
+                        // clearance of the mark leaves it where it was placed.
+                        neighbour && y + metrics.bottom_mm > low && y + metrics.top_mm < high
+                    })
+                {
+                    // The mark stays in the lane: it never crosses to the far side of
+                    // the neighbouring staff's slur beyond that staff's edge. Reaching a
+                    // little past the edge is allowed; the gap then grows to clear it.
+                    let in_lane = |candidate: f32| {
+                        if under {
+                            candidate + metrics.bottom_mm <= tops[row][staff + 1] + 2.0 * SPACE
+                        } else {
+                            candidate + metrics.top_mm >= bottoms[row][staff - 1] - 2.0 * SPACE
+                        }
+                    };
+                    // Nor may it land on its own staff's notes, stems, marks placed there
+                    // or other fixed ink, which would push it straight back.
+                    let across = |l: f32, h: f32| left < h + CLEARANCE && right > l - CLEARANCE;
+                    let notes: Vec<(f32, f32)> = note_bounds
+                        .iter()
+                        .chain(&placed)
+                        .filter(|&&(r, s, l, h, _, _)| r == row && s == staff && across(l, h))
+                        .map(|&(.., t, b)| (t, b))
+                        .chain(
+                            ink_obstacles
+                                .iter()
+                                .chain(&floating_obstacles)
+                                .filter(|&&(r, l, h, _, _)| r == row && across(l, h))
+                                .map(|&(.., t, b)| (t, b)),
+                        )
+                        .chain(
+                            stems
+                                .iter()
+                                .filter(|&&(r, s, x, _, _)| r == row && s == staff && across(x, x))
+                                .map(|&(.., t, b)| (t, b)),
+                        )
+                        .collect();
+                    let off_staff = |candidate: f32| {
+                        if under {
+                            candidate + metrics.top_mm - CLEARANCE >= bottoms[row][staff]
+                        } else {
+                            candidate + metrics.bottom_mm + CLEARANCE <= tops[row][staff]
+                        }
+                    };
+                    let free = |candidate: f32| {
+                        in_lane(candidate)
+                            && off_staff(candidate)
+                            && lane_curves
+                                .iter()
+                                .map(|&(l, h, _)| (l, h))
+                                .chain(notes.iter().copied())
+                                .all(|range| !hits(candidate, range))
+                    };
+                    let up = low - CLEARANCE - metrics.bottom_mm;
+                    let down = high + CLEARANCE - metrics.top_mm;
+                    let mut options = [up, down];
+                    options.sort_by(|a, b| (a - y).abs().total_cmp(&(b - y).abs()));
+                    if let Some(&clear) = options.iter().find(|&&candidate| free(candidate)) {
+                        y = clear;
+                    } else if !beside_neighbour_slur
+                        && text.attribute("class") == Some("acorde-chord-symbol")
+                    {
+                        beside_neighbour_slur = true;
                         continue;
                     }
                 }
