@@ -361,6 +361,14 @@ enum Commands {
         #[arg(long)]
         secondary: bool,
     },
+    /// Realize a Roman numeral figure (`V65/V`, `It6`, `viio7`) in a key as pitches, as music21's `RomanNumeral` does
+    RealizeRoman {
+        /// Figure such as `V65/V`, `bVI`, `Ger65`, `I[add6]`
+        figure: String,
+        /// Key such as `C major`, `f# minor`, `B-` (upper case major) or `g` (lower case minor)
+        #[arg(long)]
+        key: String,
+    },
     /// Melodic profile of every part and staff (nPVI, interval variability, Thomassen accents, ambitus) as JSON
     AnalyzeMelody {
         /// Input score file
@@ -803,6 +811,7 @@ fn run(cli: &Cli) -> Result<(), String> {
             secondary,
         } => cmd_analyze_roman(input, key.as_deref(), *local, *secondary),
         Commands::AnalyzeMelody { input } => cmd_analyze_melody(input),
+        Commands::RealizeRoman { figure, key } => cmd_realize_roman(figure, key),
         Commands::AnalyzeKeyProfile {
             input,
             profile,
@@ -1432,6 +1441,28 @@ fn cmd_analyze_roman(
     let output = serde_json::json!({
         "score_fingerprint": acorde_analysis::score_fingerprint(&score),
         "roman_numerals": acorde_analysis::analyze_roman_numerals(&score, &source, secondary),
+    });
+    let json = serde_json::to_string_pretty(&output)
+        .map_err(|error| format!("roman numeral serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn cmd_realize_roman(figure: &str, key: &str) -> Result<(), String> {
+    let key = acorde_analysis::SpelledKey::parse(key)
+        .ok_or_else(|| format!("unrecognized key name: {key}"))?;
+    let chord = acorde_analysis::roman_numeral_chord(figure, &key)
+        .map_err(|error| format!("cannot read {figure}: {error}"))?;
+    let name = |p: &acorde_core::Pitch| format!("{}{}", acorde_analysis::pitch_name(p), p.octave);
+    let output = serde_json::json!({
+        "figure": chord.figure,
+        "key": chord.key.name(),
+        "pitches": chord.pitches.iter().map(name).collect::<Vec<_>>(),
+        "root": name(&chord.root),
+        "scale_degree": chord.scale_degree,
+        "roman_numeral": chord.roman_numeral,
+        "secondary_key": chord.secondary_key.as_ref().map(acorde_analysis::SpelledKey::name),
+        "common_name": chord.chord().common_name(),
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("roman numeral serialization failed: {error}"))?;

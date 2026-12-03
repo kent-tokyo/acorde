@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Analysis: `roman_numeral_chord(figure, key)` realizes a Roman numeral
+  figure as pitches the way music21's `RomanNumeral(figure, key)` does:
+  inversions, chord qualities (`viio7`, `iiø65`, `V+`, `Vd7`), front
+  alterations (`bVI`), secondary numerals (`V65/V`, `viio7/V/V`), augmented
+  sixths, the Neapolitan, `Cad64`, figured-bass alterations (`V7b9`),
+  `[addN]`, `[noN]` and bracketed alterations, with music21's raised sixth
+  and seventh degrees in minor. New CLI command `realize-roman` and WASM
+  export `realize_roman_numeral`. A committed music21 10.5.2 oracle of 17,099
+  figure–key pairs agrees on every row, including the 1,542 figures music21
+  refuses.
+
 - Analysis: music21's Roman numeral and melodic analysis now run on whole
   scores. `analyze_roman_numerals` reads every `chordify` slice in the
   estimated key, a given key (`SpelledKey::parse("f# minor")`) or a key per

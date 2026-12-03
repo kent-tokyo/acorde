@@ -1271,6 +1271,30 @@ pub fn analyze_roman_numerals(
         .map_err(|error| js_err(format!("roman numeral serialization failed: {error}")))
 }
 
+/// Realize a Roman numeral figure (`V65/V`, `It6`) in a key (`C major`,
+/// `f# minor`) as JSON with `pitches` (such as `F#5`), `root`,
+/// `scale_degree`, `roman_numeral` and `secondary_key`, as music21's
+/// `RomanNumeral(figure, key)` does.
+#[wasm_bindgen]
+pub fn realize_roman_numeral(figure: &str, key: &str) -> Result<String, JsValue> {
+    let key = acorde_analysis::SpelledKey::parse(key)
+        .ok_or_else(|| js_err(format!("unrecognized key name: {key}")))?;
+    let chord = acorde_analysis::roman_numeral_chord(figure, &key)
+        .map_err(|error| js_err(format!("cannot read {figure}: {error}")))?;
+    let name = |p: &acorde_core::Pitch| format!("{}{}", acorde_analysis::pitch_name(p), p.octave);
+    let report = serde_json::json!({
+        "figure": chord.figure,
+        "key": chord.key.name(),
+        "pitches": chord.pitches.iter().map(name).collect::<Vec<_>>(),
+        "root": name(&chord.root),
+        "scale_degree": chord.scale_degree,
+        "roman_numeral": chord.roman_numeral,
+        "secondary_key": chord.secondary_key.as_ref().map(acorde_analysis::SpelledKey::name),
+    });
+    serde_json::to_string(&report)
+        .map_err(|error| js_err(format!("roman numeral serialization failed: {error}")))
+}
+
 /// Melodic profile of every part and staff as JSON, with the same
 /// `score_fingerprint` and `melodies` fields as `acorde analyze-melody`.
 #[wasm_bindgen]
