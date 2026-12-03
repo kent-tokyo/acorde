@@ -3,7 +3,7 @@
 
 use super::{SetClass, sounding_transpose, vertical_measure_starts, written_staff_measure_events};
 use crate::set_theory::PitchClassSet;
-use acorde_core::{NoteAddr, Score};
+use acorde_core::{NoteAddr, Pitch, Score};
 use serde::{Deserialize, Serialize};
 
 const EPSILON: f64 = 1e-7;
@@ -25,6 +25,11 @@ pub struct SoundingSlice {
     pub midi: Vec<i16>,
     /// Notes sounding in the slice, including tied continuations.
     pub sources: Vec<NoteAddr>,
+    /// Spelled concert pitches, low to high, each spelling once. A
+    /// transposing staff is spelled by the usual interval for its semitone
+    /// shift (for example a major second down for −2).
+    #[serde(default)]
+    pub pitches: Vec<Pitch>,
 }
 
 impl SoundingSlice {
@@ -48,7 +53,27 @@ pub(crate) struct SoundingEvent {
     pub start: f64,
     pub end: f64,
     pub midi: i16,
+    pub pitch: Pitch,
     pub address: NoteAddr,
+}
+
+/// Concert spelling of a written pitch on a staff that sounds `semitones`
+/// away, using the usual diatonic interval for that shift.
+pub(crate) fn concert_pitch(written: &Pitch, semitones: i8) -> Pitch {
+    if semitones == 0 {
+        return written.clone();
+    }
+    const STEPS_FOR: [i32; 12] = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+    let shift = i32::from(semitones);
+    let steps = shift.div_euclid(12) * 7 + STEPS_FOR[shift.rem_euclid(12) as usize];
+    let number =
+        i32::from(written.octave) * 7 + crate::chord_identity::step_index(&written.step) + steps;
+    let step = crate::chord_identity::STEPS[number.rem_euclid(7) as usize].clone();
+    let mut pitch = Pitch::new(step, number.div_euclid(7) as i8);
+    let target = written.to_midi() + i16::from(semitones);
+    pitch.alter = (target - pitch.to_midi()) as i8;
+    pitch.microtone_cents = written.microtone_cents;
+    pitch
 }
 
 /// Every pitched, sounding note pitch in concert pitch. Microtones are rounded.
@@ -78,6 +103,7 @@ pub(crate) fn sounding_events(score: &Score) -> Vec<SoundingEvent> {
                             start: offset + written.start,
                             end: offset + written.end,
                             midi,
+                            pitch: concert_pitch(pitch, transpose),
                             address: written.address.clone(),
                         });
                     }
@@ -95,9 +121,9 @@ pub(crate) fn sounding_events(score: &Score) -> Vec<SoundingEvent> {
 /// beats; repeats are not expanded.
 pub fn chordify(score: &Score) -> Vec<SoundingSlice> {
     let starts = vertical_measure_starts(score);
-    let events: Vec<(f64, f64, i16, NoteAddr)> = sounding_events(score)
+    let events: Vec<(f64, f64, i16, NoteAddr, Pitch)> = sounding_events(score)
         .into_iter()
-        .map(|e| (e.start, e.end, e.midi, e.address))
+        .map(|e| (e.start, e.end, e.midi, e.address, e.pitch))
         .collect();
     let mut boundaries: Vec<f64> = events.iter().flat_map(|e| [e.0, e.1]).collect();
     boundaries.sort_by(f64::total_cmp);
@@ -121,6 +147,19 @@ pub fn chordify(score: &Score) -> Vec<SoundingSlice> {
         midi.dedup();
         let mut sources: Vec<NoteAddr> = active.iter().map(|e| e.3.clone()).collect();
         sources.dedup();
+        let mut pitches: Vec<Pitch> = Vec::new();
+        let mut ordered: Vec<&Pitch> = active.iter().map(|e| &e.4).collect();
+        ordered.sort_by_key(|p| {
+            (
+                p.to_midi_cents(),
+                crate::chord_identity::step_index(&p.step),
+            )
+        });
+        for pitch in ordered {
+            if !pitches.contains(pitch) {
+                pitches.push(pitch.clone());
+            }
+        }
         let measure = reference
             .iter()
             .rposition(|&s| s <= start + EPSILON)
@@ -133,6 +172,7 @@ pub fn chordify(score: &Score) -> Vec<SoundingSlice> {
             duration: end - start,
             midi,
             sources,
+            pitches,
         });
     }
     slices

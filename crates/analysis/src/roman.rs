@@ -597,6 +597,108 @@ pub fn roman_numeral_from_chord(
     })
 }
 
+/// One chordified slice of a score read as a Roman numeral.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct RomanNumeralObservation {
+    pub measure: usize,
+    pub beat: f64,
+    pub offset: f64,
+    pub duration: f64,
+    /// Spelled concert pitches of the slice, low to high (`F#3`, `B-4`).
+    pub pitches: Vec<String>,
+    /// The key the slice is read in, as music21 prints it (`f# minor`).
+    pub key: String,
+    pub figure: String,
+    pub roman_numeral: String,
+    pub scale_degree: u8,
+    pub functionality_score: u32,
+    /// Riemannian function label (`T`, `Sp`, `dP`, …) when music21 names one.
+    pub harmonic_function: Option<String>,
+    /// music21 `commonName` of the slice (`dominant seventh chord`, …).
+    pub common_name: String,
+    pub sources: Vec<acorde_core::NoteAddr>,
+}
+
+/// Where [`analyze_roman_numerals`] takes its key from.
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub enum RomanKeySource {
+    /// One key for the whole score, as music21 `Score.analyze('key')`
+    /// (Aarden–Essen profile) finds it.
+    Global,
+    /// A key estimated per measure from a centered window of this many
+    /// measures on each side (Aarden–Essen profile).
+    Local(usize),
+    /// A key given by the caller.
+    Fixed(SpelledKey),
+}
+
+/// Read every [`crate::chordify`] slice as a Roman numeral, as music21's
+/// `roman.romanNumeralFromChord(chord, key)` does for each chord of
+/// `Score.chordify()`.
+pub fn analyze_roman_numerals(
+    score: &acorde_core::Score,
+    key_source: &RomanKeySource,
+    prefer_secondary_dominants: bool,
+) -> Vec<RomanNumeralObservation> {
+    use std::collections::BTreeMap;
+    let global = || {
+        crate::estimate_key_with_profile(score, crate::KeyProfile::AardenEssen)
+            .first()
+            .map(|best| SpelledKey::from_key_signature(&best.key))
+    };
+    let (fixed, local): (Option<SpelledKey>, BTreeMap<usize, SpelledKey>) = match key_source {
+        RomanKeySource::Fixed(key) => (Some(key.clone()), BTreeMap::new()),
+        RomanKeySource::Global => (global(), BTreeMap::new()),
+        RomanKeySource::Local(radius) => (
+            None,
+            crate::estimate_local_keys_with_aarden_essen_profile(score, *radius)
+                .into_iter()
+                .map(|estimate| {
+                    (
+                        estimate.measure,
+                        SpelledKey::from_key_signature(&estimate.key),
+                    )
+                })
+                .collect(),
+        ),
+    };
+    let mut out = Vec::new();
+    for slice in crate::chordify(score) {
+        let Some(key) = fixed.as_ref().or_else(|| local.get(&slice.measure)) else {
+            continue;
+        };
+        let chord = SpelledChord::new(slice.pitches.clone());
+        let Some(label) = roman_numeral_from_chord(&chord, Some(key), prefer_secondary_dominants)
+        else {
+            continue;
+        };
+        out.push(RomanNumeralObservation {
+            measure: slice.measure,
+            beat: slice.beat,
+            offset: slice.offset,
+            duration: slice.duration,
+            pitches: slice
+                .pitches
+                .iter()
+                .map(|p| format!("{}{}", crate::pitch_name(p), p.octave))
+                .collect(),
+            key: label.key.name(),
+            functionality_score: label.functionality_score(),
+            harmonic_function: label
+                .harmonic_function(false)
+                .map(|f| f.label().to_string()),
+            common_name: chord.common_name(),
+            figure: label.figure,
+            roman_numeral: label.roman_numeral,
+            scale_degree: label.scale_degree,
+            sources: slice.sources,
+        });
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -652,5 +754,41 @@ mod tests {
             Some("d")
         );
         assert_eq!(rn("E4 G4 C5", None, false).figure, "I6");
+    }
+
+    #[test]
+    fn score_slices_read_in_given_estimated_and_local_keys() {
+        use acorde_core::{Duration, Note, Score};
+        let chord = |names: &str| {
+            let mut pitches = names.split(' ').map(p);
+            let mut note = Note::new(pitches.next().unwrap(), Duration::Whole);
+            note.pitches.extend(pitches);
+            note
+        };
+        let mut score = Score::new("roman", 120, 4, 4, 0, 3);
+        for (measure, names) in ["C4 E4 G4", "G3 B3 D4 F4", "C4 E4 G4"].iter().enumerate() {
+            score.parts[0].staves[0].measures[measure].voices[0] = vec![chord(names)];
+        }
+        let figures = |source: &RomanKeySource, secondary: bool| -> Vec<(String, String)> {
+            analyze_roman_numerals(&score, source, secondary)
+                .into_iter()
+                .map(|o| (o.figure, o.key))
+                .collect()
+        };
+        let in_c: Vec<(String, String)> = ["I", "V7", "I"]
+            .iter()
+            .map(|f| (f.to_string(), "C major".to_string()))
+            .collect();
+        assert_eq!(figures(&RomanKeySource::Global, false), in_c);
+        assert_eq!(figures(&RomanKeySource::Local(1), false), in_c);
+        let g = RomanKeySource::Fixed(SpelledKey::parse("G major").unwrap());
+        assert_eq!(figures(&g, false)[0].0, "IV");
+        assert_eq!(figures(&g, true)[1].0, "V7/IV");
+        let first = &analyze_roman_numerals(&score, &RomanKeySource::Global, false)[1];
+        assert_eq!(first.pitches, ["G3", "B3", "D4", "F4"]);
+        assert_eq!((first.measure, first.offset, first.duration), (1, 4.0, 4.0));
+        assert_eq!(first.functionality_score, 80);
+        assert_eq!(first.harmonic_function.as_deref(), Some("D"));
+        assert_eq!(first.common_name, "dominant seventh chord");
     }
 }

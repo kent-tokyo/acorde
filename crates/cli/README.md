@@ -14,6 +14,7 @@ acorde compatibility-report source.musicxml candidate.musicxml --fail-on-differe
 acorde mcp --root ./scores
 acorde analyze-vertical score.krn --infer-key
 acorde analyze-voice-leading score.musicxml
+acorde analyze-roman score.musicxml --key "f# minor"
 ~~~
 
 Use `acorde <command> --help` for the full surface. Commands are grouped as conversion and
@@ -41,10 +42,16 @@ Aarden-Essen global-key candidate; otherwise written key changes apply.
 `analyze-voice-leading` emits opt-in, located four-note comparisons across
 monophonic voice pairs, including nonadjacent voices and bar lines. Its JSON
 contains source addresses, written pitches, absolute quarter-beat positions,
-durations, five keyless motion/interval/resolution flags, and a score
-fingerprint. The [development comparison](../../docs/archive/analysis-voice-leading-quartet-development-v1.md)
-sets the music21 10.5.2 boundary; six matching fixtures are not an accuracy
-or superiority result.
+durations, keyless motion/interval/resolution flags with music21's
+`VoiceLeadingQuartet` tests (hidden fifths and octaves, crossing, overlap,
+motion type), and a score fingerprint.
+`analyze-roman` reads every sounding slice as a Roman numeral in the
+Aarden-Essen key of the score, a `--key` such as `f# minor`, or a key per
+measure (`--local RADIUS`); `--secondary` prefers secondary dominants.
+`analyze-melody` gives each staff's nPVI, melodic interval variability,
+Thomassen accents, ambitus and rest-separated segments. On 60 Bach chorales
+both agree with music21 10.5.2 on every slice and part
+([parity notes](../../docs/music21-analysis-parity.md)).
 
 `auto-tab-report`, `tab-performance-report`, and `fingering-report` provide deterministic
 tablature and fingering diagnostics. `playback-report` produces the expected event schedule, while

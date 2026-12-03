@@ -1,0 +1,317 @@
+{
+ "music21": "10.5.2",
+ "files": [
+  {
+   "path": "bwv1.6.musicxml",
+   "parts": 5,
+   "first_differences": []
+  },
+  {
+   "path": "bwv10.7.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv101.7.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv102.7.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv103.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv104.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv108.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv11.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv110.7.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv111.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv112.5-sc.musicxml",
+   "parts": 7,
+   "first_differences": []
+  },
+  {
+   "path": "bwv112.5.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv113.8.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv114.7.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv115.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv116.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv117.4.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv119.9.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv12.7.musicxml",
+   "parts": 5,
+   "first_differences": []
+  },
+  {
+   "path": "bwv120.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv120.8-a.musicxml",
+   "parts": 8,
+   "first_differences": []
+  },
+  {
+   "path": "bwv121.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv122.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv123.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv124.6.musicxml",
+   "parts": 5,
+   "first_differences": []
+  },
+  {
+   "path": "bwv125.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv126.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv127.5.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv128.5.musicxml",
+   "parts": 6,
+   "first_differences": []
+  },
+  {
+   "path": "bwv13.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv130.6.musicxml",
+   "parts": 8,
+   "first_differences": []
+  },
+  {
+   "path": "bwv133.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv135.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv136.6.musicxml",
+   "parts": 5,
+   "first_differences": []
+  },
+  {
+   "path": "bwv137.5.musicxml",
+   "parts": 8,
+   "first_differences": []
+  },
+  {
+   "path": "bwv139.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv14.5.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv140.7.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv144.3.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv144.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv145-a.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv145.5.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv146.8.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv148.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv149.7.musicxml",
+   "parts": 8,
+   "first_differences": []
+  },
+  {
+   "path": "bwv151.5.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv153.1.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv153.5.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv153.9.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv154.3.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv154.8.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv155.5.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv156.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv157.5.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv158.4.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv159.5.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv16.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv161.6.musicxml",
+   "parts": 5,
+   "first_differences": []
+  },
+  {
+   "path": "bwv162.6-lpz.musicxml",
+   "parts": 4,
+   "first_differences": []
+  },
+  {
+   "path": "bwv164.6.musicxml",
+   "parts": 4,
+   "first_differences": []
+  }
+ ],
+ "parts": 266,
+ "parts_agree": 266,
+ "measures": {
+  "event_count": "266 / 266",
+  "npvi": "266 / 266",
+  "miv": "266 / 266",
+  "accents": "266 / 266",
+  "lowest": "266 / 266",
+  "highest": "266 / 266",
+  "ambitus": "266 / 266",
+  "segments": "266 / 266"
+ }
+}
