@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print treats only a cross-staff slur's own two voices, each on
+  its own staff, as the slur's notes. The other staff's voice with the same
+  number no longer lifts the slur far over its chords (Guy d'Hardelot,
+  "In 1822", a v27 print holdout failure).
+- Print parity: the v27 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 89 pages against Verovio
+  6.4.1's 107, with no text-collision candidates.
 - Measured print lets a long slur bow with its length only when its own
   line crosses the staves. A slur joining a right-hand note to a left-hand
   note keeps the usual limit instead of hanging far below the lower staff to
