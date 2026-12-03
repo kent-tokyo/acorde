@@ -10214,6 +10214,50 @@ fn same_row_slur_geometry(
                     (end.part, end.staff, end.measure, end.voice, end.note - 1),
                 );
             }
+            // A slur of a lower voice set on the same side as another voice's
+            // stems at its ends (an inner voice slurred above while the upper
+            // voice's stems also point up) would rise from beside its noteheads
+            // over those stems in a spike. When both ends stand under such
+            // stems, start and end it over the stem tips, as the upper voice's
+            // own slur does; a single shadowed end is left to the curve, which
+            // clears it without tilting the slur.
+            let other_voice_tip = |addr: &acorde_layout::NoteAddr, x: f32, y: f32| {
+                let mut found: Option<f32> = None;
+                for (key, &(px, py, stem_up, _)) in points {
+                    let &(p, s, m, v, _) = key;
+                    if (p, s, m) != (addr.part, addr.staff, addr.measure)
+                        || v == addr.voice
+                        || stem_up != above
+                        || (px - x).abs() > 0.75 * space
+                        || if above { py >= y } else { py <= y }
+                    {
+                        continue;
+                    }
+                    let Some(&tip) = beam_tip_points.get(key) else {
+                        continue;
+                    };
+                    let clearance = tip + offset + side * 0.5 * space;
+                    found = Some(found.map_or(clearance, |f| {
+                        if above {
+                            f.min(clearance)
+                        } else {
+                            f.max(clearance)
+                        }
+                    }));
+                }
+                found
+            };
+            if let (Some(c1), Some(c2)) =
+                (other_voice_tip(start, x1, y1), other_voice_tip(end, x2, y2))
+            {
+                if above {
+                    a1 = a1.min(c1);
+                    a2 = a2.min(c2);
+                } else {
+                    a1 = a1.max(c1);
+                    a2 = a2.max(c2);
+                }
+            }
         }
         (a1, a2)
     };

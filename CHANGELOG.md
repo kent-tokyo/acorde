@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Measured print starts and ends a slur over another voice's stems when both
+  of its ends stand under stems pointing to its side, instead of rising from
+  beside its noteheads over them in a spike (W. F. Bach, Keyboard Sonata in D
+  major, a v44 print holdout failure).
+- Measured print keeps the start of a line clear of the previous system's
+  figures and lyrics right of a system's bar number, which read as one of
+  them (Schütz, "Ich beuge meine Knie", a v44 print holdout failure).
+- Print parity: the v44 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 91 pages against Verovio
+  6.4.1's 108, with matching pitches in every input.
 - Measured print keeps a bar number set in the margin beside a system's first
   staff in the margin, instead of pulling it in to the indent for part
   abbreviations onto the clef (Schütz, "Das Blut Jesu Christi", a v43 print
