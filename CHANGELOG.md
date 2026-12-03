@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Analysis: music21's concrete scales. `ConcreteScale::new(kind, tonic)`
+  covers the seven diatonic modes, the six hypo modes, harmonic and melodic
+  minor (different ascending and descending), both octatonic modes,
+  whole-tone and chromatic, ported from music21's interval networks with
+  their spelling rules. It answers `pitches` over a range and direction,
+  `pitch_from_degree`, `scale_degree_from_pitch`, `next_pitch`,
+  `derive_ranked` and `derive_all`. New CLI commands `scale` and
+  `derive-scale` and WASM export `scale_pitches`. A committed music21 10.5.2
+  oracle of 19,959 queries agrees on every row.
+
 - Analysis: `roman_numeral_chord(figure, key)` realizes a Roman numeral
   figure as pitches the way music21's `RomanNumeral(figure, key)` does:
   inversions, chord qualities (`viio7`, `iiø65`, `V+`, `Vd7`), front
