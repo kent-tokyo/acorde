@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Measured print lets a word direction more than twice as wide as its bar's
+  notes (and at least 20 staff spaces) run on over up to four following bars,
+  whose own words stack clear of it, instead of widening its bar; at the end of
+  a system such words move left to end at the staff (Liszt, Gondoliera, a v53
+  print holdout failure).
+- Print parity: the v53 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 109 pages against Verovio
+  6.4.1's 126, with matching pitches apart from source defects.
 - MusicXML import no longer prints an assumed 4/4 before a part's first
   `<time>`, and the C clef's bars span four spaces centred on its reference
   line, so soprano and tenor clefs reach below or above the staff as engraved

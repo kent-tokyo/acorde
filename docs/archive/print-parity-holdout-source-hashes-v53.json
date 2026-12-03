@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "51a326170ba6afe2015182a61a4e0027539d2467fa3b82100d3cae19358fc882",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "162.01_Gondoliera",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/162.01_Gondoliera.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e9172c6dd26a68ab9c4bbcde4b100d3c6c9089db",
+      "sha256": "6300caf8dd765bac3febb7134afcdee6d454a035b8fc8674ddca61428f661d3a",
+      "bytes": 1075359,
+      "local_path": "piano/162.01_Gondoliera.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "162.03_Tarantella_da_Guillaume_Louis_Cottrau._Presto_e_canzone_napolitana",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/162.03_Tarantella_da_Guillaume_Louis_Cottrau._Presto_e_canzone_napolitana.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ebd4121bf7597642fb93aa2ab72efc586774e7f5",
+      "sha256": "1d7a1d123bf9d9ae0eca4bd107c03c274598e97a081f73702e3f448cab4f95a0",
+      "bytes": 2832570,
+      "local_path": "piano/162.03_Tarantella_da_Guillaume_Louis_Cottrau._Presto_e_canzone_napolitana.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op08n01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/medtner_tales/1d2e58ba8d329463829e45e75900af43be4256bf/MS3/op08n01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2e8cd8abbd30df9ae3e38edfaae45070096212a5",
+      "sha256": "94294ccfbc414ef3d675d1556fc63dc8826a0a4c91f82a958d32c9f316a15406",
+      "bytes": 599072,
+      "local_path": "piano/op08n01.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op34n03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/medtner_tales/1d2e58ba8d329463829e45e75900af43be4256bf/MS3/op34n03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5030b63c229ed604c299eca503a854a1d85e7cfd",
+      "sha256": "91d8785bc6eb9da943dd4be22e70ed0805ec1cc3f485e4912868da5f2e013c33",
+      "bytes": 1034357,
+      "local_path": "piano/op34n03.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV812_02_Courante",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV812_02_Courante.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "19f22eed2a66212ffc62a59896e72d5ea95a1d9b",
+      "sha256": "89f139c579afd4bd24351c175a74ca2e73f5c080207f1b660b58480827dd4861",
+      "bytes": 157516,
+      "local_path": "piano/BWV812_02_Courante.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV817_05_Polonaise",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV817_05_Polonaise.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0add03aecc5edc55c9ccbcef994680fbc71e3288",
+      "sha256": "af15f31f30dba97c3e27ab59c185c67ad537ca7056d77b0f0fe3f19eb8948217",
+      "bytes": 78106,
+      "local_path": "piano/BWV817_05_Polonaise.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6190351",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/_/La_chanson_de_Jean_Prouvaire/lc6190351.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "143f1a9c76dd5caf1812509a1d93c4d7114fd597",
+      "sha256": "22851ecb66559d93128d301fb3afc4abc024653cc05c1a0d3a69a771e6f6f04b",
+      "bytes": 24295,
+      "local_path": "vocal/lc6190351.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6389071",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.52/7_Lied_des_gefangenen_J%C3%A4gers%2C_D.843/lc6389071.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "356238a018e012f99e00b8e078846be159a98a6f",
+      "sha256": "0185e22a4911c33b80afe4e44e6a99b2e8eaeff1f08e6a12048ec80323833b51",
+      "bytes": 17107,
+      "local_path": "vocal/lc6389071.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6669339",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Puget%2C_Lo%C3%AFsa/_/Le_bon_cur%C3%A9_patience/lc6669339.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9c6d64e1a21b10e614985bb4eb84594afa8694cc",
+      "sha256": "75294bd958cf04a15abd5255a2ad30576c70c132387f2eca468f1d5282a33e27",
+      "bytes": 11993,
+      "local_path": "vocal/lc6669339.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6620454",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gray%2C_Louisa/_/Then_and_now/lc6620454.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "50174f7de7c366cb9b0309132a314b7cd257fb70",
+      "sha256": "1dfbaac2c0ebf0f8064dd7424705a7620b3b740e7c396d98450808a3f29ced27",
+      "bytes": 12487,
+      "local_path": "vocal/lc6620454.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6478624",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Barnby%2C_Joseph/_/The_Beggar_Maid/lc6478624.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9bdabccf9ddd0f2897e9bea5d818c64f8ca197df",
+      "sha256": "1c2400c502a05602c0ee5b3ce58f92974291b1824dfc7a995dc1ac2d8943abd7",
+      "bytes": 11729,
+      "local_path": "vocal/lc6478624.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6604146",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gabriel%2C_Virginia/_/The_Skipper_and_his_Boy/lc6604146.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "946b9a7f3d026438e308213a4dfd2881b4e63122",
+      "sha256": "8741f1a2de84e89541be37191d7baa7aae0ec1a5f653f8b24379bb8ef72783b8",
+      "bytes": 13491,
+      "local_path": "vocal/lc6604146.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "346_Was_Gott_tut__das_ist_wohlgetan",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/346%20Was%20Gott%20tut%2C%20das%20ist%20wohlgetan.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "05283e8079a8a59be0042b3c227e569ea5c7a786",
+      "sha256": "220fe73cd20283fe3aaf4dbaf464ef71ffcbfc3bb564b1f32ef330a1e53f2039",
+      "bytes": 45396,
+      "local_path": "chamber/346_Was_Gott_tut__das_ist_wohlgetan.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "154_Der_du_bist_drei_in_Einigkeit",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/154%20Der%20du%20bist%20drei%20in%20Einigkeit.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ff7dfcbeed3804fdd0869da7a9b79a13ec8cee88",
+      "sha256": "73c370d1ac3302ab7ea80d6f043dd0154bf15eab0e6d66986d456bf0b6937936",
+      "bytes": 39484,
+      "local_path": "chamber/154_Der_du_bist_drei_in_Einigkeit.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "273_Ein_feste_Burg_ist_unser_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/273%20Ein%20feste%20Burg%20ist%20unser%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0a1cd066287ef6365755424c7deb86befe3bd815",
+      "sha256": "8d6f8df726983b3a66ac3c00b202d2e3556dfa0cb4fa2119e1b8ba23b50c74d6",
+      "bytes": 56150,
+      "local_path": "chamber/273_Ein_feste_Burg_ist_unser_Gott.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "040_Ach_Gott_und_Herr",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/040%20Ach%20Gott%20und%20Herr.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b1dc0ada446a25d29918cd77cc782cfb929b01e8",
+      "sha256": "0bdf3de0591989523f1a2c20bca114f8a3da0da6afed164fc52175445a52402d",
+      "bytes": 36219,
+      "local_path": "chamber/040_Ach_Gott_und_Herr.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "369_Kommt_her_zu_mir__spricht_Gottes_Sohn",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/369%20Kommt%20her%20zu%20mir%2C%20spricht%20Gottes%20Sohn.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f07773e7d09171d0870ffd98b0b43861365d569d",
+      "sha256": "7449c203e4e837b243611f1e0313623426c0258bd4607c1645596ddf65f116ff",
+      "bytes": 60047,
+      "local_path": "chamber/369_Kommt_her_zu_mir__spricht_Gottes_Sohn.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "159_Als_der_g_tige_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/159%20Als%20der%20g%C3%BCtige%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cdc3aa0a78e53e8239ae098781656dbabed17b9a",
+      "sha256": "d547b8711911e94cde5483173ff01a683203f02e1f92d7dd516dbc7643317378",
+      "bytes": 39798,
+      "local_path": "chamber/159_Als_der_g_tige_Gott.mscx"
+    },
+    {
+      "group": "part",
+      "id": "260_Es_ist_gewi_lich_an_der_Zeit",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/260%20Es%20ist%20gewi%C3%9Flich%20an%20der%20Zeit.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2bf947ee2ea2e197d8f37b3dbf8feb7448255a55",
+      "sha256": "aa1ad14676dfc16cbc2bccf5b97df994363943725880c41d42c4d2c7575cd04e",
+      "bytes": 44928,
+      "local_path": "part/260_Es_ist_gewi_lich_an_der_Zeit.mscx"
+    },
+    {
+      "group": "part",
+      "id": "172_Sei_gegr__et__Jesu_g_tig",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/172%20Sei%20gegr%C3%BC%C3%9Fet%2C%20Jesu%20g%C3%BCtig.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3d098c29adbc6ed03d70e108a90a994bb16f28bd",
+      "sha256": "0c2967951dd02d98cae5d8659ceac6e5dadbb746b36d949d79b98b19d9655f6b",
+      "bytes": 56441,
+      "local_path": "part/172_Sei_gegr__et__Jesu_g_tig.mscx"
+    },
+    {
+      "group": "part",
+      "id": "339_Befiehl_du_deine_Wege",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/339%20Befiehl%20du%20deine%20Wege.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "469f67a8c84fc331a1e60d04db30a8d72402901e",
+      "sha256": "6b73a9aee51e6de24e6d9da7b57ef872dbae3c8cc103c8685b2f141ad7172143",
+      "bytes": 51374,
+      "local_path": "part/339_Befiehl_du_deine_Wege.mscx"
+    },
+    {
+      "group": "part",
+      "id": "077_In_dich_hab_ich_gehoffet__Herr",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/077%20In%20dich%20hab%20ich%20gehoffet%2C%20Herr.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e513d6cefbaa4a44cf5b02797da066ebaa5b7f82",
+      "sha256": "fdf44e9405cba0aea74ac1e890cb87581b3f380c7c697fb94751dc3e37df6c43",
+      "bytes": 58842,
+      "local_path": "part/077_In_dich_hab_ich_gehoffet__Herr.mscx"
+    },
+    {
+      "group": "part",
+      "id": "236_O_Jesu__du_mein_Br_utigam",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/236%20O%20Jesu%2C%20du%20mein%20Br%C3%A4utigam.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6f284c5afce3aaf84b08b576cd0812862754b848",
+      "sha256": "2a2da74aa47ed0e260da2b6019da8d78880a51188f97faad7665f719d64347a8",
+      "bytes": 40209,
+      "local_path": "part/236_O_Jesu__du_mein_Br_utigam.mscx"
+    },
+    {
+      "group": "part",
+      "id": "255_Was_frag_ich_nach_der_Welt",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/255%20Was%20frag%20ich%20nach%20der%20Welt.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8f0fc7a7c809d6b5e49b0063a4fb89bb764de4b1",
+      "sha256": "c761c197ceb84080b5e1ab3642b02ede6c7359a288c3b68c30c3146f548c6a4a",
+      "bytes": 58319,
+      "local_path": "part/255_Was_frag_ich_nach_der_Welt.mscx"
+    }
+  ]
+}

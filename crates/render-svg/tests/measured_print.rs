@@ -5963,3 +5963,58 @@ fn an_incipit_bar_without_a_meter_prints_no_time_signature_and_a_soprano_clef_on
         "soprano clef bars end at {bar_bottom}, the bottom line is at {bottom_line}"
     );
 }
+
+#[test]
+fn a_long_direction_over_a_bar_of_rests_runs_on_instead_of_widening_it() {
+    // Synthetic reduction of the v53 holdout finding (Liszt, Gondoliera): a
+    // song title written as words over a bar of rests made that bar as wide
+    // as the text, most of the system.
+    let rest = r#"<note><rest/><duration>1</duration><voice>1</voice><type>quarter</type></note>"#;
+    let note = r#"<note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>"#;
+    let bar = |number: u32, extra: &str, body: &str| {
+        format!(
+            r#"<measure number="{number}">{extra}{}</measure>"#,
+            body.repeat(3)
+        )
+    };
+    let words = |text: &str| {
+        format!(
+            r#"<direction placement="above"><direction-type><words>{text}</words></direction-type></direction>"#
+        )
+    };
+    let mut bars = String::new();
+    bars += &bar(
+        1,
+        r#"<attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"#,
+        note,
+    );
+    bars += &bar(
+        2,
+        &words("(La Biondina in Gondoletta) CANZONE del Cavaliere PERUCHINI"),
+        rest,
+    );
+    bars += &bar(3, &words("sempre dolcissimo"), note);
+    for number in 4..=8 {
+        bars += &bar(number, "", note);
+    }
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{bars}</part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lefts: Vec<f32> = doc
+        .descendants()
+        .filter(|n| {
+            n.attribute("class") == Some("acorde-measure") && n.attribute("data-staff") == Some("0")
+        })
+        .filter_map(|n| n.attribute("data-print-measure-left")?.parse().ok())
+        .collect();
+    assert!(lefts.len() >= 4, "{lefts:?}");
+    let rests = lefts[2] - lefts[1];
+    let notes = lefts[3] - lefts[2];
+    assert!(
+        rests < notes * 2.0,
+        "the bar of rests is {rests} wide against {notes} for a bar of notes"
+    );
+}

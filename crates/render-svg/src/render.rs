@@ -39,6 +39,9 @@ pub(crate) const PRINT_LYRIC_FONT_SIZE_U: f32 = 1.9;
 thread_local! {
     static MEASURED_MEASURE_LIMIT_U: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
     static CONDENSE_EMPTY_STAVES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static ROW_TEXT_END_X: std::cell::Cell<f32> = const { std::cell::Cell::new(f32::INFINITY) };
+    static ROW_RUN_ON_TEXTS: std::cell::RefCell<Vec<(usize, acorde_layout::GlyphPlacement)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
     /// Each drawn bar's shared beat grid, `(part, measure) -> [(beat, x)]`, from every staff
     /// of its part. A staff with no notes of its own in a bar (its music written across from
     /// the other staff) places its timed text on this grid.
@@ -93,6 +96,28 @@ impl Drop for MeasuredMeasureLimitScope {
 /// While alive, measured print condenses systems: a cutaway staff that a system leaves
 /// empty gives up its vertical slot instead of keeping it, as in opera and choral scores
 /// printed with empty staves hidden.
+/// The right end of the row whose measure words are being placed. Words that run
+/// on past their bar (see `measured_measure_spacing_u`) move left to end there.
+/// It also collects the words that run on past their bar in this row, so that the
+/// words of the bars they cover stack clear of them.
+struct RowTextEndScope(f32, Vec<(usize, acorde_layout::GlyphPlacement)>);
+
+impl RowTextEndScope {
+    fn new(end_x: f32) -> Self {
+        Self(
+            ROW_TEXT_END_X.with(|cell| cell.replace(end_x)),
+            ROW_RUN_ON_TEXTS.with(|cell| std::mem::take(&mut *cell.borrow_mut())),
+        )
+    }
+}
+
+impl Drop for RowTextEndScope {
+    fn drop(&mut self) {
+        ROW_TEXT_END_X.with(|cell| cell.set(self.0));
+        ROW_RUN_ON_TEXTS.with(|cell| *cell.borrow_mut() = std::mem::take(&mut self.1));
+    }
+}
+
 pub(crate) struct CondenseEmptyStavesScope(bool);
 
 impl CondenseEmptyStavesScope {
@@ -1610,6 +1635,11 @@ pub(crate) fn build_svg_with_metadata_placement(
                     }
                 }
                 // Notes on every staff must be placed before inter-staff text collision checks.
+                let row_end_x = deferred_texts
+                    .iter()
+                    .map(|text| text.x + text.width)
+                    .fold(f32::NEG_INFINITY, f32::max);
+                let _row_end = RowTextEndScope::new(row_end_x);
                 for text in deferred_texts {
                     let mut neighbor_heads = Vec::new();
                     for &(pi, si) in &staff_refs {
@@ -6734,25 +6764,64 @@ pub(crate) fn measured_measure_spacing_u(
     // staff (a chorale's number and title, as in the v51 Bach chorales), belongs
     // above the system and may span several bars, as in published scores. Other directions
     // still reserve their real width in their own bar.
-    let direction = score
-        .parts
-        .iter()
-        .flat_map(|p| &p.staves)
-        .enumerate()
-        .filter_map(|(index, s)| s.measures.get(measure).map(|bar| (index, bar)))
-        .flat_map(|(index, bar)| {
-            measure_text_entries(bar).into_iter().filter(move |text| {
-                !(measure == 0
-                    && ((text.style == TextStyle::Generic
-                        && bar.tempo_text.as_deref() == Some(text.text.as_str()))
-                        || (index == 0
-                            && matches!(text.style, TextStyle::Generic | TextStyle::Expression)
-                            && text.placement.as_deref() == Some("above")))
-                    && text.placement.as_deref() != Some("below"))
-            })
+    // A word direction more than twice as wide as its bar's notes (Liszt's "(La
+    // Biondina in Gondoletta) CANZONE del Cavaliere PERUCHINI" over a bar of rests,
+    // v53) runs on over the next four bars, whose own words stack clear of it, so
+    // the bar reserves only what those bars' widths cannot hold.
+    const RUN_ON_BARS: usize = 4;
+    // Short labels (dynamics words, analysis symbols) keep their own bar.
+    const RUN_ON_MIN_TEXT_U: f32 = 20.0;
+    let natural_u = spacing.minimum_mm;
+    let mut following_u: Option<f32> = None;
+    let mut following_width_u = || {
+        *following_u.get_or_insert_with(|| {
+            let mut total = 0.0_f32;
+            for next in measure + 1..=measure + RUN_ON_BARS {
+                let open = staff_refs.iter().all(|&(p, s)| {
+                    score.parts[p].staves[s]
+                        .measures
+                        .get(next)
+                        .is_some_and(|bar| bar.multi_rest_count.is_none())
+                });
+                if !open {
+                    break;
+                }
+                let beats = staff_refs
+                    .iter()
+                    .map(|s| measure_total_beats(score, s, next))
+                    .fold(0.0_f64, f64::max);
+                total += measured_columns(score, next, beats, mandatory, courtesy)
+                    .spacing()
+                    .minimum_mm;
+            }
+            total
         })
-        .map(|text| measure_text_width_u(&text.text) * 3.0 + 2.0 * MEASURE_PAD_U)
-        .fold(0.0_f32, f32::max);
+    };
+    let mut direction = 0.0_f32;
+    for (index, staff) in score.parts.iter().flat_map(|p| &p.staves).enumerate() {
+        let Some(bar) = staff.measures.get(measure) else {
+            continue;
+        };
+        for text in measure_text_entries(bar) {
+            if measure == 0
+                && ((text.style == TextStyle::Generic
+                    && bar.tempo_text.as_deref() == Some(text.text.as_str()))
+                    || (index == 0
+                        && matches!(text.style, TextStyle::Generic | TextStyle::Expression)
+                        && text.placement.as_deref() == Some("above")))
+                && text.placement.as_deref() != Some("below")
+            {
+                continue;
+            }
+            let mut width = measure_text_width_u(&text.text) * 3.0 + 2.0 * MEASURE_PAD_U;
+            if matches!(text.style, TextStyle::Generic | TextStyle::Expression)
+                && width > (2.0 * natural_u).max(RUN_ON_MIN_TEXT_U)
+            {
+                width = (width - following_width_u()).max(natural_u);
+            }
+            direction = direction.max(width);
+        }
+    }
     spacing.minimum_mm = spacing.minimum_mm.max(direction);
     spacing.preferred_mm = spacing.preferred_mm.max(direction);
     spacing
@@ -7706,8 +7775,23 @@ fn render_measure_text(
             .count(),
     );
     let mut text_lanes = Vec::with_capacity(entries.len());
-    let annotation_count = resolved_annotations.len();
     let mut placements = resolved_annotations.to_vec();
+    // Words from earlier bars of this row that run on over this one.
+    placements.extend(
+        measured_print_active()
+            .then(|| {
+                ROW_RUN_ON_TEXTS.with(|cell| {
+                    cell.borrow()
+                        .iter()
+                        .filter(|(other, _)| *other != measure_idx)
+                        .map(|(_, placement)| placement.clone())
+                        .collect::<Vec<_>>()
+                })
+            })
+            .into_iter()
+            .flatten(),
+    );
+    let annotation_count = placements.len();
     let mut classes = vec![acorde_layout::GlyphCollisionClass::Critical; annotation_count];
     let mut directions = vec![acorde_layout::GlyphCollisionDirection::Fixed; annotation_count];
     for placement in &mut placements {
@@ -7826,6 +7910,10 @@ fn render_measure_text(
                 content_x0,
                 (x + width - text_width - 0.5 * space).max(content_x0),
             );
+        }
+        let row_end_x = ROW_TEXT_END_X.with(std::cell::Cell::get);
+        if measured_print_active() && text_x + text_width > row_end_x - 0.5 * space {
+            text_x = row_end_x - 0.5 * space - text_width;
         }
         if print_group && styled.position_beats.is_none() {
             let group_size = entries
@@ -8079,6 +8167,16 @@ fn render_measure_text(
         }
     }
 
+    if measured_print_active() {
+        ROW_RUN_ON_TEXTS.with(|cell| {
+            cell.borrow_mut().extend(
+                placements[annotation_count..]
+                    .iter()
+                    .filter(|placement| placement.x_mm + placement.metrics.width_mm > x + width)
+                    .map(|placement| (measure_idx, placement.clone())),
+            );
+        });
+    }
     let mut used_figured_groups: Vec<Vec<usize>> =
         vec![Vec::new(); measure.figured_bass_groups.len()];
     for ((text_index, styled), placement) in entries
