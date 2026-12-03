@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Measured print lets a long slur bow with its length only when its own
+  line crosses the staves. A slur joining a right-hand note to a left-hand
+  note keeps the usual limit instead of hanging far below the lower staff to
+  clear the bass (Satie, "Tendrement", a v26 print holdout failure).
+- Print parity: the v26 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 69 pages against Verovio
+  6.4.1's 89, with no text-collision candidates.
+
 - Analysis: music21's concrete scales. `ConcreteScale::new(kind, tonic)`
   covers the seven diatonic modes, the six hypo modes, harmonic and melodic
   minor (different ascending and descending), both octatonic modes,

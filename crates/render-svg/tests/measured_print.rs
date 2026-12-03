@@ -4412,6 +4412,67 @@ fn dashed_continuation_on_later_systems_passes_under_staccato_notes() {
 }
 
 #[test]
+fn slur_joining_two_staves_does_not_dive_around_a_distant_bass() {
+    // Satie, "Tendrement" bars 71-74: a slur from a right-hand note to a left-hand
+    // note was let bow by most of its length to clear low bass notes of the left hand,
+    // and hung far below the system. Only a slur whose own line crosses the staves may
+    // bow that far.
+    let note = |step: &str, octave: u8, staff: u8, slur: &str| {
+        let notations = if slur.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "<notations><slur type=\"{slur}\" number=\"1\" placement=\"below\"/></notations>"
+            )
+        };
+        format!(
+            "<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>1</duration><voice>{staff}</voice><type>quarter</type><stem>up</stem><staff>{staff}</staff>{notations}</note>"
+        )
+    };
+    let rest = "<note><rest/><duration>3</duration><voice>1</voice><staff>1</staff></note>";
+    let full_rest = "<note><rest/><duration>4</duration><voice>1</voice><staff>1</staff></note>";
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>{}{rest}<backup><duration>4</duration></backup>{}{}{}{}</measure><measure number="2">{full_rest}<backup><duration>4</duration></backup>{}{}{}{}</measure></part></score-partwise>"#,
+        note("B", 3, 1, "start"),
+        note("C", 2, 2, ""),
+        note("E", 2, 2, ""),
+        note("G", 2, 2, ""),
+        note("E", 2, 2, ""),
+        note("G", 2, 2, ""),
+        note("E", 2, 2, ""),
+        note("G", 2, 2, ""),
+        note("D", 3, 2, "stop"),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-slur"))
+        .expect("the slur is drawn");
+    let v: Vec<f32> = slur
+        .attribute("d")
+        .unwrap()
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let (y0, cy, y2) = (v[1], v[3], v[5]);
+    let space = 1.8 * 4.0;
+    let bow = if cy < y0.min(y2) {
+        y0.min(y2) - cy
+    } else {
+        cy - y0.max(y2)
+    };
+    // The control point may pass the lowest bass note's own clearance by the usual
+    // 8 staff spaces at most; bowing with the slur's length took it past 25.
+    assert!(
+        bow <= 22.0 * space,
+        "the slur's control point lies {} staff spaces beyond its ends",
+        bow / space
+    );
+}
+
+#[test]
 fn cue_member_of_a_chord_stands_in_its_column_and_keeps_its_tie() {
     // Chaminade, "Fleur jetée" bars 32-33: a cue G4 over the voice's tied G3 was printed full
     // size; as its own cue note it must stay in the chord's column and keep its tie.

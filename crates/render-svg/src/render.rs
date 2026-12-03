@@ -10215,8 +10215,10 @@ fn same_row_slur_geometry(
         (extreme, control)
     };
     // A slur whose notes cross to another staff may have to climb over a
-    // whole staff of notes; its bow may then grow with its length.
-    let max_bow = if measured_print_active() && {
+    // whole staff of notes; its bow may then grow with its length. A slur
+    // joining two staves' own lines (from a right-hand note to a left-hand
+    // one) keeps the usual limit rather than diving around a distant bass.
+    let max_bow = if measured_print_active() && start.staff == end.staff && {
         let (first, last) = slur_physical_staves(score, points, start, end, row1);
         first != last
     } {

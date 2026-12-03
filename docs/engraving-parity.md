@@ -11,13 +11,14 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24 and v25 failed their frozen runs and are
-now development data. The v25 cohort (24 inputs, 2026-12-03) was run once. Its pitched-event audit
-and automated text checks were clean, and Acorde used 81 pages against Verovio 6.4.1's 96, but the
-per-page review failed gate 1 on Beethoven's Sonata no. 13: tempo marks inside second endings sat
-on the volta bracket line, and a dashed "cresc." continued on later systems through staccato dots
-and noteheads. See [the v25 protocol](../benchmarks/print/parity-holdout-protocol-v25.json) and
-[its evaluation](archive/print-parity-holdout-v25-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25 and v26 failed their frozen runs and are
+now development data. The v26 cohort (24 inputs, 2026-12-03) was run once. Its automated text
+checks were clean, its two pitched-event differences come from defective source durations, and
+Acorde used 69 pages against Verovio 6.4.1's 89, but the per-page review failed gate 3 on Satie's
+"Tendrement": slurs from a right-hand note to a left-hand note hung far below the lower staff.
+See [the v26 protocol](../benchmarks/print/parity-holdout-protocol-v26.json) and
+[its evaluation](archive/print-parity-holdout-v26-evaluation.json); earlier failed runs are in
+[v25](archive/print-parity-holdout-v25-evaluation.json),
 [v24](archive/print-parity-holdout-v24-evaluation.json),
 [v23](archive/print-parity-holdout-v23-evaluation.json),
 [v22](archive/print-parity-holdout-v22-evaluation.json),
