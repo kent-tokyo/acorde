@@ -20,6 +20,7 @@ import subprocess
 import sys
 import os
 import platform
+import re
 import xml.etree.ElementTree as ET
 
 from audit_print_musicxml import xml_events
@@ -53,6 +54,21 @@ def run_export(command, output, log):
             "known_teardown_crash": known_teardown, "log": log.name,
             "log_sha256": sha(log), "output_sha256": sha(output),
             "fidelity": "not established by successful output parsing"}
+
+
+# MuseScore 3.2.3 exports a bracket (non-arpeggiate) on a chord of three or
+# more notes as "bottom" on the lowest note, "top" on the highest, and an
+# element with no name on each middle note, which is not well-formed XML.
+# MusicXML has no middle value, so the nameless element is dropped (v32).
+NAMELESS_BRACKET = re.compile(rb'^[ \t]*< default-x="-?[0-9.]+" default-y="-?[0-9.]+"/>\r?\n', re.M)
+
+
+def repair_nameless_brackets(path):
+    data = path.read_bytes()
+    repaired, count = NAMELESS_BRACKET.subn(b"", data)
+    if count:
+        path.write_bytes(repaired)
+    return count
 
 
 def selected_events(root, index):
@@ -99,6 +115,7 @@ def main():
                     full = out / (name + "-full.musicxml")
                     row["exports"].append(run_export([*musescore(mscore), "-o", str(full), str(source)],
                         full, out / (name + "-full.log")))
+                    row["dropped_nameless_bracket_elements"] = repair_nameless_brackets(full)
                     root = source_root(full)
                 else:
                     root = source_root(source)
@@ -145,6 +162,7 @@ def main():
                 part_mscz.write_bytes(base64.b64decode(parts["partsBin"][index], validate=True))
                 row["exports"].append(run_export([*musescore(mscore), "-o", str(shared), str(part_mscz)],
                     shared, out / (name + "-musicxml.log")))
+                row["dropped_nameless_bracket_elements"] = repair_nameless_brackets(shared)
                 prepared = source_root(shared)
                 expected = selected_events(source_root(source), index)
                 actual = xml_events(prepared)
@@ -154,6 +172,7 @@ def main():
             elif source.suffix == ".mscx":
                 row["exports"].append(run_export([*musescore(mscore), "-o", str(shared), str(source)],
                     shared, out / (name + "-musicxml.log")))
+                row["dropped_nameless_bracket_elements"] = repair_nameless_brackets(shared)
                 prepared = source_root(shared)
                 original = ET.parse(source).getroot()
                 # This coarse inventory detects lost/added notes, not duration,

@@ -10116,7 +10116,27 @@ fn same_row_slur_geometry(
             }
             normal
         };
-        (anchor(start, y1, up1), anchor(end, y2, up2))
+        let (mut a1, mut a2) = (anchor(start, y1, up1), anchor(end, y2, up2));
+        // An unprinted rest has no ink to attach to: measured print draws the slur's end
+        // there level with its printed end instead of from the rest's nominal height.
+        if measured_print_active() {
+            let unprinted = |addr: &acorde_layout::NoteAddr| {
+                score
+                    .parts
+                    .get(addr.part)
+                    .and_then(|p| p.staves.get(addr.staff))
+                    .and_then(|s| s.measures.get(addr.measure))
+                    .and_then(|m| m.voices.get(addr.voice))
+                    .and_then(|v| v.get(addr.note))
+                    .is_some_and(|note| note.is_rest && note.hidden)
+            };
+            match (unprinted(start), unprinted(end)) {
+                (false, true) => a2 = a1,
+                (true, false) => a1 = a2,
+                _ => {}
+            }
+        }
+        (a1, a2)
     };
     let mut clearance_requirements: Vec<(f32, f32)> = Vec::new();
     let (slur_extreme, slur_clearance_control) = {

@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+- Print parity: the v32 holdout cohort (24 inputs) failed gate 1. MuseScore
+  3.2.3 wrote a nameless element on the middle notes of a bracketed chord in
+  Debussy's "La sérénade interrompue", so the shared input was not
+  well-formed. The other 23 inputs rendered in 85 pages against Verovio
+  6.4.1's 92. Holdout preparation now drops that element.
+- Measured print draws a slur that ends (or starts) on an unprinted rest
+  level with its printed end, instead of from the rest's nominal height,
+  which made it sag far below the staff (Pergolesi, "Quis est homo", a v31
+  print holdout failure).
+- Print parity: the v31 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 103 pages against Verovio
+  6.4.1's 123, with no text-collision candidates. Chamber scores and parts
+  now come from DCMLab's Couperin concerts, Pergolesi Stabat Mater and
+  Schütz Kleine geistliche Konzerte.
 - Measured print places the dynamics and words of a staff with no notes of
   its own in a bar (its music written from the other staff) at their beats
   on the bar's shared spacing, instead of a downbeat forte at the end of the
