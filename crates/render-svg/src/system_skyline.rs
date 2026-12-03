@@ -22,6 +22,9 @@ const INK_CLEARANCE_U: f32 = 1.0;
 /// Minimum distance from the last staff line of a system to the first staff line
 /// of the next, in staff spaces. Inter-staff gaps inside a system start at 6.
 pub(crate) const MIN_SYSTEM_DISTANCE_U: f32 = 7.0;
+/// Width kept free right of a system's bar number in the previous system's
+/// bottom ink, in staff spaces.
+const BAR_NUMBER_CLEAR_U: f32 = 6.0;
 
 type Affine = [f32; 6];
 
@@ -373,7 +376,16 @@ pub(crate) fn row_skylines(
                     matrix = multiply(&parse_transform(t)?, &matrix);
                 }
             }
-            let [left, top, right, bottom] = transformed(local, &matrix);
+            let [left, top, mut right, bottom] = transformed(local, &matrix);
+            // A bar number at a system's start sharing a line with the previous
+            // system's figures or lyrics reads as one of them ("16 3 4 3" in
+            // Schütz's "Ich beuge meine Knie"). Keep the start of that line clear.
+            if node
+                .ancestors()
+                .any(|n| n.attribute("class") == Some("acorde-measure-number"))
+            {
+                right += BAR_NUMBER_CLEAR_U * SPACE;
+            }
             // Spanner segments name their system; other notation names its measure
             // or note. A spanner whose ends lie in different systems is placed by
             // position instead.

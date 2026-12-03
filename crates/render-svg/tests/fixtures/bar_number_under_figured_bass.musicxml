@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1"><part-name>Continuo</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="2">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="3">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="4">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="5">
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="6">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="7">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="8">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="9">
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="10">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="11">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="12">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="13">
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="14">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="15">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="16">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="17">
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="18">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="19">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="20">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="21">
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="22">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="23">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="24">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="25">
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="26">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="27">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="28">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="29">
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="30">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="31">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="32">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="33">
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="34">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="35">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="36">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="37">
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="38">
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="39">
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+    <measure number="40">
+      <figured-bass><figure><figure-number>3</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>4</figure-number></figure></figured-bass>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+      <figured-bass><figure><figure-number>7</figure-number></figure></figured-bass>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+    </measure>
+  </part>
+</score-partwise>

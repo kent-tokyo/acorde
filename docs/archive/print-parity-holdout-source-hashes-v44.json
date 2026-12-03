@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "77ed42c7005e1263eb4208cc46e68ba7a8418c546f7946791f1936c2f72aa807",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "F003_n04c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/wf_bach_sonatas/379e50dd389dbdbcf77f5eb88ecac7841c7ed0e4/MS3/F003_n04c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b5cdd7f5105ea40726f78537ee0459f3aefcc170",
+      "sha256": "fde73e1b7f6f9ec9905e27a6ef3a1756232384d40b36766f94098dd2f9f23f4c",
+      "bytes": 671631,
+      "local_path": "piano/F003_n04c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "F002_n07a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/wf_bach_sonatas/379e50dd389dbdbcf77f5eb88ecac7841c7ed0e4/MS3/F002_n07a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d142aeb64ad7c2225ed24daa84a7c25f0132d91f",
+      "sha256": "8bc245b9e09336a162cca70ae803f4c875a0deb0e854ca717bc1079ff8b21f55",
+      "bytes": 297829,
+      "local_path": "piano/F002_n07a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l071_valse",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_other_piano_pieces/74224fd3979ddec4a4a818cca51a883f6d91ca94/MS3/l071_valse.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "741ff55025f4016b8de98e5a73480e9e9f7e0408",
+      "sha256": "ca7b3576d783bf4fd765ea2fdc92ffdd3a2c6ce23f022b21e8398b04a1979a3d",
+      "bytes": 669136,
+      "local_path": "piano/l071_valse.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l138_elegie",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_other_piano_pieces/74224fd3979ddec4a4a818cca51a883f6d91ca94/MS3/l138_elegie.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6db0f50ae880936e3f8bbf63b8cbe1e86aa25269",
+      "sha256": "297a93417c312346dc897cd3671e3bca59cf79eac87af0c308bfe15351179e2b",
+      "bytes": 137236,
+      "local_path": "piano/l138_elegie.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l123-05_preludes_bruyeres",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-05_preludes_bruyeres.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b4b160c99f391d6d2ef0afc121ddc31987b55197",
+      "sha256": "4433946d7a0471025180dfe6e99f59ca585d8f84e77e939b7ce155cab1e5a9ee",
+      "bytes": 420785,
+      "local_path": "piano/l123-05_preludes_bruyeres.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l123-09_preludes_hommage",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l123-09_preludes_hommage.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a1ed2c321ecfbd17e6c5de392857794fa32f1410",
+      "sha256": "f0b9fa682d2d2c52fbf9c99978ca5a69bfbe956b0eba54dc667ddb6d7121a654",
+      "bytes": 469569,
+      "local_path": "piano/l123-09_preludes_hommage.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6451773",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bridge%2C_Frank/_/%E2%80%99Tis_but_a_Week%2C_H.146/lc6451773.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "52c0ec72e4b32bb53c1aeb7e6e9df212c8ab796d",
+      "sha256": "60b65cbde813b3b60368624baa83336129d1bfd17c59965fc8fab2b7899d4532",
+      "bytes": 14636,
+      "local_path": "vocal/lc6451773.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6602016",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gabriel%2C_Virginia/_/Sacred_Vows/lc6602016.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ca45ede1c13d9ac31976390b24132c1562aca218",
+      "sha256": "85df9d984675bf4c15ef0e62481175f4f243091d2b747e18ba39afb27d1c684e",
+      "bytes": 10434,
+      "local_path": "vocal/lc6602016.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6620590",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gray%2C_Louisa/_/Under_the_Cliffs/lc6620590.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "eecfec03ae4f7e1758881fe74bd0e9f77e84eb30",
+      "sha256": "30b04d199174bb379251cd0984bbbd282f9056d3825a5bd18e109f4928478a7b",
+      "bytes": 9035,
+      "local_path": "vocal/lc6620590.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6171447",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Greger%2C_Luise/Lieder%2C_Op.125/1_Auf_den_Schwingen_der_Nacht/lc6171447.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "24d3367627cc7d256f4b0dd5260e595590840397",
+      "sha256": "4e5456ca9e76a7cea49415f0b746ce5d516dada43f84d0ad48866edc4ed4372f",
+      "bytes": 8072,
+      "local_path": "vocal/lc6171447.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4999292",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/Amoroso/lc4999292.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "db2b1b721892eec154d4c5e3403424809d5d363b",
+      "sha256": "0420632090109c4b4197f880345075a6028c2d6cdd2d151202929651824da0a5",
+      "bytes": 16257,
+      "local_path": "vocal/lc4999292.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6610246",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gonzaga%2C_Chiquinha/_/Espanha_e_Brasil/lc6610246.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "be046ddb6e290faf8293ed092d34168f4a5304c2",
+      "sha256": "c2ddecbc0c439b973d1240e99b936b9d0f2919193161463952322d7c5069ca80",
+      "bytes": 8596,
+      "local_path": "vocal/lc6610246.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "5-04a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/monteverdi_madrigals/6e1adc73a865b50fb8b8f38661f06c4fad8c2b53/MS3/5-04a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6c54881010d19699887b9dd877d90bd822c807a9",
+      "sha256": "eee878117cb5bdf95ab482b42f4a7e189283bf6f2ff04be2214eabc5ad47ef95",
+      "bytes": 336727,
+      "local_path": "chamber/5-04a.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n14swv319_Ich_beuge_meine_Knie_gegen_dem_Vater",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n14swv319_Ich_beuge_meine_Knie_gegen_dem_Vater.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "016193597c67f5fa61e01621f825a32b73da7936",
+      "sha256": "a54462d1f4f5220d7962a698bcdb88a1b40d93c3ae53f19790567c456f32002a",
+      "bytes": 266598,
+      "local_path": "chamber/op09n14swv319_Ich_beuge_meine_Knie_gegen_dem_Vater.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c09n06_Sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c09n06_Sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1ddf7ffa2bfc6e39b6d287757484c86798fb5305",
+      "sha256": "3b243c8ebd0142e89d6f9155612851f0a13670a59c23c1105f1b6d2297620f57",
+      "bytes": 101941,
+      "local_path": "chamber/c09n06_Sarabande.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "5-01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/monteverdi_madrigals/6e1adc73a865b50fb8b8f38661f06c4fad8c2b53/MS3/5-01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b67aca83fef5a00d908b84698d2e016207ef49bb",
+      "sha256": "a79feb6a3d18e6a098a4d7d82df6d0a5e49ac85efffb166e522dfc8a73a5f582",
+      "bytes": 264356,
+      "local_path": "chamber/5-01.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "4-19",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/monteverdi_madrigals/6e1adc73a865b50fb8b8f38661f06c4fad8c2b53/MS3/4-19.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c3cfe139eb4a137ea6d3b179a51a531beb739496",
+      "sha256": "2e0c91fbb2e5ded787561585d551fba817242e1d226ed5692e1c66841b0b4664",
+      "bytes": 471307,
+      "local_path": "chamber/4-19.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "6-01a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/monteverdi_madrigals/6e1adc73a865b50fb8b8f38661f06c4fad8c2b53/MS3/6-01a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7cccffa72fedb0a6a1d32c7ae9b53f6b8e39ba1f",
+      "sha256": "2511d26f3d4bacc79ab2c43c7620b51b90590e3192fd1733cd000ca267dc60f1",
+      "bytes": 198737,
+      "local_path": "chamber/6-01a.mscx"
+    },
+    {
+      "group": "part",
+      "id": "8-19",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/monteverdi_madrigals/6e1adc73a865b50fb8b8f38661f06c4fad8c2b53/MS3/8-19.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1a7ac7452d737d43cf8590318c301876a789e701",
+      "sha256": "5d6d34d53db4cfb43e0fdeed22e22f6b31198f86cfb0fa5b8c86bd2852df6ac7",
+      "bytes": 512327,
+      "local_path": "part/8-19.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c03n05_gavotte",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c03n05_gavotte.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "01818448c7bb39dbe11a09f19244944f704ee83d",
+      "sha256": "7bb7124d0c79caa81e921645d42f25ef4adbec66d5a17a609d3ed5a72b04f287",
+      "bytes": 176171,
+      "local_path": "part/c03n05_gavotte.mscx"
+    },
+    {
+      "group": "part",
+      "id": "laudate_pueri_dominum",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/monteverdi_madrigals/6e1adc73a865b50fb8b8f38661f06c4fad8c2b53/MS3/laudate_pueri_dominum.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d972c405c6c5490bed7fc5d65bc674ab7ee2f82c",
+      "sha256": "1ce42e0f5ba2cc375600435f9501abd4506798c30e379cedb91dfea646c59d0b",
+      "bytes": 971688,
+      "local_path": "part/laudate_pueri_dominum.mscx"
+    },
+    {
+      "group": "part",
+      "id": "5-03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/monteverdi_madrigals/6e1adc73a865b50fb8b8f38661f06c4fad8c2b53/MS3/5-03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a6ded84702fce9d6bccca2eb66440fd965178f8c",
+      "sha256": "c2dc55988626daf1d1ebeb375810faf2825a2ceacc07e4babf3c04ea85c8228f",
+      "bytes": 282926,
+      "local_path": "part/5-03.mscx"
+    },
+    {
+      "group": "part",
+      "id": "9-12",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/monteverdi_madrigals/6e1adc73a865b50fb8b8f38661f06c4fad8c2b53/MS3/9-12.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "cfb96ad7fa3af9611f6fb78f910b2da82b67e3d7",
+      "sha256": "d7c911e1a7178579857b2e8d1f9c65b4b2207689164edbcaff090d75e1a4d801",
+      "bytes": 172413,
+      "local_path": "part/9-12.mscx"
+    },
+    {
+      "group": "part",
+      "id": "5-08",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/monteverdi_madrigals/6e1adc73a865b50fb8b8f38661f06c4fad8c2b53/MS3/5-08.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "276f6267cbb1a6c35416e835cdce53c41de0dbf9",
+      "sha256": "24734cbce5e9535f406ef4a687639435623184139f69e0184b6d407d568f9198",
+      "bytes": 318801,
+      "local_path": "part/5-08.mscx"
+    }
+  ]
+}

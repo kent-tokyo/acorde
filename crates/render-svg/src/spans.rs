@@ -53,18 +53,19 @@ pub(crate) fn slur_above(
             _ => {}
         }
     }
+    // A slur climbing from a note drawn on a lower staff to one drawn on a
+    // higher staff, such as a bass note joined to the top of a rising
+    // arpeggio, arches over the climb rather than under the bass. Each staff
+    // numbers its own voices, so the climb may join two first voices.
+    if crate::render::measured_print_active()
+        && start.part == end.part
+        && (start.voice != end.voice || start.staff != end.staff)
+        && let (Some(low), Some(high)) = (physical_staff(score, start), physical_staff(score, end))
+        && low > high
+    {
+        return true;
+    }
     if start.voice != end.voice {
-        // A slur climbing from a note drawn on a lower staff to one drawn on
-        // a higher staff, such as a bass note joined to the top of a rising
-        // arpeggio, arches over the climb rather than under the bass.
-        if crate::render::measured_print_active()
-            && start.part == end.part
-            && let (Some(low), Some(high)) =
-                (physical_staff(score, start), physical_staff(score, end))
-            && low > high
-        {
-            return true;
-        }
         return start.voice == 0;
     }
     if start.voice > 0 {

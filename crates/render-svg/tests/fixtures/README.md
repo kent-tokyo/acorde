@@ -85,3 +85,13 @@ descriptions ran from one edge of the paper to the other.
 upstream source). Three parts with part abbreviations over several pages: the
 layout of Schütz's "Das Blut Jesu Christi", where a system indented for the
 abbreviations had its bar number pulled onto the treble clef.
+
+`inner_voice_slur_above_upper_stems.musicxml` was written for these tests (no
+upstream source). An inner voice slurred above while the upper voice's stems
+also point up: the shape of bar 16 of W. F. Bach's Keyboard Sonata in D major
+(Vivace), where the inner slur rose over the upper stems in a spike.
+
+`bar_number_under_figured_bass.musicxml` was written for these tests (no
+upstream source). A figured continuo line over several systems: the layout of
+Schütz's "Ich beuge meine Knie", where a system's bar number stood on the line
+of the figures above it.
