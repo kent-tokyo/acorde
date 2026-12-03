@@ -672,7 +672,9 @@ fn drop_unprintable_characters(
         // the font error.
         let decorative = matches!(
             u32::from(c),
-            0x2190..=0x2BFF | 0xE000..=0xF8FF | 0x1F000..=0x1FAFF
+            // Double diacritics (U+035C-U+0362, such as the overtie U+0361) entered
+            // alone as direction words draw a tie sign, not a letter.
+            0x035C..=0x0362 | 0x2190..=0x2BFF | 0xE000..=0xF8FF | 0x1F000..=0x1FAFF
         ) || is_elision(c);
         let ok = match font.measure(c.encode_utf8(&mut [0; 4]), 1.0) {
             Ok(_) => true,

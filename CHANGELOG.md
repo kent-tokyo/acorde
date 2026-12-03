@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- MusicXML import no longer fails when a fifth numbered voice on a staff
+  needs the slot that hidden notes or rests moved out of an overlapping voice
+  had taken. Those hidden events are dropped with a
+  `musicxml.dropped-hidden-voice` diagnostic, since the model holds four
+  voices per staff (Debussy, "Danseuses de Delphes", a v23 print holdout
+  failure).
+- Measured print leaves out an overtie or other double diacritic (U+035D to
+  U+0362) entered alone as direction words when the print font has no glyph
+  for it, as it already did for the undertie, instead of failing the score.
+- Measured print keeps a word that sits inside its own bar from being moved
+  sideways into an earlier bar to find room. Key signatures now count as
+  occupied when a word looks for a free place beside notes.
+- Print parity: the v23 holdout cohort (24 inputs) failed gate 1. Two
+  Debussy preludes did not render. The other 22 inputs used 60 pages against
+  Verovio 6.4.1's 69, with no text-collision candidates.
+
 - A cue note written as a member of a full-size chord (`<cue/>` with
   `<chord/>`) keeps its cue size: it is imported as a cue note of the same
   written voice at the chord's onset, stands in the chord's column and keeps

@@ -1986,6 +1986,24 @@ pub(crate) fn resolve(
                 // its authored offset when it already points into this measure.
                 minimum_left = minimum_left.max(measure_left + 0.25 * SPACE);
             }
+            // A word placed inside its own bar is not moved sideways into an earlier one
+            // to find room, where it would read as that bar's ("à voir" carried two bars
+            // back to a system's start in Debussy's Tarentelle); it clears vertically.
+            let own_bar_left = owner
+                .attribute("data-print-measure-left")
+                .and_then(|v| v.parse::<f32>().ok())
+                .filter(|v| v.is_finite() && left >= *v);
+            let row_minimum_left = minimum_left;
+            if let Some(bar_left) = own_bar_left
+                && text
+                    .attribute("class")
+                    .is_some_and(|class| class.starts_with("acorde-measure-text"))
+            {
+                minimum_left = minimum_left.max(bar_left);
+            }
+            if right - left > row_widths[row] - minimum_left - 0.25 * SPACE {
+                minimum_left = row_minimum_left;
+            }
             if right - left > row_widths[row] - minimum_left - 0.25 * SPACE {
                 return Err(Error::DirectionTooWide);
             }
@@ -2045,8 +2063,11 @@ pub(crate) fn resolve(
                 let previous = y;
                 let previous_staff = staff;
                 let width = right - left;
+                // Key signatures and other fixed ink also close a lane: a word moved to a
+                // system's start must not land on its signature.
                 let mut blocked: Vec<_> = rolls
                     .iter()
+                    .chain(&ink_obstacles)
                     .filter(|&&(r, _, _, t, b)| {
                         r == row
                             && y + metrics.bottom_mm + CLEARANCE > t
