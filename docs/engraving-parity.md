@@ -11,13 +11,14 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32 and v33 failed their frozen runs and are
-now development data. The v33 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
-125 pages against Verovio 6.4.1's 145, and the pitched-event audits were clean, but the per-page review failed
-gate 3 on Debussy's "Pour les notes répétées": a short slur from a left-hand chord to a right-hand note rose into
-a narrow spike above the treble staff.
-See [the v33 protocol](../benchmarks/print/parity-holdout-protocol-v33.json) and
-[its evaluation](archive/print-parity-holdout-v33-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33 and v34 failed their frozen runs and are
+now development data. The v34 cohort (24 inputs, 2026-12-03) was run once. Every input was prepared and rendered, Acorde used
+82 pages against Verovio 6.4.1's 95, and the pitched-event audits were clean, but the per-page review failed
+gate 3 on Pergolesi's "Quando corpus morietur": the alto's "cresc." stood at the height of the soprano's lyrics
+and its dashed continuation ran over a lyric hyphen.
+See [the v34 protocol](../benchmarks/print/parity-holdout-protocol-v34.json) and
+[its evaluation](archive/print-parity-holdout-v34-evaluation.json); earlier failed runs are in
+[v33](archive/print-parity-holdout-v33-evaluation.json),
 [v32](archive/print-parity-holdout-v32-evaluation.json),
 [v31](archive/print-parity-holdout-v31-evaluation.json),
 [v30](archive/print-parity-holdout-v30-evaluation.json),

@@ -278,6 +278,8 @@ pub(crate) fn resolve(
     // Beams of cross-staff groups: (row, upper staff, left, right, top, bottom, anchor).
     let mut cross_beams: Vec<(usize, usize, f32, f32, f32, f32, f32)> = Vec::new();
     let mut lyric_ink = Vec::new();
+    // Lyric hyphens and melisma lines: (row, left, right, top, bottom).
+    let mut lyric_lines: Vec<(usize, f32, f32, f32, f32)> = Vec::new();
     let mut barlines = Vec::new();
     // Ottava marks wait for the slurs: (page, source range, placed above, owned boxes).
     type OwnedBox = (usize, usize, bool, f32, f32, f32, f32);
@@ -893,6 +895,13 @@ pub(crate) fn resolve(
                 .and_then(|v| v.parse::<f32>().ok())
                 .filter(|v| v.is_finite())
                 .ok_or(Error::InvalidGeneratedGeometry)?;
+            lyric_lines.push((
+                row,
+                x1.min(x2),
+                x1.max(x2),
+                y - 0.1 * SPACE,
+                y + 0.1 * SPACE,
+            ));
             reserve_ink(
                 &mut upper_ink,
                 &mut lower_ink,
@@ -2569,14 +2578,30 @@ pub(crate) fn resolve(
             // Other words at that height ("cresc. sosten. - - -") come before the line;
             // one further on ends it.
             let mut end = x2;
-            let mut others: Vec<_> = placed
+            let others: Vec<_> = placed
                 .iter()
                 .filter(|&&(r, _, l, h, t, b)| {
                     r == row && t < y + 0.2 * SPACE && b > y - 0.2 * SPACE && h > start && l < end
                 })
                 .collect();
-            others.sort_by(|a, b| a.2.total_cmp(&b.2));
-            for &&(_, _, l, h, _, _) in &others {
+            // A line level with a lyric row (an upper staff's syllables over the word's
+            // staff) stops before the next syllable, hyphen or melisma line.
+            let mut others: Vec<(f32, f32)> = others.iter().map(|o| (o.2, o.3)).collect();
+            others.extend(
+                lyric_ink
+                    .iter()
+                    .chain(&lyric_lines)
+                    .filter(|&&(r, l, h, t, b)| {
+                        r == row
+                            && t < y + 0.3 * SPACE
+                            && b > y - 0.3 * SPACE
+                            && h > start
+                            && l < end
+                    })
+                    .map(|&(_, l, h, _, _)| (l, h)),
+            );
+            others.sort_by(|a, b| a.0.total_cmp(&b.0));
+            for &(l, h) in &others {
                 if h <= start || l >= end {
                     continue;
                 }

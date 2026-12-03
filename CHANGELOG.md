@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print ends a dashed continuation ("cresc. - - -") before a lyric
+  syllable, hyphen or melisma line at its height, instead of running over an
+  upper staff's lyrics (Pergolesi, "Quando corpus morietur", a v34 print
+  holdout failure).
+- Print parity: the v34 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 82 pages against Verovio
+  6.4.1's 95, with clean pitched-event audits.
 - Measured print keeps a short slur that climbs from a left-hand chord to a
   right-hand note past a cross-staff note gently bowed, letting its inner
   end rise with the climb, instead of a narrow spike far above the staff

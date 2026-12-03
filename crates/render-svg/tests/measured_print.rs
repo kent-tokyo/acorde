@@ -4816,3 +4816,63 @@ fn short_slur_climbing_from_a_bass_chord_keeps_a_gentle_bow() {
         x2 - x0
     );
 }
+
+#[test]
+fn dashed_continuation_stops_before_an_upper_staffs_lyrics() {
+    // Pergolesi, Stabat Mater "Quando corpus morietur" bar 14: the alto's "cresc. - - -"
+    // shared the height of the soprano's lyrics and its dashes ran over a hyphen; a later
+    // system's continuation ran through whole syllables.
+    let score =
+        acorde_io::parse_musicxml(include_str!("fixtures/dashes_beside_upper_lyrics.musicxml"))
+            .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let attr = |node: roxmltree::Node<'_, '_>, name: &str| {
+        node.attribute(name).unwrap().parse::<f32>().unwrap()
+    };
+    let lines: Vec<(f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-dashes"))
+        .map(|n| {
+            (
+                attr(n, "x1"),
+                attr(n, "x2"),
+                attr(n, "y1") + translated_y(n),
+            )
+        })
+        .collect();
+    assert!(!lines.is_empty(), "the dashes are drawn");
+    let font = TextFont::new(FONT, 0).unwrap();
+    let mut syllables = 0;
+    for text in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-lyric"))
+    {
+        let word = text.attribute("data-text").unwrap();
+        let ink = font.measure(word, attr(text, "data-font-size")).unwrap();
+        let origin: Vec<f32> = text
+            .descendants()
+            .find_map(|n| n.attribute("transform"))
+            .unwrap()
+            .trim_start_matches("matrix(")
+            .trim_end_matches(')')
+            .split_whitespace()
+            .map(|v| v.parse().unwrap())
+            .collect();
+        let y = origin[5] + translated_y(text);
+        let (left, right, top, bottom) = (
+            origin[4] + ink.left_mm,
+            origin[4] + ink.right_mm,
+            y + ink.top_mm,
+            y + ink.bottom_mm,
+        );
+        syllables += 1;
+        for &(x1, x2, ly) in &lines {
+            assert!(
+                !(ly > top && ly < bottom && x1.min(x2) < right && x1.max(x2) > left),
+                "the dashes at y {ly} from {x1} to {x2} cross the syllable {word:?}"
+            );
+        }
+    }
+    assert_eq!(syllables, 4);
+}

@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "aa40c09acbf3498001af891b5ecdb499f66b98afff531cac52975b800e59bc0e",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "F001_n08b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/wf_bach_sonatas/379e50dd389dbdbcf77f5eb88ecac7841c7ed0e4/MS3/F001_n08b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0070df83589000d4e534c9855c4ad8a2393c3b0d",
+      "sha256": "17d648d072386edd33e56fa6f4dedea179751546f2568b7798bca976601f6a69",
+      "bytes": 107292,
+      "local_path": "piano/F001_n08b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "F002_n07c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/wf_bach_sonatas/379e50dd389dbdbcf77f5eb88ecac7841c7ed0e4/MS3/F002_n07c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6ac076f6beffd25cfe30b21236a88365c5fca760",
+      "sha256": "c21393b0bfb405d08d9c390dbbaadd4b11182b168d68330e700cd0709551cad1",
+      "bytes": 262720,
+      "local_path": "piano/F002_n07c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op38n06",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op38n06.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ab67f6ff57fd228ebb97f3e08f8f26ec508b07f1",
+      "sha256": "1140e92281f17fc1d22cb1a3621d19d71fec38e85b32ec276f0a2dda31a04bf4",
+      "bytes": 247395,
+      "local_path": "piano/op38n06.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op38n02",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op38n02.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c7de9d36ab72aedab3cb0ddbb6ec71a035f34112",
+      "sha256": "35db679784a8ea38adf5588efc3fa1c3b1dcdb205998b5b17f47c6184b238100",
+      "bytes": 140559,
+      "local_path": "piano/op38n02.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "05_cinquieme_prelude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/3bd00fc56d3473b26f1bea5fe50d1a1f2458c462/MS3/05_cinquieme_prelude.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1e04301ab936e39e180b456af85eaae64580da36",
+      "sha256": "a2a1ccd12c498034074154d9b9fc60ed98bdff092d43801f66bd23befb530510",
+      "bytes": 270674,
+      "local_path": "piano/05_cinquieme_prelude.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "04_quatrieme_prelude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/3bd00fc56d3473b26f1bea5fe50d1a1f2458c462/MS3/04_quatrieme_prelude.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "83956d9ec25a9463ee60ddf57fa1adce28cd4882",
+      "sha256": "8f2c0673605d1f2dffcb4404060ef6c98202cce11e4ee7287b4e626a3978154d",
+      "bytes": 161722,
+      "local_path": "piano/04_quatrieme_prelude.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6012375",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/2_Lieder%2C_Op.28/1_Traumbild/lc6012375.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ece6ed88365ee333e1de35b97b289365dbad9768",
+      "sha256": "e5a2d5a87b6171fb66c31f923357c538bf6fca8e7ac9291c410d3bd47f889b9f",
+      "bytes": 22143,
+      "local_path": "vocal/lc6012375.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5062158",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cornelius%2C_Peter/An_Bertha%2C_Op.15/2_Wie_lieb_ich_dich_hab/lc5062158.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ac5911db7abb69816be12bbdfe85f58e22880856",
+      "sha256": "3353d962b84835de78e6e0fd571d6f52189821c1071f30f8746308b4f2f20974",
+      "bytes": 11963,
+      "local_path": "vocal/lc5062158.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6434317",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Parry%2C_Hubert/3_Songs%2C_Op.12/2_More_Fond_than_Cushat_Dove/lc6434317.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d164919f772ceb4cd210209bcbb15a2e599771f1",
+      "sha256": "43c2ce6961e808abb2f356b15f9b13f690d4b1825a35153e1b629028b00eb4b2",
+      "bytes": 12867,
+      "local_path": "vocal/lc6434317.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6447825",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Warlock%2C_Peter/Peterisms%2C_Set_2/2_Spring/lc6447825.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "834b1ba733f5e3e513c52934f457a19e2e8693e5",
+      "sha256": "5f65e943776be55984d2fe67928d8bc545f381cce07b362d88659441b2728fa8",
+      "bytes": 11791,
+      "local_path": "vocal/lc6447825.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5636215",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/6_Songs%2C_Op.6/1_Spanisches_Lied/lc5636215.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1adac047b2b46fee6b11c048bde94a7ae9ec2509",
+      "sha256": "36fffe73f67ce34093f4229d4f7c44935fc245860ef7209a2025a14e9c3d9726",
+      "bytes": 15048,
+      "local_path": "vocal/lc5636215.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5103323",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.59/1_Du_liebst_mich_nicht/lc5103323.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "931318c208ffcf234322677e594acc2752810f98",
+      "sha256": "ab7a8b8c39593ba15aea28e3a2940ea45fcc5d69554862dd8f1649c0411d1582",
+      "bytes": 10680,
+      "local_path": "vocal/lc5103323.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "parnasse_06",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/parnasse_06.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8c9ec8bf3b500ba0a964dc9c1b0a0b79ec6233cf",
+      "sha256": "038d29bda973dd39c8425a992667aed91995a6f4d6b5e81f976d8660faa144b7",
+      "bytes": 179585,
+      "local_path": "chamber/parnasse_06.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op08n18swv299_Die_Gottseligkeit_ist_zu_allen_Dingen_n_tz",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op08n18swv299_Die_Gottseligkeit_ist_zu_allen_Dingen_n%C3%BCtz.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "32e4c25e2c1eefce0b983c73cdf1b3b48663ff73",
+      "sha256": "5ba86a8ac0879cdfe950a4b61bbf91d2f1422fa995e7d2c4c1ba556eda553766",
+      "bytes": 156425,
+      "local_path": "chamber/op08n18swv299_Die_Gottseligkeit_ist_zu_allen_Dingen_n_tz.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "12._Quando_corpus_morietur",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/pergolesi_stabat_mater/b24d5432884d641ba98cf49b107c47d199d38100/MS3/12.%20Quando%20corpus%20morietur.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "fc9f0a3b3e0a1f61ef8c4cc765ae37fba7f61e63",
+      "sha256": "98c0e084b6daed34414ed82092c9e29ee49d750354b02795396d491101341c6a",
+      "bytes": 606029,
+      "local_path": "chamber/12._Quando_corpus_morietur.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c08n10_air_lentement",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c08n10_air_lentement.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d22d06df621074842309f7df49f9d231dfe101ee",
+      "sha256": "d18b7a070900d72f0c09effdd5c972acc42fb0a15140fae48bf2cdd939681df2",
+      "bytes": 164971,
+      "local_path": "chamber/c08n10_air_lentement.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n22swv327_Allein_Gott_in_der_H_h",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n22swv327_Allein_Gott_in_der_H%C3%B6h.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8f78e49abbd0af03325cd32eae60897d8320a6b3",
+      "sha256": "3281f7a69339e3be88f2f64da9f58cf0af7da8028e2e54496a915f09fe13cd81",
+      "bytes": 507618,
+      "local_path": "chamber/op09n22swv327_Allein_Gott_in_der_H_h.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n02swv307_Was_hast_du_verwirket",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n02swv307_Was_hast_du_verwirket.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a4637dfb3e2247f97471eedaa7b94f3248f1ed6d",
+      "sha256": "aa5b60fafd8b57021f6388df0d8c74fda33cd9ab4b32f0feab7e38415cbe62c3",
+      "bytes": 197530,
+      "local_path": "chamber/op09n02swv307_Was_hast_du_verwirket.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n12swv317_Meister__wir_haben_die_ganze_Nacht_gearbeitet",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n12swv317_Meister%2C_wir_haben_die_ganze_Nacht_gearbeitet.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ff75f8aeeeac9b8860224824db8ec7d8c528cd99",
+      "sha256": "fafc3f359c3e274ab9dc0d7acf7739e76a205dde67d414ccceb7d55c467f209d",
+      "bytes": 166879,
+      "local_path": "part/op09n12swv317_Meister__wir_haben_die_ganze_Nacht_gearbeitet.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c03n04_sarabande_grave",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c03n04_sarabande_grave.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "54589b161204ac768fa2aeb057d3590a35691e42",
+      "sha256": "dd213338c7f3455034de0cbc4e3b5c4644b919b24168ac702e6c122b9c7c3aa6",
+      "bytes": 163552,
+      "local_path": "part/c03n04_sarabande_grave.mscx"
+    },
+    {
+      "group": "part",
+      "id": "01._Stabat_Mater_dolorosa",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/pergolesi_stabat_mater/b24d5432884d641ba98cf49b107c47d199d38100/MS3/01.%20Stabat%20Mater%20dolorosa.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "456b2019c36c07a64c2d647cb593363cd9d06c81",
+      "sha256": "00ba8b7f32b6588560a3842ade857eee1f61b39bdc26f5a55baf23142fc38580",
+      "bytes": 453815,
+      "local_path": "part/01._Stabat_Mater_dolorosa.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n24swv329_Ist_Gott_f_r_uns",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n24swv329_Ist_Gott_f%C3%BCr_uns.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "115fc2cf38559eb44eb257d9fa25246848a73ae0",
+      "sha256": "03c5ae521e5eb51b3c3bda61f9d9f68534d793b8a440819fd325e6aeb6dd3091",
+      "bytes": 447615,
+      "local_path": "part/op09n24swv329_Ist_Gott_f_r_uns.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c07n01_grave",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c07n01_grave.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bd4c81d90855792492ef256363b3eab39cfe8bcd",
+      "sha256": "2b54c268f5ebc7083abaaab85f7634b7c45a5c92995d0d3f45d95eca6935ed92",
+      "bytes": 125772,
+      "local_path": "part/c07n01_grave.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c11n08_Rondeau",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c11n08_Rondeau.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ebe6fc06c57e34a023a1c311088b2b5d7bbc31af",
+      "sha256": "d10992e5b8c98a4b81496fd2d96ee00dbec4cb60a97b8989488d88584fca4559",
+      "bytes": 211395,
+      "local_path": "part/c11n08_Rondeau.mscx"
+    }
+  ]
+}
