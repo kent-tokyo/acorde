@@ -5927,3 +5927,39 @@ fn a_heading_above_the_pickup_does_not_widen_it_and_no_placeholder_title_prints(
         "pickup {pickup} against a full bar {full}"
     );
 }
+
+#[test]
+fn an_incipit_bar_without_a_meter_prints_no_time_signature_and_a_soprano_clef_on_the_bottom_line() {
+    // Synthetic reduction of the v52 holdout finding (Peri, Euridice,
+    // prologue): an opening bar that shows only the original soprano clef
+    // (C on the first line) and no meter printed an assumed 4/4, and the C
+    // clef's bars stayed inside the staff while its brackets met on the
+    // bottom line.
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="0" implicit="yes"><attributes><divisions>2</divisions><key><fifths>-1</fifths></key><clef><sign>C</sign><line>1</line></clef></attributes><note print-object="no"><rest/><duration>8</duration><voice>1</voice></note><barline location="right"><bar-style>none</bar-style></barline></measure><measure number="1"><attributes><time><beats>4</beats><beat-type>2</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>A</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>breve</type></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let meters = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-time-sig"))
+        .count();
+    assert_eq!(meters, 1, "only the 4/2 of bar 1 is printed");
+    let bottom_line = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .filter_map(|n| n.attribute("y1")?.parse::<f32>().ok())
+        .fold(f32::NEG_INFINITY, f32::max);
+    let clef = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-clef acorde-clef-c"))
+        .expect("C clef");
+    let bar_bottom = clef
+        .children()
+        .filter(|n| n.has_tag_name("line"))
+        .filter_map(|n| n.attribute("y2")?.parse::<f32>().ok())
+        .fold(f32::NEG_INFINITY, f32::max);
+    assert!(
+        bar_bottom > bottom_line + 1.0,
+        "soprano clef bars end at {bar_bottom}, the bottom line is at {bottom_line}"
+    );
+}

@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "00d206aa5e4626b7dfcc7d96d7c056525bf9253232dea29bc501c9e908a8d5a6",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "21op17no3b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/21op17no3b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5f0a588f938cf1841066e416e5615fda60dea2db",
+      "sha256": "5eeeb49bfedc2401129ae8b5c844ea237e5ed2f2cb356979a2aa8e114e9a1c6f",
+      "bytes": 978429,
+      "local_path": "piano/21op17no3b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "29op30no2b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/29op30no2b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b52e622db4702d5524a9c8f4927f4a7d5f583214",
+      "sha256": "0f60dd2e75f417b09b91310ab132e1a278c74067a559e90cf95e3321338870f3",
+      "bytes": 203785,
+      "local_path": "piano/29op30no2b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "31-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/31-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0b3db0f64ef4e58f646a8a5dcf98f08b31955857",
+      "sha256": "fc61c56d699445dc562cdfd9e28215fd72ed07a879711690e18ea164c075b760",
+      "bytes": 370822,
+      "local_path": "piano/31-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "08-1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/08-1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "79f7fcf35c3555a4d1bda68a769ecd5e531b7627",
+      "sha256": "809bcbe8dea74e9e4783697b6aa57b526bd5ededf232f5747457348d3c16838c",
+      "bytes": 1362759,
+      "local_path": "piano/08-1.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op71n03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op71n03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "48c0b1cf388f29706762feb5b7cd25ae5fed0c88",
+      "sha256": "d65f6ab7dabdd694abc10bce67c334e91972e692c6b82ee0ef21511ff2854e6c",
+      "bytes": 275869,
+      "local_path": "piano/op71n03.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op47n05",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op47n05.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b6c8100b34cca5a494d9efee292392ba40314c3e",
+      "sha256": "0622ad53ebefd2ecdb256f70bbbfcb2ccc5b3927305bb99fd94e1c08f38a2820",
+      "bytes": 294541,
+      "local_path": "piano/op47n05.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6480349",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Corder%2C_Frederick/_/O_Sun%2C_That_Wakenest/lc6480349.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b5a13ab7fd62082e3960380458a382211891e143",
+      "sha256": "9b085b0f89c8d5242fcedc8e8127d116b62ef0aea9c0181f58b46c03475bd3d9",
+      "bytes": 4095,
+      "local_path": "vocal/lc6480349.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6592539",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Duchambge%2C_Pauline/_/Guitare/lc6592539.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "296c541a6eae20dcdc20d727a8030c71fd2af471",
+      "sha256": "66349af30ea29eaf65c7d792f13b6b550a1c8147e4db087f3df882ceb8d6e646",
+      "bytes": 9804,
+      "local_path": "vocal/lc6592539.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6910499",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Tegn%C3%A9r%2C_Alice/_/Betlehems_stj%C3%A4rna/lc6910499.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e4e2a7b9267b4a663cb4a173ee5e8a63c4156b4c",
+      "sha256": "afe25084ae4e47b22aa8bb3d6af9da2c09cfca7e60320b639a39aee7fcc94da7",
+      "bytes": 4618,
+      "local_path": "vocal/lc6910499.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6667483",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Puget%2C_Lo%C3%AFsa/_/La_dot_d%E2%80%99Auvergne/lc6667483.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e371383933a3047871fa35fdff2586d4f4f83075",
+      "sha256": "0e753ce57dc6dee46effc7a8a608eff7e6b82e0736a7f70d18f34b2aea1c7eec",
+      "bytes": 9759,
+      "local_path": "vocal/lc6667483.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6230776",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/White%2C_Maude_Val%C3%A9rie/_/A_Farewell_Song/lc6230776.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "16c0a88a808854d5c5f42919efc3d875a7858659",
+      "sha256": "7be46be9d61edcfa03a6b895bd0a2b13d357b79d242a5bd3dcbbb85004c7f9ff",
+      "bytes": 12926,
+      "local_path": "vocal/lc6230776.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6585571",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Barnard%2C_Charlotte_Alington/_/Strangers_Yet/lc6585571.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d6652916bf8ac3bc7020a15fd52c7ef8a6f5d11f",
+      "sha256": "c048f1c38f64b06664b7e2bf2f5ac7f2a82276a3340353a09ed2589b4d173791",
+      "bytes": 9813,
+      "local_path": "vocal/lc6585571.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "069_Komm__heiliger_Geist__Herre_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/069%20Komm%2C%20heiliger%20Geist%2C%20Herre%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "df0bfc58f20741c4c2cac307e11ec981e356aeea",
+      "sha256": "7a170aab94f3571edd12aca86ca5839a0154f0750f000d0d011ea96e4a22c461",
+      "bytes": 103501,
+      "local_path": "chamber/069_Komm__heiliger_Geist__Herre_Gott.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "peri_euridice_scene_0",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/peri_euridice/f02fc6643ac489776aaed5418c1109e88381648f/MS3/peri_euridice_scene_0.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4ac88611fab396cb2a794f682a6dff76d0089705",
+      "sha256": "8227bbcd8842a1695e667bc8e81e03bb293b09d2516295c9f667056365601d8f",
+      "bytes": 51113,
+      "local_path": "chamber/peri_euridice_scene_0.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "001_Aus_meines_Herzens_Grunde",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/001%20Aus%20meines%20Herzens%20Grunde.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d8b9b64a270edfcb86b7db3d81e0833fa8675db5",
+      "sha256": "4f83f16ab877b50427122221677777ebbfcfe6fea0b40b959eb5895251e992b9",
+      "bytes": 56232,
+      "local_path": "chamber/001_Aus_meines_Herzens_Grunde.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "168_Heut_ist__o_Mensch__ein_gro_er_Trauertag",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/168%20Heut%20ist%2C%20o%20Mensch%2C%20ein%20gro%C3%9Fer%20Trauertag.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e626559d7d00ee25305f6d3f68759a5ca13f9c15",
+      "sha256": "9b0e51eae524691684ece76f53fab782d4a67f083f77793da839fe055ace9174",
+      "bytes": 45057,
+      "local_path": "chamber/168_Heut_ist__o_Mensch__ein_gro_er_Trauertag.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "207_Des_Heilgen_Geistes_reiche_Gnad",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/207%20Des%20Heilgen%20Geistes%20reiche%20Gnad.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a1773093157061d685aeb89f1dd36fce83aeadfe",
+      "sha256": "1b9ec4708d01e7d3030f17e48df5bea3c46561fed880f0df1b5b1b52dd29790c",
+      "bytes": 50802,
+      "local_path": "chamber/207_Des_Heilgen_Geistes_reiche_Gnad.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "157_Wo_Gott_zum_Haus_nicht_gibt_sein_Gunst",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/157%20Wo%20Gott%20zum%20Haus%20nicht%20gibt%20sein%20Gunst.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "daa29d4b7b6d0275a829d5849a031a9b50445b8e",
+      "sha256": "3efbf1a741f8c452df8b0a71511ed7d6fe9f1a4d4e14354390f35291c304d8ba",
+      "bytes": 43060,
+      "local_path": "chamber/157_Wo_Gott_zum_Haus_nicht_gibt_sein_Gunst.mscx"
+    },
+    {
+      "group": "part",
+      "id": "126_Durch_Adams_Fall_ist_ganz_verderbt",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/126%20Durch%20Adams%20Fall%20ist%20ganz%20verderbt.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cab3094e4f66231509fade5e2d17eaed8e59db29",
+      "sha256": "d5b488c9b74e159ed580f02aabe750576de024d2b9c974239fc566ce728bb5b5",
+      "bytes": 56110,
+      "local_path": "part/126_Durch_Adams_Fall_ist_ganz_verderbt.mscx"
+    },
+    {
+      "group": "part",
+      "id": "peri_euridice_scene_2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/peri_euridice/f02fc6643ac489776aaed5418c1109e88381648f/MS3/peri_euridice_scene_2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6674e938307f305f111800d0ee64421da6de8184",
+      "sha256": "7713a44acc54c1ef23d545ce4367b2827514557564807f515a0ef91668f1868c",
+      "bytes": 2306522,
+      "local_path": "part/peri_euridice_scene_2.mscx"
+    },
+    {
+      "group": "part",
+      "id": "208_Als_vierzig_Tag_nach_Ostern_war",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/208%20Als%20vierzig%20Tag%20nach%20Ostern%20war.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "fe047b1ecab2d5bdea4f74b3872cef6359bb8944",
+      "sha256": "7c58d4c6e0d978dedc46b148fa81f29a926a3f93973efe0b30d42d16d68db090",
+      "bytes": 62028,
+      "local_path": "part/208_Als_vierzig_Tag_nach_Ostern_war.mscx"
+    },
+    {
+      "group": "part",
+      "id": "221_Herr__straf_mich_nicht_in_deinem_Zorn",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/221%20Herr%2C%20straf%20mich%20nicht%20in%20deinem%20Zorn.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a9f6207e5a56c44580a6ee243bb5d4ac44a7b2c1",
+      "sha256": "53f206fafc9aa1a8b6bb6537f1ac66420b3bf857a598650f2187c600b5e29672",
+      "bytes": 56924,
+      "local_path": "part/221_Herr__straf_mich_nicht_in_deinem_Zorn.mscx"
+    },
+    {
+      "group": "part",
+      "id": "027_Es_spricht_der_Unweisen_Mund_wohl",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/027%20Es%20spricht%20der%20Unweisen%20Mund%20wohl.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e0e34ef6898cd7ec1ac33e83d59bb4f7e8f6f4cd",
+      "sha256": "9f414bc49ac4a649767e00abd3cd0a331a4d9f881b4a983717624ccae77bad73",
+      "bytes": 48095,
+      "local_path": "part/027_Es_spricht_der_Unweisen_Mund_wohl.mscx"
+    },
+    {
+      "group": "part",
+      "id": "071_Ich_ruf_zu_dir__Herr_Jesu_Christ",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/071%20Ich%20ruf%20zu%20dir%2C%20Herr%20Jesu%20Christ.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4d38dea20dbae58d941710f4dca04d2a97099fe0",
+      "sha256": "67fc0ac6de57662380af6df8b873180c1b88bf26031494ded15366dee95d9a7c",
+      "bytes": 64852,
+      "local_path": "part/071_Ich_ruf_zu_dir__Herr_Jesu_Christ.mscx"
+    }
+  ]
+}

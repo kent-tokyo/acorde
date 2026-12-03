@@ -167,13 +167,17 @@ pub(crate) fn clef_c(ox: f32, oy: f32, space: f32, mid_position_u: f32) -> Strin
         space,
         0.2,
     );
-    let top_y = oy - 4.0 * space;
+    // The bars span four spaces centred on the reference line, as the engraved
+    // glyph does: inside the staff for the alto clef, one space above it for the
+    // tenor clef and two spaces below it for the soprano clef.
+    let top_y = oy - (mid_position_u + 2.0) * space;
+    let bottom_y = oy - (mid_position_u - 2.0) * space;
     format!(
         r#"<g class="acorde-clef acorde-clef-c"><line x1="{x1}" y1="{ty}" x2="{x1}" y2="{by}" stroke="black" stroke-width="{w1}"/><line x1="{x2}" y1="{ty}" x2="{x2}" y2="{by}" stroke="black" stroke-width="{w2}"/>{brackets}</g>"#,
         x1 = f(ox + 0.18 * space),
         x2 = f(ox + 0.52 * space),
         ty = f(top_y),
-        by = f(oy),
+        by = f(bottom_y),
         w1 = f(0.34 * space),
         w2 = f(0.11 * space),
     )

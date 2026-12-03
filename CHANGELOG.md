@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- MusicXML import no longer prints an assumed 4/4 before a part's first
+  `<time>`, and the C clef's bars span four spaces centred on its reference
+  line, so soprano and tenor clefs reach below or above the staff as engraved
+  (Peri, Euridice, a v52 print holdout failure).
+- Print parity: the v52 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 71 pages against Verovio
+  6.4.1's 80, with matching pitches apart from source defects.
 - Measured print lets a heading written above the first bar's top staff (a
   chorale's number and title) span later bars instead of widening that bar,
   no longer prints the placeholder title "Untitled Score", and keeps a

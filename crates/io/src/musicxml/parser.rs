@@ -1569,7 +1569,10 @@ pub(crate) fn parse_musicxml_collecting(
                         current_time = TimeSignature::default();
                         current_time_symbol = None;
                         pending_time_symbol = None;
-                        current_time_hidden = false;
+                        // Until the part writes a <time>, its assumed 4/4 is not printed
+                        // (Peri's Euridice opens with an incipit bar of the original clef
+                        // and no meter; the meter starts in the next bar).
+                        current_time_hidden = true;
                         current_key = KeySignature::default();
                         current_clef = Clef::Treble;
                         current_measure_number = 0;
