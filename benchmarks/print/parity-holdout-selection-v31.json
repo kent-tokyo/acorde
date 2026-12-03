@@ -3,7 +3,7 @@
  "classification": "reserved final v31 metadata selection; score content and renderings unopened",
  "selected_on": "2026-12-03",
  "seed": "acorde-print-final-v31-20261203",
- "selection_rule": "Ascending SHA-256(seed, group, repository, path) over upstream Git trees at HEAD, complete files with no size, difficulty or feature filters. Piano: three DCMLab corpora that earlier cohorts (v1-v19) drew piano works from, ranked by SHA-256(seed, 'piano-corpus', repository), two unseen MS3 files each (a file is seen when its stem equals an excluded work id or extends it after '-', '_' or '.'); a corpus with fewer than two unseen MS3 files is skipped. Vocal: OpenScore Lieder, six different composers, excluding every v1-v19 cycle. Chamber and part: MS3 movements (one movement is one work) of DCMLab corelli, pleyel_quartets and mendelssohn_quartets, excluding Mendelssohn quartets earlier cohorts drew from OpenScore, ranked together, six each: first one movement from each corpus, then different sonatas or quartets, and one repeats, by rank, only when no other remains; one movement appears in at most one group. A part is the first eight rank hex digits modulo the part count of the prepared export.",
+ "selection_rule": "Ascending SHA-256(seed, group, repository, path) over upstream Git trees at HEAD, complete files with no size, difficulty or feature filters. Piano: three DCMLab corpora that earlier cohorts (v1-v19) drew piano works from, ranked by SHA-256(seed, 'piano-corpus', repository), two unseen MS3 files each (a file is seen when its stem equals an excluded work id or extends it after '-', '_' or '.'); a corpus with fewer than two unseen MS3 files is skipped. Vocal: OpenScore Lieder, six different composers, excluding every v1-v19 cycle. Chamber and part: MS3 movements (one movement is one work) of DCMLab couperin_concerts, pergolesi_stabat_mater and kleine_geistliche_konzerte, ranked together, six each: first one movement from each corpus, then different concerts or pieces, and one repeats, by rank, only when no other remains; one movement appears in at most one group. A part is the first eight rank hex digits modulo the part count of the prepared export.",
  "stop_rule": "Freeze candidate, font, source and shared-input hashes before any render. Run once. Do not inspect outputs while changing algorithms. A failed or inspected-to-tune cohort becomes development data.",
  "retired_selection_sha256": {
   "parity-holdout-selection-v1.json": "27c2e9dbf8f61c606e39a875aa1ad2026f769b9a7b7f733547f4505c56f74cab",
@@ -63,22 +63,22 @@
    "files": 8703
   },
   {
-   "repository": "DCMLab/corelli",
-   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
-   "tree_listing_sha256": "e87b876c9cf927fda7138713fabcf193679d76646e46986dc4bc4b9a9e23e195",
-   "files": 1753
+   "repository": "DCMLab/couperin_concerts",
+   "revision": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+   "tree_listing_sha256": "72c45e7bb33cce805220519340306d43923b257fdf7ce40c8d19c9a33162931b",
+   "files": 992
   },
   {
-   "repository": "DCMLab/pleyel_quartets",
-   "revision": "8b3d7f5e966290631571274067de6d3a9206a737",
-   "tree_listing_sha256": "4e7608aefd29fa205376feea292f70198a27060069304389e76a74a08ce36df4",
-   "files": 79
+   "repository": "DCMLab/pergolesi_stabat_mater",
+   "revision": "b24d5432884d641ba98cf49b107c47d199d38100",
+   "tree_listing_sha256": "87c153d4cb4e4824791bbfd8da4863915e6239b7d3840332d8adfd7b5761ca1f",
+   "files": 122
   },
   {
-   "repository": "DCMLab/mendelssohn_quartets",
-   "revision": "b92a90c5ce2423a3f0d32536dc5c1304fe6d0369",
-   "tree_listing_sha256": "e17953e25217dd2da924c99ba2ce9608db137b40ded1876cf4004043f49b5264",
-   "files": 279
+   "repository": "DCMLab/kleine_geistliche_konzerte",
+   "revision": "b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a",
+   "tree_listing_sha256": "cb3a4615dbe9f68074bc51a4517f01745ab982358c742465c6bd02c5a8f34ea3",
+   "files": 687
   }
  ],
  "excluded_work_keys": [
@@ -3138,39 +3138,147 @@
   },
   {
    "group": "chamber",
-   "id": "op04n02b",
-   "repository": "DCMLab/corelli",
-   "path": "MS3/op04n02b.mscx",
-   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
-   "git_blob_sha1": "56eca1b41bcb33d7a0d6cbbc637f7e8ce6aa6644",
-   "work_id": "op04n02b",
-   "selection_rank": "5d9ccf5896076d4aef75f3aa2efe8ea6af9e1aa717a93e5b33aeb1a63d578127",
+   "id": "c06n01_grave",
+   "repository": "DCMLab/couperin_concerts",
+   "path": "MS3/c06n01_grave.mscx",
+   "revision": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+   "git_blob_sha1": "22de0c8ba466c95890983cc2b84b715150eceb44",
+   "work_id": "c06n01_grave",
+   "selection_rank": "0046d2731a22978e72b80285ae8352248642de8b453aa078ed7e109566e4a568",
    "license": "CC-BY-NC-SA-4.0",
-   "bytes": 155703
+   "bytes": 180158
   },
   {
    "group": "chamber",
-   "id": "op01n10b",
-   "repository": "DCMLab/corelli",
-   "path": "MS3/op01n10b.mscx",
-   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
-   "git_blob_sha1": "531dc09df587ff890885d727e3eb7a31345beb7d",
-   "work_id": "op01n10b",
-   "selection_rank": "771f3fc7e3c2c8137c27c054a26fa7c8d55897ff8a4847a3d29e48ea19fce871",
+   "id": "op09n11swv316_Wann_unsre_Augen_schlafen_ein",
+   "repository": "DCMLab/kleine_geistliche_konzerte",
+   "path": "MS3/op09n11swv316_Wann_unsre_Augen_schlafen_ein.mscx",
+   "revision": "b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a",
+   "git_blob_sha1": "99bcc70fc19e5d7454af90e51719b66db4296c5e",
+   "work_id": "op09n11swv316_Wann_unsre_Augen_schlafen_ein",
+   "selection_rank": "03059d8c7eafc2a9a3e9e170899f0498c2fe85edc0d76a7472fab97454376665",
    "license": "CC-BY-NC-SA-4.0",
-   "bytes": 140210
+   "bytes": 250714
   },
   {
    "group": "chamber",
-   "id": "op01n04d",
-   "repository": "DCMLab/corelli",
-   "path": "MS3/op01n04d.mscx",
-   "revision": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
-   "git_blob_sha1": "8114a072b01e40d94ccd6cf3b443bbe5052fb22d",
-   "work_id": "op01n04d",
-   "selection_rank": "d29a912a1a29e9833b833cd39bb1f812be39c3b8bd37cbc5bb3643791d83ea74",
+   "id": "06._Vidit_suum_dulcem_natum",
+   "repository": "DCMLab/pergolesi_stabat_mater",
+   "path": "MS3/06. Vidit suum dulcem natum.mscx",
+   "revision": "b24d5432884d641ba98cf49b107c47d199d38100",
+   "git_blob_sha1": "9b7643594dea62565a32eafa01e0cd1f1e5a4f5c",
+   "work_id": "06. Vidit suum dulcem natum",
+   "selection_rank": "09d7126f53cd47f6efaa41a47de875ec66700b52bf25ffa71523d3057de3b094",
    "license": "CC-BY-NC-SA-4.0",
-   "bytes": 222643
+   "bytes": 341701
+  },
+  {
+   "group": "chamber",
+   "id": "c08n11_air_baccantes",
+   "repository": "DCMLab/couperin_concerts",
+   "path": "MS3/c08n11_air_baccantes.mscx",
+   "revision": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+   "git_blob_sha1": "ade50b6b79547698d2d8557ee9ddc5188d853ec3",
+   "work_id": "c08n11_air_baccantes",
+   "selection_rank": "010e781ecf0a34633cec01a1de5ad5526a1d0b95c191022461ecbbac6b35b565",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 83603
+  },
+  {
+   "group": "chamber",
+   "id": "c10n04_tromba",
+   "repository": "DCMLab/couperin_concerts",
+   "path": "MS3/c10n04_tromba.mscx",
+   "revision": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+   "git_blob_sha1": "91c26da1f6299ed35698aba70c7b4679051f2f07",
+   "work_id": "c10n04_tromba",
+   "selection_rank": "020583c9f01bce8906b017ca65407e7f4c3982b1f8cc6485949d69aab5ad7372",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 159206
+  },
+  {
+   "group": "chamber",
+   "id": "c02n03_air_tendre",
+   "repository": "DCMLab/couperin_concerts",
+   "path": "MS3/c02n03_air_tendre.mscx",
+   "revision": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+   "git_blob_sha1": "cce971184bbdcd9b4dce20adf3ac8fe6ee306ecd",
+   "work_id": "c02n03_air_tendre",
+   "selection_rank": "036ec2b564692ac9dbc1c77d607432d0cac7ea8afe8e1c810e7a602026e688f8",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 136769
+  },
+  {
+   "group": "part",
+   "id": "c03n07_musette_2",
+   "repository": "DCMLab/couperin_concerts",
+   "path": "MS3/c03n07_musette_2.mscx",
+   "revision": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+   "git_blob_sha1": "c89c6d8f96e79cd7df6bff96863f23af110ca52f",
+   "work_id": "c03n07_musette_2",
+   "selection_rank": "02e5c667ed0d277ad438357cd4e39e37918f673718c93d8e7cc429156cf3cbdb",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 143368
+  },
+  {
+   "group": "part",
+   "id": "op08n04swv285_O_s_sser__o_freundlicher",
+   "repository": "DCMLab/kleine_geistliche_konzerte",
+   "path": "MS3/op08n04swv285_O_süsser,_o_freundlicher.mscx",
+   "revision": "b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a",
+   "git_blob_sha1": "4a28a842bcdce158f0e6ba75551fa18ecb2d290d",
+   "work_id": "op08n04swv285_O_süsser,_o_freundlicher",
+   "selection_rank": "05df3d7e175ec86b2959c787777e286c01d80f94951f5cabdd98d54de6e46eb4",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 218619
+  },
+  {
+   "group": "part",
+   "id": "05._Quis_est_homo_qui_non_fleret",
+   "repository": "DCMLab/pergolesi_stabat_mater",
+   "path": "MS3/05. Quis est homo qui non fleret.mscx",
+   "revision": "b24d5432884d641ba98cf49b107c47d199d38100",
+   "git_blob_sha1": "7e35b7d666dc5c1419e92b8fe913c8eea71fc368",
+   "work_id": "05. Quis est homo qui non fleret",
+   "selection_rank": "4aee78326cad064e7a58f81dd6055594f7e8061e363a3250edbeec0c3b44dd46",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 389443
+  },
+  {
+   "group": "part",
+   "id": "c13n03_sarabande",
+   "repository": "DCMLab/couperin_concerts",
+   "path": "MS3/c13n03_sarabande.mscx",
+   "revision": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+   "git_blob_sha1": "e5d88805679abe7581ebe99cadf20449d35f35f7",
+   "work_id": "c13n03_sarabande",
+   "selection_rank": "095756e21bd9a5ea4310dad9f1be42e5892fbb59ffdb870017fcb0a45448e53c",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 96674
+  },
+  {
+   "group": "part",
+   "id": "c11n05_seconde_courante",
+   "repository": "DCMLab/couperin_concerts",
+   "path": "MS3/c11n05_seconde_courante.mscx",
+   "revision": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+   "git_blob_sha1": "9e7259ca064fc2bcb0cc11b9eb155cdbe885a4ee",
+   "work_id": "c11n05_seconde_courante",
+   "selection_rank": "09677df72c85c40acf9b05cbd10c34c0307be1ea01fcca3dadaa4b20936afcd5",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 136515
+  },
+  {
+   "group": "part",
+   "id": "c05n02_allemande",
+   "repository": "DCMLab/couperin_concerts",
+   "path": "MS3/c05n02_allemande.mscx",
+   "revision": "49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a",
+   "git_blob_sha1": "b7d45c910e0858840659e4fd4661570dbd26a1b4",
+   "work_id": "c05n02_allemande",
+   "selection_rank": "0a140731901724cb6a0ce844697744017131c4cc18f5d48132be375663fd0087",
+   "license": "CC-BY-NC-SA-4.0",
+   "bytes": 254517
   }
  ]
 }

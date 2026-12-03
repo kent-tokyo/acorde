@@ -25,7 +25,8 @@ REPOSITORIES = {
     "DCMLab/debussy_deux_arabesques", "DCMLab/debussy_etudes", "DCMLab/kozeluh_sonatas",
     "DCMLab/schulhoff_suite_dansante_en_jazz", "DCMLab/sweelinck_keyboard",
     "DCMLab/ABC", "DCMLab/corelli", "DCMLab/pleyel_quartets",
-    "DCMLab/mendelssohn_quartets",
+    "DCMLab/mendelssohn_quartets", "DCMLab/couperin_concerts",
+    "DCMLab/pergolesi_stabat_mater", "DCMLab/kleine_geistliche_konzerte",
 }
 
 

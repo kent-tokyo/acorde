@@ -24,17 +24,27 @@ PRIOR = [ROOT / f"benchmarks/print/parity-holdout-selection-v{v}.json" for v in 
 # has opened are eligible. A file is the same work as an excluded one when its
 # stem equals the excluded work id or extends it after "-", "_" or "." (another
 # movement of an excluded sonata).
-LICENSES = {"OpenScore/Lieder": "CC0-1.0", "DCMLab/corelli": "CC-BY-NC-SA-4.0",
-            "DCMLab/pleyel_quartets": "CC-BY-NC-SA-4.0", "DCMLab/mendelssohn_quartets": "CC-BY-NC-SA-4.0"}
-# Every ABC movement is spent after v17, and the OpenScore Beethoven files held
-# whole quartets, so (by the user's 2026-12-01 choice) chamber scores and parts
-# come from three DCMLab corpora no cohort has drawn from: Corelli trio sonatas,
-# Pleyel quartets and Mendelssohn quartets. A Mendelssohn quartet an earlier
-# cohort drew from OpenScore ("String_Quartet_No.N") is the same music and is
-# excluded. One movement is one work; the "work" for spreading is its sonata or
-# quartet: the stem without its final movement letter.
-CHAMBER = ("DCMLab/corelli", "DCMLab/pleyel_quartets", "DCMLab/mendelssohn_quartets")
-MOVEMENT = re.compile(r"^(.+?)([a-z])$")
+LICENSES = {"OpenScore/Lieder": "CC0-1.0", "DCMLab/couperin_concerts": "CC-BY-NC-SA-4.0",
+            "DCMLab/pergolesi_stabat_mater": "CC-BY-NC-SA-4.0",
+            "DCMLab/kleine_geistliche_konzerte": "CC-BY-NC-SA-4.0"}
+# The Corelli, Pleyel and Mendelssohn movements ran out at v31 (three chamber
+# movements and no part were left), so (by the user's 2026-12-03 choice) chamber
+# scores and parts come from three DCMLab ensemble corpora no cohort has drawn
+# from: Couperin's Concerts royaux and Nouveaux concerts (melody and figured
+# bass), Pergolesi's Stabat Mater (two voices, strings and continuo) and
+# Schütz's Kleine geistliche Konzerte (voices and continuo). One movement is one
+# work; the "work" for spreading is its concert (Couperin, "c01" of
+# "c01n02_allemande"), the whole Stabat Mater, or the single Schütz concerto.
+CHAMBER = ("DCMLab/couperin_concerts", "DCMLab/pergolesi_stabat_mater",
+           "DCMLab/kleine_geistliche_konzerte")
+
+
+def parent_of(repository, stem):
+    if repository == "DCMLab/couperin_concerts":
+        return stem.split("n", 1)[0]
+    if repository == "DCMLab/pergolesi_stabat_mater":
+        return "stabat_mater"
+    return stem
 
 
 def safe_id(stem):
@@ -138,35 +148,28 @@ def main():
                           "git_blob_sha1": files[path], "work_id": work_id,
                           "selection_rank": rank("vocal", "OpenScore/Lieder", path),
                           "license": LICENSES["OpenScore/Lieder"]})
-        seen_mendelssohn = {int(match.group(1)) for repository, work_id in excluded
-                            if repository == "OpenScore/StringQuartets"
-                            and work_id.startswith("Mendelssohn,_Felix/")
-                            for match in [re.search(r"String_Quartet_No\.(\d+)", work_id)] if match}
         movements = []
         for repository in CHAMBER:
             revision, files = add_inventory(repository)
             for path in files:
                 stem = pathlib.PurePosixPath(path).stem
-                if not (path.startswith("MS3/") and path.endswith(".mscx") and MOVEMENT.match(stem)):
+                if not (path.startswith("MS3/") and path.endswith(".mscx")):
                     continue
                 if (repository, stem) in excluded:
-                    continue
-                if repository == "DCMLab/mendelssohn_quartets" and int(stem[:2]) in seen_mendelssohn:
                     continue
                 movements.append((repository, path, revision, files[path]))
         for group in ("chamber", "part"):
             parents, corpora = set(), set()
             count = 0
-            # Corelli holds most movements, so each group first takes one
-            # movement from each corpus, then different sonatas or quartets,
-            # and a sonata or quartet repeats, by rank, only when no other
-            # remains.
+            # Couperin holds most movements, so each group first takes one
+            # movement from each corpus, then different concerts or pieces,
+            # and one repeats, by rank, only when no other remains.
             ranked = sorted(movements, key=lambda m: rank(group, m[0], m[1]))
             for tier, (repository, path, revision, blob) in [(t, m) for t in range(3) for m in ranked]:
                 if count == 6:
                     break
                 stem = pathlib.PurePosixPath(path).stem
-                parent = (repository, MOVEMENT.match(stem).group(1))
+                parent = (repository, parent_of(repository, stem))
                 key = (repository, stem)
                 if key in used or (tier == 0 and repository in corpora) or (tier < 2 and parent in parents):
                     continue
@@ -195,9 +198,9 @@ def main():
                           "seen when its stem equals an excluded work id or extends it after '-', '_' or '.'); "
                           "a corpus with fewer than two unseen MS3 files is skipped. Vocal: OpenScore Lieder, "
                           "six different composers, excluding every v1-v19 cycle. Chamber and part: MS3 movements (one "
-                          "movement is one work) of DCMLab corelli, pleyel_quartets and mendelssohn_quartets, "
-                          "excluding Mendelssohn quartets earlier cohorts drew from OpenScore, ranked together, "
-                          "six each: first one movement from each corpus, then different sonatas or quartets, "
+                          "movement is one work) of DCMLab couperin_concerts, pergolesi_stabat_mater and "
+                          "kleine_geistliche_konzerte, ranked together, "
+                          "six each: first one movement from each corpus, then different concerts or pieces, "
                           "and one repeats, by rank, only when no other remains; one movement appears in at most one group. A part is the first "
                           "eight rank hex digits modulo the part count of the prepared export.",
         "stop_rule": "Freeze candidate, font, source and shared-input hashes before any render. Run once. "

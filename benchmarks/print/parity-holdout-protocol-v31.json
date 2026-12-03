@@ -3,7 +3,7 @@
  "classification": "final v31 print holdout protocol; fixed before any v31 source is opened or rendered",
  "fixed_on": "2026-12-03",
  "selection": "benchmarks/print/parity-holdout-selection-v31.json",
- "selection_sha256": "309e79fd23d4908fbd6ae6e1ba14a8fca931c52e6c4b9b25b547a47e141063a9",
+ "selection_sha256": "eba3066bc978c3b1d951e3af7053434f610d35cd96547c1e107adcb336fc2686",
  "source_hash_receipt": "docs/archive/print-parity-holdout-source-hashes-v31.json (written by scripts/fetch_print_holdout.py at fetch time)",
  "verovio": {
   "package": "verovio",
@@ -36,6 +36,6 @@
  "evaluator": "scripts/evaluate_print_holdout.py",
  "gate": "docs/engraving-parity.md gates 1-3 on every input: no unexplained omitted or wrong essential marks, no page-edge clipping or confirmed reading-obstructing collisions; staff space and typography floors hold; per-page assistant review finds no unresolved material Acorde disadvantage. Page and system counts are reported per score and per group against Verovio. Gate 4 (native/WASM agreement, three-OS tests, performance) is reported separately.",
  "run_rule": "Freeze candidate binaries, font, source and shared-input hashes first (scripts/freeze_print_holdout.py). Run once. Outputs are not inspected while algorithms change. Report pass or fail; on fail the cohort retires to development and any later claim needs a disjoint cohort.",
- "status": "fixed; not yet run",
+ "status": "fixed; not yet run. An earlier v31 metadata selection (sha256 309e79fd23d4908fbd6ae6e1ba14a8fca931c52e6c4b9b25b547a47e141063a9) was withdrawn before any source was fetched or rendered: the Corelli, Pleyel and Mendelssohn pool held only three chamber movements and no part, which the harness refuses. By the user's 2026-12-03 choice, chamber and part now come from DCMLab couperin_concerts, pergolesi_stabat_mater and kleine_geistliche_konzerte.",
  "failure_rule": "Every selected input counts. An input that Acorde cannot import or render, including one whose shared MuseScore conversion is defective, is an Acorde failure for this run; nothing is excluded after the freeze."
 }
