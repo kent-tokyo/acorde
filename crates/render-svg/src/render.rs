@@ -10336,7 +10336,7 @@ fn same_row_slur_geometry(
     } else {
         8.0 * space
     };
-    let control = slur_control_y(
+    let mut control = slur_control_y(
         above,
         (y1, y2),
         slur_anchors,
@@ -10350,23 +10350,36 @@ fn same_row_slur_geometry(
     // enough to clear the climb from the bass note itself. Its inner end then
     // leaves the note to rise with the climb, as engravers draw it.
     let mut anchors = slur_anchors;
-    if measured_print_active() && {
-        let physical = |address: &acorde_layout::NoteAddr| {
-            score
-                .parts
-                .get(address.part)
-                .and_then(|p| p.staves.get(address.staff))
-                .and_then(|s| s.measures.get(address.measure))
-                .and_then(|m| m.voices.get(address.voice))
-                .and_then(|v| v.get(address.note))
-                .and_then(|n| n.cross_staff.as_ref())
-                .map_or(address.staff, |c| c.target_staff)
-        };
-        start.part == end.part && physical(start) != physical(end)
-    } {
+    let physical = |address: &acorde_layout::NoteAddr| {
+        score
+            .parts
+            .get(address.part)
+            .and_then(|p| p.staves.get(address.staff))
+            .and_then(|s| s.measures.get(address.measure))
+            .and_then(|m| m.voices.get(address.voice))
+            .and_then(|v| v.get(address.note))
+            .and_then(|n| n.cross_staff.as_ref())
+            .map_or(address.staff, |c| c.target_staff)
+    };
+    if measured_print_active() && start.part == end.part && physical(start) != physical(end) {
         let side = if above { -1.0 } else { 1.0 };
         // The end lying further inside the curve is the one to move.
         let start_inner = (anchors.0 - anchors.1) * side < 0.0;
+        // A short climb past an obstacle beside its inner end would need a
+        // spike-like bow from the end note itself. Keep the bow gentle and let
+        // the inner end rise with the climb instead.
+        let outer_anchor = if start_inner { anchors.1 } else { anchors.0 };
+        let gentle = outer_anchor + side * (0.4 * (x2 - x1).abs()).max(1.5 * space);
+        // Only a short arch climbing from the lower staff to the upper one: a
+        // long one lifted at its inner end would float free of its note.
+        let spiked = above
+            && physical(start) > physical(end)
+            && (x2 - x1).abs() <= 8.0 * space
+            && (control - outer_anchor) * side > (1.2 * (x2 - x1).abs()).max(6.0 * space);
+        let spike = control;
+        if spiked {
+            control = gentle;
+        }
         for &(t, desired) in &clearance_requirements {
             let (t, inner, outer) = if start_inner {
                 (t, anchors.0, anchors.1)
@@ -10391,6 +10404,23 @@ fn same_row_slur_geometry(
                 } else {
                     anchors.1 = lifted;
                 }
+            }
+        }
+        if spiked {
+            // Whatever the lifted end cannot clear still bends the curve.
+            for &(t, desired) in &clearance_requirements {
+                if t > 0.0 && t < 1.0 {
+                    let remaining = 1.0 - t;
+                    let value = (desired - remaining * remaining * anchors.0 - t * t * anchors.1)
+                        / (2.0 * t * remaining);
+                    if (value - control) * side > 0.0 {
+                        control = value;
+                    }
+                }
+            }
+            // Never bow further than before the end was lifted.
+            if (control - spike) * side > 0.0 {
+                control = spike;
             }
         }
     }

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print keeps a short slur that climbs from a left-hand chord to a
+  right-hand note past a cross-staff note gently bowed, letting its inner
+  end rise with the climb, instead of a narrow spike far above the staff
+  (Debussy, "Pour les notes répétées", a v33 print holdout failure).
+- Print parity: the v33 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 125 pages against Verovio
+  6.4.1's 145, with clean pitched-event audits.
 - Print parity: the v32 holdout cohort (24 inputs) failed gate 1. MuseScore
   3.2.3 wrote a nameless element on the middle notes of a bracketed chord in
   Debussy's "La sérénade interrompue", so the shared input was not

@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "b64308659d5eaf6c95b60047a0f981868c3c01458a3910c5f57b41d23be8aaef",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "07_septieme_prelude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/3bd00fc56d3473b26f1bea5fe50d1a1f2458c462/MS3/07_septieme_prelude.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c2c1bdfb1a9a8e510db0801f260a7f97628acd37",
+      "sha256": "cd4edfd4f25f56dcbdd93e97917a697940a29d7277f4dc710b9d9f5e00367949",
+      "bytes": 275063,
+      "local_path": "piano/07_septieme_prelude.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "06_sixieme_prelude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/3bd00fc56d3473b26f1bea5fe50d1a1f2458c462/MS3/06_sixieme_prelude.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5befed8e3d4ba47eca10762387b79705f9094c9d",
+      "sha256": "3340372244d1292717882431c8b5fb279186fba87acf9ceabca983531e25d421",
+      "bytes": 231676,
+      "local_path": "piano/06_sixieme_prelude.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K280-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K280-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "258434d5ccaa16743291ea2d2660085ee2693d56",
+      "sha256": "7bd4cd2fa97faea24b5cc318e54759408456b612bdf8d9e58e17bfa56258d7ea",
+      "bytes": 280457,
+      "local_path": "piano/K280-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K280-1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K280-1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a3583405081ac6ced441992f911d66f83ed1a63a",
+      "sha256": "790e5df29776813f83dae41c837773191f75e491c6d6b7a9c53d68ab5965dadc",
+      "bytes": 549489,
+      "local_path": "piano/K280-1.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l136-10_etudes_sonorites",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_etudes/02e6b0610351a3687a652eb18195111f2fed57ca/MS3/l136-10_etudes_sonorites.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e2efb38aef52fa9ba603c2b9e89a62986510f488",
+      "sha256": "440f010be2dcb84737c7606062bfc0de70d4a110cdb9f7c1d7b45920410384d2",
+      "bytes": 631666,
+      "local_path": "piano/l136-10_etudes_sonorites.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l136-09_etudes_notes",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_etudes/02e6b0610351a3687a652eb18195111f2fed57ca/MS3/l136-09_etudes_notes.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f0e1bc3976e9355ee6d0df7eefad75cc5b000b90",
+      "sha256": "df566f773a0cd20983b83f67837c059318560a51bd793e1afce1d338dd596ae9",
+      "bytes": 819698,
+      "local_path": "piano/l136-09_etudes_notes.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6661632",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Netzel%2C_Laura/4_Songs%2C_Op.46/3_R%C3%AAve_encore%21/lc6661632.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a0e3121097c1eaa83d15c6afea911f0c87b0a9c7",
+      "sha256": "5f26f3f997becb6d591c5d2a3cfc369206d252e2764fb3c5a2f5194d59b1dec0",
+      "bytes": 8952,
+      "local_path": "vocal/lc6661632.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6626192",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Grandval%2C_Cl%C3%A9mence_de/_/Les_lucioles/lc6626192.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "78dcda5f7d789ac010b65041484e8f64d688f7df",
+      "sha256": "505afb558a9be58a431c8e20773beb083ae6bd1c6fd383ca0bd1dc8df93fb556",
+      "bytes": 17633,
+      "local_path": "vocal/lc6626192.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6497657",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chabrier%2C_Emmanuel/_/Chanson_pour_Jeanne/lc6497657.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c8b59ed01539c4e82d5a74d9e689ff91fc71cdfe",
+      "sha256": "a25a7e5a492e075fce3acab96ec77a04831106d1763fc1a9ef9bd0c6e3609d73",
+      "bytes": 21253,
+      "local_path": "vocal/lc6497657.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5062141",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cornelius%2C_Peter/Liebeslieder%2C_Op.4/3_M%C3%B6cht%E2%80%99_im_Walde_mit_dir_geh%E2%80%99n/lc5062141.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1012cdeb4ee6fb131112eb0119ee1d516f15b15c",
+      "sha256": "c5eca4054db9207f9dcb9dd8d4d0d73f3a93f8ea6f307b2bf84393808dfd3068",
+      "bytes": 16198,
+      "local_path": "vocal/lc5062141.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6670960",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Thys%2C_Pauline/_/Petit_n%C3%A8gre/lc6670960.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e9c42e541a730c3c2078ee96ac1ff5ff81e1a3e8",
+      "sha256": "df22ebe89b5b2d831fab2068c4b9e7dd587d4452db6132924a901098c1bfa0f2",
+      "bytes": 12813,
+      "local_path": "vocal/lc6670960.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6621051",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Guest%2C_Jane_Mary/_/The_Bonnie_Wee_Wife/lc6621051.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1a52bbe96ab9d4f151a0ecf074b22abe76a1e984",
+      "sha256": "645c46a8b8574611da8f9af10a7805d5cbdfd068f22317a5c8977e61e3ca6eec",
+      "bytes": 19942,
+      "local_path": "vocal/lc6621051.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "04._Quae_moerebat_et_dolebat",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/pergolesi_stabat_mater/b24d5432884d641ba98cf49b107c47d199d38100/MS3/04.%20Quae%20moerebat%20et%20dolebat.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "3e5c666a9c2b04ad05f3efa17fc5855d59c9b314",
+      "sha256": "169d9d9963786a4e4643087d0ed3e094749056bcfe3d625ca895afb3a4275ef1",
+      "bytes": 425241,
+      "local_path": "chamber/04._Quae_moerebat_et_dolebat.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n29swv334_Ave_Maria__qualis_est",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n29swv334_Ave_Maria%2C_qualis_est.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d86e2aee7b6b81d5b797a25957fc67254269ddb2",
+      "sha256": "0897970dfda3e9f1acdfe21ced404f22f522a4f28636ddc524b3cd1565c78f6c",
+      "bytes": 683521,
+      "local_path": "chamber/op09n29swv334_Ave_Maria__qualis_est.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c01n03_sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c01n03_sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "cecb54f2c374564be4b902a7b3231b4ad8eb4e61",
+      "sha256": "53e5915966c9c98135524699e2641dd394e73cba96bb6ab38a4debdbc6c831d0",
+      "bytes": 129430,
+      "local_path": "chamber/c01n03_sarabande.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "c10n02_air",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c10n02_air.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "007226776caed5e1cd26c303e150c49ccc0f9876",
+      "sha256": "699e8f40929f6633831b2cb56b963df2e3d8ed31cfb45329096023e7287b8180",
+      "bytes": 193346,
+      "local_path": "chamber/c10n02_air.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "parnasse_07",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/parnasse_07.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c572a429fd5e6cd620a0374198bf442000da66d7",
+      "sha256": "c532bc47b7b9743dd3ab95dcdb4069cc89c5b530aa2930e324cc82d9edfb17c0",
+      "bytes": 467416,
+      "local_path": "chamber/parnasse_07.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "op09n27swv332_Jubilate_Deo_omnis_terra",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n27swv332_Jubilate_Deo_omnis_terra.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e213800805bf2c3f2a4ab02d476315635251be02",
+      "sha256": "ee2ee4e0fbfb389e1bce7add79542ac695b8bce890ff3111666b9e2e516d25e0",
+      "bytes": 792783,
+      "local_path": "chamber/op09n27swv332_Jubilate_Deo_omnis_terra.mscx"
+    },
+    {
+      "group": "part",
+      "id": "op09n21swv326_Ich_ruf_zu_dir__Herr_Jesu_Christ",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kleine_geistliche_konzerte/b3cc43d4ffc9a141b85400ab460aaeb95c29ea4a/MS3/op09n21swv326_Ich_ruf_zu_dir%2C_Herr_Jesu_Christ.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "55cd413cd2d1bf58531e58f58d7b803591becacc",
+      "sha256": "edde01a987233a242bd8ae8d53bf81c1ec2f5fecf62eb8ece0271a986dd3fbd7",
+      "bytes": 334976,
+      "local_path": "part/op09n21swv326_Ich_ruf_zu_dir__Herr_Jesu_Christ.mscx"
+    },
+    {
+      "group": "part",
+      "id": "02._Cujus_animam_gementem",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/pergolesi_stabat_mater/b24d5432884d641ba98cf49b107c47d199d38100/MS3/02.%20Cujus%20animam%20gementem.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c67b6d0657438405f69339188331e4f28409eb65",
+      "sha256": "ed6ade41a739678d0c138be6594715d1cff5cd9c3f4a95ce713aa427a284552b",
+      "bytes": 476817,
+      "local_path": "part/02._Cujus_animam_gementem.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c02n02_allemande_fuguee",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c02n02_allemande_fuguee.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b21e63e4d481892c872a1d0d6ffbfd1b707f8782",
+      "sha256": "2f66fc439667ba3a9a6e6d5c59ea85bc66b038d73b843b45e57b2c2862851b60",
+      "bytes": 194504,
+      "local_path": "part/c02n02_allemande_fuguee.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c05n01_prelude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c05n01_prelude.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "367c6dbc78869215f3968721d52c0a7d458ca5fe",
+      "sha256": "ff580a7d6ae24241d3423fc6bbcb00cd271ea28bc0694dfd4ab2d8bba374c06b",
+      "bytes": 156111,
+      "local_path": "part/c05n01_prelude.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c04n04_courante_a_litalienne",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c04n04_courante_a_litalienne.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "3f35afd2edf642cbb155ed11a7ddc0a57ef5511f",
+      "sha256": "080b5d29c832855dc69f3887f08bfea42157d7e7d68ef9c1c9aef83e517363bc",
+      "bytes": 304830,
+      "local_path": "part/c04n04_courante_a_litalienne.mscx"
+    },
+    {
+      "group": "part",
+      "id": "c10n01_gravement",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/couperin_concerts/49efcdd24c39d48bf009d60f8aa3bbc1a1d9713a/MS3/c10n01_gravement.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "eda683909d3117fbdf0342bb980466e0f15de47d",
+      "sha256": "6ece185621ae04916a4703e0bf14f0a0cf1412389f16d35ed3e3b2592dec3f5c",
+      "bytes": 135749,
+      "local_path": "part/c10n01_gravement.mscx"
+    }
+  ]
+}
