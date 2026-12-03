@@ -4771,3 +4771,48 @@ fn slur_ending_on_an_unprinted_rest_stays_level_with_its_start() {
         "the slur does not sag far below its ends: {v:?}"
     );
 }
+
+#[test]
+fn short_slur_climbing_from_a_bass_chord_keeps_a_gentle_bow() {
+    // Debussy, "Pour les notes répétées" bar 51: a slur from a left-hand chord
+    // to a right-hand note one eighth later passes a cross-staff note standing
+    // right beside the chord. Its bow rose into a narrow spike far above the
+    // treble staff instead of the inner end rising with the climb.
+    let sixteenths: String = (0..8)
+        .map(|i| {
+            let beam = match i % 4 {
+                0 => "begin",
+                3 => "end",
+                _ => "continue",
+            };
+            format!(
+                "<note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number=\"1\">{beam}</beam><beam number=\"2\">{beam}</beam></note>"
+            )
+        })
+        .collect();
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><rest/><duration>2</duration><voice>1</voice><type>eighth</type><staff>1</staff></note><note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>2</staff><beam number="1">begin</beam></note><note><pitch><step>D</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">end</beam></note><note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><notations><slur type="stop" number="1"/></notations></note>{sixteenths}<backup><duration>16</duration></backup><note><rest/><duration>2</duration><voice>5</voice><type>eighth</type><staff>2</staff></note><note><pitch><step>F</step><octave>3</octave></pitch><duration>6</duration><voice>5</voice><type>quarter</type><dot/><stem>down</stem><staff>2</staff><notations><slur type="start" placement="above" number="1"/></notations></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>5</voice><type>quarter</type><dot/><stem>down</stem><staff>2</staff></note><note><rest/><duration>8</duration><voice>5</voice><type>half</type><staff>2</staff></note></measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-slur"))
+        .expect("the slur is drawn");
+    let v: Vec<f32> = slur
+        .attribute("d")
+        .unwrap()
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    let ((x0, y0), (_, cy), (x2, y2)) = ((v[0], v[1]), (v[2], v[3]), (v[4], v[5]));
+    let space = 1.8 * 4.0;
+    let apex = (y0 + 2.0 * cy + y2) / 4.0;
+    let bow = y0.min(y2) - apex;
+    assert!(
+        bow < (0.4 * (x2 - x0)).max(1.5 * space),
+        "the slur bows {bow} over a {} wide climb: {v:?}",
+        x2 - x0
+    );
+}
