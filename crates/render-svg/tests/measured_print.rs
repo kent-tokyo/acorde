@@ -6297,3 +6297,47 @@ fn a_system_ending_before_a_clef_change_shows_a_courtesy_clef() {
         "no courtesy clef before the system break"
     );
 }
+
+#[test]
+fn a_word_away_from_any_dynamic_sits_near_the_staff() {
+    // Synthetic reduction of the v59 holdout finding (Sullivan, "The Long Day
+    // Closes"): "cresc." in a bar with no dynamic was lifted to a fixed lane four
+    // spaces over the staff, above the dynamics lane, so every staff gap of a
+    // choral system grew and the song took ten pages against Verovio's seven.
+    let note = r#"<note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>"#;
+    let bar = note.repeat(3);
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><dynamics><p/></dynamics></direction-type></direction>{bar}</measure><measure number="2">{bar}</measure><measure number="3">{note}<direction placement="above"><direction-type><words font-style="italic">cresc.</words></direction-type></direction>{note}{note}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse().unwrap())
+        .collect();
+    let top = lines.iter().copied().fold(f32::INFINITY, f32::min);
+    let space = (lines.iter().copied().fold(f32::NEG_INFINITY, f32::max) - top) / 4.0;
+    let word = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("cresc."))
+        .unwrap();
+    let baseline: f32 = word
+        .children()
+        .find(|n| n.has_tag_name("path"))
+        .unwrap()
+        .attribute("transform")
+        .unwrap()
+        .trim_end_matches(')')
+        .split_whitespace()
+        .last()
+        .unwrap()
+        .parse()
+        .unwrap();
+    let height = (top - baseline) / space;
+    assert!(
+        (1.0..3.0).contains(&height),
+        "cresc. baseline {height:.2} spaces over the staff"
+    );
+}

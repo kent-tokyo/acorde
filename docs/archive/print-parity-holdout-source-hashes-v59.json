@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "ceac8061af5e52f61c29936c2b9fadeb1718f7e0d870a60999075ae05a5e85ad",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "BI60-3op06-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI60-3op06-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ab8510967aecc1dff3bd324b92514a731f4e4b86",
+      "sha256": "3412908a6aa94d26b446de175f6a2322fd9b8cb0bb3d02acb00ff6d3681c5764",
+      "bytes": 401294,
+      "local_path": "piano/BI60-3op06-3.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI145-3op50-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI145-3op50-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "69f9eec786b79d9d6bfec49b97d2124e6282acb2",
+      "sha256": "b0b72ec5872337d0ace162dcb1df22d59dc4cd5385ac814d8004a7da9ed9aa12",
+      "bytes": 711508,
+      "local_path": "piano/BI145-3op50-3.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.33_Canzon_quarti_toni_dopo_il_post_Comune",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.33_Canzon_quarti_toni_dopo_il_post_Comune.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "61fae7fbb117968de5d9e1b6f2e1367cc77e1814",
+      "sha256": "4239a4a0ceb5e1f07d870a2acc7ed5d7ae86a045ab3af3719d33622c77c238bd",
+      "bytes": 262657,
+      "local_path": "piano/12.33_Canzon_quarti_toni_dopo_il_post_Comune.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.17_Canzon_post_il_Comune",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.17_Canzon_post_il_Comune.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "83283282196412769eec380bba67375f5cad9872",
+      "sha256": "560bb73e295feded4827927f3b9d5ed73a3c0d1e9ac8864799d37a50a4a7f27a",
+      "bytes": 303434,
+      "local_path": "piano/12.17_Canzon_post_il_Comune.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l132_berceuse",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_other_piano_pieces/74224fd3979ddec4a4a818cca51a883f6d91ca94/MS3/l132_berceuse.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e0c6621c87d36caa4c70da945bd5b78e004f743d",
+      "sha256": "86adfdb3345692f32dfc1319072929fb009fb5df369e36776650ff1cd39d61a0",
+      "bytes": 413095,
+      "local_path": "piano/l132_berceuse.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l009_danse",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_other_piano_pieces/74224fd3979ddec4a4a818cca51a883f6d91ca94/MS3/l009_danse.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4bb08d370d3545a0f9684060309ab84b13f461b4",
+      "sha256": "b3934a2b8660dcbc72574012c7debcc311e90dacf08d711eb5288ab541f2b6ec",
+      "bytes": 341121,
+      "local_path": "piano/l009_danse.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6205297",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Sullivan%2C_Arthur/_/The_Long_Day_Closes/lc6205297.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2c25b351315c22fbaa6275318883ef27a466084c",
+      "sha256": "66be3208f8d0d97577a0cc02396543114afce818d1f2faeab659a8bd5b576dfe",
+      "bytes": 17781,
+      "local_path": "vocal/lc6205297.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29161304",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Arne%2C_Thomas/_/The_Weeders/lc29161304.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5631405a31260501fe7ebca417238953601595b2",
+      "sha256": "7a48f539162687738a2afc4cd26e37146a43fa186626edf01dfcd3e89b519f75",
+      "bytes": 8041,
+      "local_path": "vocal/lc29161304.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc32165951",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hahn%2C_Reynaldo/_/%C3%80_Chloris/lc32165951.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "fbc628bb3ac2d354335fe46003fc807d8867b6c0",
+      "sha256": "f4a939a25e3b4f7286dc0eced13799e3b2d9fb50d9e541fd5080bce371da28ac",
+      "bytes": 18438,
+      "local_path": "vocal/lc32165951.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6586675",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Barnard%2C_Charlotte_Alington/_/The_Brook/lc6586675.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1e6a449e04ec459f7427e88efcd823c7d4d97440",
+      "sha256": "90418168780dade35c927aa9d6d3b09480c09098ca03ba791821beba178f1480",
+      "bytes": 14320,
+      "local_path": "vocal/lc6586675.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6474919",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bridge%2C_Frank/_/Come_to_Me_in_my_Dreams%2C_H.71/lc6474919.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cc223feef236dac15f49db81ff41dd31d9789fc6",
+      "sha256": "2b22ed9088a71c595a1f059041c5fa442b56d054a8f9b60acb402db6ecdd5747",
+      "bytes": 14960,
+      "local_path": "vocal/lc6474919.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6666995",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Puget%2C_Lo%C3%AFsa/_/Adieu%2C_cousine/lc6666995.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "dd73fb9c00e29e55dd4592138c3686d3e775ad6d",
+      "sha256": "18c33d63f7b5bd2580f13b059846818988e3986fd1ffab747bd0bdef95582e2a",
+      "bytes": 6735,
+      "local_path": "vocal/lc6666995.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "279_Ach_Gott_und_Herr",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/279%20Ach%20Gott%20und%20Herr.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2274cc7cbd4cfdb8b2cd07dd11771575ea04da43",
+      "sha256": "2265e6c00a6232d8f1070638f19d9c58d020b52eb580314db229bce5b30e14f1",
+      "bytes": 42377,
+      "local_path": "chamber/279_Ach_Gott_und_Herr.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "179_Wachet_auf__ruft_uns_die_Stimme",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/179%20Wachet%20auf%2C%20ruft%20uns%20die%20Stimme.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f0f6d176fc44b922a802ae4bcc24cc89f99b3425",
+      "sha256": "d18661f2045b66c8f487f3198513728af125a7e039c2cfa73a36ea6041a1d3d3",
+      "bytes": 68200,
+      "local_path": "chamber/179_Wachet_auf__ruft_uns_die_Stimme.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "212_Herr__ich_denk_an_jene_Zeit",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/212%20Herr%2C%20ich%20denk%20an%20jene%20Zeit.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d94e2f5267a706238afa37b8eecda429b34562f5",
+      "sha256": "64a43612eccba8dcd1909d6def47ac0aa0f74099daf266691162c774e282627d",
+      "bytes": 57677,
+      "local_path": "chamber/212_Herr__ich_denk_an_jene_Zeit.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "136_Herr_Jesu_Christ__dich_zu_uns_wend",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/136%20Herr%20Jesu%20Christ%2C%20dich%20zu%20uns%20wend.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2d0ace97c93d76d34611dc33516d17ee6d646cf3",
+      "sha256": "c4bcd62b970d55acb94084960bec2c723b521d84b9efd1f7492939acf6945b6f",
+      "bytes": 38390,
+      "local_path": "chamber/136_Herr_Jesu_Christ__dich_zu_uns_wend.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "219_O_wie_seid_ihr_doch__ihr_Frommen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/219%20O%20wie%20seid%20ihr%20doch%2C%20ihr%20Frommen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1c45d2d6eda788f2a9a1170222e338215b26eee7",
+      "sha256": "b828662df395d63d91bb1944342a1af586d36aacd77bb64075b566e7c1341d5f",
+      "bytes": 51572,
+      "local_path": "chamber/219_O_wie_seid_ihr_doch__ihr_Frommen.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "120_Was_mein_Gott_will__das_gescheh_allezeit",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/120%20Was%20mein%20Gott%20will%2C%20das%20gescheh%20allezeit.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f7ec517e85bd9d459aaf7ffee4c9d927a678f7e3",
+      "sha256": "571af500bafcab8afd85db17016c0d2f8acb727e1d31cfc89cbe513206e8269e",
+      "bytes": 56390,
+      "local_path": "chamber/120_Was_mein_Gott_will__das_gescheh_allezeit.mscx"
+    },
+    {
+      "group": "part",
+      "id": "028_Nun_komm__der_Heiden_Heiland",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/028%20Nun%20komm%2C%20der%20Heiden%20Heiland.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b8bd023443ea9fe9fae5ef97b762b675340f1aa3",
+      "sha256": "89399953d44ed323627e8d360d818ef0a96992bc3cd02328c52ec11f0d5af75d",
+      "bytes": 35680,
+      "local_path": "part/028_Nun_komm__der_Heiden_Heiland.mscx"
+    },
+    {
+      "group": "part",
+      "id": "194_Liebster_Immanuel__Herzog_aller_Frommen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/194%20Liebster%20Immanuel%2C%20Herzog%20aller%20Frommen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "174a21f93101ebe396b2eb7011da1dea5a8a17b9",
+      "sha256": "7ebe5791770ad20bb3c86db8c5673cc7daa4645f18ac12d94c81acd2fb289c5e",
+      "bytes": 44299,
+      "local_path": "part/194_Liebster_Immanuel__Herzog_aller_Frommen.mscx"
+    },
+    {
+      "group": "part",
+      "id": "299_Warum_betr_bst_du_dich__mein_Herz",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/299%20Warum%20betr%C3%BCbst%20du%20dich%2C%20mein%20Herz.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "73489c42136b09e58c6c2a150887d3b9fe91fc52",
+      "sha256": "e942e671f327999be91043667371e94acec5bd70cae7f0e7290f7610b380cf16",
+      "bytes": 45084,
+      "local_path": "part/299_Warum_betr_bst_du_dich__mein_Herz.mscx"
+    },
+    {
+      "group": "part",
+      "id": "124_Auf__auf_mein_Herz__und_du_mein_ganzer_Sinn",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/124%20Auf%2C%20auf%20mein%20Herz%2C%20und%20du%20mein%20ganzer%20Sinn.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cf713e4256de333c9acc7d1e3911e73ad834ec76",
+      "sha256": "7c0d88928353461c6e09c1d47ee17fec7a3ac09b9f2c11f4584a97df2d11396e",
+      "bytes": 60392,
+      "local_path": "part/124_Auf__auf_mein_Herz__und_du_mein_ganzer_Sinn.mscx"
+    },
+    {
+      "group": "part",
+      "id": "229_Ich_danke_dir__o_Gott__in_deinem_Throne",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/229%20Ich%20danke%20dir%2C%20o%20Gott%2C%20in%20deinem%20Throne.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "72389e312e43898f00346818c23e64ae1defd990",
+      "sha256": "5ca5984eb59cb6a6b7646bd9eb1c0c35827267554e8e1846cca8fbcb87af4cb0",
+      "bytes": 93388,
+      "local_path": "part/229_Ich_danke_dir__o_Gott__in_deinem_Throne.mscx"
+    },
+    {
+      "group": "part",
+      "id": "213_O_wie_selig_seid_ihr_doch__ihr_Frommen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/213%20O%20wie%20selig%20seid%20ihr%20doch%2C%20ihr%20Frommen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "463ccd0fc50ce4c932a6d5118cfb41a037fabe7d",
+      "sha256": "71cf7c0be0e7c6d41ca881c36d5717bacb73610cde76aa91b8634bce189668b1",
+      "bytes": 45702,
+      "local_path": "part/213_O_wie_selig_seid_ihr_doch__ihr_Frommen.mscx"
+    }
+  ]
+}

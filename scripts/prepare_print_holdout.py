@@ -60,7 +60,10 @@ def run_export(command, output, log):
 # more notes as "bottom" on the lowest note, "top" on the highest, and an
 # element with no name on each middle note, which is not well-formed XML.
 # MusicXML has no middle value, so the nameless element is dropped (v32).
-NAMELESS_BRACKET = re.compile(rb'^[ \t]*< default-x="-?[0-9.]+" default-y="-?[0-9.]+"/>\r?\n', re.M)
+# A bracket the source moved by hand also carries relative-x and relative-y (v59).
+NAMELESS_BRACKET = re.compile(
+    rb'^[ \t]*< default-x="-?[0-9.]+" default-y="-?[0-9.]+"'
+    rb'(?: relative-x="-?[0-9.]+")?(?: relative-y="-?[0-9.]+")?/>\r?\n', re.M)
 
 
 def repair_nameless_brackets(path):

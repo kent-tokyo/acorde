@@ -31,6 +31,9 @@ use acorde_core::Duration;
 
 use crate::glyphs;
 
+/// Stems closer than this (in staff spaces) carry a horizontal beam: a rise
+/// over almost no width would draw a near-vertical beam (v59, Debussy).
+const MIN_SLOPED_BEAM_DX_U: f32 = 0.25;
 const MIN_STEM_LEN_U: f32 = 2.0;
 const MAX_BEAM_RISE_U: f32 = 1.0;
 const TWO_NOTE_BEAM_RISE_U: f32 = 0.25;
@@ -140,7 +143,7 @@ pub(crate) fn plan_beam_group(
         raw_rise.clamp(-max_rise, max_rise)
     };
     let dx = xs[n - 1] - xs[0];
-    let slope = if dx.abs() > 1e-6 {
+    let slope = if dx.abs() > MIN_SLOPED_BEAM_DX_U * space {
         clamped_rise / dx
     } else {
         0.0
@@ -262,7 +265,11 @@ pub(crate) fn plan_kneed_beam_group(
     // Express both clearance bounds at the first stem, so they also work for a slope.
     let bounds = |rise: f32| {
         let dx = stem_xs[n - 1] - stem_xs[0];
-        let slope = if dx.abs() > 1e-6 { rise / dx } else { 0.0 };
+        let slope = if dx.abs() > MIN_SLOPED_BEAM_DX_U * space {
+            rise / dx
+        } else {
+            0.0
+        };
         let mut low = f32::NEG_INFINITY;
         let mut high = f32::INFINITY;
         for (index, ((&x, &y), &up)) in stem_xs.iter().zip(attach_ys).zip(stem_ups).enumerate() {
@@ -286,11 +293,12 @@ pub(crate) fn plan_kneed_beam_group(
         }
         (low, high)
     };
-    let desired_rise = if reference_pair && (stem_xs[1] - stem_xs[0]).abs() > 1e-6 {
-        if stem_ups[0] { -space } else { space }
-    } else {
-        0.0
-    };
+    let desired_rise =
+        if reference_pair && (stem_xs[1] - stem_xs[0]).abs() > MIN_SLOPED_BEAM_DX_U * space {
+            if stem_ups[0] { -space } else { space }
+        } else {
+            0.0
+        };
     let (candidate_low, candidate_high) = bounds(desired_rise);
     let rise = if candidate_low <= candidate_high {
         desired_rise
@@ -305,7 +313,11 @@ pub(crate) fn plan_kneed_beam_group(
         (false, false) => attach_ys.first().copied().unwrap_or(0.0),
     };
     let dx = stem_xs[n - 1] - stem_xs[0];
-    let slope = if dx.abs() > 1e-6 { rise / dx } else { 0.0 };
+    let slope = if dx.abs() > MIN_SLOPED_BEAM_DX_U * space {
+        rise / dx
+    } else {
+        0.0
+    };
     let beam_at = |x: f32| beam_y + slope * (x - stem_xs[0]);
     let mut tips: HashMap<usize, f32> = stem_xs
         .iter()
@@ -383,6 +395,32 @@ pub(crate) fn plan_kneed_beam_group(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stems_at_one_x_carry_a_flat_beam() {
+        // v59 regression (Debussy, Masques): two kneed stems a hair apart gave a
+        // slope of thousands, drawing a beam across the page and a system taller
+        // than the paper.
+        let space = 7.2;
+        let durations = [Duration::Eighth, Duration::Eighth];
+        let half_head = glyphs::NOTEHEAD_RX_U * space * 0.92;
+        let xs = [100.0 + half_head, 100.0 - half_head + 0.001];
+        let plan =
+            plan_kneed_beam_group(&durations, &xs, &[50.0, 120.0], &[false, true], space, true);
+        let plain = plan_beam_group(&durations, &[100.0, 100.001], &[80.0, 60.0], true, space);
+        for svg in [&plan.svg, &plain.svg] {
+            let ys: Vec<f32> = svg
+                .split("points=\"")
+                .skip(1)
+                .flat_map(|rest| rest.split('"').next().unwrap().split_whitespace())
+                .map(|point| point.split(',').nth(1).unwrap().parse().unwrap())
+                .collect();
+            assert!(
+                !ys.is_empty() && ys.iter().all(|y| (0.0..150.0).contains(y)),
+                "{svg}"
+            );
+        }
+    }
 
     #[test]
     fn cross_staff_mixed_durations_place_hooks_toward_the_short_note() {

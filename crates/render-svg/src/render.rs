@@ -8110,7 +8110,11 @@ fn render_measure_text(
             y = if placement_below {
                 y.max(collision_y)
             } else {
-                y.min(bottom_y - 8.0 * space)
+                // Measured print clears this lane against the final ink, so
+                // the word starts on the default lane over the staff instead
+                // of a fixed lane above a dynamic it may never meet.
+                let floor = if measured_print_active() { 6.2 } else { 8.0 };
+                y.min(bottom_y - floor * space)
             };
         }
         if placement_below && text_scale > 1.0 {

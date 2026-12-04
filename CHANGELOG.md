@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- Measured print starts a word written above a staff ("cresc.") on its
+  default lane just over the staff instead of a fixed lane above the
+  dynamics, leaving its clearance to the final ink pass; choral systems no
+  longer widen every staff gap for it (Sullivan, "The Long Day Closes", a
+  v59 print holdout finding).
+- A beam over two stems at nearly the same x stays flat instead of taking a
+  near-vertical slope across the page (Debussy, Masques).
+- Print holdout preparation also drops MuseScore 3.2.3's nameless bracket
+  element when the source moved the bracket by hand (a v59 print holdout
+  failure).
+- Print parity: the v59 holdout cohort (24 inputs) failed gate 1: one input
+  could not be prepared. The other 23 rendered in 63 pages against Verovio
+  6.4.1's 66, with every pitch matching.
 - Measured print shows a courtesy clef before the last barline of a system
   that ends before a clef change, and spaces the bar before a clef change to
   hold it (Rachmaninoff, Variations on a Theme of Corelli, a v58 print
