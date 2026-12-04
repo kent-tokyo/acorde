@@ -95,3 +95,14 @@ also point up: the shape of bar 16 of W. F. Bach's Keyboard Sonata in D major
 upstream source). A figured continuo line over several systems: the layout of
 Schütz's "Ich beuge meine Knie", where a system's bar number stood on the line
 of the figures above it.
+
+`inner_voice_slur_one_end_under_upper_stem.musicxml` was written for these
+tests (no upstream source). An inner voice slurred above from a note inside
+the upper voice's tied chord to a note where no upper stem stands: the shape
+of bar 16 of Grieg's "Valse melancolique", where the slur rose over the chord's
+stem in a narrow arch.
+
+`words_level_with_chord_symbol.musicxml` was written for these tests (no
+upstream source). A word under the upper staff of a piano system beside an
+analysis label over the lower staff, from the same bar, where "cresc." and
+"V/VII" read as one word.

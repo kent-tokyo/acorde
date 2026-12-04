@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "1d472b8626e7703b04f2e3cfb180a4f282e3d583daf5afbab6b9a90ec085bd1f",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "op42n03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/medtner_tales/1d2e58ba8d329463829e45e75900af43be4256bf/MS3/op42n03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "79779e996048235950ab8d92ad3e4fa5ff12f368",
+      "sha256": "0d700bf447a9e2fd0e4922114d34367d000c65d68bb5069ce9928a85cb8fdf50",
+      "bytes": 1236969,
+      "local_path": "piano/op42n03.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op26n03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/medtner_tales/1d2e58ba8d329463829e45e75900af43be4256bf/MS3/op26n03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "dfb0cc741296cd52980099b4bdb37a75d8df4e42",
+      "sha256": "427e54b4152fda709fb6fa64dce5e35d1e2bdd81a16ee91d5d5c6336516deefb",
+      "bytes": 334056,
+      "local_path": "piano/op26n03.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op68n06",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op68n06.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "04a24f4861558f2c6a7db1ae08d3ce4cf9099a1f",
+      "sha256": "0633dfa03ddb7fed23ab404f7c9009af1a3be906d288a5350c5b7caf6cefc837",
+      "bytes": 713148,
+      "local_path": "piano/op68n06.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op38n01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op38n01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7c9c5a9ebca91b37d07dde2e0521cfaff57d97a2",
+      "sha256": "a3b95e46850004e02f0a92b676988641ef698754d965c7d11011dbbc26ae043e",
+      "bytes": 351416,
+      "local_path": "piano/op38n01.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI162-3op63-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI162-3op63-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5a59065e25340a79b4f25068f327caedc0100dab",
+      "sha256": "5355e23d23817d26705014b5c0eb8c4ffdb8ef2b769b5bb7c46ca7ea80444c8c",
+      "bytes": 286725,
+      "local_path": "piano/BI162-3op63-3.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI93-1op67-1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI93-1op67-1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "86ab7c4a44a3b7bfccb1a982dc580fe6797a768f",
+      "sha256": "6de60e1b13dab0156a9e588dcbef32e62ca430da6533fde21285776b3fe0512f",
+      "bytes": 288089,
+      "local_path": "piano/BI93-1op67-1.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6611337",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gonzaga%2C_Chiquinha/_/Fado_das_tricanas_de_Coimbra/lc6611337.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ddd2b0cdabf9e1fb1dc91c30a9fc7cd28c93887c",
+      "sha256": "14dfa2e091d94aa4c443dd11fcc364f737e5118a678bb23b36d24cd13d958fdc",
+      "bytes": 6859,
+      "local_path": "vocal/lc6611337.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6623221",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Barnard%2C_Charlotte_Alington/_/Farewell_to_Erin/lc6623221.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "da78bdb9858f017ee92f9acad311962285e5868f",
+      "sha256": "a8a5d033edd0ff06df6d7c5274e03a0fc8faa954ec5ba3e81780c110d1a78c2b",
+      "bytes": 12040,
+      "local_path": "vocal/lc6623221.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5935864",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/_/Ogier_le_Danois/lc5935864.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "689b4e1412b3b616039d3b53cf18e420b9465401",
+      "sha256": "2b22e4449dfd8ffc443b7f6c798f8b286090325adb8db062e55ce0f5e5b00d64",
+      "bytes": 27102,
+      "local_path": "vocal/lc5935864.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6093956",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/_/Am_Bache%2C_Op.20/lc6093956.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "557354e58d02e66fce1cba8171623972119d59f9",
+      "sha256": "3471593ba6280ae2fc179ed88321d4fa91fdc3b9307b9421842996c5c86f3633",
+      "bytes": 8841,
+      "local_path": "vocal/lc6093956.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6312216",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/Chanson_espagnole/lc6312216.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "28ac4fe44f506ed3ba2fb9adf222669551a4cd5a",
+      "sha256": "fe6c36c0e44841a7b818e0f08fa0e0eacdf2489f558aa4178cc20b90085e753f",
+      "bytes": 12718,
+      "local_path": "vocal/lc6312216.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6230361",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/White%2C_Maude_Val%C3%A9rie/_/A_Finland_Love_Song/lc6230361.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "981f6459469780235e402b6212b1ca457c2ef596",
+      "sha256": "4686e42c81cbb1f97207ace9119906549bbb75f83be0ae69da9a435f9123beb6",
+      "bytes": 9256,
+      "local_path": "vocal/lc6230361.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "314_O_Gott__du_frommer_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/314%20O%20Gott%2C%20du%20frommer%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d41075f38ba2df0899300f9f2faaca5c976d1284",
+      "sha256": "ff93232042803cf279b504c3de3366714303cf77a07c9f27b03f50926f0e2df3",
+      "bytes": 49304,
+      "local_path": "chamber/314_O_Gott__du_frommer_Gott.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "098_O_Haupt_voll_Blut_und_Wunden",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/098%20O%20Haupt%20voll%20Blut%20und%20Wunden.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "53f3d6516d18d240762d844d444e5ed83a75f2d8",
+      "sha256": "503a836789a1e4ea4fd9415a3a84492864720ed7313d3a30f652c53805154e8a",
+      "bytes": 45867,
+      "local_path": "chamber/098_O_Haupt_voll_Blut_und_Wunden.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "196_Da_der_Herr_Christ_zu_Tische_sa_",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/196%20Da%20der%20Herr%20Christ%20zu%20Tische%20sa%C3%9F.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "847f84e7f5e19017cc45191867313c45d467725c",
+      "sha256": "5eae32295c130700c38c39413b5d6328121240f4caa35098270c5be0aca59550",
+      "bytes": 63052,
+      "local_path": "chamber/196_Da_der_Herr_Christ_zu_Tische_sa_.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "204_Wer_wei___wie_nahe_mir_mein_Ende",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/204%20Wer%20wei%C3%9F%2C%20wie%20nahe%20mir%20mein%20Ende.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "61dbfa33aebbaba12e222e642fd6b6b12baf1f22",
+      "sha256": "5f7a43a28095c830a50af7ebf1eb544e347507caa0bcf3107126f68d7dbf60c4",
+      "bytes": 34894,
+      "local_path": "chamber/204_Wer_wei___wie_nahe_mir_mein_Ende.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "037_Jesu__der_du_meine_Seele",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/037%20Jesu%2C%20der%20du%20meine%20Seele.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6966fc80970212eddc99d8ee46a39d9b95a258f6",
+      "sha256": "21d7555d8714df6508f86244ab14f1fb83700f2a40be2aca3642518f872ca907",
+      "bytes": 56893,
+      "local_path": "chamber/037_Jesu__der_du_meine_Seele.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "100_Ich_ruf_zu_dir__Herr_Jesu_Christ",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/100%20Ich%20ruf%20zu%20dir%2C%20Herr%20Jesu%20Christ.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "06f23f3b1624b0686af7ea3ac7ef440da7cb81cb",
+      "sha256": "d4688e5b4c2a381d1f4c7a6aecd547601f32b1a1e5d6d21296fde2b1d6b5a36d",
+      "bytes": 56417,
+      "local_path": "chamber/100_Ich_ruf_zu_dir__Herr_Jesu_Christ.mscx"
+    },
+    {
+      "group": "part",
+      "id": "117_Nun_ruhen_alle_W_lder",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/117%20Nun%20ruhen%20alle%20W%C3%A4lder.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ab386a216ba9b54272b856ce3cf8a03f09bb8747",
+      "sha256": "650bbe1e77cb87514bc3f15148bc17a75e0f39b8bada6273647e5c33f650a326",
+      "bytes": 51940,
+      "local_path": "part/117_Nun_ruhen_alle_W_lder.mscx"
+    },
+    {
+      "group": "part",
+      "id": "139_Warum_sollt_ich_mich_denn_gr_men",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/139%20Warum%20sollt%20ich%20mich%20denn%20gr%C3%A4men.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "43f9b7cda144a8a670c1d314809a9578b1f7e782",
+      "sha256": "76c3752d40e6f0923ce9f61a2373a4d2dd0846f5fd8fc6ea7d37f6b20a4dd168",
+      "bytes": 49889,
+      "local_path": "part/139_Warum_sollt_ich_mich_denn_gr_men.mscx"
+    },
+    {
+      "group": "part",
+      "id": "348_Ich_hab_in_Gottes_Herz_und_Sinn",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/348%20Ich%20hab%20in%20Gottes%20Herz%20und%20Sinn.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b6499b6ea56bc9534a59af1317d60082d7eecbae",
+      "sha256": "4ca66ad0a80ff3e4afe2826bcdf6acf21603de4917005881e746eae0d2fe0ad1",
+      "bytes": 56381,
+      "local_path": "part/348_Ich_hab_in_Gottes_Herz_und_Sinn.mscx"
+    },
+    {
+      "group": "part",
+      "id": "018_Gottes_Sohn_ist_kommen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/018%20Gottes%20Sohn%20ist%20kommen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "daaed27082fcfe430f76a8bd7594c3a91c86d1d7",
+      "sha256": "806c637ab7b4ecba52c2eecec052efa3edf4e928677ddb2f0d87b7496ea351d8",
+      "bytes": 47948,
+      "local_path": "part/018_Gottes_Sohn_ist_kommen.mscx"
+    },
+    {
+      "group": "part",
+      "id": "267_Vater_unser_im_Himmelreich",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/267%20Vater%20unser%20im%20Himmelreich.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "303ffc1adc05b0731a4d6bfe3520b0da428c57ab",
+      "sha256": "8d9766b98ac8022e4d5cec6e751380960a28cef3054757b55a46f91469572878",
+      "bytes": 56526,
+      "local_path": "part/267_Vater_unser_im_Himmelreich.mscx"
+    },
+    {
+      "group": "part",
+      "id": "160_Gelobet_seist_du__Jesu_Christ",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/160%20Gelobet%20seist%20du%2C%20Jesu%20Christ.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2fe6ee6b58dc0ccd003bfb4edb0834958f8da9dd",
+      "sha256": "606f57bf15ef057d96c2b6605acfac23e451377daea9248f3a7f2def782d0a65",
+      "bytes": 44971,
+      "local_path": "part/160_Gelobet_seist_du__Jesu_Christ.mscx"
+    }
+  ]
+}

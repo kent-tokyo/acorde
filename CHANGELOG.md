@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Measured print starts an inner voice's slur over the stem of another
+  voice's chord that surrounds its first or last note when the curve would
+  otherwise rise over that stem in a narrow spike (Grieg, "Valse
+  melancolique", bar 16, a v61 print holdout failure).
+- Measured print moves an analysis label past a word of the neighbouring
+  staff that it would sit beside on one line in the gap between two staves,
+  so "V/VII" and "cresc." no longer read as one word (same bar).
+- Print parity: the v61 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 74 pages against Verovio
+  6.4.1's 80; the one pitch audit difference is a septuplet rounding in the
+  source export.
+
 - Measured print ends a lyric hyphen before a syllable of the same verse
   sung by another voice of the staff, instead of drawing it through that
   syllable on the way to the voice's own next syllable (Louisa Gray, "Sleep

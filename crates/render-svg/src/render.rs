@@ -10492,9 +10492,70 @@ fn slur_control_y(
     }
 }
 
+/// Farthest a single slur end is lifted to clear another voice's stem over it.
+const MAX_SINGLE_END_LIFT_U: f32 = 5.0;
+
 /// Final same-row slur geometry, shared by span drawing and text placement.
 #[allow(clippy::too_many_arguments)]
 fn same_row_slur_geometry(
+    score: &Score,
+    points: &HashMap<NoteKey, NotePoint>,
+    beam_tip_points: &HashMap<NoteKey, f32>,
+    ends: (&acorde_layout::NoteAddr, &acorde_layout::NoteAddr),
+    first: (f32, f32, bool),
+    last: (f32, f32, bool),
+    row1: usize,
+    above: bool,
+    offset: f32,
+    space: f32,
+) -> SlurCurve {
+    let curve = same_row_slur_geometry_with(
+        score,
+        points,
+        beam_tip_points,
+        ends,
+        first,
+        last,
+        row1,
+        above,
+        offset,
+        space,
+        false,
+    );
+    // A slur whose end lies inside another voice's chord can only clear that
+    // chord's stem from beside the notehead by rising in a narrow spike. Only
+    // then does that end start over the stem tip instead.
+    let ((left, start_y), (_, control_y), (right, end_y), _) = curve;
+    let apex = (control_y - (start_y + end_y) / 2.0).abs() / 2.0;
+    if measured_print_active() && apex > (3.0 * space).max(0.6 * (right - left).abs()) {
+        let (start, (control_x, control_y), end, side) = same_row_slur_geometry_with(
+            score,
+            points,
+            beam_tip_points,
+            ends,
+            first,
+            last,
+            row1,
+            above,
+            offset,
+            space,
+            true,
+        );
+        // Still bow outward beyond the lifted end, so the slur never sags back
+        // toward the notes it leaves.
+        let control_y = if above {
+            control_y.min(start.1.min(end.1) - 1.2 * space)
+        } else {
+            control_y.max(start.1.max(end.1) + 1.2 * space)
+        };
+        (start, (control_x, control_y), end, side)
+    } else {
+        curve
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn same_row_slur_geometry_with(
     score: &Score,
     points: &HashMap<NoteKey, NotePoint>,
     beam_tip_points: &HashMap<NoteKey, f32>,
@@ -10505,6 +10566,7 @@ fn same_row_slur_geometry(
     above: bool,
     offset: f32,
     space: f32,
+    lift_single_end: bool,
 ) -> SlurCurve {
     if measured_print_active()
         && x2 > x1
@@ -10594,6 +10656,7 @@ fn same_row_slur_geometry(
             );
         }
     }
+    let mut single_end_lift = false;
     let slur_anchors = {
         let side = if above { -1.0 } else { 1.0 };
         let anchor = |addr: &acorde_layout::NoteAddr, y: f32, stem_up: bool| {
@@ -10698,9 +10761,8 @@ fn same_row_slur_geometry(
             // voice's stems also point up) would rise from beside its noteheads
             // over those stems in a spike. When both ends stand under such
             // stems, start and end it over the stem tips, as the upper voice's
-            // own slur does; a single shadowed end is left to the curve, which
-            // clears it without tilting the slur.
-            let other_voice_tip = |addr: &acorde_layout::NoteAddr, x: f32, y: f32| {
+            // own slur does.
+            let other_voice_tip = |addr: &acorde_layout::NoteAddr, x: f32, y: f32, strict: bool| {
                 let mut found: Option<f32> = None;
                 for (key, &(px, py, stem_up, _)) in points {
                     let &(p, s, m, v, _) = key;
@@ -10708,13 +10770,18 @@ fn same_row_slur_geometry(
                         || v == addr.voice
                         || stem_up != above
                         || (px - x).abs() > 0.75 * space
-                        || if above { py >= y } else { py <= y }
+                        || (strict && if above { py >= y } else { py <= y })
                     {
                         continue;
                     }
                     let Some(&tip) = beam_tip_points.get(key) else {
                         continue;
                     };
+                    // Otherwise the other voice's stem need only reach past this
+                    // note on the slur's side: a chord is placed by its far head.
+                    if if above { tip >= y } else { tip <= y } {
+                        continue;
+                    }
                     let clearance = tip + offset + side * 0.5 * space;
                     found = Some(found.map_or(clearance, |f| {
                         if above {
@@ -10726,9 +10793,11 @@ fn same_row_slur_geometry(
                 }
                 found
             };
-            if let (Some(c1), Some(c2)) =
-                (other_voice_tip(start, x1, y1), other_voice_tip(end, x2, y2))
-            {
+            let strict = (
+                other_voice_tip(start, x1, y1, true),
+                other_voice_tip(end, x2, y2, true),
+            );
+            if let (Some(c1), Some(c2)) = strict {
                 if above {
                     a1 = a1.min(c1);
                     a2 = a2.min(c2);
@@ -10736,9 +10805,65 @@ fn same_row_slur_geometry(
                     a1 = a1.max(c1);
                     a2 = a2.max(c2);
                 }
+            } else if lift_single_end {
+                // A single end inside another voice's chord, whose heads on
+                // both sides of it and stem leave no way out beside the note,
+                // starts over that stem tip as well: a curve left to clear the
+                // chord from beside the notehead rises in a narrow arch. The
+                // other end follows only as far as keeps the tilt within half
+                // the slur's width. An end merely under another voice's note
+                // keeps to its own note, the curve passing beneath that note.
+                let (c1, c2) = (
+                    other_voice_tip(start, x1, y1, false).filter(|_| strict.0.is_none()),
+                    other_voice_tip(end, x2, y2, false).filter(|_| strict.1.is_none()),
+                );
+                let toward = |anchor: f32, target: f32| {
+                    if above {
+                        anchor.min(target)
+                    } else {
+                        anchor.max(target)
+                    }
+                };
+                let before = (a1 - a2).abs();
+                let allowed = before.max(0.5 * (x2 - x1).abs());
+                // A stem tip far beyond the note belongs to music on another
+                // staff (a cross-staff run), not to a chord sharing this one.
+                let near =
+                    |anchor: f32, c: f32| (c - anchor).abs() <= MAX_SINGLE_END_LIFT_U * space;
+                let (c1, c2) = (c1.filter(|&c| near(a1, c)), c2.filter(|&c| near(a2, c)));
+                match (c1, c2) {
+                    (Some(c), None) => {
+                        a1 = toward(a1, c);
+                        if (a1 - a2).abs() > allowed {
+                            a2 = toward(a2, a1 - side * allowed);
+                        }
+                        single_end_lift = true;
+                    }
+                    (None, Some(c)) => {
+                        a2 = toward(a2, c);
+                        if (a1 - a2).abs() > allowed {
+                            a1 = toward(a1, a2 - side * allowed);
+                        }
+                        single_end_lift = true;
+                    }
+                    _ => {}
+                }
             }
         }
         (a1, a2)
+    };
+    // An end lifted over another voice's stem bows from where it now stands,
+    // as if its note sat under the stem tip; a slur tilted from a stem tip down
+    // to its last note then still reads as a curve rather than a line.
+    let control_ys = if single_end_lift {
+        let side = if above { -1.0 } else { 1.0 };
+        let note = |y: f32, anchor: f32| {
+            let lifted = anchor - side * 0.65 * space;
+            if above { y.min(lifted) } else { y.max(lifted) }
+        };
+        (note(y1, slur_anchors.0), note(y2, slur_anchors.1))
+    } else {
+        (y1, y2)
     };
     let mut clearance_requirements: Vec<(f32, f32)> = Vec::new();
     let (slur_extreme, slur_clearance_control) = {
@@ -10757,7 +10882,7 @@ fn same_row_slur_geometry(
         for other_voice in [false, true] {
             let own_control = slur_control_y(
                 above,
-                (y1, y2),
+                control_ys,
                 slur_anchors,
                 extreme,
                 control,
@@ -10940,7 +11065,7 @@ fn same_row_slur_geometry(
     };
     let mut control = slur_control_y(
         above,
-        (y1, y2),
+        control_ys,
         slur_anchors,
         slur_extreme,
         slur_clearance_control,

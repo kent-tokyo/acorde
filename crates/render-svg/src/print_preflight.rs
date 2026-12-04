@@ -17,6 +17,10 @@ type EdgeInk = (f32, f32, f32);
 /// stays with the upper staff, 1 when it moves with the lower one.
 type GapInk = (usize, usize, f32, f32, f32, f32, f32, f32);
 
+/// An analysis label this close beside a word of the neighbouring staff in the same
+/// gap would read as one word with it; it moves past the word instead.
+const WORD_BESIDE_LABEL_U: f32 = 0.5;
+
 /// The anchor of a mark between two staves of a part, when the nearest ink between it
 /// and the staff it rests toward (below it when `on_below`) moves with their gap.
 /// Such a mark was placed against that ink and moves with it, so the gap grows to
@@ -2462,7 +2466,19 @@ pub(crate) fn resolve(
                 // staff moves past the digit, away from the digit's staff, so the
                 // two never share a line; the gap reservation below then makes
                 // room for both.
-                for &(r, s, l, h, t, b) in tuplet_ink.iter().filter(|_| analysis) {
+                // Words of the neighbouring staff in the same gap ("cresc." under
+                // the upper staff beside "V/VII" over the lower one, read as
+                // "V/VIIcresc." in the v61 print holdout) are passed the same way.
+                let facing_words = words
+                    .iter()
+                    .filter(|&&(_, s, ..)| s != staff)
+                    .map(|&ink| (ink, WORD_BESIDE_LABEL_U * SPACE));
+                for ((r, s, l, h, t, b), reach) in tuplet_ink
+                    .iter()
+                    .map(|&ink| (ink, 2.0 * SPACE))
+                    .chain(facing_words)
+                    .filter(|_| analysis)
+                {
                     let digit_under = t >= bottoms[row][s];
                     let digit_over = b <= tops[row][s];
                     let near = s == staff
@@ -2471,8 +2487,8 @@ pub(crate) fn resolve(
                     if r == row
                         && near
                         && (digit_under || digit_over)
-                        && left < h + 2.0 * SPACE
-                        && right > l - 2.0 * SPACE
+                        && left < h + reach
+                        && right > l - reach
                         && y + metrics.bottom_mm > t - CLEARANCE
                         && y + metrics.top_mm < b + CLEARANCE
                     {
@@ -2964,13 +2980,17 @@ pub(crate) fn resolve(
             // reserves across them, so the gap stacks the label beyond the digits.
             if analysis_ink.contains(&ink) {
                 let over = bottom <= tops[row][staff];
-                for &(r, s, l, h, t, b) in &tuplet_ink {
+                for ((r, s, l, h, t, b), reach) in tuplet_ink
+                    .iter()
+                    .map(|&ink| (ink, 2.0 * SPACE))
+                    .chain(words.iter().map(|&ink| (ink, WORD_BESIDE_LABEL_U * SPACE)))
+                {
                     let facing = if over {
                         s + 1 == staff && t >= bottoms[row][s]
                     } else {
                         s == staff + 1 && b <= tops[row][s]
                     };
-                    if r == row && facing && left < h + 2.0 * SPACE && right > l - 2.0 * SPACE {
+                    if r == row && facing && left < h + reach && right > l - reach {
                         left = left.min(l);
                         right = right.max(h);
                         // It keeps its own height clear of its staff.
