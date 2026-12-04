@@ -1,0 +1,41 @@
+{
+ "schema_version": 1,
+ "classification": "final v53 print holdout protocol; fixed before any v53 source is opened or rendered",
+ "fixed_on": "2026-12-03",
+ "selection": "benchmarks/print/parity-holdout-selection-v53.json",
+ "selection_sha256": "51a326170ba6afe2015182a61a4e0027539d2467fa3b82100d3cae19358fc882",
+ "source_hash_receipt": "docs/archive/print-parity-holdout-source-hashes-v53.json (written by scripts/fetch_print_holdout.py at fetch time)",
+ "verovio": {
+  "package": "verovio",
+  "version": "6.4.1",
+  "page_width": 2100,
+  "page_height": 2970,
+  "page_margin_top": 160,
+  "page_margin_bottom": 160,
+  "page_margin_left": 140,
+  "page_margin_right": 140,
+  "layout": "default automatic breaks",
+  "script": "scripts/export_verovio_pages.mjs"
+ },
+ "acorde": {
+  "strategy": "measured",
+  "paper": "A4",
+  "margin_top_mm": 16.0,
+  "margin_bottom_mm": 16.0,
+  "margin_left_mm": 14.0,
+  "margin_right_mm": 14.0,
+  "staff_space_mm": 1.8,
+  "measures_per_system": 8,
+  "font": "crates/pdf/tests/fixtures/Tuffy.ttf",
+  "examples": [
+   "print_mxl",
+   "measured_print"
+  ]
+ },
+ "shared_input": "Prepared once by scripts/prepare_print_holdout.py on Linux with PRINT_HOLDOUT_PARTS=xml, PRINT_BREAKS=stripped and PRINT_HOLDOUT_MSCORE_FORCE=1 (MuseScore -f, so files saved by later MuseScore 3 releases convert): DCMLab MSCX converted by MuseScore 3.2.3 (Ubuntu musescore3), MXL unpacked, a part group input is the selected <part> of the source MusicXML (for a DCMLab MSCX movement, of MuseScore's export of the whole movement; the part is the first eight selection-rank hex digits modulo that export's part count) with the other parts removed, and encoded system/page breaks are removed so both engines choose their own breaks. Acorde does not prepare any input. From v33, a nameless element that MuseScore 3.2.3 writes on the middle notes of a bracketed chord is dropped from its MusicXML export before parsing.",
+ "evaluator": "scripts/evaluate_print_holdout.py",
+ "gate": "docs/engraving-parity.md gates 1-3 on every input: no unexplained omitted or wrong essential marks, no page-edge clipping or confirmed reading-obstructing collisions; staff space and typography floors hold; per-page assistant review finds no unresolved material Acorde disadvantage. Page and system counts are reported per score and per group against Verovio. Gate 4 (native/WASM agreement, three-OS tests, performance) is reported separately.",
+ "run_rule": "Freeze candidate binaries, font, source and shared-input hashes first (scripts/freeze_print_holdout.py). Run once. Outputs are not inspected while algorithms change. Report pass or fail; on fail the cohort retires to development and any later claim needs a disjoint cohort.",
+ "status": "run once on 2026-12-03 (freeze docs/archive/print-parity-holdout-v53-freeze.json at 1a21aa11). FAILED gate 3 in the per-page review. All 24 inputs were prepared and rendered in 109 pages against Verovio 6.4.1's 126. The pitched-event audits matched apart from piano-162.03 (Liszt, Tarantella), whose half notes carry 900 instead of 960 divisions and whose cadenzas use irregular tuplets (source defects). In piano-162.01 (Liszt, Gondoliera) the words \"(La Biondina in Gondoletta) CANZONE del Cavaliere PERUCHINI\" over a bar of rests reserved their full width, so that bar took most of the system. Such long words now run on over up to four following bars, whose words stack clear of them. Cohort retired to development.",
+ "failure_rule": "Every selected input counts. An input that Acorde cannot import or render, including one whose shared MuseScore conversion is defective, is an Acorde failure for this run; nothing is excluded after the freeze."
+}
