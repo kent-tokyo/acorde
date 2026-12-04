@@ -11,13 +11,14 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52 and v53 failed their frozen runs and are
-now development data. The v53 cohort (24 inputs, 2026-12-03) was run once and failed gate 3 in the per-page review. All 24
-inputs rendered in 109 pages against Verovio 6.4.1's 126, and every pitch matched apart from a Liszt transcription's
-mis-encoded durations and cadenza tuplet rounding (source defects). In Liszt's Gondoliera a song title written as words over
-a bar of rests, "(La Biondina in Gondoletta) CANZONE del Cavaliere PERUCHINI", made that bar most of the system wide.
-See [the v53 protocol](../benchmarks/print/parity-holdout-protocol-v53.json) and
-[its evaluation](archive/print-parity-holdout-v53-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53 and v54 failed their frozen runs and are
+now development data. The v54 cohort (24 inputs, 2026-12-04) was run once and failed gate 3 in the per-page review. All 24
+inputs rendered in 62 pages against Verovio 6.4.1's 67, and every pitch matched apart from an irregular tuplet in Debussy's
+Les collines d'Anacapri (a source defect). That prelude writes an accelerando as a metronome mark on each eighth, with the
+decimals as words (".7"): Acorde kept one mark per bar and printed the other decimals as loose words beside the chords.
+See [the v54 protocol](../benchmarks/print/parity-holdout-protocol-v54.json) and
+[its evaluation](archive/print-parity-holdout-v54-evaluation.json); earlier failed runs are in
+[v53](archive/print-parity-holdout-v53-evaluation.json),
 [v52](archive/print-parity-holdout-v52-evaluation.json),
 [v51](archive/print-parity-holdout-v51-evaluation.json),
 [v50](archive/print-parity-holdout-v50-evaluation.json),

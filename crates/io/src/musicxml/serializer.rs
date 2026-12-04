@@ -851,6 +851,34 @@ fn serialize_musicxml_inner(
                     xml.push_str("</direction>\n");
                     continue;
                 }
+                if let Some(mark) = &styled.metronome {
+                    // A bar's later metronome mark, written with its own words.
+                    xml.push_str(&format!(
+                        "      <direction{}>\n",
+                        styled_direction_attrs(styled)
+                    ));
+                    let (before, after) = mark
+                        .written
+                        .as_ref()
+                        .map_or(("", styled.text.as_str()), |w| {
+                            (w.before.as_str(), w.after.as_str())
+                        });
+                    let words = |xml: &mut String, words: &str| {
+                        if !words.is_empty() {
+                            xml.push_str(&format!(
+                                "        <direction-type><words{}>{}</words></direction-type>\n",
+                                styled_text_position_attrs(Some(styled)),
+                                escape_xml(words)
+                            ));
+                        }
+                    };
+                    words(&mut xml, before);
+                    push_metronome_type(&mut xml, mark);
+                    words(&mut xml, after);
+                    xml.push_str(&styled_text_offset_xml(Some(styled)));
+                    xml.push_str("      </direction>\n");
+                    continue;
+                }
                 let attrs = styled_direction_attrs(styled);
                 xml.push_str(&format!(
                     "      <direction{}><direction-type><words{}>",
