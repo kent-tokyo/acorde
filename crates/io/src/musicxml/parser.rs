@@ -916,7 +916,7 @@ pub(crate) fn parse_musicxml_collecting(
     // The words that named the pending navigation ("D.S."), kept for a bar's second jump.
     let mut pending_navigation_words: Option<String> = None;
     let mut pending_section_break = false;
-    let mut pending_sound_tempo: Option<u16> = None;
+    let mut pending_sound_tempo: Option<f64> = None;
     let mut in_metronome = false;
     let mut metronome_beat_unit: Option<Duration> = None;
     let mut metronome_dots = 0u8;
@@ -2200,11 +2200,11 @@ pub(crate) fn parse_musicxml_collecting(
                         if attr_present(e, b"tocoda") {
                             pending_navigation = Some("ToCoda".to_string());
                         }
-                        if let Some(bpm) =
-                            attr_str(e, b"tempo").and_then(|s| s.trim().parse::<f64>().ok())
+                        if let Some(bpm) = attr_str(e, b"tempo")
+                            .and_then(|s| s.trim().parse::<f64>().ok())
+                            .filter(|bpm| bpm.is_finite() && *bpm > 0.0)
                         {
-                            let bpm_u16 = bpm.round().clamp(1.0, 65535.0) as u16;
-                            pending_sound_tempo = Some(bpm_u16);
+                            pending_sound_tempo = Some(bpm);
                         }
                     }
                     // A bare `<sound tempo>` in the first bar sets the playback tempo without a
@@ -2832,7 +2832,7 @@ pub(crate) fn parse_musicxml_collecting(
                                     );
                                 }
                                 if let Some(bpm) = pending_sound_tempo.take() {
-                                    m.tempo = Some(bpm);
+                                    set_sound_tempo(m, bpm, pending_direction_position_beats);
                                 }
                                 if let Some(mark) = pending_metronome.take() {
                                     // A mark later in a bar that already has one (an
@@ -5679,6 +5679,27 @@ fn musicxml_midi_unpitched(text: &str) -> Option<u8> {
 /// MusicXML dynamic element names acorde's `Dynamic` holds (louder and softer extremes clamp).
 fn musicxml_dynamic(tag: &str) -> Option<Dynamic> {
     Dynamic::from_musicxml_str(tag)
+}
+
+/// Records a direction's `<sound tempo>` on its bar. One at the bar's start sets the bar tempo
+/// (rounded) and keeps a decimal as an exact [`TempoChange`]; one later in the bar (an
+/// accelerando written as a mark on each eighth) takes effect from its own position instead
+/// of replacing the tempo the bar starts with.
+fn set_sound_tempo(m: &mut acorde_core::Measure, bpm: f64, position_beats: Option<f64>) {
+    let position = position_beats.filter(|beats| beats.is_finite() && *beats > 1e-9);
+    let change = acorde_core::TempoChange::new(position.unwrap_or(0.0), bpm);
+    m.tempo_changes
+        .retain(|existing| (existing.position_beats - change.position_beats).abs() > 1e-9);
+    if position.is_none() {
+        m.tempo = Some(bpm.round().clamp(1.0, 65535.0) as u16);
+        if (bpm - bpm.round()).abs() <= 1e-9 {
+            return;
+        }
+    }
+    let at = m
+        .tempo_changes
+        .partition_point(|existing| existing.position_beats < change.position_beats);
+    m.tempo_changes.insert(at, change);
 }
 
 #[cfg(test)]

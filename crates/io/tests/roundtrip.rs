@@ -455,14 +455,24 @@ fn webern_unit_only_metronomes_survive_musicxml_roundtrip() {
             .iter()
             .flat_map(|p| &p.staves)
             .flat_map(|s| &s.measures)
-            .filter_map(|m| m.metronome_mark.clone().map(|mark| (m.tempo, mark)))
+            .filter_map(|m| {
+                m.metronome_mark.clone().map(|mark| {
+                    // Bar 12's "ruhig" comes after three notes, so 36 plays from there on
+                    // rather than replacing the tempo the bar starts with.
+                    let later = m.tempo_changes.iter().map(|c| c.bpm).collect::<Vec<_>>();
+                    ((m.tempo, later), mark)
+                })
+            })
             .collect::<Vec<_>>()
     };
     let original = marks(&score);
     assert_eq!(original.len(), 2);
     assert_eq!(
-        original.iter().map(|(tempo, _)| *tempo).collect::<Vec<_>>(),
-        vec![Some(56), Some(36)]
+        original
+            .iter()
+            .map(|(tempo, _)| tempo.clone())
+            .collect::<Vec<_>>(),
+        vec![(Some(56), vec![]), (None, vec![36.0])]
     );
     for (_, mark) in &original {
         assert_eq!(mark.beat_unit, Duration::Eighth);

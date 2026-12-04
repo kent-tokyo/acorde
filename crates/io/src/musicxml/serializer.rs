@@ -588,6 +588,20 @@ fn serialize_musicxml_inner(
                 xml.push_str("      </direction>\n");
             }
 
+            // Exact tempi later in the bar, each written as the `<sound tempo>` of the direction
+            // at its position (or of a direction of its own) so it keeps its place on import.
+            let mut later_tempi: Vec<acorde_core::TempoChange> = measure
+                .tempo_changes
+                .iter()
+                .filter(|change| {
+                    change.position_beats.is_finite()
+                        && change.position_beats > 1e-9
+                        && change.bpm.is_finite()
+                        && change.bpm > 0.0
+                })
+                .copied()
+                .collect();
+
             // Tempo text
             let tempo_text_emitted_with_sound = if i == 0 {
                 opening_mark.is_some_and(|(source_part, _, _)| source_part == pi)
@@ -610,11 +624,9 @@ fn serialize_musicxml_inner(
                     escape_xml(text)
                 ));
                 xml.push_str("        </direction-type>\n");
-                xml.push_str(&styled_text_offset_xml(measure_styled_text(
-                    measure,
-                    TextStyle::Generic,
-                    text,
-                )));
+                let styled = measure_styled_text(measure, TextStyle::Generic, text);
+                xml.push_str(&styled_text_offset_xml(styled));
+                push_later_tempo_sound(&mut xml, &mut later_tempi, styled);
                 xml.push_str("      </direction>\n");
             }
 
@@ -876,6 +888,7 @@ fn serialize_musicxml_inner(
                     push_metronome_type(&mut xml, mark);
                     words(&mut xml, after);
                     xml.push_str(&styled_text_offset_xml(Some(styled)));
+                    push_later_tempo_sound(&mut xml, &mut later_tempi, Some(styled));
                     xml.push_str("      </direction>\n");
                     continue;
                 }
@@ -888,7 +901,18 @@ fn serialize_musicxml_inner(
                 xml.push_str(&escape_xml(&styled.text));
                 xml.push_str("</words></direction-type>");
                 xml.push_str(&styled_text_offset_xml(Some(styled)));
+                if styled.style == TextStyle::Generic {
+                    push_later_tempo_sound(&mut xml, &mut later_tempi, Some(styled));
+                }
                 xml.push_str("</direction>\n");
+            }
+            // A later tempo with no text of its own plays without printing anything.
+            for change in later_tempi.drain(..) {
+                xml.push_str(&format!(
+                    "      <direction><direction-type><words/></direction-type><offset>{}</offset><sound tempo=\"{}\"/></direction>\n",
+                    (change.position_beats * f64::from(DIVISIONS)).round() as i64,
+                    format_tempo(change.bpm)
+                ));
             }
 
             // Text on later staves must be emitted while the measure cursor is still at zero.
@@ -2664,9 +2688,43 @@ fn push_tempo_direction(
         )));
     }
     if let Some(bpm) = bpm {
-        xml.push_str(&format!("        <sound tempo=\"{bpm}\"/>\n"));
+        // The source decimal (46.7) while it still matches the bar's rounded tempo.
+        let exact = measure
+            .into_iter()
+            .flat_map(|measure| &measure.tempo_changes)
+            .find(|change| {
+                change.position_beats.abs() < 1e-9
+                    && change.bpm.is_finite()
+                    && change.bpm.round().clamp(1.0, 65535.0) as u16 == bpm.max(1)
+            })
+            .map_or_else(|| bpm.to_string(), |change| format_tempo(change.bpm));
+        xml.push_str(&format!("        <sound tempo=\"{exact}\"/>\n"));
     }
     xml.push_str("      </direction>\n");
+}
+
+/// A tempo as MusicXML writes it: `60`, or `46.7` for a source decimal.
+fn format_tempo(bpm: f64) -> String {
+    format!("{}", (bpm * 1e6).round() / 1e6)
+}
+
+/// Writes the `<sound tempo>` of the later tempo at `styled`'s position, if any, into the
+/// direction being written.
+fn push_later_tempo_sound(
+    xml: &mut String,
+    later_tempi: &mut Vec<acorde_core::TempoChange>,
+    styled: Option<&acorde_core::StyledText>,
+) {
+    let Some(position) = styled.and_then(|styled| styled.position_beats) else {
+        return;
+    };
+    if let Some(index) = later_tempi
+        .iter()
+        .position(|change| (change.position_beats - position).abs() < 1e-9)
+    {
+        let change = later_tempi.remove(index);
+        xml.push_str(&format!("<sound tempo=\"{}\"/>", format_tempo(change.bpm)));
+    }
 }
 
 fn push_metronome_type(xml: &mut String, mark: &acorde_core::MetronomeMark) {
