@@ -162,6 +162,26 @@ pub(crate) fn render(
                         {
                             let end_row = next.point.3;
                             let end_x = next_placement.x_mm - width(next_text) / 2.0 - 0.18 * space;
+                            // A syllable of the same verse sung by another voice of the
+                            // staff takes the word on: the hyphen ends before it rather
+                            // than running through it (a v60 print holdout song).
+                            let other_voice_x = syllables
+                                .iter()
+                                .filter(|&&(voice, sv, r, x, _)| {
+                                    voice != v
+                                        && sv == verse
+                                        && r == start_row
+                                        && x > start_placement.x_mm
+                                })
+                                .map(|&(_, _, _, x, t)| x - width(t) / 2.0 - 0.18 * space)
+                                .fold(f32::INFINITY, f32::min);
+                            let (end_row, end_x) = if other_voice_x.is_finite()
+                                && (start_row != end_row || other_voice_x < end_x)
+                            {
+                                (start_row, other_voice_x)
+                            } else {
+                                (end_row, end_x)
+                            };
                             let y = start_placement.y_mm - 0.3 * space;
                             if start_row == end_row {
                                 let gap = end_x - start_x;

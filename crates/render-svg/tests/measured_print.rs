@@ -6341,3 +6341,72 @@ fn a_word_away_from_any_dynamic_sits_near_the_staff() {
         "cresc. baseline {height:.2} spaces over the staff"
     );
 }
+
+#[test]
+fn a_hyphen_stops_at_a_syllable_sung_by_another_voice() {
+    // Synthetic reduction of the v60 holdout finding (Louisa Gray, "Sleep on, and
+    // dream of me"): verse 2 begins a word in voice 1 and continues it in voice 2.
+    // The hyphen ran on to voice 1's next syllable and was drawn through the
+    // syllable of voice 2 between them.
+    let note = |step: &str, kind: &str, duration: u32, voice: u32, lyric: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>{duration}</duration><voice>{voice}</voice><type>{kind}</type>{lyric}</note>"#
+        )
+    };
+    let verse2 = |syllabic: &str, text: &str| {
+        format!(r#"<lyric number="2"><syllabic>{syllabic}</syllabic><text>{text}</text></lyric>"#)
+    };
+    let bar1 = format!(
+        "{}{}<backup><duration>4</duration></backup>{}{}",
+        note("C", "half", 2, 1, &verse2("begin", "Heav'n")),
+        note("B", "half", 2, 1, ""),
+        note("C", "half", 2, 2, ""),
+        note("B", "half", 2, 2, &verse2("single", "for")),
+    );
+    let bar2 = note("A", "whole", 4, 1, &verse2("single", "thee"));
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{bar1}</measure><measure number="2">{bar2}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let word = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("for"))
+        .unwrap();
+    let advance: f32 = word
+        .attribute("data-text-advance")
+        .unwrap()
+        .parse()
+        .unwrap();
+    let left: f32 = word
+        .children()
+        .find(|n| n.has_tag_name("path"))
+        .unwrap()
+        .attribute("transform")
+        .unwrap()
+        .trim_start_matches("matrix(")
+        .split_whitespace()
+        .nth(4)
+        .unwrap()
+        .parse()
+        .unwrap();
+    let hyphens: Vec<(f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-lyric-hyphen"))
+        .map(|n| {
+            (
+                n.attribute("x1").unwrap().parse().unwrap(),
+                n.attribute("x2").unwrap().parse().unwrap(),
+            )
+        })
+        .collect();
+    assert!(!hyphens.is_empty(), "the begun word has no hyphen");
+    for (x1, x2) in hyphens {
+        assert!(
+            x2 <= left || x1 >= left + advance,
+            "hyphen {x1:.1}..{x2:.1} crosses \"for\" at {left:.1}..{:.1}",
+            left + advance
+        );
+    }
+}
