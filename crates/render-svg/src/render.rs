@@ -1139,6 +1139,27 @@ pub(crate) fn build_svg_with_metadata_placement(
                     .into(),
             });
         }
+        // A printed system that ends before a clef change shows the new clef, small,
+        // before its last barline, as engraved music does (Rachmaninoff, Corelli
+        // Variations, a v58 print holdout failure). The bar before a clef change
+        // reserves its room in measured spacing.
+        let mut courtesy_clefs: Vec<Option<Clef>> = vec![None; staff_refs.len()];
+        let mut courtesy_clef_width_u = 0.0_f32;
+        if measured_print_active()
+            && print_placement.is_some()
+            && layout.rows.get(row_idx + 1).is_some()
+            && let Some(&last) = row.measure_indices.last()
+        {
+            for (si_idx, &(pi, si)) in staff_refs.iter().enumerate() {
+                if row_staff_visible[si_idx] {
+                    courtesy_clefs[si_idx] =
+                        courtesy_clef_after(&score.parts[pi].staves[si], last).cloned();
+                }
+            }
+            if courtesy_clefs.iter().any(Option::is_some) {
+                courtesy_clef_width_u = courtesy_clef_reserve_u(score, last);
+            }
+        }
         let rhythmic_area_width = measure_area_width
             - (inline_meter_widths_u.iter().sum::<f32>() + inline_key_widths_u.iter().sum::<f32>())
                 * space;
@@ -1478,6 +1499,12 @@ pub(crate) fn build_svg_with_metadata_placement(
         let mut volta_segments: Vec<(f32, f32, Option<u8>, bool)> = Vec::new();
         for (col, &measure_idx) in row.measure_indices.iter().enumerate() {
             let mwidth = measure_widths[col];
+            // The last bar's notes stop short of a courtesy clef before its barline.
+            let notes_width = if col + 1 == row.measure_indices.len() {
+                mwidth - courtesy_clef_width_u * space
+            } else {
+                mwidth
+            };
             measure_lefts.insert((row_idx, measure_idx), mx);
             let saved_clefs = row_clefs.clone();
             let body_checkpoint = body.len();
@@ -1574,7 +1601,7 @@ pub(crate) fn build_svg_with_metadata_placement(
                         clef,
                         mx,
                         bottom_y,
-                        mwidth,
+                        notes_width,
                         clef_lead_u + inline_meter_widths_u[col] + inline_key_widths_u[col],
                         &cross_frames,
                         space,
@@ -1760,6 +1787,23 @@ pub(crate) fn build_svg_with_metadata_placement(
                 shared_alignment = false;
             }
             let bar_x = mx + mwidth;
+            if col + 1 == row.measure_indices.len() {
+                for (si_idx, change) in courtesy_clefs.iter().enumerate() {
+                    let Some(change) = change else { continue };
+                    let bottom_y = staff_y[si_idx] + staff_heights_u[si_idx] * space;
+                    let clef_x = mx + notes_width + 0.3 * space;
+                    let mut glyph = String::new();
+                    write_clef(&mut glyph, change, clef_x, bottom_y, space)?;
+                    let _ = write!(
+                        body,
+                        r#"<g class="acorde-clef-change acorde-courtesy-clef" transform="translate({x} {y}) scale(0.75) translate({nx} {ny})">{glyph}</g>"#,
+                        x = f(clef_x),
+                        y = f(bottom_y),
+                        nx = f(-clef_x),
+                        ny = f(-bottom_y)
+                    );
+                }
+            }
             let measure =
                 &score.parts[staff_refs[0].0].staves[staff_refs[0].1].measures[measure_idx];
             write_grouped_barlines(
@@ -6827,6 +6871,39 @@ fn measured_columns(
     }
 }
 
+/// The clef a staff changes to at the start of the bar after `measure`, when it
+/// differs from the clef in force at the end of `measure`: a system ending at
+/// `measure` shows it as a courtesy clef.
+fn courtesy_clef_after(staff: &acorde_core::Staff, measure: usize) -> Option<&Clef> {
+    let change = staff.measures.get(measure + 1)?.clef.as_ref()?;
+    if staff.tablature_at(measure + 1).is_some() || geometry::clef_bottom_line(change).is_err() {
+        return None;
+    }
+    let mut current = &staff.clef;
+    for bar in staff.measures.iter().take(measure + 1) {
+        if let Some(clef) = &bar.clef {
+            current = clef;
+        }
+        if let Some(mid) = bar.mid_clefs.last() {
+            current = &mid.clef;
+        }
+    }
+    (change != current).then_some(change)
+}
+
+/// Width (staff spaces) a courtesy clef takes before the last barline of a system
+/// ending at `measure`, or zero when no staff changes clef after it.
+fn courtesy_clef_reserve_u(score: &Score, measure: usize) -> f32 {
+    score
+        .parts
+        .iter()
+        .flat_map(|part| &part.staves)
+        .filter_map(|staff| courtesy_clef_after(staff, measure))
+        .filter_map(|clef| write_clef(&mut String::new(), clef, 0.0, 0.0, 1.0).ok())
+        .map(|width| 0.3 + width * 0.75 + 0.3)
+        .fold(0.0, f32::max)
+}
+
 pub(crate) fn measured_measure_spacing_u(
     score: &Score,
     measure: usize,
@@ -6849,6 +6926,10 @@ pub(crate) fn measured_measure_spacing_u(
         spacing.minimum_mm += 3.0;
         spacing.preferred_mm += 3.0;
     }
+    // Room for a courtesy clef, should a system end here before a clef change.
+    let reserve = courtesy_clef_reserve_u(score, measure);
+    spacing.minimum_mm += reserve;
+    spacing.preferred_mm += reserve;
     // The opening tempo, and any other heading written above the first bar's top
     // staff (a chorale's number and title, as in the v51 Bach chorales), belongs
     // above the system and may span several bars, as in published scores. Other directions

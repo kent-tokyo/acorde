@@ -6277,3 +6277,23 @@ fn a_segno_prints_as_its_sign_and_a_bar_keeps_both_fine_and_d_s() {
     assert!(page.contains(r#"data-text="Fine""#));
     assert!(page.contains(r#"data-text="D.S.""#), "the D.S. was dropped");
 }
+
+#[test]
+fn a_system_ending_before_a_clef_change_shows_a_courtesy_clef() {
+    // Synthetic reduction of the v58 holdout finding (Rachmaninoff, Variations on a
+    // Theme of Corelli, Var. 19): a system ending before a change to the treble clef
+    // had no courtesy clef at its end, which Verovio and engraved editions print.
+    let note = r#"<note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>"#;
+    let bar = note.repeat(2);
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>{bar}</measure><measure number="2"><print new-system="yes"/><attributes><clef><sign>G</sign><line>2</line></clef></attributes>{bar}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let page = output.pages.concat();
+    assert_eq!(
+        page.matches("acorde-courtesy-clef").count(),
+        1,
+        "no courtesy clef before the system break"
+    );
+}

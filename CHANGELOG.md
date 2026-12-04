@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Measured print shows a courtesy clef before the last barline of a system
+  that ends before a clef change, and spaces the bar before a clef change to
+  hold it (Rachmaninoff, Variations on a Theme of Corelli, a v58 print
+  holdout finding).
 - Layout keeps an authored beam over a rest inside it instead of ending the
   beam at the rest, which printed the notes around it with flags
   (Rachmaninoff, Variations on a Theme of Corelli, a v58 print holdout
