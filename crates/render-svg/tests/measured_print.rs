@@ -6166,3 +6166,88 @@ fn a_cresc_line_under_the_staff_keeps_under_it_and_clear_of_beams_on_every_syste
         }
     }
 }
+
+#[test]
+fn analysis_labels_do_not_share_a_line_with_tuplet_digits() {
+    // Synthetic reduction of the v56 holdout finding (a J. C. Bach Presto with
+    // Roman-numeral analysis): the lower staff's harmony labels sat on the line of
+    // the upper staff's triplet digits hanging under its beams, so "viio6 3"
+    // read as "viio63".
+    let pitches = ["G4", "B4", "D5", "B4", "D5", "F5", "D5", "G4", "B4"];
+    let labels = ["IV", "viio6", "V65/IV"];
+    let mut bars = String::new();
+    for number in 1..=8 {
+        let mut upper = String::new();
+        for (i, p) in pitches.iter().enumerate() {
+            let (step, octave) = p.split_at(1);
+            let beam = match i % 3 {
+                0 => "begin",
+                1 => "continue",
+                _ => "end",
+            };
+            let tuplet = match i % 3 {
+                0 => r#"<notations><tuplet type="start" placement="below"/></notations>"#,
+                2 => r#"<notations><tuplet type="stop"/></notations>"#,
+                _ => "",
+            };
+            upper += &format!(
+                r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>2</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><stem>down</stem><staff>1</staff><beam number="1">{beam}</beam><beam number="2">{beam}</beam>{tuplet}</note>"#
+            );
+        }
+        let mut lower = String::new();
+        for label in labels {
+            lower += &format!(
+                r#"<harmony print-frame="no"><root><root-step text="">C</root-step></root><kind text="{label}">none</kind><staff>2</staff></harmony><note><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><voice>5</voice><type>eighth</type><stem>down</stem><staff>2</staff></note>"#
+            );
+        }
+        let attributes = if number == 1 {
+            r#"<attributes><divisions>12</divisions><key><fifths>3</fifths></key><time><beats>3</beats><beat-type>8</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>"#
+        } else {
+            ""
+        };
+        bars += &format!(
+            r#"<measure number="{number}">{attributes}{upper}<backup><duration>18</duration></backup>{lower}</measure>"#
+        );
+    }
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{bars}</part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let space = 1.8 * 4.0;
+    let mut checked = 0;
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        let labels: Vec<_> = doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-chord-symbol"))
+            .map(|n| (n.attribute("data-text").unwrap(), outlined_text_box(n)))
+            .collect();
+        let digits: Vec<(f32, f32, f32, f32)> = doc
+            .descendants()
+            .filter(|n| n.attribute("data-print-tuplet") == Some("true"))
+            .map(|n| {
+                let value = |name: &str| -> f32 { n.attribute(name).unwrap().parse().unwrap() };
+                let dy = translated_y(n);
+                (
+                    value("data-print-left"),
+                    value("data-print-right"),
+                    value("data-print-top") + dy,
+                    value("data-print-bottom") + dy,
+                )
+            })
+            .collect();
+        for &(word, (left, right, top, bottom)) in &labels {
+            for &(l, h, t, b) in &digits {
+                if left < h + space && right > l - space {
+                    checked += 1;
+                    assert!(
+                        top > b || bottom < t,
+                        "{word:?} at {left}-{right}, {top}-{bottom} shares a line with a tuplet digit at {l}-{h}, {t}-{b}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no label stands beside a tuplet digit");
+}

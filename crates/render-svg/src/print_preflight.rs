@@ -1537,6 +1537,10 @@ pub(crate) fn resolve(
             ));
         }
         let mut placed: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
+        // Tuplet digits and analysis labels (harmony text), kept apart for the
+        // gap reservation below.
+        let mut tuplet_ink: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
+        let mut analysis_ink: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
         // Placed expression words ("cresc.", "dim."), for the dashed lines that continue them.
         let mut words: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
         // Tuplet digits and brackets must clear the final slur curves, including
@@ -1653,6 +1657,7 @@ pub(crate) fn resolve(
                             + crate::render::print_lyric_font_size_u(),
                     );
             }
+            tuplet_ink.push(ink);
             placed.push(ink);
             if shift.abs() > 0.001 {
                 replacements.push((mark.range(), format!("<g data-print-tuplet-shift=\"{shift}\" transform=\"translate(0 {shift})\">{}</g>", &svg[mark.range()])));
@@ -2447,6 +2452,32 @@ pub(crate) fn resolve(
                         };
                     }
                 }
+                let analysis = text.attribute("class") == Some("acorde-chord-symbol");
+                // A label beside a tuplet digit of its own or the neighbouring
+                // staff moves past the digit, away from the digit's staff, so the
+                // two never share a line; the gap reservation below then makes
+                // room for both.
+                for &(r, s, l, h, t, b) in tuplet_ink.iter().filter(|_| analysis) {
+                    let digit_under = t >= bottoms[row][s];
+                    let digit_over = b <= tops[row][s];
+                    let near = s == staff
+                        || (digit_under && s + 1 == staff)
+                        || (digit_over && s == staff + 1);
+                    if r == row
+                        && near
+                        && (digit_under || digit_over)
+                        && left < h + 2.0 * SPACE
+                        && right > l - 2.0 * SPACE
+                        && y + metrics.bottom_mm > t - CLEARANCE
+                        && y + metrics.top_mm < b + CLEARANCE
+                    {
+                        y = if digit_under {
+                            b + CLEARANCE - metrics.top_mm
+                        } else {
+                            t - CLEARANCE - metrics.bottom_mm
+                        };
+                    }
+                }
                 for &(r, s, l, h, t, b) in placed.iter().chain(&note_bounds) {
                     if r == row
                         && s == staff
@@ -2600,6 +2631,16 @@ pub(crate) fn resolve(
                 if lift > 0.0 && lift <= CLEARANCE {
                     y -= lift;
                 }
+            }
+            if text.attribute("class") == Some("acorde-chord-symbol") {
+                analysis_ink.push((
+                    row,
+                    staff,
+                    left,
+                    right,
+                    y + metrics.top_mm,
+                    y + metrics.bottom_mm,
+                ));
             }
             placed.push((
                 row,
@@ -2911,7 +2952,32 @@ pub(crate) fn resolve(
         for &ink in &placed {
             // A mark resting on ink that moves with a gap, rather than on its staff or
             // the staff's own ink, moves with it: the gap grows to clear it instead.
-            let (row, staff, left, right, top, bottom) = ink;
+            let (row, staff, mut left, mut right, mut top, mut bottom) = ink;
+            // An analysis label in the gap between two staves does not share a line
+            // with the other staff's tuplet digits beside it, where "viio6 3" read as
+            // "viio63" (v56 print holdout, a Presto with Roman-numeral analysis): it
+            // reserves across them, so the gap stacks the label beyond the digits.
+            if analysis_ink.contains(&ink) {
+                let over = bottom <= tops[row][staff];
+                for &(r, s, l, h, t, b) in &tuplet_ink {
+                    let facing = if over {
+                        s + 1 == staff && t >= bottoms[row][s]
+                    } else {
+                        s == staff + 1 && b <= tops[row][s]
+                    };
+                    if r == row && facing && left < h + 2.0 * SPACE && right > l - 2.0 * SPACE {
+                        left = left.min(l);
+                        right = right.max(h);
+                        // It keeps its own height clear of its staff.
+                        if over {
+                            top = top.min(tops[row][staff] - CLEARANCE - (bottom - top));
+                        } else {
+                            bottom = bottom.max(bottoms[row][staff] + CLEARANCE + (bottom - top));
+                        }
+                    }
+                }
+            }
+            let ink = (row, staff, left, right, top, bottom);
             // Under its staff a mark rests on the ink above it; over it, on the ink below.
             let on_below = (top + bottom) / 2.0 < tops[row][staff];
             if let Some((u, f)) = resting_on_gap_ink(

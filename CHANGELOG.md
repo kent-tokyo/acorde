@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print keeps harmony and analysis labels off the line of tuplet
+  digits beside them, on their own staff or the neighbouring one, and widens
+  the gap between the staves to stack the two ("viio6 3" no longer reads as
+  "viio63"; J. C. Bach, Keyboard Sonata W.A 11, a v56 print holdout failure).
+- Print parity: the v56 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 57 pages against Verovio
+  6.4.1's 61, with every pitch matching.
 - Measured print draws the dashed line after a word ("cresc. - - -") level
   with a word on its own side of the staff, not with one on the other side
   of the bar, interrupts it at beams and tuplet brackets, and on a later
