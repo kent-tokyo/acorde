@@ -5434,6 +5434,47 @@ fn a_bar_number_beside_a_labelled_system_stays_off_the_clef() {
 }
 
 #[test]
+fn an_inner_voice_slur_with_one_end_under_an_upper_stem_does_not_spike() {
+    // Grieg, Valse melancolique, bar 16 (v61 print holdout): the lower voice's slur,
+    // placed above, starts under the upper voice's stem and ends where no upper stem
+    // stands. It rose from beside its notehead over that stem in a narrow arch.
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/inner_voice_slur_one_end_under_upper_stem.musicxml"
+    ))
+    .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse().unwrap())
+        .collect();
+    let space = (lines[0] - lines[1]).abs();
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("data-start-note-addr") == Some("0:0:0:1:0"))
+        .unwrap();
+    let path = slur
+        .descendants()
+        .find(|n| n.has_tag_name("path"))
+        .unwrap()
+        .attribute("d")
+        .unwrap();
+    let numbers: Vec<f32> = path
+        .split([' ', ','])
+        .filter_map(|s| s.parse().ok())
+        .collect();
+    let (start_y, control_y, end_y) = (numbers[1], numbers[3], numbers[5]);
+    let apex = 0.25 * start_y + 0.5 * control_y + 0.25 * end_y;
+    let rise = start_y.min(end_y) - apex;
+    assert!(
+        rise < 2.0 * space,
+        "the slur rises {} spaces over its ends",
+        rise / space
+    );
+}
+
+#[test]
 fn an_inner_voice_slur_above_the_upper_voice_stems_does_not_spike() {
     // W. F. Bach, Keyboard Sonata in D major, Vivace, bar 16 (v44 print holdout): the
     // lower voice's slur, placed above while both voices' stems point up, rose from
@@ -6295,6 +6336,56 @@ fn a_system_ending_before_a_clef_change_shows_a_courtesy_clef() {
         page.matches("acorde-courtesy-clef").count(),
         1,
         "no courtesy clef before the system break"
+    );
+}
+
+#[test]
+fn words_level_with_a_chord_symbol_keep_a_gap_from_it() {
+    // Grieg, Valse melancolique, bar 16 (v61 print holdout): "cresc." below the
+    // upper staff was set on the line of the analysis label "V/VII" and touched it,
+    // reading as one word "V/VIIcresc.".
+    let score = acorde_io::parse_musicxml(include_str!(
+        "fixtures/words_level_with_chord_symbol.musicxml"
+    ))
+    .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse().unwrap())
+        .collect();
+    let space = (lines[0] - lines[1]).abs();
+    let placed = |text: &str| -> Vec<(f32, f32, f32)> {
+        doc.descendants()
+            .filter(|n| n.attribute("data-text") == Some(text))
+            .map(|n| {
+                let advance: f32 = n.attribute("data-text-advance").unwrap().parse().unwrap();
+                let transform = n
+                    .children()
+                    .find(|c| c.has_tag_name("path"))
+                    .unwrap()
+                    .attribute("transform")
+                    .unwrap();
+                let numbers: Vec<f32> = transform
+                    .split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+                    .filter_map(|s| s.parse().ok())
+                    .collect();
+                let (x, y) = (numbers[numbers.len() - 2], numbers[numbers.len() - 1]);
+                (x, x + advance, y)
+            })
+            .collect()
+    };
+    let words = placed("cresc.");
+    let labels = placed("V/VII");
+    assert_eq!((words.len(), labels.len()), (1, 1));
+    let ((w0, w1, wy), (l0, l1, ly)) = (words[0], labels[0]);
+    let level = (wy - ly).abs() < 1.2 * space;
+    let gap = (w0 - l1).max(l0 - w1);
+    assert!(
+        !level || gap >= 0.4 * space,
+        "cresc. sits {:.2} spaces from V/VII on its line",
+        gap / space
     );
 }
 
