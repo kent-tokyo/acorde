@@ -11,12 +11,13 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56 and v57 failed their frozen runs and are
-now development data. The v57 cohort (24 inputs, 2026-12-04) was run once and failed gate 1 in the per-page review. All 24
-inputs rendered in 68 pages against Verovio 6.4.1's 79, and every pitch matched. A segno printed as the word "Segno",
-and a bar with both "Fine" and "D.S." dropped the "D.S.".
-See [the v57 protocol](../benchmarks/print/parity-holdout-protocol-v57.json) and
-[its evaluation](archive/print-parity-holdout-v57-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57 and v58 failed their frozen runs and are
+now development data. The v58 cohort (24 inputs, 2026-12-04) was run once and failed gate 3 in the per-page review. All 24
+inputs rendered in 56 pages against Verovio 6.4.1's 65, and every pitch matched. A beam over a rest in Rachmaninoff's
+Corelli Variations printed as unbeamed flags, and a system before a clef change had no courtesy clef.
+See [the v58 protocol](../benchmarks/print/parity-holdout-protocol-v58.json) and
+[its evaluation](archive/print-parity-holdout-v58-evaluation.json); earlier failed runs are in
+[v57](archive/print-parity-holdout-v57-evaluation.json),
 [v56](archive/print-parity-holdout-v56-evaluation.json),
 [v55](archive/print-parity-holdout-v55-evaluation.json),
 [v54](archive/print-parity-holdout-v54-evaluation.json),
