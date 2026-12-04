@@ -11,7 +11,8 @@ use super::notation::{
 };
 use super::score::{
     HarpPedalDiagram, InstrumentDefinition, Measure, MidMeasureClef, NotationSpanner, Note,
-    NoteAddr, Score, TimedDynamicDirection, TimedPedalDirection, VoiceChannelSwitch, VoltaBracket,
+    NoteAddr, Score, TempoChange, TimedDynamicDirection, TimedPedalDirection, VoiceChannelSwitch,
+    VoltaBracket,
 };
 use crate::Error;
 use serde::{Deserialize, Serialize};
@@ -104,6 +105,8 @@ pub struct ScoreFragmentMeasureAttributes {
     pub tempo: Option<u16>,
     #[serde(default)]
     pub tempo_ramp_to: Option<u16>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tempo_changes: Vec<TempoChange>,
     #[serde(default)]
     pub instrument_change: Option<InstrumentDefinition>,
     #[serde(default)]
@@ -156,6 +159,7 @@ impl ScoreFragmentMeasureAttributes {
             mid_clefs: measure.mid_clefs.clone(),
             tempo: measure.tempo,
             tempo_ramp_to: measure.tempo_ramp_to,
+            tempo_changes: measure.tempo_changes.clone(),
             instrument_change: measure.instrument_change.clone(),
             tablature_change: measure.tablature_change.clone(),
             barline_left: Some(measure.barline_left.clone()),
@@ -191,6 +195,7 @@ impl ScoreFragmentMeasureAttributes {
         measure.mid_clefs = self.mid_clefs.clone();
         measure.tempo = self.tempo;
         measure.tempo_ramp_to = self.tempo_ramp_to;
+        measure.tempo_changes = self.tempo_changes.clone();
         measure.instrument_change = self.instrument_change.clone();
         measure.tablature_change = self.tablature_change.clone();
         if let Some(barline) = &self.barline_left {

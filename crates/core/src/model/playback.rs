@@ -1,9 +1,12 @@
 use super::duration::Duration;
 use super::notation::{Articulation, ChordSymbol, GuitarTechnique, TabPosition};
 use super::repeat::measure_sequence;
-use super::score::{GuitarBendPoint, NotationSpannerKind, Note, NoteAddr, Score};
+use super::score::{
+    GuitarBendPoint, Measure, NotationSpannerKind, Note, NoteAddr, Score, TempoChange,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 fn default_fermata_multiplier() -> f64 {
     1.5
@@ -220,22 +223,160 @@ fn initial_tempo_bpm(score: &Score, options: &PlaybackOptions) -> f64 {
     ) * normalized_tempo_multiplier(options)
 }
 
-fn written_tempo_bpm(options: &PlaybackOptions, tempo: u16) -> Option<f64> {
-    options
-        .bpm_override
-        .is_none()
-        .then(|| f64::from(tempo.max(1)) * normalized_tempo_multiplier(options))
-}
-
-fn written_tempo_ramp_bpm(options: &PlaybackOptions, tempo: Option<u16>) -> Option<f64> {
-    options.bpm_override.is_none().then_some(())?;
-    tempo.map(|tempo| f64::from(tempo.max(1)) * normalized_tempo_multiplier(options))
-}
-
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 struct ScoreTempoMark {
     bpm: Option<u16>,
     ramp_to_bpm: Option<u16>,
+    /// Exact source tempi of the bar ([`Measure::tempo_changes`]), from the first staff
+    /// that writes any.
+    changes: Option<Arc<[TempoChange]>>,
+}
+
+impl ScoreTempoMark {
+    fn of_measure(measure: &Measure) -> Self {
+        Self {
+            bpm: measure.tempo,
+            ramp_to_bpm: measure.tempo_ramp_to,
+            changes: (!measure.tempo_changes.is_empty())
+                .then(|| Arc::from(measure.tempo_changes.as_slice())),
+        }
+    }
+
+    /// The bar's playback tempo, given the BPM carried in from the previous bar. A bar
+    /// without a written tempo keeps the carried BPM; a host BPM override replaces every
+    /// written tempo, ramp and step.
+    fn measure_tempo(&self, options: &PlaybackOptions, carried_bpm: f64) -> MeasureTempo {
+        if options.bpm_override.is_some() {
+            return MeasureTempo::constant(carried_bpm);
+        }
+        let multiplier = normalized_tempo_multiplier(options);
+        let exact = |change: &TempoChange| {
+            (change.position_beats.is_finite() && change.bpm.is_finite() && change.bpm > 0.0)
+                .then_some(change.bpm)
+        };
+        let changes = self.changes.as_deref().unwrap_or_default();
+        // A source decimal refines the bar's tempo only while it still rounds to it, so an
+        // edit of the bar tempo is never overridden by a stale value.
+        let exact_start = self.bpm.and_then(|bpm| {
+            changes
+                .iter()
+                .filter(|change| change.position_beats.abs() < 1e-9)
+                .filter_map(exact)
+                .find(|exact| semantic_tempo_bpm(*exact) == bpm.max(1))
+        });
+        let start_bpm = exact_start
+            .or_else(|| self.bpm.map(|bpm| f64::from(bpm.max(1))))
+            .map_or(carried_bpm, |bpm| bpm * multiplier);
+        let mut steps: Vec<(f64, f64)> = changes
+            .iter()
+            .filter(|change| change.position_beats > 1e-9)
+            .filter_map(|change| exact(change).map(|bpm| (change.position_beats, bpm * multiplier)))
+            .collect();
+        steps.sort_by(|a, b| a.0.total_cmp(&b.0));
+        MeasureTempo {
+            start_bpm,
+            ramp_to_bpm: self
+                .ramp_to_bpm
+                .map(|bpm| f64::from(bpm.max(1)) * multiplier),
+            steps: (!steps.is_empty()).then(|| Arc::from(steps)),
+        }
+    }
+
+    /// Whether the bar writes a playback tempo of its own.
+    fn writes_tempo(&self) -> bool {
+        self.bpm.is_some() || self.ramp_to_bpm.is_some() || self.changes.is_some()
+    }
+}
+
+/// One bar's playback tempo: the BPM at its start, exact steps inside it, and an optional
+/// linear ramp across its last stretch (the whole bar when it has no steps).
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct MeasureTempo {
+    start_bpm: f64,
+    ramp_to_bpm: Option<f64>,
+    /// `(position_beats, bpm)` in increasing position, each strictly after the bar start.
+    steps: Option<Arc<[(f64, f64)]>>,
+}
+
+impl MeasureTempo {
+    fn constant(bpm: f64) -> Self {
+        Self {
+            start_bpm: bpm,
+            ramp_to_bpm: None,
+            steps: None,
+        }
+    }
+
+    /// Steps that fall inside a bar of `measure_beats`.
+    fn steps_within(&self, measure_beats: f64) -> impl Iterator<Item = (f64, f64)> + '_ {
+        self.steps
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .copied()
+            .take_while(move |(at, _)| *at < measure_beats - 1e-9)
+    }
+
+    /// Seconds from the bar start to `beats` into it.
+    fn seconds(&self, measure_beats: f64, beats: f64) -> f64 {
+        let beats = beats.max(0.0);
+        let (mut secs, mut from, mut bpm) = (0.0, 0.0, self.start_bpm);
+        for (at, next) in self.steps_within(measure_beats) {
+            if beats <= at {
+                return secs + (beats - from) * 60.0 / bpm;
+            }
+            secs += (at - from) * 60.0 / bpm;
+            (from, bpm) = (at, next);
+        }
+        secs + tempo_ramp_seconds(bpm, self.ramp_to_bpm, measure_beats - from, beats - from)
+    }
+
+    /// Inverse of [`MeasureTempo::seconds`].
+    fn beats_at_seconds(&self, measure_beats: f64, seconds: f64) -> f64 {
+        let mut seconds = seconds.max(0.0);
+        let (mut from, mut bpm) = (0.0, self.start_bpm);
+        for (at, next) in self.steps_within(measure_beats) {
+            let span = (at - from) * 60.0 / bpm;
+            if seconds <= span {
+                return from + seconds * bpm / 60.0;
+            }
+            seconds -= span;
+            (from, bpm) = (at, next);
+        }
+        from + tempo_ramp_beats_at_seconds(bpm, self.ramp_to_bpm, measure_beats - from, seconds)
+    }
+
+    /// BPM just before `beats` into the bar (a step at `beats` has not yet taken effect).
+    fn bpm_at(&self, measure_beats: f64, beats: f64) -> f64 {
+        let (mut from, mut bpm) = (0.0, self.start_bpm);
+        for (at, next) in self.steps_within(measure_beats) {
+            if beats <= at + 1e-9 {
+                return bpm;
+            }
+            (from, bpm) = (at, next);
+        }
+        self.ramp_to_bpm.map_or(bpm, |end| {
+            bpm + (end - bpm)
+                * ((beats - from) / (measure_beats - from).max(f64::EPSILON)).clamp(0.0, 1.0)
+        })
+    }
+
+    /// BPM carried into the next bar.
+    fn end_bpm(&self, measure_beats: f64) -> f64 {
+        self.ramp_to_bpm.unwrap_or_else(|| {
+            self.steps_within(measure_beats)
+                .last()
+                .map_or(self.start_bpm, |(_, bpm)| bpm)
+        })
+    }
+}
+
+/// Seconds a bar of `beats` lasts from `carried_bpm` on, for duration estimates outside the
+/// playback engine. Returns the duration and the BPM carried into the next bar.
+pub(super) fn measure_duration_secs(measure: &Measure, carried_bpm: f64, beats: f64) -> (f64, f64) {
+    let tempo =
+        ScoreTempoMark::of_measure(measure).measure_tempo(&PlaybackOptions::default(), carried_bpm);
+    (tempo.seconds(beats, beats), tempo.end_bpm(beats))
 }
 
 /// Tempo directions are score-wide even when an interchange format places them on one part.
@@ -253,8 +394,10 @@ fn score_tempo_marks(score: &Score) -> Vec<ScoreTempoMark> {
         for part in &score.parts {
             for staff in &part.staves {
                 if let Some(measure) = staff.measures.get(index) {
-                    mark.bpm = mark.bpm.or(measure.tempo);
-                    mark.ramp_to_bpm = mark.ramp_to_bpm.or(measure.tempo_ramp_to);
+                    let own = ScoreTempoMark::of_measure(measure);
+                    mark.bpm = mark.bpm.or(own.bpm);
+                    mark.ramp_to_bpm = mark.ramp_to_bpm.or(own.ramp_to_bpm);
+                    mark.changes = mark.changes.take().or(own.changes);
                 }
             }
         }
@@ -1087,12 +1230,11 @@ pub fn build_offline_render_manifest(
     Ok(manifest)
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct OfflineMeasureTime {
     measure: usize,
     start_secs: f64,
-    bpm: f64,
-    ramp_to_bpm: Option<f64>,
+    tempo: MeasureTempo,
     beats: f64,
 }
 
@@ -1150,8 +1292,7 @@ fn append_rest_pedal_events(
                             _ => true,
                         };
                         if note.is_rest && selected && (note.pedal_start || note.pedal_end) {
-                            let secs = time.start_secs
-                                + tempo_ramp_seconds(time.bpm, time.ramp_to_bpm, time.beats, local);
+                            let secs = time.start_secs + time.tempo.seconds(time.beats, local);
                             let frame = ((fermata_warp_secs(secs, &holds) - origin_secs).max(0.0)
                                 * f64::from(sample_rate_hz))
                             .round() as u64;
@@ -1231,23 +1372,21 @@ fn offline_measure_times(
         if staff_ref.measures.get(measure_index).is_none() {
             continue;
         }
-        let mark = tempo_marks.get(measure_index).copied().unwrap_or_default();
-        if let Some(tempo) = mark.bpm.and_then(|tempo| written_tempo_bpm(options, tempo)) {
-            bpm = tempo;
-        }
+        let tempo = tempo_marks
+            .get(measure_index)
+            .cloned()
+            .unwrap_or_default()
+            .measure_tempo(options, bpm);
         let beats = score.playback_measure_beats(measure_index);
-        let ramp_to_bpm = written_tempo_ramp_bpm(options, mark.ramp_to_bpm);
+        let start_secs = secs;
+        secs += tempo.seconds(beats, beats);
+        bpm = tempo.end_bpm(beats);
         result.push(OfflineMeasureTime {
             measure: measure_index,
-            start_secs: secs,
-            bpm,
-            ramp_to_bpm,
+            start_secs,
+            tempo,
             beats,
         });
-        secs += tempo_ramp_seconds(bpm, ramp_to_bpm, beats, beats);
-        if let Some(end_bpm) = ramp_to_bpm {
-            bpm = end_bpm;
-        }
     }
     result
 }
@@ -1291,20 +1430,39 @@ fn append_measure_semantic_events(
                 * f64::from(sample_rate_hz))
             .round() as u64;
             let measure = &staff.measures[time.measure];
-            let mark = tempo_marks.get(time.measure).copied().unwrap_or_default();
-            if part_index == 0
-                && options.bpm_override.is_none()
-                && (mark.bpm.is_some() || mark.ramp_to_bpm.is_some())
-            {
+            let mark = tempo_marks.get(time.measure).cloned().unwrap_or_default();
+            if part_index == 0 && options.bpm_override.is_none() && mark.writes_tempo() {
+                let steps: Vec<_> = time.tempo.steps_within(time.beats).collect();
                 events.push(OfflineRenderSemanticFrameEvent {
                     kind: OfflineRenderSemanticEventKind::Tempo {
-                        bpm: semantic_tempo_bpm(time.bpm),
-                        ramp_to_bpm: time.ramp_to_bpm.map(semantic_tempo_bpm),
+                        bpm: semantic_tempo_bpm(time.tempo.start_bpm),
+                        ramp_to_bpm: time
+                            .tempo
+                            .ramp_to_bpm
+                            .filter(|_| steps.is_empty())
+                            .map(semantic_tempo_bpm),
                     },
                     frame,
                     source: None,
                     measure: Some(address.clone()),
                 });
+                for (index, &(at, bpm)) in steps.iter().enumerate() {
+                    let secs = time.start_secs + time.tempo.seconds(time.beats, at);
+                    let ramp_to_bpm = (index + 1 == steps.len())
+                        .then_some(time.tempo.ramp_to_bpm)
+                        .flatten();
+                    events.push(OfflineRenderSemanticFrameEvent {
+                        kind: OfflineRenderSemanticEventKind::Tempo {
+                            bpm: semantic_tempo_bpm(bpm),
+                            ramp_to_bpm: ramp_to_bpm.map(semantic_tempo_bpm),
+                        },
+                        frame: ((fermata_warp_secs(secs, &holds) - origin_secs).max(0.0)
+                            * f64::from(sample_rate_hz))
+                        .round() as u64,
+                        source: None,
+                        measure: Some(address.clone()),
+                    });
+                }
             }
             if part_index == 0
                 && let Some(marker) = &measure.navigation
@@ -1354,13 +1512,7 @@ fn append_measure_semantic_events(
                 {
                     continue;
                 }
-                let secs = time.start_secs
-                    + tempo_ramp_seconds(
-                        time.bpm,
-                        time.ramp_to_bpm,
-                        time.beats,
-                        event.position_beats,
-                    );
+                let secs = time.start_secs + time.tempo.seconds(time.beats, event.position_beats);
                 events.push(OfflineRenderSemanticFrameEvent {
                     kind: OfflineRenderSemanticEventKind::Pedal { down: event.down },
                     frame: ((fermata_warp_secs(secs, &holds) - origin_secs).max(0.0)
@@ -1381,8 +1533,7 @@ fn append_measure_semantic_events(
                     continue;
                 }
                 let local_beats = (control.tick - start_tick) as f64 / 480.0;
-                let secs = time.start_secs
-                    + tempo_ramp_seconds(time.bpm, time.ramp_to_bpm, time.beats, local_beats);
+                let secs = time.start_secs + time.tempo.seconds(time.beats, local_beats);
                 events.push(OfflineRenderSemanticFrameEvent {
                     kind: OfflineRenderSemanticEventKind::Controller {
                         channel: control.channel,
@@ -1401,8 +1552,7 @@ fn append_measure_semantic_events(
                     continue;
                 }
                 let local_beats = (bend.tick - start_tick) as f64 / 480.0;
-                let secs = time.start_secs
-                    + tempo_ramp_seconds(time.bpm, time.ramp_to_bpm, time.beats, local_beats);
+                let secs = time.start_secs + time.tempo.seconds(time.beats, local_beats);
                 events.push(OfflineRenderSemanticFrameEvent {
                     kind: OfflineRenderSemanticEventKind::PitchBend {
                         channel: bend.channel,
@@ -1420,8 +1570,7 @@ fn append_measure_semantic_events(
                     continue;
                 }
                 let local_beats = (program.tick - start_tick) as f64 / 480.0;
-                let secs = time.start_secs
-                    + tempo_ramp_seconds(time.bpm, time.ramp_to_bpm, time.beats, local_beats);
+                let secs = time.start_secs + time.tempo.seconds(time.beats, local_beats);
                 events.push(OfflineRenderSemanticFrameEvent {
                     kind: OfflineRenderSemanticEventKind::ProgramChange {
                         channel: program.channel,
@@ -1439,8 +1588,7 @@ fn append_measure_semantic_events(
                     continue;
                 }
                 let local_beats = (aftertouch.tick - start_tick) as f64 / 480.0;
-                let secs = time.start_secs
-                    + tempo_ramp_seconds(time.bpm, time.ramp_to_bpm, time.beats, local_beats);
+                let secs = time.start_secs + time.tempo.seconds(time.beats, local_beats);
                 events.push(OfflineRenderSemanticFrameEvent {
                     kind: OfflineRenderSemanticEventKind::Aftertouch {
                         channel: aftertouch.channel,
@@ -2428,10 +2576,11 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                     let default_program =
                         instrument.map_or(part.midi_program, |value| value.midi_program);
                     let instrument_id = instrument.map(|value| value.id.clone());
-                    let mark = tempo_marks.get(idx).copied().unwrap_or_default();
-                    if let Some(b) = mark.bpm.and_then(|tempo| written_tempo_bpm(options, tempo)) {
-                        current_bpm = b;
-                    }
+                    let tempo = tempo_marks
+                        .get(idx)
+                        .cloned()
+                        .unwrap_or_default()
+                        .measure_tempo(options, current_bpm);
                     let measure_beats = measure_lengths[idx];
                     let grid_offset_beats = if idx == 0
                         && measure_beats
@@ -2447,7 +2596,6 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                     } else {
                         0.0
                     };
-                    let ramp_end_bpm = written_tempo_ramp_bpm(options, mark.ramp_to_bpm);
                     let measure_start_beats = time_beats;
                     let measure_start_secs = time_secs_cursor;
                     let mut local_beats = 0.0f64;
@@ -2607,12 +2755,7 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                                     source_voice_number: measure.source_voice_numbers[voice_idx],
                                     time_beats: measure_start_beats + local_beats,
                                     time_secs: measure_start_secs
-                                        + tempo_ramp_seconds(
-                                            current_bpm,
-                                            ramp_end_bpm,
-                                            measure_beats,
-                                            local_beats,
-                                        ),
+                                        + tempo.seconds(measure_beats, local_beats),
                                     pitch_midi: midi,
                                     pitch_midi_cents: if percussion.is_some() {
                                         i32::from(midi) * 100
@@ -2626,17 +2769,9 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                                     guitar_technique: note.guitar_technique.clone(),
                                     velocity,
                                     duration_beats: sounding_dur,
-                                    duration_secs: tempo_ramp_seconds(
-                                        current_bpm,
-                                        ramp_end_bpm,
-                                        measure_beats,
-                                        local_beats + sounding_dur,
-                                    ) - tempo_ramp_seconds(
-                                        current_bpm,
-                                        ramp_end_bpm,
-                                        measure_beats,
-                                        local_beats,
-                                    ),
+                                    duration_secs: tempo
+                                        .seconds(measure_beats, local_beats + sounding_dur)
+                                        - tempo.seconds(measure_beats, local_beats),
                                     pedal,
                                     part_index,
                                     channel,
@@ -2684,12 +2819,7 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                                         local_beats
                                     };
                                     let grace_start_secs = measure_start_secs
-                                        + tempo_ramp_seconds(
-                                            current_bpm,
-                                            ramp_end_bpm,
-                                            measure_beats,
-                                            grace_start_beat,
-                                        );
+                                        + tempo.seconds(measure_beats, grace_start_beat);
                                     if take_from_previous {
                                         for event in &mut events[prior_note_events.clone()] {
                                             if event.time_beats + event.duration_beats
@@ -2705,27 +2835,14 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                                     } else {
                                         let shifted_beat = local_beats + grace_total;
                                         let shifted_secs = measure_start_secs
-                                            + tempo_ramp_seconds(
-                                                current_bpm,
-                                                ramp_end_bpm,
-                                                measure_beats,
-                                                shifted_beat,
-                                            );
+                                            + tempo.seconds(measure_beats, shifted_beat);
                                         for event in &mut events[main_event_start..main_event_end] {
                                             event.time_beats = measure_start_beats + shifted_beat;
                                             event.time_secs = shifted_secs;
                                             event.duration_beats -= grace_total;
-                                            event.duration_secs = tempo_ramp_seconds(
-                                                current_bpm,
-                                                ramp_end_bpm,
-                                                measure_beats,
-                                                local_beats + sounding_dur,
-                                            ) - tempo_ramp_seconds(
-                                                current_bpm,
-                                                ramp_end_bpm,
-                                                measure_beats,
-                                                shifted_beat,
-                                            );
+                                            event.duration_secs = tempo
+                                                .seconds(measure_beats, local_beats + sounding_dur)
+                                                - tempo.seconds(measure_beats, shifted_beat);
                                         }
                                     }
                                     let mut cursor = grace_start_beat;
@@ -2766,24 +2883,11 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                                             };
                                             event.time_beats = measure_start_beats + cursor;
                                             event.time_secs = measure_start_secs
-                                                + tempo_ramp_seconds(
-                                                    current_bpm,
-                                                    ramp_end_bpm,
-                                                    measure_beats,
-                                                    cursor,
-                                                );
+                                                + tempo.seconds(measure_beats, cursor);
                                             event.duration_beats = grace_beats;
-                                            event.duration_secs = tempo_ramp_seconds(
-                                                current_bpm,
-                                                ramp_end_bpm,
-                                                measure_beats,
-                                                grace_end,
-                                            ) - tempo_ramp_seconds(
-                                                current_bpm,
-                                                ramp_end_bpm,
-                                                measure_beats,
-                                                cursor,
-                                            );
+                                            event.duration_secs = tempo
+                                                .seconds(measure_beats, grace_end)
+                                                - tempo.seconds(measure_beats, cursor);
                                             event.articulations = grace.articulations.clone();
                                             event.pitch_bend_curve =
                                                 grace.guitar_bend_curve.clone();
@@ -2825,16 +2929,9 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                     // at the notated bar boundary. This also keeps sparse voices
                     // aligned with compute_playback_position and other voices.
                     time_beats = measure_start_beats + measure_beats;
-                    time_secs_cursor = measure_start_secs
-                        + tempo_ramp_seconds(
-                            current_bpm,
-                            ramp_end_bpm,
-                            measure_beats,
-                            measure_beats,
-                        );
-                    if let Some(end_bpm) = ramp_end_bpm {
-                        current_bpm = end_bpm;
-                    }
+                    time_secs_cursor =
+                        measure_start_secs + tempo.seconds(measure_beats, measure_beats);
+                    current_bpm = tempo.end_bpm(measure_beats);
                 }
             }
         }
@@ -2846,22 +2943,21 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
         let mut metro_bpm = bpm;
         for &idx in &seq {
             let first_staff = score.parts.first().and_then(|p| p.staves.first());
-            let mark = tempo_marks.get(idx).copied().unwrap_or_default();
-            if let Some(t) = mark.bpm.and_then(|tempo| written_tempo_bpm(options, tempo)) {
-                metro_bpm = t;
-            }
+            let tempo = tempo_marks
+                .get(idx)
+                .cloned()
+                .unwrap_or_default()
+                .measure_tempo(options, metro_bpm);
             let ts = first_staff.map_or(&score.settings.time_signature, |s| {
                 s.meter_at(idx, &score.settings.time_signature)
             });
             let measure_beats = measure_lengths[idx];
-            let ramp_end_bpm = written_tempo_ramp_bpm(options, mark.ramp_to_bpm);
             let beat_unit = ts.beat_unit_beats();
             let num_beats = (measure_beats / beat_unit).round() as u32;
             for b in 0..num_beats {
                 let is_accent = b == 0;
                 let beat_offset_beats = b as f64 * beat_unit;
-                let beat_offset_secs =
-                    tempo_ramp_seconds(metro_bpm, ramp_end_bpm, measure_beats, beat_offset_beats);
+                let beat_offset_secs = tempo.seconds(measure_beats, beat_offset_beats);
                 events.push(PlaybackEvent {
                     address: None,
                     source: None,
@@ -2889,12 +2985,9 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                         metro.beat_velocity
                     },
                     duration_beats: beat_unit * 0.1,
-                    duration_secs: tempo_ramp_seconds(
-                        metro_bpm,
-                        ramp_end_bpm,
-                        measure_beats,
-                        beat_offset_beats + beat_unit * 0.1,
-                    ) - beat_offset_secs,
+                    duration_secs: tempo
+                        .seconds(measure_beats, beat_offset_beats + beat_unit * 0.1)
+                        - beat_offset_secs,
                     pedal: false,
                     part_index: usize::MAX,
                     channel: metro.channel,
@@ -2903,12 +2996,9 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
                     is_metronome: true,
                 });
             }
-            cursor_secs +=
-                tempo_ramp_seconds(metro_bpm, ramp_end_bpm, measure_beats, measure_beats);
+            cursor_secs += tempo.seconds(measure_beats, measure_beats);
             cursor_beats += measure_beats;
-            if let Some(end_bpm) = ramp_end_bpm {
-                metro_bpm = end_bpm;
-            }
+            metro_bpm = tempo.end_bpm(measure_beats);
         }
     }
 
@@ -3422,12 +3512,11 @@ fn merge_tied_events(
     merged
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct PlaybackClockMeasure {
     start_beats: f64,
     start_secs: f64,
-    bpm: f64,
-    ramp_to_bpm: Option<f64>,
+    tempo: MeasureTempo,
     beats: f64,
 }
 
@@ -3442,24 +3531,22 @@ fn playback_measure_clock(score: &Score, options: &PlaybackOptions) -> Vec<Playb
             .loop_region
             .is_none_or(|(start, end)| *index >= start && *index <= end)
     }) {
-        let mark = marks.get(index).copied().unwrap_or_default();
-        if let Some(next) = mark.bpm.and_then(|tempo| written_tempo_bpm(options, tempo)) {
-            bpm = next;
-        }
+        let tempo = marks
+            .get(index)
+            .cloned()
+            .unwrap_or_default()
+            .measure_tempo(options, bpm);
         let beats = score.playback_measure_beats(index);
-        let ramp_to_bpm = written_tempo_ramp_bpm(options, mark.ramp_to_bpm);
+        let duration = tempo.seconds(beats, beats);
+        bpm = tempo.end_bpm(beats);
         clock.push(PlaybackClockMeasure {
             start_beats,
             start_secs,
-            bpm,
-            ramp_to_bpm,
+            tempo,
             beats,
         });
         start_beats += beats;
-        start_secs += tempo_ramp_seconds(bpm, ramp_to_bpm, beats, beats);
-        if let Some(next) = ramp_to_bpm {
-            bpm = next;
-        }
+        start_secs += duration;
     }
     clock
 }
@@ -3555,12 +3642,7 @@ fn score_fermata_holds(score: &Score, options: &PlaybackOptions) -> Vec<FermataH
                         let Some(at_secs) = playback_secs_at_beat(&clock, at_beat) else {
                             continue;
                         };
-                        let bpm = measure_clock.ramp_to_bpm.map_or(measure_clock.bpm, |end| {
-                            measure_clock.bpm
-                                + (end - measure_clock.bpm)
-                                    * (local / measure_clock.beats.max(f64::EPSILON))
-                                        .clamp(0.0, 1.0)
-                        });
+                        let bpm = measure_clock.tempo.bpm_at(measure_clock.beats, local);
                         let extra_beats = duration * (multiplier - 1.0);
                         holds.push(FermataHold {
                             at_beat,
@@ -3667,12 +3749,9 @@ fn playback_secs_at_beat(clock: &[PlaybackClockMeasure], beat: f64) -> Option<f6
     }
     Some(
         measure.start_secs
-            + tempo_ramp_seconds(
-                measure.bpm,
-                measure.ramp_to_bpm,
-                measure.beats,
-                offset.clamp(0.0, measure.beats),
-            ),
+            + measure
+                .tempo
+                .seconds(measure.beats, offset.clamp(0.0, measure.beats)),
     )
 }
 
@@ -3773,8 +3852,7 @@ struct MeasureSegment {
     start_secs: f64,
     duration_secs: f64,
     beats: f64,
-    bpm: f64,
-    ramp_to_bpm: Option<f64>,
+    tempo: MeasureTempo,
 }
 
 fn build_measure_segments(score: &Score, options: &PlaybackOptions) -> Vec<MeasureSegment> {
@@ -3795,26 +3873,23 @@ fn build_measure_segments(score: &Score, options: &PlaybackOptions) -> Vec<Measu
     let mut current_bpm = init_bpm;
 
     for idx in seq {
-        let mark = tempo_marks.get(idx).copied().unwrap_or_default();
-        if let Some(t) = mark.bpm.and_then(|tempo| written_tempo_bpm(options, tempo)) {
-            current_bpm = t;
-        }
+        let tempo = tempo_marks
+            .get(idx)
+            .cloned()
+            .unwrap_or_default()
+            .measure_tempo(options, current_bpm);
         let beats = score.playback_measure_beats(idx);
-        let ramp_to_bpm = written_tempo_ramp_bpm(options, mark.ramp_to_bpm);
-        let duration_secs = tempo_ramp_seconds(current_bpm, ramp_to_bpm, beats, beats);
+        let duration_secs = tempo.seconds(beats, beats);
+        current_bpm = tempo.end_bpm(beats);
 
         segments.push(MeasureSegment {
             measure_idx: idx,
             start_secs: cursor_secs,
             duration_secs,
             beats,
-            bpm: current_bpm,
-            ramp_to_bpm,
+            tempo,
         });
         cursor_secs += duration_secs;
-        if let Some(end_bpm) = ramp_to_bpm {
-            current_bpm = end_bpm;
-        }
     }
     segments
 }
@@ -3837,13 +3912,10 @@ pub fn compute_playback_position(
     let segments = build_measure_segments(score, options);
     for seg in &segments {
         if elapsed_secs < seg.start_secs + seg.duration_secs + 1e-9 {
-            let beat = tempo_ramp_beats_at_seconds(
-                seg.bpm,
-                seg.ramp_to_bpm,
-                seg.beats,
-                elapsed_secs - seg.start_secs,
-            )
-            .clamp(0.0, seg.beats);
+            let beat = seg
+                .tempo
+                .beats_at_seconds(seg.beats, elapsed_secs - seg.start_secs)
+                .clamp(0.0, seg.beats);
             return Some(PlaybackPosition {
                 measure_index: seg.measure_idx,
                 beat,
@@ -4013,8 +4085,8 @@ mod tests {
         assert_eq!(position.measure_index, 0);
         assert!((position.beat - 1.5).abs() < 1e-9);
         let timeline_1 = offline_measure_times(&score, &options, 1, 0, &score_tempo_marks(&score));
-        assert!((timeline_1[0].bpm - 92.0).abs() < 1e-9);
-        assert!((timeline_1[1].bpm - 60.0).abs() < 1e-9);
+        assert!((timeline_1[0].tempo.start_bpm - 92.0).abs() < 1e-9);
+        assert!((timeline_1[1].tempo.start_bpm - 60.0).abs() < 1e-9);
     }
 
     #[test]
