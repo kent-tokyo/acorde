@@ -1519,8 +1519,11 @@ pub(crate) fn resolve(
             }
             let (top, bottom) = (top + dy, bottom + dy);
             placed.push((page_index, row, physical, left, right, top, bottom));
-            // Directions and dynamics placed later keep clear of the label and line.
-            ink_obstacles.push((row, left, right, top, bottom));
+            // Directions and dynamics placed later keep clear of the label and line, by
+            // a word's gap beside them: "tenuto" set flush against a "Ped." starting
+            // with it read as "tenutoPed." (Medtner, op. 35 no. 3, bar 65).
+            let beside = WORD_BESIDE_LABEL_U * SPACE;
+            ink_obstacles.push((row, left - beside, right + beside, top, bottom));
             if place_above {
                 above[row][physical] =
                     above[row][physical].max((tops[row][physical] - top) / SPACE);

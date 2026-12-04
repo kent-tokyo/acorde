@@ -6685,6 +6685,64 @@ fn path_numbers(d: &str) -> Vec<f32> {
 }
 
 #[test]
+fn a_slur_set_over_a_high_melody_near_its_start_keeps_a_bounded_bow() {
+    // Schumann, "Bittendes Kind" (v64 print holdout), bar 11: a slur from an inner voice
+    // of the upper staff to the bass is set above, with the melody climbing high just
+    // after its start. Clearing those notes with a quadratic from its low start lifted
+    // the bow twenty spaces toward the page edge.
+    let (page, _, space) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">begin</beam><beam number="2">begin</beam><notations><slur type="start" placement="above" number="1"/></notations></note><note><pitch><step>C</step><octave>7</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>A</step><octave>6</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>F</step><octave>6</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">end</beam><beam number="2">end</beam></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><stem>up</stem><staff>1</staff></note><backup><duration>8</duration></backup><note><pitch><step>D</step><octave>3</octave></pitch><duration>8</duration><voice>5</voice><type>half</type><staff>2</staff></note></measure><measure number="2"><note><pitch><step>E</step><octave>4</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><staff>1</staff></note><backup><duration>8</duration></backup><note><pitch><step>D</step><octave>3</octave></pitch><duration>8</duration><voice>5</voice><type>half</type><staff>2</staff></note></measure><measure number="3"><note><pitch><step>D</step><octave>4</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><staff>1</staff></note><backup><duration>8</duration></backup><note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>5</voice><type>quarter</type><stem>up</stem><staff>2</staff><notations><slur type="stop" number="1"/></notations></note><note><pitch><step>B</step><octave>2</octave></pitch><duration>4</duration><voice>5</voice><type>quarter</type><staff>2</staff></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let slurs: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-slur"))
+        .collect();
+    assert_eq!(slurs.len(), 1);
+    let numbers = path_numbers(slurs[0].attribute("d").unwrap());
+    let apex = ((numbers[1] + numbers[5]) / 2.0 - numbers[3]).abs() / 2.0;
+    assert!(
+        apex <= 6.5 * space,
+        "the slur bows {:.1} spaces from its ends",
+        apex / space
+    );
+}
+
+#[test]
+fn a_word_beside_a_pedal_sign_keeps_a_word_gap() {
+    // Medtner, op. 35 no. 3 (v64 print holdout), bar 65: "tenuto" and a pedal line start
+    // together under the bass. The word was set flush against "Ped." and read as
+    // "tenutoPed.".
+    let (page, _, space) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>2</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>half</type><staff>1</staff></note><backup><duration>4</duration></backup><note><pitch><step>C</step><octave>3</octave></pitch><duration>2</duration><voice>5</voice><type>quarter</type><staff>2</staff></note><direction placement="below"><direction-type><words font-style="italic">tenuto</words></direction-type><staff>2</staff></direction><direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><staff>2</staff></direction><note><pitch><step>E</step><octave>3</octave></pitch><duration>2</duration><voice>5</voice><type>quarter</type><staff>2</staff></note></measure><measure number="2"><note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>half</type><staff>1</staff></note><backup><duration>4</duration></backup><note><pitch><step>G</step><octave>2</octave></pitch><duration>4</duration><voice>5</voice><type>half</type><staff>2</staff></note><direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><staff>2</staff></direction></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let text = |name: &str| {
+        let node = doc
+            .descendants()
+            .find(|n| n.attribute("data-text") == Some(name))
+            .unwrap();
+        let (x, y) = outlined_text_origin(node);
+        let advance: f32 = node
+            .attribute("data-text-advance")
+            .unwrap()
+            .parse()
+            .unwrap();
+        (x, x + advance, y)
+    };
+    let (word_left, word_right, word_y) = text("tenuto");
+    let (pedal_left, pedal_right, pedal_y) = text("Ped.");
+    if (word_y - pedal_y).abs() < 1.5 * space {
+        let gap = (pedal_left - word_right).max(word_left - pedal_right);
+        assert!(
+            gap >= 0.4 * space,
+            "\"tenuto\" and \"Ped.\" stand {:.2} spaces apart on one line",
+            gap / space
+        );
+    }
+}
+
+#[test]
 fn rests_of_two_voices_at_one_beat_stand_apart() {
     // Tchaikovsky, op. 62 no. 4 (v63 print holdout): both voices of the piano's lower
     // staff end each bar with an eighth rest; the two were drawn at one height, side by

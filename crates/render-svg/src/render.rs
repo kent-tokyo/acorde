@@ -10703,6 +10703,71 @@ fn slur_control_y(
 /// Farthest a single slur end is lifted to clear another voice's stem over it.
 const MAX_SINGLE_END_LIFT_U: f32 = 5.0;
 
+/// The bow beyond which a long slur starts over its end chords' stems instead, in spaces.
+const MAX_SLUR_APEX_U: f32 = 6.0;
+
+/// Lifts a long slur's end beside a note it could clear only with a spike (see
+/// [`same_row_slur_geometry`]) to that note's height, and bows from there.
+#[allow(clippy::too_many_arguments)]
+fn raise_slur_end_beside_high_note(
+    points: &HashMap<NoteKey, NotePoint>,
+    part: usize,
+    row: usize,
+    above: bool,
+    mut start: (f32, f32),
+    mut end: (f32, f32),
+    control_y: f32,
+    space: f32,
+) -> ((f32, f32), (f32, f32), f32) {
+    let side = if above { -1.0 } else { 1.0 };
+    let (left, right) = (start.0.min(end.0), start.0.max(end.0));
+    if right - left < space {
+        return (start, end, control_y);
+    }
+    let obstacles: Vec<(f32, f32)> = points
+        .iter()
+        .filter(|&(&(p, ..), &(x, _, _, r))| {
+            p == part && r == row && x > left + 0.5 * space && x < right - 0.5 * space
+        })
+        .map(|(_, &(x, y, ..))| ((x - start.0) / (end.0 - start.0), y + side * space))
+        .collect();
+    let beyond = |a: f32, b: f32| if above { a.min(b) } else { a.max(b) };
+    let required = |s: f32, e: f32| {
+        obstacles
+            .iter()
+            .filter(|&&(t, _)| t > 0.0 && t < 1.0)
+            .map(|&(t, desired)| {
+                (
+                    (desired - (1.0 - t).powi(2) * s - t * t * e) / (2.0 * t * (1.0 - t)),
+                    t,
+                    desired,
+                )
+            })
+            .fold(None, |acc: Option<(f32, f32, f32)>, item| match acc {
+                Some(best) if beyond(best.0, item.0) == best.0 => Some(best),
+                _ => Some(item),
+            })
+    };
+    let apex = |s: f32, e: f32, c: f32| (c - (s + e) / 2.0).abs() / 2.0;
+    let mut control_y = control_y;
+    for _ in 0..2 {
+        if apex(start.1, end.1, control_y) <= MAX_SLUR_APEX_U * space {
+            break;
+        }
+        let Some((_, t, desired)) = required(start.1, end.1) else {
+            break;
+        };
+        if t < 0.5 {
+            start.1 = beyond(start.1, desired);
+        } else {
+            end.1 = beyond(end.1, desired);
+        }
+        let outer = beyond(start.1, end.1) + side * 1.2 * space;
+        control_y = required(start.1, end.1).map_or(outer, |(c, ..)| beyond(c, outer));
+    }
+    (start, end, control_y)
+}
+
 /// Final same-row slur geometry, shared by span drawing and text placement.
 #[allow(clippy::too_many_arguments)]
 fn same_row_slur_geometry(
@@ -10735,7 +10800,12 @@ fn same_row_slur_geometry(
     // then does that end start over the stem tip instead.
     let ((left, start_y), (_, control_y), (right, end_y), _) = curve;
     let apex = (control_y - (start_y + end_y) / 2.0).abs() / 2.0;
-    if measured_print_active() && apex > (3.0 * space).max(0.6 * (right - left).abs()) {
+    // However long the slur, a bow past `MAX_SLUR_APEX_U` spaces is such a spike too
+    // (Schumann, "Bittendes Kind", bar 11: a slur from an inner voice of the upper staff
+    // to the bass rose twenty spaces over the melody it had to clear near its start).
+    if measured_print_active()
+        && apex > (3.0 * space).max((0.6 * (right - left).abs()).min(MAX_SLUR_APEX_U * space))
+    {
         let (start, (control_x, control_y), end, side) = same_row_slur_geometry_with(
             score,
             points,
@@ -10756,6 +10826,20 @@ fn same_row_slur_geometry(
         } else {
             control_y.max(start.1.max(end.1) + 1.2 * space)
         };
+        // A quadratic from a low end can clear a high note just beside it only by a
+        // spike many spaces over every note (Schumann, "Bittendes Kind", bar 11, bowed
+        // twenty spaces over the melody). Raise that end to the note instead and bow
+        // from there, as an engraver starts such a slur over the notes it must clear.
+        let (start, end, control_y) = raise_slur_end_beside_high_note(
+            points,
+            ends.0.part,
+            row1,
+            above,
+            start,
+            end,
+            control_y,
+            space,
+        );
         (start, (control_x, control_y), end, side)
     } else {
         curve
