@@ -757,6 +757,11 @@ pub struct StyledText {
     /// MusicXML relative vertical offset in tenths, retaining its relative-coordinate meaning.
     #[serde(default)]
     pub relative_y: Option<f64>,
+    /// A metronome mark printed with this text. A bar keeps its first mark on
+    /// [`Measure::metronome_mark`](super::score::Measure::metronome_mark); each later mark in
+    /// the same bar (an accelerando written as successive marks) rides on its own direction.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metronome: Option<super::score::MetronomeMark>,
 }
 
 impl StyledText {

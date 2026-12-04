@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "d9efb055a3aff658390193529cb7538d65f1230e05164d6b0c9b67392d3ad567",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "18-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/18-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c4da6abe7acafa3fe1359e04626c49f71c5d1858",
+      "sha256": "6417284bdc74c0f36a5bdeb4a907caf99e8992dd6db00d93c5c1fd3dbc45a762",
+      "bytes": 862898,
+      "local_path": "piano/18-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "15-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/15-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f9d89b459f76eb02ee3c092637150e5fdbb17670",
+      "sha256": "409229621656d46152db1a259903995bc28e67e7c3257b9aa3f796899d19d9c6",
+      "bytes": 496689,
+      "local_path": "piano/15-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq113n03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq113n03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "01d66612bbde4a74997e1ea13e818678b12bf13b",
+      "sha256": "9abf7823874edbb7d79f1612af51c2f0f6b2e96fe27aaa2ff97641a68115b2e9",
+      "bytes": 82690,
+      "local_path": "piano/wq113n03.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq55n03c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq55n03c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4e635a75d5a667cb65df998fd0c4e4db10d610dc",
+      "sha256": "781bc399763cedfd92d620d325dae57d300316e814a849763a2557481330a984",
+      "bytes": 283299,
+      "local_path": "piano/wq55n03c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l117-05_preludes_collines",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l117-05_preludes_collines.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "126cb1e68a5954ed72abbf075a08c89b5f60efc1",
+      "sha256": "f28c8a93dc4f6e0c3225b3ee736c0a2a8a553fe59878e7f54fff7d7e40911d53",
+      "bytes": 663401,
+      "local_path": "piano/l117-05_preludes_collines.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l117-03_preludes_vent",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l117-03_preludes_vent.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "567126bcde9fbec96e5e58cc5aac355e6052772c",
+      "sha256": "9aa420486bdd614fa43ea4d1d8d7756b893c2d5843ab05f0748398353874c1aa",
+      "bytes": 641284,
+      "local_path": "piano/l117-03_preludes_vent.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc30321734",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Paladilhe%2C_%C3%89mile/_/Psych%C3%A9/lc30321734.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4c33e4f5d921870b8d5641464f13639f5034a1d8",
+      "sha256": "ce7f500a3d801f1e54c28ef34581a82d9c87440e4187243477c30bb0541b04f4",
+      "bytes": 13464,
+      "local_path": "vocal/lc30321734.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6262544",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/Avril_s%E2%80%99%C3%A9veille/lc6262544.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3a1796a3ab82251bef706a275616c61663ee8eb8",
+      "sha256": "196102f58b5438c156532ec601fd60c8fb95631615721a7de5e835c2f44ae943",
+      "bytes": 12932,
+      "local_path": "vocal/lc6262544.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6304288",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Joplin%2C_Scott/_/Please_Say_You_Will/lc6304288.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d85eba361c8fe323ae969e3895eaadc5866304e0",
+      "sha256": "eae9ce987c3fef82551c6c1b74e3338bf000cb84cbd7d4f60828843254709944",
+      "bytes": 10063,
+      "local_path": "vocal/lc6304288.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6987889",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Satie%2C_Erik/_/L%E2%80%99omnibus_automobile/lc6987889.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9d58bc4c03cf8b333f1fcb635a68cb2b20643c0b",
+      "sha256": "f5b073ffc787db62bfcae3e1b4b7b3f7ec6c8dea349284145bf3e8c6486ae6be",
+      "bytes": 4686,
+      "local_path": "vocal/lc6987889.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6446003",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bishop%2C_Henry/_/Sappho_at_her_Loom/lc6446003.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "79a273851866f7b5f25d575e724e645d9046e139",
+      "sha256": "b0856f7acd5b36cfef600f47edb1141c9005e5c86e316dcac87caf2f97d61d71",
+      "bytes": 11153,
+      "local_path": "vocal/lc6446003.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6176486",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Greger%2C_Luise/_/Liebeslied/lc6176486.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b90974a375c77a27e70070710412af065eabbbc3",
+      "sha256": "e98c9926d692ef32e4004c3c086c6768c783a08a091198b84bd8b53b25cf605d",
+      "bytes": 8056,
+      "local_path": "vocal/lc6176486.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "270_Befiehl_du_deine_Wege",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/270%20Befiehl%20du%20deine%20Wege.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a437ceec0f8f21dc289c74ce545e14e6e8a7540d",
+      "sha256": "7947d3f0510c531b9f103c416a4caf3cbca0bf6f0d0ad66da3e8948f80cdeb10",
+      "bytes": 53262,
+      "local_path": "chamber/270_Befiehl_du_deine_Wege.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "176_Erstanden_ist_der_heilige_Christ",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/176%20Erstanden%20ist%20der%20heilige%20Christ.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "eb4e1a0c2e33fda4b9148b5894259c3147f89e57",
+      "sha256": "5a9b61da60c0beca59031e942e6085e28a7caa75407f9246924d9e9577a67b50",
+      "bytes": 50145,
+      "local_path": "chamber/176_Erstanden_ist_der_heilige_Christ.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "323_Jesu_meine_Freude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/323%20Jesu%20meine%20Freude.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "42b09946023195dc9a907c3f26820f1eb58b6892",
+      "sha256": "93b222139b4d9fac669f234a4dbbcefaa68112ed6421a1e3ccfd9e5968053d3a",
+      "bytes": 48846,
+      "local_path": "chamber/323_Jesu_meine_Freude.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "188_Ich_danke_dir_schon_durch_deinen_Sohn",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/188%20Ich%20danke%20dir%20schon%20durch%20deinen%20Sohn.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "23a77faa02ad3f2c9f77113a9187d1160ce3cdab",
+      "sha256": "843b6f16539ac1e62756fc999bb420e81be788f3b43f117b21ea067e531ce6c9",
+      "bytes": 43443,
+      "local_path": "chamber/188_Ich_danke_dir_schon_durch_deinen_Sohn.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "319_Gott_sei_uns_gn_dig_und_barmherzig",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/319%20Gott%20sei%20uns%20gn%C3%A4dig%20und%20barmherzig.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "40a65b24c277c3b0a4b5d209a2e9c82969321d7c",
+      "sha256": "be8f90b4b50db6802353a611ad8c72b8c17de908cace06710d9bf99b5658074e",
+      "bytes": 28313,
+      "local_path": "chamber/319_Gott_sei_uns_gn_dig_und_barmherzig.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "232_Die_Sonn_hat_sich_mit_ihrem_Glanz_gewendet",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/232%20Die%20Sonn%20hat%20sich%20mit%20ihrem%20Glanz%20gewendet.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "90e6daefee84f4fb041450e8fa0cdc77d7e12ca9",
+      "sha256": "af68fcdee77f6c17312083bcfbbf12c37227b1d8427d017e8f28268988fc0f6f",
+      "bytes": 54617,
+      "local_path": "chamber/232_Die_Sonn_hat_sich_mit_ihrem_Glanz_gewendet.mscx"
+    },
+    {
+      "group": "part",
+      "id": "022_Schm_cke_dich__o_liebe_Seele",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/022%20Schm%C3%BCcke%20dich%2C%20o%20liebe%20Seele.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f0107e293d45a6fe325fb0ae211d75be0d5ee5a4",
+      "sha256": "3ca920ac31f1a313623525c9a0a6e473638622dc9e2b3f3a366f82ab923f366d",
+      "bytes": 60460,
+      "local_path": "part/022_Schm_cke_dich__o_liebe_Seele.mscx"
+    },
+    {
+      "group": "part",
+      "id": "247_Wenn_wir_in_h_chsten_N_ten_sein",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/247%20Wenn%20wir%20in%20h%C3%B6chsten%20N%C3%B6ten%20sein.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "09357037e1d0cec820b13270a117d1e4bf07283e",
+      "sha256": "42afa3e39e96d760daf53174cbf775f1d098b12b1de2063b8505ca5609fec3ff",
+      "bytes": 42946,
+      "local_path": "part/247_Wenn_wir_in_h_chsten_N_ten_sein.mscx"
+    },
+    {
+      "group": "part",
+      "id": "181_Gott_hat_das_Evangelium",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/181%20Gott%20hat%20das%20Evangelium.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b29ec026b73efae040f8e13479a807c977db314c",
+      "sha256": "e69ba2cb092a2f76e982e7eea60a69fcb4564943934801f633cda9cebbbb4ea0",
+      "bytes": 54767,
+      "local_path": "part/181_Gott_hat_das_Evangelium.mscx"
+    },
+    {
+      "group": "part",
+      "id": "089_O_Haupt_voll_Blut_und_Wunden",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/089%20O%20Haupt%20voll%20Blut%20und%20Wunden.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "862b0c46cce9b1e47d2b363816b3bb5629a0bedf",
+      "sha256": "62fa0ed40c7db9bf74d26901ca7ca50b9c3112252c5dfff8cc4d15902b389765",
+      "bytes": 50130,
+      "local_path": "part/089_O_Haupt_voll_Blut_und_Wunden.mscx"
+    },
+    {
+      "group": "part",
+      "id": "095_Werde_munter__mein_Gem_te",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/095%20Werde%20munter%2C%20mein%20Gem%C3%BCte.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b89db3aed2dd1e5b7d419646f515cc356d8cb340",
+      "sha256": "22da6fede8310dd60182a4604e6216ae39ee2c13b9121af29110b2c91de1bc22",
+      "bytes": 48136,
+      "local_path": "part/095_Werde_munter__mein_Gem_te.mscx"
+    },
+    {
+      "group": "part",
+      "id": "041_Was_mein_Gott_will__das_gescheh_allzeit",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/041%20Was%20mein%20Gott%20will%2C%20das%20gescheh%20allzeit.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1a606973f231cb36dc852b23fd875835a4315207",
+      "sha256": "1c812090ae42f73f56e6983aba958c7fff2d64b3d570403b5023992fa5479e4f",
+      "bytes": 61152,
+      "local_path": "part/041_Was_mein_Gott_will__das_gescheh_allzeit.mscx"
+    }
+  ]
+}

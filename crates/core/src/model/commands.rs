@@ -5679,6 +5679,7 @@ mod tests {
                 offset_y: None,
                 relative_x: None,
                 relative_y: None,
+                metronome: None,
             }),
         };
         engine.apply(Command::SetMeasureText(address)).unwrap();
@@ -5694,6 +5695,7 @@ mod tests {
                 offset_y: None,
                 relative_x: None,
                 relative_y: None,
+                metronome: None,
             }
         );
 
@@ -5710,6 +5712,7 @@ mod tests {
                     offset_y: None,
                     relative_x: None,
                     relative_y: None,
+                    metronome: None,
                 }),
                 ..SetMeasureTextCmd {
                     part_index: 0,
@@ -5770,6 +5773,7 @@ mod tests {
                 offset_y: None,
                 relative_x: None,
                 relative_y: None,
+                metronome: None,
             }),
         });
         let json = serde_json::to_string(&command).unwrap();
@@ -5798,6 +5802,7 @@ mod tests {
             offset_y: None,
             relative_x: None,
             relative_y: None,
+            metronome: None,
         };
         engine
             .apply(Command::SetScoreText(SetScoreTextCmd {
@@ -5878,6 +5883,7 @@ mod tests {
             offset_y: None,
             relative_x: None,
             relative_y: None,
+            metronome: None,
         });
         let overrides = vec![ObjectStyleOverride {
             target: super::super::score::ObjectStyleTarget::ScoreText { text_index: 0 },

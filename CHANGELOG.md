@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- MusicXML import keeps every metronome mark of a bar, not only its last;
+  print shows a bar's successive marks of one beat unit as one range from the
+  first to the last ("♩=46.7–66.7"), and a decimal written as words after a
+  mark (".7") completes its number instead of printing on its own (Debussy,
+  Les collines d'Anacapri, a v54 print holdout failure).
+- Print parity: the v54 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 62 pages against Verovio
+  6.4.1's 67, with matching pitches apart from a source defect.
 - Measured print lets a word direction more than twice as wide as its bar's
   notes (and at least 20 staff spaces) run on over up to four following bars,
   whose own words stack clear of it, instead of widening its bar; at the end of

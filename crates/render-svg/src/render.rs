@@ -3935,7 +3935,13 @@ fn measure_text_below(styled: &StyledText, expression_below: bool) -> bool {
 }
 
 pub(crate) fn measure_text_entries(measure: &Measure) -> Vec<StyledText> {
-    let mut entries = measure.texts.clone();
+    // Later metronome marks of a bar print in one line after its first mark.
+    let mut entries = measure
+        .texts
+        .iter()
+        .filter(|text| text.metronome.is_none() || measure.metronome_mark.is_none())
+        .cloned()
+        .collect::<Vec<_>>();
     let legacy = [
         (TextStyle::Generic, measure.tempo_text.as_deref()),
         (TextStyle::RehearsalMark, measure.rehearsal.as_deref()),
@@ -7663,6 +7669,7 @@ fn simple_above_text_escape(score: &Score, measure: &Measure) -> bool {
         || measure.measure_repeat.is_some()
         || measure.tempo_ramp_to.is_some()
         || measure.metronome_mark.is_some()
+        || measure.texts.iter().any(|text| text.metronome.is_some())
         || measure.volta.is_some()
     {
         return false;
@@ -7860,28 +7867,21 @@ fn render_measure_text(
         };
         let offset_y = styled.offset_y.unwrap_or(0.0) + styled.relative_y.unwrap_or(0.0);
         let offset_x = styled.offset_x.unwrap_or(0.0) + styled.relative_x.unwrap_or(0.0);
-        let has_tempo_mark = styled.style == TextStyle::Generic
-            && measure.tempo_text.as_deref() == Some(styled.text.as_str())
-            && measure.metronome_mark.is_some();
-        let prefix = if has_tempo_mark {
-            measure
-                .metronome_mark
+        let tempo_mark = text_metronome_mark(measure, styled);
+        let prefix = tempo_mark.map_or(styled.text.as_str(), |mark| {
+            mark.written
                 .as_ref()
-                .and_then(|m| m.written.as_ref())
                 .map_or(styled.text.as_str(), |w| w.before.as_str())
-        } else {
-            styled.text.as_str()
-        };
+        });
         let base_text_width = print_text_advance(prefix, 0.78 * space * text_scale);
         let text_width = base_text_width
-            + if has_tempo_mark {
-                measure.metronome_mark.as_ref().map_or(0.0, |mark| {
-                    metronome_mark_width(mark, 0.78 * space * text_scale)
-                        + 0.4 * 0.78 * space * text_scale
-                })
-            } else {
-                0.0
-            };
+            + tempo_mark.map_or(0.0, |mark| {
+                metronome_mark_width(
+                    mark,
+                    metronome_range_end(measure, mark),
+                    0.78 * space * text_scale,
+                ) + 0.4 * 0.78 * space * text_scale
+            });
         // The grand-staff lane for below-staff words is constrained by both staves.
         // Keep its established clearance placement until beat anchoring can fit that lane.
         let is_timed_pedal = text_index >= timed_pedal_start;
@@ -8199,10 +8199,7 @@ fn render_measure_text(
             String::new()
         };
         let style = if italic { " font-style=\"italic\"" } else { "" };
-        let mark = (styled.style == TextStyle::Generic
-            && measure.tempo_text.as_deref() == Some(styled.text.as_str()))
-        .then_some(measure.metronome_mark.as_ref())
-        .flatten();
+        let mark = text_metronome_mark(measure, &styled);
         let displayed = mark
             .and_then(|m| m.written.as_ref())
             .map_or(styled.text.as_str(), |w| w.before.as_str());
@@ -8261,7 +8258,7 @@ fn render_measure_text(
                 } else {
                     0.4 * size
                 };
-            render_metronome_mark(body, mark, mark_x, y, size);
+            render_metronome_mark(body, measure, mark, mark_x, y, size);
         }
         // Each figure of a group is its own entry; find the unused figure it shows.
         let matching_figure = (styled.style == TextStyle::FiguredBass)
@@ -8359,9 +8356,23 @@ fn render_measure_text(
         let mark_x = content_x0
             + print_text_advance(before, size)
             + if before.is_empty() { 0.0 } else { 0.4 * size };
-        render_metronome_mark(body, mark, mark_x, y, size);
+        render_metronome_mark(body, measure, mark, mark_x, y, size);
     }
     Ok(text_clear)
+}
+
+/// The metronome mark printed with a measure text: its own, or the bar's first mark when
+/// the text is the bar's tempo words.
+fn text_metronome_mark<'a>(
+    measure: &'a Measure,
+    styled: &'a StyledText,
+) -> Option<&'a acorde_core::MetronomeMark> {
+    styled.metronome.as_ref().or_else(|| {
+        (styled.style == TextStyle::Generic
+            && measure.tempo_text.as_deref() == Some(styled.text.as_str()))
+        .then_some(measure.metronome_mark.as_ref())
+        .flatten()
+    })
 }
 
 fn print_text_advance(text: &str, size: f32) -> f32 {
@@ -8372,51 +8383,119 @@ fn print_text_advance(text: &str, size: f32) -> f32 {
     }
 }
 
-pub(crate) fn metronome_equation(mark: &acorde_core::MetronomeMark) -> String {
-    let value = mark
+/// The bar's last metronome mark when its first is followed by others of the same beat unit.
+/// A gradual change written as successive marks prints as one range, first to last.
+pub(crate) fn metronome_range_end<'a>(
+    measure: &'a Measure,
+    mark: &acorde_core::MetronomeMark,
+) -> Option<&'a acorde_core::MetronomeMark> {
+    if !measure
+        .metronome_mark
+        .as_ref()
+        .is_some_and(|first| std::ptr::eq(first, mark))
+    {
+        return None;
+    }
+    let last = measure
+        .texts
+        .iter()
+        .filter_map(|text| text.metronome.as_ref())
+        .next_back()?;
+    (last.beat_unit == mark.beat_unit && last.beat_unit_dots == mark.beat_unit_dots).then_some(last)
+}
+
+/// The printed tempo number and the words written after it. A decimal written as words
+/// after a whole number (".7") completes that number.
+fn metronome_value(mark: &acorde_core::MetronomeMark) -> (String, &str) {
+    let mut value = mark
         .written
         .as_ref()
         .map_or_else(|| mark.per_minute.to_string(), |w| w.per_minute.clone());
+    let mut after = mark.written.as_ref().map_or("", |w| w.after.as_str());
+    let mut chars = after.chars();
+    if !value.is_empty()
+        && value.bytes().all(|b| b.is_ascii_digit())
+        && chars.next() == Some('.')
+        && chars.next().is_some_and(|c| c.is_ascii_digit())
+    {
+        let end = after.find(char::is_whitespace).unwrap_or(after.len());
+        value.push_str(&after[..end]);
+        after = after[end..].trim_start();
+    }
+    (value, after)
+}
+
+pub(crate) fn metronome_equation(
+    mark: &acorde_core::MetronomeMark,
+    range_end: Option<&acorde_core::MetronomeMark>,
+) -> String {
+    let (value, after) = metronome_value(mark);
     let mut equation = if value.is_empty() {
         String::new()
     } else {
         format!("={value}")
     };
+    if let Some(end) = range_end {
+        let (end_value, _) = metronome_value(end);
+        if !value.is_empty() && !end_value.is_empty() && end_value != value {
+            equation.push('\u{2013}');
+            equation.push_str(&end_value);
+        }
+    }
     if mark.parentheses {
         equation.push(')');
     }
-    if let Some(written) = mark.written.as_ref().filter(|w| !w.after.is_empty()) {
+    if !after.is_empty() {
         if !equation.is_empty() {
             equation.push(' ');
         }
-        equation.push_str(&written.after);
+        equation.push_str(after);
     }
     equation
 }
 
-fn metronome_mark_width(mark: &acorde_core::MetronomeMark, size: f32) -> f32 {
+fn metronome_mark_width(
+    mark: &acorde_core::MetronomeMark,
+    range_end: Option<&acorde_core::MetronomeMark>,
+    size: f32,
+) -> f32 {
     (1.12 + 0.25 * f32::from(mark.beat_unit_dots) + if mark.parentheses { 0.3 } else { 0.0 }) * size
-        + print_text_advance(&metronome_equation(mark), size)
+        + print_text_advance(&metronome_equation(mark, range_end), size)
 }
 
+/// Draws a metronome mark; a bar's first mark spans to its last (see [`metronome_range_end`]).
 fn render_metronome_mark(
     body: &mut String,
+    measure: &Measure,
     mark: &acorde_core::MetronomeMark,
     x: f32,
     y: f32,
     size: f32,
 ) {
-    let parenthesis_width = if mark.parentheses { 0.3 * size } else { 0.0 };
+    let range_end = metronome_range_end(measure, mark);
     let _ = write!(
         body,
         r#"<g class="acorde-metronome" data-beat-unit="{}" data-bpm="{}" data-print-left="{}" data-print-right="{}" data-print-top="{}" data-print-bottom="{}">"#,
         mark.beat_unit.to_musicxml_type(),
         mark.per_minute,
         f(x),
-        f(x + metronome_mark_width(mark, size)),
+        f(x + metronome_mark_width(mark, range_end, size)),
         f(y - 1.12 * size),
         f(y + 0.3 * size)
     );
+    render_metronome_mark_ink(body, mark, range_end, x, y, size);
+    body.push_str("</g>");
+}
+
+fn render_metronome_mark_ink(
+    body: &mut String,
+    mark: &acorde_core::MetronomeMark,
+    range_end: Option<&acorde_core::MetronomeMark>,
+    x: f32,
+    y: f32,
+    size: f32,
+) {
+    let parenthesis_width = if mark.parentheses { 0.3 * size } else { 0.0 };
     if mark.parentheses {
         let _ = write!(
             body,
@@ -8500,11 +8579,11 @@ fn render_metronome_mark(
     let equation_x = x + parenthesis_width + (1.12 + 0.25 * f32::from(mark.beat_unit_dots)) * size;
     let _ = write!(
         body,
-        r#"<text x="{}" y="{}" font-family="serif" font-size="{}">{}</text></g>"#,
+        r#"<text x="{}" y="{}" font-family="serif" font-size="{}">{}</text>"#,
         f(equation_x),
         f(y),
         f(size),
-        escape_xml(&metronome_equation(mark)),
+        escape_xml(&metronome_equation(mark, range_end)),
     );
 }
 

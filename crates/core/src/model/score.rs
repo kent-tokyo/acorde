@@ -6899,6 +6899,7 @@ mod tests {
             offset_y: None,
             relative_x: None,
             relative_y: None,
+            metronome: None,
         });
         measure.figured_bass.push(FiguredBassFigure {
             number: "6".to_string(),
@@ -7284,6 +7285,7 @@ mod tests {
             offset_y: Some(-8.0),
             relative_x: None,
             relative_y: None,
+            metronome: None,
         });
 
         let changes = diff(&a, &b);
@@ -7771,6 +7773,7 @@ mod tests {
             offset_y: None,
             relative_x: None,
             relative_y: None,
+            metronome: None,
         });
         measure.figured_bass.push(FiguredBassFigure {
             number: "6".to_string(),

@@ -6018,3 +6018,64 @@ fn a_long_direction_over_a_bar_of_rests_runs_on_instead_of_widening_it() {
         "the bar of rests is {rests} wide against {notes} for a bar of notes"
     );
 }
+
+#[test]
+fn successive_metronome_marks_in_a_bar_print_as_one_range_without_stray_decimals() {
+    // Synthetic reduction of the v54 holdout finding (Debussy, Les collines
+    // d'Anacapri): an accelerando written as a metronome mark on each eighth,
+    // the decimals as words (".7"), kept one mark per bar and printed the other
+    // decimals as loose words beside the chords.
+    let note = r#"<note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note>"#;
+    let mark = |bpm: u32, decimal: &str| {
+        let words = if decimal.is_empty() {
+            String::new()
+        } else {
+            format!(
+                r#"<direction-type><words font-weight="bold">{decimal}</words></direction-type>"#
+            )
+        };
+        format!(
+            r#"<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>{bpm}</per-minute></metronome></direction-type>{words}<sound tempo="{bpm}{decimal}"/></direction>"#
+        )
+    };
+    let bar = format!(
+        "{}{note}{}{note}{}{note}{}{note}",
+        mark(46, ".7"),
+        mark(53, ".3"),
+        mark(60, ""),
+        mark(66, ".7")
+    );
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{bar}</measure><measure number="2">{note}{note}{note}{note}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let bar = &score.parts[0].staves[0].measures[0];
+    assert_eq!(bar.metronome_mark.as_ref().map(|m| m.per_minute), Some(46));
+    assert_eq!(
+        bar.texts
+            .iter()
+            .filter_map(|t| t.metronome.as_ref().map(|m| m.per_minute))
+            .collect::<Vec<_>>(),
+        [53, 60, 66]
+    );
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let page = &output.pages[0];
+    assert_eq!(page.matches(r#"class="acorde-metronome""#).count(), 1);
+    assert!(page.contains(r#"data-text="=46.7–66.7""#), "{page}");
+    for stray in [".3", ".7"] {
+        assert!(
+            !page.contains(&format!(r#"data-text="{stray}""#)),
+            "{stray} printed on its own"
+        );
+    }
+    // The later marks survive a MusicXML round trip.
+    let again = acorde_io::parse_musicxml(&acorde_io::serialize_musicxml(&score).unwrap()).unwrap();
+    assert_eq!(
+        again.parts[0].staves[0].measures[0]
+            .texts
+            .iter()
+            .filter(|t| t.metronome.is_some())
+            .count(),
+        3
+    );
+}

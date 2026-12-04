@@ -2812,6 +2812,7 @@ pub(crate) fn parse_musicxml_collecting(
                         let has_navigation = navigation.is_some();
                         let has_tempo =
                             pending_sound_tempo.is_some() || pending_metronome.is_some();
+                        let mut extra_metronome = None;
                         if let Some(pi) = part_index {
                             if let Some(m) = score.parts[pi].staves[0].measures.last_mut() {
                                 if m.navigation.is_none() {
@@ -2821,7 +2822,17 @@ pub(crate) fn parse_musicxml_collecting(
                                     m.tempo = Some(bpm);
                                 }
                                 if let Some(mark) = pending_metronome.take() {
-                                    m.metronome_mark = Some(mark);
+                                    // A mark later in a bar that already has one (an
+                                    // accelerando written mark by mark) rides on its own
+                                    // direction text below; one at the bar's start replaces.
+                                    if m.metronome_mark.is_some()
+                                        && pending_direction_position_beats
+                                            .is_some_and(|beats| beats > 0.0)
+                                    {
+                                        extra_metronome = Some(mark);
+                                    } else {
+                                        m.metronome_mark = Some(mark);
+                                    }
                                 }
                                 for mut diagram in std::mem::take(&mut pending_harp_pedal_diagrams)
                                 {
@@ -2872,13 +2883,17 @@ pub(crate) fn parse_musicxml_collecting(
                             if let Some(m) = score.parts[pi].staves[staff_index].measures.last_mut()
                             {
                                 if !has_navigation && has_tempo {
-                                    if let Some(text) = pending_tempo_text.take() {
-                                        if m.tempo_text.is_none() {
+                                    let text = pending_tempo_text
+                                        .take()
+                                        .or_else(|| extra_metronome.is_some().then(String::new));
+                                    if let Some(text) = text {
+                                        if m.tempo_text.is_none() && extra_metronome.is_none() {
                                             m.tempo_text = Some(text.clone());
                                         }
                                         m.texts.push({
                                             let mut value =
                                                 StyledText::new(TextStyle::Generic, text);
+                                            value.metronome = extra_metronome.take();
                                             value.enclosure = pending_words_enclosure.clone();
                                             value.position_beats = pending_direction_position_beats;
                                             value.placement = pending_direction_placement.clone();

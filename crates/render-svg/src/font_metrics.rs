@@ -88,8 +88,13 @@ impl PrintTextScope {
             .flat_map(|p| &p.staves)
             .flat_map(|s| &s.measures)
         {
-            if let Some(mark) = &bar.metronome_mark {
-                let mut runs = vec![crate::render::metronome_equation(mark)];
+            for mark in bar
+                .metronome_mark
+                .iter()
+                .chain(bar.texts.iter().filter_map(|text| text.metronome.as_ref()))
+            {
+                let range_end = crate::render::metronome_range_end(bar, mark);
+                let mut runs = vec![crate::render::metronome_equation(mark, range_end)];
                 if let Some(written) = &mark.written {
                     runs.push(written.before.clone());
                 }
