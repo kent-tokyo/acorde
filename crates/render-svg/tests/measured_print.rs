@@ -6079,3 +6079,90 @@ fn successive_metronome_marks_in_a_bar_print_as_one_range_without_stray_decimals
         3
     );
 }
+
+#[test]
+fn a_cresc_line_under_the_staff_keeps_under_it_and_clear_of_beams_on_every_system() {
+    // Synthetic reduction of the v55 holdout finding (Liszt, Les cloches de
+    // Genève): a "cresc. - - -" line written under the staff ran at the height
+    // of an "accel." over the same bar, and on the next system through the
+    // sixteenth-note beams hanging below the staff.
+    let sixteenths = r#"<note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>down</stem><beam number="1">begin</beam><beam number="2">begin</beam></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>down</stem><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>down</stem><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>down</stem><beam number="1">end</beam><beam number="2">end</beam></note>"#;
+    let body = sixteenths.repeat(2);
+    let mut bars = format!(
+        r#"<measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><words>accel.</words></direction-type></direction><direction placement="below"><direction-type><words>cresc.</words></direction-type><direction-type><dashes type="start" number="1"/></direction-type></direction>{body}</measure>"#
+    );
+    for number in 2..=11 {
+        bars += &format!(r#"<measure number="{number}">{body}</measure>"#);
+    }
+    bars += &format!(
+        r#"<measure number="12">{sixteenths}<direction placement="below"><direction-type><dashes type="stop" number="1"/></direction-type></direction>{sixteenths}</measure>"#
+    );
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{bars}</part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let mut config = PrintConfig::default();
+    config.measures_per_system = 6;
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let number =
+        |n: roxmltree::Node, name: &str| -> f32 { n.attribute(name).unwrap().parse().unwrap() };
+    let staff_lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| number(n, "y1"))
+        .collect();
+    let beams: Vec<(f32, f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-beam"))
+        .map(|n| {
+            let points: Vec<(f32, f32)> = n
+                .attribute("points")
+                .unwrap()
+                .split_whitespace()
+                .map(|p| {
+                    let (x, y) = p.split_once(',').unwrap();
+                    (x.parse().unwrap(), y.parse().unwrap())
+                })
+                .collect();
+            let xs = points.iter().map(|p| p.0);
+            let ys = points.iter().map(|p| p.1);
+            (
+                xs.clone().fold(f32::MAX, f32::min),
+                xs.fold(f32::MIN, f32::max),
+                ys.clone().fold(f32::MAX, f32::min),
+                ys.fold(f32::MIN, f32::max),
+            )
+        })
+        .collect();
+    let dashes: Vec<(f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-dashes"))
+        .map(|n| (number(n, "x1"), number(n, "x2"), number(n, "y1")))
+        .collect();
+    let rows: std::collections::BTreeSet<i32> =
+        dashes.iter().map(|d| (d.2 / 10.0) as i32).collect();
+    assert!(
+        rows.len() >= 2,
+        "the line continues on a second system: {dashes:?}"
+    );
+    for &(x1, x2, y) in &dashes {
+        // The staff whose lines lie nearest above the dashes is the one they belong
+        // under: no staff line may lie between the line and its staff's bottom line.
+        let bottom = staff_lines
+            .iter()
+            .copied()
+            .filter(|&line| line < y)
+            .fold(f32::MIN, f32::max);
+        assert!(
+            y - bottom < 40.0,
+            "dashes at {y} are not under their staff (nearest line above at {bottom})"
+        );
+        for &(l, h, t, b) in &beams {
+            assert!(
+                !(x1 < h && x2 > l && y > t - 0.5 && y < b + 0.5),
+                "dashes {x1}-{x2} at {y} cross a beam {l}-{h}, {t}-{b}"
+            );
+        }
+    }
+}
