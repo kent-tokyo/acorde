@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print ends a lyric hyphen before a syllable of the same verse
+  sung by another voice of the staff, instead of drawing it through that
+  syllable on the way to the voice's own next syllable (Louisa Gray, "Sleep
+  on, and dream of me", a v60 print holdout failure).
+- Print parity: the v60 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 66 pages against Verovio
+  6.4.1's 77, with every pitch matching.
 - Measured print starts a word written above a staff ("cresc.") on its
   default lane just over the staff instead of a fixed lane above the
   dynamics, leaving its clearance to the final ink pass; choral systems no
