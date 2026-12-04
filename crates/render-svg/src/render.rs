@@ -3229,9 +3229,7 @@ fn content_margins(
             let mut above_texts = 0usize;
             let mut below_texts = 0usize;
             for styled in measure_text_entries(measure) {
-                let offset_y = (styled.offset_y.unwrap_or(0.0) + styled.relative_y.unwrap_or(0.0))
-                    as f32
-                    / 10.0;
+                let offset_y = measure_text_offset_y_tenths(&styled) as f32 / 10.0;
                 let below = measure_text_below(
                     &styled,
                     default_expression_below(score, part, staff, measure),
@@ -4052,13 +4050,39 @@ fn default_expression_below(score: &Score, part: usize, staff: usize, measure: &
             .any(|n| n.lyric.is_some() || !n.additional_lyrics.is_empty())
 }
 
+/// A measure text's authored vertical offset in tenths, downward positive as drawn.
+/// Measured print reflows the staves, so an unplaced word's upward `relative-y` nudge
+/// is only a hint of the side (see [`measure_text_below`]), not a distance: applied as a
+/// downward shift it pushed Grieg's "Allegro moderato" (op. 12 no. 2), nudged up
+/// over its staff, under the bass staff.
+fn measure_text_offset_y_tenths(styled: &StyledText) -> f64 {
+    styled.offset_y.unwrap_or(0.0)
+        + if nudged_up_without_placement(styled) {
+            0.0
+        } else {
+            styled.relative_y.unwrap_or(0.0)
+        }
+}
+
+/// An unplaced word with no default position that the source engraver moved up:
+/// measured print sets it above its staff, ignoring the nudge's distance.
+fn nudged_up_without_placement(styled: &StyledText) -> bool {
+    measured_print_active()
+        && styled.placement.is_none()
+        && styled.offset_y.is_none()
+        && styled.relative_y.is_some_and(|y| y > 0.0)
+}
+
 fn measure_text_below(styled: &StyledText, expression_below: bool) -> bool {
     matches!(styled.style, TextStyle::FiguredBass | TextStyle::Lyrics)
         || styled
             .placement
             .as_deref()
             .is_some_and(|p| p.eq_ignore_ascii_case("below"))
-        || (expression_below && styled.style == TextStyle::Expression && styled.placement.is_none())
+        || (expression_below
+            && styled.style == TextStyle::Expression
+            && styled.placement.is_none()
+            && !nudged_up_without_placement(styled))
 }
 
 pub(crate) fn measure_text_entries(measure: &Measure) -> Vec<StyledText> {
@@ -5842,6 +5866,68 @@ fn render_measure_semantic_annotations(
     Ok(placements)
 }
 
+/// Rests of two voices that begin together on one staff would be drawn at one height and
+/// overprint (a piano's lower staff ending each bar with both voices' eighth rests in
+/// Tchaikovsky's op. 62 no. 4, read as one blotted rest). Engravers raise the upper voice's rest
+/// and lower the other's, so each stays legible beside its own voice. Returns the voice's notes
+/// with those rests moved, or `None` when nothing moves. Authored rest offsets are kept.
+fn separate_coinciding_voice_rests(
+    measure: &Measure,
+    voice_idx: usize,
+    notes: &[Note],
+    up: bool,
+) -> Option<Vec<Note>> {
+    const VOICE_REST_SHIFT_TENTHS: f64 = 20.0;
+    let rest_onsets = |voice: &[Note]| {
+        let mut onset = 0.0_f64;
+        let mut starts = Vec::new();
+        for note in voice {
+            if note.is_rest && !note.hidden && !note.is_grace && !note.is_cue {
+                starts.push(onset);
+            }
+            if !note.is_grace && !note.is_cue {
+                onset += note.beats();
+            }
+        }
+        starts
+    };
+    let others: Vec<f64> = measure
+        .voices
+        .iter()
+        .enumerate()
+        .filter(|&(index, _)| index != voice_idx)
+        .flat_map(|(_, voice)| rest_onsets(voice))
+        .collect();
+    if others.is_empty() {
+        return None;
+    }
+    let mut shifted = notes.to_vec();
+    let mut moved = false;
+    let mut onset = 0.0_f64;
+    for note in &mut shifted {
+        let start = onset;
+        if !note.is_grace && !note.is_cue {
+            onset += note.beats();
+        }
+        if note.is_rest
+            && !note.hidden
+            && !note.is_grace
+            && !note.is_cue
+            && note.offset_y.is_none()
+            && note.relative_y.is_none()
+            && others.iter().any(|at| (at - start).abs() < 1e-6)
+        {
+            note.offset_y = Some(if up {
+                -VOICE_REST_SHIFT_TENTHS
+            } else {
+                VOICE_REST_SHIFT_TENTHS
+            });
+            moved = true;
+        }
+    }
+    moved.then_some(shifted)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn render_measure_voice<'a>(
     body: &mut String,
@@ -6000,6 +6086,45 @@ fn render_measure_voice<'a>(
             })
             .collect();
         &kneed_notes
+    };
+    let separated_rests: Vec<Note>;
+    // Voices holding only rests do not count as active, yet their rests still meet.
+    let notes: &[Note] = if measured_print_active() && tablature.is_none() {
+        match separate_coinciding_voice_rests(
+            measure,
+            voice_idx,
+            notes,
+            voice_idx.is_multiple_of(2),
+        ) {
+            Some(shifted) => {
+                separated_rests = shifted;
+                let earlier_events = prior_voice_events
+                    .len()
+                    .saturating_sub(separated_rests.len());
+                // The later voice's rest stands over (or under) the earlier one's.
+                let mut onset = 0.0;
+                for (index, note) in separated_rests.iter().enumerate() {
+                    let start = onset;
+                    if !note.is_grace && !note.is_cue {
+                        onset += note.beats();
+                    }
+                    if note.is_rest
+                        && let Some(&(x, ..)) =
+                            prior_voice_events[..earlier_events]
+                                .iter()
+                                .find(|(_, other, at)| {
+                                    other.is_rest && !other.hidden && (at - start).abs() < 1e-6
+                                })
+                    {
+                        xs[index] = x;
+                    }
+                }
+                &separated_rests
+            }
+            None => notes,
+        }
+    } else {
+        notes
     };
     // Slurs need the true ends of ordinary stems as well as beam-attached stems.
     // Grace and cue notes are scaled around their notehead anchor.
@@ -8069,7 +8194,7 @@ fn render_measure_text(
         } else {
             bottom_y - (6.2 + stack_index as f32 * 0.95 * text_scale) * space
         };
-        let offset_y = styled.offset_y.unwrap_or(0.0) + styled.relative_y.unwrap_or(0.0);
+        let offset_y = measure_text_offset_y_tenths(styled);
         let offset_x = styled.offset_x.unwrap_or(0.0) + styled.relative_x.unwrap_or(0.0);
         let tempo_mark = text_metronome_mark(measure, styled);
         let prefix = tempo_mark.map_or(styled.text.as_str(), |mark| {
@@ -9527,10 +9652,32 @@ fn measure_text_class(style: acorde_core::TextStyle) -> &'static str {
     }
 }
 
+/// The beat at which a note begins within its measure's voice; grace notes take no time.
+fn voice_onset(score: &Score, (part, staff, measure, voice, note): NoteKey) -> Option<f64> {
+    let notes = score
+        .parts
+        .get(part)?
+        .staves
+        .get(staff)?
+        .measures
+        .get(measure)?
+        .voices
+        .get(voice)?;
+    Some(
+        notes
+            .get(..note)?
+            .iter()
+            .filter(|n| !n.is_grace && !n.is_cue)
+            .map(Note::beats)
+            .sum(),
+    )
+}
+
 /// A hairpin lasts to the end of its end note. When it starts and ends at one onset (a wedge
 /// under a single held note, or into a note another voice holds), draw it to the next onset on
 /// that staff row or to the end of the end note's measure instead of as a zero-length tick.
 pub(crate) fn hairpin_note_end_x(
+    score: &Score,
     points: &HashMap<NoteKey, NotePoint>,
     measure_lefts: &HashMap<(usize, usize), f32>,
     end: &acorde_core::NoteAddr,
@@ -9547,9 +9694,29 @@ pub(crate) fn hairpin_note_end_x(
         .unwrap_or(system_right);
     points
         .iter()
-        .filter(|((part, staff, ..), (x, _, _, point_row))| {
-            *part == end.part && *staff == end.staff && *point_row == row && *x > x2 + 0.5 * space
-        })
+        .filter(
+            |&(&(part, staff, measure, voice, note), &(x, _, _, point_row))| {
+                part == end.part
+                && staff == end.staff
+                && point_row == row
+                && x > x2 + 0.5 * space
+                // Another voice's chord set beside the end note's for its seconds shares
+                // the end note's onset; the hairpin runs past it (Faisst, "Viel tausend
+                // Blümlein", bar 25, drew a tick to the displaced chord).
+                && (measure > end.measure
+                    || measure == end.measure
+                        && match (
+                            voice_onset(score, (part, staff, measure, voice, note)),
+                            voice_onset(
+                                score,
+                                (end.part, end.staff, end.measure, end.voice, end.note),
+                            ),
+                        ) {
+                            (Some(at), Some(end_at)) => at > end_at + 1e-6,
+                            _ => true,
+                        })
+            },
+        )
         .map(|(_, (x, ..))| *x)
         .fold(measure_right, f32::min)
 }
@@ -9601,6 +9768,7 @@ fn render_all_spans(
         };
         let x2 = if matches!(span, SpanMark::Hairpin { .. }) && row1 == row2 {
             hairpin_note_end_x(
+                score,
                 points,
                 measure_lefts,
                 end,

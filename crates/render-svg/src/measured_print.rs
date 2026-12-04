@@ -70,6 +70,14 @@ pub fn engrave_print_pages(
     } else {
         score
     };
+    let lowered;
+    let score = match pedal_signs_under_lowest_staff(score) {
+        Some(copy) => {
+            lowered = copy;
+            &lowered
+        }
+        None => score,
+    };
     // Lines relaxed into more systems are kept only when they need no more pages than
     // the fewest systems; the system-count estimate behind them can be wrong.
     let (relaxed, changed) = engrave_print_pages_with(score, config, font_bytes, true)?;
@@ -82,6 +90,88 @@ pub fn engrave_print_pages(
     } else {
         fewest
     })
+}
+
+/// Pedal signs belong under an instrument's lowest staff. An export that writes them
+/// for a piano's upper staff ("Ped." and "*" set below the right hand, as in Ferrari's
+/// "Lontan dagli occhi") left each sign hunting for room among both hands' notes between
+/// the staves, drifting off its beat or escaping under the bass. Returns a copy with
+/// those signs moved, or `None` when no sign moves. A hidden pedal (a drawn line's
+/// timing) stays where it is.
+fn pedal_signs_under_lowest_staff(score: &Score) -> Option<Score> {
+    let moves = score.parts.iter().any(|part| {
+        part.staves.len() > 1
+            && part.staves[..part.staves.len() - 1].iter().any(|staff| {
+                staff
+                    .measures
+                    .iter()
+                    .any(|m| m.timed_pedals.iter().any(|pedal| !pedal.hide_sign))
+            })
+    });
+    if !moves {
+        return None;
+    }
+    let mut copy = score.clone();
+    for part in &mut copy.parts {
+        let Some(lowest) = part.staves.len().checked_sub(1).filter(|&l| l > 0) else {
+            continue;
+        };
+        for staff in 0..lowest {
+            for measure_index in 0..part.staves[staff].measures.len() {
+                let measure = &mut part.staves[staff].measures[measure_index];
+                let (signs, kept): (Vec<_>, Vec<_>) = std::mem::take(&mut measure.timed_pedals)
+                    .into_iter()
+                    .partition(|pedal| !pedal.hide_sign);
+                measure.timed_pedals = kept;
+                // The legacy note flags for a moved sign go with it, unless a hidden
+                // pedal of the same kind still times a drawn line at that note.
+                for sign in &signs {
+                    let line_here = measure.timed_pedals.iter().any(|pedal| {
+                        pedal.down == sign.down
+                            && (pedal.position_beats - sign.position_beats).abs() < 1e-9
+                    });
+                    if line_here {
+                        continue;
+                    }
+                    for voice in &mut measure.voices {
+                        let mut beat = 0.0;
+                        for note in voice.iter_mut() {
+                            if !note.is_grace
+                                && !note.is_cue
+                                && (beat - sign.position_beats).abs() < 1e-9
+                            {
+                                if sign.down {
+                                    note.pedal_start = false;
+                                } else {
+                                    note.pedal_end = false;
+                                }
+                            }
+                            if !note.is_grace && !note.is_cue {
+                                beat += note.beats();
+                            }
+                        }
+                    }
+                }
+                if let Some(target) = part.staves[lowest].measures.get_mut(measure_index) {
+                    for mut sign in signs {
+                        if target.timed_pedals.iter().any(|pedal| {
+                            !pedal.hide_sign
+                                && pedal.down == sign.down
+                                && (pedal.position_beats - sign.position_beats).abs() < 1e-9
+                        }) {
+                            continue;
+                        }
+                        sign.placement = Some("below".to_owned());
+                        target.timed_pedals.push(sign);
+                    }
+                    target
+                        .timed_pedals
+                        .sort_by(|a, b| a.position_beats.total_cmp(&b.position_beats));
+                }
+            }
+        }
+    }
+    Some(copy)
 }
 
 fn engrave_print_pages_with(

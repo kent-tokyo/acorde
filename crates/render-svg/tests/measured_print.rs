@@ -6616,3 +6616,192 @@ fn a_pair_under_a_one_note_octave_line_keeps_its_stems() {
         );
     }
 }
+
+/// The first page of a measured print of `xml`, with its staff line heights (top to
+/// bottom, per staff) and staff space.
+fn engraved_page(xml: &str) -> (String, Vec<Vec<f32>>, f32) {
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let page = output.pages[0].clone();
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let staves: Vec<Vec<f32>> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff"))
+        .map(|staff| {
+            let mut lines: Vec<f32> = staff
+                .descendants()
+                .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+                .map(|n| n.attribute("y1").unwrap().parse().unwrap())
+                .collect();
+            lines.sort_by(f32::total_cmp);
+            lines
+        })
+        .collect();
+    let space = staves[0][1] - staves[0][0];
+    (page, staves, space)
+}
+
+/// The origin (x, baseline) of an outlined text, with the translations around it.
+fn outlined_text_origin(label: roxmltree::Node<'_, '_>) -> (f32, f32) {
+    let path = label
+        .descendants()
+        .find(|n| n.has_tag_name("path"))
+        .unwrap();
+    let values: Vec<f32> = path
+        .attribute("transform")
+        .unwrap()
+        .trim_start_matches("matrix(")
+        .trim_end_matches(')')
+        .split_whitespace()
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let (mut x, mut baseline) = (values[4], values[5]);
+    for ancestor in label.ancestors().skip(1) {
+        if let Some(value) = ancestor
+            .attribute("transform")
+            .and_then(|s| s.strip_prefix("translate("))
+            .and_then(|s| s.strip_suffix(')'))
+        {
+            let coordinates: Vec<f32> = value
+                .split(|c: char| c == ',' || c.is_whitespace())
+                .filter(|s| !s.is_empty())
+                .map(|s| s.parse().unwrap())
+                .collect();
+            if coordinates.len() == 2 {
+                x += coordinates[0];
+                baseline += coordinates[1];
+            }
+        }
+    }
+    (x, baseline)
+}
+
+/// The numbers of an SVG path's data, in order.
+fn path_numbers(d: &str) -> Vec<f32> {
+    d.split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
+        .filter(|s| !s.is_empty())
+        .map(|s| s.parse().unwrap())
+        .collect()
+}
+
+#[test]
+fn rests_of_two_voices_at_one_beat_stand_apart() {
+    // Tchaikovsky, op. 62 no. 4 (v63 print holdout): both voices of the piano's lower
+    // staff end each bar with an eighth rest; the two were drawn at one height, side by
+    // side, and read as one blotted rest.
+    let (page, _, space) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><stem>up</stem></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><stem>up</stem></note><note><rest/><duration>2</duration><voice>1</voice><type>eighth</type></note><backup><duration>6</duration></backup><note><pitch><step>A</step><octave>3</octave></pitch><duration>2</duration><voice>2</voice><type>eighth</type><stem>down</stem></note><note><pitch><step>G</step><octave>3</octave></pitch><duration>2</duration><voice>2</voice><type>eighth</type><stem>down</stem></note><note><rest/><duration>2</duration><voice>2</voice><type>eighth</type></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let heights: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-rest"))
+        .map(|rest| {
+            let path = rest.descendants().find(|n| n.has_tag_name("path")).unwrap();
+            path_numbers(path.attribute("d").unwrap())[1]
+        })
+        .collect();
+    assert_eq!(heights.len(), 2);
+    assert!(
+        (heights[0] - heights[1]).abs() >= 2.0 * space,
+        "the voices' rests stand {:.2} spaces apart",
+        (heights[0] - heights[1]).abs() / space
+    );
+}
+
+#[test]
+fn pedal_signs_written_for_the_upper_staff_print_under_the_lowest() {
+    // Ferrari, "Lontan dagli occhi" (v63 print holdout), writes its "Ped." and "*"
+    // signs below the piano's right hand. Between the staves they drifted off their
+    // beats among both hands' notes, some escaping under the bass.
+    let (page, staves, _) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><direction placement="below"><direction-type><pedal type="start" line="no" sign="yes"/></direction-type><staff>1</staff></direction><note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><direction placement="below"><direction-type><pedal type="stop" line="no" sign="yes"/></direction-type><staff>1</staff></direction><backup><duration>6</duration></backup><note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><voice>5</voice><type>half</type><dot/><staff>2</staff></note></measure><measure number="2"><direction placement="below"><direction-type><pedal type="start" line="no" sign="yes"/></direction-type><staff>1</staff></direction><note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><direction placement="below"><direction-type><pedal type="stop" line="no" sign="yes"/></direction-type><staff>1</staff></direction><backup><duration>6</duration></backup><note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><voice>5</voice><type>half</type><dot/><staff>2</staff></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let bottom = *staves[1].last().unwrap();
+    let signs: Vec<_> = doc
+        .descendants()
+        .filter(|n| matches!(n.attribute("data-text"), Some("Ped." | "*")))
+        .collect();
+    assert_eq!(signs.len(), 4);
+    for sign in signs {
+        let (_, baseline) = outlined_text_origin(sign);
+        assert!(
+            baseline > bottom,
+            "a pedal sign sits at {baseline}, above the bass staff's bottom line {bottom}"
+        );
+    }
+}
+
+#[test]
+fn a_word_nudged_up_without_a_placement_stays_over_its_staff() {
+    // Grieg, op. 12 no. 2 (v63 print holdout): "Allegro moderato", written for the
+    // upper staff without a placement and nudged up from it, was set under the bass.
+    let (page, staves, _) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><direction><direction-type><words relative-y="30">Allegro moderato</words></direction-type><staff>1</staff></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>half</type><dot/><staff>1</staff></note><backup><duration>6</duration></backup><note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><voice>5</voice><type>half</type><dot/><staff>2</staff></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let word = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("Allegro moderato"))
+        .unwrap();
+    let (_, baseline) = outlined_text_origin(word);
+    assert!(
+        baseline < staves[0][0],
+        "the tempo word's baseline {baseline} is not over the top line {}",
+        staves[0][0]
+    );
+}
+
+#[test]
+fn a_hairpin_into_a_chord_set_beside_another_voice_reaches_its_end() {
+    // Faisst, "Viel tausend Blümlein" (v63 print holdout), bar 25: a crescendo over
+    // the half-bar chord stops with the bar, but the other voice's chord, set beside
+    // it for their second, ended the hairpin at once as a tick.
+    let (page, _, space) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><stem>up</stem></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><stem>up</stem></note><direction placement="below"><direction-type><wedge type="crescendo" number="1"/></direction-type></direction><note><pitch><step>B</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>half</type><stem>up</stem></note><note><chord/><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>half</type><stem>up</stem></note><direction placement="below"><direction-type><wedge type="stop" number="1"/></direction-type></direction><backup><duration>8</duration></backup><note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice><type>half</type><stem>down</stem></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>2</voice><type>half</type><stem>down</stem></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let hairpin = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-hairpin"))
+        .unwrap();
+    let numbers = path_numbers(hairpin.attribute("d").unwrap());
+    let length = (numbers[2] - numbers[0]).abs();
+    assert!(
+        length > 3.0 * space,
+        "the hairpin is {:.2} spaces long",
+        length / space
+    );
+}
+
+#[test]
+fn a_lower_voice_trill_keeps_to_its_staff_in_a_narrow_gap() {
+    // Bach, French Suite no. 1, Gigue, bar 2 (v63 print holdout): the lower voice's
+    // trill, with no room between the staves, was set under the bass staff.
+    let (page, staves, _) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>G</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>half</type><dot/><stem>up</stem><staff>1</staff></note><backup><duration>6</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>2</voice><type>half</type><dot/><stem>down</stem><staff>1</staff><notations><ornaments><trill-mark placement="below"/></ornaments></notations></note><backup><duration>6</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>5</voice><type>half</type><dot/><stem>up</stem><staff>2</staff></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let trill = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("tr"))
+        .unwrap();
+    let (_, baseline) = outlined_text_origin(trill);
+    assert!(
+        baseline > *staves[0].last().unwrap() && baseline < staves[1][0],
+        "the trill's baseline {baseline} is not between the staves {:?}",
+        staves
+    );
+}
+
+#[test]
+fn a_pedal_line_timed_by_hidden_pedal_events_is_drawn() {
+    // Grieg, op. 12 no. 2 (v63 print holdout): a drawn pedal line's stop is also
+    // imported as a hidden timed pedal; that hidden event suppressed the line, and the
+    // closing "Ped.___" was lost.
+    let (page, _, _) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><rest/><duration>3</duration><voice>1</voice><type>half</type><staff>1</staff></note><backup><duration>3</duration></backup><direction placement="below"><direction-type><pedal type="start" line="yes"/></direction-type><staff>2</staff></direction><note><pitch><step>A</step><octave>2</octave></pitch><duration>3</duration><voice>5</voice><type>half</type><dot/><staff>2</staff></note></measure><measure number="2"><note><rest/><duration>3</duration><voice>1</voice><type>half</type><staff>1</staff></note><backup><duration>3</duration></backup><note><pitch><step>A</step><octave>1</octave></pitch><duration>1</duration><voice>5</voice><type>quarter</type><staff>2</staff></note><note><rest/><duration>1</duration><voice>5</voice><type>quarter</type><staff>2</staff></note><note><rest/><duration>1</duration><voice>5</voice><type>quarter</type><staff>2</staff></note><direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><staff>2</staff></direction></measure></part></score-partwise>"#,
+    );
+    assert!(page.contains(r#"class="acorde-pedal""#));
+}

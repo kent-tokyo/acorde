@@ -2,6 +2,32 @@
 
 ## [Unreleased]
 
+- Measured print keeps text clear of ledger lines as well as noteheads, so an
+  analysis label no longer touches a high note's ledger line (Bach, English
+  Suite no. 1, Courante II, a v63 print holdout failure).
+- A text ornament ("tr") stays with its note: in a gap too narrow for it the
+  gap opens instead of the mark moving past the next staff (Bach, French
+  Suite no. 1, Gigue, bar 2).
+- Measured print keeps a word written without a placement and nudged up
+  from its staff over that staff (Grieg, op. 12 no. 2, "Allegro moderato").
+- A pedal line is drawn although its stop also arrives as a hidden timed
+  pedal event (the same piece lost its closing "Ped.___"). Lines whose
+  signs are hidden were dropped the same way: Grieg's "Bryllupsdag på
+  Troldhaugen" (op. 65 no. 6) and other pieces printed no pedal lines.
+- Measured print sets the rests of two voices that begin together on one
+  staff above and below each other instead of overprinting them
+  (Tchaikovsky, op. 62 no. 4).
+- A hairpin ending on a chord that another voice's chord is set beside runs
+  to the next onset instead of stopping at the displaced chord as a tick
+  (Faisst, "Viel tausend Blümlein", bar 25).
+- Measured print sets pedal signs written for a piano's upper staff under
+  its lowest staff, on their beats (Ferrari, "Lontan dagli occhi").
+- Print parity: the v63 holdout cohort (24 inputs) failed gates 1 and 3 in
+  the per-page review. All 24 inputs rendered in 45 pages against Verovio
+  6.4.1's 52, and every pitch matched. The Tchaikovsky analysis label moved
+  past its barline and the steep closing slurs remain open: confining them
+  cost pages across earlier cohorts.
+
 - Measured print keeps a staccato, tenuto or accent at the notehead above
   its note and moves a chord symbol or dynamic clear of it, instead of
   pushing the mark over the text (Kozeluch, Sonata op. 30 no. 2, bar 130, a
