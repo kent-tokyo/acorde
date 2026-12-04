@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+- Measured print keeps a staccato, tenuto or accent at the notehead above
+  its note and moves a chord symbol or dynamic clear of it, instead of
+  pushing the mark over the text (Kozeluch, Sonata op. 30 no. 2, bar 130, a
+  v62 print holdout failure).
+- Measured print draws a beamed group on one staff whose authored stems
+  point both ways in the first note's direction when its up- and down-stem
+  heads leave no room for a knee, so the beam no longer runs through the
+  noteheads (Mozart, K. 457/i, bars 177-181, under one-note 8vb lines).
+- An octave line no longer than its label draws only the label, instead of
+  dashes running back through it.
+- Print parity: the v62 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 73 pages against Verovio
+  6.4.1's 82, and every pitch matched.
+
 - Measured print starts an inner voice's slur over the stem of another
   voice's chord that surrounds its first or last note when the curve would
   otherwise rise over that stem in a narrow spike (Grieg, "Valse
