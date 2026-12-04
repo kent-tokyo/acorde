@@ -6501,3 +6501,118 @@ fn a_hyphen_stops_at_a_syllable_sung_by_another_voice() {
         );
     }
 }
+
+#[test]
+fn a_staccato_above_a_chord_stays_at_its_note_under_an_analysis_label() {
+    // Kozeluch, Sonata op. 30 no. 2, bar 130 (v62 print holdout): the lower
+    // staff's down-stem chords reach above the staff and carry staccatos, and an
+    // analysis label sits over the same beat. The label kept its line and the dots
+    // were pushed up over it, so the text came between each dot and its chord.
+    let chord = |label: &str| {
+        format!(
+            r#"<harmony print-frame="no" placement="above"><root><root-step text="">C</root-step></root><kind text="{label}">none</kind><staff>2</staff></harmony><note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type><stem>down</stem><staff>2</staff><notations><articulations><staccato/></articulations></notations></note><note><chord/><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type><stem>down</stem><staff>2</staff></note>"#
+        )
+    };
+    let upper = r#"<note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><stem>up</stem><staff>1</staff></note>"#;
+    let bar = format!(
+        "{}<backup><duration>3</duration></backup><note><rest/><duration>1</duration><voice>2</voice><type>quarter</type><staff>2</staff></note>{}{}",
+        upper.repeat(3),
+        chord("viio43"),
+        chord("viio6")
+    );
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>{bar}</measure><measure number="2">{bar}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse().unwrap())
+        .collect();
+    let space = (lines[0] - lines[1]).abs();
+    let mut checked = 0;
+    for mark in doc
+        .descendants()
+        .filter(|n| n.attribute("data-print-articulation") == Some("true"))
+    {
+        let address = mark.attribute("data-print-note-addr").unwrap();
+        let note = doc
+            .descendants()
+            .find(|n| n.attribute("data-note-addr") == Some(address))
+            .unwrap();
+        let head_top = note
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-notehead"))
+            .map(|n| n.attribute("cy").unwrap().parse::<f32>().unwrap())
+            .fold(f32::INFINITY, f32::min);
+        let dot: f32 = mark
+            .descendants()
+            .find(|n| n.has_tag_name("circle"))
+            .unwrap()
+            .attribute("cy")
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!(
+            head_top - dot < 2.0 * space,
+            "the staccato of {address} sits {:.2} spaces over its chord",
+            (head_top - dot) / space
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 4);
+}
+
+#[test]
+fn a_pair_under_a_one_note_octave_line_keeps_its_stems() {
+    // Mozart, K. 457/i, bars 177-181 (v62 print holdout): each beamed pair puts an
+    // 8vb line over its first note only, so both notes show the same written pitch
+    // while their authored stems point up and down. The kneed beam between them ran
+    // through the noteheads with no stems at all, and each one-note octave line drew
+    // its dashes back through its own "8vb" label.
+    let pair = r#"<note><rest/><duration>1</duration><voice>1</voice><type>eighth</type></note><direction placement="above"><direction-type><octave-shift type="up" size="8" number="1"/></direction-type></direction><note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem><beam number="1">begin</beam></note><direction placement="above"><direction-type><octave-shift type="stop" size="8" number="1"/></direction-type></direction><note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>down</stem><beam number="1">end</beam></note>"#;
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><key><fifths>-3</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}</measure></part></score-partwise>"#,
+        pair.repeat(2)
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse().unwrap())
+        .collect();
+    let space = (lines[0] - lines[1]).abs();
+    let number =
+        |n: roxmltree::Node, name: &str| -> f32 { n.attribute(name).unwrap().parse().unwrap() };
+    let stems: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-stem"))
+        .map(|n| (number(n, "y2") - number(n, "y1")).abs())
+        .collect();
+    assert_eq!(stems.len(), 4);
+    for stem in stems {
+        assert!(
+            stem > 2.5 * space,
+            "a beamed stem is {:.2} spaces long",
+            stem / space
+        );
+    }
+    for line in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-ottava"))
+        .flat_map(|n| {
+            n.descendants()
+                .filter(|c| c.has_tag_name("line"))
+                .collect::<Vec<_>>()
+        })
+    {
+        assert!(
+            number(line, "x2") > number(line, "x1"),
+            "an octave line runs backwards"
+        );
+    }
+}

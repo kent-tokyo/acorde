@@ -7617,6 +7617,10 @@ fn note_staff_frame(
         .unwrap_or(own)
 }
 
+/// The least distance, in spaces, between the up-stem and down-stem heads of a kneed
+/// beam on one staff that leaves room for the beam and stems between them.
+const MIN_ONE_STAFF_KNEE_U: f32 = 3.0;
+
 #[allow(clippy::too_many_arguments)]
 fn plan_measure_beams(
     layout: &LayoutResult,
@@ -7686,7 +7690,43 @@ fn plan_measure_beams(
                 })
             })
             .collect();
-        let kneed = stem_ups.iter().any(|&u| u) && stem_ups.iter().any(|&u| !u);
+        let mut stem_ups = stem_ups;
+        let mut kneed = stem_ups.iter().any(|&u| u) && stem_ups.iter().any(|&u| !u);
+        if kneed && !spans_staves && measured_print_active() {
+            // A knee on one staff needs its up-stem heads well below its down-stem heads;
+            // otherwise the beam between them runs through the heads with no stems at all.
+            // Such authored directions (an octave line over one note of a pair, say) are
+            // drawn as one direction, the first note's.
+            let heads: Vec<f32> = valid_indices
+                .iter()
+                .zip(&stem_ups)
+                .map(|(&i, &stem_up)| {
+                    let (clef_bottom, bottom_y) =
+                        note_staff_frame(&notes[i], (own_bottoms[i], bottom_y), cross_frames);
+                    note_beam_head_y(&notes[i], clef_bottom, stem_up, bottom_y, space)
+                        + note_placement_offsets_u(&notes[i]).1 * space
+                })
+                .collect();
+            let highest_up = heads
+                .iter()
+                .zip(&stem_ups)
+                .filter(|(_, u)| **u)
+                .map(|(y, _)| *y)
+                .fold(f32::INFINITY, f32::min);
+            let lowest_down = heads
+                .iter()
+                .zip(&stem_ups)
+                .filter(|(_, u)| !**u)
+                .map(|(y, _)| *y)
+                .fold(f32::NEG_INFINITY, f32::max);
+            if highest_up - lowest_down < MIN_ONE_STAFF_KNEE_U * space {
+                stem_ups = vec![group_stem_up; stem_ups.len()];
+                kneed = false;
+                for &i in &valid_indices {
+                    stem_dirs.insert(i, group_stem_up);
+                }
+            }
+        }
         // Which of the two staves each note is drawn on: 0 for the upper, 1 for the lower.
         let sides: Vec<f32> = frames
             .iter()
@@ -11286,20 +11326,30 @@ fn render_same_row_span(
                 }) * space;
             let _ = write!(
                 body,
-                r#"<g class="acorde-ottava" data-above="{}"><text x="{}" y="{}" font-family="serif" font-style="italic" font-size="{}">{}</text><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/></g>"#,
+                r#"<g class="acorde-ottava" data-above="{}"><text x="{}" y="{}" font-family="serif" font-style="italic" font-size="{}">{}</text>"#,
                 y < y1,
                 f(left),
                 f(y),
                 f(SPAN_LABEL_FONT_U * space),
                 label,
-                f(left + span_label_advance_u(label) * space),
-                f(y - SPAN_LABEL_LINE_RAISE_U * space),
-                f(right),
-                f(y - SPAN_LABEL_LINE_RAISE_U * space),
-                f(0.06 * space),
-                f(0.3 * space),
-                f(0.2 * space)
             );
+            // An octave line over a single note ends inside its own label: the label
+            // alone marks it, rather than a dash drawn back through the text.
+            let line_start = left + span_label_advance_u(label) * space;
+            if right > line_start {
+                let _ = write!(
+                    body,
+                    r#"<line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}" stroke-dasharray="{},{}"/>"#,
+                    f(line_start),
+                    f(y - SPAN_LABEL_LINE_RAISE_U * space),
+                    f(right),
+                    f(y - SPAN_LABEL_LINE_RAISE_U * space),
+                    f(0.06 * space),
+                    f(0.3 * space),
+                    f(0.2 * space)
+                );
+            }
+            body.push_str("</g>");
         }
         SpanMark::Harmony { .. } => {
             let y = y1.min(y2) - 6.8 * space;

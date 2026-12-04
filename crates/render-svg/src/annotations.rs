@@ -49,6 +49,10 @@ pub(crate) struct StaffBand {
     pub(crate) lyric_above_baseline_y: Option<f32>,
 }
 
+/// Collision priority of a mark at the notehead above the note in print: above the
+/// chord symbols' 2, so the text moves rather than the mark.
+const NOTEHEAD_ARTICULATION_PRIORITY: u8 = 3;
+
 /// Where an articulation belongs, following engraving practice: staccato, staccatissimo,
 /// tenuto and accent go at the notehead, away from the stem; fermatas, ornaments, marcato and
 /// string marks go outside the staff above (below for a lower voice).
@@ -371,6 +375,7 @@ pub(crate) fn render_measure_semantic_annotations(
                             (band.top_y - 1.4 * space).min(note_top - space) - stack,
                         )
                     };
+                    let at_notehead_above = above && articulation_at_notehead(articulation);
                     let stem_up = !above;
                     annotations.push(SemanticAnnotation::Articulation {
                         articulation,
@@ -394,7 +399,16 @@ pub(crate) fn render_measure_semantic_annotations(
                             };
                             value.x_mm = x;
                             value.y_mm = y;
-                            value.priority = 1;
+                            // In print a mark at the notehead keeps its place over the
+                            // note: a chord symbol or dynamic above moves clear of it, so
+                            // text never comes between a staccato and its note.
+                            value.priority = if at_notehead_above
+                                && crate::render::measured_print_active()
+                            {
+                                NOTEHEAD_ARTICULATION_PRIORITY
+                            } else {
+                                1
+                            };
                             value
                         },
                         GlyphCollisionClass::Annotation,
