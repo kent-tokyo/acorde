@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Playback follows every tempo of a bar from its own position and with its
+  decimal: a bar's later `<sound tempo>` no longer replaces the tempo the bar
+  starts with, and 46.7 no longer plays as 47 (Debussy, Les collines
+  d'Anacapri: bar 2 now starts at 2.155 s, not 1.791 s). `Measure` gains
+  `tempo_changes`, MusicXML export writes each of them back as a
+  `<sound tempo>` at its position, and score diffs and patches carry them.
 - Measured print keeps harmony and analysis labels off the line of tuplet
   digits beside them, on their own staff or the neighbouring one, and widens
   the gap between the staves to stack the two ("viio6 3" no longer reads as

@@ -2452,6 +2452,27 @@ pub struct MidMeasureClef {
     pub clef: Clef,
 }
 
+/// An exact playback tempo inside a bar. A change at `position_beats == 0` refines the bar's
+/// rounded [`Measure::tempo`] to its source value (`46.7`); a later one takes effect from its
+/// position (an accelerando written as a metronome mark on each eighth) and holds into the
+/// following bars until the next written tempo.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct TempoChange {
+    /// Quarter-note beats from the start of the bar.
+    pub position_beats: f64,
+    /// Quarter notes per minute.
+    pub bpm: f64,
+}
+
+impl TempoChange {
+    pub fn new(position_beats: f64, bpm: f64) -> Self {
+        Self {
+            position_beats,
+            bpm,
+        }
+    }
+}
+
 /// A written MusicXML metronome mark, distinct from the playback tempo.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
@@ -2560,6 +2581,11 @@ pub struct Measure {
     /// BPM across the measure; `None` keeps a constant tempo until the next change.
     #[serde(default)]
     pub tempo_ramp_to: Option<u16>,
+    /// Exact playback tempi inside the bar, in increasing `position_beats` order. An entry at
+    /// position 0 applies only while it still rounds to [`Measure::tempo`], so an edit of the
+    /// bar tempo is never overridden by a stale source decimal.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tempo_changes: Vec<TempoChange>,
     /// Instrument semantics beginning at this staff-local measure boundary.
     #[serde(default)]
     pub instrument_change: Option<InstrumentDefinition>,
@@ -2680,6 +2706,7 @@ impl Measure {
             tempo: None,
             metronome_mark: None,
             tempo_ramp_to: None,
+            tempo_changes: Vec::new(),
             instrument_change: None,
             tablature_change: None,
             barline_left: Barline::Normal,
@@ -3671,6 +3698,13 @@ pub enum ScoreChange {
         old: Option<u16>,
         new: Option<u16>,
     },
+    MeasureTempoChangesChanged {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        old: Vec<TempoChange>,
+        new: Vec<TempoChange>,
+    },
     BarlineChanged {
         part: usize,
         staff: usize,
@@ -3984,6 +4018,15 @@ pub fn diff(a: &Score, b: &Score) -> Vec<ScoreChange> {
                         measure: mi,
                         old: am.tempo_ramp_to,
                         new: bm.tempo_ramp_to,
+                    });
+                }
+                if am.tempo_changes != bm.tempo_changes {
+                    changes.push(ScoreChange::MeasureTempoChangesChanged {
+                        part: pi,
+                        staff: si,
+                        measure: mi,
+                        old: am.tempo_changes.clone(),
+                        new: bm.tempo_changes.clone(),
                     });
                 }
                 if am.barline_left != bm.barline_left || am.barline_right != bm.barline_right {
@@ -4359,6 +4402,12 @@ pub enum ScorePatch {
         measure: usize,
         value: Option<u16>,
     },
+    SetMeasureTempoChanges {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        value: Vec<TempoChange>,
+    },
     /// Replace the complete score when a change cannot be represented safely by
     /// positional operations (for example, a part or measure was added).
     ReplaceScore {
@@ -4658,6 +4707,14 @@ pub fn score_patch(a: &Score, b: &Score) -> Vec<ScorePatch> {
                         staff: si,
                         measure: mi,
                         value: bm.tempo_ramp_to,
+                    });
+                }
+                if am.tempo_changes != bm.tempo_changes {
+                    patches.push(ScorePatch::SetMeasureTempoChanges {
+                        part: pi,
+                        staff: si,
+                        measure: mi,
+                        value: bm.tempo_changes.clone(),
                     });
                 }
                 if am.texts != bm.texts {
@@ -5292,6 +5349,23 @@ pub fn apply_patch(score: &Score, patches: &[ScorePatch]) -> Result<Score, Error
                     .ok_or_else(|| Error::InvalidPatch(format!("measure {measure} out of range")))?
                     .tempo_ramp_to = *value;
             }
+            ScorePatch::SetMeasureTempoChanges {
+                part,
+                staff,
+                measure,
+                value,
+            } => {
+                s.parts
+                    .get_mut(*part)
+                    .ok_or_else(|| Error::InvalidPatch(format!("part {part} out of range")))?
+                    .staves
+                    .get_mut(*staff)
+                    .ok_or_else(|| Error::InvalidPatch(format!("staff {staff} out of range")))?
+                    .measures
+                    .get_mut(*measure)
+                    .ok_or_else(|| Error::InvalidPatch(format!("measure {measure} out of range")))?
+                    .tempo_changes = value.clone();
+            }
             ScorePatch::SetMeasureMetronomeMark {
                 part,
                 staff,
@@ -5617,10 +5691,10 @@ pub fn score_duration_secs(score: &Score) -> f64 {
                     &m.voices[0],
                     staff.measure_beats(idx, &score.settings.time_signature),
                 );
-                total_secs += tempo_ramp_duration_secs(current_bpm, m.tempo_ramp_to, beats);
-                if let Some(target) = m.tempo_ramp_to.filter(|target| *target > 0) {
-                    current_bpm = f64::from(target);
-                }
+                let (secs, next_bpm) =
+                    super::playback::measure_duration_secs(m, current_bpm, beats);
+                total_secs += secs;
+                current_bpm = next_bpm;
             }
         }
     }
@@ -5655,26 +5729,14 @@ pub fn score_duration_secs_region(score: &Score, region: (usize, usize)) -> f64 
                     &m.voices[0],
                     staff.measure_beats(idx, &score.settings.time_signature),
                 );
-                total_secs += tempo_ramp_duration_secs(current_bpm, m.tempo_ramp_to, beats);
-                if let Some(target) = m.tempo_ramp_to.filter(|target| *target > 0) {
-                    current_bpm = f64::from(target);
-                }
+                let (secs, next_bpm) =
+                    super::playback::measure_duration_secs(m, current_bpm, beats);
+                total_secs += secs;
+                current_bpm = next_bpm;
             }
         }
     }
     total_secs + super::playback::fermata_total_secs(score, Some(region))
-}
-
-fn tempo_ramp_duration_secs(start_bpm: f64, target_bpm: Option<u16>, beats: f64) -> f64 {
-    let Some(target_bpm) = target_bpm.filter(|target| *target > 0) else {
-        return beats / start_bpm * 60.0;
-    };
-    let end_bpm = f64::from(target_bpm);
-    let delta = end_bpm - start_bpm;
-    if delta.abs() < f64::EPSILON {
-        return beats / start_bpm * 60.0;
-    }
-    60.0 * beats / delta * (end_bpm / start_bpm).ln()
 }
 
 /// Return the number of beats available in a voice before it is full.
