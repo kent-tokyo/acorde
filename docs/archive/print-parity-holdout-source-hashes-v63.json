@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "7339fd8aae4222dcb314372b43a025bd5946f7265d5bc87799489862e257dd23",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "K034",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K034.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c63484a84a6324017909dbaaddd972710a56f00a",
+      "sha256": "82ec56df0d205d44215f4243c432961cd49ab3b39bee348267fe1f84864b2c8a",
+      "bytes": 87039,
+      "local_path": "piano/K034.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K014",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K014.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8ac3ad946fabc81f2a34175b68ed2b018980c514",
+      "sha256": "cae841458937671ab5d5059ad7d67f1f8c73f68d02fd3794c1126516e39096e0",
+      "bytes": 287551,
+      "local_path": "piano/K014.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV812_06_Gigue",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV812_06_Gigue.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bdf4e2b2408a3a84915a35f2887f3cec19e205fe",
+      "sha256": "8d173a8aa4ee50fbe888f4bc13725ef9f3c5eece4a4353ae0e3d6d53935b011c",
+      "bytes": 205457,
+      "local_path": "piano/BWV812_06_Gigue.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV806_04_Courante_II",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV806_04_Courante_II.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b4a2b2595a8d9a7c50979a95e77e2a0c181d4e0a",
+      "sha256": "c9702a3dfde8b5e4e30d813111fb0ecd5c529f44f3a3ab9960dff63ccba707da",
+      "bytes": 126642,
+      "local_path": "piano/BWV806_04_Courante_II.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op62n04",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op62n04.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7d7e02f066c86af87cb05bb12acf3235ace3a53d",
+      "sha256": "991e81c2d7b7d1f3ac2fbf9d1bcd893e3797723130b07ad3bca3cd9d24e7fe2b",
+      "bytes": 472877,
+      "local_path": "piano/op62n04.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op12n02",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op12n02.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d6a6ce9e054c4d39ab6ee1e028ca04821eb8f267",
+      "sha256": "3af9c12ec79b22a59409719f361d04a743ed8ddce572d06022390c8d26524f14",
+      "bytes": 233005,
+      "local_path": "piano/op12n02.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6598624",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Freer%2C_Eleanor_Everest/2_Songs%2C_Op.16/1_The_boat_is_chafing_at_our_long_delay/lc6598624.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c08f69e37ba60186fd8ef951a70816b83e245e22",
+      "sha256": "78f5fdd5f500aa5b224b639e80ce451c7303b2082a340292325114f92c5216ea",
+      "bytes": 6063,
+      "local_path": "vocal/lc6598624.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6260378",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faisst%2C_Clara_Mathilda/4_Lieder%2C_Op.1/3_Viel_tausend_Bl%C3%BCmlein_auf_der_Au%E2%80%99/lc6260378.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "dcd66b0ce4f2246313837714a462016746d8a424",
+      "sha256": "b8bde8d506d6d00f88b7089838807470a50697e77dd52255e25468ff2ac77975",
+      "bytes": 8347,
+      "local_path": "vocal/lc6260378.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6900961",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/_/Die_Forelle%2C_Op.32%2C_D550d/lc6900961.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "98857086243eef45dfc240235fd40075ab91991a",
+      "sha256": "dcea699d492ea89a68b4f37d288ebdfc5f7733344449718ab8be714eb2720130",
+      "bytes": 10428,
+      "local_path": "vocal/lc6900961.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6568021",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Ferrari%2C_Gabrielle/_/Lontan_dagli_occhi%2C_lontan_dal_cuore%2C_Op.17/lc6568021.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "770f01cf5a3470e89492e9a091770cc80f04cbb2",
+      "sha256": "03c95f835c617e5b4dfbacc859835b0d671431109611c1e012ec1889d458436e",
+      "bytes": 8868,
+      "local_path": "vocal/lc6568021.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6592481",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bianchi_Lacy%2C_Jane/_/Helen/lc6592481.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "80b22ee1ca3e7cba4c70575d05a9db58c63df53a",
+      "sha256": "354aedda3f79b8e2586b20d0801fcc414fd05c2e02873567b738fceb3cb0ec0f",
+      "bytes": 10875,
+      "local_path": "vocal/lc6592481.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6586980",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Jacobs-Bond%2C_Carrie/3_Songs_as_Unpretentious_as_the_Wild_Rose/1_Nothing_But_a_Wild_Rose/lc6586980.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "70ea7e2ab11b9aece73b85684587d7496fa57167",
+      "sha256": "c7b0a2802b52fd1e3c826940f53baffa2df119cae69c405aef9e959ae569878d",
+      "bytes": 5621,
+      "local_path": "vocal/lc6586980.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "057_Wir_Christenleut",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/057%20Wir%20Christenleut.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c3d2f5596ff979a5d6de04e24cb5a0cc6691f4b4",
+      "sha256": "ab984fc3d6afbcd03f7ce05385be4adf8ee7496b1da1fffe94e9a7bc3bbc12b1",
+      "bytes": 49443,
+      "local_path": "chamber/057_Wir_Christenleut.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "328_Sei_Lob_und_Ehr_dem_h_chsten_Gut",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/328%20Sei%20Lob%20und%20Ehr%20dem%20h%C3%B6chsten%20Gut.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c036baa166a7083ddd92d8d4288cd3334e5c1ddf",
+      "sha256": "f4ab2c45013c2dca1df4ef51239e886a9f44038edf60df90e4cdbb58c350a920",
+      "bytes": 52846,
+      "local_path": "chamber/328_Sei_Lob_und_Ehr_dem_h_chsten_Gut.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "023_Zeuch_ein_zu_deinen_Toren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/023%20Zeuch%20ein%20zu%20deinen%20Toren.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a01df7adece576e3629814c05d2680b03e30811b",
+      "sha256": "e36890d7added3f95241866c357c8f1096a2f512ace218c7b3425ae5b2d14b00",
+      "bytes": 47169,
+      "local_path": "chamber/023_Zeuch_ein_zu_deinen_Toren.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "092_O_Jesu_Christ__du_h_chstes_Gut",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/092%20O%20Jesu%20Christ%2C%20du%20h%C3%B6chstes%20Gut.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0472735644782d774c434218769423da85732fbd",
+      "sha256": "7d237d7289881231f8c6ff526d1d945c3e884a13e57d49eb7a8b4cc70acf8834",
+      "bytes": 50744,
+      "local_path": "chamber/092_O_Jesu_Christ__du_h_chstes_Gut.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "119_Christ_unser_Herr_zum_Jordan_kam",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/119%20Christ%20unser%20Herr%20zum%20Jordan%20kam.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4446d866fae9a10312f30c17bad57175a458f3b4",
+      "sha256": "3fde7abb44bbe1682984be8e5bd5ccdffdcaff5d9abf4df1303900971cc7ab50",
+      "bytes": 84734,
+      "local_path": "chamber/119_Christ_unser_Herr_zum_Jordan_kam.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "249_Allein_Gott_in_der_H_h_sei_Ehr",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/249%20Allein%20Gott%20in%20der%20H%C3%B6h%20sei%20Ehr.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9f379778e12f4608e9afa07f085071df82b5290d",
+      "sha256": "6340923a54fb344f7624783b533451df39cdc3d08d678bdbd0f59c549988c00b",
+      "bytes": 49929,
+      "local_path": "chamber/249_Allein_Gott_in_der_H_h_sei_Ehr.mscx"
+    },
+    {
+      "group": "part",
+      "id": "335_Wo_Gott_der_Herr_nicht_bei_uns_h_lt",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/335%20Wo%20Gott%20der%20Herr%20nicht%20bei%20uns%20h%C3%A4lt.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "590fe172ca5c8290cce07dcdec96908bc93b49e8",
+      "sha256": "8aa07f50429007201ba524affd335c96b5ad4b07d64999e4da4c5077b4a53595",
+      "bytes": 45452,
+      "local_path": "part/335_Wo_Gott_der_Herr_nicht_bei_uns_h_lt.mscx"
+    },
+    {
+      "group": "part",
+      "id": "210_Christe__du_Beistand_deiner_Kreuzgemeinde",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/210%20Christe%2C%20du%20Beistand%20deiner%20Kreuzgemeinde.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "accead075d438dd1ef9a34e0708c01ef0ae52153",
+      "sha256": "6c36ba83131591ecdc7be41371f70eac1db90b04ec8a9cab0e7a354a981f47d1",
+      "bytes": 61497,
+      "local_path": "part/210_Christe__du_Beistand_deiner_Kreuzgemeinde.mscx"
+    },
+    {
+      "group": "part",
+      "id": "113_Christus__der_uns_selig_macht",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/113%20Christus%2C%20der%20uns%20selig%20macht.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "45c44344eca493f37278e4abe507f8872e10b23b",
+      "sha256": "89f422dae5a51030d71f1a4fc762cecda0accee4c2992b273b507285a70e8c69",
+      "bytes": 65019,
+      "local_path": "part/113_Christus__der_uns_selig_macht.mscx"
+    },
+    {
+      "group": "part",
+      "id": "180_Als_Jesus_Christus_in_der_Nacht",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/180%20Als%20Jesus%20Christus%20in%20der%20Nacht.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0099d3a490f3a0ae025ecb2cecdbcc3b5ae14811",
+      "sha256": "d7713ab17137c2ebf06c736fa36d5e82a7cc88b7654c5db0e7555d3a77188dd6",
+      "bytes": 39689,
+      "local_path": "part/180_Als_Jesus_Christus_in_der_Nacht.mscx"
+    },
+    {
+      "group": "part",
+      "id": "220_Sollt_ich_meniem_Gott_nicht_singen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/220%20Sollt%20ich%20meniem%20Gott%20nicht%20singen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "698cb987b052422f9d1870d98867ffb771b8a137",
+      "sha256": "e3fe70c9c7e3dc1570bcf37b244d309fe36141368d647fb87652f65c3e692e4f",
+      "bytes": 97756,
+      "local_path": "part/220_Sollt_ich_meniem_Gott_nicht_singen.mscx"
+    },
+    {
+      "group": "part",
+      "id": "216_Es_ist_genug__so_nimm__Herr_",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/216%20Es%20ist%20genug%2C%20so%20nimm%2C%20Herr....mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c61ce96043259bc7af393f05074a054eb0369765",
+      "sha256": "bbd66949c17e78ba6c10f19e5cdebfa4cfa2c8dbb16f8292ea485c1d85977041",
+      "bytes": 69602,
+      "local_path": "part/216_Es_ist_genug__so_nimm__Herr_.mscx"
+    }
+  ]
+}

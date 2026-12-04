@@ -21,6 +21,9 @@ type GapInk = (usize, usize, f32, f32, f32, f32, f32, f32);
 /// gap would read as one word with it; it moves past the word instead.
 const WORD_BESIDE_LABEL_U: f32 = 0.5;
 
+/// Half the drawn thickness of a ledger line, in spaces, as an obstacle to text.
+const LEDGER_HALF_THICKNESS_U: f32 = 0.08;
+
 /// The anchor of a mark between two staves of a part, when the nearest ink between it
 /// and the staff it rests toward (below it when `on_below`) moves with their gap.
 /// Such a mark was placed against that ink and moves with it, so the gap grows to
@@ -1006,6 +1009,7 @@ pub(crate) fn resolve(
                 c == "acorde-notehead"
                     || c.starts_with("acorde-notehead acorde-notehead-")
                     || c.starts_with("acorde-accidental ")
+                    || c == "acorde-ledger"
             })
         }) {
             if mark
@@ -1050,6 +1054,17 @@ pub(crate) fn resolve(
             let (x, y, rx, ry) = if mark.has_tag_name("ellipse") {
                 let radius = num("rx")?.max(num("ry")?);
                 (num("cx")?, num("cy")?, radius, radius)
+            } else if mark.has_tag_name("line") {
+                // A ledger line reaches past its notehead on both sides: text set
+                // beside the note keeps clear of it too (a label ran into the ledger
+                // line of a high note in Bach's English Suite no. 1, Courante II).
+                let (x1, x2) = (num("x1")?, num("x2")?);
+                (
+                    (x1 + x2) / 2.0,
+                    num("y1")?,
+                    (x2 - x1).abs() / 2.0,
+                    LEDGER_HALF_THICKNESS_U * SPACE,
+                )
             } else if mark.attribute("data-y").is_some() {
                 (num("data-x")?, num("data-y")?, 0.55 * SPACE, 1.5 * SPACE)
             } else if let Some(points) = mark.attribute("points") {
@@ -2143,6 +2158,13 @@ pub(crate) fn resolve(
                 && staff > 0
                 && refs[staff - 1].0 == p;
             let between_own_staves = staff_scoped_text;
+            // A text ornament ("tr") stays with its note: in a gap too narrow for
+            // it the gap opens, rather than the mark escaping past the next staff
+            // (a lower voice's trill in Bach's French Suite no. 1, Gigue, bar 2,
+            // was set under the bass staff).
+            let ornament = text
+                .attribute("class")
+                .is_some_and(|c| c.contains("acorde-trill") || c.contains("acorde-ornament"));
             // Set once a neighbouring staff's slur leaves a chord symbol no free
             // height: it then looks for a lane beside the slur as well.
             let mut beside_neighbour_slur = false;
@@ -2611,6 +2633,7 @@ pub(crate) fn resolve(
                         .fold(tops[row][staff], f32::min);
                     y = ink_top - CLEARANCE - metrics.bottom_mm;
                 } else if !staff_scoped_text
+                    && !ornament
                     && under
                     && staff + 1 < refs.len()
                     && refs[staff + 1].0 == p
@@ -2619,6 +2642,7 @@ pub(crate) fn resolve(
                     staff += 1;
                     y = y.max(bottoms[row][staff] + CLEARANCE - metrics.top_mm);
                 } else if !staff_scoped_text
+                    && !ornament
                     && !under
                     && staff > 0
                     && refs[staff - 1].0 == p

@@ -369,9 +369,15 @@ fn resolve_spans(score: &Score, typed_spanners: &[NotationSpanner]) -> Vec<SpanM
                             .take(ni)
                             .map(|note| note.beats())
                             .sum();
+                        // A drawn timed pedal sign at this note replaces the line. A
+                        // hidden one (a pedal line's playback timing) does not: the
+                        // line is still drawn from its notes (Grieg, "Vals", op. 12
+                        // no. 2, lost its closing pedal line).
                         let timed_here = |down| {
                             measure.timed_pedals.iter().any(|pedal| {
-                                pedal.down == down && (pedal.position_beats - onset).abs() < 1e-9
+                                !pedal.hide_sign
+                                    && pedal.down == down
+                                    && (pedal.position_beats - onset).abs() < 1e-9
                             })
                         };
                         if note.pedal_start && !timed_here(true) {

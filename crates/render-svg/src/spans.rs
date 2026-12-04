@@ -423,6 +423,7 @@ pub(crate) fn resolve_lane_offsets(
         };
         let x2 = if matches!(span, SpanMark::Hairpin { .. }) && row1 == row2 {
             crate::render::hairpin_note_end_x(
+                score,
                 points,
                 measure_lefts,
                 end,
