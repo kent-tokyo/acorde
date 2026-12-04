@@ -913,6 +913,8 @@ pub(crate) fn parse_musicxml_collecting(
     let mut pending_expression_text: Option<String> = None;
     let mut pending_rehearsal: Option<String> = None;
     let mut pending_navigation: Option<String> = None;
+    // The words that named the pending navigation ("D.S."), kept for a bar's second jump.
+    let mut pending_navigation_words: Option<String> = None;
     let mut pending_section_break = false;
     let mut pending_sound_tempo: Option<f64> = None;
     let mut in_metronome = false;
@@ -2809,7 +2811,11 @@ pub(crate) fn parse_musicxml_collecting(
                             }
                         }
                         let navigation = pending_navigation.take();
+                        let navigation_words = pending_navigation_words.take();
                         let has_navigation = navigation.is_some();
+                        // A bar holds one navigation mark; a second one ("Fine" and "D.S."
+                        // in a last bar) is kept as its written text so it still prints.
+                        let mut extra_navigation_text = None;
                         let has_tempo =
                             pending_sound_tempo.is_some() || pending_metronome.is_some();
                         let mut extra_metronome = None;
@@ -2817,6 +2823,13 @@ pub(crate) fn parse_musicxml_collecting(
                             if let Some(m) = score.parts[pi].staves[0].measures.last_mut() {
                                 if m.navigation.is_none() {
                                     m.navigation = navigation;
+                                } else if let Some(navigation) = navigation
+                                    && m.navigation.as_deref() != Some(navigation.as_str())
+                                {
+                                    extra_navigation_text = Some(
+                                        navigation_words
+                                            .unwrap_or_else(|| navigation_words_for(&navigation)),
+                                    );
                                 }
                                 if let Some(bpm) = pending_sound_tempo.take() {
                                     set_sound_tempo(m, bpm, pending_direction_position_beats);
@@ -2923,6 +2936,18 @@ pub(crate) fn parse_musicxml_collecting(
                                         value
                                     });
                                 }
+                                if let Some(text) = extra_navigation_text.take() {
+                                    m.texts.push({
+                                        let mut value = StyledText::new(TextStyle::Generic, text);
+                                        value.position_beats = pending_direction_position_beats;
+                                        value.placement = pending_direction_placement.clone();
+                                        value.offset_x = pending_direction_offset_x;
+                                        value.offset_y = pending_direction_offset_y;
+                                        value.relative_x = pending_direction_relative_x;
+                                        value.relative_y = pending_direction_relative_y;
+                                        value
+                                    });
+                                }
                                 if let Some(reh) = pending_rehearsal.take() {
                                     if m.rehearsal.is_none() {
                                         m.rehearsal = Some(reh.clone());
@@ -3002,6 +3027,7 @@ pub(crate) fn parse_musicxml_collecting(
                         pending_expression_text = None;
                         pending_rehearsal = None;
                         pending_navigation = None;
+                        pending_navigation_words = None;
                         pending_section_break = false;
                         let wedge_number =
                             std::mem::replace(&mut pending_direction_wedge_number, 1);
@@ -3145,6 +3171,7 @@ pub(crate) fn parse_musicxml_collecting(
                         if !text.is_empty() {
                             if let Some(nav) = words_to_navigation(&text) {
                                 pending_navigation = Some(nav);
+                                pending_navigation_words = Some(text.clone());
                             } else {
                                 if let Some(mark) = pending_metronome.as_mut() {
                                     let written = mark.written.get_or_insert_with(|| {
@@ -5567,6 +5594,24 @@ fn build_note_name(step: &str, alter: i8) -> String {
         _ => "",
     };
     format!("{}{}", step, acc)
+}
+
+/// Printed text for a navigation mark that arrived without words: the inverse of
+/// [`words_to_navigation`], with the segno and coda signs as their SMuFL code points.
+fn navigation_words_for(navigation: &str) -> String {
+    match navigation {
+        "DaCapo" => "D.C.",
+        "DaCapoAlFine" => "D.C. al Fine",
+        "DaCapoAlCoda" => "D.C. al Coda",
+        "DalSegno" => "D.S.",
+        "DalSegnoAlFine" => "D.S. al Fine",
+        "DalSegnoAlCoda" => "D.S. al Coda",
+        "ToCoda" => "To Coda",
+        "Segno" => "\u{E047}",
+        "Coda" => "\u{E048}",
+        other => other,
+    }
+    .to_owned()
 }
 
 fn words_to_navigation(text: &str) -> Option<String> {

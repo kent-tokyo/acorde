@@ -3875,6 +3875,9 @@ fn horizontal_margin_profile(
 /// font metrics; the bound is capped so a very long entry remains a host wrapping concern
 /// instead of turning a bounded score into an unrenderable canvas.
 fn measure_text_width_u(text: &str) -> f32 {
+    if is_navigation_sign(text) {
+        return NAVIGATION_SIGN_WIDTH * 0.78 + 0.7;
+    }
     #[cfg(feature = "font-metrics")]
     if let Some(width) = crate::font_metrics::print_text_width(text, 0.78) {
         return width + 0.7;
@@ -3894,8 +3897,88 @@ fn navigation_display_label(navigation: &str) -> &str {
         "DalSegnoAlFine" => "D.S. al Fine",
         "DalSegnoAlCoda" => "D.S. al Coda",
         "ToCoda" => "To Coda",
+        // The signs print as symbols, carried as their SMuFL code points.
+        "Segno" => SEGNO,
+        "Coda" => CODA,
         other => other,
     }
+}
+
+const SEGNO: &str = "\u{E047}";
+const CODA: &str = "\u{E048}";
+/// A sign's advance as a multiple of the measure-text font size.
+const NAVIGATION_SIGN_WIDTH: f32 = 1.45;
+
+fn is_navigation_sign(text: &str) -> bool {
+    text == SEGNO || text == CODA
+}
+
+/// Draws a segno or coda sign standing on `baseline` from `x`, sized for measure text
+/// of font size `size`, with its ink box for print collision review.
+fn render_navigation_sign(body: &mut String, text: &str, x: f32, baseline: f32, size: f32) {
+    let s = 0.55 * size;
+    let width = NAVIGATION_SIGN_WIDTH * size;
+    let (cx, cy) = (x + width / 2.0, baseline - 2.0 * s);
+    let (top, bottom) = (cy - 2.2 * s, cy + 2.2 * s);
+    let _ = write!(
+        body,
+        r#"<g class="acorde-navigation-sign" data-sign="{}" data-print-left="{}" data-print-right="{}" data-print-top="{}" data-print-bottom="{}">"#,
+        if text == SEGNO { "segno" } else { "coda" },
+        f(x),
+        f(x + width),
+        f(top),
+        f(bottom)
+    );
+    let p = |dx: f32, dy: f32| format!("{},{}", f(cx + dx * s), f(cy + dy * s));
+    if text == SEGNO {
+        let _ = write!(
+            body,
+            r#"<path d="M {} C {} {} {} C {} {} {} C {} {} {}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round"/><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/><circle cx="{}" cy="{}" r="{}"/><circle cx="{}" cy="{}" r="{}"/>"#,
+            p(0.85, -1.25),
+            p(0.5, -2.0),
+            p(-1.0, -1.8),
+            p(-0.8, -0.8),
+            p(-0.6, 0.0),
+            p(0.8, 0.0),
+            p(0.8, 0.9),
+            p(0.85, 1.85),
+            p(-0.6, 2.0),
+            p(-0.85, 1.25),
+            f(0.32 * s),
+            f(cx - 1.2 * s),
+            f(cy + 2.0 * s),
+            f(cx + 1.2 * s),
+            f(cy - 2.0 * s),
+            f(0.16 * s),
+            f(cx - 1.05 * s),
+            f(cy + 0.45 * s),
+            f(0.24 * s),
+            f(cx + 1.05 * s),
+            f(cy - 0.45 * s),
+            f(0.24 * s),
+        );
+    } else {
+        let _ = write!(
+            body,
+            r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="black" stroke-width="{}"/><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/>"#,
+            f(cx),
+            f(cy),
+            f(0.95 * s),
+            f(1.3 * s),
+            f(0.3 * s),
+            f(cx),
+            f(cy - 2.2 * s),
+            f(cx),
+            f(cy + 2.2 * s),
+            f(0.16 * s),
+            f(cx - 1.3 * s),
+            f(cy),
+            f(cx + 1.3 * s),
+            f(cy),
+            f(0.16 * s),
+        );
+    }
+    body.push_str("</g>");
 }
 
 fn navigation_text_key(text: &str) -> String {
@@ -8200,9 +8283,13 @@ fn render_measure_text(
         };
         let style = if italic { " font-style=\"italic\"" } else { "" };
         let mark = text_metronome_mark(measure, &styled);
-        let displayed = mark
-            .and_then(|m| m.written.as_ref())
-            .map_or(styled.text.as_str(), |w| w.before.as_str());
+        let sign = is_navigation_sign(&styled.text);
+        let displayed = if sign {
+            ""
+        } else {
+            mark.and_then(|m| m.written.as_ref())
+                .map_or(styled.text.as_str(), |w| w.before.as_str())
+        };
         // MusicXML rehearsal marks default to a square; an explicit "none"
         // suppresses it. Keep the absent value absent in the score model.
         let shape = styled
@@ -8248,6 +8335,9 @@ fn render_measure_text(
             attributes = attributes,
             text = escape_xml(displayed),
         );
+        if sign {
+            render_navigation_sign(body, &styled.text, text_x, y, 0.78 * space * text_scale);
+        }
         if let Some(mark) = mark {
             let size = 0.78 * space * text_scale;
             let text_width = print_text_advance(displayed, size);

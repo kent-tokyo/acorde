@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- MusicXML import and measured print show a segno and a coda as their signs,
+  not as the words "Segno" and "Coda", and keep a second jump instruction of
+  a bar ("Fine" and "D.S." in one bar) instead of dropping one (a v57 print
+  holdout failure).
+- Print parity: the v57 holdout cohort (24 inputs) failed gate 1 in the
+  per-page review. All 24 inputs rendered in 68 pages against Verovio
+  6.4.1's 79, with every pitch matching.
 - Playback follows every tempo of a bar from its own position and with its
   decimal: a bar's later `<sound tempo>` no longer replaces the tempo the bar
   starts with, and 46.7 no longer plays as 47 (Debussy, Les collines
