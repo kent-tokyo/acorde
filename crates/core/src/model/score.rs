@@ -3698,13 +3698,6 @@ pub enum ScoreChange {
         old: Option<u16>,
         new: Option<u16>,
     },
-    MeasureTempoChangesChanged {
-        part: usize,
-        staff: usize,
-        measure: usize,
-        old: Vec<TempoChange>,
-        new: Vec<TempoChange>,
-    },
     BarlineChanged {
         part: usize,
         staff: usize,
@@ -3721,6 +3714,13 @@ pub enum ScoreChange {
         part: usize,
         staff: usize,
         measure: usize,
+    },
+    MeasureTempoChangesChanged {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        old: Vec<TempoChange>,
+        new: Vec<TempoChange>,
     },
 }
 
@@ -4402,16 +4402,16 @@ pub enum ScorePatch {
         measure: usize,
         value: Option<u16>,
     },
+    /// Replace the complete score when a change cannot be represented safely by
+    /// positional operations (for example, a part or measure was added).
+    ReplaceScore {
+        score: Box<Score>,
+    },
     SetMeasureTempoChanges {
         part: usize,
         staff: usize,
         measure: usize,
         value: Vec<TempoChange>,
-    },
-    /// Replace the complete score when a change cannot be represented safely by
-    /// positional operations (for example, a part or measure was added).
-    ReplaceScore {
-        score: Box<Score>,
     },
 }
 
