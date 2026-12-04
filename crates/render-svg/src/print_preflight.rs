@@ -2014,7 +2014,12 @@ pub(crate) fn resolve(
                 .next_siblings()
                 .skip(1)
                 .find(|n| n.is_element())
-                .filter(|n| n.attribute("class") == Some("acorde-metronome"));
+                .filter(|n| {
+                    matches!(
+                        n.attribute("class"),
+                        Some("acorde-metronome" | "acorde-navigation-sign")
+                    )
+                });
             if let Some(mark) = mark {
                 let value = |name: &str| {
                     mark.attribute(name)

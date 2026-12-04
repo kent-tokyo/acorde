@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- MusicXML import and measured print show a segno and a coda as their signs,
+  not as the words "Segno" and "Coda", and keep a second jump instruction of
+  a bar ("Fine" and "D.S." in one bar) instead of dropping one (a v57 print
+  holdout failure).
+- Print parity: the v57 holdout cohort (24 inputs) failed gate 1 in the
+  per-page review. All 24 inputs rendered in 68 pages against Verovio
+  6.4.1's 79, with every pitch matching.
 - Measured print keeps harmony and analysis labels off the line of tuplet
   digits beside them, on their own staff or the neighbouring one, and widens
   the gap between the staves to stack the two ("viio6 3" no longer reads as

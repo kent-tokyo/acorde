@@ -6251,3 +6251,29 @@ fn analysis_labels_do_not_share_a_line_with_tuplet_digits() {
     }
     assert!(checked > 0, "no label stands beside a tuplet digit");
 }
+
+#[test]
+fn a_segno_prints_as_its_sign_and_a_bar_keeps_both_fine_and_d_s() {
+    // Synthetic reduction of the v57 holdout finding (C. P. E. Bach, Sonata in B
+    // minor Wq 55/3; Shield, The Maid of Lodi): a <segno/> printed as the word
+    // "Segno", and of a last bar's "Fine" and "D.S." only "Fine" was kept.
+    let note = r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>"#;
+    let bar = note.repeat(2);
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{bar}</measure><measure number="2"><direction placement="above"><direction-type><segno/></direction-type><sound segno="segno"/></direction>{bar}</measure><measure number="3">{bar}<direction placement="below"><direction-type><words>Fine</words></direction-type><sound fine="yes"/></direction><direction placement="above"><direction-type><words>D.S.</words></direction-type><sound dalsegno="segno"/></direction></measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let page = output.pages.concat();
+    assert!(
+        !page.contains(r#"data-text="Segno""#),
+        "the segno printed as a word"
+    );
+    assert_eq!(
+        page.matches(r#"class="acorde-navigation-sign" data-sign="segno""#)
+            .count(),
+        1
+    );
+    assert!(page.contains(r#"data-text="Fine""#));
+    assert!(page.contains(r#"data-text="D.S.""#), "the D.S. was dropped");
+}
