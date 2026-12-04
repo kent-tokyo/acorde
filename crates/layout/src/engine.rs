@@ -514,6 +514,9 @@ fn collect_beam_groups(score: &Score, infer_unmarked: bool) -> Vec<BeamGroup> {
                                     });
                                 }
                             }
+                            // A rest under an authored beam carries no beam mark of its own;
+                            // the beam passes over it to the notes that continue it.
+                            BeamState::None if note.is_rest && current.is_some() => {}
                             BeamState::None => {
                                 current = None;
                             }
@@ -1135,6 +1138,37 @@ mod tests {
             .map(|g| (g.measure, g.note_indices.clone()))
             .collect();
         assert_eq!(groups, vec![(0, vec![0, 1]), (1, vec![0, 1])]);
+    }
+
+    #[test]
+    fn an_authored_beam_passes_over_a_rest_inside_it() {
+        // Synthetic reduction of the v58 holdout finding (Rachmaninoff, Corelli
+        // Variations, Var. 19): a beam over an eighth, a sixteenth rest, two
+        // thirty-seconds and an eighth printed as five unbeamed flags, because
+        // the rest, which carries no beam mark, ended the group.
+        use acorde_core::{BeamState, Duration, Note, Pitch, Step};
+        let note = |duration, beam| {
+            let mut note = Note::new(Pitch::new(Step::C, 4), duration);
+            note.beam = beam;
+            note
+        };
+        let mut score = score_with_measures(1);
+        score.parts[0].staves[0].measures[0].voices[0] = vec![
+            note(Duration::Eighth, BeamState::Begin),
+            Note::rest(Duration::Sixteenth),
+            note(Duration::ThirtySecond, BeamState::Continue),
+            note(Duration::ThirtySecond, BeamState::Continue),
+            note(Duration::Eighth, BeamState::End),
+            Note::rest(Duration::Eighth),
+            note(Duration::Eighth, BeamState::None),
+        ];
+        let layout = compute_layout(&score, &LayoutConfig::default());
+        let groups: Vec<_> = layout
+            .beam_groups
+            .iter()
+            .map(|g| g.note_indices.clone())
+            .collect();
+        assert_eq!(groups, vec![vec![0, 2, 3, 4]]);
     }
 
     #[test]

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Layout keeps an authored beam over a rest inside it instead of ending the
+  beam at the rest, which printed the notes around it with flags
+  (Rachmaninoff, Variations on a Theme of Corelli, a v58 print holdout
+  failure).
+- Print parity: the v58 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 56 pages against Verovio
+  6.4.1's 65, with every pitch matching.
 - MusicXML import and measured print show a segno and a coda as their signs,
   not as the words "Segno" and "Coda", and keep a second jump instruction of
   a bar ("Fine" and "D.S." in one bar) instead of dropping one (a v57 print
