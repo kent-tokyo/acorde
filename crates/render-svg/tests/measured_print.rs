@@ -6079,3 +6079,175 @@ fn successive_metronome_marks_in_a_bar_print_as_one_range_without_stray_decimals
         3
     );
 }
+
+#[test]
+fn a_cresc_line_under_the_staff_keeps_under_it_and_clear_of_beams_on_every_system() {
+    // Synthetic reduction of the v55 holdout finding (Liszt, Les cloches de
+    // Genève): a "cresc. - - -" line written under the staff ran at the height
+    // of an "accel." over the same bar, and on the next system through the
+    // sixteenth-note beams hanging below the staff.
+    let sixteenths = r#"<note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>down</stem><beam number="1">begin</beam><beam number="2">begin</beam></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>down</stem><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>down</stem><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>down</stem><beam number="1">end</beam><beam number="2">end</beam></note>"#;
+    let body = sixteenths.repeat(2);
+    let mut bars = format!(
+        r#"<measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><words>accel.</words></direction-type></direction><direction placement="below"><direction-type><words>cresc.</words></direction-type><direction-type><dashes type="start" number="1"/></direction-type></direction>{body}</measure>"#
+    );
+    for number in 2..=11 {
+        bars += &format!(r#"<measure number="{number}">{body}</measure>"#);
+    }
+    bars += &format!(
+        r#"<measure number="12">{sixteenths}<direction placement="below"><direction-type><dashes type="stop" number="1"/></direction-type></direction>{sixteenths}</measure>"#
+    );
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{bars}</part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let mut config = PrintConfig::default();
+    config.measures_per_system = 6;
+    let output = engrave_print_pages(&score, &config, FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let number =
+        |n: roxmltree::Node, name: &str| -> f32 { n.attribute(name).unwrap().parse().unwrap() };
+    let staff_lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| number(n, "y1"))
+        .collect();
+    let beams: Vec<(f32, f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-beam"))
+        .map(|n| {
+            let points: Vec<(f32, f32)> = n
+                .attribute("points")
+                .unwrap()
+                .split_whitespace()
+                .map(|p| {
+                    let (x, y) = p.split_once(',').unwrap();
+                    (x.parse().unwrap(), y.parse().unwrap())
+                })
+                .collect();
+            let xs = points.iter().map(|p| p.0);
+            let ys = points.iter().map(|p| p.1);
+            (
+                xs.clone().fold(f32::MAX, f32::min),
+                xs.fold(f32::MIN, f32::max),
+                ys.clone().fold(f32::MAX, f32::min),
+                ys.fold(f32::MIN, f32::max),
+            )
+        })
+        .collect();
+    let dashes: Vec<(f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-dashes"))
+        .map(|n| (number(n, "x1"), number(n, "x2"), number(n, "y1")))
+        .collect();
+    let rows: std::collections::BTreeSet<i32> =
+        dashes.iter().map(|d| (d.2 / 10.0) as i32).collect();
+    assert!(
+        rows.len() >= 2,
+        "the line continues on a second system: {dashes:?}"
+    );
+    for &(x1, x2, y) in &dashes {
+        // The staff whose lines lie nearest above the dashes is the one they belong
+        // under: no staff line may lie between the line and its staff's bottom line.
+        let bottom = staff_lines
+            .iter()
+            .copied()
+            .filter(|&line| line < y)
+            .fold(f32::MIN, f32::max);
+        assert!(
+            y - bottom < 40.0,
+            "dashes at {y} are not under their staff (nearest line above at {bottom})"
+        );
+        for &(l, h, t, b) in &beams {
+            assert!(
+                !(x1 < h && x2 > l && y > t - 0.5 && y < b + 0.5),
+                "dashes {x1}-{x2} at {y} cross a beam {l}-{h}, {t}-{b}"
+            );
+        }
+    }
+}
+
+#[test]
+fn analysis_labels_do_not_share_a_line_with_tuplet_digits() {
+    // Synthetic reduction of the v56 holdout finding (a J. C. Bach Presto with
+    // Roman-numeral analysis): the lower staff's harmony labels sat on the line of
+    // the upper staff's triplet digits hanging under its beams, so "viio6 3"
+    // read as "viio63".
+    let pitches = ["G4", "B4", "D5", "B4", "D5", "F5", "D5", "G4", "B4"];
+    let labels = ["IV", "viio6", "V65/IV"];
+    let mut bars = String::new();
+    for number in 1..=8 {
+        let mut upper = String::new();
+        for (i, p) in pitches.iter().enumerate() {
+            let (step, octave) = p.split_at(1);
+            let beam = match i % 3 {
+                0 => "begin",
+                1 => "continue",
+                _ => "end",
+            };
+            let tuplet = match i % 3 {
+                0 => r#"<notations><tuplet type="start" placement="below"/></notations>"#,
+                2 => r#"<notations><tuplet type="stop"/></notations>"#,
+                _ => "",
+            };
+            upper += &format!(
+                r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>2</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><stem>down</stem><staff>1</staff><beam number="1">{beam}</beam><beam number="2">{beam}</beam>{tuplet}</note>"#
+            );
+        }
+        let mut lower = String::new();
+        for label in labels {
+            lower += &format!(
+                r#"<harmony print-frame="no"><root><root-step text="">C</root-step></root><kind text="{label}">none</kind><staff>2</staff></harmony><note><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><voice>5</voice><type>eighth</type><stem>down</stem><staff>2</staff></note>"#
+            );
+        }
+        let attributes = if number == 1 {
+            r#"<attributes><divisions>12</divisions><key><fifths>3</fifths></key><time><beats>3</beats><beat-type>8</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>"#
+        } else {
+            ""
+        };
+        bars += &format!(
+            r#"<measure number="{number}">{attributes}{upper}<backup><duration>18</duration></backup>{lower}</measure>"#
+        );
+    }
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{bars}</part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let space = 1.8 * 4.0;
+    let mut checked = 0;
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        let labels: Vec<_> = doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-chord-symbol"))
+            .map(|n| (n.attribute("data-text").unwrap(), outlined_text_box(n)))
+            .collect();
+        let digits: Vec<(f32, f32, f32, f32)> = doc
+            .descendants()
+            .filter(|n| n.attribute("data-print-tuplet") == Some("true"))
+            .map(|n| {
+                let value = |name: &str| -> f32 { n.attribute(name).unwrap().parse().unwrap() };
+                let dy = translated_y(n);
+                (
+                    value("data-print-left"),
+                    value("data-print-right"),
+                    value("data-print-top") + dy,
+                    value("data-print-bottom") + dy,
+                )
+            })
+            .collect();
+        for &(word, (left, right, top, bottom)) in &labels {
+            for &(l, h, t, b) in &digits {
+                if left < h + space && right > l - space {
+                    checked += 1;
+                    assert!(
+                        top > b || bottom < t,
+                        "{word:?} at {left}-{right}, {top}-{bottom} shares a line with a tuplet digit at {l}-{h}, {t}-{b}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no label stands beside a tuplet digit");
+}

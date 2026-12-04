@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "7e1351341e8334b4196d3d51f82305e1b50723029a0a990e50642651e0d1068e",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "BI122op41-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI122op41-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f007dc9fc014036e4cdab4d6e3a789a846fb4708",
+      "sha256": "4f585cbf6669c738e319f5fc9d553972b8deae1d50ec5f3544ce9aff99d7b07c",
+      "bytes": 347909,
+      "local_path": "piano/BI122op41-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI77-3op17-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI77-3op17-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "32a2831e9318f9dc51d61134c7404b6d3ed310bf",
+      "sha256": "204ba7b8cb76e33bd4f54e280acc895c34f0ad4ee15cadb238dcc2924e044958",
+      "bytes": 368668,
+      "local_path": "piano/BI77-3op17-3.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l117-11_preludes_danse",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l117-11_preludes_danse.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "24689f2c8b1968a4743e36626998dcd1f87b434a",
+      "sha256": "f7c3e28463c25fb5978a372834efdb187f361ba7441c5b42f203d9739c07cbab",
+      "bytes": 672821,
+      "local_path": "piano/l117-11_preludes_danse.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "l117-07_preludes_ce",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/debussy_preludes/1d3d5d2fad9bc80029bce10aa8af486efe983b7f/MS3/l117-07_preludes_ce.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7299ad5f4c0527b7846a4000fb680f4ba27a7d92",
+      "sha256": "d8d8dc6361733c5b25c12eb008ccd8a444843307a99beb89e0591fd941ebfa2e",
+      "bytes": 758522,
+      "local_path": "piano/l117-07_preludes_ce.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "160.09_Les_Cloches_de_Geneve__Nocturne_",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/160.09_Les_Cloches_de_Geneve_%28Nocturne%29.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1787a5de0c5bfcc8bb26f2b148d1144474fe6574",
+      "sha256": "52b67a744505005b7757d19877592074a9216435b24b2cf8b6bce1ae4f664686",
+      "bytes": 729410,
+      "local_path": "piano/160.09_Les_Cloches_de_Geneve__Nocturne_.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "162.02_Canzone",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/162.02_Canzone.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ff93b1a98080f80500363f17879b526415cbd55a",
+      "sha256": "50dc8013b2d8218bf5345f3628f27304650885a96f31bfb0df3d40527b96e054",
+      "bytes": 557462,
+      "local_path": "piano/162.02_Canzone.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4999581",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/La_fianc%C3%A9e_du_soldat/lc4999581.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8a9fc44c0d34877f8a1efe92b12aec452bbd2866",
+      "sha256": "1de46f5d382372f69764603404146464c8e8c3d7b6c6ece3134caa3f5fe0af16",
+      "bytes": 13001,
+      "local_path": "vocal/lc4999581.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc30888626",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Obradors%2C_Fernando/Canciones_Cl%C3%A1sicas_Espa%C3%B1olas%2C_Vol.1/1_La_mi_sola%2C_Laureola/lc30888626.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1ec0e9e1d5e20784adc5c368572a257f4b967535",
+      "sha256": "efead179d5cee97871431f573a58cf724dd2b6ae980b76748d60eb0e1715f4ae",
+      "bytes": 22794,
+      "local_path": "vocal/lc30888626.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6987705",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Satie%2C_Erik/_/La_diva_de_%E2%80%9CL%E2%80%99Empire%E2%80%9D/lc6987705.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "403bcba7f4c2cfb7f3aca8b8a89e6c6a3534290e",
+      "sha256": "6194508194d9eccd979dce47314105cb298dd62487b3011fd3013b5395685167",
+      "bytes": 18358,
+      "local_path": "vocal/lc6987705.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc7071193",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/_/Liebesrausch%2C_D.179/lc7071193.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c3fffc810a1d0be8d37bedccbd1f1c8fd67cbb25",
+      "sha256": "cecab054b7d35dfbdedfb461c0dbad7f61b68fa0ec581b7d517a0b3390559bd6",
+      "bytes": 10220,
+      "local_path": "vocal/lc7071193.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6546527",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Elgar%2C_Edward/_/Is_She_Not_Passing_Fair/lc6546527.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "efc48bdff91851ac1f02870ab5bc0eb2fe3a7103",
+      "sha256": "ae552e5b22f019a6e467d5dae9d65e2a7e902339b2d672cd2855c14217f58a49",
+      "bytes": 16439,
+      "local_path": "vocal/lc6546527.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5983777",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Boulanger%2C_Lili/_/Dans_l%E2%80%99immense_tristesse/lc5983777.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "555c7a156d186b61517482047e963734ba82b700",
+      "sha256": "a7477faf241b1bfb560af0ed5a05f25be95e232c2f9fdd0070213a37802a2e0e",
+      "bytes": 19558,
+      "local_path": "vocal/lc5983777.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "308_Ein_L_mmlein_geht_und_tr_gt_die_Schuld",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/308%20Ein%20L%C3%A4mmlein%20geht%20und%20tr%C3%A4gt%20die%20Schuld.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c1e9b02416cbb2d001eb16887ed4356a2e553760",
+      "sha256": "2038dd8684e330a2ea17b24b50ce464af9cd996b64d48d5fb0fbde9553c4bae9",
+      "bytes": 75948,
+      "local_path": "chamber/308_Ein_L_mmlein_geht_und_tr_gt_die_Schuld.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "051_Wenn_mein_St_ndlein_vorhanden_ist",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/051%20Wenn%20mein%20St%C3%BCndlein%20vorhanden%20ist.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "afd4714bb0dfc3692ce4b7e7a35dee704b419076",
+      "sha256": "f59dfd95da315417453202deaefea1fccd1ec82e976b839fa558b7bd27ed0263",
+      "bytes": 67485,
+      "local_path": "chamber/051_Wenn_mein_St_ndlein_vorhanden_ist.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "003_Ach_Gott__vom_Himmel_sieh_darein",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/003%20Ach%20Gott%2C%20vom%20Himmel%20sieh%20darein.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1ac8503e1060add76edab88c88e8db847d287e38",
+      "sha256": "fd4046ac6b09b96aa465ce754975f8ecf0619270f2e52dc9e0107f4503ee8154",
+      "bytes": 47377,
+      "local_path": "chamber/003_Ach_Gott__vom_Himmel_sieh_darein.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "024_Valet_will_ich_dir_geben",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/024%20Valet%20will%20ich%20dir%20geben.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "628b0cf72e06a2286a361bd70ee47e82d9521a0c",
+      "sha256": "e03ccc28c2b6a483bd7d114f7d959c7d18dca8ab6ef13c812bdcb7caf7eeaa20",
+      "bytes": 53338,
+      "local_path": "chamber/024_Valet_will_ich_dir_geben.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "334_Es_ist_das_Heil_uns_kommen_her",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/334%20Es%20ist%20das%20Heil%20uns%20kommen%20her.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "137c047c033d0f13a94b318663fbcfd5fbe5418d",
+      "sha256": "127226a137d92543ed87432b3f39c197b0060197581a4e109263f877606dce34",
+      "bytes": 49822,
+      "local_path": "chamber/334_Es_ist_das_Heil_uns_kommen_her.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "233_Werde_munter__mein_Gem_te",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/233%20Werde%20munter%2C%20mein%20Gem%C3%BCte.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "53ea22113679c68914050f7c1a4aa295a590204c",
+      "sha256": "d22a8bda2568547d840e325e65d4d0f46ea58979c52fd7c2bdcaa14cca3daae9",
+      "bytes": 48065,
+      "local_path": "chamber/233_Werde_munter__mein_Gem_te.mscx"
+    },
+    {
+      "group": "part",
+      "id": "301_Hilf__Gott__da__mirs_gelinge",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/301%20Hilf%2C%20Gott%2C%20da%C3%9F%20mirs%20gelinge.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "843dad0e720b108d62eb52dcd7e8089ee69a5596",
+      "sha256": "75d1955d055651e7976c1028b370064cb67b87093a7f127a19af48a9e22743cb",
+      "bytes": 63365,
+      "local_path": "part/301_Hilf__Gott__da__mirs_gelinge.mscx"
+    },
+    {
+      "group": "part",
+      "id": "143_In_dulci_jubilo",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/143%20In%20dulci%20jubilo.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d409d64ccb5c71ca1eb958991d247d626350f543",
+      "sha256": "519fb81d31bbf2e9e6a8e4fa44d784fc626cdf7695cdc20b1cb8269bbd3efeb1",
+      "bytes": 79882,
+      "local_path": "part/143_In_dulci_jubilo.mscx"
+    },
+    {
+      "group": "part",
+      "id": "248_Sei_lob_und_Ehr_dem_h_chsten_Gut",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/248%20Sei%20lob%20und%20Ehr%20dem%20h%C3%B6chsten%20Gut.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f1fd49d058187cce4766775b6f62ffb0ff451808",
+      "sha256": "72614b15a8e3d6deec1f5312ce30760aa07eb48c1646c5d56a466725f4283ded",
+      "bytes": 48658,
+      "local_path": "part/248_Sei_lob_und_Ehr_dem_h_chsten_Gut.mscx"
+    },
+    {
+      "group": "part",
+      "id": "104_Wer_nur_den_lieben_Gott_l__t_walten",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/104%20Wer%20nur%20den%20lieben%20Gott%20l%C3%A4%C3%9Ft%20walten.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7aa4790946342e2346f933a9b6dbdec706533ac3",
+      "sha256": "9191d2c3872b313dea98f5c413070dba9bdf1846012b61cab7e9ad1f0b965001",
+      "bytes": 39667,
+      "local_path": "part/104_Wer_nur_den_lieben_Gott_l__t_walten.mscx"
+    },
+    {
+      "group": "part",
+      "id": "072_Erhalt_uns__Herr__bei_deinem_Wort",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/072%20Erhalt%20uns%2C%20Herr%2C%20bei%20deinem%20Wort.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4fef2a601e131f6791822caa2600785bebe312db",
+      "sha256": "66c52038aad2b845393be828c4554dcc0ebaeab4d20843a27a4093e495125b0a",
+      "bytes": 38170,
+      "local_path": "part/072_Erhalt_uns__Herr__bei_deinem_Wort.mscx"
+    },
+    {
+      "group": "part",
+      "id": "351_Es_woll_uns_Gott_gen_dig_sein",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/351%20Es%20woll%20uns%20Gott%20gen%C3%A4dig%20sein.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ef357cc0461f341960c5d52ed2ac566673e49e8b",
+      "sha256": "4ce231973f0f8ff6d2df479c0f1f543ec603ee53f6e1c528cac4939f04642776",
+      "bytes": 82736,
+      "local_path": "part/351_Es_woll_uns_Gott_gen_dig_sein.mscx"
+    }
+  ]
+}

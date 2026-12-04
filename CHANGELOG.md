@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- Measured print keeps harmony and analysis labels off the line of tuplet
+  digits beside them, on their own staff or the neighbouring one, and widens
+  the gap between the staves to stack the two ("viio6 3" no longer reads as
+  "viio63"; J. C. Bach, Keyboard Sonata W.A 11, a v56 print holdout failure).
+- Print parity: the v56 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 57 pages against Verovio
+  6.4.1's 61, with every pitch matching.
+- Measured print draws the dashed line after a word ("cresc. - - -") level
+  with a word on its own side of the staff, not with one on the other side
+  of the bar, interrupts it at beams and tuplet brackets, and on a later
+  system runs it clear of them (Liszt, Les cloches de Genève, a v55 print
+  holdout failure).
+- Print parity: the v55 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 87 pages against Verovio
+  6.4.1's 97, with matching pitches apart from source defects.
 - MusicXML import keeps every metronome mark of a bar, not only its last;
   print shows a bar's successive marks of one beat unit as one range from the
   first to the last ("♩=46.7–66.7"), and a decimal written as words after a

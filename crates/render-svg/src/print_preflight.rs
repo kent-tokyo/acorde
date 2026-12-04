@@ -1537,6 +1537,10 @@ pub(crate) fn resolve(
             ));
         }
         let mut placed: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
+        // Tuplet digits and analysis labels (harmony text), kept apart for the
+        // gap reservation below.
+        let mut tuplet_ink: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
+        let mut analysis_ink: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
         // Placed expression words ("cresc.", "dim."), for the dashed lines that continue them.
         let mut words: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
         // Tuplet digits and brackets must clear the final slur curves, including
@@ -1653,6 +1657,7 @@ pub(crate) fn resolve(
                             + crate::render::print_lyric_font_size_u(),
                     );
             }
+            tuplet_ink.push(ink);
             placed.push(ink);
             if shift.abs() > 0.001 {
                 replacements.push((mark.range(), format!("<g data-print-tuplet-shift=\"{shift}\" transform=\"translate(0 {shift})\">{}</g>", &svg[mark.range()])));
@@ -2447,6 +2452,32 @@ pub(crate) fn resolve(
                         };
                     }
                 }
+                let analysis = text.attribute("class") == Some("acorde-chord-symbol");
+                // A label beside a tuplet digit of its own or the neighbouring
+                // staff moves past the digit, away from the digit's staff, so the
+                // two never share a line; the gap reservation below then makes
+                // room for both.
+                for &(r, s, l, h, t, b) in tuplet_ink.iter().filter(|_| analysis) {
+                    let digit_under = t >= bottoms[row][s];
+                    let digit_over = b <= tops[row][s];
+                    let near = s == staff
+                        || (digit_under && s + 1 == staff)
+                        || (digit_over && s == staff + 1);
+                    if r == row
+                        && near
+                        && (digit_under || digit_over)
+                        && left < h + 2.0 * SPACE
+                        && right > l - 2.0 * SPACE
+                        && y + metrics.bottom_mm > t - CLEARANCE
+                        && y + metrics.top_mm < b + CLEARANCE
+                    {
+                        y = if digit_under {
+                            b + CLEARANCE - metrics.top_mm
+                        } else {
+                            t - CLEARANCE - metrics.bottom_mm
+                        };
+                    }
+                }
                 for &(r, s, l, h, t, b) in placed.iter().chain(&note_bounds) {
                     if r == row
                         && s == staff
@@ -2601,6 +2632,16 @@ pub(crate) fn resolve(
                     y -= lift;
                 }
             }
+            if text.attribute("class") == Some("acorde-chord-symbol") {
+                analysis_ink.push((
+                    row,
+                    staff,
+                    left,
+                    right,
+                    y + metrics.top_mm,
+                    y + metrics.bottom_mm,
+                ));
+            }
             placed.push((
                 row,
                 staff,
@@ -2700,7 +2741,11 @@ pub(crate) fn resolve(
                 words
                     .iter()
                     .filter(|&&(r, s, left, right, top, bottom)| {
-                        left < x1 + 12.0 * SPACE
+                        // Only a word on the line's own side of its staff: "accel." over
+                        // a bar does not carry the "cresc." line written under it.
+                        let staff_middle = (tops[r][s] + bottoms[r][s]) / 2.0;
+                        ((top + bottom) / 2.0 < staff_middle) == above
+                            && left < x1 + 12.0 * SPACE
                             && left < x2
                             && right > x1 - 4.0 * SPACE
                             && match at {
@@ -2770,6 +2815,41 @@ pub(crate) fn resolve(
                     .map(|(.., t, _)| t - 0.5 * SPACE)
                     .fold(middle, f32::min)
             };
+            // A line continuing on a later system has no word to stay level with; it
+            // passes clear of the beams and tuplet brackets there, not through them.
+            let y = if word.is_none() {
+                let clear_of = |y: f32| {
+                    ink_obstacles
+                        .iter()
+                        .map(|&(r, l, h, t, b)| (r, l, h, t, b))
+                        .chain(
+                            tuplet_bounds
+                                .iter()
+                                .filter(|&&(_, s, ..)| s == staff)
+                                .map(|&(r, _, l, h, t, b)| (r, l, h, t, b)),
+                        )
+                        .filter(|&(r, l, h, t, b)| {
+                            r == row
+                                && h > start
+                                && l < x2
+                                && t < y + 0.3 * SPACE
+                                && b > y - 0.3 * SPACE
+                        })
+                        .map(|(.., t, b)| (t, b))
+                        .reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))
+                };
+                let mut y = y;
+                for _ in 0..8 {
+                    match clear_of(y) {
+                        Some((_, bottom)) if middle > staff_bottom => y = bottom + 0.5 * SPACE,
+                        Some((top, _)) if middle <= staff_bottom => y = top - 0.5 * SPACE,
+                        _ => break,
+                    }
+                }
+                y
+            } else {
+                y
+            };
             // Other words at that height ("cresc. sosten. - - -") come before the line;
             // one further on ends it.
             let mut end = x2;
@@ -2812,27 +2892,48 @@ pub(crate) fn resolve(
                 continue;
             }
             // The line stays level with its word; a stem hanging through that height
-            // (a lower voice's down-stem) interrupts it rather than being crossed.
-            let mut crossings: Vec<f32> = stems
+            // (a lower voice's down-stem) interrupts it rather than being crossed, as
+            // does a beam or tuplet bracket there.
+            let mut blocked: Vec<(f32, f32)> = stems
                 .iter()
                 .filter(|&&(r, s, x, top, bottom)| {
                     r == row && s == staff && x > start && x < end && top < y && bottom > y
                 })
-                .map(|&(.., x, _, _)| x)
+                // A flag hangs to the right of its stem.
+                .map(|&(.., x, _, _)| (x - 0.4 * SPACE, x + 1.2 * SPACE))
                 .collect();
-            crossings.sort_by(f32::total_cmp);
+            blocked.extend(
+                ink_obstacles
+                    .iter()
+                    .map(|&(r, l, h, t, b)| (r, l, h, t, b))
+                    .chain(
+                        tuplet_bounds
+                            .iter()
+                            .filter(|&&(_, s, ..)| s == staff)
+                            .map(|&(r, _, l, h, t, b)| (r, l, h, t, b)),
+                    )
+                    .filter(|&(r, l, h, t, b)| {
+                        r == row
+                            && h > start
+                            && l < end
+                            && t < y + 0.2 * SPACE
+                            && b > y - 0.2 * SPACE
+                    })
+                    .map(|(_, l, h, _, _)| (l - 0.4 * SPACE, h + 0.4 * SPACE)),
+            );
+            blocked.sort_by(|a, b| a.0.total_cmp(&b.0));
             let mut segments = Vec::new();
             let mut from = start;
-            for x in crossings {
-                if x - 0.4 * SPACE - from >= 0.5 * SPACE {
-                    segments.push((from, x - 0.4 * SPACE));
+            for (l, h) in blocked {
+                if l - from >= 0.5 * SPACE {
+                    segments.push((from, l.min(end)));
                 }
-                // A flag hangs to the right of its stem.
-                from = from.max(x + 1.2 * SPACE);
+                from = from.max(h);
             }
             if end - from >= 0.5 * SPACE {
                 segments.push((from, end));
             }
+            segments.retain(|&(a, b)| b - a >= 0.5 * SPACE);
             let attribute = |name: &str| line.attribute(name).unwrap_or_default();
             let moved: String = segments
                 .iter()
@@ -2851,7 +2952,32 @@ pub(crate) fn resolve(
         for &ink in &placed {
             // A mark resting on ink that moves with a gap, rather than on its staff or
             // the staff's own ink, moves with it: the gap grows to clear it instead.
-            let (row, staff, left, right, top, bottom) = ink;
+            let (row, staff, mut left, mut right, mut top, mut bottom) = ink;
+            // An analysis label in the gap between two staves does not share a line
+            // with the other staff's tuplet digits beside it, where "viio6 3" read as
+            // "viio63" (v56 print holdout, a Presto with Roman-numeral analysis): it
+            // reserves across them, so the gap stacks the label beyond the digits.
+            if analysis_ink.contains(&ink) {
+                let over = bottom <= tops[row][staff];
+                for &(r, s, l, h, t, b) in &tuplet_ink {
+                    let facing = if over {
+                        s + 1 == staff && t >= bottoms[row][s]
+                    } else {
+                        s == staff + 1 && b <= tops[row][s]
+                    };
+                    if r == row && facing && left < h + 2.0 * SPACE && right > l - 2.0 * SPACE {
+                        left = left.min(l);
+                        right = right.max(h);
+                        // It keeps its own height clear of its staff.
+                        if over {
+                            top = top.min(tops[row][staff] - CLEARANCE - (bottom - top));
+                        } else {
+                            bottom = bottom.max(bottoms[row][staff] + CLEARANCE + (bottom - top));
+                        }
+                    }
+                }
+            }
+            let ink = (row, staff, left, right, top, bottom);
             // Under its staff a mark rests on the ink above it; over it, on the ink below.
             let on_below = (top + bottom) / 2.0 < tops[row][staff];
             if let Some((u, f)) = resting_on_gap_ink(
