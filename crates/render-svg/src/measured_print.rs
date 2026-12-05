@@ -1055,7 +1055,13 @@ fn wrap_long_measure_texts(
         }
         let mut texts = Vec::with_capacity(measure.texts.len());
         for text in std::mem::take(&mut measure.texts) {
+            // Tempo words printed around the bar's metronome mark stay one line: the
+            // mark is drawn with them, and broken lines would print the words twice.
+            let carries_mark = text.style == TextStyle::Generic
+                && measure.metronome_mark.is_some()
+                && measure.tempo_text.as_deref() == Some(text.text.as_str());
             if !breakable(&text)
+                || carries_mark
                 || (!text.text.contains('\n') && width_u(&text.text)? <= MAX_MEASURE_TEXT_LINE_U)
             {
                 texts.push(text);

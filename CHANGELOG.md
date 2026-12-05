@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Measured print keeps tempo words that surround a metronome mark on one
+  line. Breaking a long tempo direction into lines lost the mark, which was
+  then drawn again with the same words (v73 print holdout).
+- Print parity: the v73 holdout cohort (24 inputs) failed gate 3: 54 pages
+  against Verovio 6.4.1's 67 with no input over Verovio, but one song printed
+  its tempo direction twice.
 - Print parity: from the v73 holdout, Acorde chooses the measures of each
   system from the paper width as Verovio does, instead of being held to 8
   measures per system (Verovio had no cap). Over the 1,170 development
