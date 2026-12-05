@@ -8416,6 +8416,28 @@ fn render_measure_text(
                 };
             }
         }
+        // Words below a sung staff never sit in the lyric lines, even in a gap
+        // between syllables: they read as part of the text. Set them under the
+        // last line instead.
+        if measured_print_active() && placement_below {
+            let lyric_band = resolved_annotations
+                .iter()
+                .filter(|placement| placement.resource_key.starts_with("lyric:"))
+                .map(|placement| {
+                    let top = placement.y_mm + placement.metrics.top_mm;
+                    (top, top + placement.metrics.height_mm)
+                })
+                .reduce(|(top, bottom), (other_top, other_bottom)| {
+                    (top.min(other_top), bottom.max(other_bottom))
+                });
+            if let Some((band_top, band_bottom)) = lyric_band {
+                let text_top = y - 0.78 * space * text_scale;
+                let text_bottom = y + 0.12 * space * text_scale;
+                if text_bottom > band_top && text_top < band_bottom {
+                    y = band_bottom + (0.78 * text_scale + 0.3) * space;
+                }
+            }
+        }
         let class = match styled.style {
             acorde_core::TextStyle::RehearsalMark => acorde_layout::GlyphCollisionClass::Critical,
             acorde_core::TextStyle::FiguredBass => acorde_layout::GlyphCollisionClass::Spacing,

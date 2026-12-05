@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Measured print sets words written below a sung staff under its last lyric
+  line: "a tempo" and "cresc." were placed in a gap between two syllables,
+  where they read as part of the lyrics (Chaminade, "L'absente", a v67 print
+  holdout failure).
+- Print parity: the v67 holdout cohort (24 inputs) failed gate 3: 60 pages
+  against Verovio 6.4.1's 70, but one song set directions among its lyrics.
 - Measured print closes lines up to 98 per cent of their measured minimum
   white when that alone saves a page: Chaminade's "Colette" took a sixth
   page, one third empty, because its last five bars overran one system by
