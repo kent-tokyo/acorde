@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Measured print ends a lyric extender before the voice's next syllable of
+  the verse even when a rest ends the melisma: a wide word centred on the
+  note after the rest reached back over the line (v72 print holdout).
+- Print parity: the v72 holdout cohort (24 inputs) failed gate 3: 60 pages
+  against Verovio 6.4.1's 63, but one song took 8 pages against 7 because
+  Acorde was held to 8 measures per system while Verovio set up to 10.
 - Measured print keeps text over or under a staff clear of that staff's drawn
   rests: in Grieg's Lyric Pieces op. 57 no. 2 a Roman-numeral label moved over
   the upper staff was set on a quarter rest raised over it (v71 print holdout

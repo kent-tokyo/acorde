@@ -7586,3 +7586,73 @@ fn an_analysis_label_clears_a_rest_raised_over_the_staff() {
     }
     assert!(checked > 0, "no label stands over a raised rest");
 }
+
+#[test]
+fn an_extender_ending_at_a_rest_stops_before_a_wide_next_word() {
+    // Synthetic reduction of the v72 holdout finding (a French song, "e, ___
+    // L'ombre"): a melisma ended at a rest, so its extender ran to just before
+    // the rest, but the next word, centred on the short note after the rest,
+    // reached back past the rest and the extender ran into it.
+    let sung = |pitch: &str, kind: &str, duration: u32, lyric: &str| {
+        let (step, octave) = pitch.split_at(1);
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>{duration}</duration><voice>1</voice><type>{kind}</type>{lyric}</note>"#
+        )
+    };
+    let word = |text: &str, extend: bool| {
+        let extend = if extend { "<extend/>" } else { "" };
+        format!(
+            r#"<lyric number="1"><syllabic>single</syllabic><text>{text}</text>{extend}</lyric>"#
+        )
+    };
+    let mut bars = String::new();
+    for number in 1..=4 {
+        let attributes = if number == 1 {
+            r#"<attributes><divisions>2</divisions><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"#
+        } else {
+            ""
+        };
+        bars += &format!(
+            r#"<measure number="{number}">{attributes}{}{}<note><rest/><duration>1</duration><voice>1</voice><type>eighth</type></note>{}{}</measure>"#,
+            sung("D5", "quarter", 2, &word("e,", true)),
+            sung("D5", "eighth", 1, ""),
+            sung("D5", "eighth", 1, &word("L'ombreuse", false)),
+            sung("D5", "quarter", 2, &word("chè", false)),
+        );
+    }
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{bars}</part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let mut checked = 0;
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        let words: Vec<_> = doc
+            .descendants()
+            .filter(|n| n.attribute("data-text") == Some("L'ombreuse"))
+            .map(outlined_text_box)
+            .collect();
+        for line in doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-lyric-extender"))
+        {
+            let value = |name: &str| -> f32 { line.attribute(name).unwrap().parse().unwrap() };
+            let (x1, x2) = (
+                value("x1") + translated_x(line),
+                value("x2") + translated_x(line),
+            );
+            let y = value("y1") + translated_y(line);
+            for &(left, right, top, bottom) in &words {
+                if x1 < right && y > top - 2.0 && y < bottom + 2.0 {
+                    checked += 1;
+                    assert!(
+                        x2 < left,
+                        "the extender {x1}-{x2} at {y} runs into the word at {left}-{right}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no extender stands before the wide word");
+}
