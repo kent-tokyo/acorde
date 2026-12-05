@@ -14,7 +14,8 @@ inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs e
 2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71 and v72 failed their frozen runs and are
 now development data. The v72 cohort (24 inputs, 2026-12-05) was run once and failed gate 3. All 24 inputs rendered in
 60 pages against Verovio 6.4.1's 63, but Coleridge-Taylor's "Oh, the Summer" took 8 pages against 7: Acorde was held to
-8 measures per system while Verovio set up to 10.
+8 measures per system while Verovio set up to 10. From v73 Acorde, like Verovio, chooses the measures of each system
+from the paper width (kent, 2026-12-05).
 See [the v72 protocol](../benchmarks/print/parity-holdout-protocol-v72.json) and
 [its evaluation](archive/print-parity-holdout-v72-evaluation.json); earlier failed runs are in
 [v71](archive/print-parity-holdout-v71-evaluation.json),

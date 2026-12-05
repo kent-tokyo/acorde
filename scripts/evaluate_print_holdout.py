@@ -15,6 +15,11 @@ import sys
 import compare_print_corpus as c
 from audit_print_musicxml import xml_events, score_events
 
+# Acorde chooses how many measures fit a system from the paper width, as Verovio
+# does: the cap only bounds print_mxl's search and no system reaches it (from v73;
+# v1-v72 held Acorde to 8 measures per system while Verovio had no cap).
+MEASURES_PER_SYSTEM = 64
+
 
 def sha(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
@@ -58,7 +63,7 @@ def main():
             if sha(source) != prepared["shared_input_sha256"]:
                 raise ValueError(f"prepared input changed: {source}")
             row.update(source=str(source), shared_input_sha256=sha(source),
-                       measures_per_system=8, acorde_print_strategy="measured", verovio_version="6.4.1")
+                       measures_per_system=MEASURES_PER_SYSTEM, acorde_print_strategy="measured", verovio_version="6.4.1")
             row["source_marks"] = c.expected_marks(c.source_root(source))
             try:
                 report = json.loads(c.run(audit_cli, "report", source).stdout)
@@ -72,7 +77,7 @@ def main():
             for engine in ("acorde", "verovio"):
                 try:
                     if engine == "acorde":
-                        log = c.run(printer, source, font, output / f"{name}-acorde.pdf", "8", "measured").stderr
+                        log = c.run(printer, source, font, output / f"{name}-acorde.pdf", str(MEASURES_PER_SYSTEM), "measured").stderr
                         (output / f"{name}-acorde.log").write_text(log)
                         c.run(native, source, font, output / f"{name}-native.json")
                     else:
