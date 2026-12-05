@@ -293,6 +293,8 @@ pub(crate) fn resolve(
     // Ottava marks wait for the slurs: (page, source range, placed above, owned boxes).
     type OwnedBox = (usize, usize, bool, f32, f32, f32, f32);
     let mut pending_ottavas: Vec<(usize, std::ops::Range<usize>, bool, Vec<OwnedBox>)> = Vec::new();
+    // Clef and key signature ink beside each staff: (row, staff, left, right, top, bottom).
+    let mut signature_ink: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
     // Tuplet digits and brackets as drawn: (row, staff, left, right, top, bottom).
     let mut tuplet_bounds: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
     for (page_index, svg) in pages.iter().enumerate() {
@@ -364,6 +366,18 @@ pub(crate) fn resolve(
                 });
             if let Some(row) = row {
                 ink_obstacles.push((row, xs.0, xs.1, ys.0, ys.1));
+                // A sharp rising over its staff is kept for an ottava or pedal hung
+                // in the gap above (below): it holds that ink too, below.
+                if let Some(staff) = (0..tops[row].len()).min_by(|&a, &b| {
+                    let distance = |s: usize| {
+                        (tops[row][s] - centre)
+                            .max(centre - bottoms[row][s])
+                            .max(0.0)
+                    };
+                    distance(a).total_cmp(&distance(b))
+                }) {
+                    signature_ink.push((row, staff, xs.0, xs.1, ys.0, ys.1));
+                }
             }
         }
         // Continued volta brackets are drawn outside their originating measure and can
@@ -1430,6 +1444,45 @@ pub(crate) fn resolve(
     // or a note on its side may rise past that lane: move the whole mark out
     // beyond them, then reserve it where it is drawn.
     let mut ottava_shifts: Vec<(usize, std::ops::Range<usize>, f32)> = Vec::new();
+    // A tuplet's digit later moves past the slurs over it (below), so the
+    // ottava keeps clear of it where it will stand, not where it is drawn now
+    // (Medtner, op. 35 no. 4, bar 75: an "8va" set on a "3" lifted over a slur).
+    let cleared_tuplets: Vec<(usize, usize, f32, f32, f32, f32)> = tuplet_bounds
+        .iter()
+        .map(|&(row, staff, left, right, top, bottom)| {
+            let under = (top + bottom) / 2.0 > (tops[row][staff] + bottoms[row][staff]) / 2.0;
+            let mut shift = 0.0_f32;
+            for _ in 0..=curves.len().min(256) {
+                let previous = shift;
+                for curve in curves
+                    .iter()
+                    .filter(|c| c.row == row && c.first_staff <= staff && staff <= c.last_staff)
+                {
+                    if let Some((t, b)) = curve.range(left - CLEARANCE, right + CLEARANCE)
+                        && top + shift - CLEARANCE < b
+                        && bottom + shift + CLEARANCE > t
+                    {
+                        shift = if under {
+                            b + CLEARANCE - top
+                        } else {
+                            t - CLEARANCE - bottom
+                        };
+                    }
+                }
+                if (shift - previous).abs() < 0.001 {
+                    break;
+                }
+            }
+            (
+                row,
+                staff,
+                left,
+                right,
+                top.min(top + shift),
+                bottom.max(bottom + shift),
+            )
+        })
+        .collect();
     // Ottavas already placed, so two starting together stay stacked.
     let mut placed: Vec<(usize, usize, usize, f32, f32, f32, f32)> = Vec::new();
     for (page_index, range, mark_above, owned) in pending_ottavas {
@@ -1479,7 +1532,7 @@ pub(crate) fn resolve(
                     .chain(
                         note_bounds
                             .iter()
-                            .chain(&tuplet_bounds)
+                            .chain(&cleared_tuplets)
                             .filter(|&&(r, s, l, h, ..)| {
                                 r == row
                                     && s == physical
@@ -1544,6 +1597,22 @@ pub(crate) fn resolve(
                 &bottoms,
                 (row, physical, left, right, top, bottom),
             );
+            // A clef or key signature on the staff across the gap must clear the
+            // mark too: a continued "8vb" ran through the sharps of the staff
+            // below once the gap closed on the line alone (Medtner, op. 35 no. 4,
+            // bar 116).
+            let across = if place_above {
+                physical.checked_sub(1)
+            } else {
+                Some(physical + 1).filter(|&s| s < refs.len())
+            };
+            if let Some(across) = across {
+                for &ink in signature_ink.iter().filter(|&&(r, s, l, h, ..)| {
+                    r == row && s == across && l < right + CLEARANCE && h > left - CLEARANCE
+                }) {
+                    reserve_ink(&mut upper_ink, &mut lower_ink, &tops, &bottoms, ink);
+                }
+            }
         }
         if dy.abs() > 0.001 {
             ottava_shifts.push((page_index, range, dy));
@@ -1571,6 +1640,38 @@ pub(crate) fn resolve(
         let mut analysis_ink: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
         // Placed expression words ("cresc.", "dim."), for the dashed lines that continue them.
         let mut words: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
+        // Fermatas, as drawn: (row, left, right, top, bottom). A tuplet's digit
+        // moves past one rather than through it (Liszt, Sonetto 123, bar 48: a
+        // fermata on a rest stood on the "6" of a group from the staff below).
+        let mut fermatas: Vec<(usize, f32, f32, f32, f32)> = Vec::new();
+        for mark in doc.descendants().filter(|n| {
+            n.attribute("data-print-articulation") == Some("true")
+                && n.descendants().any(|c| {
+                    c.attribute("class")
+                        .is_some_and(|c| c.contains("acorde-fermata"))
+                })
+        }) {
+            let Some(row) = mark
+                .attribute("data-measure")
+                .and_then(|v| v.parse::<usize>().ok())
+                .and_then(|m| row_for_measure.get(&m).copied())
+            else {
+                continue;
+            };
+            let value = |name: &str| {
+                mark.attribute(name)
+                    .and_then(|v| v.parse::<f32>().ok())
+                    .filter(|v| v.is_finite())
+            };
+            if let (Some(l), Some(r), Some(t), Some(b)) = (
+                value("data-print-left"),
+                value("data-print-right"),
+                value("data-print-top"),
+                value("data-print-bottom"),
+            ) {
+                fermatas.push((row, l, r, t, b));
+            }
+        }
         // Tuplet digits and brackets must clear the final slur curves, including
         // curves connecting the two staves of a keyboard part. Place these before
         // directions/hairpins so subsequent marks see their final ink bounds.
@@ -1638,6 +1739,7 @@ pub(crate) fn resolve(
             } else {
                 (tops[row][staff] - CLEARANCE - bottom).min(0.0)
             };
+            let mut past_fermata = false;
             for _ in 0..=curves.len().min(256) {
                 let previous = shift;
                 for curve in curves
@@ -1648,6 +1750,33 @@ pub(crate) fn resolve(
                         && top + shift - CLEARANCE < b
                         && bottom + shift + CLEARANCE > t
                     {
+                        shift = if under {
+                            b + CLEARANCE - top
+                        } else {
+                            t - CLEARANCE - bottom
+                        };
+                    }
+                }
+                // Past a fermata, the digit also keeps clear of the notes it then
+                // reaches.
+                let notes = note_bounds
+                    .iter()
+                    .filter(|_| past_fermata)
+                    .filter(|n| n.0 == row)
+                    .map(|&(_, _, l, r, t, b)| (row, l, r, t, b));
+                for (_, l, r, t, b) in fermatas
+                    .iter()
+                    .copied()
+                    .filter(|f| f.0 == row)
+                    .chain(notes)
+                    .collect::<Vec<_>>()
+                {
+                    if l < right + CLEARANCE
+                        && r > left - CLEARANCE
+                        && top + shift - CLEARANCE < b
+                        && bottom + shift + CLEARANCE > t
+                    {
+                        past_fermata = true;
                         shift = if under {
                             b + CLEARANCE - top
                         } else {

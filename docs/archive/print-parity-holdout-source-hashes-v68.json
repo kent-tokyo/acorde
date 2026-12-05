@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "a0f224b1ee7358c0a750fe8bc2789666bd66d8a38a278af501fac65e2fbcfcac",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "op35n04",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/medtner_tales/1d2e58ba8d329463829e45e75900af43be4256bf/MS3/op35n04.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c15bace59a211830268bb4508d2efe7b39b4e018",
+      "sha256": "f9bcab191d3199e4a9b69cf583079f9a73bffcbe3f1599b3041c06c94c64e65a",
+      "bytes": 1397660,
+      "local_path": "piano/op35n04.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op34n04",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/medtner_tales/1d2e58ba8d329463829e45e75900af43be4256bf/MS3/op34n04.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a2e9b7db3ddb122887eee5f6be1612958a3e75a7",
+      "sha256": "45b9f5c44c93a2dd0cb7061559e49382487d27ea3059816c536a8e39c7ab46e7",
+      "bytes": 969661,
+      "local_path": "piano/op34n04.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K012",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K012.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ffa63a9a1cd06abd317ba003fa326d0a5c9764a1",
+      "sha256": "39275f1401470021731e4e2a2706cfd6373c52dac25c81f2846913de85141dd1",
+      "bytes": 380581,
+      "local_path": "piano/K012.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K055",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K055.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e33d3602fb83124dbd7081a625ad60813c44ef45",
+      "sha256": "686ee3343fdea56d22f11a8236f760160c46b07cc899422dd01517572c786120",
+      "bytes": 326364,
+      "local_path": "piano/K055.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "160.04_Au_Bord_dUne_Source",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/160.04_Au_Bord_dUne_Source.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0e7a384f3c51cec07aaebf18d915aa768990c78e",
+      "sha256": "b85e252f1f06e8d982020113426fc40408872c74fc0e52e45065a9e2e383be92",
+      "bytes": 928006,
+      "local_path": "piano/160.04_Au_Bord_dUne_Source.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "161.06_Sonetto_123_del_Petrarca",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/f1cfd308adba5763aad3a18885eac48d42449fc4/MS3/161.06_Sonetto_123_del_Petrarca.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "77d29fe73fc07ab08e1100b7706f55d4c3c8488d",
+      "sha256": "38849cd7950edaeabbb4805dc76b26b7caa979e92b62f987e5a9878a4695a2d9",
+      "bytes": 722295,
+      "local_path": "piano/161.06_Sonetto_123_del_Petrarca.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5946872",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/_/Das_Rosenband%2C_D.280/lc5946872.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cac2ebc524ad961b61010ce231c64d8e811a8747",
+      "sha256": "a6798bffeae124d256acbd21d998baa215887126676739c2c5d19e7651d64c75",
+      "bytes": 6678,
+      "local_path": "vocal/lc5946872.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6663305",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Poldowski/_/Dans_une_musette/lc6663305.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "03a6907c0072195fa000c506c18923d2ccf66066",
+      "sha256": "a760d8c8f2d6503b83e750e2fcbadcb6a706e9cb371942b03df3bf482d9c9d6a",
+      "bytes": 13755,
+      "local_path": "vocal/lc6663305.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29421629",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/Le_No%C3%ABl_des_oiseaux/lc29421629.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "386804685143b7f97f66fbbd183abb1b59d40690",
+      "sha256": "2a18342cb217eed48fcdac109f278748b0499f9de619998a8f705aca0921161f",
+      "bytes": 30969,
+      "local_path": "vocal/lc29421629.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6629724",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hardelot%2C_Guy_d%E2%80%99/_/I_know_a_lovely_garden/lc6629724.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "99e32fe37fe754b2a49ceab0359a6b918e9514af",
+      "sha256": "16dfe362ee3e3e94e955a931836809fd2ba612b47be16a7dea881fbdee067f0e",
+      "bytes": 7635,
+      "local_path": "vocal/lc6629724.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4945676",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Wolf%2C_Hugo/Goethe-Lieder/40_Hoch_begl%C3%BCckt_in_deiner_Liebe/lc4945676.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f7c2c4615510acf260c687c1aa155f09b06573c7",
+      "sha256": "41d142f0859d3ef9ace71b3205fc7f5281c47370b440291599ecbae88c11a5bc",
+      "bytes": 18491,
+      "local_path": "vocal/lc4945676.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6592662",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Duchambge%2C_Pauline/_/Le_matelot/lc6592662.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "eaa792652f4e52578ba41e5daa81873c91e838de",
+      "sha256": "5cb008ce2dcd20b5a95e26e6c272a3450a2d3be19e67686470d9b384ac3c8dac",
+      "bytes": 6716,
+      "local_path": "vocal/lc6592662.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "165_O_Lamm_Gottes__unschuldig",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/165%20O%20Lamm%20Gottes%2C%20unschuldig.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "055e1bdebfa00132f6678c57b1d005898a33cf8d",
+      "sha256": "9ccac6f71da76d1a40de3c2a665d583d248d839478d21bd8919d68737b9360e1",
+      "bytes": 58248,
+      "local_path": "chamber/165_O_Lamm_Gottes__unschuldig.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "291_Nimm_von_uns__Herr__du_treuer_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/291%20Nimm%20von%20uns%2C%20Herr%2C%20du%20treuer%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d267c6e83f8f03e9efc1a02ddfb4eae5b74d39de",
+      "sha256": "965dfadccbb9cced1b6ff66bd6a3763f628431d49b82b4c1ab45ff54d004c318",
+      "bytes": 55639,
+      "local_path": "chamber/291_Nimm_von_uns__Herr__du_treuer_Gott.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "300_Ach_lieben_Christen__seid_getrost",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/300%20Ach%20lieben%20Christen%2C%20seid%20getrost.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ed7dc3a200525f69ae2939fad320178d5803a586",
+      "sha256": "3ee4c92e3806ad6c931938be5983066899af54029fd1e07948bd04883857abac",
+      "bytes": 48960,
+      "local_path": "chamber/300_Ach_lieben_Christen__seid_getrost.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "225_Gott__der_du_selber_bist_das_Licht",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/225%20Gott%2C%20der%20du%20selber%20bist%20das%20Licht.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b58d813ef15de6fd5a33ce4c73dfce1330717ad2",
+      "sha256": "729bdeab6e63c00e1ad94088d26cc4ac4fcab8d9529d8d5d587d396812cbe241",
+      "bytes": 49850,
+      "local_path": "chamber/225_Gott__der_du_selber_bist_das_Licht.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "205_Herr_Gott__dich_loben_wir",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/205%20Herr%20Gott%2C%20dich%20loben%20wir.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2cb9bdb2817ed883b68ec849ae238c3da5b5c551",
+      "sha256": "269261dd1ef0efb3ed29ef28eb47261bb2d1450bcbb0e33cf83a1ffd1798ccab",
+      "bytes": 258386,
+      "local_path": "chamber/205_Herr_Gott__dich_loben_wir.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "029_Freu_dich_sehr__o_meine_Seele",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/029%20Freu%20dich%20sehr%2C%20o%20meine%20Seele.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8638f7c2273bb57d1fe1f5b5a030672a611b3628",
+      "sha256": "e6c6c6fa97daf5a176211952abf383bf80c44935abd424af4bc6d5ca62aa7288",
+      "bytes": 51122,
+      "local_path": "chamber/029_Freu_dich_sehr__o_meine_Seele.mscx"
+    },
+    {
+      "group": "part",
+      "id": "118_In_dich_hab_ich_gehoffet__Herr",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/118%20In%20dich%20hab%20ich%20gehoffet%2C%20Herr.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7a09984792a5fea143397c8a3231de9338db7275",
+      "sha256": "e187f244363869c72a93ef481a3d1146884975c62468e5f6235895766942b14b",
+      "bytes": 49340,
+      "local_path": "part/118_In_dich_hab_ich_gehoffet__Herr.mscx"
+    },
+    {
+      "group": "part",
+      "id": "085_Wie_sch_n_leuchtet_der_Morgenstern",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/085%20Wie%20sch%C3%B6n%20leuchtet%20der%20Morgenstern.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ad79d3d8deb1fe4acdf0bd37d6f234f0ff1802d7",
+      "sha256": "ef96cf77b01ff97ff0d14cf67a980c3b4f661da294bc54386e2e05a2803055f1",
+      "bytes": 57149,
+      "local_path": "part/085_Wie_sch_n_leuchtet_der_Morgenstern.mscx"
+    },
+    {
+      "group": "part",
+      "id": "186_Ach_Gott__erh_r_mein_Seufzen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/186%20Ach%20Gott%2C%20erh%C3%B6r%20mein%20Seufzen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8e6c962112f484c5be9d33beedd217847f45af0f",
+      "sha256": "656925539d6e9003e013cdab6abac9bd914558657ef02dbf7102467a7074d32a",
+      "bytes": 53724,
+      "local_path": "part/186_Ach_Gott__erh_r_mein_Seufzen.mscx"
+    },
+    {
+      "group": "part",
+      "id": "345_Meines_Lebens_letzte_Zeit",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/345%20Meines%20Lebens%20letzte%20Zeit.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4effea49ee115b533a5d5e1c03f5f4eedf06f733",
+      "sha256": "07cc22c7fb46de552e58c2290b417abf7662efe513b6717d0840011af3c833a2",
+      "bytes": 70125,
+      "local_path": "part/345_Meines_Lebens_letzte_Zeit.mscx"
+    },
+    {
+      "group": "part",
+      "id": "197_Christ_ist_erstanden",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/197%20Christ%20ist%20erstanden.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "62d5c256f7b4e2120b09b1aeb20560bd5baa240d",
+      "sha256": "9243b27255262ff74cae301a5cd61ec8998a8dd8b2f4add2e2110bc282c8a59b",
+      "bytes": 151716,
+      "local_path": "part/197_Christ_ist_erstanden.mscx"
+    },
+    {
+      "group": "part",
+      "id": "145_Warum_betr_bst_du_dich__mein_Herz",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/145%20Warum%20betr%C3%BCbst%20du%20dich%2C%20mein%20Herz.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a56b9d80d1e40623a20cd461b5f86f0deb901f3c",
+      "sha256": "8b7d48bf4d30255549f77d9e672281788b41166aa7251465450290ba3b1cc1e7",
+      "bytes": 48292,
+      "local_path": "part/145_Warum_betr_bst_du_dich__mein_Herz.mscx"
+    }
+  ]
+}

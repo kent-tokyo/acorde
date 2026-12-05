@@ -66,6 +66,94 @@ fn articulation_at_notehead(articulation: &Articulation) -> bool {
     )
 }
 
+/// The top of the tuplet number drawn above the note's group, when the note sits
+/// under it. Mirrors the beamed-group number placement in `tuplets.rs` (clear of the
+/// highest stem tip, and in measured print no lower than just over the staff).
+#[allow(clippy::too_many_arguments)]
+fn tuplet_number_top_over(
+    voice: &[acorde_core::Note],
+    part: usize,
+    staff: usize,
+    measure_idx: usize,
+    voice_idx: usize,
+    note_idx: usize,
+    x: f32,
+    note_points: &HashMap<NoteKey, NotePoint>,
+    stem_tips: &HashMap<NoteKey, f32>,
+    staff_top_y: f32,
+    space: f32,
+) -> Option<f32> {
+    use acorde_core::TupletBoundary;
+    voice[note_idx].tuplet.as_ref()?;
+    let starts = |n: &acorde_core::Note| {
+        matches!(
+            n.tuplet_boundary,
+            Some(TupletBoundary::Start | TupletBoundary::StartStop)
+        )
+    };
+    let stops = |n: &acorde_core::Note| {
+        matches!(
+            n.tuplet_boundary,
+            Some(TupletBoundary::Stop | TupletBoundary::StartStop)
+        )
+    };
+    let mut first = note_idx;
+    while first > 0
+        && !starts(&voice[first])
+        && voice[first - 1].tuplet.is_some()
+        && !stops(&voice[first - 1])
+    {
+        first -= 1;
+    }
+    let mut last = note_idx;
+    while last + 1 < voice.len()
+        && !stops(&voice[last])
+        && voice[last + 1].tuplet.is_some()
+        && !starts(&voice[last + 1])
+    {
+        last += 1;
+    }
+    if first == last {
+        return None;
+    }
+    let display = voice[first].tuplet_display.as_ref();
+    if display.is_some_and(|d| d.number == acorde_core::TupletNumberDisplay::None) {
+        return None;
+    }
+    let points: Vec<_> = (first..=last)
+        .filter_map(|i| {
+            note_points
+                .get(&(part, staff, measure_idx, voice_idx, i))
+                .map(|&(px, py, up, _)| (i, px, py, up))
+        })
+        .collect();
+    let (&(_, x_first, ..), &(_, x_last, ..)) = (points.first()?, points.last()?);
+    let above = display.and_then(|d| d.above).unwrap_or_else(|| {
+        points
+            .iter()
+            .find(|&&(i, ..)| !voice[i].is_rest)
+            .is_some_and(|&(.., up)| up)
+    });
+    if !above || (x - (x_first + x_last) / 2.0).abs() > 1.2 * space {
+        return None;
+    }
+    let highest = points
+        .iter()
+        .map(|&(i, _, py, up)| {
+            stem_tips
+                .get(&(part, staff, measure_idx, voice_idx, i))
+                .copied()
+                .unwrap_or(if up && !voice[i].is_rest {
+                    py - 3.5 * space
+                } else {
+                    py - space
+                })
+        })
+        .fold(f32::INFINITY, f32::min);
+    let bottom = (highest - 0.8 * space).min(staff_top_y - 0.4 * space);
+    Some(bottom - 1.1 * space)
+}
+
 /// Render note-attached semantics through one constrained collision pass.
 ///
 /// Lyrics, dynamics and chord symbols sit on lines measured from the staff, not from each
@@ -374,6 +462,29 @@ pub(crate) fn render_measure_semantic_annotations(
                             true,
                             (band.top_y - 1.4 * space).min(note_top - space) - stack,
                         )
+                    };
+                    // A mark over a tuplet goes over its number too: a fermata on the
+                    // middle note of a beamed triplet was drawn through the "3".
+                    let y = if above
+                        && !articulation_at_notehead(articulation)
+                        && crate::render::measured_print_active()
+                    {
+                        tuplet_number_top_over(
+                            voice,
+                            part,
+                            staff,
+                            measure_idx,
+                            voice_idx,
+                            note_idx,
+                            x,
+                            note_points,
+                            stem_tips,
+                            band.top_y,
+                            space,
+                        )
+                        .map_or(y, |top| y.min(top - 0.8 * space - stack))
+                    } else {
+                        y
                     };
                     let at_notehead_above = above && articulation_at_notehead(articulation);
                     let stem_up = !above;
