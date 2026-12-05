@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Measured print spaces a verse line across every voice of its staff, so a
+  cue note's syllable stays on its verse line instead of dropping below the
+  last verse; a voice of hidden rests no longer pushes the sung voice aside;
+  and verse lines stand 2.9 staff spaces apart (was 3.1). Greger's "Min
+  Schatz is en Jäger" took two pages where Verovio sets one (v70 print
+  holdout failure).
+- Print parity: the v70 holdout cohort (24 inputs) failed gate 3: 63 pages
+  against Verovio 6.4.1's 78, but two songs took more pages than Verovio.
 - Measured print spaces each lyric verse by its own syllables, across the
   melisma notes between them, and lets a word direction wider than a sung bar
   run on over the next bars: "Rule, Britannia!" (six verses) took a fourth

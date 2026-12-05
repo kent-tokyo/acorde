@@ -7351,3 +7351,107 @@ fn a_direction_wider_than_its_bar_runs_on_over_the_next_bars() {
         measures[2].minimum_mm
     );
 }
+
+/// One 4/4 bar of four sung quarters (voice 1), with an optional voice 2 that
+/// holds only hidden rests around one cue sixteenth on the last sixteenth of
+/// beat two, carrying a verse 1 syllable unless the text is empty.
+fn cue_syllable_score(cue: Option<&str>) -> Score {
+    let sung = |text: &str| {
+        format!(
+            r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>{text}</text></lyric></note>"#
+        )
+    };
+    let hidden = |duration: u32| {
+        format!(
+            r#"<note print-object="no"><rest/><duration>{duration}</duration><voice>2</voice></note>"#
+        )
+    };
+    let mut body = ["Schatz", "ist", "Jäger", "min"].map(sung).concat();
+    if let Some(text) = cue {
+        body += r#"<backup><duration>16</duration></backup>"#;
+        body += &hidden(7);
+        let lyric = if text.is_empty() {
+            String::new()
+        } else {
+            format!(r#"<lyric number="1"><syllabic>single</syllabic><text>{text}</text></lyric>"#)
+        };
+        body += &format!(
+            r#"<note><cue/><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>16th</type><stem>down</stem>{lyric}</note>"#
+        );
+        body += &hidden(8);
+    }
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{body}</measure></part></score-partwise>"#
+    );
+    acorde_io::parse_musicxml(&xml).unwrap()
+}
+
+#[test]
+fn a_cue_note_syllable_stays_on_its_verse_line_clear_of_the_next_syllable() {
+    // Synthetic reduction of the v70 holdout finding (Greger, "Min Schatz is en
+    // Jäger"): a second voice of hidden rests and cue notes sang "un" just before
+    // the first voice's next syllable of the same verse. The bar was spaced for
+    // each voice's syllables alone, so "un" met that syllable and was set below
+    // the last verse, deepening the system.
+    let output = engrave_print_pages(
+        &cue_syllable_score(Some("un")),
+        &PrintConfig::default(),
+        FONT,
+    )
+    .unwrap();
+    let svg = output.pages.concat();
+    let doc = roxmltree::Document::parse(&svg).unwrap();
+    let text = |label: &str| {
+        let node = doc
+            .descendants()
+            .find(|n| n.attribute("data-text") == Some(label))
+            .unwrap_or_else(|| panic!("{label} is drawn"));
+        let advance: f32 = node
+            .attribute("data-text-advance")
+            .unwrap()
+            .parse()
+            .unwrap();
+        let matrix = node
+            .children()
+            .find_map(|n| n.attribute("transform"))
+            .unwrap();
+        let numbers: Vec<f32> = matrix
+            .trim_start_matches("matrix(")
+            .trim_end_matches(')')
+            .split_whitespace()
+            .map(|v| v.parse().unwrap())
+            .collect();
+        (numbers[4], numbers[4] + advance, numbers[5])
+    };
+    let (cue, next) = (text("un"), text("Jäger"));
+    assert!(
+        (cue.2 - next.2).abs() < 0.01,
+        "\"un\" is set at {} under a verse line at {}",
+        cue.2,
+        next.2
+    );
+    assert!(
+        cue.1 < next.0,
+        "\"un\" {cue:?} runs into \"Jäger\" {next:?}"
+    );
+}
+
+#[test]
+fn a_voice_of_hidden_rests_does_not_push_the_sung_voice_aside() {
+    // In the same song, the hidden rest standing in for the cue voice on the
+    // downbeat counted as a note beside the sung one, so the sung note was set
+    // aside to clear it and its bar grew. The cue sixteenth's own column still
+    // takes some room.
+    let width = |cue| {
+        engrave_print_pages(&cue_syllable_score(cue), &PrintConfig::default(), FONT)
+            .unwrap()
+            .measurements
+            .measures[0]
+            .minimum_mm
+    };
+    let (with_cue, without) = (width(Some("")), width(None));
+    assert!(
+        with_cue < without + 3.0,
+        "the bar with a cue voice needs {with_cue} mm against {without} mm"
+    );
+}

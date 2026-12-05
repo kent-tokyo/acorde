@@ -203,7 +203,7 @@ pub(crate) fn print_lyric_font_size_u() -> f32 {
 
 pub(crate) fn lyric_verse_spacing_u() -> f32 {
     if measured_print_active() {
-        3.1
+        2.9
     } else {
         LYRIC_VERSE_SPACING
     }
@@ -6831,7 +6831,7 @@ fn measured_columns(
                     let event: &mut (f64, f32, f32, usize, usize) = &mut events[index];
                     event.2 += grace_width + GRACE_NOTEHEAD_CLEARANCE_U;
                 }
-                lanes.push((lane, lyrics_cross_barline));
+                lanes.push((lane, lyrics_cross_barline, part_index, staff_index));
             }
         }
     }
@@ -6911,7 +6911,8 @@ fn measured_columns(
     let mut lane_minimums = vec![0.0_f32; onsets.len()];
     // Text in one lyric/annotation lane constrains the distance to the next event
     // in that voice, not the intervening piano notes on another staff.
-    for (lane, lyrics_cross_barline) in lanes {
+    for (lane, lyrics_cross_barline, _, _) in &lanes {
+        let lyrics_cross_barline = *lyrics_cross_barline;
         for (position, &(beat, note, _, maximum_offset, _)) in lane.iter().enumerate() {
             let Some(from) = onsets.iter().position(|onset| (*onset - beat).abs() < 1e-9) else {
                 continue;
@@ -6962,6 +6963,23 @@ fn measured_columns(
                     lane_minimums[i].max(needed * ((next - onsets[i]) / (end - beat)) as f32);
             }
         }
+    }
+    let mut verse_lines: std::collections::BTreeMap<(usize, usize), (Vec<_>, bool)> =
+        std::collections::BTreeMap::new();
+    for (lane, lyrics_cross_barline, part, staff) in &lanes {
+        let line = verse_lines
+            .entry((*part, *staff))
+            .or_insert_with(|| (Vec::new(), *lyrics_cross_barline));
+        line.1 &= *lyrics_cross_barline;
+        line.0.extend(
+            lane.iter()
+                .copied()
+                .filter(|&(_, note, _, _, _)| !below_lyrics(note).is_empty()),
+        );
+    }
+    for (lane, lyrics_cross_barline) in verse_lines.values_mut() {
+        lane.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let lyrics_cross_barline = *lyrics_cross_barline;
         // Each verse below the staff sets its own line, so a syllable only meets the
         // next syllable of its verse, wherever that falls: melisma notes between
         // them share the distance. Pairing the widest syllables of different verses
@@ -6970,7 +6988,10 @@ fn measured_columns(
         // verses under one melody) over a seventh system and a fourth page. A note
         // with a syllable never shares its column with another voice's note (text
         // rules out shared alignment), so its voice offset is the one it is drawn
-        // at, not a range.
+        // at, not a range. The verse line is shared by every voice of the staff:
+        // a cue note's "un" in verse 3 of Greger's "Min Schatz is en Jäger" (v70)
+        // met the next verse-3 syllable of the other voice and was set below the
+        // last verse.
         for (position, &(beat, note, _, _, offset)) in lane.iter().enumerate() {
             let Some(from) = onsets.iter().position(|onset| (*onset - beat).abs() < 1e-9) else {
                 continue;
@@ -6984,6 +7005,9 @@ fn measured_columns(
                 };
                 let next = lane.iter().skip(position + 1).find_map(
                     |&(next_beat, next, _, _, next_offset)| {
+                        if next_beat <= beat + 1e-9 {
+                            return None;
+                        }
                         below_lyrics(next)
                             .into_iter()
                             .find(|(v, _)| *v == verse)
@@ -9250,6 +9274,14 @@ fn voice_separation_u(
             }
             beat += note.beats();
         }
+    }
+    // An invisible rest (a voice's placeholder before its cue notes, as in
+    // Greger's "Min Schatz is en Jäger", v70) has no ink for a sung note to clear.
+    if notes
+        .iter()
+        .any(|note| note.lyric.is_some() || !note.additional_lyrics.is_empty())
+    {
+        notes.retain(|note| !(note.hidden && note.is_rest));
     }
     if allow_shared_alignment
         && notes.len() >= 2
