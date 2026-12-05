@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "f368f488871f7e26685714913b5a3abf7f9e879744155766029b70139681c348",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "wq55n04b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq55n04b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6af11be2fb05200270c1feb212d6793513fd2782",
+      "sha256": "fa8794699d9ac0a345fd87b0d6d043563516e29843af820fb59349e76d7bedc0",
+      "bytes": 277297,
+      "local_path": "piano/wq55n04b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq50n04a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq50n04a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "de45b422db5214641641b66a741feac5b9345cc3",
+      "sha256": "50da36804dff6ae6cdf71136e6768681488e6d5254656297d70eea69ea804631",
+      "bytes": 657760,
+      "local_path": "piano/wq50n04a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "15op13no3b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/15op13no3b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2ba48d8aa333a5f798bdb5fb2ede08848552d3b0",
+      "sha256": "a0cf1f350b2034c135ec7275b0ec316ea9a83eb3d22935fe88264bc90fc757df",
+      "bytes": 579921,
+      "local_path": "piano/15op13no3b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "27op26no3c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/27op26no3c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "000ca647dd932cc7489f90e03838a5aba9ec22a4",
+      "sha256": "4c36f0f890f89a4f276a9bd0aa2ffb5910679e0fac56c59b160d2fbfac51eeb5",
+      "bytes": 697631,
+      "local_path": "piano/27op26no3c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wa12op17no6a_Allegro",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa12op17no6a_Allegro.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2e5bb96c882246763db7c6a672045f68379cdfef",
+      "sha256": "c24213bfde006583ad870f471e0e1967b94d9923df26ce0ba9d1c5042df3a022",
+      "bytes": 582781,
+      "local_path": "piano/wa12op17no6a_Allegro.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wa10op17no4b_Presto_Assai",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa10op17no4b_Presto_Assai.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "e40dcc742896dce8deea67ee7c743eb4d0a273ef",
+      "sha256": "57227925bd0cf2e5a4b58099515fac15cb184860bda44a19066a28dc3cada52b",
+      "bytes": 212532,
+      "local_path": "piano/wa10op17no4b_Presto_Assai.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6629619",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hardelot%2C_Guy_d%E2%80%99/_/The_Dawn/lc6629619.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ce68522c4f5adbb58141194a3e6cc785634ff786",
+      "sha256": "04555c1b76a1ad779f89905562c768f64dcaba849f24f950080cbdb3a6fe2668",
+      "bytes": 7995,
+      "local_path": "vocal/lc6629619.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4999607",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/Plaintes_d%E2%80%99amour/lc4999607.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "727783725b4b78260e9481fca1a8cc3cfee52184",
+      "sha256": "045d20dbb467e3a83331677df2ef9312cbea552c1e6255e85b79716348859752",
+      "bytes": 14028,
+      "local_path": "vocal/lc4999607.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29585942",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bridge%2C_Frank/H.40/1_Lament/lc29585942.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9f89d87dae4a8c98cf2f1686873c9234cc89a6e9",
+      "sha256": "c1cb8b5450955e3ee0c6b478a48d4a2b462fba23a46d29830cc9ae7e89edb501",
+      "bytes": 19651,
+      "local_path": "vocal/lc29585942.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29233346",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Arne%2C_Thomas/_/Rule%2C_Britannia%21/lc29233346.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "863ed1293620ec6d67741e1c4709e1ca8d35fd74",
+      "sha256": "6a6ca0f5319d8737cddb1554aaf0d9c8c5dbb2fcc09ae5d74ad5fb44f1db4fb3",
+      "bytes": 17187,
+      "local_path": "vocal/lc29233346.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29589203",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/_/Auf_dem_Wasser_zu_singen%2C_D.774/lc29589203.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "94a8f3ed734cd5eac1bcb873d3286bbbdfb04e6a",
+      "sha256": "b250f7f5838c40f1339c2a0009b470c84ebdaabc44db4d0178ae7cb3ac234874",
+      "bytes": 21739,
+      "local_path": "vocal/lc29589203.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6626468",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Grandval%2C_Cl%C3%A9mence_de/_/Villanelle/lc6626468.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9bd317aa2873a38333d4b07a51e12eb3e0cd9bf3",
+      "sha256": "15666041ce6050ab69776ad0fa8b69ba463eeafd8c642df5219d9fa5410cb755",
+      "bytes": 25535,
+      "local_path": "vocal/lc6626468.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "054_Lobt_Gott__ihr_Christen_allzugleich",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/054%20Lobt%20Gott%2C%20ihr%20Christen%20allzugleich.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "94233bdab77f2a956f3596939c0a5b3835aa26fe",
+      "sha256": "f7ec204280594819565b26c59730b4e978db8b5d0645d4dfbf137e19c707eb5c",
+      "bytes": 40082,
+      "local_path": "chamber/054_Lobt_Gott__ihr_Christen_allzugleich.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "017_Erschienen_ist_der_herrliche_Tag",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/017%20Erschienen%20ist%20der%20herrliche%20Tag.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6fda42cce433cb9c05fe7f5e76e36ac5c193c21c",
+      "sha256": "a9e973f1a63f947de82905f011fec2c8fd0749edd962535c2c2683c4b68a2dab",
+      "bytes": 44707,
+      "local_path": "chamber/017_Erschienen_ist_der_herrliche_Tag.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "322_Wie_sch_n_leuchtet_der_Morgenstern",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/322%20Wie%20sch%C3%B6n%20leuchtet%20der%20Morgenstern.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ca3322909c999fbb84e3a06b4a9ed3c6c145778b",
+      "sha256": "ec91a8c1d8ca5f0ced6c871e44bb50b61898b30f93ea795f53cb63f8030f2b36",
+      "bytes": 58158,
+      "local_path": "chamber/322_Wie_sch_n_leuchtet_der_Morgenstern.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "365_O_Welt__sieh_hier_dein_Leben",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/365%20O%20Welt%2C%20sieh%20hier%20dein%20Leben.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6cbdd62c3439c3bb5569bffc531421ec4bcd4b8a",
+      "sha256": "26f56cbef538733dee90de4b67652406098cf93e0cf03283ad98c2fc56a1ea10",
+      "bytes": 54794,
+      "local_path": "chamber/365_O_Welt__sieh_hier_dein_Leben.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "019_Ich_hab_mein_Sach_Gott_heimgestellt",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/019%20Ich%20hab%20mein%20Sach%20Gott%20heimgestellt.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "04cedb7dcec03f08abde59e7c464c14e3008747a",
+      "sha256": "ec84c19503ed6fd7fcaca5a5c36159ba640db6d6a692bf35f9231c0a44795b83",
+      "bytes": 48172,
+      "local_path": "chamber/019_Ich_hab_mein_Sach_Gott_heimgestellt.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "199_Hilf__Gott__da__mirs_gelinge",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/199%20Hilf%2C%20Gott%2C%20da%C3%9F%20mirs%20gelinge.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cb47814713a791ea1d7265e46bb8a3d544299183",
+      "sha256": "7ead6b26f0a56ba913c2fa1b7421f2440d5d060c2775ff5a13067046f209dc70",
+      "bytes": 63365,
+      "local_path": "chamber/199_Hilf__Gott__da__mirs_gelinge.mscx"
+    },
+    {
+      "group": "part",
+      "id": "153_Alle_Menschen_m_ssen_sterben",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/153%20Alle%20Menschen%20m%C3%BCssen%20sterben.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c4f1710a887badf9bef968947723b393e893f923",
+      "sha256": "f5043f993b0eef925ca85b93ead32545736f8c50687ff18b336526d61265dfe3",
+      "bytes": 46512,
+      "local_path": "part/153_Alle_Menschen_m_ssen_sterben.mscx"
+    },
+    {
+      "group": "part",
+      "id": "202_O_wir_armen_S_nder",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/202%20O%20wir%20armen%20S%C3%BCnder.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d4de9bf99ab7fbfad138401d673d7f017640f207",
+      "sha256": "78e024b7997b172adf52997fdca757d5d0896ad2d682bab70cc5b04654676c75",
+      "bytes": 97716,
+      "local_path": "part/202_O_wir_armen_S_nder.mscx"
+    },
+    {
+      "group": "part",
+      "id": "294_Herr_Jesu_Christ__mein_s_Lebens_Licht",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/294%20Herr%20Jesu%20Christ%2C%20mein%27s%20Lebens%20Licht.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1394c90145d4e1222c97a69dbd9586859e486bd4",
+      "sha256": "c55d1d8937f00f290f5b4b0da32c07282331f7f24e3f5723f3f4eae244920a85",
+      "bytes": 40155,
+      "local_path": "part/294_Herr_Jesu_Christ__mein_s_Lebens_Licht.mscx"
+    },
+    {
+      "group": "part",
+      "id": "292_Was_Gott_tut__das_ist_wohlgetan",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/292%20Was%20Gott%20tut%2C%20das%20ist%20wohlgetan.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ba9417e52125fcaa43978f8329dcef8bd8fd2793",
+      "sha256": "5e20755aea7f9cd28311b1139aaec85b65e7f6a7b94058391a7c0b372b27a39a",
+      "bytes": 42074,
+      "local_path": "part/292_Was_Gott_tut__das_ist_wohlgetan.mscx"
+    },
+    {
+      "group": "part",
+      "id": "264_Jesu__meines_Herzens_Freud",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/264%20Jesu%2C%20meines%20Herzens%20Freud.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0c48249b5be104ece2daa2b4cee9cf7a3111256d",
+      "sha256": "9691a48650f49a811012345e69bab7e4411650bedde62fe0ff08895bb2b288ca",
+      "bytes": 51409,
+      "local_path": "part/264_Jesu__meines_Herzens_Freud.mscx"
+    },
+    {
+      "group": "part",
+      "id": "055_Christum_wir_sollen_loben_schon",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/055%20Christum%20wir%20sollen%20loben%20schon.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "73515cd1e516cdd551f690cf769e07f6734cc214",
+      "sha256": "d43ab87d77b281d0e61ecc210f8c70a0d90155ba9d94113160f39144c568f66b",
+      "bytes": 70576,
+      "local_path": "part/055_Christum_wir_sollen_loben_schon.mscx"
+    }
+  ]
+}
