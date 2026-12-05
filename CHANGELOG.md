@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print keeps text over or under a staff clear of that staff's drawn
+  rests: in Grieg's Lyric Pieces op. 57 no. 2 a Roman-numeral label moved over
+  the upper staff was set on a quarter rest raised over it (v71 print holdout
+  failure).
+- Print parity: the v71 holdout cohort (24 inputs) failed gate 3: 71 pages
+  against Verovio 6.4.1's 81 and no score took more pages, but one label was
+  set on a rest.
 - Measured print spaces a verse line across every voice of its staff, so a
   cue note's syllable stays on its verse line instead of dropping below the
   last verse; a voice of hidden rests no longer pushes the sung voice aside;
