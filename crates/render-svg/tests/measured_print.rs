@@ -7035,3 +7035,252 @@ fn a_word_below_a_sung_staff_stays_out_of_the_lyric_lines() {
         );
     }
 }
+
+/// The ink box (left, right, top, bottom) a measured-print group records, moved
+/// by the translations around it.
+fn print_box(node: roxmltree::Node<'_, '_>) -> (f32, f32, f32, f32) {
+    let value = |name: &str| node.attribute(name).unwrap().parse::<f32>().unwrap();
+    let (dx, dy) = (translated_x(node), translated_y(node));
+    (
+        value("data-print-left") + dx,
+        value("data-print-right") + dx,
+        value("data-print-top") + dy,
+        value("data-print-bottom") + dy,
+    )
+}
+
+fn boxes_overlap(a: (f32, f32, f32, f32), b: (f32, f32, f32, f32)) -> bool {
+    a.0 < b.1 && b.0 < a.1 && a.2 < b.3 && b.2 < a.3
+}
+
+#[test]
+fn a_fermata_in_a_tuplet_stands_clear_of_its_digit() {
+    // Liszt, Sonetto 123 (v68 print holdout), bar 14: a fermata over the middle
+    // note of a beamed triplet, stems up, was set on the "3" over the beam.
+    let note = |step: &str, fermata: bool| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>{}</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><stem>up</stem>{}<notations>{}{}</notations></note>"#,
+            if step == "B" { 5 } else { 6 },
+            match step {
+                "C" => "<beam number=\"1\">begin</beam>",
+                "B" => "<beam number=\"1\">end</beam>",
+                _ => "<beam number=\"1\">continue</beam>",
+            },
+            match step {
+                "C" => r#"<tuplet type="start" bracket="no"/>"#,
+                "B" => r#"<tuplet type="stop"/>"#,
+                _ => "",
+            },
+            if fermata { "<fermata/>" } else { "" },
+        )
+    };
+    let bars: String = (0..2)
+        .map(|bar| {
+            format!(
+                r#"<measure number="{}">{}{}{}{}<note><rest/><duration>6</duration><voice>1</voice><type>half</type></note></measure>"#,
+                bar + 1,
+                if bar == 0 {
+                    r#"<attributes><divisions>3</divisions><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"#
+                } else {
+                    ""
+                },
+                note("C", false),
+                note("D", true),
+                note("B", false),
+            )
+        })
+        .collect();
+    let (page, _, _) = engraved_page(&format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{bars}</part></score-partwise>"#
+    ));
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let digits: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("data-print-tuplet") == Some("true"))
+        .map(print_box)
+        .collect();
+    let fermatas: Vec<_> = doc
+        .descendants()
+        .filter(|n| {
+            n.attribute("data-print-articulation") == Some("true")
+                && n.descendants().any(|c| {
+                    c.attribute("class")
+                        .is_some_and(|c| c.contains("acorde-fermata"))
+                })
+        })
+        .map(print_box)
+        .collect();
+    assert_eq!((digits.len(), fermatas.len()), (2, 2));
+    for fermata in &fermatas {
+        for digit in &digits {
+            assert!(
+                !boxes_overlap(*fermata, *digit),
+                "fermata {fermata:?} is set on the tuplet digit {digit:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn an_ottava_clears_a_tuplet_digit_lifted_over_a_slur() {
+    // Medtner, op. 35 no. 4 (v68 print holdout), bar 75: the "3" of a triplet
+    // under a slur moved above the slur, onto the "8va" set over the beams.
+    let note = |step: &str, octave: u8, beam: &str, extra: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><stem>up</stem><beam number="1">{beam}</beam><notations>{extra}</notations></note>"#
+        )
+    };
+    let group = |first: &str, last: &str| {
+        [
+            note(
+                "E",
+                5,
+                "begin",
+                &format!(r#"<tuplet type="start" bracket="no"/>{first}"#),
+            ),
+            note("G", 5, "continue", ""),
+            note("C", 6, "end", &format!(r#"<tuplet type="stop"/>{last}"#)),
+        ]
+        .concat()
+    };
+    let bar = format!(
+        r#"<measure number="1"><attributes><divisions>3</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><octave-shift type="down" size="8"/></direction-type></direction>{}{}<direction placement="above"><direction-type><octave-shift type="stop" size="8"/></direction-type></direction></measure>"#,
+        group(r#"<slur type="start" placement="above"/>"#, ""),
+        group(r#"<slur type="stop"/>"#, ""),
+    );
+    let (page, _, _) = engraved_page(&format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{bar}</part></score-partwise>"#
+    ));
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let digits: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("data-print-tuplet") == Some("true"))
+        .map(print_box)
+        .collect();
+    assert_eq!(digits.len(), 2);
+    let label = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("8va"))
+        .map(outlined_text_box)
+        .expect("no ottava label");
+    let line = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-ottava"))
+        .flat_map(|n| n.descendants())
+        .find(|n| n.has_tag_name("line"))
+        .map(|n| {
+            let value = |name: &str| n.attribute(name).unwrap().parse::<f32>().unwrap();
+            let (dx, dy) = (translated_x(n), translated_y(n));
+            (
+                value("x1").min(value("x2")) + dx,
+                value("x1").max(value("x2")) + dx,
+                value("y1") + dy - 0.2,
+                value("y1") + dy + 0.2,
+            )
+        })
+        .expect("no ottava line");
+    for digit in &digits {
+        for mark in [label, line] {
+            assert!(
+                !boxes_overlap(mark, *digit),
+                "the ottava {mark:?} runs through the tuplet digit {digit:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn an_ottava_below_continuing_on_the_next_system_stays_off_the_staff_below() {
+    // Medtner, op. 35 no. 4 (v68 print holdout), bars 115-116: an "8vb" under the
+    // middle staff, continuing on the next system, was drawn through the staff
+    // below, and its continuation ran through that staff's key signature.
+    let bar = |number: usize| {
+        format!(
+            r#"<measure number="{number}">{}{}<note><rest/><duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><note><pitch><step>B</step><octave>1</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><note><pitch><step>B</step><octave>1</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><note><pitch><step>B</step><octave>1</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>{}<backup><duration>4</duration></backup><note><pitch><step>C</step><octave>1</octave></pitch><duration>4</duration><voice>2</voice><type>whole</type><staff>1</staff></note><backup><duration>4</duration></backup><note><rest/><duration>4</duration><voice>5</voice><type>whole</type><staff>2</staff></note></measure>"#,
+            if number == 1 {
+                r#"<attributes><divisions>1</divisions><key><fifths>4</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>F</sign><line>4</line></clef><clef number="2"><sign>G</sign><line>2</line></clef></attributes>"#
+            } else {
+                r#"<print new-system="yes"/>"#
+            },
+            match number {
+                1 =>
+                    r#"<direction placement="below"><direction-type><octave-shift type="up" size="8" default-y="-121.90"/></direction-type><staff>1</staff></direction>"#,
+                _ => "",
+            },
+            match number {
+                2 =>
+                    r#"<direction placement="below"><direction-type><octave-shift type="stop" size="8"/></direction-type><staff>1</staff></direction>"#,
+                _ => "",
+            },
+        )
+    };
+    let (page, staves, space) = engraved_page(&format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{}{}{}</part></score-partwise>"#,
+        bar(1),
+        bar(2),
+        bar(3),
+    ));
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    // Each system's lower staff top, by system.
+    let lower_tops: Vec<f32> = staves.iter().skip(1).step_by(2).map(|s| s[0]).collect();
+    assert!(lower_tops.len() >= 2, "expected two systems");
+    let mut marks: Vec<(f32, f32, f32, f32)> = Vec::new();
+    for mark in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-ottava"))
+    {
+        for line in mark.descendants().filter(|n| n.has_tag_name("line")) {
+            let value = |name: &str| line.attribute(name).unwrap().parse::<f32>().unwrap();
+            let (dx, dy) = (translated_x(line), translated_y(line));
+            marks.push((
+                value("x1").min(value("x2")) + dx,
+                value("x1").max(value("x2")) + dx,
+                value("y1") + dy - 0.2,
+                value("y1") + dy + 0.2,
+            ));
+        }
+        for label in mark
+            .descendants()
+            .filter(|n| n.attribute("data-text") == Some("8vb"))
+        {
+            marks.push(outlined_text_box(label));
+        }
+    }
+    assert!(marks.len() >= 3, "label, line and continuation: {marks:?}");
+    let sharps: Vec<(f32, f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-key-sig"))
+        .flat_map(|n| n.descendants())
+        .filter(|n| n.has_tag_name("path"))
+        .map(|path| {
+            let values = path_numbers(path.attribute("d").unwrap());
+            let (dx, dy) = (translated_x(path), translated_y(path));
+            let xs = values.iter().step_by(2);
+            let ys = values.iter().skip(1).step_by(2);
+            (
+                xs.clone().copied().fold(f32::INFINITY, f32::min) + dx,
+                xs.copied().fold(f32::NEG_INFINITY, f32::max) + dx,
+                ys.clone().copied().fold(f32::INFINITY, f32::min) + dy,
+                ys.copied().fold(f32::NEG_INFINITY, f32::max) + dy,
+            )
+        })
+        .collect();
+    assert!(!sharps.is_empty());
+    for mark in &marks {
+        let below = lower_tops
+            .iter()
+            .copied()
+            .filter(|top| *top > mark.3 - 4.0 * space)
+            .fold(f32::INFINITY, f32::min);
+        assert!(
+            mark.3 < below,
+            "the ottava {mark:?} reaches into the staff below (top {below})"
+        );
+        for sharp in &sharps {
+            assert!(
+                !boxes_overlap(*mark, *sharp),
+                "the ottava {mark:?} runs through the key signature {sharp:?}"
+            );
+        }
+    }
+}

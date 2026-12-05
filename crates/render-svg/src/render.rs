@@ -10054,11 +10054,46 @@ fn render_all_spans(
                 .get(&(span_index, row2))
                 .copied()
                 .unwrap_or_default();
+            // In measured print an ottava continuing on a later system clears
+            // the ink of its staff on each system, as within one system, and
+            // moves with that staff (Medtner, op. 35 no. 4, bars 115-116: an
+            // "8vb" hung from a low note was drawn through the staff below).
+            let labelled_staff = (measured_print_active()
+                && matches!(span, SpanMark::Ottava { .. }))
+            .then(|| spans::labelled_span_staff(score, span))
+            .flatten();
+            let anchored = |row: usize, left: f32, right: f32, y: f32| {
+                if labelled_staff.is_some() {
+                    spans::labelled_span_anchor(
+                        score,
+                        points,
+                        beam_tip_points,
+                        staff_bottoms,
+                        span,
+                        row,
+                        (left, right),
+                        y,
+                        space,
+                    )
+                } else {
+                    y
+                }
+            };
+            let start_y1 = anchored(
+                row1,
+                x1,
+                spans::label_extent_right(span, x1, row_edges[row1].1, space),
+                y1,
+            );
+            let end_y2 = anchored(row2, row_edges[row2].0, x2, y2);
+            if let Some(staff) = labelled_staff {
+                let _ = write!(body, r#"<g data-print-anchor-staff="{staff}">"#);
+            }
             render_span_segment(
                 body,
                 span,
                 x1,
-                hairpin_y(row1, x1, row_edges[row1].1, y1) + start_offset,
+                hairpin_y(row1, x1, row_edges[row1].1, start_y1) + start_offset,
                 up1,
                 slur_above,
                 row_edges[row1].1,
@@ -10066,11 +10101,19 @@ fn render_all_spans(
                 true,
                 (0.0, 1.0 / (row2 - row1 + 1) as f32),
             );
+            if labelled_staff.is_some() {
+                body.push_str("</g>");
+                let _ = write!(
+                    body,
+                    r#"<g data-print-anchor-staff="{}">"#,
+                    labelled_staff.unwrap_or_default()
+                );
+            }
             render_span_segment(
                 body,
                 span,
                 row_edges[row2].0,
-                hairpin_y(row2, row_edges[row2].0, x2, y2) + end_offset,
+                hairpin_y(row2, row_edges[row2].0, x2, end_y2) + end_offset,
                 up2,
                 slur_above,
                 x2,
@@ -10078,6 +10121,9 @@ fn render_all_spans(
                 false,
                 ((row2 - row1) as f32 / (row2 - row1 + 1) as f32, 1.0),
             );
+            if labelled_staff.is_some() {
+                body.push_str("</g>");
+            }
             for middle_row in row1.saturating_add(1)..row2 {
                 let y = y1 + row_tops[middle_row] - row_tops[row1];
                 render_span_segment(

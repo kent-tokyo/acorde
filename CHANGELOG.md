@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print keeps a fermata off a tuplet digit and an ottava off a
+  digit lifted over a slur, and a pedal or ottava continuing on a later
+  system now clears its staff's notes there and keeps clear of the key
+  signature of the staff below: an "8vb" was drawn through that staff
+  (Liszt, Sonetto 123; Medtner, op. 35 no. 4; v68 print holdout failures).
+- Print parity: the v68 holdout cohort (24 inputs) failed gate 3: 87 pages
+  against Verovio 6.4.1's 106, but two piano pieces set marks on one another.
 - Measured print sets words written below a sung staff under its last lyric
   line: "a tempo" and "cresc." were placed in a gap between two syllables,
   where they read as part of the lyrics (Chaminade, "L'absente", a v67 print
