@@ -6972,3 +6972,66 @@ fn lines_close_up_slightly_when_that_saves_a_page() {
     let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
     assert_eq!(output.pages.len(), 1);
 }
+
+#[test]
+fn a_word_below_a_sung_staff_stays_out_of_the_lyric_lines() {
+    // Chaminade, "L'absente" (v67 print holdout): "a tempo" and "cresc.", written
+    // below the voice, were set in a gap between two syllables of the first verse.
+    let note = |step: &str, duration: u32, kind: &str, first: &str, second: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>{duration}</duration><voice>1</voice><type>{kind}</type><lyric number="1"><syllabic>single</syllabic><text>{first}</text></lyric><lyric number="2"><syllabic>single</syllabic><text>{second}</text></lyric></note>"#
+        )
+    };
+    let mut voice = String::new();
+    let mut piano = String::new();
+    for bar in 0..4 {
+        let attributes = if bar == 0 {
+            r#"<attributes><divisions>2</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"#
+        } else {
+            r#"<print new-system="yes"/>"#
+        };
+        voice.push_str(&format!(
+            r#"<measure number="{}">{attributes}<direction placement="below"><direction-type><words>a tempo</words></direction-type></direction>{}{}{}</measure>"#,
+            bar + 1,
+            note("B", 2, "quarter", "dant", "care"),
+            note("A", 1, "eighth", "si", "less"),
+            note("B", 1, "eighth", "pres", "to"),
+        ));
+        piano.push_str(&format!(
+            r#"<measure number="{}">{attributes}<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure>"#,
+            bar + 1
+        ));
+    }
+    let (page, _, _) = engraved_page(&format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part><score-part id="P2"><part-name></part-name></score-part></part-list><part id="P1">{voice}</part><part id="P2">{piano}</part></score-partwise>"#
+    ));
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let lyrics: Vec<f32> = doc
+        .descendants()
+        .filter(|n| {
+            n.attribute("class")
+                .is_some_and(|class| class.contains("acorde-lyric"))
+                && n.attribute("data-text").is_some()
+        })
+        .map(outlined_text_baseline)
+        .collect();
+    assert!(!lyrics.is_empty(), "no lyrics found");
+    let words: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("data-text") == Some("a tempo"))
+        .map(|word| outlined_text_origin(word).1)
+        .collect();
+    assert_eq!(words.len(), 4);
+    for baseline in words {
+        // The lyric lines of the word's own system lie within a few lines of it.
+        let lowest = lyrics
+            .iter()
+            .copied()
+            .filter(|lyric| (lyric - baseline).abs() < 60.0)
+            .fold(f32::MIN, f32::max);
+        assert!(
+            baseline > lowest + 5.0,
+            "\"a tempo\" at {baseline} sits in the lyric lines (lowest at {lowest})"
+        );
+    }
+}
