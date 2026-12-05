@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Print parity: the v74 holdout cohort (24 inputs) failed gate 3: 62 pages
+  against Verovio 6.4.1's 69, but one song took 4 pages against 3, which
+  Verovio reached only by overlapping lyric syllables. From v75 a page that
+  Verovio saves only through its own collisions does not count against
+  Acorde.
 - Measured print keeps tempo words that surround a metronome mark on one
   line. Breaking a long tempo direction into lines lost the mark, which was
   then drawn again with the same words (v73 print holdout).
