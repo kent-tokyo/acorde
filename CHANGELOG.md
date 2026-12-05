@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Measured print spaces each lyric verse by its own syllables, across the
+  melisma notes between them, and lets a word direction wider than a sung bar
+  run on over the next bars: "Rule, Britannia!" (six verses) took a fourth
+  page where Verovio sets three (v69 print holdout failure).
+- Print parity: the v69 holdout cohort (24 inputs) failed gate 3: 72 pages
+  against Verovio 6.4.1's 82, but one song took more pages than Verovio.
 - Measured print keeps a fermata off a tuplet digit and an ottava off a
   digit lifted over a slur, and a pedal or ottava continuing on a later
   system now clears its staff's notes there and keeps clear of the key

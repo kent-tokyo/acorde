@@ -7284,3 +7284,70 @@ fn an_ottava_below_continuing_on_the_next_system_stays_off_the_staff_below() {
         }
     }
 }
+
+#[test]
+fn verses_are_spaced_by_their_own_syllables_not_each_others() {
+    // Synthetic reduction of the v69 holdout finding (Arne, "Rule, Britannia!",
+    // six verses under one melody): the widest syllable after a note was paired
+    // with the widest syllable at that note, though they belonged to different
+    // verses and never met, and the song took a fourth page.
+    let verse_two = |text: &str| -> acorde_core::VerseLyric {
+        serde_json::from_value(serde_json::json!({
+            "verse":2,"lyric":{"text":text,"syllabic":"single","extend":false}
+        }))
+        .unwrap()
+    };
+    let width = |crossing: bool| {
+        let mut score = vocal_score("Wonderful", 1);
+        for (index, note) in score.parts[0].staves[0].measures[0].voices[0]
+            .iter_mut()
+            .enumerate()
+        {
+            // Verse 1 alternates a long and a short syllable and verse 2 the
+            // other way round, so each verse line sets long beside short.
+            if crossing {
+                let (one, two) = if index % 2 == 0 {
+                    ("Wonderful", "la")
+                } else {
+                    ("la", "Wonderful")
+                };
+                note.lyric.as_mut().unwrap().text = one.into();
+                note.additional_lyrics.push(verse_two(two));
+            }
+        }
+        engrave_print_pages(&score, &PrintConfig::default(), FONT)
+            .unwrap()
+            .measurements
+            .measures[0]
+            .minimum_mm
+    };
+    // Pairing across verses set every neighbour as two long syllables, as wide as
+    // one verse of long syllables only.
+    let (crossing, long) = (width(true), width(false));
+    assert!(
+        crossing < long * 0.85,
+        "crossing verses need {crossing} mm against {long} mm for long syllables only"
+    );
+}
+
+#[test]
+fn a_direction_wider_than_its_bar_runs_on_over_the_next_bars() {
+    // Synthetic reduction of the v69 holdout finding (Arne, "Rule, Britannia!"):
+    // "Chorus to be sung after each verse" over the chorus's first bar widened
+    // that bar to the text's width rather than running on over the next bars.
+    let mut score = vocal_score("song", 5);
+    score.parts[0].staves[0].measures[1].texts.push(
+        serde_json::from_value(serde_json::json!({
+            "style":"Expression", "text":"Chorus to be sung after each verse", "placement":"above"
+        }))
+        .unwrap(),
+    );
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let measures = &output.measurements.measures;
+    assert!(
+        measures[1].minimum_mm < measures[2].minimum_mm * 1.2,
+        "the bar under the words is {} mm against {} mm",
+        measures[1].minimum_mm,
+        measures[2].minimum_mm
+    );
+}

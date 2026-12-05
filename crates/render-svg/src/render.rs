@@ -6803,7 +6803,7 @@ fn measured_columns(
                         // adjacent syllables cannot be pushed onto different lines.
                         let minimum_offset = authored_offset + voice_offset.min(0.0);
                         let maximum_offset = authored_offset + voice_offset.max(0.0);
-                        lane.push((beat, note, minimum_offset, maximum_offset));
+                        lane.push((beat, note, minimum_offset, maximum_offset, offset));
                         if beat < 1e-9 {
                             let lyric =
                                 note_below_lyric_text_u(note).filter(|_| lyrics_cross_barline);
@@ -6912,12 +6912,12 @@ fn measured_columns(
     // Text in one lyric/annotation lane constrains the distance to the next event
     // in that voice, not the intervening piano notes on another staff.
     for (lane, lyrics_cross_barline) in lanes {
-        for (position, &(beat, note, _, maximum_offset)) in lane.iter().enumerate() {
+        for (position, &(beat, note, _, maximum_offset, _)) in lane.iter().enumerate() {
             let Some(from) = onsets.iter().position(|onset| (*onset - beat).abs() < 1e-9) else {
                 continue;
             };
             let (end, needed) = match lane.get(position + 1) {
-                Some(&(next_beat, next, next_minimum_offset, _)) => (
+                Some(&(next_beat, next, next_minimum_offset, _, _)) => (
                     next_beat,
                     [true, false]
                         .into_iter()
@@ -6960,6 +6960,64 @@ fn measured_columns(
                 let next = onsets.get(i + 1).copied().unwrap_or(total_beats).min(end);
                 lane_minimums[i] =
                     lane_minimums[i].max(needed * ((next - onsets[i]) / (end - beat)) as f32);
+            }
+        }
+        // Each verse below the staff sets its own line, so a syllable only meets the
+        // next syllable of its verse, wherever that falls: melisma notes between
+        // them share the distance. Pairing the widest syllables of different verses
+        // note by note, and holding a syllable's room before the next note even when
+        // a melisma follows, spread "Rule, Britannia!" (v69 print holdout, six
+        // verses under one melody) over a seventh system and a fourth page. A note
+        // with a syllable never shares its column with another voice's note (text
+        // rules out shared alignment), so its voice offset is the one it is drawn
+        // at, not a range.
+        for (position, &(beat, note, _, _, offset)) in lane.iter().enumerate() {
+            let Some(from) = onsets.iter().position(|onset| (*onset - beat).abs() < 1e-9) else {
+                continue;
+            };
+            for (verse, lyric) in below_lyrics(note) {
+                let width = lyric_width_u(&lyric.text) - LYRIC_WIDTH_PADDING_U;
+                let gap = if matches!(lyric.syllabic.as_str(), "begin" | "middle") {
+                    LYRIC_HYPHEN_GAP_U
+                } else {
+                    LYRIC_WORD_GAP_U
+                };
+                let next = lane.iter().skip(position + 1).find_map(
+                    |&(next_beat, next, _, _, next_offset)| {
+                        below_lyrics(next)
+                            .into_iter()
+                            .find(|(v, _)| *v == verse)
+                            .map(|(_, l)| (next_beat, l, next_offset))
+                    },
+                );
+                let (end, needed) = match next {
+                    Some((next_beat, next_lyric, next_offset)) => (
+                        next_beat,
+                        (width + lyric_width_u(&next_lyric.text) - LYRIC_WIDTH_PADDING_U) / 2.0
+                            + gap
+                            + offset
+                            - next_offset,
+                    ),
+                    None if lyrics_cross_barline => (
+                        total_beats,
+                        width / 2.0 + gap / 2.0 - MEASURE_PAD_U + offset,
+                    ),
+                    None => (
+                        total_beats,
+                        (width + LYRIC_WIDTH_PADDING_U) / 2.0 + 0.5 + offset,
+                    ),
+                };
+                if end <= beat {
+                    continue;
+                }
+                for i in from..onsets.len() {
+                    if onsets[i] >= end - 1e-9 {
+                        break;
+                    }
+                    let next = onsets.get(i + 1).copied().unwrap_or(total_beats).min(end);
+                    lane_minimums[i] =
+                        lane_minimums[i].max(needed * ((next - onsets[i]) / (end - beat)) as f32);
+                }
             }
         }
     }
@@ -7078,8 +7136,11 @@ pub(crate) fn measured_measure_spacing_u(
     // still reserve their real width in their own bar.
     // A word direction more than twice as wide as its bar's notes (Liszt's "(La
     // Biondina in Gondoletta) CANZONE del Cavaliere PERUCHINI" over a bar of rests,
-    // v53) runs on over the next four bars, whose own words stack clear of it, so
-    // the bar reserves only what those bars' widths cannot hold.
+    // v53), or in a sung bar wider than them ("Chorus to be sung after each verse"
+    // over the first bar of Arne's chorus, v69), runs on over the next four bars,
+    // whose own words stack clear of it, so the bar reserves only what those bars'
+    // widths cannot hold. Instrumental bars keep the wider threshold: running on
+    // there reshuffled the systems of Liszt's piano pieces into more pages.
     const RUN_ON_BARS: usize = 4;
     // Short labels (dynamics words, analysis symbols) keep their own bar.
     const RUN_ON_MIN_TEXT_U: f32 = 20.0;
@@ -7109,6 +7170,13 @@ pub(crate) fn measured_measure_spacing_u(
             total
         })
     };
+    let sung = score
+        .parts
+        .iter()
+        .flat_map(|p| &p.staves)
+        .filter_map(|staff| staff.measures.get(measure))
+        .flat_map(|bar| bar.voices.iter().flatten())
+        .any(|note| note.lyric.is_some() || !note.additional_lyrics.is_empty());
     let mut direction = 0.0_f32;
     for (index, staff) in score.parts.iter().flat_map(|p| &p.staves).enumerate() {
         let Some(bar) = staff.measures.get(measure) else {
@@ -7127,7 +7195,7 @@ pub(crate) fn measured_measure_spacing_u(
             }
             let mut width = measure_text_width_u(&text.text) * 3.0 + 2.0 * MEASURE_PAD_U;
             if matches!(text.style, TextStyle::Generic | TextStyle::Expression)
-                && width > (2.0 * natural_u).max(RUN_ON_MIN_TEXT_U)
+                && width > (if sung { 1.0 } else { 2.0 } * natural_u).max(RUN_ON_MIN_TEXT_U)
             {
                 width = (width - following_width_u()).max(natural_u);
             }
@@ -9486,7 +9554,8 @@ fn measured_lane_gap_u(left: &Note, right: &Note, above: bool) -> f32 {
     if left_text.is_some() && right_other > 0.0 {
         needed = needed.max((padded(left_text) + right_other) / 2.0 + 0.18);
     }
-    if left_text.is_some() || right_text.is_some() {
+    // Syllables below the staff are spaced verse by verse in `measured_columns`.
+    if above && (left_text.is_some() || right_text.is_some()) {
         let continues = lyrics(left, above)
             .iter()
             .any(|lyric| matches!(lyric.syllabic.as_str(), "begin" | "middle"));
@@ -9595,6 +9664,20 @@ fn reserve_annotation_lane(
 /// host typography may still choose a wider font or apply a different shaping policy.
 fn note_annotation_width_u(note: &Note) -> f32 {
     note_annotation_width_inner_u(note, true)
+}
+
+/// The syllables a note sets below the staff, with their verse numbers.
+fn below_lyrics(note: &Note) -> Vec<(u8, &acorde_core::Lyric)> {
+    note.lyric
+        .iter()
+        .map(|lyric| (1, lyric))
+        .chain(
+            note.additional_lyrics
+                .iter()
+                .map(|entry| (entry.verse, &entry.lyric)),
+        )
+        .filter(|(_, lyric)| lyric.placement_above != Some(true))
+        .collect()
 }
 
 /// Glyph width (u, without padding) of a note's widest syllable set below the staff, and
