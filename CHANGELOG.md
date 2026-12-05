@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Print parity: from the v73 holdout, Acorde chooses the measures of each
+  system from the paper width as Verovio does, instead of being held to 8
+  measures per system (Verovio had no cap). Over the 1,170 development
+  inputs this takes 4,350 pages instead of 4,486.
 - Measured print ends a lyric extender before the voice's next syllable of
   the verse even when a rest ends the melisma: a wide word centred on the
   note after the rest reached back over the line (v72 print holdout).

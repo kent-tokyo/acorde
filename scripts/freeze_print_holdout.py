@@ -34,7 +34,7 @@ freeze = {
     "native_cli_audit_tool": {"path": str(target / "release/acorde"), "sha256": sha(target / "release/acorde")},
     "verovio": "6.4.1",
     "staff_space_mm": 1.8,
-    "matched_measures_per_system_cap": 8,
+    "measures_per_system_cap": 64,
     "musescore": {"version": version, "binary": str(MSCORE), "binary_sha256": sha(MSCORE)},
     "holdout_status": "unopened",
 }
