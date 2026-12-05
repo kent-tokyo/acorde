@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "312565172c5406d8855bc0ca365fe2abc068b4383dc49effcd3b79c92c668bb7",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "wq50n05b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq50n05b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8cbf44eb9accb193e31622cd12b8377347564a9e",
+      "sha256": "f0e99c4220d257829b6ca94b595116f3d9ed4fcb44058ad00026333ddb2316ec",
+      "bytes": 201683,
+      "local_path": "piano/wq50n05b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq56n02b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq56n02b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2224358ceb4ac230ba18d768be096d23a1523f12",
+      "sha256": "850c9b6863957a5d54c5796f4c90db10b46e6f9acb2f4308649bba9058bb30c5",
+      "bytes": 108995,
+      "local_path": "piano/wq56n02b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "17-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/17-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c62551ff7dd76e9b90979dcf09c37d493a369938",
+      "sha256": "b60d14ffd98e4e84472786ff603ea7169c378d990eca0d4815dc4d151cd64f6d",
+      "bytes": 1562475,
+      "local_path": "piano/17-3.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "23-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/23-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d1180ac7134ba6c4f9a8e4f40e89227cb96c3751",
+      "sha256": "29a937664dbcd22ab69a6c1e3e6143b35068ba5f32d0d355479f5901ce56995b",
+      "bytes": 580733,
+      "local_path": "piano/23-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op57n02",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op57n02.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "111ff3c92dd279c31228a8569c9e2798fbb9cb99",
+      "sha256": "8b07e581e0123e9a1a08d3197b60247904a96a7f96df65360971596a852651a2",
+      "bytes": 677836,
+      "local_path": "piano/op57n02.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op68n03",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op68n03.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "db7f89619c40cb6c58dc73b2133af1e732cb3131",
+      "sha256": "67af776967892f46669adee58df23ced2ce16644515950c2c450705d1faecca6",
+      "bytes": 402709,
+      "local_path": "piano/op68n03.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6583907",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Abrams%2C_Harriett/_/Crazy_Jane/lc6583907.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c65ae5e6935eaad12223aafe6a07262165549cf6",
+      "sha256": "cf40c19ebe656cb68c673912cacf9d6aa9608bbe94bef8980fae9e21eeda0bc8",
+      "bytes": 10513,
+      "local_path": "vocal/lc6583907.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6180725",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/_/An_die_Musik%2C_D.547/lc6180725.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "67323f127c81d94814f0ac125de37660946388a1",
+      "sha256": "4c7b0331cb2785ccbd0779be5396bb2faafef2e8a47f8e0aec96e0cb8ccd4984",
+      "bytes": 6498,
+      "local_path": "vocal/lc6180725.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6589315",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Browne%2C_Augusta/_/The_Song_of_the_Skylark/lc6589315.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0c468e418bceef65dba67cf77acb71da68b9f189",
+      "sha256": "504e35bc69e85eab6117ede6f95cbb3dac3bab8ca8517e95311d063e96e82244",
+      "bytes": 9785,
+      "local_path": "vocal/lc6589315.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6986302",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Satie%2C_Erik/_/Je_te_veux/lc6986302.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a236eb20a23d9c466d1d2a5dad2dbf3cbe993344",
+      "sha256": "4de02a1d2640164e495392d6b00ea8407753b4edb833a102fbc4e0553eca0f25",
+      "bytes": 15509,
+      "local_path": "vocal/lc6986302.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6574450",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Viardot%2C_Pauline/_/D%C3%A9sespoir%2C_VWV_1138/lc6574450.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ba7efb58178edb7d62d258f9657249300a3bd301",
+      "sha256": "59b2a1bbb2bda307ec9cb7bd38390f8e8229b0deeb39d0b895b9c454cc052b03",
+      "bytes": 16155,
+      "local_path": "vocal/lc6574450.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6484163",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cowen%2C_Frederic_Hymen/_/Past_and_Future/lc6484163.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3c9bdfa14cdf01edd8fe41e787fd40682c3bae7a",
+      "sha256": "57979bd2fc7de527bc3c9b63169928c8a52f4c3f43669ca6409252bc3fbdaa60",
+      "bytes": 12729,
+      "local_path": "vocal/lc6484163.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "086_Du__o_sch_nes_Weltgeb_ude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/086%20Du%2C%20o%20sch%C3%B6nes%20Weltgeb%C3%A4ude.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5a96f80827ed14603f983d28ca0b916428a019c5",
+      "sha256": "ea65abbc719c154852f16e7ed4ec25f92491c5da15f5c74b834a5aec3d89b9d2",
+      "bytes": 44566,
+      "local_path": "chamber/086_Du__o_sch_nes_Weltgeb_ude.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "109_Singen_wir_aus_Herzens_Grund",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/109%20Singen%20wir%20aus%20Herzens%20Grund.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b6b680ca7f02eb6ebf9985bae7ddab0d114b2335",
+      "sha256": "6a5538f1072c8749b64689a49bb1c535b043c4657e2cf6e60762377a33bd737f",
+      "bytes": 69552,
+      "local_path": "chamber/109_Singen_wir_aus_Herzens_Grund.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "266_Herr_Jesu_Christ__du_h_chstes_Gut",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/266%20Herr%20Jesu%20Christ%2C%20du%20h%C3%B6chstes%20Gut.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6a3470f21de4e51325bb4b65ae41d6f989e66386",
+      "sha256": "3bb0a9d6d7e17a683232397ad03f835c952dacb17eb2830ab6b35de78345b98e",
+      "bytes": 48811,
+      "local_path": "chamber/266_Herr_Jesu_Christ__du_h_chstes_Gut.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "315_Christus__der_ist_mein_Leben",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/315%20Christus%2C%20der%20ist%20mein%20Leben.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6ce53cd60a9763fe20327826e2b88ca08f1ce7a3",
+      "sha256": "3baf17ef1795f62a8da2e372fedaf5364be77ed84af9cbda6655e24e360d9cea",
+      "bytes": 45087,
+      "local_path": "chamber/315_Christus__der_ist_mein_Leben.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "010_Aus_tiefer_Not_schrei_ich_zu_dir",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/010%20Aus%20tiefer%20Not%20schrei%20ich%20zu%20dir.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f793d50fed06e32ca3268658abc972225421a9ea",
+      "sha256": "63e28afd9db0e34b788eca25216248b1afc0c3f8f4de09c7c0f668ed18b80162",
+      "bytes": 44280,
+      "local_path": "chamber/010_Aus_tiefer_Not_schrei_ich_zu_dir.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "223_Ich_dank_dir__Gott__f_r_deine_Wohltat",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/223%20Ich%20dank%20dir%2C%20Gott%2C%20f%C3%BCr%20deine%20Wohltat.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1946c49b07fe2998657a078c425860ca95371ba0",
+      "sha256": "47662fdf79d8a7e14bed7ffc0d45c4c49e29e184da94b11a36064ea7494e9281",
+      "bytes": 70571,
+      "local_path": "chamber/223_Ich_dank_dir__Gott__f_r_deine_Wohltat.mscx"
+    },
+    {
+      "group": "part",
+      "id": "293_Herr_Jesu_Christ__du_h_chstes_Gut",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/293%20Herr%20Jesu%20Christ%2C%20du%20h%C3%B6chstes%20Gut.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f2672d7608c4b68a4ebdb94958fc8fe8e4e1cd8f",
+      "sha256": "9d33757f27d4f6ba82bd40c6bb9e098d7ac8ad92e2e45941ecf01647e83c7288",
+      "bytes": 50234,
+      "local_path": "part/293_Herr_Jesu_Christ__du_h_chstes_Gut.mscx"
+    },
+    {
+      "group": "part",
+      "id": "332_Es_woll_uns_Gott_gen_dig_sein",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/332%20Es%20woll%20uns%20Gott%20gen%C3%A4dig%20sein.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d353a4370246d59386a96bfa49989ede4161773c",
+      "sha256": "ca03efdaa898ce6a06563c22836838f9016631f08fa1c6a172b493fccae6236c",
+      "bytes": 70857,
+      "local_path": "part/332_Es_woll_uns_Gott_gen_dig_sein.mscx"
+    },
+    {
+      "group": "part",
+      "id": "146_Wer_nur_den_lieben_Got_l__t_walten",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/146%20Wer%20nur%20den%20lieben%20Got%20l%C3%A4%C3%9Ft%20walten.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "dbd34218b48d3f6ea087c57cd74480ea0112008e",
+      "sha256": "94b1364dd6a1bb5fe10f0a04af9dfdd5c7bc2c5802c9c97d044eea3803dfff45",
+      "bytes": 43831,
+      "local_path": "part/146_Wer_nur_den_lieben_Got_l__t_walten.mscx"
+    },
+    {
+      "group": "part",
+      "id": "084_O_Gott__du_frommer_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/084%20O%20Gott%2C%20du%20frommer%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "dd02950692b2a761e67193b9f0bcff1554ec27f9",
+      "sha256": "1f712d491aae8d2314bbe7063f3d41826f31691f540fa61c32195e06f4f63ec9",
+      "bytes": 57630,
+      "local_path": "part/084_O_Gott__du_frommer_Gott.mscx"
+    },
+    {
+      "group": "part",
+      "id": "144_Wer_in_dem_Schutz_des_H_chsten_ist",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/144%20Wer%20in%20dem%20Schutz%20des%20H%C3%B6chsten%20ist.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0ca518aee6ac455565f195d00f66b56ea5b35a22",
+      "sha256": "5c065a47a84eec74ad2aa66196b6d99695a79c7cf306ea6ba8c0f3e4d4a8bee5",
+      "bytes": 56394,
+      "local_path": "part/144_Wer_in_dem_Schutz_des_H_chsten_ist.mscx"
+    },
+    {
+      "group": "part",
+      "id": "326_Jesu__nun_sei_gepreiset",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/326%20Jesu%2C%20nun%20sei%20gepreiset.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4acd80a35517c9640e33a9c2c350deddf5f47f83",
+      "sha256": "28eeec6774a6d6add4bd9c310d6d583a2eaf410bdd6d13dbc0f07f4fcdbc80ec",
+      "bytes": 60945,
+      "local_path": "part/326_Jesu__nun_sei_gepreiset.mscx"
+    }
+  ]
+}

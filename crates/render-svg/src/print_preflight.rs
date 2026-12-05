@@ -278,6 +278,8 @@ pub(crate) fn resolve(
     let mut curves = Vec::new();
     let mut stems = Vec::new();
     let mut note_bounds = Vec::new();
+    // Drawn rests: (row, staff, left, right, top, bottom).
+    let mut rest_bounds: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
     let mut rolls = Vec::new();
     let mut ink_obstacles = Vec::new();
     // Ink between two staves of a part that moves with the gap between them (cross-staff
@@ -1131,6 +1133,83 @@ pub(crate) fn resolve(
             note_bounds.push((row, staff, x - rx, x + rx, y - ry, y + ry));
             above[row][staff] = above[row][staff].max((tops[row][staff] - y + ry) / SPACE);
             below[row][staff] = below[row][staff].max((y + ry - bottoms[row][staff]) / SPACE);
+        }
+        // A rest raised over its staff for a second voice reaches where text over the
+        // staff sits: an analysis label was set on such a rest (Grieg, Lyric Pieces
+        // op. 57 no. 2, v71 print holdout).
+        for rest in doc.descendants().filter(|n| {
+            n.has_tag_name("g")
+                && n.attribute("class") == Some("acorde-rest")
+                && n.attribute("data-acorde-kind") == Some("rest")
+        }) {
+            if rest
+                .ancestors()
+                .any(|n| n.attribute("visibility") == Some("hidden"))
+            {
+                continue;
+            }
+            let (mut l, mut r, mut t, mut b) = (
+                f32::INFINITY,
+                f32::NEG_INFINITY,
+                f32::INFINITY,
+                f32::NEG_INFINITY,
+            );
+            for ink in rest.descendants() {
+                let number = |name: &str| {
+                    ink.attribute(name)
+                        .and_then(|v| v.parse::<f32>().ok())
+                        .filter(|v| v.is_finite())
+                };
+                let pad = number("stroke-width").unwrap_or(0.0) / 2.0;
+                if ink.has_tag_name("path") {
+                    let values: Vec<f32> = ink
+                        .attribute("d")
+                        .unwrap_or("")
+                        .split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
+                        .filter_map(|v| v.parse::<f32>().ok())
+                        .filter(|v| v.is_finite())
+                        .collect();
+                    for point in values.as_chunks::<2>().0 {
+                        l = l.min(point[0] - pad);
+                        r = r.max(point[0] + pad);
+                        t = t.min(point[1] - pad);
+                        b = b.max(point[1] + pad);
+                    }
+                } else if ink.has_tag_name("circle")
+                    && let (Some(cx), Some(cy), Some(radius)) =
+                        (number("cx"), number("cy"), number("r"))
+                {
+                    l = l.min(cx - radius);
+                    r = r.max(cx + radius);
+                    t = t.min(cy - radius);
+                    b = b.max(cy + radius);
+                } else if ink.has_tag_name("rect")
+                    && let (Some(x), Some(y), Some(w), Some(h)) =
+                        (number("x"), number("y"), number("width"), number("height"))
+                {
+                    l = l.min(x);
+                    r = r.max(x + w);
+                    t = t.min(y);
+                    b = b.max(y + h);
+                }
+            }
+            if !(l.is_finite() && r.is_finite() && t.is_finite() && b.is_finite()) {
+                continue;
+            }
+            let (Some(p), Some(s), Some(m)) = (
+                index(rest, "data-part").ok(),
+                index(rest, "data-staff").ok(),
+                index(rest, "data-measure").ok(),
+            ) else {
+                continue;
+            };
+            let (Some(staff), Some(&row)) = (
+                refs.iter().position(|r| *r == (p, s)),
+                row_for_measure.get(&m),
+            ) else {
+                continue;
+            };
+            rest_bounds.push((row, staff, l, r, t, b));
         }
         for stem in doc
             .descendants()
@@ -2659,7 +2738,7 @@ pub(crate) fn resolve(
                         };
                     }
                 }
-                for &(r, s, l, h, t, b) in placed.iter().chain(&note_bounds) {
+                for &(r, s, l, h, t, b) in placed.iter().chain(&note_bounds).chain(&rest_bounds) {
                     if r == row
                         && s == staff
                         && left < h + CLEARANCE

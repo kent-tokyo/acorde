@@ -7455,3 +7455,134 @@ fn a_voice_of_hidden_rests_does_not_push_the_sung_voice_aside() {
         "the bar with a cue voice needs {with_cue} mm against {without} mm"
     );
 }
+
+#[test]
+fn an_analysis_label_clears_a_rest_raised_over_the_staff() {
+    // Synthetic reduction of the v71 holdout finding (Grieg, Lyric Pieces op. 57
+    // no. 2): the lower staff's Roman-numeral labels left the gap, held by a
+    // diminuendo, for the space over the upper staff, where the upper voice's
+    // quarter rest stood raised over the staff. Drawn rests were no obstacle to
+    // text, so a label was set on the rest.
+    let label = |text: &str| {
+        format!(
+            r#"<harmony print-frame="no"><root><root-step text="">C</root-step></root><kind text="{text}">none</kind><staff>2</staff></harmony>"#
+        )
+    };
+    let note = |pitch: &str, duration: u32, voice: u32, kind: &str, staff: u32, chord: bool| {
+        let (step, octave) = pitch.split_at(1);
+        let chord = if chord { "<chord/>" } else { "" };
+        format!(
+            r#"<note>{chord}<pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>{duration}</duration><voice>{voice}</voice><type>{kind}</type><staff>{staff}</staff></note>"#
+        )
+    };
+    let rest = |duration: u32, voice: u32, kind: &str| {
+        format!(
+            r#"<note><rest/><duration>{duration}</duration><voice>{voice}</voice><type>{kind}</type><staff>1</staff></note>"#
+        )
+    };
+    let wedge = |kind: &str| {
+        format!(
+            r#"<direction placement="below"><direction-type><wedge type="{kind}"/></direction-type><staff>1</staff></direction>"#
+        )
+    };
+    let chords = (0..4)
+        .map(|_| {
+            rest(1, 1, "eighth")
+                + &note("A3", 1, 1, "eighth", 1, false)
+                + &note("C4", 1, 1, "eighth", 1, true)
+                + &note("E4", 1, 1, "eighth", 1, true)
+        })
+        .collect::<String>();
+    let fading = format!("{}{chords}{}", wedge("diminuendo"), wedge("stop"));
+    let back = "<backup><duration>8</duration></backup>";
+    let attributes = r#"<attributes><divisions>2</divisions><time><beats>2</beats><beat-type>2</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>"#;
+    let first = format!(
+        r#"<measure number="1">{attributes}{fading}{back}{}{}{}{}</measure>"#,
+        label("V/V[#vii%43/V/V"),
+        note("A2", 4, 5, "half", 2, false),
+        label("V7(11b9)/V]"),
+        note("F3", 4, 5, "half", 2, false),
+    );
+    let second = format!(
+        r#"<measure number="2">{fading}{back}{}{}{}{}</measure>"#,
+        label("V7(11b9)/V]"),
+        note("F3", 4, 5, "half", 2, false),
+        label("I/V|PAC}"),
+        note("E3", 4, 5, "half", 2, false),
+    );
+    let third = format!(
+        r#"<measure number="3">{}{}{}{}{}{back}{}{}{}{}{}{back}{}{}</measure>"#,
+        rest(2, 1, "quarter"),
+        note("D4", 1, 1, "eighth", 1, false),
+        note("E4", 1, 1, "eighth", 1, false),
+        note("F4", 2, 1, "quarter", 1, false),
+        note("D4", 2, 1, "quarter", 1, false),
+        rest(1, 2, "eighth"),
+        note("A3", 2, 2, "quarter", 1, false),
+        note("A3", 2, 2, "quarter", 1, false),
+        note("A3", 2, 2, "quarter", 1, false),
+        note("A3", 1, 2, "eighth", 1, false),
+        label("V[ii7{"),
+        note("E2", 8, 5, "whole", 2, false),
+    );
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{first}{second}{third}</part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let mut checked = 0;
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        let rests: Vec<(f32, f32, f32, f32)> = doc
+            .descendants()
+            .filter(|n| {
+                n.attribute("class") == Some("acorde-rest")
+                    && n.attribute("data-voice") == Some("0")
+            })
+            .map(|rest| {
+                let (dx, dy) = (translated_x(rest), translated_y(rest));
+                let values: Vec<f32> = rest
+                    .descendants()
+                    .filter_map(|n| n.attribute("d"))
+                    .flat_map(|d| {
+                        d.split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
+                            .filter_map(|v| v.parse::<f32>().ok())
+                            .collect::<Vec<_>>()
+                    })
+                    .collect();
+                values.as_chunks::<2>().0.iter().fold(
+                    (
+                        f32::INFINITY,
+                        f32::NEG_INFINITY,
+                        f32::INFINITY,
+                        f32::NEG_INFINITY,
+                    ),
+                    |(l, r, t, b), p| {
+                        (
+                            l.min(p[0] + dx),
+                            r.max(p[0] + dx),
+                            t.min(p[1] + dy),
+                            b.max(p[1] + dy),
+                        )
+                    },
+                )
+            })
+            .collect();
+        for label in doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-chord-symbol"))
+        {
+            let (left, right, top, bottom) = outlined_text_box(label);
+            for &(l, r, t, b) in &rests {
+                if left < r && right > l {
+                    checked += 1;
+                    assert!(
+                        bottom < t || top > b,
+                        "the label at {left}-{right}, {top}-{bottom} is set on the rest at {l}-{r}, {t}-{b}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no label stands over a raised rest");
+}
