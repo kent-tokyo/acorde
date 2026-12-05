@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "754391dd13b9fbd86228c648a212097a7afd5a50db4d33a722af4f5487b8ef2f",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "wa09op17no3a_Allegro_Assai",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa09op17no3a_Allegro_Assai.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7e31e67b2fb0f710121544c1f8487bde7ec36cc4",
+      "sha256": "ab7dbfb5c7adec8ec76ef36546f131314fc15c86ec9b20664e184af0ac90c927",
+      "bytes": 539458,
+      "local_path": "piano/wa09op17no3a_Allegro_Assai.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wa02op05no2a_Allegro_di_molto",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa02op05no2a_Allegro_di_molto.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "87b85429eec9ee933a76cd8a5034f794f39578a9",
+      "sha256": "81feb3e6e4efec9b82353da8fe35114b510601224472cfad02d273047e2ce05f",
+      "bytes": 443331,
+      "local_path": "piano/wa02op05no2a_Allegro_di_molto.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op42_01b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/rachmaninoff_piano/a73f3246a764215863000357c81309b210a43f15/MS3/op42_01b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "582ffa9416cdc9ea9a29d80d9e01bf76c3bf1cb6",
+      "sha256": "36954a26d0567c56b470a3096a9e33591619e2d5606d99c52fe06579b6d054b6",
+      "bytes": 116790,
+      "local_path": "piano/op42_01b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op42_01a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/rachmaninoff_piano/a73f3246a764215863000357c81309b210a43f15/MS3/op42_01a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8ff1eaff89d85077f01b35ca58dc07485f319e38",
+      "sha256": "aa2150267feabd0b45b84fa9556b07f5247c4133456030fe41d7b12317c3f3e5",
+      "bytes": 54493,
+      "local_path": "piano/op42_01a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq112n15",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq112n15.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4ed742988d8122cdd2a30d70a3b7f7558ce4f0b4",
+      "sha256": "c6bde9d65e62d10cdcce4354f2a5a2e02a9890219aff97462e07f9774fd79b6e",
+      "bytes": 68475,
+      "local_path": "piano/wq112n15.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq55n01b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq55n01b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f69e9d22f1fcd15d408ce35e1fcaeace3dc52f30",
+      "sha256": "37600793550e32bac90550d718a9377e7f19dad4b784c4ce2d0db374392e1983",
+      "bytes": 192831,
+      "local_path": "piano/wq55n01b.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6232117",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Coleridge-Taylor%2C_Samuel/_/Oh%2C_the_Summer/lc6232117.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a9858ffa11ff488c3e1a416028427d861f1e8b2b",
+      "sha256": "84c2061a3ba419a59aab9ecadbf526e8d32d6b87ec25cfe6b4896fe955c7ed2e",
+      "bytes": 16997,
+      "local_path": "vocal/lc6232117.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6476797",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bridge%2C_Frank/_/Love_went_a-riding%2C_H.114/lc6476797.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6ada59e1a2afd629a10aa9be766eff46ce42ff0a",
+      "sha256": "86323c4afa44b6b8dbf9ad1a6fd82a39c6056585a9f22a42f75fa170580f7771",
+      "bytes": 18184,
+      "local_path": "vocal/lc6476797.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6466145",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gurney%2C_Ivor/_/I_will_go_with_my_father_a-ploughing/lc6466145.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "aee7ff09e8bb6008f5b0c6a150ce5111a94d9b3e",
+      "sha256": "1f880163cb31170b8b684a621d54e8139747f67bbc9cf3fec55c1ab0a612a418",
+      "bytes": 15268,
+      "local_path": "vocal/lc6466145.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6617779",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Gray%2C_Louisa/_/He_doesn%E2%80%99t_love_me/lc6617779.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "465b80b54c383b30f2e94cad5d159f9ccd11be1f",
+      "sha256": "d4f2a3361358268322ef9296d52cd0dffb5afd49132290b9ebbed070437c1f3d",
+      "bytes": 11353,
+      "local_path": "vocal/lc6617779.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6260946",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/L%E2%80%99all%C3%A9e_d%E2%80%99%C3%A9meraude_et_d%E2%80%99or/lc6260946.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5dbc39e03bae4d1b4de75fddbf67f4d836621e9e",
+      "sha256": "1a47582afcd117dc7abcf61e479186c7df54ca72cee5e9361f08605a3c3e008a",
+      "bytes": 10476,
+      "local_path": "vocal/lc6260946.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29748842",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Tosti%2C_Francesco_Paolo/_/Sogno/lc29748842.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "895c18d697cead9cfabd6614f4ba5c6d11827de9",
+      "sha256": "f9dbd0518319cfa2826b15432ad00c9c10d3d94fb6c92f857cd2cd1b66a417c4",
+      "bytes": 22024,
+      "local_path": "vocal/lc29748842.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "268_Nun_lob__mein_Seel__den_Herren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/268%20Nun%20lob%2C%20mein%20Seel%2C%20den%20Herren.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7058775c5fd7e3d694ee3b1759cb4a79fd4b011a",
+      "sha256": "93c25bc49ed3809a9c7d3e87a9c60b265d7350149c9bd008d7bace51cce19548",
+      "bytes": 83213,
+      "local_path": "chamber/268_Nun_lob__mein_Seel__den_Herren.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "088_Helft_mir_Gottes_G_te_preisen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/088%20Helft%20mir%20Gottes%20G%C3%BCte%20preisen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b00cfb403f58a3d041844f9c3e7770a0d2461da2",
+      "sha256": "6426f4ea9b880b520363e37908d47ab86c1154f8dbed4ec648dab1d8c67fdf77",
+      "bytes": 47174,
+      "local_path": "chamber/088_Helft_mir_Gottes_G_te_preisen.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "366_Befiel_du_deine_Wege",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/366%20Befiel%20du%20deine%20Wege.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5c00b9a139757d691c907523efcd894bb46ce1f9",
+      "sha256": "c31990effd64bcb99a412b4088250e01d8ca027c54f4b5407c5d54c452817712",
+      "bytes": 49798,
+      "local_path": "chamber/366_Befiel_du_deine_Wege.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "007_Christus__der_ist_mein_Leben",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/007%20Christus%2C%20der%20ist%20mein%20Leben.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d3ebc70687f3e661d57feacbeacdf681083cbd13",
+      "sha256": "28d49dda9196e90222700e721d9994a5ba0d7e021a90d2f0744a5d0563be1900",
+      "bytes": 33088,
+      "local_path": "chamber/007_Christus__der_ist_mein_Leben.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "070_Gott_sei_gelobet_und_gebenedeiet",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/070%20Gott%20sei%20gelobet%20und%20gebenedeiet.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "266aea095d621687f9b8959c509ba83787c4a2e2",
+      "sha256": "5f2d637428980462121723454cbff8e6a7002c4f0ff4900b9cccc3f7e76341bf",
+      "bytes": 84659,
+      "local_path": "chamber/070_Gott_sei_gelobet_und_gebenedeiet.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "056_Herzlich_lieb_hab_ich_dich__o_Herr",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/056%20Herzlich%20lieb%20hab%20ich%20dich%2C%20o%20Herr.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "af754c097124dabe4763f60a240e29f70711cf76",
+      "sha256": "bd54531e42fb6ec0e3c8fe54fb1bacdee845064f1b1973e74c154265fe9abf01",
+      "bytes": 84741,
+      "local_path": "chamber/056_Herzlich_lieb_hab_ich_dich__o_Herr.mscx"
+    },
+    {
+      "group": "part",
+      "id": "200_Christus_ist_erstanden__hat__berwunden",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/200%20Christus%20ist%20erstanden%2C%20hat%20%C3%BCberwunden.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a7abc21379ba2286e37a4de2f3d362f065eb135b",
+      "sha256": "977d7a92d5cd0f0958e8de5c55b9c96d7e4422427b4cbcbbea7c23d6fef393cc",
+      "bytes": 67469,
+      "local_path": "part/200_Christus_ist_erstanden__hat__berwunden.mscx"
+    },
+    {
+      "group": "part",
+      "id": "237_Was_betr_bst_du_dich__mein_Herze",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/237%20Was%20betr%C3%BCbst%20du%20dich%2C%20mein%20Herze.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5566f40eeab66d1815bd939599e70668444a8a3e",
+      "sha256": "c9f5708560bce4398236e2e06251a11cadc1dcaedce72f181f56dc6a0e2d5ce9",
+      "bytes": 78032,
+      "local_path": "part/237_Was_betr_bst_du_dich__mein_Herze.mscx"
+    },
+    {
+      "group": "part",
+      "id": "329_Nun_danket_alle_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/329%20Nun%20danket%20alle%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "100816e2f8a188a8e0cf535ee4c121156a51d9b9",
+      "sha256": "fa2265a448a7dc0c482b2e17a15641079940b7823d81c5f1457efe105917ad05",
+      "bytes": 49097,
+      "local_path": "part/329_Nun_danket_alle_Gott.mscx"
+    },
+    {
+      "group": "part",
+      "id": "006_Nun_lob__mein_Seel__den_Herren",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/006%20Nun%20lob%2C%20mein%20Seel%2C%20den%20Herren.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9053236d5b030b2e2aaeaa74d841245778e952e4",
+      "sha256": "7a88a99a7cf50e2f075ab793c971d1395863ffc87359cdfb80af5de36eb2d024",
+      "bytes": 83135,
+      "local_path": "part/006_Nun_lob__mein_Seel__den_Herren.mscx"
+    },
+    {
+      "group": "part",
+      "id": "030_Jesus_Christus__unser_Heiland",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/030%20Jesus%20Christus%2C%20unser%20Heiland.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ba82d7103de54f4c08822bc531b47f1ce589a53e",
+      "sha256": "e53800ec590b86918939942108df4d27f073be0f0841e8d5261324549ae3fdfd",
+      "bytes": 53111,
+      "local_path": "part/030_Jesus_Christus__unser_Heiland.mscx"
+    },
+    {
+      "group": "part",
+      "id": "330_Wo_soll_ich_fliehen_hin",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/330%20Wo%20soll%20ich%20fliehen%20hin.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ffc8f3b68232651be5a48b7758c1372d80fd3048",
+      "sha256": "d2a301c0d42d74ceb3f782d5deff3eb6dd197ddf356d8f75a26c2b6443361386",
+      "bytes": 46886,
+      "local_path": "part/330_Wo_soll_ich_fliehen_hin.mscx"
+    }
+  ]
+}

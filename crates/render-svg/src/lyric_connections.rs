@@ -262,6 +262,20 @@ pub(crate) fn render(
                             } else {
                                 right - 0.3 * space
                             };
+                            // The voice's next syllable of the verse may reach back past a
+                            // rest that ends the line: a wide word on the note after it
+                            // ("L'ombre" in a v72 print holdout song) still ends the line.
+                            let x2 = events[i + 1..]
+                                .iter()
+                                .find(|e| lyric(e.note, verse).is_some())
+                                .filter(|e| e.point.3 == row)
+                                .and_then(|e| {
+                                    let text = lyric(e.note, verse)?;
+                                    let placement =
+                                        placed.get(placement_key(e.key, verse).as_str())?;
+                                    Some(placement.x_mm - width(text) / 2.0 - 0.18 * space)
+                                })
+                                .map_or(x2, |limit| x2.min(limit));
                             // A syllable of the same verse sung by another voice of the
                             // staff ends the line before it rather than standing on it.
                             let x2 = syllables
