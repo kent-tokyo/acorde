@@ -80,16 +80,55 @@ pub fn engrave_print_pages(
     };
     // Lines relaxed into more systems are kept only when they need no more pages than
     // the fewest systems; the system-count estimate behind them can be wrong.
-    let (relaxed, changed) = engrave_print_pages_with(score, config, font_bytes, true)?;
-    if !changed {
-        return Ok(relaxed);
-    }
-    let (fewest, _) = engrave_print_pages_with(score, config, font_bytes, false)?;
-    Ok(if relaxed.layout.pages.len() <= fewest.layout.pages.len() {
+    let (relaxed, changed) = engrave_print_pages_with(score, config, font_bytes, true, 1.0)?;
+    let chosen = if !changed {
         relaxed
     } else {
-        fewest
-    })
+        let (fewest, _) = engrave_print_pages_with(score, config, font_bytes, false, 1.0)?;
+        if relaxed.layout.pages.len() <= fewest.layout.pages.len() {
+            relaxed
+        } else {
+            fewest
+        }
+    };
+    tighten_to_save_a_page(score, config, font_bytes, chosen)
+}
+
+/// Lines may close up slightly below their measured minimums when that alone saves a
+/// page. Chaminade's "Colette" (v66 print holdout) took a sixth page, one third
+/// empty, because its last five bars overran one system by one per cent; engravers
+/// squeeze such a line rather than turn a page.
+const TIGHT_LINE_FACTOR: f32 = 0.98;
+
+fn tighten_to_save_a_page(
+    score: &Score,
+    config: &PrintConfig,
+    font_bytes: &[u8],
+    chosen: MeasuredPrintOutput,
+) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    if chosen.layout.pages.len() < 2 {
+        return Ok(chosen);
+    }
+    // Engrave again only when the closer lines need fewer systems at all. Scaling
+    // whole measures overstates the saving (lead and padding keep their size), so
+    // this never rules out a line the engraving would close up.
+    let systems: usize = chosen.layout.pages.iter().map(|p| p.systems.len()).sum();
+    let mut closer = chosen.measurements.clone();
+    for measure in &mut closer.measures {
+        measure.minimum_mm *= TIGHT_LINE_FACTOR;
+        measure.preferred_mm *= TIGHT_LINE_FACTOR;
+    }
+    if break_measured_print_systems(score, config, &closer)
+        .map_or(true, |rows| rows.len() >= systems)
+    {
+        return Ok(chosen);
+    }
+    Ok(
+        match engrave_print_pages_with(score, config, font_bytes, false, TIGHT_LINE_FACTOR) {
+            Ok((tight, _)) if tight.layout.pages.len() < chosen.layout.pages.len() => tight,
+            _ => chosen,
+        },
+    )
 }
 
 /// Pedal signs belong under an instrument's lowest staff. An export that writes them
@@ -179,8 +218,10 @@ fn engrave_print_pages_with(
     config: &PrintConfig,
     font_bytes: &[u8],
     relax: bool,
+    line_factor: f32,
 ) -> Result<(MeasuredPrintOutput, bool), MeasuredEngravingError> {
     let mut relaxed_rows = false;
+    let _line_factor = crate::render::MeasuredLineFactorScope::new(line_factor);
     if config.scale != 1.0 {
         return Err(MeasuredEngravingError::UnsupportedScale);
     }

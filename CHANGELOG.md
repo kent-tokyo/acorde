@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Measured print closes lines up to 98 per cent of their measured minimum
+  white when that alone saves a page: Chaminade's "Colette" took a sixth
+  page, one third empty, because its last five bars overran one system by
+  about one per cent (a v66 print holdout failure). Across earlier cohorts 27
+  scores lose a page and none gains one.
+- Print parity: the v66 holdout cohort (24 inputs) failed gate 3: 77 pages
+  against Verovio 6.4.1's 81, every pitch matched, but one song took a page
+  more than Verovio.
 - Measured print keeps directions and analysis labels off the clef and key
   signature at a system start: a label with no room between the staves was
   moved left onto the treble clef (Mozart, K. 533, bar 81, a v65 print

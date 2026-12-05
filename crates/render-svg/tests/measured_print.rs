@@ -6934,3 +6934,41 @@ fn a_chord_label_at_the_system_start_clears_the_clef() {
         }
     }
 }
+
+#[test]
+fn lines_close_up_slightly_when_that_saves_a_page() {
+    // Chaminade, "Colette" (v66 print holdout): the last five bars overran one
+    // system by about one per cent, so the song took a sixth page against
+    // Verovio's five. A line may close up a little below its measured minimums
+    // when that alone saves a page.
+    let words = ["a", "grands", "i", "bois", "tout", "par", "son", "des"];
+    let steps = ["C", "D", "E", "F", "G", "A", "B"];
+    let bars: String = (0..9)
+        .map(|bar| {
+            let attributes = if bar == 0 {
+                r#"<attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>3</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef><clef number="3"><sign>G</sign><line>2</line></clef></attributes>"#
+            } else {
+                ""
+            };
+            let notes: String = (0..8)
+                .map(|i| {
+                    let word = words[(bar * 8 + i) % words.len()];
+                    let step = steps[(bar + i) % steps.len()];
+                    format!(
+                        r#"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><lyric number="1"><syllabic>single</syllabic><text>{word}</text></lyric><lyric number="2"><syllabic>single</syllabic><text>{word}</text></lyric></note>"#
+                    )
+                })
+                .collect();
+            format!(
+                r#"<measure number="{}">{attributes}{notes}<backup><duration>8</duration></backup><note><pitch><step>C</step><octave>2</octave></pitch><duration>8</duration><voice>5</voice><type>whole</type><staff>2</staff></note><backup><duration>8</duration></backup><note><pitch><step>C</step><octave>6</octave></pitch><duration>8</duration><voice>9</voice><type>whole</type><staff>3</staff></note></measure>"#,
+                bar + 1
+            )
+        })
+        .collect();
+    let score = acorde_io::parse_musicxml(&format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{bars}</part></score-partwise>"#
+    ))
+    .unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert_eq!(output.pages.len(), 1);
+}
