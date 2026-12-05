@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "68029e229b8cbd1c39d109316410f3d454ef8ec29458d22ee68413ec2fc5068a",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "BWV815_04_Gavotte",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV815_04_Gavotte.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "d5cfb8b8fe8007a87f6518b61fd06d0cf9dd71df",
+      "sha256": "51e5380ad7ff5b6444e8849054cf9b2fc6d92eab0805d76fc5e17f660ef02be5",
+      "bytes": 86161,
+      "local_path": "piano/BWV815_04_Gavotte.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV813_05_Menuett",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV813_05_Menuett.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "211f4b6dd2d80143bbea83326ed08f3b7dc6fd8b",
+      "sha256": "e9432c53614f8be486fbf607c7351d8ffec9228434bc07395cc053cebd0dcca5",
+      "bytes": 91687,
+      "local_path": "piano/BWV813_05_Menuett.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wa03op05no3b_Allegretto",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa03op05no3b_Allegretto.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "697e03d791ecac02c2d2b7ccadbea76a1ff1a176",
+      "sha256": "d06db01f693cbded3c898183d11c5e1e3508bd1d6f8b67cdc94768e1159409fb",
+      "bytes": 301056,
+      "local_path": "piano/wa03op05no3b_Allegretto.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wa02op05no2b_Andante_di_molto",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa02op05no2b_Andante_di_molto.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "791adc4dd54d03aef2278d894f0b400ab186d4e1",
+      "sha256": "23b29c3f28d3e389937ea1bba74a0103db91e073d239f1ff42b0f39b6ae38f43",
+      "bytes": 186747,
+      "local_path": "piano/wa02op05no2b_Andante_di_molto.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "26-1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/26-1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "88e62263cdc2101aca6f9f037e118a8a2fa3ddd9",
+      "sha256": "3f61b5b4c8b142206563b1a6ee7dbd51a5ab09b0f25b510363073149fc967248",
+      "bytes": 917756,
+      "local_path": "piano/26-1.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "10-1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/10-1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "02f65fadadd16f006c6232c278083351a994c846",
+      "sha256": "25f393db249df0db0dff61dd9c5f222376432dbf9f43db2f2a00348db81e0d72",
+      "bytes": 1246296,
+      "local_path": "piano/10-1.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6632270",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hopekirk%2C_Helen/_/My_Lady_of_Sleep/lc6632270.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1ae04fa146d804fd8efeb66d79616fd476d6d2eb",
+      "sha256": "3c564e44709c17105067148f0ea21d4c3eb458aa313ea7ad82e99ee36f2f769e",
+      "bytes": 10170,
+      "local_path": "vocal/lc6632270.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4999596",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/L%E2%80%99anneau_d%E2%80%99argent/lc4999596.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cec345cbd0870934d2e531887050cacb979d67af",
+      "sha256": "335ecc141ad4f87de9d149dc52c45180d6b640f99c97992d7510123d1d670ecf",
+      "bytes": 18065,
+      "local_path": "vocal/lc4999596.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6478017",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Bridge%2C_Frank/_/The_Last_Invocation%2C_H.136/lc6478017.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5ad4b0e66a728a0f7c00a7bf7faeb7e30f662757",
+      "sha256": "cd8a5d7e578a302cd0112760254b9978253961c17c722ed7a33595fd9fa21ab1",
+      "bytes": 10252,
+      "local_path": "vocal/lc6478017.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6986065",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Satie%2C_Erik/_/Chez_le_docteur/lc6986065.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8142a74bd1acb898d9b1da74d8095c7b542e1251",
+      "sha256": "4c3e6b9ca2f4a6c806e13b0b2fcf01cca46ffacf4f8c53b35cc41934d9992dd3",
+      "bytes": 5172,
+      "local_path": "vocal/lc6986065.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6627929",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hardelot%2C_Guy_d%E2%80%99/_/Afterwards%2C_Love%21/lc6627929.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4b751f9e9e4b4b74cf9ba7ea57a577c1aa7552cc",
+      "sha256": "0191af9807992083bed805db36832c0845f8bf369498a0988aedbaa08c801f0f",
+      "bytes": 7221,
+      "local_path": "vocal/lc6627929.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5133353",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/_/St%C3%A4ndchen%2C_D.889/lc5133353.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6ddc4fd53d6dee450d4c157b3a5fdc656e6c031c",
+      "sha256": "832a9f2f6c30f0f126fa2d36b3a1101285da50bd6d8531757e1627f9fdebb307",
+      "bytes": 8129,
+      "local_path": "vocal/lc5133353.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "026_O_Ewigkeit__du_Donnerwort",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/026%20O%20Ewigkeit%2C%20du%20Donnerwort.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "fc302d6d2f969cb456dc31947385cc4d899d3e01",
+      "sha256": "ed51c0ba3c773b1b0b9e24fbcdf848d4e19b87f0977ab4551490f84cf52c6f27",
+      "bytes": 45576,
+      "local_path": "chamber/026_O_Ewigkeit__du_Donnerwort.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "209_Dir__dir__Jehova__will_ich_singen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/209%20Dir%2C%20dir%2C%20Jehova%2C%20will%20ich%20singen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "13d44d739c8ac4a05bcba67af92237223a96ea1f",
+      "sha256": "54b58b08cb3904c179e05d0a7d35ca50d8dd4112e32e92b09f6bc9bd6d8bf40e",
+      "bytes": 51552,
+      "local_path": "chamber/209_Dir__dir__Jehova__will_ich_singen.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "032_Nun_danket_alle_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/032%20Nun%20danket%20alle%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cf1e950505ea076e083bde5c06db02a3b8eed42b",
+      "sha256": "5d59200dec2dd1ab6d42a88bfaa107bc010d8a377f1c29caabb2cfbf0239b429",
+      "bytes": 47682,
+      "local_path": "chamber/032_Nun_danket_alle_Gott.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "303_Auf_meinen_lieben_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/303%20Auf%20meinen%20lieben%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7426f9b590d6c61e868d4592e24bfb8f7351d0fa",
+      "sha256": "6bd9b074828840b431821625caaaf326757826e5a320a8316313fda3064155a4",
+      "bytes": 47602,
+      "local_path": "chamber/303_Auf_meinen_lieben_Gott.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "252_Jesu__nun_sei_gepreist",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/252%20Jesu%2C%20nun%20sei%20gepreist.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "425f11aeafb03c1295bc6cfb116ea447abdf0da5",
+      "sha256": "d2f019fca600faff4a328d6a164486285ba6b7fff2ee669c09fbee6053007929",
+      "bytes": 108546,
+      "local_path": "chamber/252_Jesu__nun_sei_gepreist.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "360_Du_Lebensf_rst__Herr_Jesu_Christ",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/360%20Du%20Lebensf%C3%BCrst%2C%20Herr%20Jesu%20Christ.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8386858354ba1c1be9e977243c3d37ad42c96997",
+      "sha256": "b1a11a5d21f75eb5ea17715e2deb5f34f31cc8037c83663f052a3eb035c8371f",
+      "bytes": 56355,
+      "local_path": "chamber/360_Du_Lebensf_rst__Herr_Jesu_Christ.mscx"
+    },
+    {
+      "group": "part",
+      "id": "215_Verleih_uns_Frieden_gn_diglich",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/215%20Verleih%20uns%20Frieden%20gn%C3%A4diglich.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "73ca9ca79c7ccb22c6f73cdad079bfae1f4f7b90",
+      "sha256": "9fd8e90e8014be2d7c02c57436cdcb855247651b7a43c2093f148b88b2c24d76",
+      "bytes": 110740,
+      "local_path": "part/215_Verleih_uns_Frieden_gn_diglich.mscx"
+    },
+    {
+      "group": "part",
+      "id": "239_Den_Vater_dort_oben",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/239%20Den%20Vater%20dort%20oben.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b0df9f516853c35d0182b6b845415bec1f517774",
+      "sha256": "999951024f043fd4ce2ae3127cf06881560648d31a51f0890ec0ff2a88017351",
+      "bytes": 62890,
+      "local_path": "part/239_Den_Vater_dort_oben.mscx"
+    },
+    {
+      "group": "part",
+      "id": "135_Wer_Gott_vertraut__hat_wohl_gebaut",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/135%20Wer%20Gott%20vertraut%2C%20hat%20wohl%20gebaut.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "999f4b14f77bbc79ce6b20d9d75c5bd30b1adabf",
+      "sha256": "1f41e25c6221f190e0f83f66841f320d3447c62359ae7601da55a5d6a61527cb",
+      "bytes": 81019,
+      "local_path": "part/135_Wer_Gott_vertraut__hat_wohl_gebaut.mscx"
+    },
+    {
+      "group": "part",
+      "id": "138_Jesu__meine_Freude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/138%20Jesu%2C%20meine%20Freude.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4187d818366ee65c80039933a205be74a9911943",
+      "sha256": "4bf530051c93f4a1efa388b473641ec8cbdff38dadd3bb35e705050b43ec277c",
+      "bytes": 46843,
+      "local_path": "part/138_Jesu__meine_Freude.mscx"
+    },
+    {
+      "group": "part",
+      "id": "164_Du_gro_er_Schmerzensmann",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/164%20Du%20gro%C3%9Fer%20Schmerzensmann.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0f03f1eb056c4163787febcbb3393a1496911d1e",
+      "sha256": "ca19d0a51ee7ea6046713949f71c24268419b30556085a021a9c17e32cefd022",
+      "bytes": 60801,
+      "local_path": "part/164_Du_gro_er_Schmerzensmann.mscx"
+    },
+    {
+      "group": "part",
+      "id": "306_Christus__der_uns_selig_macht",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/306%20Christus%2C%20der%20uns%20selig%20macht.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a93ba1072dafa9e4f6d279d7719c66b977f219bc",
+      "sha256": "8651d9eb048f9379f2592b4c2000a0932cda29038add3594f9b75cd909e2e297",
+      "bytes": 80708,
+      "local_path": "part/306_Christus__der_uns_selig_macht.mscx"
+    }
+  ]
+}

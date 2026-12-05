@@ -7656,3 +7656,26 @@ fn an_extender_ending_at_a_rest_stops_before_a_wide_next_word() {
     }
     assert!(checked > 0, "no extender stands before the wide word");
 }
+
+#[test]
+fn long_tempo_words_around_a_metronome_mark_print_once() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><words font-weight="bold">Andante (</words></direction-type><direction-type><metronome parentheses="no"><beat-unit>eighth</beat-unit><per-minute>104</per-minute></metronome></direction-type><direction-type><words font-weight="bold">)</words><words font-style="italic">very gently and tranquilly, but not dragging</words></direction-type><sound tempo="52"/></direction><note><rest measure="yes"/><duration>4</duration><voice>1</voice></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let texts: Vec<String> = output
+        .pages
+        .iter()
+        .flat_map(|page| {
+            let doc = roxmltree::Document::parse(page).unwrap();
+            doc.descendants()
+                .filter_map(|n| n.attribute("data-text").map(str::to_owned))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    let printed = texts.iter().filter(|t| t.contains("dragging")).count();
+    assert_eq!(printed, 1, "tempo words printed {printed} times: {texts:?}");
+    assert!(
+        texts.iter().all(|t| !t.contains("( )")),
+        "the words lost their metronome mark: {texts:?}"
+    );
+}
