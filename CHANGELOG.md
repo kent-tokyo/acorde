@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Measured print starts a long slur over a high note just beside its low end
+  instead of spiking over it: a slur from an inner voice of the upper staff to
+  the bass, set above a melody climbing just after its start, bowed some
+  twenty spaces over its system (Schumann, "Bittendes Kind", bar 11, a v64
+  print holdout failure).
+- Directions keep a word's gap beside pedal and ottava labels and lines, so
+  "tenuto" no longer runs into a "Ped." starting with it (Medtner, op. 35
+  no. 3, bar 65).
+- Print parity: the v64 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 68 pages against Verovio 6.4.1's
+  71, and every pitch matched apart from one source's tuplet rounding.
 - Measured print keeps text clear of ledger lines as well as noteheads, so an
   analysis label no longer touches a high note's ledger line (Bach, English
   Suite no. 1, Courante II, a v63 print holdout failure).
