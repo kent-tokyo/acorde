@@ -321,11 +321,17 @@ pub(crate) fn resolve(
                 }
             }
         }
-        // Key signatures are drawn outside measure groups. A sharp high on a bass
-        // staff reaches above it, where a direction at the system start would sit.
+        // Key signatures and clefs are drawn outside measure groups. A sharp high on a
+        // bass staff reaches above it, where a direction at the system start would sit;
+        // a label moved left to the system start was set on the treble clef (Mozart,
+        // K. 533, bar 81).
         for accidental in doc
             .descendants()
-            .filter(|n| n.attribute("class") == Some("acorde-key-sig"))
+            .filter(|n| {
+                n.attribute("class").is_some_and(|c| {
+                    c == "acorde-key-sig" || (c.starts_with("acorde-clef ") && n.has_tag_name("g"))
+                })
+            })
             .flat_map(|n| n.descendants())
             .filter(|n| n.has_tag_name("path"))
         {

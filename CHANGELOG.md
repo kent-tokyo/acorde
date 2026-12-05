@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Measured print keeps directions and analysis labels off the clef and key
+  signature at a system start: a label with no room between the staves was
+  moved left onto the treble clef (Mozart, K. 533, bar 81, a v65 print
+  holdout failure).
+- Print parity: the v65 holdout cohort (24 inputs) failed gate 3 in the
+  per-page review. All 24 inputs rendered in 58 pages against Verovio 6.4.1's
+  66, and every pitch matched.
 - Measured print starts a long slur over a high note just beside its low end
   instead of spiking over it: a slur from an inner voice of the upper staff to
   the bass, set above a melody climbing just after its start, bowed some

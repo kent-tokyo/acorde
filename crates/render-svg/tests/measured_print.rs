@@ -6863,3 +6863,74 @@ fn a_pedal_line_timed_by_hidden_pedal_events_is_drawn() {
     );
     assert!(page.contains(r#"class="acorde-pedal""#));
 }
+
+#[test]
+fn a_chord_label_at_the_system_start_clears_the_clef() {
+    // Mozart, K. 533 (v65 print holdout), bar 81: a label on the bass staff's first
+    // beat at a system start found no room between the staves, crowded by both hands'
+    // stems, nor over the slurs above. Moved left to the system start, it was set on
+    // the treble clef.
+    let (page, _, space) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><key><fifths>-1</fifths></key><time><beats>2</beats><beat-type>2</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>D</step><octave>5</octave></pitch><duration>8</duration><tie type="start"/><voice>1</voice><type>whole</type><staff>1</staff><notations><tied type="start"/></notations></note><backup><duration>8</duration></backup><note><pitch><step>G</step><octave>3</octave></pitch><duration>8</duration><voice>5</voice><type>whole</type><staff>2</staff></note></measure><measure number="2"><print new-system="yes"/><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><tie type="stop"/><voice>1</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">begin</beam><notations><tied type="stop"/><slur type="start" placement="above" number="1"/></notations></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">end</beam><notations><slur type="stop" number="1"/></notations></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><beam number="1">begin</beam><notations><slur type="start" placement="below" number="1"/></notations></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><beam number="1">continue</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><beam number="1">continue</beam></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>1</staff><beam number="1">end</beam><notations><slur type="stop" number="1"/></notations></note><backup><duration>8</duration></backup><harmony print-frame="no"><root><root-step text="">C</root-step></root><kind text="V(64)">none</kind></harmony><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>5</voice><type>half</type><stem>up</stem><staff>2</staff></note><harmony print-frame="no"><root><root-step text="">C</root-step></root><kind text="V">none</kind></harmony><note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><voice>5</voice><type>half</type><stem>up</stem><staff>2</staff></note><backup><duration>8</duration></backup><note><pitch><step>G</step><octave>3</octave></pitch><duration>8</duration><voice>6</voice><type>whole</type><staff>2</staff></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let numbers = |d: &str| -> Vec<f32> {
+        d.split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+            .filter(|v| !v.is_empty())
+            .map(|v| v.parse().unwrap())
+            .collect()
+    };
+    // Every staff's opening clef and key signature.
+    let mut boxes = Vec::new();
+    for sign in doc.descendants().filter(|n| {
+        n.attribute("class").is_some_and(|c| {
+            c == "acorde-key-sig" || (c.starts_with("acorde-clef ") && n.has_tag_name("g"))
+        })
+    }) {
+        for path in sign.descendants().filter(|n| n.has_tag_name("path")) {
+            // The drawn frame: the sum of the translations around the path.
+            let (dx, dy) = path
+                .ancestors()
+                .filter_map(|n| {
+                    let inner = n
+                        .attribute("transform")?
+                        .strip_prefix("translate(")?
+                        .strip_suffix(')')?;
+                    let v = numbers(inner);
+                    (v.len() == 2).then(|| (v[0], v[1]))
+                })
+                .fold((0.0, 0.0), |(x, y), (a, b)| (x + a, y + b));
+            let points = numbers(path.attribute("d").unwrap());
+            let xs = points.iter().step_by(2).map(|x| x + dx);
+            let ys: Vec<f32> = points.iter().skip(1).step_by(2).map(|y| y + dy).collect();
+            let (top, bottom) = (
+                ys.iter().copied().fold(f32::MAX, f32::min),
+                ys.iter().copied().fold(f32::MIN, f32::max),
+            );
+            let (left, right) = xs.fold((f32::MAX, f32::MIN), |(l, r), x| (l.min(x), r.max(x)));
+            boxes.push((left, right, top, bottom));
+        }
+    }
+    assert!(!boxes.is_empty());
+    let labels: Vec<_> = doc
+        .descendants()
+        .filter(|n| matches!(n.attribute("data-text"), Some("V(64)")))
+        .collect();
+    assert!(!labels.is_empty());
+    for node in labels {
+        let text = node.attribute("data-text").unwrap();
+        let (x, baseline) = outlined_text_origin(node);
+        let advance: f32 = node
+            .attribute("data-text-advance")
+            .unwrap()
+            .parse()
+            .unwrap();
+        let (left, right, top) = (x, x + advance, baseline - 1.5 * space);
+        for &(l, r, t, b) in &boxes {
+            assert!(
+                right <= l || left >= r || baseline <= t || top >= b,
+                "{text} at {left}..{right}, {top}..{baseline} lies on a sign at {l}..{r}, {t}..{b}"
+            );
+        }
+    }
+}
