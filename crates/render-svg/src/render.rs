@@ -38,6 +38,7 @@ pub(crate) const LYRIC_FONT_SIZE_U: f32 = 1.6;
 pub(crate) const PRINT_LYRIC_FONT_SIZE_U: f32 = 1.9;
 thread_local! {
     static MEASURED_MEASURE_LIMIT_U: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
+    static MEASURED_LINE_FACTOR: std::cell::Cell<f32> = const { std::cell::Cell::new(1.0) };
     static CONDENSE_EMPTY_STAVES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static ROW_TEXT_END_X: std::cell::Cell<f32> = const { std::cell::Cell::new(f32::INFINITY) };
     static ROW_RUN_ON_TEXTS: std::cell::RefCell<Vec<(usize, acorde_layout::GlyphPlacement)>> =
@@ -90,6 +91,22 @@ impl MeasuredMeasureLimitScope {
 impl Drop for MeasuredMeasureLimitScope {
     fn drop(&mut self) {
         MEASURED_MEASURE_LIMIT_U.with(|cell| cell.set(self.0));
+    }
+}
+
+/// While alive, measured print sets the white between neighbouring columns at
+/// `factor` of its measured minimum (see `tighten_to_save_a_page`).
+pub(crate) struct MeasuredLineFactorScope(f32);
+
+impl MeasuredLineFactorScope {
+    pub(crate) fn new(factor: f32) -> Self {
+        Self(MEASURED_LINE_FACTOR.with(|cell| cell.replace(factor)))
+    }
+}
+
+impl Drop for MeasuredLineFactorScope {
+    fn drop(&mut self) {
+        MEASURED_LINE_FACTOR.with(|cell| cell.set(self.0));
     }
 }
 
@@ -6984,7 +7001,7 @@ fn measured_columns(
             let next = onsets.get(i + 1).copied().unwrap_or(total_beats);
             let minimum = minimums[i];
             acorde_layout::MeasuredSpacing {
-                minimum_mm: minimum,
+                minimum_mm: minimum * MEASURED_LINE_FACTOR.with(std::cell::Cell::get),
                 preferred_mm: minimum + 1.5 * ((next - beat).max(0.0) as f32).sqrt(),
             }
         })

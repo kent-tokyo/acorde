@@ -11,12 +11,13 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64 and v65 failed their frozen runs and are
-now development data. The v65 cohort (24 inputs, 2026-12-05) was run once and failed gate 3 in the per-page review. All 24
-inputs rendered in 58 pages against Verovio 6.4.1's 66, and every pitch matched. In Mozart's K. 533 an analysis label
-at a system start, with no room between the staves, was moved left onto the treble clef.
-See [the v65 protocol](../benchmarks/print/parity-holdout-protocol-v65.json) and
-[its evaluation](archive/print-parity-holdout-v65-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65 and v66 failed their frozen runs and are
+now development data. The v66 cohort (24 inputs, 2026-12-05) was run once and failed gate 3. All 24 inputs rendered in
+77 pages against Verovio 6.4.1's 81, and every pitch matched, but Chaminade's "Colette" took six pages against
+Verovio's five because its last five bars overran one system by about one per cent.
+See [the v66 protocol](../benchmarks/print/parity-holdout-protocol-v66.json) and
+[its evaluation](archive/print-parity-holdout-v66-evaluation.json); earlier failed runs are in
+[v65](archive/print-parity-holdout-v65-evaluation.json),
 [v64](archive/print-parity-holdout-v64-evaluation.json),
 [v63](archive/print-parity-holdout-v63-evaluation.json),
 [v62](archive/print-parity-holdout-v62-evaluation.json),
