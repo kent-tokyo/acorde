@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Analysis: `chord_symbol_figure_from_chord` names a chord symbol for a
+  spelled chord as music21's `chordSymbolFigureFromChord` does (5,011 of
+  5,011 chords), `ThreeNoteLinearSegment` tells passing and neighbour tones
+  as music21's `voiceLeading.ThreeNoteLinearSegment` does (8,264 of 8,264
+  runs of three notes), and `beat_depth` gives music21's metrical beat depth
+  (`labelBeatDepth`; 53,853 of 53,853 offsets). `contiguous_segments` and
+  `find_segments` port music21's `search.serial` segment searcher and its six
+  row matchers (5,280 of 5,280 searches).
 - Print parity: the v76 holdout selection was void (OpenScore Lieder had no
   unused collection left, so it held 2 of 6 vocal inputs) and was never run.
   From v77 each unused Lieder song is its own work.
