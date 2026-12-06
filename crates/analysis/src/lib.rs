@@ -17,6 +17,14 @@ pub use roman_figure::{
     Minor67Default, RomanFigureError, RomanNumeralChord, roman_numeral_chord,
     roman_numeral_chord_with,
 };
+mod chord_symbol_figure;
+pub use chord_symbol_figure::{
+    ChordSymbolError, ChordSymbolFigure, chord_symbol_figure_from_chord,
+};
+mod linear_segment;
+pub use linear_segment::ThreeNoteLinearSegment;
+mod beat_depth;
+pub use beat_depth::beat_depth;
 mod chordify;
 pub use chord_identity::{
     ChordQuality, MotionType, SpelledChord, SpelledInterval, SpelledKey, SpelledQuartet, pitch_name,

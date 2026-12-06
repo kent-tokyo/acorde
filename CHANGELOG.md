@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Analysis: `chord_symbol_figure_from_chord` names a chord symbol for a
+  spelled chord as music21's `chordSymbolFigureFromChord` does (5,011 of
+  5,011 chords), `ThreeNoteLinearSegment` tells passing and neighbour tones
+  as music21's `voiceLeading.ThreeNoteLinearSegment` does (8,264 of 8,264
+  runs of three notes), and `beat_depth` gives music21's metrical beat depth
+  (`labelBeatDepth`; 53,853 of 53,853 offsets).
 - Analysis: RomanText (`.rntxt`) import and export. `parse_romantext`
   builds the measures and chords music21 10.5.2 builds from a RomanText
   file, and `write_romantext` writes them back; `acorde read-romantext FILE

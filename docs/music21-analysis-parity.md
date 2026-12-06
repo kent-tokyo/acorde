@@ -35,6 +35,9 @@ does not install music21.
 | `VoiceLeadingQuartet` on located score quartets | `analyze_voice_leading_quartets` (now with parallel unison, hidden fifth/octave, crossing, overlap, `leapNotSetWithStep`, `motion_type`), CLI `acorde analyze-voice-leading` | 30,837 / 30,861 quartets of 60 Bach chorales, 12 fields; the 24 others are a unison moving to an octave or back, which `parallel_octave` excludes by its own definition and `SpelledQuartet::parallel_octave` counts as music21 does ([report](archive/analysis-music21-voice-leading-bach-v1.json)) |
 | `analysis.transposition.TranspositionChecker` | `PitchClassSet::distinct_transpositions` | built on `normal_order`, which matches music21 on all 4,095 sets |
 | `romanText` (`converter.parse(..., format='romantext')`: beats incl. `b1.66.5`, `fast`/`slow`/additive/`Cut` meters, keys, pivot chords, `NC`, measure copies, gaps, repeat letters, pickup `m0`, `Sixth Minor`/`Seventh Minor`; variants skipped) | `parse_romantext`, `write_romantext`, `RomanTextAnalysis`, CLI `acorde read-romantext FILE [--rntxt]`; `roman_numeral_chord_with` and `Minor67Default` for `RomanNumeral(..., sixthMinor=, seventhMinor=)` | When-in-Rome (1,662 files): every one of the 1,633 files music21 reads agrees, 263,354 / 263,354 chords (measure, offset, length, figure, key, pitches, pivot); Acorde refuses the other 29 as music21 does. music21's own corpus: 68 / 68 files, 8,112 / 8,112 chords. Writing and reading back: 1,692 / 1,701 files equal ([report](archive/analysis-music21-romantext-v1.json)). Minor sixth/seventh rules: 20,752 / 20,752 figure–key–rule cases (test `roman_minor67_music21`; 16 more where music21 spells quadruple sharps are left out) |
+| `harmony.chordSymbolFigureFromChord` (with `includeChordType`) | `chord_symbol_figure_from_chord`, `ChordSymbolFigure` | 5,011 / 5,011 chords (every distinct sonority of 60 Bach chorales plus 3,000 seeded random chords): figure and kind, with the names after `add`/`omit` sorted because music21 lists them in set order; music21 raises `IntervalException` on 5 of them and Acorde refuses the same 5 (test `chord_symbols_music21`) |
+| `voiceLeading.ThreeNoteLinearSegment`: `couldBePassingTone`, `couldBeDiatonicPassingTone`, `couldBeChromaticPassingTone`, `couldBeNeighborTone`, `couldBeDiatonicNeighborTone`, `couldBeChromaticNeighborTone` | `ThreeNoteLinearSegment` | 8,264 / 8,264 runs of three notes (every run in the parts of 60 Bach chorales plus 6,000 seeded random runs), all six tests, including where music21 raises (test `linear_segments_music21`) |
+| `analysis.metrical.labelBeatDepth` (`subdivideNestedHierarchy(depth=3)`, `getBeatDepth`) | `beat_depth` | 53,853 / 53,853 offsets: every n/d with n ≤ 18 and d ≤ 32 at every 1/24 and 1/20 quarter of the bar (test `beat_depth_music21`) |
 | `features.native.LanguageFeature` (trigram language guess from lyrics) | — | not yet |
 
 Beyond music21: `Triad::shortest_plr_path` finds a shortest P/L/R path between any two triads, which music21 does not offer.
@@ -101,6 +104,12 @@ setter does nothing when the key is already the current one. Acorde does the
 same, so 7 copied chords that a written figure cannot carry are the only
 differences when its own RomanText output is read back.
 
+music21 builds an interval by looking its specifier up in a list at an
+offset from perfect or major, so a large negative offset wraps around to the
+end of the list (Python's negative index) and only offsets past either end
+raise. `ThreeNoteLinearSegment` and `chordSymbolFigureFromChord` raise
+exactly there, and Acorde answers `None` or an error on the same inputs.
+
 ## Reproduce
 
 ```sh
@@ -119,6 +128,12 @@ python3 -B scripts/compare_music21_voice_leading.py target/debug/acorde SCORE...
 python3 -B scripts/generate_music21_minor67_oracle.py \
   crates/analysis/tests/fixtures/music21_minor67.tsv
 python3 -B scripts/compare_music21_romantext.py target/debug/acorde RNTXT...
+python3 -B scripts/generate_music21_chord_symbol_oracle.py \
+  crates/analysis/tests/fixtures/music21_chord_symbols.tsv
+python3 -B scripts/generate_music21_linear_segment_oracle.py \
+  crates/analysis/tests/fixtures/music21_linear_segments.tsv
+python3 -B scripts/generate_music21_beat_depth_oracle.py \
+  crates/analysis/tests/fixtures/music21_beat_depth.tsv
 python3 -B scripts/compare_dcml_cadences.py target/debug/acorde DCML_ROOT holdout --music21
 ```
 
