@@ -11,14 +11,15 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72 and v73 failed their frozen runs and are
-now development data. The v73 cohort (24 inputs, 2026-12-05) was run once and failed gate 3. All 24 inputs rendered in
-54 pages against Verovio 6.4.1's 67, with no input over Verovio's page count, but Chaminade's "L'anneau d'argent" printed its
-tempo twice: the words around the metronome mark, and a copy without the mark broken over two lines. Measured print now
-keeps tempo words that surround a metronome mark on one line. v73 was the first cohort where Acorde, like Verovio, chooses
-the measures of each system from the paper width (kent, 2026-12-05).
-See [the v73 protocol](../benchmarks/print/parity-holdout-protocol-v73.json) and
-[its evaluation](archive/print-parity-holdout-v73-evaluation.json); earlier failed runs are in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73 and v74 failed their frozen runs and are
+now development data. The v74 cohort (24 inputs, 2026-12-05) was run once and failed gate 3. All 24 inputs rendered in
+62 pages against Verovio 6.4.1's 69, but Lili Boulanger's "Attente" took 4 pages against 3: without overlapping lyrics its
+measures need 11 systems, and Verovio set 9 by running syllables together ("Ex-auc-ezmes", "parsEn-tre"). From v75 a
+page that Verovio saves only through collisions in its own rendering, confirmed in per-page review, does not count against
+Acorde (kent, 2026-12-05); every other input over Verovio's page count still fails gate 3.
+See [the v74 protocol](../benchmarks/print/parity-holdout-protocol-v74.json) and
+[its evaluation](archive/print-parity-holdout-v74-evaluation.json); earlier failed runs are in
+[v73](archive/print-parity-holdout-v73-evaluation.json),
 [v72](archive/print-parity-holdout-v72-evaluation.json),
 [v71](archive/print-parity-holdout-v71-evaluation.json),
 [v70](archive/print-parity-holdout-v70-evaluation.json),
@@ -112,6 +113,9 @@ evidence. Page count alone is not a quality score.
    unexplained near-empty final pages or excessive inter-system stretching.
 3. **Assistant review.** Per score and page, no unresolved material Acorde disadvantage in source
    fidelity, spacing, typography, collisions, or page use.
+   An input that takes more pages than Verovio is such a disadvantage, unless the review confirms
+   that Verovio saved the page only through collisions in its own rendering (from v75; kent,
+   2026-12-05).
 4. **Generalization and reproducibility.** Each of the four input groups passes on a frozen reserved
    cohort, with native/WASM placement agreement, macOS/Linux/Windows tests, and same-host
    performance and memory measurements.
