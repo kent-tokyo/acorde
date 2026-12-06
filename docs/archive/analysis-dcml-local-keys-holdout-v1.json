@@ -1,0 +1,90 @@
+{
+  "cases": 54,
+  "errors": {
+    "liszt_pelerinage/161.04_Sonetto_47_del_Petrarca": "music21: CalledProcessError: Command '['/home/user/acorde/target/release/acorde', 'convert', '/tmp/tmpe030wcok/liszt_pelerinage__161.04_Sonetto_47_del_Petrarca.mscx', '/tmp/tmpe030wcok/liszt_pelerinage__161.04_Sonetto_47_del_Petrarca.musicxml']' returned non-zero exit status 1.",
+    "liszt_pelerinage/161.05_Sonetto_104_del_Petrarca": "music21: CalledProcessError: Command '['/home/user/acorde/target/release/acorde', 'convert', '/tmp/tmp0z3yq0l8/liszt_pelerinage__161.05_Sonetto_104_del_Petrarca.mscx', '/tmp/tmp0z3yq0l8/liszt_pelerinage__161.05_Sonetto_104_del_Petrarca.musicxml']' returned non-zero exit status 1.",
+    "liszt_pelerinage/161.07_Apres_une_lecture_du_Dante": "music21: CalledProcessError: Command '['/home/user/acorde/target/release/acorde', 'convert', '/tmp/tmpm9v07dey/liszt_pelerinage__161.07_Apres_une_lecture_du_Dante.mscx', '/tmp/tmpm9v07dey/liszt_pelerinage__161.07_Apres_une_lecture_du_Dante.musicxml']' returned non-zero exit status 1."
+  },
+  "protocol": "analysis-dcml-local-key-protocol-v1.json",
+  "results": {
+    "acorde path": {
+      "all": {
+        "available": 9574,
+        "exact": 7097,
+        "pc_mode": 7101,
+        "positions": 10480
+      },
+      "handel_keyboard": {
+        "available": 350,
+        "exact": 350,
+        "pc_mode": 350,
+        "positions": 350
+      },
+      "jc_bach_sonatas": {
+        "available": 5061,
+        "exact": 4570,
+        "pc_mode": 4570,
+        "positions": 5061
+      },
+      "liszt_pelerinage": {
+        "available": 4163,
+        "exact": 2177,
+        "pc_mode": 2181,
+        "positions": 5069
+      }
+    },
+    "acorde regions": {
+      "all": {
+        "available": 9574,
+        "exact": 7545,
+        "pc_mode": 7551,
+        "positions": 10480
+      },
+      "handel_keyboard": {
+        "available": 350,
+        "exact": 350,
+        "pc_mode": 350,
+        "positions": 350
+      },
+      "jc_bach_sonatas": {
+        "available": 5061,
+        "exact": 4610,
+        "pc_mode": 4610,
+        "positions": 5061
+      },
+      "liszt_pelerinage": {
+        "available": 4163,
+        "exact": 2585,
+        "pc_mode": 2591,
+        "positions": 5069
+      }
+    },
+    "music21 window 2": {
+      "all": {
+        "available": 9574,
+        "exact": 6546,
+        "pc_mode": 6550,
+        "positions": 10480
+      },
+      "handel_keyboard": {
+        "available": 350,
+        "exact": 327,
+        "pc_mode": 327,
+        "positions": 350
+      },
+      "jc_bach_sonatas": {
+        "available": 5061,
+        "exact": 4215,
+        "pc_mode": 4215,
+        "positions": 5061
+      },
+      "liszt_pelerinage": {
+        "available": 4163,
+        "exact": 2004,
+        "pc_mode": 2008,
+        "positions": 5069
+      }
+    }
+  },
+  "split": "holdout"
+}
