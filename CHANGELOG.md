@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 3.1.0 - 2026-12-06
+
 - Analysis: `estimate_local_key_regions` (`analyze-local-keys --method
   regions`) finds key regions with Bellman-Budge profiles and one-measure
   windows. On the DCML holdout (J. C. Bach, Handel, Liszt) it gives the
