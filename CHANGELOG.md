@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Analysis: `extract_native_features` ports music21's own feature
+  extractors (`features.native`: key quality, tonal certainty, note quarter
+  lengths, chordify simultaneity statistics, chord-symbol bass motion,
+  Landini cadence; all but `LanguageFeature`), and `extract_features` adds
+  the jSymbolic instrument features (I1, I3, I6, I8, I11–I20) and P22. On
+  60 Bach chorales all 34 new features agree with music21 10.5.2 (2,040 of
+  2,040 values). `acorde analyze-features` prints them under
+  `native_features`.
+- MusicXML import and export keep each `<score-instrument>`'s `<midi-program>`
+  (`PercussionInstrument::midi_program`).
 - Print parity: the v74 holdout cohort (24 inputs) failed gate 3: 62 pages
   against Verovio 6.4.1's 69, but one song took 4 pages against 3, which
   Verovio reached only by overlapping lyric syllables. From v75 a page that

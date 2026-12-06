@@ -620,6 +620,7 @@ fn part(
             notehead: None,
             preferred_voice: Some(1),
             techniques: vec![],
+            midi_program: None,
         });
     }
     Ok(part)

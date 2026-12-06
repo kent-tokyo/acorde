@@ -20,7 +20,8 @@ does not install music21.
 | `analysis.discrete`: `KrumhanslSchmuckler`/`KrumhanslKessler`, `AardenEssen`, `SimpleWeights`, `BellmanBudge`, `TemperleyKostkaPayne` | `KeyProfile`, `pitch_class_durations`, `correlate_key_profile`, `estimate_key_with_profile`, CLI `acorde analyze-key-profile --profile …` | 60 / 60 chorales per profile: distribution, best key and all 24 correlations (±1e-9); 480 / 480 fixed correlations (test `key_profiles_music21`) |
 | `analysis.windowed.WindowedAnalysis` (overlap, noOverlap) | `windowed_key_analysis`, `--window N [--no-overlap]` | 3,185 / 3,185 four-quarter windows per profile |
 | `analysis.floatingKey.KeyAnalyzer` | `floating_keys`, `--floating-radius N` | 948 / 948 measures against music21 with its cache aliasing removed; 790 / 948 against music21 as shipped (see below) |
-| `features.jSymbolic`: 57 pitch (P1–P16, P19–P21), melodic-interval (M1–M19), rhythm (R15, R17–R25, R30, R36), meter (R31–R35) and texture (T1–T3) features | `extract_features`, CLI `acorde analyze-features` | 60 Bach chorales: 3,374 / 3,420 feature values; the 46 others are T2/T3 and all 60 agree once music21's duplicated chords are removed (below). Repository fixtures: 1,231 / 1,254, all differences from three fixtures whose import differs (a cross-staff file and the two `<duration>`/type conflicts above) ([report](archive/analysis-music21-features-v1.json)) |
+| `features.jSymbolic`: all 72 extractors music21 implements: pitch (P1–P16, P19–P22), melodic-interval (M1–M19), instrument (I1, I3, I6, I8, I11–I20), rhythm (R15, R17–R25, R30, R36), meter (R31–R35) and texture (T1–T3) | `extract_features`, CLI `acorde analyze-features` | 60 Bach chorales: 4,274 / 4,320 feature values; the 46 others are T2/T3 and all 60 agree once music21's duplicated chords are removed (below). Repository fixtures: 1,561 / 1,584, all differences from three fixtures whose import differs (a cross-staff file and the two `<duration>`/type conflicts above) ([report](archive/analysis-music21-features-v2.json)) |
+| `features.native`: `QualityFeature`, `TonalCertainty`, `UniqueNoteQuarterLengths`, `MostCommonNoteQuarterLength`(`Prevalence`), `RangeOfNoteQuarterLengths`, `UniquePitchClassSetSimultaneities`, `UniqueSetClassSimultaneities`, the eight simultaneity-prevalence features (CS3–CS10), `IncorrectlySpelledTriadPrevalence`, `ChordBassMotionFeature`, `LandiniCadence` | `extract_native_features`, `analyze-features` field `native_features` | 60 Bach chorales: 1,140 / 1,140 values (19 features). Repository fixtures: 393 / 418; the differences are the two `<duration>`/type conflicts, keys without `<mode>` (music21 then analyzes the key, or raises when there are no notes; Acorde reads major) and one chord-symbol file on which music21 raises `RecursionError` ([report](archive/analysis-music21-features-v2.json)) |
 | `analysis.neoRiemannian`: `P`, `L`, `R`, `N`, `S`, `LRP_combinations`, `isNeoR`, `chromaticMediants`, `isChromaticMediant`, `disjunctMediants`, `hexatonicSystem`, `completeHexatonic` | `Triad`, `NeoRiemannianOp`, `ChromaticMediant`, `HexatonicSystem` | 24 / 24 triads, every function (test `transformations_music21`) |
 | `serial.TwelveToneRow`: `zeroCenteredTransformation`, `originalCenteredTransformation`, `matrix`, `findZeroCenteredTransformations`, `findOriginalCenteredTransformations`, `isAllInterval`, `areCombinatorial` | `ToneRow`, `RowForm` | 151 / 151 rows (all historical rows in music21 plus seeded random rows), every function |
 | `Chord`: `root`, `bass`, `inversion`, `inversionName`, `quality`, `third`/`fifth`/`seventh`, `commonName`, `pitchedCommonName`, `isTriad`…`isSwissAugmentedSixth`; `Interval`: `niceName`, `semiSimpleNiceName`, `directedSimpleName` | `SpelledChord`, `SpelledInterval` | 5,237 / 5,237 chords (every distinct sonority of 60 Bach chorales plus 3,000 seeded random chords), all 28 fields; 1,999 / 1,999 random intervals (test `chord_identity_music21`). music21 raises in `quality` for 5 chords with members beyond quadruply altered; Acorde answers `Other` |
@@ -33,7 +34,7 @@ does not install music21.
 | nPVI on `notesAndRests`, `melodicIntervalVariability`, `thomassenMelodicAccent`, `Ambitus`, `segmentByRests.Segmenter` on each part | `analyze_melody`, `MelodicProfile`, CLI `acorde analyze-melody`, WASM `analyze_melody` | 266 / 266 parts of 60 Bach chorales, all eight measures ([report](archive/analysis-music21-melody-bach-v1.json)) |
 | `VoiceLeadingQuartet` on located score quartets | `analyze_voice_leading_quartets` (now with parallel unison, hidden fifth/octave, crossing, overlap, `leapNotSetWithStep`, `motion_type`), CLI `acorde analyze-voice-leading` | 30,837 / 30,861 quartets of 60 Bach chorales, 12 fields; the 24 others are a unison moving to an octave or back, which `parallel_octave` excludes by its own definition and `SpelledQuartet::parallel_octave` counts as music21 does ([report](archive/analysis-music21-voice-leading-bach-v1.json)) |
 | `analysis.transposition.TranspositionChecker` | `PitchClassSet::distinct_transpositions` | built on `normal_order`, which matches music21 on all 4,095 sets |
-| instrument features (I*), `QualityFeature` | — | not yet |
+| `features.native.LanguageFeature` (trigram language guess from lyrics) | — | not yet |
 
 Beyond music21: `Triad::shortest_plr_path` finds a shortest P/L/R path between any two triads, which music21 does not offer.
 Also beyond music21: `SetClass::tni_name`, `transpositional_invariance`,
@@ -48,6 +49,15 @@ a measure has been smoothed its already-smoothed values are added again to
 later measures. Acorde smooths every measure from the unsmoothed neighbour
 values, which is what the algorithm describes; the comparison script runs
 music21 both ways.
+
+The native simultaneity features follow music21's `chordify` of the
+tie-joined score exactly as shipped: each measure is sliced at the starts and
+ends of its own notes and rests, so a joined note that crosses a bar line
+keeps its whole length in the measure where it starts and makes extra
+chords there, and the next measure is sliced without it. The instrument
+features group staves by `<instrument-name>` as `partitionByInstrument`
+does and take the program from the matching `<midi-instrument>`; with no
+program music21 raises for I1 and I3, and Acorde reports null.
 
 music21 runs `chordify` on the tie-joined score for the texture features;
 a joined note that crossed a bar line then comes back as a second chord at

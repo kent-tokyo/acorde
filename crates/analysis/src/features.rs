@@ -5,10 +5,19 @@
 //! for ties between equally common values.
 //!
 //! Ties are joined first (music21 `stripTies`). Seconds use the score's
-//! tempo map for every part. Instrument features are not included.
+//! tempo map for every part.
+//!
+//! [`extract_native_features`] adds music21's own extractors
+//! (`music21.features.native`): key quality and tonal certainty, symbolic
+//! durations, simultaneity (chordify) statistics, chord-symbol bass motion
+//! and the Landini cadence. Only `LanguageFeature` is left out.
 
 use super::{sounding_transpose, vertical_measure_starts, written_staff_measure_events};
-use acorde_core::Score;
+use crate::chord_identity::SpelledChord;
+use crate::chordify::concert_pitch;
+use crate::key_profiles::{KeyMode, KeyProfile, estimate_key_with_profile};
+use crate::set_theory::PitchClassSet;
+use acorde_core::{Pitch, Score};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -36,11 +45,21 @@ struct JoinedNote {
     end: f64,
     /// Concert MIDI pitches in written chord order.
     midi: Vec<i16>,
+    /// Concert spelled pitches in written chord order.
+    pitches: Vec<Pitch>,
 }
 
+/// A written rest: (staff across the score, measure, start, end).
+type RestSpan = (usize, usize, f64, f64);
+
 fn joined_notes(score: &Score) -> Vec<JoinedNote> {
+    joined_notes_and_rests(score).0
+}
+
+fn joined_notes_and_rests(score: &Score) -> (Vec<JoinedNote>, Vec<RestSpan>) {
     let starts = vertical_measure_starts(score);
     let mut out: Vec<JoinedNote> = Vec::new();
+    let mut rests: Vec<RestSpan> = Vec::new();
     let mut order: Vec<(usize, usize, usize, usize)> = Vec::new();
     let mut flat_staff = 0;
     for (part_index, part) in score.parts.iter().enumerate() {
@@ -60,6 +79,12 @@ fn joined_notes(score: &Score) -> Vec<JoinedNote> {
                     if note.is_rest || note.is_unpitched || note.is_cue || note.pitches.is_empty() {
                         if note.is_rest {
                             last_in_voice.remove(&voice);
+                            rests.push((
+                                flat_staff - 1,
+                                measure_index,
+                                offset + written.start,
+                                offset + written.end,
+                            ));
                         }
                         continue;
                     }
@@ -73,6 +98,11 @@ fn joined_notes(score: &Score) -> Vec<JoinedNote> {
                             (f64::from(p.to_midi_cents()) / 100.0).round() as i16
                                 + i16::from(transpose)
                         })
+                        .collect();
+                    let pitches: Vec<Pitch> = note
+                        .pitches
+                        .iter()
+                        .map(|p| concert_pitch(p, transpose))
                         .collect();
                     let start = offset + written.start;
                     let end = offset + written.end;
@@ -94,6 +124,7 @@ fn joined_notes(score: &Score) -> Vec<JoinedNote> {
                         start,
                         end,
                         midi,
+                        pitches,
                     });
                 }
             }
@@ -108,7 +139,7 @@ fn joined_notes(score: &Score) -> Vec<JoinedNote> {
             .then(ka.1.cmp(&kb.1))
             .then(ka.2.cmp(&kb.2))
     });
-    indexed.into_iter().map(|(note, _)| note).collect()
+    (indexed.into_iter().map(|(note, _)| note).collect(), rests)
 }
 
 /// Piecewise-constant quarter-note tempo from the first staff's measure
@@ -221,6 +252,11 @@ pub fn extract_features(score: &Score) -> Vec<FeatureValue> {
     // highest pitch of chords for contour.
     let mut interval_histogram = vec![0usize; 128];
     let mut contours: Vec<Vec<i32>> = Vec::new();
+    let staff_count: usize = score.parts.iter().map(|p| p.staves.len()).sum();
+    let mut staff_note_counts = vec![0usize; staff_count];
+    for note in &notes {
+        staff_note_counts[note.part] += 1;
+    }
     let staves: usize = score.parts.iter().map(|p| p.staves.len()).sum();
     for part in 0..staves {
         let mut part_notes: Vec<&JoinedNote> = notes.iter().filter(|n| n.part == part).collect();
@@ -236,11 +272,7 @@ pub fn extract_features(score: &Score) -> Vec<FeatureValue> {
                 interval_histogram[d] += 1;
             }
         }
-        let tops: Vec<i32> = part_notes
-            .iter()
-            .map(|n| i32::from(*n.midi.iter().max().unwrap_or(&0)))
-            .collect();
-        contours.push(tops.windows(2).map(|w| w[1] - w[0]).collect());
+        contours.push(contour(&part_notes));
     }
     let interval_total: usize = interval_histogram.iter().sum();
     let fraction = |targets: &[usize]| -> Option<Vec<f64>> {
@@ -414,6 +446,66 @@ pub fn extract_features(score: &Score) -> Vec<FeatureValue> {
         }),
     );
 
+    // Instruments (music21 `partitionByInstrument`: staves grouped by
+    // instrument name, each group keeping one instrument's MIDI program).
+    let groups = instrument_groups(score, &staff_note_counts);
+    let pitch_count = pitches.len();
+    let sounding: Vec<&InstrumentGroup> = groups.iter().filter(|g| g.notes > 0).collect();
+    let all_programs = sounding.iter().all(|g| g.program.is_some());
+    push(
+        "I1",
+        "PitchedInstrumentsPresent",
+        all_programs.then(|| {
+            let mut vector = vec![0.0; 128];
+            for group in &sounding {
+                vector[usize::from(group.program.unwrap_or(0))] = 1.0;
+            }
+            vector
+        }),
+    );
+    push(
+        "I3",
+        "NotePrevalenceOfPitchedInstruments",
+        all_programs.then(|| {
+            let mut vector = vec![0.0; 128];
+            for group in &sounding {
+                vector[usize::from(group.program.unwrap_or(0))] =
+                    group.notes as f64 / pitch_count as f64;
+            }
+            vector
+        }),
+    );
+    push(
+        "I6",
+        "VariabilityOfNotePrevalenceOfPitchedInstruments",
+        (pitch_count > 0 && !sounding.is_empty()).then(|| {
+            let shares: Vec<f64> = sounding
+                .iter()
+                .map(|g| g.notes as f64 / pitch_count as f64)
+                .collect();
+            vec![pstdev(&shares)]
+        }),
+    );
+    push(
+        "I8",
+        "NumberOfPitchedInstruments",
+        one(sounding.len() as f64),
+    );
+    for (id, name, programs) in INSTRUMENT_FRACTIONS {
+        push(
+            id,
+            name,
+            (pitch_count > 0).then(|| {
+                let count: usize = groups
+                    .iter()
+                    .filter(|g| g.program.is_some_and(|p| programs.contains(&p)))
+                    .map(|g| g.notes)
+                    .sum();
+                vec![count as f64 / pitch_count as f64]
+            }),
+        );
+    }
+
     // Rhythm in seconds (one entry per joined note or chord).
     let tempo = TempoMap::new(score);
     let timed: Vec<(usize, f64, f64)> = notes
@@ -478,7 +570,6 @@ pub fn extract_features(score: &Score) -> Vec<FeatureValue> {
         "VariabilityOfTimeBetweenAttacks",
         (!all_gaps.is_empty()).then(|| vec![pstdev(&all_gaps)]),
     );
-    let staff_count: usize = score.parts.iter().map(|p| p.staves.len()).sum();
     let per_part: Option<Vec<Vec<f64>>> = (0..staff_count)
         .map(|part| {
             let g = gaps(&mut timed.iter().filter(|t| t.0 == part).map(|t| t.1).collect());
@@ -704,7 +795,470 @@ pub fn extract_features(score: &Score) -> Vec<FeatureValue> {
         fifths[(i * 7) % 12] = c as f64;
     }
     push("P21", "FifthsPitchHistogram", normalized(fifths));
+    // The first key with a major or minor mode; 0 when there is none.
+    let quality = key_modes(score)
+        .into_iter()
+        .find_map(|mode| match mode.as_str() {
+            "major" => Some(0.0),
+            "minor" => Some(1.0),
+            _ => None,
+        })
+        .unwrap_or(0.0);
+    push("P22", "Quality", one(quality));
     features
+}
+
+/// Every stated key mode in score order (music21's `Key` objects: one per
+/// staff for each key signature).
+fn key_modes(score: &Score) -> Vec<String> {
+    let starts = vertical_measure_starts(score);
+    let mut keys: Vec<(f64, usize, String)> = Vec::new();
+    let mut flat_staff = 0;
+    for (part_index, part) in score.parts.iter().enumerate() {
+        for (staff_index, staff) in part.staves.iter().enumerate() {
+            for (measure, &start) in staff.measures.iter().zip(&starts[part_index][staff_index]) {
+                if let Some(key) = &measure.key_sig {
+                    keys.push((start, flat_staff, key.mode.clone()));
+                }
+            }
+            flat_staff += 1;
+        }
+    }
+    keys.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    keys.into_iter().map(|k| k.2).collect()
+}
+
+/// Pitch contour of one staff: semitone steps between successive notes,
+/// a chord counting as its highest pitch.
+fn contour(staff_notes: &[&JoinedNote]) -> Vec<i32> {
+    let tops: Vec<i32> = staff_notes
+        .iter()
+        .map(|n| i32::from(*n.midi.iter().max().unwrap_or(&0)))
+        .collect();
+    tops.windows(2).map(|w| w[1] - w[0]).collect()
+}
+
+/// jSymbolic instrument-fraction features and their General MIDI programs
+/// (0-based), as music21 lists them.
+const INSTRUMENT_FRACTIONS: [(&str, &str, &[u8]); 10] = [
+    ("I11", "StringKeyboardFraction", &[0, 1, 2, 3, 4, 5, 6, 7]),
+    ("I12", "AcousticGuitarFraction", &[24, 25]),
+    ("I13", "ElectricGuitarFraction", &[26, 27, 28, 29, 30, 31]),
+    ("I14", "ViolinFraction", &[40, 110]),
+    ("I15", "SaxophoneFraction", &[64, 65, 66, 67]),
+    ("I16", "BrassFraction", &[56, 57, 58, 59, 60, 61]),
+    (
+        "I17",
+        "WoodwindsFraction",
+        &[68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79],
+    ),
+    ("I18", "OrchestralStringsFraction", &[41, 42, 43, 44, 45]),
+    ("I19", "StringEnsembleFraction", &[48, 49, 50, 51]),
+    (
+        "I20",
+        "ElectricInstrumentFraction",
+        &[
+            4, 5, 16, 18, 26, 27, 28, 29, 30, 31, 33, 34, 35, 36, 37, 38, 39,
+        ],
+    ),
+];
+
+/// Staves that share an instrument name, as music21 `partitionByInstrument`
+/// joins them.
+struct InstrumentGroup {
+    program: Option<u8>,
+    /// Joined notes and chords played by the group.
+    notes: usize,
+}
+
+/// music21 names a staff's instrument after the part's first
+/// `<score-instrument>` and takes its program from the matching
+/// `<midi-instrument>`. Groups keep first-seen order and the first named
+/// instrument's program; music21 replaces the unnamed group's instrument
+/// with each later unnamed one, so that group keeps the last program.
+fn instrument_groups(score: &Score, staff_note_counts: &[usize]) -> Vec<InstrumentGroup> {
+    let mut names: Vec<Option<String>> = Vec::new();
+    let mut groups: Vec<InstrumentGroup> = Vec::new();
+    let mut flat_staff = 0;
+    for part in &score.parts {
+        let instrument = part.percussion_instruments.first();
+        let name = instrument.and_then(|i| i.name.clone());
+        let program = instrument.and_then(|i| i.midi_program);
+        for _ in &part.staves {
+            let notes = staff_note_counts.get(flat_staff).copied().unwrap_or(0);
+            flat_staff += 1;
+            match names.iter().position(|n| *n == name) {
+                Some(index) => {
+                    groups[index].notes += notes;
+                    if name.is_none() {
+                        groups[index].program = program;
+                    }
+                }
+                None => {
+                    names.push(name.clone());
+                    groups.push(InstrumentGroup { program, notes });
+                }
+            }
+        }
+    }
+    groups
+}
+
+/// One music21 `chordify` chord of the tie-joined score.
+struct Simultaneity {
+    pitches: Vec<Pitch>,
+}
+
+/// music21 `chordify` of the tie-joined score. music21 slices each measure
+/// at the starts and ends of that measure's own notes and rests; a joined
+/// note keeps its full length in the measure where it starts, so its
+/// overhang becomes extra chords there and the next measure is sliced
+/// without it.
+fn tie_joined_chordify(notes: &[JoinedNote], rests: &[RestSpan]) -> Vec<Simultaneity> {
+    let measures = notes
+        .iter()
+        .map(|n| n.walk.0)
+        .chain(rests.iter().map(|r| r.1))
+        .max()
+        .map_or(0, |m| m + 1);
+    let mut out = Vec::new();
+    for measure in 0..measures {
+        let own: Vec<&JoinedNote> = notes.iter().filter(|n| n.walk.0 == measure).collect();
+        let mut bounds: Vec<f64> = own
+            .iter()
+            .flat_map(|n| [n.start, n.end])
+            .chain(
+                rests
+                    .iter()
+                    .filter(|r| r.1 == measure)
+                    .flat_map(|r| [r.2, r.3]),
+            )
+            .collect();
+        bounds.sort_by(f64::total_cmp);
+        bounds.dedup_by(|a, b| (*a - *b).abs() < EPSILON);
+        for window in bounds.windows(2) {
+            let pitches: Vec<Pitch> = own
+                .iter()
+                .filter(|n| n.start <= window[0] + EPSILON && n.end >= window[1] - EPSILON)
+                .flat_map(|n| n.pitches.iter().cloned())
+                .collect();
+            if !pitches.is_empty() {
+                out.push(Simultaneity { pitches });
+            }
+        }
+    }
+    out
+}
+
+/// music21 `Chord.isIncompleteMajorTriad` / `isIncompleteMinorTriad`: a
+/// major or minor third (set class 2-4 or 2-3) whose pitches all lie the
+/// given semitones above the root.
+fn is_incomplete_triad(chord: &SpelledChord, ordinal: u8, third: i32) -> bool {
+    let set = PitchClassSet::from_pitches(chord.pitches());
+    let Some(class) = set.set_class() else {
+        return false;
+    };
+    if class.cardinality != 2 || class.ordinal != ordinal || chord.third().is_none() {
+        return false;
+    }
+    let Some(root) = chord.root() else {
+        return false;
+    };
+    let root_pc = i32::from(root.to_midi()).rem_euclid(12);
+    chord.pitches().iter().all(|p| {
+        let interval = (i32::from(p.to_midi()) - root_pc).rem_euclid(12);
+        interval == 0 || interval == third
+    })
+}
+
+/// Pitch class of a chord-symbol root or bass such as `F#`, `Bb` or `E-`.
+fn chord_symbol_pitch_class(name: &str) -> Option<i32> {
+    let mut chars = name.trim().chars();
+    let base = match chars.next()?.to_ascii_uppercase() {
+        'C' => 0,
+        'D' => 2,
+        'E' => 4,
+        'F' => 5,
+        'G' => 7,
+        'A' => 9,
+        'B' => 11,
+        _ => return None,
+    };
+    let alter: i32 = chars
+        .map(|c| match c {
+            '#' | '♯' => 1,
+            'x' | '𝄪' => 2,
+            'b' | '-' | '♭' => -1,
+            _ => 0,
+        })
+        .sum();
+    Some((base + alter).rem_euclid(12))
+}
+
+/// music21's own feature extractors (`music21.features.native`), in its
+/// order, each computed the way music21 computes it. `LanguageFeature` is
+/// not included.
+pub fn extract_native_features(score: &Score) -> Vec<FeatureValue> {
+    let (notes, rests) = joined_notes_and_rests(score);
+    let mut features = Vec::new();
+    let mut push = |id: &str, name: &str, values: Option<Vec<f64>>| {
+        features.push(FeatureValue {
+            id: id.to_string(),
+            name: name.to_string(),
+            values,
+        });
+    };
+    let one = |v: f64| Some(vec![v]);
+
+    // Key quality and tonal certainty (Aarden-Essen, music21's `analyze('key')`).
+    let correlations = estimate_key_with_profile(score, KeyProfile::AardenEssen);
+    let analyzed_mode = correlations.first().map(|best| match best.mode {
+        KeyMode::Major => 0.0,
+        KeyMode::Minor => 1.0,
+    });
+    let modes = key_modes(score);
+    let quality = match modes.as_slice() {
+        [only] => match only.as_str() {
+            "major" => Some(Some(0.0)),
+            "minor" => Some(Some(1.0)),
+            _ => Some(None),
+        },
+        [first, rest @ ..] if rest.iter().all(|m| m == first) => match first.as_str() {
+            "major" => Some(Some(0.0)),
+            "minor" => Some(Some(1.0)),
+            _ => None,
+        },
+        _ => None,
+    };
+    let quality = match quality {
+        Some(Some(value)) => one(value),
+        Some(None) => None,
+        None => analyzed_mode.map(|value| vec![value]),
+    };
+    push("P22", "Quality", quality);
+    push(
+        "K1",
+        "TonalCertainty",
+        correlations.first().map(|best| {
+            let second = correlations[1..]
+                .iter()
+                .map(|k| k.correlation)
+                .find(|&c| c > 0.0);
+            vec![match second {
+                Some(second) => best.correlation + (best.correlation - second) * 2.0,
+                None => best.correlation.max(0.0),
+            }]
+        }),
+    );
+
+    // Quarter lengths of the joined notes and chords, in score order.
+    let mut lengths: Vec<(f64, usize)> = Vec::new();
+    for note in &notes {
+        let length = note.end - note.start;
+        match lengths.iter_mut().find(|(l, _)| (*l - length).abs() < 1e-9) {
+            Some(entry) => entry.1 += 1,
+            None => lengths.push((length, 1)),
+        }
+    }
+    push("QL1", "UniqueNoteQuarterLengths", one(lengths.len() as f64));
+    let max_count = lengths.iter().map(|e| e.1).max().unwrap_or(0);
+    push(
+        "QL2",
+        "MostCommonNoteQuarterLength",
+        one(lengths
+            .iter()
+            .rev()
+            .find(|e| e.1 == max_count)
+            .map_or(0.0, |e| e.0)),
+    );
+    push(
+        "QL3",
+        "MostCommonNoteQuarterLengthPrevalence",
+        (!notes.is_empty()).then(|| vec![max_count as f64 / notes.len() as f64]),
+    );
+    push(
+        "QL4",
+        "RangeOfNoteQuarterLengths",
+        (!notes.is_empty()).then(|| {
+            let lo = lengths.iter().map(|e| e.0).fold(f64::INFINITY, f64::min);
+            let hi = lengths
+                .iter()
+                .map(|e| e.0)
+                .fold(f64::NEG_INFINITY, f64::max);
+            vec![hi - lo]
+        }),
+    );
+
+    // Simultaneities.
+    let chords = tie_joined_chordify(&notes, &rests);
+    let total = chords.len();
+    let mut pc_sets: Vec<(PitchClassSet, usize)> = Vec::new();
+    let mut set_classes: Vec<(String, usize)> = Vec::new();
+    let mut types = [0usize; 8];
+    let (mut forte_triads, mut triads) = (0usize, 0usize);
+    for chord in &chords {
+        let set = PitchClassSet::from_pitches(&chord.pitches);
+        match pc_sets.iter_mut().find(|e| e.0 == set) {
+            Some(entry) => entry.1 += 1,
+            None => pc_sets.push((set, 1)),
+        }
+        let class = set.set_class().map_or("N/A".to_string(), |c| c.tni_name());
+        if matches!(class.as_str(), "3-10" | "3-11" | "3-12") {
+            forte_triads += 1;
+        }
+        match set_classes.iter_mut().find(|e| e.0 == class) {
+            Some(entry) => entry.1 += 1,
+            None => set_classes.push((class, 1)),
+        }
+        let spelled = SpelledChord::new(chord.pitches.clone());
+        let flags = [
+            spelled.is_major_triad() || is_incomplete_triad(&spelled, 4, 4),
+            spelled.is_minor_triad() || is_incomplete_triad(&spelled, 3, 3),
+            spelled.is_dominant_seventh(),
+            spelled.is_diminished_triad(),
+            spelled.is_triad(),
+            spelled.is_diminished_seventh(),
+            false,
+            false,
+        ];
+        for (count, flag) in types.iter_mut().zip(flags) {
+            *count += usize::from(flag);
+        }
+        triads += usize::from(spelled.is_triad());
+    }
+    push(
+        "CS1",
+        "UniquePitchClassSetSimultaneities",
+        one(pc_sets.len() as f64),
+    );
+    push(
+        "CS2",
+        "UniqueSetClassSimultaneities",
+        one(set_classes.len() as f64),
+    );
+    let prevalence = |max: usize| (total > 0).then(|| vec![max as f64 / total as f64]);
+    push(
+        "CS3",
+        "MostCommonPitchClassSetSimultaneityPrevalence",
+        prevalence(pc_sets.iter().map(|e| e.1).max().unwrap_or(0)),
+    );
+    push(
+        "CS4",
+        "MostCommonSetClassSimultaneityPrevalence",
+        prevalence(set_classes.iter().map(|e| e.1).max().unwrap_or(0)),
+    );
+    let share = |count: usize| {
+        one(if total == 0 {
+            0.0
+        } else {
+            count as f64 / total as f64
+        })
+    };
+    push("CS5", "MajorTriadSimultaneityPrevalence", share(types[0]));
+    push("CS6", "MinorTriadSimultaneityPrevalence", share(types[1]));
+    push(
+        "CS7",
+        "DominantSeventhSimultaneityPrevalence",
+        share(types[2]),
+    );
+    push(
+        "CS8",
+        "DiminishedTriadSimultaneityPrevalence",
+        share(types[3]),
+    );
+    push("CS9", "TriadSimultaneityPrevalence", share(types[4]));
+    push(
+        "CS10",
+        "DiminishedSeventhSimultaneityPrevalence",
+        share(types[5]),
+    );
+    push(
+        "CS11",
+        "IncorrectlySpelledTriadPrevalence",
+        (total > 0 && forte_triads > 0)
+            .then(|| vec![(forte_triads as f64 - triads as f64) / forte_triads as f64]),
+    );
+    push("CS12", "ChordBassMotion", chord_bass_motion(score));
+
+    // Landini cadence: a staff whose contour, repeated notes removed, ends
+    // -2, +3 or -1, -2, +3.
+    let staff_count: usize = score.parts.iter().map(|p| p.staves.len()).sum();
+    let landini = (0..staff_count).any(|staff| {
+        let mut staff_notes: Vec<&JoinedNote> = notes.iter().filter(|n| n.part == staff).collect();
+        staff_notes.sort_by_key(|n| n.walk);
+        let moves: Vec<i32> = contour(&staff_notes)
+            .into_iter()
+            .filter(|&c| c != 0)
+            .collect();
+        moves.ends_with(&[-2, 3]) || moves.ends_with(&[-1, -2, 3])
+    });
+    push("MC1", "LandiniCadence", one(f64::from(u8::from(landini))));
+    features
+}
+
+/// music21 `ChordBassMotionFeature` over the score's chord symbols: the
+/// share of bass moves by each number of semitones (downward, mod 12).
+/// A symbol whose bass is unchanged does not become the new reference.
+fn chord_bass_motion(score: &Score) -> Option<Vec<f64>> {
+    let starts = vertical_measure_starts(score);
+    // (onset, part, staff, voice, note, bass pitch class)
+    let mut symbols: Vec<(f64, [usize; 4], Option<i32>)> = Vec::new();
+    for (part_index, part_starts) in starts.iter().enumerate() {
+        for (staff_index, staff_starts) in part_starts.iter().enumerate() {
+            for (measure_index, &offset) in staff_starts.iter().enumerate() {
+                for written in
+                    written_staff_measure_events(score, part_index, staff_index, measure_index)
+                {
+                    if let Some(symbol) = &written.note.chord_symbol {
+                        let bass = symbol
+                            .bass
+                            .as_deref()
+                            .and_then(chord_symbol_pitch_class)
+                            .or_else(|| chord_symbol_pitch_class(&symbol.root));
+                        symbols.push((
+                            offset + written.start,
+                            [
+                                part_index,
+                                staff_index,
+                                written.address.voice,
+                                written.address.note,
+                            ],
+                            bass,
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    symbols.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    let mut motion = [0usize; 12];
+    let mut moves = 0usize;
+    let mut last: Option<Option<i32>> = None;
+    for (_, _, bass) in symbols {
+        match last {
+            None => last = Some(bass),
+            Some(previous) => {
+                // music21 raises on a symbol without a bass (N.C.).
+                let (previous, current) = (previous?, bass?);
+                if previous != current {
+                    motion[(previous - current).rem_euclid(12) as usize] += 1;
+                    moves += 1;
+                    last = Some(Some(current));
+                }
+            }
+        }
+    }
+    Some(if moves == 0 {
+        let mut vector = vec![0.0; 12];
+        vector[0] = 1.0;
+        vector
+    } else {
+        let mut vector = vec![0.0; 12];
+        for (slot, &count) in vector.iter_mut().zip(&motion).skip(1) {
+            *slot = count as f64 / moves as f64;
+        }
+        vector
+    })
 }
 
 #[cfg(test)]
@@ -754,5 +1308,130 @@ mod tests {
         let empty = extract_features(&Score::new("rest", 120, 4, 4, 0, 1));
         assert_eq!(value(&empty, "M2"), None);
         assert_eq!(value(&empty, "P1"), None);
+    }
+
+    fn quarters(notes: &[(Step, i8)]) -> Vec<Note> {
+        notes
+            .iter()
+            .map(|(step, octave)| Note::new(Pitch::new(step.clone(), *octave), Duration::Quarter))
+            .collect()
+    }
+
+    /// music21 10.5.2 on `tinynotation: 4/4 c2 d2~ d2 e2` over
+    /// `C4 D4 E4 F4 G4 A4 B4 c4`: the tied D4 is joined, keeps its whole
+    /// length in bar 1 and leaves bar 2 sliced without it (nine chords).
+    #[test]
+    fn native_features_follow_music21_chordify_of_joined_ties() {
+        let mut score = Score::new("native", 120, 4, 4, 0, 2);
+        let part = score.parts[0].clone();
+        score.parts.push(part);
+        let mut tied = Note::new(Pitch::new(Step::D, 4), Duration::Half);
+        tied.tie_start = true;
+        let mut continuation = Note::new(Pitch::new(Step::D, 4), Duration::Half);
+        continuation.tie_end = true;
+        score.parts[0].staves[0].measures[0].voices[0] =
+            vec![Note::new(Pitch::new(Step::C, 4), Duration::Half), tied];
+        score.parts[0].staves[0].measures[1].voices[0] = vec![
+            continuation,
+            Note::new(Pitch::new(Step::E, 4), Duration::Half),
+        ];
+        score.parts[1].staves[0].measures[0].voices[0] =
+            quarters(&[(Step::C, 3), (Step::D, 3), (Step::E, 3), (Step::F, 3)]);
+        score.parts[1].staves[0].measures[1].voices[0] =
+            quarters(&[(Step::G, 3), (Step::A, 3), (Step::B, 3), (Step::C, 4)]);
+        let features = extract_native_features(&score);
+        assert_eq!(value(&features, "QL1"), Some(vec![3.0]));
+        assert_eq!(value(&features, "QL2"), Some(vec![1.0]));
+        assert_eq!(value(&features, "QL4"), Some(vec![3.0]));
+        let prevalence = value(&features, "QL3").unwrap()[0];
+        assert!((prevalence - 8.0 / 11.0).abs() < 1e-12);
+        assert_eq!(value(&features, "CS1"), Some(vec![9.0]));
+        assert_eq!(value(&features, "CS2"), Some(vec![5.0]));
+        let ninth = Some(vec![1.0 / 9.0]);
+        assert_eq!(value(&features, "CS3"), ninth);
+        assert_eq!(value(&features, "CS4"), Some(vec![4.0 / 9.0]));
+        // C4–E4 is an incomplete major triad, D4–F3 an incomplete minor one.
+        assert_eq!(value(&features, "CS5"), ninth);
+        assert_eq!(value(&features, "CS6"), ninth);
+        assert_eq!(value(&features, "CS9"), Some(vec![0.0]));
+        // No Forte triad at all: music21 raises.
+        assert_eq!(value(&features, "CS11"), None);
+        let certainty = value(&features, "K1").unwrap()[0];
+        assert!((certainty - 0.782_158_381_325_792_3).abs() < 1e-9);
+        let mut no_motion = vec![0.0; 12];
+        no_motion[0] = 1.0;
+        assert_eq!(value(&features, "CS12"), Some(no_motion));
+        assert_eq!(value(&features, "MC1"), Some(vec![0.0]));
+    }
+
+    /// music21's Landini test: `3/4 f#4 f# e g2` ends -2, +3.
+    #[test]
+    fn landini_cadence_ignores_repeated_notes() {
+        let mut score = Score::new("landini", 120, 3, 4, 0, 2);
+        let sharp = |step: Step| {
+            let mut pitch = Pitch::new(step, 4);
+            pitch.alter = 1;
+            pitch
+        };
+        score.parts[0].staves[0].measures[0].voices[0] = vec![
+            Note::new(sharp(Step::F), Duration::Quarter),
+            Note::new(sharp(Step::F), Duration::Quarter),
+            Note::new(Pitch::new(Step::E, 4), Duration::Quarter),
+        ];
+        score.parts[0].staves[0].measures[1].voices[0] =
+            vec![Note::new(Pitch::new(Step::G, 4), Duration::Half)];
+        assert_eq!(
+            value(&extract_native_features(&score), "MC1"),
+            Some(vec![1.0])
+        );
+        score.parts[0].staves[0].measures[0].voices[0][1] =
+            Note::new(Pitch::new(Step::E, 4), Duration::Quarter);
+        score.parts[0].staves[0].measures[0].voices[0][2] =
+            Note::new(Pitch::new(Step::A, 4), Duration::Quarter);
+        assert_eq!(
+            value(&extract_native_features(&score), "MC1"),
+            Some(vec![0.0])
+        );
+    }
+
+    #[test]
+    fn instrument_features_group_staves_by_instrument_name() {
+        let mut score = Score::new("instruments", 120, 4, 4, 0, 1);
+        let mut violin = acorde_core::PercussionInstrument::default();
+        violin.id = "P1-I1".into();
+        violin.name = Some("Violin".into());
+        violin.midi_program = Some(40);
+        score.parts[0].percussion_instruments = vec![violin];
+        let second = score.parts[0].clone();
+        score.parts.push(second);
+        let mut cello = acorde_core::PercussionInstrument::default();
+        cello.id = "P3-I1".into();
+        cello.name = Some("Violoncello".into());
+        cello.midi_program = Some(42);
+        let mut third = score.parts[0].clone();
+        third.percussion_instruments = vec![cello];
+        score.parts.push(third);
+        for (index, part) in score.parts.iter_mut().enumerate() {
+            part.staves[0].measures[0].voices[0] = if index == 2 {
+                quarters(&[(Step::C, 3), (Step::G, 2)])
+            } else {
+                quarters(&[(Step::E, 4), (Step::F, 4), (Step::G, 4)])
+            };
+        }
+        let features = extract_features(&score);
+        let present = value(&features, "I1").unwrap();
+        assert_eq!((present[40], present[42], present[0]), (1.0, 1.0, 0.0));
+        assert_eq!(value(&features, "I8"), Some(vec![2.0]));
+        let prevalence = value(&features, "I3").unwrap();
+        assert_eq!((prevalence[40], prevalence[42]), (0.75, 0.25));
+        assert_eq!(value(&features, "I14"), Some(vec![0.75]));
+        assert_eq!(value(&features, "I18"), Some(vec![0.25]));
+        assert_eq!(value(&features, "I6"), Some(vec![0.25]));
+
+        // An instrument without a MIDI program: music21 raises for I1 and I3.
+        score.parts[2].percussion_instruments[0].midi_program = None;
+        let features = extract_features(&score);
+        assert_eq!(value(&features, "I1"), None);
+        assert_eq!(value(&features, "I18"), Some(vec![0.0]));
     }
 }
