@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Analysis: `estimate_local_key_regions` (`analyze-local-keys --method
+  regions`) finds key regions with Bellman-Budge profiles and one-measure
+  windows. On the DCML holdout (J. C. Bach, Handel, Liszt) it gives the
+  labelled local key at 7,545 of 10,480 positions, against 6,546 for music21's
+  floating-key analysis. The phrase cadence rule scores F1 0.309 on the same
+  holdout against 0.048 for the music21 recipe.
 - Analysis: `chord_symbol_figure_from_chord` names a chord symbol for a
   spelled chord as music21's `chordSymbolFigureFromChord` does (5,011 of
   5,011 chords), `ThreeNoteLinearSegment` tells passing and neighbour tones

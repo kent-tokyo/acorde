@@ -4019,6 +4019,73 @@ pub const LOCAL_KEY_PATH_FIFTH_COST: f64 = 0.1;
 /// correlation is that measure's window score for the chosen key, not a
 /// confidence probability.
 pub fn estimate_local_key_path_with_aarden_essen_profile(score: &Score) -> Vec<LocalKeyEstimate> {
+    local_key_path(
+        score,
+        (&AARDEN_ESSEN_MAJOR, &AARDEN_ESSEN_MINOR),
+        LocalKeyPathCosts {
+            radius: LOCAL_KEY_PATH_RADIUS_MEASURES,
+            change: LOCAL_KEY_PATH_CHANGE_COST,
+            fifth: LOCAL_KEY_PATH_FIFTH_COST,
+        },
+        "aarden-essen-local-key-path",
+    )
+}
+
+/// Radius, in measures, of the pitch-class window of [`estimate_local_key_regions`].
+pub const LOCAL_KEY_REGIONS_RADIUS_MEASURES: usize = 0;
+/// Key-change cost of [`estimate_local_key_regions`], in correlation units.
+pub const LOCAL_KEY_REGIONS_CHANGE_COST: f64 = 1.0;
+/// Extra cost per fifth of tonic distance at a key change in [`estimate_local_key_regions`].
+pub const LOCAL_KEY_REGIONS_FIFTH_COST: f64 = 0.3;
+
+const BELLMAN_BUDGE_MAJOR: [f64; 12] = [
+    16.80, 0.86, 12.95, 1.41, 13.49, 11.93, 1.25, 20.28, 1.80, 8.04, 0.62, 10.57,
+];
+const BELLMAN_BUDGE_MINOR: [f64; 12] = [
+    18.16, 0.69, 12.99, 13.34, 1.07, 11.15, 1.38, 21.07, 7.49, 1.53, 0.92, 10.21,
+];
+
+/// Estimate one key per physical measure as a path of key regions.
+///
+/// This is the key path of [`estimate_local_key_path_with_aarden_essen_profile`]
+/// with the Bellman-Budge profiles (Bellman 2005, chord-based major and minor
+/// key profiles), each measure scored on its own
+/// ([`LOCAL_KEY_REGIONS_RADIUS_MEASURES`]), a lower change cost
+/// ([`LOCAL_KEY_REGIONS_CHANGE_COST`]) and a higher cost per fifth of tonic
+/// distance ([`LOCAL_KEY_REGIONS_FIFTH_COST`]), so short regions in closely
+/// related keys are found and distant jumps stay rare. The profile and costs
+/// were chosen on the DCML development corpora (Corelli, Schumann
+/// *Kinderszenen*, Chopin mazurkas, Grieg *Lyric Pieces*, Tchaikovsky *The
+/// Seasons*, Dvořák *Silhouettes*): 27,876 of 37,199 labelled positions carry
+/// the annotated local key, against 23,728 for music21's floating-key
+/// analysis at its best window. Like the path method it cannot resolve a
+/// modulation within a measure.
+pub fn estimate_local_key_regions(score: &Score) -> Vec<LocalKeyEstimate> {
+    local_key_path(
+        score,
+        (&BELLMAN_BUDGE_MAJOR, &BELLMAN_BUDGE_MINOR),
+        LocalKeyPathCosts {
+            radius: LOCAL_KEY_REGIONS_RADIUS_MEASURES,
+            change: LOCAL_KEY_REGIONS_CHANGE_COST,
+            fifth: LOCAL_KEY_REGIONS_FIFTH_COST,
+        },
+        "bellman-budge-local-key-regions",
+    )
+}
+
+#[derive(Clone, Copy)]
+struct LocalKeyPathCosts {
+    radius: usize,
+    change: f64,
+    fifth: f64,
+}
+
+fn local_key_path(
+    score: &Score,
+    profiles: (&[f64; 12], &[f64; 12]),
+    costs: LocalKeyPathCosts,
+    rule_id: &str,
+) -> Vec<LocalKeyEstimate> {
     let histograms = local_key_measure_histograms(score);
     let measure_count = histograms.len();
     if histograms
@@ -4031,7 +4098,7 @@ pub fn estimate_local_key_path_with_aarden_essen_profile(score: &Score) -> Vec<L
     let candidates: Vec<(i8, &str)> = (-7_i8..=7)
         .flat_map(|fifths| [(fifths, "major"), (fifths, "minor")])
         .collect();
-    let radius = LOCAL_KEY_PATH_RADIUS_MEASURES;
+    let radius = costs.radius;
     let mut windows = Vec::with_capacity(measure_count);
     let mut emissions = Vec::with_capacity(measure_count);
     for (measure, written_fifths) in reference.iter().copied().enumerate() {
@@ -4048,7 +4115,7 @@ pub fn estimate_local_key_path_with_aarden_essen_profile(score: &Score) -> Vec<L
         }
         let correlations: Vec<Option<f64>> = candidates
             .iter()
-            .map(|(fifths, mode)| aarden_essen_correlation(&observed, *fifths, mode))
+            .map(|(fifths, mode)| profile_correlation(&observed, profiles, *fifths, mode))
             .collect();
         let scores = candidates
             .iter()
@@ -4067,9 +4134,8 @@ pub fn estimate_local_key_path_with_aarden_essen_profile(score: &Score) -> Vec<L
         }
         let tonic =
             |(fifths, mode): (i8, &str)| i16::from(fifths) + if mode == "minor" { 3 } else { 0 };
-        LOCAL_KEY_PATH_CHANGE_COST
-            + LOCAL_KEY_PATH_FIFTH_COST
-                * f64::from((tonic(candidates[from]) - tonic(candidates[to])).abs())
+        costs.change
+            + costs.fifth * f64::from((tonic(candidates[from]) - tonic(candidates[to])).abs())
     };
     let mut totals = emissions[0].clone();
     let mut back = Vec::with_capacity(measure_count.saturating_sub(1));
@@ -4117,7 +4183,7 @@ pub fn estimate_local_key_path_with_aarden_essen_profile(score: &Score) -> Vec<L
                     mode: mode.to_string(),
                 },
                 profile_correlation: correlations[state].unwrap_or(0.0),
-                rule_id: "aarden-essen-local-key-path".to_string(),
+                rule_id: rule_id.to_string(),
             }
         })
         .collect()
@@ -4175,7 +4241,12 @@ fn local_key_reference_fifths(score: &Score, measure_count: usize) -> Vec<i8> {
         .collect()
 }
 
-fn aarden_essen_correlation(observed: &[f64; 12], fifths: i8, mode: &str) -> Option<f64> {
+fn profile_correlation(
+    observed: &[f64; 12],
+    (major, minor): (&[f64; 12], &[f64; 12]),
+    fifths: i8,
+    mode: &str,
+) -> Option<f64> {
     let observed_mean = observed.iter().sum::<f64>() / 12.0;
     let observed_variance = observed
         .iter()
@@ -4184,11 +4255,7 @@ fn aarden_essen_correlation(observed: &[f64; 12], fifths: i8, mode: &str) -> Opt
     if observed_variance <= 0.0 {
         return None;
     }
-    let weights = if mode == "minor" {
-        &AARDEN_ESSEN_MINOR
-    } else {
-        &AARDEN_ESSEN_MAJOR
-    };
+    let weights = if mode == "minor" { minor } else { major };
     let tonic =
         (i32::from(fifths) * 7 + if mode == "minor" { 9 } else { 0 }).rem_euclid(12) as usize;
     let profile_mean = weights.iter().sum::<f64>() / 12.0;
@@ -4549,6 +4616,24 @@ mod tests {
                 .all(|key| key.rule_id == "aarden-essen-local-key-path")
         );
         assert_eq!((keys[0].window_start, keys[0].window_end_exclusive), (0, 2));
+
+        assert!(estimate_local_key_regions(&Score::default()).is_empty());
+        let regions = estimate_local_key_regions(&score);
+        assert_eq!(regions.len(), 16);
+        let region_fifths: Vec<i8> = regions.iter().map(|key| key.key.fifths).collect();
+        assert_eq!((region_fifths[0], region_fifths[15]), (0, 1));
+        let region_changes = region_fifths
+            .windows(2)
+            .filter(|pair| pair[0] != pair[1])
+            .count();
+        assert_eq!(region_changes, 1, "{region_fifths:?}");
+        assert!(
+            regions
+                .iter()
+                .all(|key| key.rule_id == "bellman-budge-local-key-regions"
+                    && (key.window_start, key.window_end_exclusive)
+                        == (key.measure, key.measure + 1))
+        );
     }
 
     #[test]
