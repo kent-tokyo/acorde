@@ -1,6 +1,6 @@
 # Notation coverage matrix
 
-This matrix describes the v3.0.0 public capability boundary. Changes on `main` after that
+This matrix describes the v3.1.0 public capability boundary. Changes on `main` after that
 release are recorded under [Unreleased](../CHANGELOG.md#unreleased); they are not included in
 the v3.0.0 artifacts. **Yes** means the value is modelled
 and covered by a focused test; **partial** means a documented common subset; **no** means that
