@@ -557,6 +557,56 @@ fn printed_credit_title_is_measured_against_composer() {
 }
 
 #[test]
+fn lyricist_prints_at_the_left_margin_on_the_composer_line() {
+    let mut score = Score::new("Song", 120, 4, 4, 0, 1);
+    score.metadata.composer = "Composer".into();
+    score.metadata.lyricist = "Poet".into();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let origin = |class: &str| -> (f32, f32) {
+        let group = doc
+            .descendants()
+            .find(|n| n.attribute("class") == Some(class))
+            .unwrap_or_else(|| panic!("{class} is drawn"));
+        let path = group
+            .descendants()
+            .find(|n| n.has_tag_name("path"))
+            .unwrap();
+        let values = path
+            .attribute("transform")
+            .unwrap()
+            .trim_start_matches("matrix(")
+            .trim_end_matches(')')
+            .split_whitespace()
+            .map(|value| value.parse::<f32>().unwrap())
+            .collect::<Vec<_>>();
+        (values[4], values[5])
+    };
+    let (lyricist_x, lyricist_y) = origin("acorde-print-lyricist");
+    let (composer_x, composer_y) = origin("acorde-print-composer");
+    assert!((lyricist_y - composer_y).abs() < 0.5);
+    assert!(lyricist_x < composer_x);
+    assert!(
+        output
+            .pages
+            .iter()
+            .filter(|page| page.contains("data-text=\"Poet\""))
+            .count()
+            == 1
+    );
+}
+
+#[test]
+fn lyricist_written_over_lines_prints_each_line() {
+    let mut score = Score::new("Song", 120, 4, 4, 0, 1);
+    score.metadata.composer = "Composer".into();
+    score.metadata.lyricist = "Words from\nSummer Songs".into();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(output.pages[0].contains("data-text=\"Words from\""));
+    assert!(output.pages[0].contains("data-text=\"Summer Songs\""));
+}
+
+#[test]
 fn hidden_part_names_and_empty_group_symbol_do_not_draw() {
     let xml = r#"<score-partwise version="4.0"><part-list><part-group type="start"><group-symbol>none</group-symbol></part-group><score-part id="P1"><part-name print-object="no">Piano</part-name><part-abbreviation print-object="no">Pno.</part-abbreviation></score-part><part-group type="stop"/></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><backup><duration>1</duration></backup><note><pitch><step>C</step><octave>3</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type><staff>2</staff></note></measure></part></score-partwise>"#;
     let score = acorde_io::parse_musicxml(xml).unwrap();
