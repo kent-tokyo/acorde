@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Print parity: the v75 holdout cohort (24 inputs) failed gate 3: 74 pages
+  against Verovio 6.4.1's 88 with no input over Verovio, but first-page text
+  was missing.
+- MusicXML import takes the title and subtitle from first-page credits
+  without a `<credit-type>` (the largest centred credit is the title, the
+  next the subtitle) when no typed title credit exists, and keeps an empty
+  `<part-name/>` empty instead of printing the part id (v75 print holdout).
+- Print headers draw the lyricist at the left margin on the composer's line
+  (v75 print holdout).
 - Print parity: the v74 holdout cohort (24 inputs) failed gate 3: 62 pages
   against Verovio 6.4.1's 69, but one song took 4 pages against 3, which
   Verovio reached only by overlapping lyric syllables. From v75 a page that

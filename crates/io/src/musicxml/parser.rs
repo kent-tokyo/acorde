@@ -160,6 +160,45 @@ const MAX_NAMED_VOICES: usize = 64;
 const MAX_DEPTH: usize = 64;
 type ParsedPartSymbol = (PartGroupSymbol, Option<usize>, Option<usize>);
 
+/// Credits written without `<credit-type>` (older exports) still print the score's title:
+/// on the first page, the largest centered credit above the music is the title and the next
+/// largest is the subtitle. Typed title credits win.
+fn apply_untyped_title_credits(
+    metadata: &mut acorde_core::ScoreMetadata,
+    credits: Vec<(f32, String)>,
+) {
+    if !metadata.print_title.trim().is_empty() {
+        return;
+    }
+    let mut credits = credits
+        .into_iter()
+        .filter(|(_, text)| {
+            !text.is_empty()
+                && text != metadata.composer.trim()
+                && text != metadata.lyricist.trim()
+                && text != metadata.copyright.trim()
+        })
+        .collect::<Vec<_>>();
+    let largest = |credits: &[(f32, String)]| {
+        credits
+            .iter()
+            .enumerate()
+            .max_by(|(a_index, (a, _)), (b_index, (b, _))| {
+                a.total_cmp(b).then(b_index.cmp(a_index))
+            })
+            .map(|(index, _)| index)
+    };
+    let Some(title_index) = largest(&credits) else {
+        return;
+    };
+    metadata.print_title = credits.remove(title_index).1;
+    if metadata.print_subtitle.trim().is_empty()
+        && let Some(subtitle_index) = largest(&credits)
+    {
+        metadata.print_subtitle = credits.swap_remove(subtitle_index).1;
+    }
+}
+
 /// Accept only the conventional external MusicXML DTD declaration.
 ///
 /// `quick-xml` does not resolve the declaration, but accepting an internal subset would
@@ -945,6 +984,10 @@ pub(crate) fn parse_musicxml_collecting(
     let mut credit_text = String::new();
     let mut credit_formatting_lost = false;
     let mut credit_word_count = 0usize;
+    // First-page credits without a <credit-type>, centered above the music: (font size, text).
+    let mut credit_centered_top = false;
+    let mut credit_font_size = 0.0f32;
+    let mut untyped_title_credits: Vec<(f32, String)> = Vec::new();
     let mut in_identification = false;
     let mut creator_type = String::new();
     let mut in_backup = false;
@@ -1226,9 +1269,22 @@ pub(crate) fn parse_musicxml_collecting(
                         credit_text.clear();
                         credit_formatting_lost = false;
                         credit_word_count = 0;
+                        credit_centered_top = false;
+                        credit_font_size = 0.0;
                     }
                     "credit-words" if in_credit => {
                         credit_word_count += 1;
+                        if credit_word_count == 1 {
+                            let centered = attr_str(e, b"justify")
+                                .or_else(|| attr_str(e, b"halign"))
+                                .as_deref()
+                                == Some("center");
+                            credit_centered_top =
+                                centered && attr_str(e, b"valign").as_deref() != Some("bottom");
+                            credit_font_size = attr_str(e, b"font-size")
+                                .and_then(|value| value.trim().parse().ok())
+                                .unwrap_or(0.0);
+                        }
                         credit_formatting_lost |=
                             e.attributes().next().is_some() || credit_word_count > 1;
                         reader.config_mut().trim_text(false);
@@ -1543,8 +1599,9 @@ pub(crate) fn parse_musicxml_collecting(
                             .get(&id)
                             .cloned()
                             .unwrap_or_else(|| (id.clone(), String::new(), false, false));
-                        let mut part =
-                            Part::new(if name.is_empty() { &id } else { &name }, &abbreviation);
+                        // A part declared with an empty <part-name/> has no printed name; only
+                        // a part missing from the part list takes its id.
+                        let mut part = Part::new(&name, &abbreviation);
                         part.name_hidden = name_hidden;
                         part.short_name_hidden = abbreviation_hidden;
                         if let Some(&(ch, prog, volume, pan)) = part_midi.get(&id) {
@@ -3266,6 +3323,10 @@ pub(crate) fn parse_musicxml_collecting(
                             } else if is_subtitle && score.metadata.print_subtitle.is_empty() {
                                 score.metadata.print_subtitle = credit_text.trim().to_owned();
                             }
+                            if credit_types.is_empty() && credit_centered_top {
+                                untyped_title_credits
+                                    .push((credit_font_size, credit_text.trim().to_owned()));
+                            }
                         }
                         in_credit = false;
                     }
@@ -4901,6 +4962,7 @@ pub(crate) fn parse_musicxml_collecting(
     if score.parts.is_empty() {
         return Err(Error::Empty);
     }
+    apply_untyped_title_credits(&mut score.metadata, untyped_title_credits);
     slur_events.sort_by(|(a, a_time, _), (b, b_time, _)| {
         a.part
             .cmp(&b.part)
