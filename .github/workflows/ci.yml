@@ -230,6 +230,10 @@ jobs:
       # run on every pull request.
       - name: Test measured print in Chrome
         if: github.event_name != 'pull_request'
+        # The runner gives one browser binary 20 s by default; tests/browser.rs
+        # needs about 15 s on a quiet runner and more on a busy one.
+        env:
+          WASM_BINDGEN_TEST_TIMEOUT: '600'
         run: wasm-pack test --headless --chrome crates/wasm --features measured-print
 
       - name: Build and budget measured print profile
