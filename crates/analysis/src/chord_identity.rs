@@ -129,6 +129,38 @@ impl SpelledInterval {
         self.generic < 0
     }
 
+    /// Whether music21 can name the interval's specifier; it raises
+    /// `IntervalException` otherwise. music21 looks the specifier up in a
+    /// list by offset, and Python's negative indexes let large negative
+    /// offsets wrap around instead of failing.
+    pub(crate) fn has_specifier(self) -> bool {
+        let undirected = self.undirected();
+        let simple = self.simple_undirected();
+        let generic_direction = if undirected == 1 {
+            0
+        } else {
+            self.generic.signum()
+        };
+        let chromatic_direction = self.semitones.signum();
+        let these = if generic_direction != chromatic_direction
+            && generic_direction != 0
+            && chromatic_direction != 0
+        {
+            -self.semitones.abs()
+        } else if undirected == 1 {
+            self.semitones
+        } else {
+            self.semitones.abs()
+        };
+        let normal = [0, 2, 4, 5, 7, 9, 11][(simple - 1) as usize] + 12 * ((undirected - 1) / 7);
+        let offset = these - normal;
+        if matches!(simple, 1 | 4 | 5) {
+            (-13..=4).contains(&offset)
+        } else {
+            (-15..=4).contains(&offset)
+        }
+    }
+
     /// Distance of the specifier from perfect or major: 0 for P/M, -1 for m,
     /// and so on. Perfect intervals use offsets 0, ±1 (A/d), ±2 (AA/dd).
     fn specifier(self) -> (&'static str, &'static str) {
