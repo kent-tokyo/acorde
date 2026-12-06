@@ -166,6 +166,27 @@ fn serialize_musicxml_inner(
             ));
             xml.push_str("      </score-instrument>\n");
         }
+        let part_instrument_id = format!("{}-I1", musicxml_part_id(&part.id));
+        for instrument in &part.percussion_instruments {
+            // MusicXML numbers programs and percussion keys from 1; the model holds 0-based values.
+            // These come before the part's own channel so that its program is read last.
+            let program = instrument
+                .midi_program
+                .filter(|program| *program < 128 && instrument.id != part_instrument_id)
+                .map(|program| format!("<midi-program>{}</midi-program>", program + 1));
+            let key = instrument
+                .midi_unpitched
+                .filter(|key| *key < 128)
+                .map(|key| format!("<midi-unpitched>{}</midi-unpitched>", key + 1));
+            if program.is_some() || key.is_some() {
+                xml.push_str(&format!(
+                    "      <midi-instrument id=\"{}\">{}{}</midi-instrument>\n",
+                    escape_xml(&instrument.id),
+                    program.unwrap_or_default(),
+                    key.unwrap_or_default()
+                ));
+            }
+        }
         xml.push_str(&format!(
             "      <midi-instrument id=\"{}-I1\">\n",
             escape_xml(&musicxml_part_id(&part.id))
@@ -191,16 +212,6 @@ fn serialize_musicxml_inner(
             ));
         }
         xml.push_str("      </midi-instrument>\n");
-        for instrument in &part.percussion_instruments {
-            // MusicXML numbers percussion keys from 1; the model holds the 0-based GM key.
-            if let Some(key) = instrument.midi_unpitched.filter(|key| *key < 128) {
-                xml.push_str(&format!(
-                    "      <midi-instrument id=\"{}\"><midi-unpitched>{}</midi-unpitched></midi-instrument>\n",
-                    escape_xml(&instrument.id),
-                    key + 1
-                ));
-            }
-        }
         xml.push_str("    </score-part>\n");
         // Emit group stops after this part index.
         for (g, n) in &numbered_groups {

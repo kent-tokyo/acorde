@@ -1029,6 +1029,7 @@ pub(crate) fn parse_musicxml_collecting(
     let mut pending_midi_pan: Option<u8> = None;
     let mut in_midi_instrument = false;
     let mut midi_instrument_id = String::new();
+    let mut midi_program_by_id: HashMap<String, u8> = HashMap::new();
     // A `<sound><midi-instrument>` inside a measure changes the part's program there:
     // (part, measure, quarter-note offset, program), resolved to ticks after parsing.
     let mut in_sound_midi_instrument = false;
@@ -2453,9 +2454,12 @@ pub(crate) fn parse_musicxml_collecting(
                                     instrument.midi_unpitched =
                                         midi_unpitched_by_id.get(&instrument.id).copied();
                                 }
+                                instrument.midi_program =
+                                    midi_program_by_id.get(&instrument.id).copied();
                             }
                         }
                         midi_unpitched_by_id.clear();
+                        midi_program_by_id.clear();
                         part_midi.insert(
                             score_part_id.clone(),
                             (
@@ -2559,6 +2563,7 @@ pub(crate) fn parse_musicxml_collecting(
                             .unwrap_or(1)
                             .saturating_sub(1)
                             .min(127) as u8;
+                        midi_program_by_id.insert(midi_instrument_id.clone(), pending_midi_program);
                     }
                     "volume" if in_midi_instrument => {
                         pending_midi_volume = volume_to_cc(current_text.trim());
