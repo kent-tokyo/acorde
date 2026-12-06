@@ -7,7 +7,9 @@
   5,011 chords), `ThreeNoteLinearSegment` tells passing and neighbour tones
   as music21's `voiceLeading.ThreeNoteLinearSegment` does (8,264 of 8,264
   runs of three notes), and `beat_depth` gives music21's metrical beat depth
-  (`labelBeatDepth`; 53,853 of 53,853 offsets).
+  (`labelBeatDepth`; 53,853 of 53,853 offsets). `contiguous_segments` and
+  `find_segments` port music21's `search.serial` segment searcher and its six
+  row matchers (5,280 of 5,280 searches).
 - Analysis: RomanText (`.rntxt`) import and export. `parse_romantext`
   builds the measures and chords music21 10.5.2 builds from a RomanText
   file, and `write_romantext` writes them back; `acorde read-romantext FILE

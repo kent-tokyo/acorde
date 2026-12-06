@@ -38,6 +38,7 @@ does not install music21.
 | `harmony.chordSymbolFigureFromChord` (with `includeChordType`) | `chord_symbol_figure_from_chord`, `ChordSymbolFigure` | 5,011 / 5,011 chords (every distinct sonority of 60 Bach chorales plus 3,000 seeded random chords): figure and kind, with the names after `add`/`omit` sorted because music21 lists them in set order; music21 raises `IntervalException` on 5 of them and Acorde refuses the same 5 (test `chord_symbols_music21`) |
 | `voiceLeading.ThreeNoteLinearSegment`: `couldBePassingTone`, `couldBeDiatonicPassingTone`, `couldBeChromaticPassingTone`, `couldBeNeighborTone`, `couldBeDiatonicNeighborTone`, `couldBeChromaticNeighborTone` | `ThreeNoteLinearSegment` | 8,264 / 8,264 runs of three notes (every run in the parts of 60 Bach chorales plus 6,000 seeded random runs), all six tests, including where music21 raises (test `linear_segments_music21`) |
 | `analysis.metrical.labelBeatDepth` (`subdivideNestedHierarchy(depth=3)`, `getBeatDepth`) | `beat_depth` | 53,853 / 53,853 offsets: every n/d with n ≤ 18 and d ≤ 32 at every 1/24 and 1/20 quarter of the bar (test `beat_depth_music21`) |
+| `search.serial`: `ContiguousSegmentSearcher.byLength` (`reps` = `skipConsecutive`, `rowsOnly`, `includeAll`, `ignoreAll`; `includeChords`), `SegmentMatcher`, `TransposedSegmentMatcher`, `TransformedSegmentMatcher`, `MultisetSegmentMatcher`, `TransposedMultisetMatcher`, `TransposedInvertedMultisetMatcher` | `contiguous_segments`, `find_segments`, `SegmentRepeats`, `SegmentMatch` (on one line of notes and chords) | 5,280 / 5,280 searches on 66 lines (soprano, bass and chordify of 12 Bach chorales, 30 seeded random lines of notes and chords): every segment, and for matches the active and matched rows, including music21's shared segment objects that show the last row they matched (test `segment_search_music21`) |
 | `features.native.LanguageFeature` (trigram language guess from lyrics) | — | not yet |
 
 Beyond music21: `Triad::shortest_plr_path` finds a shortest P/L/R path between any two triads, which music21 does not offer.
@@ -134,6 +135,8 @@ python3 -B scripts/generate_music21_linear_segment_oracle.py \
   crates/analysis/tests/fixtures/music21_linear_segments.tsv
 python3 -B scripts/generate_music21_beat_depth_oracle.py \
   crates/analysis/tests/fixtures/music21_beat_depth.tsv
+python3 -B scripts/generate_music21_segment_search_oracle.py \
+  crates/analysis/tests/fixtures/music21_segment_search.tsv
 python3 -B scripts/compare_dcml_cadences.py target/debug/acorde DCML_ROOT holdout --music21
 ```
 
