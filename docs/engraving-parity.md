@@ -19,6 +19,10 @@ ignored; one declares empty part names, which Acorde replaced with the part ids 
 lyricist, which measured print never drew. From v75 a page that Verovio saves only through collisions in its own
 rendering, confirmed in per-page review, does not count against Acorde (kent, 2026-12-05); every other input over
 Verovio's page count still fails gate 3.
+The v76 selection was void and never run: every OpenScore Lieder collection had been used, so it found only 2 of
+6 vocal inputs and the fetch step refused it before any source was opened. From v77 one Lieder song is one work: songs
+no cohort selected are eligible even when their collection was used (kent, 2026-12-06), while collections opened before
+v20 stay excluded whole.
 See [the v75 protocol](../benchmarks/print/parity-holdout-protocol-v75.json) and
 [its evaluation](archive/print-parity-holdout-v75-evaluation.json); earlier failed runs are in
 [v74](archive/print-parity-holdout-v74-evaluation.json),
