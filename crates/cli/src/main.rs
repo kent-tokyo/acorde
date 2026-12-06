@@ -399,7 +399,7 @@ enum Commands {
         /// Input score file
         input: PathBuf,
     },
-    /// Extract jSymbolic pitch, melodic, meter and texture features (as music21 computes them) as JSON
+    /// Extract jSymbolic and music21-native features (as music21 computes them) as JSON
     AnalyzeFeatures {
         /// Input score file
         input: PathBuf,
@@ -1443,6 +1443,7 @@ fn cmd_analyze_features(input: &Path) -> Result<(), String> {
     let output = serde_json::json!({
         "score_fingerprint": acorde_analysis::score_fingerprint(&score),
         "features": acorde_analysis::extract_features(&score),
+        "native_features": acorde_analysis::extract_native_features(&score),
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("feature serialization failed: {error}"))?;

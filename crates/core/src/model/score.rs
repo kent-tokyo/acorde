@@ -2030,6 +2030,11 @@ pub struct PercussionInstrument {
     /// Named kit-specific variants such as rim-shot or open.
     #[serde(default)]
     pub techniques: Vec<String>,
+    /// General MIDI program (0-based) of the source `<midi-instrument>` that
+    /// names this instrument, when the source states one. MusicXML
+    /// `<midi-program>` is 1-based and is converted on import.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub midi_program: Option<u8>,
 }
 
 impl Part {
@@ -6774,6 +6779,7 @@ mod tests {
                 notehead: None,
                 preferred_voice: None,
                 techniques: Vec::new(),
+                midi_program: None,
             },
             PercussionInstrument {
                 id: "rim".to_string(),
@@ -6783,6 +6789,7 @@ mod tests {
                 notehead: None,
                 preferred_voice: None,
                 techniques: Vec::new(),
+                midi_program: None,
             },
         ];
         let mut note = Note::new(Pitch::from_midi(38, false), Duration::Quarter);
@@ -6815,6 +6822,7 @@ mod tests {
             notehead: Some(NoteHead::Cross),
             preferred_voice: Some(1),
             techniques: vec!["rim-shot".to_string()],
+            midi_program: None,
         };
         let mut value = serde_json::to_value(&instrument).expect("instrument serializes");
         let object = value
@@ -8778,6 +8786,7 @@ mod percussion_key_tests {
             notehead: None,
             preferred_voice: None,
             techniques: Vec::new(),
+            midi_program: None,
         };
         part.percussion_instruments = vec![
             kit("kick", 35, Pitch::new(Step::F, 4)),

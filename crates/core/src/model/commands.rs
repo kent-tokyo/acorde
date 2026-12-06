@@ -7035,6 +7035,7 @@ mod tests {
                 notehead: None,
                 preferred_voice: None,
                 techniques: Vec::new(),
+                midi_program: None,
             }],
         });
         assert!(stack.execute(invalid, &mut score).is_err());
@@ -7048,6 +7049,7 @@ mod tests {
             notehead: Some(NoteHead::Cross),
             preferred_voice: Some(1),
             techniques: vec!["rim-shot".to_string()],
+            midi_program: None,
         }];
         let command = Command::SetPercussionKit(SetPercussionKitCmd {
             part_index: 0,

@@ -8850,3 +8850,31 @@ fn explicit_mscx_drum_map_roundtrip_preserves_key_and_display_position() {
         assert!(acorde_io::parse_mscx(&bad).is_err());
     }
 }
+
+#[test]
+fn musicxml_score_instrument_keeps_its_midi_program() {
+    let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>Voice</part-name>
+      <score-instrument id="P1-I1"><instrument-name>Voice</instrument-name></score-instrument>
+      <midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>69</midi-program></midi-instrument>
+    </score-part>
+    <score-part id="P2">
+      <part-name>Cello</part-name>
+      <score-instrument id="P2-I1"><instrument-name>Cello</instrument-name></score-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+    <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part>
+  <part id="P2"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>
+    <note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><type>whole</type></note></measure></part>
+</score-partwise>"#;
+    let score = parse_musicxml(xml).unwrap();
+    let voice = &score.parts[0].percussion_instruments[0];
+    assert_eq!(voice.name.as_deref(), Some("Voice"));
+    // MusicXML programs are 1-based; the model keeps the 0-based GM program.
+    assert_eq!(voice.midi_program, Some(68));
+    assert_eq!(score.parts[1].percussion_instruments[0].midi_program, None);
+}

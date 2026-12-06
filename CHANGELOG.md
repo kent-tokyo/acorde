@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Analysis: `extract_native_features` ports music21's own feature
+  extractors (`features.native`: key quality, tonal certainty, note quarter
+  lengths, chordify simultaneity statistics, chord-symbol bass motion,
+  Landini cadence; all but `LanguageFeature`), and `extract_features` adds
+  the jSymbolic instrument features (I1, I3, I6, I8, I11–I20) and P22. On
+  60 Bach chorales all 34 new features agree with music21 10.5.2 (2,040 of
+  2,040 values). `acorde analyze-features` prints them under
+  `native_features`.
+- MusicXML import and export keep each `<score-instrument>`'s `<midi-program>`
+  (`PercussionInstrument::midi_program`).
 - Measured print keeps tempo words that surround a metronome mark on one
   line. Breaking a long tempo direction into lines lost the mark, which was
   then drawn again with the same words (v73 print holdout).

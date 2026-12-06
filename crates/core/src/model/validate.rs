@@ -2020,6 +2020,7 @@ mod tests {
                 notehead: None,
                 preferred_voice: Some(5),
                 techniques: vec!["".to_string()],
+                midi_program: None,
             },
             PercussionInstrument {
                 id: "snare".to_string(),
@@ -2029,6 +2030,7 @@ mod tests {
                 notehead: None,
                 preferred_voice: None,
                 techniques: Vec::new(),
+                midi_program: None,
             },
         ];
 
