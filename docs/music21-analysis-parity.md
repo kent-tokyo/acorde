@@ -34,6 +34,7 @@ does not install music21.
 | nPVI on `notesAndRests`, `melodicIntervalVariability`, `thomassenMelodicAccent`, `Ambitus`, `segmentByRests.Segmenter` on each part | `analyze_melody`, `MelodicProfile`, CLI `acorde analyze-melody`, WASM `analyze_melody` | 266 / 266 parts of 60 Bach chorales, all eight measures ([report](archive/analysis-music21-melody-bach-v1.json)) |
 | `VoiceLeadingQuartet` on located score quartets | `analyze_voice_leading_quartets` (now with parallel unison, hidden fifth/octave, crossing, overlap, `leapNotSetWithStep`, `motion_type`), CLI `acorde analyze-voice-leading` | 30,837 / 30,861 quartets of 60 Bach chorales, 12 fields; the 24 others are a unison moving to an octave or back, which `parallel_octave` excludes by its own definition and `SpelledQuartet::parallel_octave` counts as music21 does ([report](archive/analysis-music21-voice-leading-bach-v1.json)) |
 | `analysis.transposition.TranspositionChecker` | `PitchClassSet::distinct_transpositions` | built on `normal_order`, which matches music21 on all 4,095 sets |
+| `romanText` (`converter.parse(..., format='romantext')`: beats incl. `b1.66.5`, `fast`/`slow`/additive/`Cut` meters, keys, pivot chords, `NC`, measure copies, gaps, repeat letters, pickup `m0`, `Sixth Minor`/`Seventh Minor`; variants skipped) | `parse_romantext`, `write_romantext`, `RomanTextAnalysis`, CLI `acorde read-romantext FILE [--rntxt]`; `roman_numeral_chord_with` and `Minor67Default` for `RomanNumeral(..., sixthMinor=, seventhMinor=)` | When-in-Rome (1,662 files): every one of the 1,633 files music21 reads agrees, 263,354 / 263,354 chords (measure, offset, length, figure, key, pitches, pivot); Acorde refuses the other 29 as music21 does. music21's own corpus: 68 / 68 files, 8,112 / 8,112 chords. Writing and reading back: 1,692 / 1,701 files equal ([report](archive/analysis-music21-romantext-v1.json)). Minor sixth/seventh rules: 20,752 / 20,752 figure–key–rule cases (test `roman_minor67_music21`; 16 more where music21 spells quadruple sharps are left out) |
 | `features.native.LanguageFeature` (trigram language guess from lyrics) | — | not yet |
 
 Beyond music21: `Triad::shortest_plr_path` finds a shortest P/L/R path between any two triads, which music21 does not offer.
@@ -91,6 +92,15 @@ is dominated by Corelli (F1 0.654); on the Schumann and Chopin piano music
 it was 0.345 and 0.320, closer to the holdout (Grieg 0.322, Tchaikovsky
 0.104, Dvořák 0.149).
 
+music21 reads a copied RomanText measure by setting the current key on
+each chord. Its `RomanNumeral.key` setter takes new pitches from the new
+key without reading the figure again, so decisions made in the first key
+stay: `vi` read in C minor (raised, A C E) becomes A# C# E# in C major, and
+`Fr` read in G major keeps G# in B major where a fresh `Fr` in B has G. The
+setter does nothing when the key is already the current one. Acorde does the
+same, so 7 copied chords that a written figure cannot carry are the only
+differences when its own RomanText output is read back.
+
 ## Reproduce
 
 ```sh
@@ -106,6 +116,9 @@ python3 -B scripts/generate_music21_roman_figure_oracle.py \
 python3 -B scripts/compare_music21_roman.py target/debug/acorde [--secondary] SCORE...
 python3 -B scripts/compare_music21_melody.py target/debug/acorde SCORE...
 python3 -B scripts/compare_music21_voice_leading.py target/debug/acorde SCORE...
+python3 -B scripts/generate_music21_minor67_oracle.py \
+  crates/analysis/tests/fixtures/music21_minor67.tsv
+python3 -B scripts/compare_music21_romantext.py target/debug/acorde RNTXT...
 python3 -B scripts/compare_dcml_cadences.py target/debug/acorde DCML_ROOT holdout --music21
 ```
 

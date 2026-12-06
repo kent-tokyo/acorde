@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Analysis: RomanText (`.rntxt`) import and export. `parse_romantext`
+  builds the measures and chords music21 10.5.2 builds from a RomanText
+  file, and `write_romantext` writes them back; `acorde read-romantext FILE
+  [--rntxt]` prints JSON or RomanText. All 1,633 When-in-Rome files music21
+  reads agree with it (263,354 chords: offset, length, figure, key, pitches,
+  pivot), and Acorde refuses the 29 files music21 rejects.
+  `roman_numeral_chord_with` and `Minor67Default` read the minor sixth and
+  seventh degrees with music21's four rules.
+- `[addN]` in a Roman numeral figure no longer adds a pitch twice when the
+  same step is added again (`iv[add9][add2]`), as music21 does.
 - Analysis: `extract_native_features` ports music21's own feature
   extractors (`features.native`: key quality, tonal certainty, note quarter
   lengths, chordify simultaneity statistics, chord-symbol bass motion,

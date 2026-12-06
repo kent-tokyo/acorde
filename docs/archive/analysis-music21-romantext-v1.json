@@ -1,0 +1,207 @@
+{
+ "tool": "scripts/compare_music21_romantext.py",
+ "music21": "10.5.2",
+ "description": "RomanText (.rntxt) files read by acorde read-romantext and by music21 converter.parse(format=\"romantext\"). An event agrees when its measure, offset, length, figure, key, pitches with octaves and pivot (or no-chord rest) are equal; a file agrees when every event and every measure number and time signature agree.",
+ "when_in_rome": {
+  "repository": "https://github.com/MarkGotham/When-in-Rome",
+  "commit": "1c61fe41b8c2910296d7d2bcbf6476c7c1f2fe35",
+  "files": 1662,
+  "music21_reads": 1633,
+  "agree_files": 1633,
+  "events": 263354,
+  "agree_events": 263354,
+  "acorde_errors": 0,
+  "by_collection": {
+   "Chamber_Other": {
+    "files": 195,
+    "events": 18614,
+    "agree_events": 18614,
+    "music21_errors": 2
+   },
+   "Early_Choral": {
+    "files": 560,
+    "events": 35738,
+    "agree_events": 35738,
+    "music21_errors": 0
+   },
+   "Keyboard_Other": {
+    "files": 262,
+    "events": 45199,
+    "agree_events": 45199,
+    "music21_errors": 0
+   },
+   "OpenScore-LiederCorpus": {
+    "files": 179,
+    "events": 15274,
+    "agree_events": 15274,
+    "music21_errors": 0
+   },
+   "Orchestral": {
+    "files": 3,
+    "events": 1142,
+    "agree_events": 1142,
+    "music21_errors": 0
+   },
+   "Piano_Sonatas": {
+    "files": 270,
+    "events": 81162,
+    "agree_events": 81162,
+    "music21_errors": 27
+   },
+   "Quartets": {
+    "files": 106,
+    "events": 40121,
+    "agree_events": 40121,
+    "music21_errors": 0
+   },
+   "Variations_and_Grounds": {
+    "files": 58,
+    "events": 26104,
+    "agree_events": 26104,
+    "music21_errors": 0
+   }
+  },
+  "music21_raises": [
+   {
+    "path": "Chamber_Other/Corelli,_Arcangelo/Op1No02/4/analysis_DT.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Chamber_Other/Corelli,_Arcangelo/Op1No10/5/analysis_DT.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op013(Pathetique)/1/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op014_No1/1/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op014_No2/2/analysis.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op014_No2/2/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op026/1/analysis_DT.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op031_No2/3/analysis.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op031_No2/3/analysis_DT.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op031_No3/2/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op031_No3/3/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op053/1/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op057(Appassionata)/3/analysis.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op057(Appassionata)/3/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op078/1/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op081a(Les_Adieux)/1/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op109/3/analysis.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op109/3/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op110/2/analysis.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op110/2/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op110/3/analysis.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op110/3/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op111/1/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op111/2/analysis.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Beethoven,_Ludwig_van/Op111/2/analysis_DCML.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Mozart,_Wolfgang_Amadeus/K280/3/analysis_DT.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Mozart,_Wolfgang_Amadeus/K281/2/analysis_DT.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Mozart,_Wolfgang_Amadeus/K283/3/analysis_DT.txt",
+    "music21_error": "RomanTextTranslateException"
+   },
+   {
+    "path": "Piano_Sonatas/Mozart,_Wolfgang_Amadeus/K311/2/analysis.txt",
+    "music21_error": "RomanTextTranslateException"
+   }
+  ],
+  "acorde_refuses_the_same_files": true
+ },
+ "music21_corpus": {
+  "files": 68,
+  "agree_files": 68,
+  "events": 8112,
+  "agree_events": 8112
+ },
+ "write_read_roundtrip": {
+  "description": "write_romantext then parse_romantext gives the same measures and events (time-signature markers on copied measures aside)",
+  "files": 1701,
+  "equal": 1692,
+  "different": [
+   "OpenScore-LiederCorpus/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/analysis.txt",
+   "OpenScore-LiederCorpus/Schubert,_Franz/Winterreise,_D.911/06_Wasserfluth/analysis.txt",
+   "OpenScore-LiederCorpus/Wolf,_Hugo/Eichendorff-Lieder/20_Waldmädchen/analysis.txt",
+   "Piano_Sonatas/Beethoven,_Ludwig_van/Op031_No1/2/analysis.txt",
+   "Piano_Sonatas/Beethoven,_Ludwig_van/Op031_No1/2/analysis_DT.txt",
+   "Piano_Sonatas/Beethoven,_Ludwig_van/Op031_No2/1/analysis_BPS.txt",
+   "Piano_Sonatas/Beethoven,_Ludwig_van/Op053/3/analysis.txt",
+   "Piano_Sonatas/Beethoven,_Ludwig_van/Op053/3/analysis_DT.txt",
+   "Piano_Sonatas/Mozart,_Wolfgang_Amadeus/K330/2/analysis_DT.txt"
+  ],
+  "why_different": "7 files hold copied measures whose pitches keep the reading of their source key (music21 key setter), which a figure written out cannot carry; 2 files hold a chord music21 cannot read followed by a pivot"
+ }
+}
