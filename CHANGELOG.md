@@ -10,6 +10,15 @@
   (`labelBeatDepth`; 53,853 of 53,853 offsets). `contiguous_segments` and
   `find_segments` port music21's `search.serial` segment searcher and its six
   row matchers (5,280 of 5,280 searches).
+- Print parity: the v75 holdout cohort (24 inputs) failed gate 3: 74 pages
+  against Verovio 6.4.1's 88 with no input over Verovio, but first-page text
+  was missing.
+- MusicXML import takes the title and subtitle from first-page credits
+  without a `<credit-type>` (the largest centred credit is the title, the
+  next the subtitle) when no typed title credit exists, and keeps an empty
+  `<part-name/>` empty instead of printing the part id (v75 print holdout).
+- Print headers draw the lyricist at the left margin on the composer's line
+  (v75 print holdout).
 - Analysis: RomanText (`.rntxt`) import and export. `parse_romantext`
   builds the measures and chords music21 10.5.2 builds from a RomanText
   file, and `write_romantext` writes them back; `acorde read-romantext FILE

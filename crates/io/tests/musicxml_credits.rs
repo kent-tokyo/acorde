@@ -43,3 +43,26 @@ fn standalone_subtitle_credit_overrides_movement_title_for_printing() {
     let restored = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
     assert_eq!(restored.metadata.display_subtitle(), "Printed subtitle");
 }
+
+#[test]
+fn untyped_centered_credits_print_as_title_and_subtitle() {
+    let xml = r#"<score-partwise version="3.1"><work><work-number>Op. 9</work-number><work-title>Dances</work-title></work><movement-title>Dance No. 2</movement-title><identification><creator type="composer">Composer</creator><rights>Rights</rights></identification><credit page="1"><credit-words justify="center" valign="top" font-size="16">Dance in G, Op. 9, no. 2</credit-words></credit><credit page="1"><credit-words justify="center" valign="top" font-size="22">Dances, Op. 9</credit-words></credit><credit page="1"><credit-words justify="right" valign="bottom">Composer</credit-words></credit><credit page="1"><credit-words justify="center" valign="bottom" font-size="9">Rights</credit-words></credit><part-list><score-part id="P1"><part-name/></score-part></part-list><part id="P1"><measure number="1"><note><rest/><duration>1</duration><type>quarter</type></note></measure></part></score-partwise>"#;
+    let score = parse_musicxml(xml).unwrap();
+    assert_eq!(score.metadata.display_title(), "Dances, Op. 9");
+    assert_eq!(
+        score.metadata.display_subtitle(),
+        "Dance in G, Op. 9, no. 2"
+    );
+    assert_eq!(score.metadata.title, "Dances");
+    // An empty part name prints nothing; it does not fall back to the part id.
+    assert_eq!(score.parts[0].name, "");
+}
+
+#[test]
+fn typed_title_credit_outranks_untyped_centered_credits() {
+    let xml = r#"<score-partwise version="4.0"><credit page="1"><credit-words justify="center" font-size="30">Big banner</credit-words></credit><credit page="1"><credit-type>title</credit-type><credit-words justify="center" font-size="20">Real title</credit-words></credit><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><note><rest/><duration>1</duration><type>quarter</type></note></measure></part></score-partwise>"#;
+    let score = parse_musicxml(xml).unwrap();
+    assert_eq!(score.metadata.display_title(), "Real title");
+    assert_eq!(score.metadata.print_subtitle, "");
+    assert_eq!(score.parts[0].name, "Piano");
+}

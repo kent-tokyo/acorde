@@ -231,6 +231,11 @@ pub(crate) fn render_print_page_svgs_with_geometry(
                 .composer
                 .chars()
                 .any(|c| !is_valid_xml_char(c))
+            || page
+                .publication
+                .lyricist
+                .chars()
+                .any(|c| !is_valid_xml_char(c))
             || page.publication.part_labels.iter().any(|label| {
                 label
                     .name
@@ -672,8 +677,9 @@ fn write_publication(
         // Keep the title inside the top print margin. The former 7.5 mm
         // baseline on a default A4 page placed most of its capitals only
         // 2.5 mm from the paper edge in the pinned Verovio comparison.
-        let second_line = has_movement_title
-            || (!page.publication.title.is_empty() && !page.publication.composer.is_empty());
+        let has_credit =
+            !page.publication.composer.is_empty() || !page.publication.lyricist.is_empty();
+        let second_line = has_movement_title || (!page.publication.title.is_empty() && has_credit);
         #[allow(unused_mut)] // Mutated by the optional measured-font path below.
         let mut title_y = (system.top_mm
             - if second_line { 6.5 } else { 5.0 }
@@ -733,16 +739,27 @@ fn write_publication(
             } else {
                 title_size
             };
-            if let (Some(center_width), Some(composer_width)) = (
+            // The composer stands at the right margin and the lyricist at the left one; the
+            // wider of the two decides whether the centered line clears them.
+            let credit_width = [&page.publication.composer, &page.publication.lyricist]
+                .into_iter()
+                .flat_map(|text| text.lines())
+                .map(str::trim)
+                .filter(|line| !line.is_empty())
+                .map(|line| crate::font_metrics::print_text_width(line, 4.0))
+                .try_fold(None::<f32>, |widest, width| {
+                    width.map(|width| Some(widest.map_or(width, |widest| widest.max(width))))
+                })
+                .flatten();
+            if let (Some(center_width), Some(credit_width)) = (
                 center_text
                     .lines()
                     .map(|line| crate::font_metrics::print_text_width(line, center_size))
                     .collect::<Option<Vec<_>>>()
                     .map(|widths| widths.into_iter().fold(0.0_f32, f32::max)),
-                crate::font_metrics::print_text_width(&page.publication.composer, 4.0),
-            ) && !page.publication.composer.is_empty()
-                && page.width_mm / 2.0 + center_width / 2.0 + 2.0
-                    > page.content_left_mm + page.content_width_mm - composer_width
+                credit_width,
+            ) && page.width_mm / 2.0 + center_width / 2.0 + 2.0
+                > page.content_left_mm + page.content_width_mm - credit_width
             {
                 credit_y = (system.top_mm - 0.5) * scale;
                 if has_movement_title {
@@ -782,6 +799,25 @@ fn write_publication(
                 (page.content_left_mm + page.content_width_mm) * scale,
                 4.0 * scale,
                 escape_xml(&page.publication.composer)
+            );
+        }
+        // A lyricist credit written over several lines stacks upward so its last line keeps
+        // the composer's baseline.
+        let lyricist_lines = page
+            .publication
+            .lyricist
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .collect::<Vec<_>>();
+        for (line_index, line) in lyricist_lines.iter().enumerate() {
+            let y = credit_y - (lyricist_lines.len() - 1 - line_index) as f32 * 4.5 * scale;
+            let _ = write!(
+                svg,
+                "<text class=\"acorde-print-lyricist\" x=\"{:.3}\" y=\"{y:.3}\" text-anchor=\"start\" font-family=\"serif\" font-size=\"{:.3}\">{}</text>",
+                page.content_left_mm * scale,
+                4.0 * scale,
+                escape_xml(line)
             );
         }
     }
