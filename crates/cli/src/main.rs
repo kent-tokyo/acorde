@@ -436,7 +436,7 @@ enum Commands {
         /// Number of measures on each side of the estimated measure (window method only)
         #[arg(long, default_value_t = 4)]
         radius: usize,
-        /// `window` scores each measure alone; `path` picks the best key path across measures
+        /// `window` scores each measure alone; `path` picks the best key path across measures; `regions` is a key path with Bellman-Budge profiles and costs chosen on DCML corpora
         #[arg(long, value_enum, default_value_t = LocalKeyMethod::Window)]
         method: LocalKeyMethod,
     },
@@ -1724,6 +1724,7 @@ fn cmd_analyze_key_profile(
 enum LocalKeyMethod {
     Window,
     Path,
+    Regions,
 }
 
 fn cmd_analyze_local_keys(
@@ -1754,6 +1755,11 @@ fn local_keys_report(
             acorde_analysis::estimate_local_key_path_with_aarden_essen_profile(&score),
             acorde_analysis::LOCAL_KEY_PATH_RADIUS_MEASURES,
             "path",
+        ),
+        LocalKeyMethod::Regions => (
+            acorde_analysis::estimate_local_key_regions(&score),
+            acorde_analysis::LOCAL_KEY_REGIONS_RADIUS_MEASURES,
+            "regions",
         ),
     };
     let report = serde_json::json!({
@@ -3810,6 +3816,11 @@ mod tests {
             acorde_analysis::LOCAL_KEY_PATH_RADIUS_MEASURES
         );
         assert_eq!(path["local_keys"].as_array().unwrap().len(), measures);
+        let regions =
+            local_keys_report(&input, 1, LocalKeyMethod::Regions).expect("regions analysis");
+        assert_eq!(regions["method"], "regions");
+        assert_eq!(regions["radius_measures"], 0);
+        assert_eq!(regions["local_keys"].as_array().unwrap().len(), measures);
     }
 
     #[test]
