@@ -361,6 +361,14 @@ enum Commands {
         #[arg(long)]
         secondary: bool,
     },
+    /// Read a RomanText (`.rntxt`) Roman numeral analysis as music21 does and print its measures and chords as JSON
+    ReadRomantext {
+        /// RomanText file (When-in-Rome `analysis.txt`, music21 `.rntxt`)
+        input: PathBuf,
+        /// Print the analysis back as RomanText instead of JSON
+        #[arg(long)]
+        rntxt: bool,
+    },
     /// Realize a Roman numeral figure (`V65/V`, `It6`, `viio7`) in a key as pitches, as music21's `RomanNumeral` does
     RealizeRoman {
         /// Figure such as `V65/V`, `bVI`, `Ger65`, `I[add6]`
@@ -836,6 +844,7 @@ fn run(cli: &Cli) -> Result<(), String> {
             secondary,
         } => cmd_analyze_roman(input, key.as_deref(), *local, *secondary),
         Commands::AnalyzeMelody { input } => cmd_analyze_melody(input),
+        Commands::ReadRomantext { input, rntxt } => cmd_read_romantext(input, *rntxt),
         Commands::RealizeRoman { figure, key } => cmd_realize_roman(figure, key),
         Commands::Scale {
             kind,
@@ -1484,6 +1493,65 @@ fn cmd_analyze_roman(
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("roman numeral serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn romantext_chord_json(chord: &acorde_analysis::RomanTextChord) -> serde_json::Value {
+    let mut value = serde_json::json!({
+        "figure": chord.figure,
+        "key": chord.key_name(),
+        "pitches": chord.pitch_names(),
+    });
+    if let Some(pivot) = &chord.pivot {
+        value["pivot"] = serde_json::json!({ "figure": pivot.figure, "key": pivot.key_name() });
+    }
+    value
+}
+
+fn cmd_read_romantext(input: &Path, rntxt: bool) -> Result<(), String> {
+    let bytes = std::fs::read(input).map_err(|error| format!("{}: {error}", input.display()))?;
+    // music21 tries UTF-8 first and falls back to Latin-1.
+    let text = match String::from_utf8(bytes) {
+        Ok(text) => text,
+        Err(error) => error.into_bytes().iter().map(|&b| char::from(b)).collect(),
+    };
+    let analysis = acorde_analysis::parse_romantext(&text).map_err(|error| error.to_string())?;
+    if rntxt {
+        print!("{}", acorde_analysis::write_romantext(&analysis));
+        return Ok(());
+    }
+    let measures: Vec<serde_json::Value> = analysis
+        .measures
+        .iter()
+        .map(|measure| {
+            let events: Vec<serde_json::Value> = measure
+                .events
+                .iter()
+                .map(|event| {
+                    let mut value = match &event.chord {
+                        Some(chord) => romantext_chord_json(chord),
+                        None => serde_json::json!({ "rest": true }),
+                    };
+                    value["offset"] = event.offset.into();
+                    value["length"] = event.length.into();
+                    value
+                })
+                .collect();
+            serde_json::json!({
+                "number": measure.number,
+                "suffix": measure.suffix,
+                "time_signature": measure.time_signature.as_ref().map(|m| m.ratio()),
+                "events": events,
+            })
+        })
+        .collect();
+    let output = serde_json::json!({
+        "metadata": analysis.metadata,
+        "measures": measures,
+    });
+    let json = serde_json::to_string_pretty(&output)
+        .map_err(|error| format!("RomanText serialization failed: {error}"))?;
     println!("{json}");
     Ok(())
 }

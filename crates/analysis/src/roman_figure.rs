@@ -128,6 +128,43 @@ pub fn roman_numeral_chord(
     figure: &str,
     key: &SpelledKey,
 ) -> Result<RomanNumeralChord, RomanFigureError> {
+    roman_numeral_chord_with(
+        figure,
+        key,
+        Minor67Default::Quality,
+        Minor67Default::Quality,
+    )
+}
+
+/// How a minor key reads the sixth and seventh degrees of a Roman numeral
+/// (music21 `roman.Minor67Default`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum Minor67Default {
+    /// The chord quality decides: minor and diminished chords sit on the
+    /// raised degree (`vi` = A C E in c minor), major ones on the lowered
+    /// degree. music21's default for `RomanNumeral`.
+    Quality,
+    /// As `Quality`, but a written `#` or `b` only confirms that reading
+    /// (`#vi` and `bVI` mean `vi` and `VI`). music21's default for RomanText.
+    Cautionary,
+    /// Always the lowered degree; `#` raises it.
+    Flat,
+    /// Always the raised degree; `b` lowers it.
+    Sharp,
+}
+
+/// [`roman_numeral_chord`] with a chosen reading of the minor sixth and
+/// seventh degrees, as music21 `RomanNumeral(figure, key, sixthMinor=…,
+/// seventhMinor=…)`.
+pub fn roman_numeral_chord_with(
+    figure: &str,
+    key: &SpelledKey,
+    sixth_minor: Minor67Default,
+    seventh_minor: Minor67Default,
+) -> Result<RomanNumeralChord, RomanFigureError> {
+    let minor67 = (sixth_minor, seventh_minor);
     let figure = normalize_figure(figure);
     if !figure
         .chars()
@@ -135,10 +172,32 @@ pub fn roman_numeral_chord(
     {
         return Err(RomanFigureError::InvalidCharacter);
     }
-    let realized = realize(&figure, key)?;
+    let realized = realize(&figure, key, minor67, None)?;
     Ok(RomanNumeralChord {
         figure,
         key: key.clone(),
+        scale_degree: realized.scale_degree as u8,
+        roman_numeral: realized.roman_numeral(),
+        root: realized.root(),
+        pitches: realized.pitches,
+        secondary_key: realized.secondary_key,
+    })
+}
+
+/// music21's `RomanNumeral.key` setter: the figure stays parsed as it was
+/// in `parsed_key` (the minor sixth and seventh, augmented sixths, `Cad64`),
+/// and only the pitches are taken again from `new_key`.
+pub(crate) fn roman_numeral_chord_rekeyed(
+    figure: &str,
+    parsed_key: &SpelledKey,
+    new_key: &SpelledKey,
+    minor67: (Minor67Default, Minor67Default),
+) -> Result<RomanNumeralChord, RomanFigureError> {
+    let figure = normalize_figure(figure);
+    let realized = realize(&figure, parsed_key, minor67, Some(new_key))?;
+    Ok(RomanNumeralChord {
+        figure,
+        key: new_key.clone(),
         scale_degree: realized.scale_degree as u8,
         roman_numeral: realized.roman_numeral(),
         root: realized.root(),
@@ -563,7 +622,12 @@ fn same_pitch(a: &Pitch, b: &Pitch) -> bool {
     a.step == b.step && a.octave == b.octave && a.alter == b.alter
 }
 
-fn realize(figure: &str, key: &SpelledKey) -> Result<Realized, RomanFigureError> {
+fn realize(
+    figure: &str,
+    key: &SpelledKey,
+    minor67: (Minor67Default, Minor67Default),
+    pitch_key: Option<&SpelledKey>,
+) -> Result<Realized, RomanFigureError> {
     // Secondary numeral: `(.*?)/([#a-np-zA-NP-Z].*)`.
     let chars: Vec<char> = figure.chars().collect();
     let slash = (0..chars.len()).find(|&i| {
@@ -577,7 +641,7 @@ fn realize(figure: &str, key: &SpelledKey) -> Result<Realized, RomanFigureError>
     let mut working: String = match slash {
         Some(i) => {
             let secondary: String = chars[i + 1..].iter().collect();
-            let secondary = realize(&secondary, key)?;
+            let secondary = realize(&secondary, key, minor67, None)?;
             let root = secondary.root();
             let minor = match major_or_minor(&secondary.pitches, &root)? {
                 Some(major) => !major,
@@ -794,14 +858,24 @@ fn realize(figure: &str, key: &SpelledKey) -> Result<Realized, RomanFigureError>
         quality = Quality::Minor;
     }
 
-    // Minor-key sixth and seventh degrees (music21 `Minor67Default.QUALITY`).
-    if scale.minor
-        && matches!(scale_degree, 6 | 7)
-        && matches!(
-            quality,
-            Quality::Minor | Quality::Diminished | Quality::HalfDiminished
-        )
-    {
+    // Minor-key sixth and seventh degrees (music21 `Minor67Default`).
+    let normally_raised = matches!(
+        quality,
+        Quality::Minor | Quality::Diminished | Quality::HalfDiminished
+    );
+    let rule = if scale_degree == 6 {
+        minor67.0
+    } else {
+        minor67.1
+    };
+    let sharpen = match rule {
+        Minor67Default::Flat => false,
+        Minor67Default::Sharp => true,
+        Minor67Default::Quality => normally_raised,
+        Minor67Default::Cautionary if front_alter == 0 => normally_raised,
+        Minor67Default::Cautionary => front_alter <= -1,
+    };
+    if scale.minor && matches!(scale_degree, 6 | 7) && sharpen {
         if front_transpose != 0 {
             if front_transpose >= 4 {
                 return Err(RomanFigureError::UnsupportedModifier);
@@ -826,6 +900,13 @@ fn realize(figure: &str, key: &SpelledKey) -> Result<Realized, RomanFigureError>
         } else {
             working.replace("#8", "")
         };
+    }
+
+    // A re-keyed numeral keeps every reading above and takes its pitches
+    // from the new key as it is, so an augmented sixth set in a major key
+    // is no longer lowered (a secondary numeral keeps its secondary key).
+    if let Some(new_key) = pitch_key.filter(|_| secondary_key.is_none()) {
+        scale = new_key.clone();
     }
 
     let (numbers, modifiers) = notation(&expand_shorthand(&working))?;
@@ -993,7 +1074,8 @@ fn realize(figure: &str, key: &SpelledKey) -> Result<Realized, RomanFigureError>
             .any(|&id| same_pitch(&arena[id], &pitch) && (arena[id].alter != 0 || natural[id]));
         if !present {
             arena.push(pitch);
-            natural.push(false);
+            // It carries an accidental, so a later equal [addN] is not added again.
+            natural.push(true);
             order.push(arena.len() - 1);
             order.sort_by_key(|&id| (diatonic_number(&arena[id]), semitone(&arena[id])));
         }
@@ -1040,6 +1122,8 @@ mod tests {
         assert_eq!(names("vii", "a"), ["G#5", "B5", "D#6"]);
         assert_eq!(names("VII", "a"), ["G5", "B5", "D6"]);
         assert_eq!(names("I[add6]", "C"), ["C4", "E4", "G4", "A4"]);
+        // music21 adds B4 once for both [add9] and [add2].
+        assert_eq!(names("iv[add9][add2]", "e"), ["A4", "B4", "C5", "E5"]);
         assert_eq!(names("V7[no5]", "C"), ["G4", "B4", "F5"]);
         assert_eq!(names("Cad64", "a"), ["E5", "A5", "C6"]);
         assert_eq!(names("ii/o7", "C"), ["D4", "F4", "A-4", "C5"]);
