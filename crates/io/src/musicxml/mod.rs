@@ -40,6 +40,9 @@ pub fn parse_musicxml_with_options(
     if !options.strict {
         return parse_musicxml(xml);
     }
+    if xml.len() > parser::MAX_MUSICXML_BYTES {
+        return Err(crate::Error::TooLarge(xml.len()));
+    }
     let mut problems = strict::scan_diagnostics(xml);
     if problems
         .iter()

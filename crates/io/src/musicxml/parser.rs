@@ -83,8 +83,8 @@ fn figured_bass_modifier_display(value: &str) -> &str {
     acorde_core::FiguredBassFigure::modifier_display(value)
 }
 
-const MAX_ELEMENTS: usize = 500_000;
-const MAX_MUSICXML_BYTES: usize = 64 * 1024 * 1024;
+pub(super) const MAX_ELEMENTS: usize = 500_000;
+pub(super) const MAX_MUSICXML_BYTES: usize = 64 * 1024 * 1024;
 const MAX_PARTS: usize = 64;
 const MAX_MEASURES: usize = 10_000;
 const MAX_STAVES: usize = 32;
@@ -157,7 +157,7 @@ fn tuplet_ratio_from_duration(
 /// First synthetic number given to a `<voice>` that is a name, not a number.
 const NAMED_VOICE_BASE: u32 = 900_000;
 const MAX_NAMED_VOICES: usize = 64;
-const MAX_DEPTH: usize = 64;
+pub(super) const MAX_DEPTH: usize = 64;
 type ParsedPartSymbol = (PartGroupSymbol, Option<usize>, Option<usize>);
 
 /// Credits written without `<credit-type>` (older exports) still print the score's title:

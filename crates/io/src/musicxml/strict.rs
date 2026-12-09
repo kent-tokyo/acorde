@@ -416,6 +416,7 @@ pub(crate) fn scan_diagnostics(xml: &str) -> Vec<Diagnostic> {
     let mut path: Vec<String> = Vec::new();
     // Depth of the reported element whose subtree is being skipped.
     let mut skipping: Option<usize> = None;
+    let mut element_count = 0usize;
     let mut diagnostics = Vec::new();
     loop {
         let offset = reader.buffer_position();
@@ -460,6 +461,11 @@ pub(crate) fn scan_diagnostics(xml: &str) -> Vec<Diagnostic> {
                 break;
             }
         };
+        element_count += 1;
+        if element_count > super::parser::MAX_ELEMENTS || path.len() >= super::parser::MAX_DEPTH {
+            // The importer rejects such documents with its own resource-limit error.
+            break;
+        }
         let name = String::from_utf8_lossy(event.local_name().as_ref()).into_owned();
         path.push(name.clone());
         if skipping.is_none() && !is_accepted_element(&name) {
@@ -774,6 +780,19 @@ mod tests {
             panic!("the quartet uses <open>, which acorde does not import");
         };
         assert!(problems.iter().all(|problem| problem.line.is_some()));
+    }
+
+    #[test]
+    fn strict_keeps_the_importer_resource_limits() {
+        let deep = format!(
+            "<score-partwise>{}{}</score-partwise>",
+            "<work>".repeat(80),
+            "</work>".repeat(80)
+        );
+        assert!(matches!(
+            parse_musicxml_with_options(&deep, &strict()),
+            Err(Error::Xml(message)) if message.contains("nesting too deep")
+        ));
     }
 
     #[test]
