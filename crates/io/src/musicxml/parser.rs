@@ -160,42 +160,76 @@ const MAX_NAMED_VOICES: usize = 64;
 pub(super) const MAX_DEPTH: usize = 64;
 type ParsedPartSymbol = (PartGroupSymbol, Option<usize>, Option<usize>);
 
+/// A first-page credit without `<credit-type>`, centered above the music.
+struct UntypedCredit {
+    font_size: f32,
+    default_y: Option<f32>,
+    text: String,
+}
+
 /// Credits written without `<credit-type>` (older exports) still print the score's title:
 /// on the first page, the largest centered credit above the music is the title and the next
-/// largest is the subtitle. Typed title credits win.
+/// largest is the subtitle. Typed title credits win. A remaining credit set above the title
+/// (a dedication) prints above it; one set below joins the subtitle.
 fn apply_untyped_title_credits(
     metadata: &mut acorde_core::ScoreMetadata,
-    credits: Vec<(f32, String)>,
+    credits: Vec<UntypedCredit>,
 ) {
     if !metadata.print_title.trim().is_empty() {
         return;
     }
     let mut credits = credits
         .into_iter()
-        .filter(|(_, text)| {
-            !text.is_empty()
-                && text != metadata.composer.trim()
-                && text != metadata.lyricist.trim()
-                && text != metadata.copyright.trim()
+        .filter(|credit| {
+            !credit.text.is_empty()
+                && credit.text != metadata.composer.trim()
+                && credit.text != metadata.lyricist.trim()
+                && credit.text != metadata.copyright.trim()
         })
         .collect::<Vec<_>>();
-    let largest = |credits: &[(f32, String)]| {
+    let largest = |credits: &[UntypedCredit]| {
         credits
             .iter()
             .enumerate()
-            .max_by(|(a_index, (a, _)), (b_index, (b, _))| {
-                a.total_cmp(b).then(b_index.cmp(a_index))
+            .max_by(|(a_index, a), (b_index, b)| {
+                a.font_size
+                    .total_cmp(&b.font_size)
+                    .then(b_index.cmp(a_index))
             })
             .map(|(index, _)| index)
     };
     let Some(title_index) = largest(&credits) else {
         return;
     };
-    metadata.print_title = credits.remove(title_index).1;
+    let title = credits.remove(title_index);
+    metadata.print_title = title.text;
+    let mut subtitle = Vec::new();
     if metadata.print_subtitle.trim().is_empty()
         && let Some(subtitle_index) = largest(&credits)
     {
-        metadata.print_subtitle = credits.swap_remove(subtitle_index).1;
+        subtitle.push(credits.remove(subtitle_index).text);
+    }
+    // Remaining credits keep their place relative to the title, top to bottom.
+    credits.sort_by(|a, b| {
+        b.default_y
+            .unwrap_or(f32::MIN)
+            .total_cmp(&a.default_y.unwrap_or(f32::MIN))
+    });
+    let mut dedication = Vec::new();
+    for credit in credits {
+        match (credit.default_y, title.default_y) {
+            (Some(y), Some(title_y)) if y > title_y => dedication.push(credit.text),
+            _ => subtitle.push(credit.text),
+        }
+    }
+    if !subtitle.is_empty() {
+        if !metadata.print_subtitle.trim().is_empty() {
+            subtitle.insert(0, std::mem::take(&mut metadata.print_subtitle));
+        }
+        metadata.print_subtitle = subtitle.join("\n");
+    }
+    if metadata.print_dedication.trim().is_empty() && !dedication.is_empty() {
+        metadata.print_dedication = dedication.join("\n");
     }
 }
 
@@ -987,7 +1021,8 @@ pub(crate) fn parse_musicxml_collecting(
     // First-page credits without a <credit-type>, centered above the music: (font size, text).
     let mut credit_centered_top = false;
     let mut credit_font_size = 0.0f32;
-    let mut untyped_title_credits: Vec<(f32, String)> = Vec::new();
+    let mut credit_default_y: Option<f32> = None;
+    let mut untyped_title_credits: Vec<UntypedCredit> = Vec::new();
     let mut in_identification = false;
     let mut creator_type = String::new();
     let mut in_backup = false;
@@ -1279,6 +1314,7 @@ pub(crate) fn parse_musicxml_collecting(
                         credit_word_count = 0;
                         credit_centered_top = false;
                         credit_font_size = 0.0;
+                        credit_default_y = None;
                     }
                     "credit-words" if in_credit => {
                         credit_word_count += 1;
@@ -1292,6 +1328,8 @@ pub(crate) fn parse_musicxml_collecting(
                             credit_font_size = attr_str(e, b"font-size")
                                 .and_then(|value| value.trim().parse().ok())
                                 .unwrap_or(0.0);
+                            credit_default_y = attr_str(e, b"default-y")
+                                .and_then(|value| value.trim().parse().ok());
                         }
                         credit_formatting_lost |=
                             e.attributes().next().is_some() || credit_word_count > 1;
@@ -3336,8 +3374,16 @@ pub(crate) fn parse_musicxml_collecting(
                                 score.metadata.print_subtitle = credit_text.trim().to_owned();
                             }
                             if credit_types.is_empty() && credit_centered_top {
-                                untyped_title_credits
-                                    .push((credit_font_size, credit_text.trim().to_owned()));
+                                untyped_title_credits.push(UntypedCredit {
+                                    font_size: credit_font_size,
+                                    default_y: credit_default_y,
+                                    text: credit_text.trim().to_owned(),
+                                });
+                            }
+                            if credit_types.iter().any(|kind| kind == "dedication")
+                                && score.metadata.print_dedication.is_empty()
+                            {
+                                score.metadata.print_dedication = credit_text.trim().to_owned();
                             }
                         }
                         in_credit = false;

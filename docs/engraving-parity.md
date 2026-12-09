@@ -11,20 +11,20 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73, v74 and v75 failed their frozen runs and are
-now development data. The v75 cohort (24 inputs, 2026-12-06) was run once and failed gate 3. All 24 inputs rendered in
-74 pages against Verovio 6.4.1's 88 and none took more pages than Verovio, but per-page review found first-page text
-Acorde left out: two Chopin mazurkas write their title and subtitle as credits without a credit type, which Acorde
-ignored; one declares empty part names, which Acorde replaced with the part ids "P1" and "P2"; and a song lost its
-lyricist, which measured print never drew. From v75 a page that Verovio saves only through collisions in its own
-rendering, confirmed in per-page review, does not count against Acorde (kent, 2026-12-05); every other input over
-Verovio's page count still fails gate 3.
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75 and v77 failed their frozen runs and are
+now development data. The v77 cohort (24 inputs, 2026-12-09) was run once and failed gate 3. All 24 inputs rendered in
+59 pages against Verovio 6.4.1's 73 and none took more pages than Verovio, but Debussy's "Rondel" lost its dedication
+("A Madame S. Bardac"), an untyped first-page credit above the title that Verovio prints. The v75 cohort failed the same
+way: two Chopin mazurkas lost their untyped title credits, one printed its part ids as staff labels, and a song lost its
+lyricist. From v75 a page that Verovio saves only through collisions in its own rendering, confirmed in per-page review,
+does not count against Acorde (kent, 2026-12-05); every other input over Verovio's page count still fails gate 3.
 The v76 selection was void and never run: every OpenScore Lieder collection had been used, so it found only 2 of
 6 vocal inputs and the fetch step refused it before any source was opened. From v77 one Lieder song is one work: songs
 no cohort selected are eligible even when their collection was used (kent, 2026-12-06), while collections opened before
 v20 stay excluded whole.
-See [the v75 protocol](../benchmarks/print/parity-holdout-protocol-v75.json) and
-[its evaluation](archive/print-parity-holdout-v75-evaluation.json); earlier failed runs are in
+See [the v77 protocol](../benchmarks/print/parity-holdout-protocol-v77.json) and
+[its evaluation](archive/print-parity-holdout-v77-evaluation.json); earlier failed runs are in
+[v75](archive/print-parity-holdout-v75-evaluation.json),
 [v74](archive/print-parity-holdout-v74-evaluation.json),
 [v73](archive/print-parity-holdout-v73-evaluation.json),
 [v72](archive/print-parity-holdout-v72-evaluation.json),

@@ -607,6 +607,38 @@ fn lyricist_written_over_lines_prints_each_line() {
 }
 
 #[test]
+fn dedication_prints_above_the_title() {
+    let mut score = Score::new("Song", 120, 4, 4, 0, 1);
+    score.metadata.print_title = "Rondel".into();
+    score.metadata.print_dedication = "To a friend".into();
+    score.metadata.composer = "Composer".into();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let baseline = |class: &str| -> f32 {
+        let group = doc
+            .descendants()
+            .find(|n| n.attribute("class") == Some(class))
+            .unwrap_or_else(|| panic!("{class} is drawn"));
+        let path = group
+            .descendants()
+            .find(|n| n.has_tag_name("path"))
+            .unwrap();
+        path.attribute("transform")
+            .unwrap()
+            .trim_start_matches("matrix(")
+            .trim_end_matches(')')
+            .split_whitespace()
+            .nth(5)
+            .unwrap()
+            .parse()
+            .unwrap()
+    };
+    let dedication = baseline("acorde-print-dedication");
+    assert!(dedication > 0.0, "dedication stays on the paper");
+    assert!(dedication < baseline("acorde-print-title"));
+}
+
+#[test]
 fn hidden_part_names_and_empty_group_symbol_do_not_draw() {
     let xml = r#"<score-partwise version="4.0"><part-list><part-group type="start"><group-symbol>none</group-symbol></part-group><score-part id="P1"><part-name print-object="no">Piano</part-name><part-abbreviation print-object="no">Pno.</part-abbreviation></score-part><part-group type="stop"/></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><backup><duration>1</duration></backup><note><pitch><step>C</step><octave>3</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type><staff>2</staff></note></measure></part></score-partwise>"#;
     let score = acorde_io::parse_musicxml(xml).unwrap();

@@ -31,6 +31,9 @@ pub struct ScoreMetadata {
     /// Authored first-page subtitle credit, when a print title is supplied.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub print_subtitle: String,
+    /// Authored first-page line printed above the title, such as a dedication.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub print_dedication: String,
 }
 
 impl Default for ScoreMetadata {
@@ -44,6 +47,7 @@ impl Default for ScoreMetadata {
             movement_title: String::new(),
             print_title: String::new(),
             print_subtitle: String::new(),
+            print_dedication: String::new(),
         }
     }
 }

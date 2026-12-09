@@ -1002,6 +1002,9 @@ pub struct PagePublication {
     pub movement_title: String,
     pub composer: String,
     pub lyricist: String,
+    /// First-page line above the title (a dedication), printed small and italic.
+    #[serde(default)]
+    pub dedication: String,
     pub copyright: String,
     pub running_title: Option<String>,
     /// Score-level styled text retained for title-page and host publication rendering.
@@ -2653,6 +2656,7 @@ fn page_publication(
         movement_title: metadata.display_subtitle().to_owned(),
         composer: metadata.composer.clone(),
         lyricist: metadata.lyricist.clone(),
+        dedication: metadata.print_dedication.clone(),
         copyright: metadata.copyright.clone(),
         running_title: config.publication.running_title.clone(),
         score_texts: score.texts.clone(),
@@ -3683,7 +3687,14 @@ fn compute_print_layout_with_rows(
             .count()
             .saturating_sub(1) as f32
             * 5.0;
-        (16.0 + title_extra + subtitle_extra)
+        let dedication_extra = score
+            .metadata
+            .print_dedication
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .count() as f32
+            * 4.5;
+        (16.0 + title_extra + subtitle_extra + dedication_extra)
             .min((content_height_mm - first_system_height).max(0.0))
     } else {
         0.0

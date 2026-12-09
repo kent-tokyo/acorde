@@ -236,6 +236,11 @@ pub(crate) fn render_print_page_svgs_with_geometry(
                 .lyricist
                 .chars()
                 .any(|c| !is_valid_xml_char(c))
+            || page
+                .publication
+                .dedication
+                .chars()
+                .any(|c| !is_valid_xml_char(c))
             || page.publication.part_labels.iter().any(|label| {
                 label
                     .name
@@ -767,6 +772,26 @@ fn write_publication(
                     title_y = (system.top_mm - 11.5 - subtitle_extra_mm - title_extra_mm) * scale;
                 }
             }
+        }
+        // A dedication stands above the title, small and italic, in the lane the layout
+        // reserved for it.
+        let dedication_lines = page
+            .publication
+            .dedication
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .collect::<Vec<_>>();
+        for (line_index, line) in dedication_lines.iter().enumerate() {
+            let y =
+                title_y - (dedication_lines.len() - line_index) as f32 * 4.5 * scale - 1.5 * scale;
+            let _ = write!(
+                svg,
+                "<text class=\"acorde-print-dedication\" x=\"{:.3}\" y=\"{y:.3}\" text-anchor=\"middle\" font-family=\"serif\" font-style=\"italic\" font-size=\"{:.3}\">{}</text>",
+                page.width_mm * scale / 2.0,
+                3.0 * scale,
+                escape_xml(line)
+            );
         }
         if !page.publication.title.is_empty() {
             for (line_index, line) in page.publication.title.lines().enumerate() {

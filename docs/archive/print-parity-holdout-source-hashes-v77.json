@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "03d47c46a7d7705fb5dd3e00ac6dfb978fa03422058be8b16799b9f6fbf8a360",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "wa08op17no2b_Andante",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa08op17no2b_Andante.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "022f78f841052d7635e4628759509f38c970d2a6",
+      "sha256": "af2beec6e3e398efb853217cd1fc0ac4a4698cc540d8cc6ef275546371dec265",
+      "bytes": 304973,
+      "local_path": "piano/wa08op17no2b_Andante.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wa12op17no6c_Prestissimo",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa12op17no6c_Prestissimo.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a94705e513d9804a616c14d157de65617afedd29",
+      "sha256": "36a828e8a0107994c2712a719f2bf8044d5eb939fdbc9a230719ba2e551c5432",
+      "bytes": 449967,
+      "local_path": "piano/wa12op17no6c_Prestissimo.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "26op26no2a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/26op26no2a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "645a24f401d80aaa1a1915628b49e44d7e00f744",
+      "sha256": "16ebd60f9ba0225afa8826a01de9f4fe8c771266bb9e2cc753af376df0e2c102",
+      "bytes": 836842,
+      "local_path": "piano/26op26no2a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "16op15no1b",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/16op15no1b.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6d3432b8080e218524d31183bb6811831b32da48",
+      "sha256": "8e0e1eb5f7cdc7c0591607f0bec0733f233b7a0b2476e5ae07eeb373069a560b",
+      "bytes": 906926,
+      "local_path": "piano/16op15no1b.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV806_09_Bouree_II",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV806_09_Bouree_II.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c5fc238072a867013d7ab3d91116410dabed6fa0",
+      "sha256": "f0bf690c1efaac13aa8f60c680114416a1069b7d055cd2a81bb5160f43523b16",
+      "bytes": 117349,
+      "local_path": "piano/BWV806_09_Bouree_II.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV815_01_Allemande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV815_01_Allemande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "86f299bfd5a685eca95fac6c987fd21b12f3b368",
+      "sha256": "bf46fd2ba3f7051a12973b44e364278e95d1d8c8e0f09ecc8f6a169dd8251e8b",
+      "bytes": 159432,
+      "local_path": "piano/BWV815_01_Allemande.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5124429",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cornelius%2C_Peter/6_Lieder%2C_Op.1/6_Denkst_du_an_mich/lc5124429.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1b6b2f608d3b31643ca80e5fa4afe40963617269",
+      "sha256": "722d6088fed9a39f83e59ea1a44bfe3581f13bdfabaaa10e55ee1aa2288cfd0b",
+      "bytes": 5211,
+      "local_path": "vocal/lc5124429.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6577218",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/6_Deutsche_Lieder%2C_Op.11/2_Ruhethal/lc6577218.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f74a08e35613f63dd47f6cabf8187ebdd981e723",
+      "sha256": "b4471dd7478d3cb11c49e869e4e6f4a05e386fd179464fa78959b54851f53f79",
+      "bytes": 5636,
+      "local_path": "vocal/lc6577218.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5000397",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schumann%2C_Clara/Lieder%2C_Op.12/04_Liebst_du_um_Sch%C3%B6nheit/lc5000397.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c52e6397f3b69fff8c0be722283e06b33ebe936b",
+      "sha256": "463d321bda9e56d41eb92833c578a4ed8a67340085c1a6206942e2b3610d5759",
+      "bytes": 10143,
+      "local_path": "vocal/lc5000397.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc8835063",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Debussy%2C_Claude/3_Chansons_de_France/03_Rondel_Pour_ce_que_Plaisance_est_morte/lc8835063.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d752832966ce98db44a90929d417620ed3aa372b",
+      "sha256": "e16ef321bafb701dac79167cb1a389e8874168e22630c6609215dfd6d5c68774",
+      "bytes": 18274,
+      "local_path": "vocal/lc8835063.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6715306",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Webern%2C_Anton/5_Lieder_aus_%E2%80%9CDer_siebente_Ring%E2%80%9D%2C_Op.3/1_Dies_ist_ein_Lied_f%C3%BCr_dich_allein/lc6715306.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a142847a7d964dce081701b7ecdfd50b2d24cc7c",
+      "sha256": "51160940c9dc3bc52032de4de7bd613f5f3ea84197d8efa6c962d59b3932f8f7",
+      "bytes": 6387,
+      "local_path": "vocal/lc6715306.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6587062",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Jacobs-Bond%2C_Carrie/3_Songs_as_Unpretentious_as_the_Wild_Rose/2_Walking_in_Her_Garden/lc6587062.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "84b5f7d3006fecff03c8f1841d62aea1921b056c",
+      "sha256": "14d8b42e01433e43c63b8a5feb00fa8d5807b18d6d55f2a590ddc3610dc296c2",
+      "bytes": 11670,
+      "local_path": "vocal/lc6587062.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "137_Du__o_sch_nes_Weltgeb_ude",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/137%20Du%2C%20o%20sch%C3%B6nes%20Weltgeb%C3%A4ude.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "786e7af0ee748dd2bcc91b418b6f47ea77d32b75",
+      "sha256": "eb7e48b42851786c2a5c51045deed07339613210655b4285ea7603e287e96396",
+      "bytes": 59200,
+      "local_path": "chamber/137_Du__o_sch_nes_Weltgeb_ude.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "162_Das_alte_Jahr_vergangen_ist",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/162%20Das%20alte%20Jahr%20vergangen%20ist.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7aa631ceee433f3d42675a1c83caa6346a4bc621",
+      "sha256": "887a38174bcac70e6a1bbc8c646fbedc4ca22c94b515f18e201ef01976b81c0a",
+      "bytes": 61859,
+      "local_path": "chamber/162_Das_alte_Jahr_vergangen_ist.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "354_Nun_ruhen_alle_W_lder",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/354%20Nun%20ruhen%20alle%20W%C3%A4lder.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1ce3195692001fb82e63cca8eedb5ca8ad81a685",
+      "sha256": "ddd031f062059fff96d10190a87f36aa2bb571c7b68f24d59624468451104027",
+      "bytes": 48228,
+      "local_path": "chamber/354_Nun_ruhen_alle_W_lder.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "318_Sanctus__Sanctus_Dominus_Deus_Sabaoth",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/318%20Sanctus%2C%20Sanctus%20Dominus%20Deus%20Sabaoth.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "48ad1b637bc8125682672208357bf7f3654596b9",
+      "sha256": "9e3fc37a12b54e2ae4af26dbf9a7a0da73043888f471820dbc903a6262b27fa5",
+      "bytes": 74917,
+      "local_path": "chamber/318_Sanctus__Sanctus_Dominus_Deus_Sabaoth.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "073_Herr_Jesu_Christ__du_h_chstes_Gut",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/073%20Herr%20Jesu%20Christ%2C%20du%20h%C3%B6chstes%20Gut.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9cf82f5898b0df6ade12911181c89804263a4cfe",
+      "sha256": "16e5dd7ecd97d94c9399c4b030e384e298fa4b90a96d80f4b0fdb4d4e50a7afd",
+      "bytes": 53524,
+      "local_path": "chamber/073_Herr_Jesu_Christ__du_h_chstes_Gut.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "240_Nun_sich_der_Tag_geendet_hat",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/240%20Nun%20sich%20der%20Tag%20geendet%20hat.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f40e603086bfda7e464b209f07bb877cee898996",
+      "sha256": "ccac77371bd49d714425c92cf41f26880b38bbecfdfe4c5a38142511322953d5",
+      "bytes": 38186,
+      "local_path": "chamber/240_Nun_sich_der_Tag_geendet_hat.mscx"
+    },
+    {
+      "group": "part",
+      "id": "043_Liebster_Gott__wenn_werd_ich_sterben",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/043%20Liebster%20Gott%2C%20wenn%20werd%20ich%20sterben.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "89c28d742dda5a97e62a1114ea341ff50e88120c",
+      "sha256": "09d041e80cb4688eeaf15f23fa6935f3c304ccfe2842dba2ddc8db4b35b49874",
+      "bytes": 65035,
+      "local_path": "part/043_Liebster_Gott__wenn_werd_ich_sterben.mscx"
+    },
+    {
+      "group": "part",
+      "id": "140_In_allen_meinen_Taten",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/140%20In%20allen%20meinen%20Taten.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "168b6af31a1ab86891dd8b67d5d8cec18eb43e96",
+      "sha256": "66723857cd882b30231de8b48641f44063fb14daa326a502c132fcab403ea400",
+      "bytes": 49764,
+      "local_path": "part/140_In_allen_meinen_Taten.mscx"
+    },
+    {
+      "group": "part",
+      "id": "183_Nun_freut_euch__lieben_Christen_gmein",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/183%20Nun%20freut%20euch%2C%20lieben%20Christen%20gmein.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b5fe0a6f337ec963b2826ed2167e8a6f9b697328",
+      "sha256": "58320d0e4104d001f64027e4a58f01eb23a78155ac7128c88308e57411690b25",
+      "bytes": 53047,
+      "local_path": "part/183_Nun_freut_euch__lieben_Christen_gmein.mscx"
+    },
+    {
+      "group": "part",
+      "id": "184_Christ_lag_in_Todesbanden",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/184%20Christ%20lag%20in%20Todesbanden.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c35897c207dcedaa360dd2e6893bc449065eada0",
+      "sha256": "8b597c24cdb30a6c7eee90d8536b7c9dea000d47c88de119799f8e85527ec93a",
+      "bytes": 54605,
+      "local_path": "part/184_Christ_lag_in_Todesbanden.mscx"
+    },
+    {
+      "group": "part",
+      "id": "065_Christ_unser_Herr_zum_Jordan_kam",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/065%20Christ%20unser%20Herr%20zum%20Jordan%20kam.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ab2b88600229d15f8054d0b9b7be9b14cf2731a3",
+      "sha256": "a870a7b3626c4b38b7af5d338354af605fb38f2c428021d8fbdca9f5ee2ac84f",
+      "bytes": 64379,
+      "local_path": "part/065_Christ_unser_Herr_zum_Jordan_kam.mscx"
+    },
+    {
+      "group": "part",
+      "id": "288_Nun_ruhen_alle_W_lder",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/288%20Nun%20ruhen%20alle%20W%C3%A4lder.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "304007c3c7269ffc4e5d86f1666a3950d8ad1d12",
+      "sha256": "bc4162a4ad6900d45da0df7c408ade9db5c6e1b07d122c3fce05ab376829588e",
+      "bytes": 51509,
+      "local_path": "part/288_Nun_ruhen_alle_W_lder.mscx"
+    }
+  ]
+}

@@ -66,3 +66,17 @@ fn typed_title_credit_outranks_untyped_centered_credits() {
     assert_eq!(score.metadata.print_subtitle, "");
     assert_eq!(score.parts[0].name, "Piano");
 }
+
+#[test]
+fn untyped_credit_above_the_title_prints_as_a_dedication() {
+    let xml = r#"<score-partwise version="4.0"><identification><creator type="composer">Composer</creator></identification><credit page="1"><credit-words default-y="1978" justify="center" valign="top" font-style="italic" font-size="9">To a friend</credit-words></credit><credit page="1"><credit-words default-y="1898" justify="center" valign="top" font-size="14">Three Songs</credit-words></credit><credit page="1"><credit-words default-y="1849" justify="center" valign="top" font-size="24">3. Rondel</credit-words></credit><credit page="1"><credit-words default-y="1700" justify="center" valign="top" font-size="12">for voice and piano</credit-words></credit><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><note><rest/><duration>1</duration><type>quarter</type></note></measure></part></score-partwise>"#;
+    let score = parse_musicxml(xml).unwrap();
+    assert_eq!(score.metadata.display_title(), "3. Rondel");
+    assert_eq!(
+        score.metadata.display_subtitle(),
+        "Three Songs\nfor voice and piano"
+    );
+    assert_eq!(score.metadata.print_dedication, "To a friend");
+    let restored = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
+    assert_eq!(restored.metadata.print_dedication, "To a friend");
+}
