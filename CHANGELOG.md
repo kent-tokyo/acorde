@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Score previews: `render_preview_svg` with `PreviewOptions` renders the first
+  measures of a score (4 by default, up to 64) on one small system without
+  score-level text, for song lists and file pickers. WASM:
+  `render_score_preview_svg` and `parse_{abc,musicxml,mxl,midi,mscz}_preview_svg`.
+  CLI: `acorde preview`.
+- npm: the WASM bindings are packaged as `acorde-wasm`, with an ES module entry
+  for browsers and bundlers and an `acorde-wasm/node` entry for Node.js. The
+  `npm package` workflow builds, smoke-tests and publishes it when a GitHub
+  Release is published. `docs/without-rust.md` describes both.
 - Beams for newly composed notes (#648): `Score::apply_auto_beams` (WASM
   `apply_auto_beams`) writes meter-aware beam states into voices that have no
   authored beams, so SVG rendering and plain MusicXML export show the same

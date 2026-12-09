@@ -825,3 +825,42 @@ fn timed_musicxml_pedal_is_available_in_offline_manifest() {
         .collect();
     assert_eq!(pedals, vec![0, 24000]);
 }
+
+#[test]
+fn preview_bindings_render_only_the_first_measures() {
+    let abc = "X:1\nT:Preview\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c | c B A G | F E D C |]\n";
+    let preview = bindings::parse_abc_preview_svg(abc, r#"{"measures":2,"width":320}"#).unwrap();
+    assert!(preview.starts_with("<svg"));
+    assert!(preview.contains("width=\"320.00\""));
+    assert!(preview.contains("1 systems"));
+    let json = bindings::parse_abc(abc).unwrap();
+    assert_eq!(
+        bindings::render_score_preview_svg(&json, r#"{"measures":2,"width":320}"#).unwrap(),
+        preview
+    );
+    // Errors become `JsValue`s, which exist only on wasm32.
+    #[cfg(target_arch = "wasm32")]
+    {
+        assert!(bindings::render_score_preview_svg(&json, r#"{"measures":0}"#).is_err());
+        assert!(bindings::render_score_preview_svg(&json, r#"{"measures":"x"}"#).is_err());
+    }
+
+    let xml = include_str!("../../../tests/fixtures/simple.musicxml");
+    assert!(
+        bindings::parse_musicxml_preview_svg(xml, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
+    let midi = bindings::serialize_midi(&json).unwrap();
+    assert!(
+        bindings::parse_midi_preview_svg(&midi, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
+    let mscz = bindings::serialize_mscz(&json).unwrap();
+    assert!(
+        bindings::parse_mscz_preview_svg(&mscz, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
+}

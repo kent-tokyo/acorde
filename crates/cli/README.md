@@ -13,6 +13,7 @@ acorde convert input.mid output.musicxml
 acorde validate input.musicxml
 acorde render input.musicxml output.svg
 acorde render input.mscz output.svg --auto-beams
+acorde preview input.abc preview.svg --measures 4 --width 320
 acorde print-report input.musicxml --preset a4-score --fail-on-issues
 acorde compatibility-report source.musicxml candidate.musicxml --fail-on-differences
 acorde mcp --root ./scores
@@ -32,6 +33,8 @@ MusicXML, MIDI, ABC, MEI, and the documented canonical MSCX/MSCZ subset; it does
 MuseScore parity. `render` writes deterministic SVG with optional interactive score-address hooks.
 `render --auto-beams` adds meter-aware display beams for unmarked short notes without editing
 the input score. The default render keeps authored beam state.
+`preview` renders only the first measures (4 by default) on one small system without the title,
+for song lists and file pickers.
 `print-report` returns host-neutral page and system layout JSON, not a PDF or printer job.
 
 Report commands are intended for automation: `render-report` and `preflight` expose renderer

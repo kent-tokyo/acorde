@@ -202,6 +202,31 @@ enum Commands {
         #[arg(long)]
         auto_beams: bool,
     },
+    /// Render the first measures of a score file as a small, single-system SVG preview
+    Preview {
+        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae)
+        input: PathBuf,
+        /// Output SVG file
+        output: PathBuf,
+        /// Number of measures from the start of the score (1-64; a pickup counts as one)
+        #[arg(long, default_value_t = 4)]
+        measures: usize,
+        /// SVG width in pixels
+        #[arg(long, default_value_t = 480.0)]
+        width: f32,
+        /// Distance between adjacent staff lines in pixels
+        #[arg(long, default_value_t = 8.0)]
+        staff_size: f32,
+        /// Wrap after this many measures (default: all previewed measures on one system)
+        #[arg(long)]
+        measures_per_system: Option<usize>,
+        /// Keep score-level text such as the title and composer
+        #[arg(long)]
+        title: bool,
+        /// Emit data-* note and score address hooks
+        #[arg(long)]
+        interactive: bool,
+    },
     /// Render a score file to SVG and print import/renderer diagnostics as JSON
     RenderReport {
         /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae)
@@ -755,6 +780,27 @@ fn run(cli: &Cli) -> Result<(), String> {
             !*no_interactive,
             *auto_beams,
         ),
+        Commands::Preview {
+            input,
+            output,
+            measures,
+            width,
+            staff_size,
+            measures_per_system,
+            title,
+            interactive,
+        } => cmd_preview(
+            input,
+            output,
+            PreviewArgs {
+                measures: *measures,
+                width: *width,
+                staff_size: *staff_size,
+                measures_per_system: *measures_per_system,
+                title: *title,
+                interactive: *interactive,
+            },
+        ),
         Commands::RenderReport {
             input,
             output,
@@ -1135,6 +1181,36 @@ fn cmd_render(
     .map_err(|e| format!("SVG rendering failed: {e}"))?;
     std::fs::write(output, svg).map_err(|e| format!("cannot write '{}': {e}", output.display()))?;
     println!("rendered '{}' to '{}'", input.display(), output.display());
+    Ok(())
+}
+
+struct PreviewArgs {
+    measures: usize,
+    width: f32,
+    staff_size: f32,
+    measures_per_system: Option<usize>,
+    title: bool,
+    interactive: bool,
+}
+
+fn cmd_preview(input: &Path, output: &Path, args: PreviewArgs) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let mut options = acorde_render_svg::PreviewOptions::new(args.measures)
+        .with_width(args.width)
+        .with_staff_size(args.staff_size)
+        .with_title(args.title)
+        .with_interactive(args.interactive);
+    if let Some(measures_per_system) = args.measures_per_system {
+        options = options.with_measures_per_system(measures_per_system);
+    }
+    let svg = acorde_render_svg::render_preview_svg(&score, &options)
+        .map_err(|e| format!("SVG preview rendering failed: {e}"))?;
+    std::fs::write(output, svg).map_err(|e| format!("cannot write '{}': {e}", output.display()))?;
+    println!(
+        "rendered preview of '{}' to '{}'",
+        input.display(),
+        output.display()
+    );
     Ok(())
 }
 
@@ -3553,6 +3629,33 @@ mod tests {
         assert!(svg.starts_with("<svg"));
         assert!(svg.contains("data-note-addr"));
         std::fs::remove_file(output).expect("temporary render output is removable");
+    }
+
+    #[test]
+    fn preview_command_writes_small_single_system_svg() {
+        let output =
+            std::env::temp_dir().join(format!("acorde-cli-preview-{}.svg", std::process::id()));
+        let args = |measures, measures_per_system| PreviewArgs {
+            measures,
+            width: 320.0,
+            staff_size: 6.0,
+            measures_per_system,
+            title: false,
+            interactive: false,
+        };
+        cmd_preview(&fixture("simple.musicxml"), &output, args(2, None))
+            .expect("preview command succeeds");
+        let svg = std::fs::read_to_string(&output).expect("preview output exists");
+        assert!(svg.starts_with("<svg"));
+        assert!(svg.contains("width=\"320.00\""));
+        assert!(svg.contains("1 systems"));
+        assert!(!svg.contains("data-note-addr"));
+        cmd_preview(&fixture("simple.musicxml"), &output, args(2, Some(1)))
+            .expect("wrapped preview succeeds");
+        let error = cmd_preview(&fixture("simple.musicxml"), &output, args(0, None))
+            .expect_err("zero measures must fail");
+        assert!(error.contains("preview measures"));
+        std::fs::remove_file(output).expect("temporary preview output is removable");
     }
 
     #[test]
