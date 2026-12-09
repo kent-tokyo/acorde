@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Beams for newly composed notes (#648): `Score::apply_auto_beams` (WASM
+  `apply_auto_beams`) writes meter-aware beam states into voices that have no
+  authored beams, so SVG rendering and plain MusicXML export show the same
+  groups. Partially authored voices and `explicit_unbeamed` notes are kept.
+  `auto_beam_groups` exposes the grouping the renderer's `auto_beam_unmarked`
+  option uses.
 - CLI `mcp`: tools for a language model to read and rewrite notes. `read_measures`
   returns a measure range as compact note tokens (`C4/4`, `[C4 E4 G4]/2~`, `r/8`)
   with note indices and ids, and `analyze_score` returns the analysis summary,

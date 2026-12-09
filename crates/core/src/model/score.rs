@@ -5863,6 +5863,104 @@ pub fn compute_beams(notes: &[Note], time_sig: &TimeSignature) -> Vec<BeamState>
     result
 }
 
+/// Meter-aware beam groups for the unmarked notes of one voice.
+///
+/// This is the grouping the layout engine and the SVG renderer use for
+/// `auto_beam_unmarked`: [`compute_beams`] picks beat-based runs, and each run is then
+/// split at notes that carry an authored beam state, notes marked
+/// [`Note::explicit_unbeamed`], grace, cue and hidden notes, and tuplet boundaries.
+/// Rests and notes longer than an eighth end a group. Only groups of two or more notes
+/// are returned; each group lists note indices in ascending order.
+pub fn auto_beam_groups(notes: &[Note], time_sig: &TimeSignature) -> Vec<Vec<usize>> {
+    let recommended = compute_beams(notes, time_sig);
+    let mut groups = Vec::new();
+    let mut candidate: Vec<usize> = Vec::new();
+    let flush = |candidate: &mut Vec<usize>, groups: &mut Vec<Vec<usize>>| {
+        if candidate.len() >= 2 {
+            groups.push(std::mem::take(candidate));
+        } else {
+            candidate.clear();
+        }
+    };
+    for (index, (note, suggested)) in notes.iter().zip(&recommended).enumerate() {
+        if matches!(suggested, BeamState::Begin | BeamState::None)
+            || matches!(
+                note.tuplet_boundary,
+                Some(TupletBoundary::Start | TupletBoundary::StartStop)
+            )
+        {
+            flush(&mut candidate, &mut groups);
+        }
+        if *suggested != BeamState::None
+            && note.beam == BeamState::None
+            && !note.explicit_unbeamed
+            && !note.is_grace
+            && !note.is_cue
+            && !note.hidden
+        {
+            candidate.push(index);
+        } else {
+            flush(&mut candidate, &mut groups);
+        }
+        if *suggested == BeamState::End
+            || matches!(
+                note.tuplet_boundary,
+                Some(TupletBoundary::Stop | TupletBoundary::StartStop)
+            )
+        {
+            flush(&mut candidate, &mut groups);
+        }
+    }
+    flush(&mut candidate, &mut groups);
+    groups
+}
+
+impl Score {
+    /// Write meter-aware beam states into every voice that has no authored beams.
+    ///
+    /// Intended for newly composed notes in an editor: after this call the beams are part
+    /// of the score, so SVG rendering (with or without `auto_beam_unmarked`) and plain
+    /// MusicXML export show the same groups. A voice is left untouched when any of its
+    /// notes already has a beam state other than [`BeamState::None`], so partially authored
+    /// or imported groupings are never overwritten. Within an unmarked voice the groups
+    /// are those of [`auto_beam_groups`]; notes marked [`Note::explicit_unbeamed`] stay
+    /// flagged. The meter is the measure's time signature change, if any, carried forward
+    /// per staff from [`ScoreSettings::time_signature`].
+    ///
+    /// Returns the number of beam groups written.
+    pub fn apply_auto_beams(&mut self) -> usize {
+        let mut written = 0;
+        let default_meter = self.settings.time_signature.clone();
+        for part in &mut self.parts {
+            for staff in &mut part.staves {
+                let mut meter = default_meter.clone();
+                for measure in &mut staff.measures {
+                    if let Some(change) = &measure.time_sig {
+                        meter = change.clone();
+                    }
+                    for voice in &mut measure.voices {
+                        if voice.iter().any(|note| note.beam != BeamState::None) {
+                            continue;
+                        }
+                        for group in auto_beam_groups(voice, &meter) {
+                            let last = group.len() - 1;
+                            for (position, index) in group.into_iter().enumerate() {
+                                voice[index].beam = match position {
+                                    0 => BeamState::Begin,
+                                    p if p == last => BeamState::End,
+                                    _ => BeamState::Continue,
+                                };
+                            }
+                            written += 1;
+                        }
+                    }
+                }
+            }
+        }
+        written
+    }
+}
+
 fn note_content_eq(a: &Note, b: &Note) -> bool {
     a.is_rest == b.is_rest
         && a.is_unpitched == b.is_unpitched
