@@ -15,9 +15,10 @@ regression tests must change together.
   Text-font supply, broader publication resources, and printer APIs remain host work.
 - The browser adapter transactionally loads MusicXML, MXL, MEI, ABC, MIDI, MSCX, and MSCZ; it
   exports MusicXML, MEI, ABC, MIDI, and bounded MSCX/MSCZ. This is not a losslessness or parity claim.
-- `acorde mcp` is a local stdio MCP adapter over the CLI paths: inspection tools, reviewed
-  in-memory editing of ten `Command` types with undo/redo, and opt-in (`--allow-write`)
-  export to a destination other than the source. It has no network transport and is not a
+- `acorde mcp` is a local stdio MCP adapter over the CLI paths: inspection tools (including
+  note reading as compact tokens and score analysis), reviewed in-memory editing of 22
+  `Command` types plus `set_voice_notes` and `batch` with undo/redo, and opt-in
+  (`--allow-write`) export to a destination other than the source. It has no network transport and is not a
   hosted service.
 - Analysis evidence includes source-positioned BCMH and When in Rome
   development comparisons with verified inputs. The fixed third 12-work

@@ -11,6 +11,7 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 |---|---|
 | Use acorde from a shell, an AI assistant, or JavaScript without writing Rust | [Using acorde without writing Rust](without-rust.md) |
 | Check supported notation and format loss | [Notation coverage](notation-coverage.md), [interchange evidence](interchange-evidence.md) |
+| Reject MusicXML that acorde cannot import fully | [Strict MusicXML import](../crates/io/README.md) (`MusicXmlParseOptions::with_strict`), [`acorde validate --strict`](../crates/cli/README.md) |
 | Upgrade an existing integration | [Migration notes](migrations.md), [changelog](../CHANGELOG.md), [3.0 type extensibility plan](api-extensibility.md) |
 | Embed in a browser or reduce WASM size | [Browser contract](browser-rendering.md), [browser checks](browser-support.md), [viewer](wasm-viewer-profile.md) and [playback-only](wasm-playback-profile.md) profiles |
 | Generate print pages or PDFs | [Print layout](print-layout.md), [page SVG](print-svg-contract.md), [PDF export](pdf-export.md) |
@@ -23,7 +24,7 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 | Compose a melody from a motif and chords | [Melody composition](melody-composition.md) (`unstable-arrangement`) |
 | Insert passing or neighbor notes | [Melodic insertion contract](melodic-insertion.md) |
 | Review an OMR proposal | [Proposal contract](omr-proposal-contract.md), [provider matrix](omr-license-matrix.md), [validation boundary](omr-validation.md) |
-| Inspect or edit scores from an MCP client | [CLI `mcp` command](../crates/cli/README.md) (local stdio; read-only unless `--allow-write`), [scorecard](scorecard.md) |
+| Inspect, analyze, or rewrite scores from an MCP client or language model | [CLI `mcp` command](../crates/cli/README.md) (note tokens, `set_voice_notes`, `batch`, `analyze_score`; local stdio; read-only unless `--allow-write`), [scorecard](scorecard.md) |
 | Evaluate music analysis against music21 | [Analysis roadmap](../ROADMAP.md#3-music-analysis-music21-1052), [source-positioned evaluation](analysis-evaluation.md), [external evidence](external-analysis-evidence.md) |
 
 ## Evidence and maintenance

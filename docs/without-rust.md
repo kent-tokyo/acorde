@@ -60,7 +60,7 @@ Plaine & Easie), so no feature flags are needed.
 ```sh
 acorde render tune.abc tune.svg
 acorde convert tune.abc tune.musicxml
-acorde validate score.musicxml
+acorde validate score.musicxml --strict   # fail on anything acorde would not import
 acorde analyze-roman score.musicxml --key "f# minor"
 ```
 

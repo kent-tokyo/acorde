@@ -11,6 +11,7 @@ cargo install acorde-cli
 acorde --help
 acorde convert input.mid output.musicxml
 acorde validate input.musicxml
+acorde validate input.musicxml --strict
 acorde render input.musicxml output.svg
 acorde render input.mscz output.svg --auto-beams
 acorde print-report input.musicxml --preset a4-score --fail-on-issues
@@ -117,5 +118,8 @@ The server does not listen on a network port.
 
 [Repository](https://github.com/kent-tokyo/acorde)
 
-`validate` also checks tablature tuning, string/fret positions, and microtone values. CLI input and
+`validate` also checks tablature tuning, string/fret positions, and microtone values.
+`validate --strict` (MusicXML/MXL only) fails instead of importing what it can: it prints every
+element acorde does not import, every value outside MusicXML's value space, and every lossy
+construct as `file:line:column: code: reason [path]`, and exits 1. CLI input and
 output rules are documented in the [security contract](../../docs/security/threat-model.md).

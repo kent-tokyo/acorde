@@ -99,7 +99,7 @@ acorde convert input.mid output.musicxml
 acorde render input.musicxml output.svg
 acorde render-report input.musicxml output.svg --fail-on-issues
 acorde print-report input.musicxml --preset a4-score --fail-on-issues
-acorde validate input.musicxml
+acorde validate input.musicxml --strict
 acorde mcp --root ./scores
 acorde compatibility-report source.musicxml candidate.musicxml --fail-on-differences
 acorde playback-report input.musicxml --bpm 120
