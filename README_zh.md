@@ -11,6 +11,11 @@
 
 面向 Rust 和 WebAssembly 的跨平台乐谱基础库。
 
+**无需编写 Rust 代码即可使用。** 可以通过 `acorde` 命令行工具、面向 AI 助手的本地 MCP 服务器，
+或供 JavaScript 调用的 WASM 绑定来使用 acorde。步骤见
+[无需编写 Rust 的使用方法](docs/without-rust.md)（英文）。目前尚未发布预编译二进制文件或 npm 包，
+因此安装或构建时仍需一次性安装 Rust 工具链。
+
 升级时请查阅[迁移说明](docs/migrations.md)，确认 Rust 源码及已保存编曲回放配置的变化。
 过去的 `SvgRenderOptions` 兼容性问题也记录在该页面。
 
