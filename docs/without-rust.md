@@ -160,7 +160,7 @@ item.innerHTML = parse_abc_preview_svg(abc, JSON.stringify({ measures: 4, width:
 
 There is one for each common input: `parse_abc_preview_svg`, `parse_musicxml_preview_svg`,
 `parse_mxl_preview_svg`, `parse_midi_preview_svg`, `parse_mscz_preview_svg`, and
-`render_score_preview_svg` for score JSON. Every option is optional:
+`render_score_preview_svg` for score JSON (from 3.2.0). Every option is optional:
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -194,7 +194,7 @@ declarations. Use `--target bundler` for webpack or Vite, and `--target nodejs` 
 ## Not available yet
 
 - npm packages for the smaller viewer-only and playback-only WASM profiles.
-- npm versions for releases before 3.2.0.
+- npm versions for releases before 3.1.0.
 - A Python package.
 - Code-signed or notarized executables.
 - Prebuilt executables for releases before 3.1.0.
