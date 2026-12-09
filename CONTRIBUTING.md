@@ -27,7 +27,14 @@ python3 -B scripts/check_doc_links.py   # when Markdown files change
 ```
 
 Run the focused feature, fuzz, WASM, browser, or package checks when the edited surface needs
-them. Keep commands transactional: invalid input must return a typed error without mutating the
+them.
+
+CI (`.github/workflows/ci.yml`) runs four jobs: `checks` (contracts, doc links, release
+consistency, dependency policy, SemVer, package, MSRV, fuzz smoke), `test`, `wasm`, and
+`browser`. On a pull request, `test` runs on Linux only; macOS and Windows run on pushes to
+`main`, nightly, and on manual dispatch, as does the measured-print browser test. A new push
+cancels the older run of the same pull request or of `main`. The free plan runs at most 20 jobs
+at once (5 on macOS), so prefer adding steps to an existing job over adding a job. Keep commands transactional: invalid input must return a typed error without mutating the
 score or recording history.
 
 ## Compatibility policy

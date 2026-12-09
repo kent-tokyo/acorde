@@ -77,7 +77,8 @@ output is byte-identical to the vector renderer.
 For source files with unspecified eighth-note beams, use
 `render_svg_with_config(&score, &SvgRenderConfig::new(options).with_auto_beams())`.
 This groups short notes by the active meter for display only. Authored beams and explicit
-unbeamed marks are preserved; the score and interchange exports are unchanged.
+unbeamed marks are preserved; the score and interchange exports are unchanged. To store the
+same groups in the score instead, call `acorde_core::Score::apply_auto_beams` before rendering.
 
 ## Host integration
 

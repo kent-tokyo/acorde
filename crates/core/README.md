@@ -5,6 +5,9 @@ Score data model and command engine for Rust and WebAssembly.
 This crate has no I/O, filesystem, renderer, or async-runtime dependency. It provides Score, Part,
 Staff, Measure, Note, notation types, ScoreEngine, serializable Command values, undo/redo,
 validation, playback-event generation, score diff/patch, transposition, and music-theory helpers.
+`Score::apply_auto_beams` writes meter-aware beam states into voices that have no authored beams
+(for example, newly composed notes), keeping partially authored voices and `explicit_unbeamed`
+notes; `auto_beam_groups` returns the same grouping without changing the score.
 For host-owned optical music recognition, the provider-neutral `OmrProposal` contract retains
 normalized source regions and confidence values, then produces all-or-nothing reviewed command
 plans; it never decodes images or contacts an OMR/AI provider. It can carry typed dynamic, lyric,

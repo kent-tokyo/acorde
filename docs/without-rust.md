@@ -62,7 +62,7 @@ Plaine & Easie), so no feature flags are needed.
 acorde render tune.abc tune.svg
 acorde preview tune.abc tune-preview.svg --measures 4 --width 320
 acorde convert tune.abc tune.musicxml
-acorde validate score.musicxml
+acorde validate score.musicxml --strict   # fail on anything acorde would not import
 acorde analyze-roman score.musicxml --key "f# minor"
 ```
 

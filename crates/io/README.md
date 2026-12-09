@@ -20,10 +20,19 @@ Use `parse_*_with_report` and `serialize_*_with_report` when a caller must inspe
 normalization, unsupported source data, or output loss. An empty report means that API detected no
 loss; it is not a whole-format compatibility guarantee.
 
+MusicXML import is lenient by default: it imports what it can and reports the rest. For a
+strict import, call `musicxml::parse_musicxml_with_options` or `parse_mxl_with_options` with
+`MusicXmlParseOptions::new().with_strict(true)`. It fails with `Error::Strict`, which lists every
+element acorde does not import, every enumerated or bounded value outside MusicXML's value space,
+every lossy construct `parse_musicxml_with_report` would report, and malformed XML. Layout, font,
+colour, and encoding metadata is accepted. Import diagnostics carry 1-based `line` and `column`
+fields when the source position is known.
+
 `serialize_musicxml` writes only authored beam states, so an unmarked voice stays unmarked
 through interchange. `serialize_musicxml_with_auto_beams` adds beat-based beams to unmarked
 voices for display readers that need explicit groups; use it only when that visual change is
-intended.
+intended. To keep generated beams in the score itself (so SVG and plain `serialize_musicxml`
+agree), call `Score::apply_auto_beams` from `acorde-core` first.
 
 ```rust
 use acorde_io::{parse_musicxml, serialize_musicxml};
