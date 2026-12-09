@@ -12,9 +12,9 @@
 Platform-neutral Rust and WebAssembly score infrastructure.
 
 **Not a Rust developer?** You can use acorde without writing Rust: through the `acorde` CLI,
-a local MCP server for AI assistants, or WASM bindings for JavaScript. See
-[Using acorde without writing Rust](docs/without-rust.md). A Rust toolchain is still needed once
-to install or build these, because no prebuilt binaries or npm package are published yet.
+a local MCP server for AI assistants, or WASM bindings for JavaScript. Prebuilt CLI executables
+for macOS, Linux, and Windows are attached to [GitHub Releases](https://github.com/kent-tokyo/acorde/releases).
+See [Using acorde without writing Rust](docs/without-rust.md).
 
 For upgrades, check the [migration notes](docs/migrations.md) for Rust source and saved
 arrangement replay changes. Earlier `SvgRenderOptions` compatibility history remains there.

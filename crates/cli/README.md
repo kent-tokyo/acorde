@@ -2,6 +2,10 @@
 
 Command-line conversion and inspection tool for acorde.
 
+Prebuilt executables for macOS, Linux, and Windows are attached to
+[GitHub Releases](https://github.com/kent-tokyo/acorde/releases); see
+[Using acorde without writing Rust](../../docs/without-rust.md). To build from source:
+
 ~~~bash
 cargo install acorde-cli
 acorde --help

@@ -4,37 +4,56 @@ You do not need to write Rust to use acorde. The command-line tool, the local MC
 the WebAssembly (WASM) bindings for JavaScript all expose the same parser, layout, and SVG
 renderer as the Rust crates.
 
-At present, acorde is published only as source crates on [crates.io](https://crates.io/crates/acorde).
-There are **no prebuilt CLI binaries on GitHub Releases and no npm package**. To get the CLI,
-MCP server, or WASM module, you therefore need a Rust toolchain **once**, at install or build
-time. You do not need it after that, and you never write or edit Rust code.
+The `acorde` CLI, which also contains the MCP server, is available as a **prebuilt executable**
+for macOS, Linux, and Windows on [GitHub Releases](https://github.com/kent-tokyo/acorde/releases).
+It needs no Rust toolchain. The WASM bindings are not published as an npm package yet, so the
+WASM module still has to be built once with a Rust toolchain. You never write or edit Rust code.
 
 | I want to… | Use | Rust toolchain needed? | Rust code needed? |
 |---|---|---|---|
-| Convert, validate, render, or analyze files from a shell or script (Python, Node.js, Make, …) | CLI (`acorde`) | Once, to install | No |
-| Let an AI assistant read, check, and edit scores | Local MCP server (`acorde mcp`) | Once, to install the CLI | No |
+| Convert, validate, render, or analyze files from a shell or script (Python, Node.js, Make, …) | CLI (`acorde`) | No (prebuilt) | No |
+| Let an AI assistant read, check, and edit scores | Local MCP server (`acorde mcp`) | No (prebuilt) | No |
 | Render or play scores in a web page or JavaScript app | WASM bindings (`acorde-wasm`) | Once, to build the module | No |
 | Use the score model directly inside a Rust program | Rust crates | Yes | Yes |
 
-## 1. Install the Rust toolchain once
+## 1. Download the CLI
 
-Follow [rustup.rs](https://rustup.rs/). On macOS and Linux:
+Open the latest [GitHub Release](https://github.com/kent-tokyo/acorde/releases/latest) and
+download the archive for your platform:
+
+| Platform | Archive |
+|---|---|
+| macOS (Apple silicon) | `acorde-<version>-aarch64-apple-darwin.tar.gz` |
+| macOS (Intel) | `acorde-<version>-x86_64-apple-darwin.tar.gz` |
+| Linux x86_64 (static, any distribution) | `acorde-<version>-x86_64-unknown-linux-musl.tar.gz` |
+| Linux ARM64 (static, any distribution) | `acorde-<version>-aarch64-unknown-linux-musl.tar.gz` |
+| Windows x86_64 | `acorde-<version>-x86_64-pc-windows-msvc.zip` |
+
+Each archive has a matching `.sha256` file. Extract it and put `acorde` (`acorde.exe` on
+Windows) in a folder on your `PATH`, for example `~/.local/bin` or `/usr/local/bin`:
 
 ```sh
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-```
-
-On Windows, run `rustup-init.exe` from the same page. acorde requires Rust 1.89 or later
-(`rustup update` upgrades an older installation).
-
-## 2. Command-line tool
-
-```sh
-cargo install acorde-cli --locked
+tar -xzf acorde-<version>-aarch64-apple-darwin.tar.gz
+mv acorde-<version>-aarch64-apple-darwin/acorde /usr/local/bin/
 acorde --help
 ```
 
-`cargo install` places the `acorde` executable in `~/.cargo/bin`. The CLI includes every
+The executables are not code-signed. On macOS, a file downloaded with a browser may be blocked
+by Gatekeeper; run `xattr -d com.apple.quarantine /usr/local/bin/acorde` once to allow it. On
+Windows, SmartScreen may ask you to confirm the first run.
+
+### Alternative: install with Cargo
+
+If you already have a Rust toolchain (1.89 or later, from [rustup.rs](https://rustup.rs/)), you
+can build and install the same CLI instead:
+
+```sh
+cargo install acorde-cli --locked
+```
+
+## 2. Command-line tool
+
+The CLI includes every
 optional input format (MusicXML/MXL, MIDI, ABC, MEI, MSCZ/MSCX, Guitar Pro 3–8, Humdrum `**kern`,
 Plaine & Easie), so no feature flags are needed.
 
@@ -79,13 +98,15 @@ open a network port. Add it to your MCP client's configuration, for example:
 ```
 
 If the client cannot find `acorde` on its `PATH`, use the full path, such as
-`/Users/you/.cargo/bin/acorde`. The server is read-only by default. Add `--allow-write` to let it
-write exported scores. Edits are previewed and applied in an undoable session. The tools and
+`/usr/local/bin/acorde` (or `~/.cargo/bin/acorde` after `cargo install`). The server is
+read-only by default. Add `--allow-write` to let it write exported scores. Edits are previewed and applied in an undoable session. The tools and
 their limits are listed in the [CLI README](../crates/cli/README.md).
 
 ## 4. WebAssembly for browsers and JavaScript
 
-Build the module once with [wasm-pack](https://rustwasm.github.io/wasm-pack/):
+This is the one path that still needs a Rust toolchain ([rustup.rs](https://rustup.rs/), Rust
+1.89 or later), because no npm package is published yet. Build the module once with
+[wasm-pack](https://rustwasm.github.io/wasm-pack/):
 
 ```sh
 cargo install wasm-pack
@@ -117,8 +138,7 @@ full JavaScript API are described in the [browser contract](browser-rendering.md
 
 ## Not available yet
 
-- Prebuilt `acorde` executables for macOS, Windows, or Linux on GitHub Releases.
 - A published npm package for the WASM bindings.
 - A Python package.
-
-Until these exist, a Rust toolchain is required once to install or build acorde.
+- Code-signed or notarized executables.
+- Prebuilt executables for releases before 3.1.0.
