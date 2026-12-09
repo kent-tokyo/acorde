@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-12-06",
+  "holdout": [
+    "jc_bach_sonatas",
+    "handel_keyboard",
+    "liszt_pelerinage"
+  ],
+  "holdout_read_before_freeze": false,
+  "local_key": {
+    "protocol": "analysis-dcml-local-key-protocol-v1.json",
+    "candidate": "analyze-local-keys --method regions",
+    "music21_window": 2,
+    "development": {
+      "positions": 37199,
+      "regions_exact": 27876,
+      "music21_window2_exact": 23728,
+      "path_exact": 25690
+    }
+  },
+  "cadence": {
+    "protocol": "analysis-dcml-cadence-protocol-v2.json",
+    "candidate": "analyze-cadences --method phrase (phrase-bass-dominant-tonic-v1, unchanged since protocol v1)",
+    "baselines": [
+      "analyze-cadences --infer-key (existing authentic rule)",
+      "music21 recipe-v1"
+    ],
+    "development_note": "Rule tweaks (eighth-note arrivals, shorter arrival window, regions keys) and a logistic candidate filter were tried on the development split; none improved every corpus, and the filter scored lower than the rule under leave-one-corpus-out, so the rule is frozen unchanged."
+  },
+  "sha256": {
+    "crates/analysis/src/lib.rs": "81e98b5f4b054fddec904c49b3206948603a0a0ba8f7d85de285a834185d2589",
+    "crates/analysis/src/phrase_cadences.rs": "7a401b392a2636ba316ed25b3b08e25c9d2270bd3f4107d6eee377f1deaaa471",
+    "crates/analysis/src/chordify.rs": "2c0db8adaa5d262e6e66adfa441438f125afec79b844f4284818954dedcdca05",
+    "crates/cli/src/main.rs": "8966a1af3de582e90165769b22d79622400449e1f04ac876f11804111f8e72e5",
+    "scripts/compare_dcml_local_keys.py": "89c4c117df8f5d4ed65239a43a3517703d3cb5eb9c3581220080872bc07240df",
+    "scripts/compare_dcml_cadences.py": "44bebd8b62194f5f521b2bcefa631f1684c712d7b9251fe272082014d9d31ae5",
+    "scripts/compare_mozart_cadence_tools.py": "9150985cbc3aba6b1c7cc9093d1e8e9cb7b0d4a5c0f740968de8ad0c82dc5ce8",
+    "docs/archive/analysis-dcml-local-key-protocol-v1.json": "7636b6b7e7a1554fbfe1ec503b1d3e6221c3a1ca46625f084fc399f98a4138b1",
+    "docs/archive/analysis-dcml-cadence-protocol-v2.json": "4f5fc09c5d92711788ac0dadaf40d41f29058b1e12d1da268a6e0b3632872180"
+  },
+  "music21_version": "10.5.2"
+}

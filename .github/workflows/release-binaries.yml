@@ -1,0 +1,120 @@
+name: Release binaries
+
+# Builds prebuilt `acorde` CLI executables so the CLI and its MCP server can be
+# used without a Rust toolchain. A published GitHub Release gets the archives
+# attached; a manual run can backfill an existing release. Pull requests that
+# change this workflow build and package every target without uploading.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach binaries to (for example v3.1.0)"
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - ".github/workflows/release-binaries.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check out the release tag
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Check out the pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+
+      - name: Add the target
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Install musl tools
+        if: contains(matrix.target, 'linux-musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build the CLI
+        run: cargo build --release --locked -p acorde-cli --target ${{ matrix.target }}
+
+      - name: Smoke-test the executable
+        if: matrix.target != 'x86_64-apple-darwin' || runner.arch == 'X64'
+        shell: bash
+        run: |
+          exe="target/${{ matrix.target }}/release/acorde"
+          if test "$RUNNER_OS" = "Windows"; then exe="$exe.exe"; fi
+          "$exe" --help > /dev/null
+          printf 'X:1\nT:Smoke\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c |]\n' > smoke.abc
+          "$exe" render smoke.abc smoke.svg
+          grep -q '<svg' smoke.svg
+
+      - name: Package
+        id: package
+        shell: bash
+        run: |
+          version="${TAG:-pr-${{ github.event.pull_request.number }}}"
+          name="acorde-${version}-${{ matrix.target }}"
+          mkdir -p "dist/$name"
+          cp README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
+          cp crates/cli/README.md "dist/$name/CLI-README.md"
+          cd dist
+          if test "$RUNNER_OS" = "Windows"; then
+            cp "../target/${{ matrix.target }}/release/acorde.exe" "$name/"
+            archive="$name.zip"
+            7z a -tzip "$archive" "$name" > /dev/null
+            sha256sum "$archive" > "$archive.sha256"
+          else
+            cp "../target/${{ matrix.target }}/release/acorde" "$name/"
+            archive="$name.tar.gz"
+            tar -czf "$archive" "$name"
+            shasum -a 256 "$archive" > "$archive.sha256"
+          fi
+          echo "archive=dist/$archive" >> "$GITHUB_OUTPUT"
+          ls -l "$archive" "$archive.sha256"
+
+      - name: Attach to the GitHub Release
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$TAG" \
+            "${{ steps.package.outputs.archive }}" \
+            "${{ steps.package.outputs.archive }}.sha256" \
+            --clobber --repo "$GITHUB_REPOSITORY"

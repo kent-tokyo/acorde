@@ -11,6 +11,12 @@
 
 面向 Rust 和 WebAssembly 的跨平台乐谱基础库。
 
+**无需编写 Rust 代码即可使用。** 可以通过 `acorde` 命令行工具、面向 AI 助手的本地 MCP 服务器，
+或供 JavaScript 调用的 WASM 绑定来使用 acorde。步骤见
+[无需编写 Rust 的使用方法](docs/without-rust.md)（英文）。命令行工具在
+[GitHub Releases](https://github.com/kent-tokyo/acorde/releases) 提供 macOS、Linux、Windows 的预编译可执行文件，
+无需 Rust 工具链（WASM 尚未发布 npm 包，构建时仍需一次性安装 Rust 工具链）。
+
 升级时请查阅[迁移说明](docs/migrations.md)，确认 Rust 源码及已保存编曲回放配置的变化。
 过去的 `SvgRenderOptions` 兼容性问题也记录在该页面。
 
@@ -48,14 +54,14 @@ acorde 提供可序列化的乐谱模型、支持撤销和重做的编辑命令�
 
 ```toml
 [dependencies]
-acorde = "=3.0.0"
-acorde-render-svg = "=3.0.0"
+acorde = "=3.1.0"
+acorde-render-svg = "=3.1.0"
 ```
 
 默认启用的输入输出格式为 MusicXML 和 MIDI。其他格式需要显式启用对应功能：
 
 ```toml
-acorde = { version = "=3.0.0", features = ["abc", "mei", "mscz", "gp"] }
+acorde = { version = "=3.1.0", features = ["abc", "mei", "mscz", "gp"] }
 ```
 
 ```rust

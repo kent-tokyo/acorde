@@ -11,6 +11,12 @@
 
 プラットフォーム非依存の Rust / WebAssembly 楽譜基盤ライブラリです。
 
+**Rust を書かずに使えます。** `acorde` CLI、AI アシスタント向けのローカル MCP サーバー、
+JavaScript から呼べる WASM バインディングを用意しています。手順は
+[Rust を書かずに使う](docs/without-rust.md)（英語）を参照してください。CLI は macOS・Linux・Windows 向けの
+ビルド済み実行ファイルを [GitHub Releases](https://github.com/kent-tokyo/acorde/releases) に添付しているため、
+Rust ツールチェーンなしで使えます（WASM は npm 未公開のため、ビルド時に一度だけ必要です）。
+
 更新時は、Rust のソース互換性と保存済み編曲設定の変更を[移行メモ](docs/migrations.md)で確認してください。
 過去の `SvgRenderOptions` の互換性についても同じページに記録しています。
 
@@ -48,14 +54,14 @@ SVG が必要な場合は `acorde-render-svg` を直接依存に追加します�
 
 ```toml
 [dependencies]
-acorde = "=3.0.0"
-acorde-render-svg = "=3.0.0"
+acorde = "=3.1.0"
+acorde-render-svg = "=3.1.0"
 ```
 
 標準では MusicXML と MIDI が有効です。ABC、MEI、MSCZ/MSCX、Guitar Pro 3〜8入力は明示的に有効化します。
 
 ```toml
-acorde = { version = "=3.0.0", features = ["abc", "mei", "mscz", "gp"] }
+acorde = { version = "=3.1.0", features = ["abc", "mei", "mscz", "gp"] }
 ```
 
 ```rust

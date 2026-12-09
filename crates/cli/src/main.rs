@@ -289,6 +289,10 @@ enum Commands {
     Validate {
         /// Input file (.musicxml, .mxl, .mid, .midi)
         input: PathBuf,
+        /// MusicXML/MXL only: also fail on elements acorde does not import, invalid values, and
+        /// lossy constructs, printing each with its line and column
+        #[arg(long)]
+        strict: bool,
     },
     /// Print a structured import report as JSON
     Report {
@@ -436,7 +440,7 @@ enum Commands {
         /// Number of measures on each side of the estimated measure (window method only)
         #[arg(long, default_value_t = 4)]
         radius: usize,
-        /// `window` scores each measure alone; `path` picks the best key path across measures
+        /// `window` scores each measure alone; `path` picks the best key path across measures; `regions` is a key path with Bellman-Budge profiles and costs chosen on DCML corpora
         #[arg(long, value_enum, default_value_t = LocalKeyMethod::Window)]
         method: LocalKeyMethod,
     },
@@ -810,7 +814,7 @@ fn run(cli: &Cli) -> Result<(), String> {
             },
         ),
         Commands::Info { input } => cmd_info(input),
-        Commands::Validate { input } => cmd_validate(input),
+        Commands::Validate { input, strict } => cmd_validate(input, *strict),
         Commands::Report { input } => cmd_report(input),
         Commands::Preflight {
             input,
@@ -1724,6 +1728,7 @@ fn cmd_analyze_key_profile(
 enum LocalKeyMethod {
     Window,
     Path,
+    Regions,
 }
 
 fn cmd_analyze_local_keys(
@@ -1754,6 +1759,11 @@ fn local_keys_report(
             acorde_analysis::estimate_local_key_path_with_aarden_essen_profile(&score),
             acorde_analysis::LOCAL_KEY_PATH_RADIUS_MEASURES,
             "path",
+        ),
+        LocalKeyMethod::Regions => (
+            acorde_analysis::estimate_local_key_regions(&score),
+            acorde_analysis::LOCAL_KEY_REGIONS_RADIUS_MEASURES,
+            "regions",
         ),
     };
     let report = serde_json::json!({
@@ -2394,8 +2404,12 @@ fn cmd_info(input: &Path) -> Result<(), String> {
 
 // ── validate ──────────────────────────────────────────────────────────────────
 
-fn cmd_validate(input: &Path) -> Result<(), String> {
-    let score = parse_score(input)?;
+fn cmd_validate(input: &Path, strict: bool) -> Result<(), String> {
+    let score = if strict {
+        parse_score_strict(input)?
+    } else {
+        parse_score(input)?
+    };
     let report = acorde_core::validate(&score);
     for w in &report.warnings {
         eprintln!("warning: {w}");
@@ -2408,6 +2422,48 @@ fn cmd_validate(input: &Path) -> Result<(), String> {
             eprintln!("{e}");
         }
         std::process::exit(1);
+    }
+}
+
+/// Parse a MusicXML or MXL file with strict import, printing every rejected construct as
+/// `file:line:column: code: reason [path]` and exiting 1 when there are any.
+fn parse_score_strict(path: &Path) -> Result<Score, String> {
+    use acorde_io::musicxml::{MusicXmlParseOptions, parse_musicxml_with_options};
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let data = std::fs::read(path).map_err(|e| format!("cannot read '{}': {e}", path.display()))?;
+    let options = MusicXmlParseOptions::new().with_strict(true);
+    let result = match ext.as_str() {
+        "xml" | "musicxml" => {
+            let xml = acorde_io::decode_xml_text(&data)
+                .map_err(|e| format!("cannot decode '{}': {e}", path.display()))?;
+            parse_musicxml_with_options(&xml, &options)
+        }
+        "mxl" => acorde_io::musicxml::parse_mxl_with_options(&data, &options),
+        _ => return Err("--strict supports MusicXML (.musicxml, .xml, .mxl) input only".into()),
+    };
+    match result {
+        Ok(score) => Ok(score),
+        Err(acorde_io::Error::Strict(problems)) => {
+            for problem in &problems {
+                let position = match (problem.line, problem.column) {
+                    (Some(line), Some(column)) => format!(":{line}:{column}"),
+                    _ => String::new(),
+                };
+                eprintln!(
+                    "{}{position}: {}: {} [{}]",
+                    path.display(),
+                    problem.code,
+                    problem.loss_reason.as_deref().unwrap_or(""),
+                    problem.source_location.as_deref().unwrap_or("")
+                );
+            }
+            std::process::exit(1);
+        }
+        Err(error) => Err(error.to_string()),
     }
 }
 
@@ -3810,6 +3866,11 @@ mod tests {
             acorde_analysis::LOCAL_KEY_PATH_RADIUS_MEASURES
         );
         assert_eq!(path["local_keys"].as_array().unwrap().len(), measures);
+        let regions =
+            local_keys_report(&input, 1, LocalKeyMethod::Regions).expect("regions analysis");
+        assert_eq!(regions["method"], "regions");
+        assert_eq!(regions["radius_measures"], 0);
+        assert_eq!(regions["local_keys"].as_array().unwrap().len(), measures);
     }
 
     #[test]

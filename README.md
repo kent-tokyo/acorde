@@ -11,6 +11,11 @@
 
 Platform-neutral Rust and WebAssembly score infrastructure.
 
+**Not a Rust developer?** You can use acorde without writing Rust: through the `acorde` CLI,
+a local MCP server for AI assistants, or WASM bindings for JavaScript. Prebuilt CLI executables
+for macOS, Linux, and Windows are attached to [GitHub Releases](https://github.com/kent-tokyo/acorde/releases).
+See [Using acorde without writing Rust](docs/without-rust.md).
+
 For upgrades, check the [migration notes](docs/migrations.md) for Rust source and saved
 arrangement replay changes. Earlier `SvgRenderOptions` compatibility history remains there.
 
@@ -49,14 +54,14 @@ rendering SVG.
 
 ```toml
 [dependencies]
-acorde = "=3.0.0"
-acorde-render-svg = "=3.0.0"
+acorde = "=3.1.0"
+acorde-render-svg = "=3.1.0"
 ```
 
 Default I/O features are MusicXML and MIDI. Enable optional formats explicitly:
 
 ```toml
-acorde = { version = "=3.0.0", features = ["abc", "mei", "mscz", "gp"] }
+acorde = { version = "=3.1.0", features = ["abc", "mei", "mscz", "gp"] }
 ```
 
 ```rust

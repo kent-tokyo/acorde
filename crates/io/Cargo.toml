@@ -28,7 +28,7 @@ mei = ["dep:quick-xml"]
 gp = ["dep:quick-xml", "dep:zip", "dep:flate2"]
 
 [dependencies]
-acorde-core = { path = "../core", version = "3.0.0" }
+acorde-core = { path = "../core", version = "3.1.0" }
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
 serde_json = { version = "1", optional = true }
@@ -40,7 +40,7 @@ midly     = { version = "0.5",  optional = true }
 
 [dev-dependencies]
 # Arrangement fixtures exercise the experimental core APIs in tests only.
-acorde-core = { path = "../core", version = "3.0.0", features = ["unstable-arrangement"] }
+acorde-core = { path = "../core", version = "3.1.0", features = ["unstable-arrangement"] }
 serde_json = "1"
 sha2 = "0.11"
 

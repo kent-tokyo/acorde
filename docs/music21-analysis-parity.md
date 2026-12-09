@@ -96,6 +96,56 @@ is dominated by Corelli (F1 0.654); on the Schumann and Chopin piano music
 it was 0.345 and 0.320, closer to the holdout (Grieg 0.322, Tchaikovsky
 0.104, Dvořák 0.149).
 
+### Second holdout (protocol v2)
+
+[Protocol v2](archive/analysis-dcml-cadence-protocol-v2.json) moved the six
+v1 corpora into development and set aside J. C. Bach's sonatas, Handel's
+keyboard suites and Liszt's *Années de pèlerinage* (54 movements, 706
+labels). On the six development corpora, rule tweaks (eighth-note arrivals,
+a shorter arrival window, the `regions` keys below) and a logistic filter
+over candidates did not improve every corpus, and the filter scored below the
+rule when each corpus was held out in turn, so the phrase rule was frozen
+unchanged ([freeze](archive/analysis-dcml-v2-holdout-freeze.json)) and
+scored once.
+
+| Holdout v2 (706 labels) | `--method phrase` | `--infer-key` | music21 recipe-v1 |
+|---|---|---|---|
+| All | **F1 0.309** (147 correct of 245, P 0.60, R 0.21) | F1 0.067 | F1 0.048 |
+| Handel | 0.651 | 0.294 | 0.129 |
+| J. C. Bach | 0.354 | 0.053 | 0.037 |
+| Liszt | 0.192 | 0.061 | 0.056 |
+
+[Report](archive/analysis-dcml-cadences-holdout-v2.json). Authentic
+cadences: 140 of 409 found; half cadences 7 of 217; deceptive 0 of 24.
+Three Liszt movements could not be read (`MSCX backward voice location
+before a rest is unsupported`), so every tool predicts nothing there and
+their labels count as missed. The first scoring run stopped on that error
+before printing any result; the scorer now records unreadable scores, and
+the second run is the one reported.
+
+## Local keys against DCML labels
+
+The DCML harmony tables give a local key at every label. The gold key is
+that numeral read on the global key's major or natural-minor scale, and a
+tool scores when tonic spelling and mode both match, at every labelled
+position ([protocol](archive/analysis-dcml-local-key-protocol-v1.json),
+same corpora and split as cadence protocol v2). music21's
+`floatingKey.KeyAnalyzer` window was chosen on development (2 measures, the
+best of 1, 2, 4 and 8). `analyze-local-keys --method regions` is the key path
+with the Bellman-Budge profiles, one-measure windows, change cost 1.0 and
+0.3 per fifth, all chosen on development.
+
+| Split | `--method regions` | `--method path` | music21 floatingKey |
+|---|---|---|---|
+| Development (37,199 positions) | **27,876 (74.9%)** | 25,690 (69.1%) | 23,728 (63.8%) |
+| Holdout (10,480 positions) | **7,545 (72.0%)** | 7,097 (67.7%) | 6,546 (62.5%) |
+
+Reports: [development](archive/analysis-dcml-local-keys-development-v1.json),
+[holdout](archive/analysis-dcml-local-keys-holdout-v1.json). `regions`
+leads on each holdout corpus (Handel 350 vs 327, J. C. Bach 4,610 vs 4,215,
+Liszt 2,585 vs 2,004). The three unreadable Liszt movements (906 positions)
+count as wrong for both tools.
+
 music21 reads a copied RomanText measure by setting the current key on
 each chord. Its `RomanNumeral.key` setter takes new pitches from the new
 key without reading the figure again, so decisions made in the first key
@@ -138,6 +188,10 @@ python3 -B scripts/generate_music21_beat_depth_oracle.py \
 python3 -B scripts/generate_music21_segment_search_oracle.py \
   crates/analysis/tests/fixtures/music21_segment_search.tsv
 python3 -B scripts/compare_dcml_cadences.py target/debug/acorde DCML_ROOT holdout --music21
+python3 -B scripts/compare_dcml_cadences.py target/debug/acorde DCML_ROOT holdout --music21 \
+  --protocol docs/archive/analysis-dcml-cadence-protocol-v2.json
+python3 -B scripts/compare_dcml_local_keys.py target/debug/acorde DCML_ROOT holdout \
+  --variant regions --variant path --music21 --windows 2
 ```
 
 `compare_music21_chordify.py` removes chord symbols before music21's

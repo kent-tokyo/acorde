@@ -1,0 +1,316 @@
+{
+  "cases": 307,
+  "errors": {},
+  "protocol": "analysis-dcml-local-key-protocol-v1.json",
+  "results": {
+    "acorde path": {
+      "all": {
+        "available": 37199,
+        "exact": 25690,
+        "pc_mode": 25990,
+        "positions": 37199
+      },
+      "chopin_mazurkas": {
+        "available": 9125,
+        "exact": 6954,
+        "pc_mode": 6985,
+        "positions": 9125
+      },
+      "corelli": {
+        "available": 14292,
+        "exact": 9593,
+        "pc_mode": 9593,
+        "positions": 14292
+      },
+      "dvorak_silhouettes": {
+        "available": 1539,
+        "exact": 896,
+        "pc_mode": 1080,
+        "positions": 1539
+      },
+      "grieg_lyric_pieces": {
+        "available": 8236,
+        "exact": 5495,
+        "pc_mode": 5495,
+        "positions": 8236
+      },
+      "schumann_kinderszenen": {
+        "available": 948,
+        "exact": 633,
+        "pc_mode": 633,
+        "positions": 948
+      },
+      "tchaikovsky_seasons": {
+        "available": 3059,
+        "exact": 2119,
+        "pc_mode": 2204,
+        "positions": 3059
+      }
+    },
+    "acorde regions": {
+      "all": {
+        "available": 37199,
+        "exact": 27876,
+        "pc_mode": 28154,
+        "positions": 37199
+      },
+      "chopin_mazurkas": {
+        "available": 9125,
+        "exact": 7312,
+        "pc_mode": 7358,
+        "positions": 9125
+      },
+      "corelli": {
+        "available": 14292,
+        "exact": 10282,
+        "pc_mode": 10282,
+        "positions": 14292
+      },
+      "dvorak_silhouettes": {
+        "available": 1539,
+        "exact": 907,
+        "pc_mode": 1051,
+        "positions": 1539
+      },
+      "grieg_lyric_pieces": {
+        "available": 8236,
+        "exact": 6506,
+        "pc_mode": 6506,
+        "positions": 8236
+      },
+      "schumann_kinderszenen": {
+        "available": 948,
+        "exact": 652,
+        "pc_mode": 652,
+        "positions": 948
+      },
+      "tchaikovsky_seasons": {
+        "available": 3059,
+        "exact": 2217,
+        "pc_mode": 2305,
+        "positions": 3059
+      }
+    },
+    "acorde window --radius 4": {
+      "all": {
+        "available": 37199,
+        "exact": 23681,
+        "pc_mode": 23912,
+        "positions": 37199
+      },
+      "chopin_mazurkas": {
+        "available": 9125,
+        "exact": 5860,
+        "pc_mode": 5899,
+        "positions": 9125
+      },
+      "corelli": {
+        "available": 14292,
+        "exact": 9872,
+        "pc_mode": 9872,
+        "positions": 14292
+      },
+      "dvorak_silhouettes": {
+        "available": 1539,
+        "exact": 874,
+        "pc_mode": 973,
+        "positions": 1539
+      },
+      "grieg_lyric_pieces": {
+        "available": 8236,
+        "exact": 4392,
+        "pc_mode": 4398,
+        "positions": 8236
+      },
+      "schumann_kinderszenen": {
+        "available": 948,
+        "exact": 669,
+        "pc_mode": 669,
+        "positions": 948
+      },
+      "tchaikovsky_seasons": {
+        "available": 3059,
+        "exact": 2014,
+        "pc_mode": 2101,
+        "positions": 3059
+      }
+    },
+    "music21 window 1": {
+      "all": {
+        "available": 37199,
+        "exact": 22502,
+        "pc_mode": 22990,
+        "positions": 37199
+      },
+      "chopin_mazurkas": {
+        "available": 9125,
+        "exact": 4832,
+        "pc_mode": 5041,
+        "positions": 9125
+      },
+      "corelli": {
+        "available": 14292,
+        "exact": 10091,
+        "pc_mode": 10091,
+        "positions": 14292
+      },
+      "dvorak_silhouettes": {
+        "available": 1539,
+        "exact": 877,
+        "pc_mode": 1042,
+        "positions": 1539
+      },
+      "grieg_lyric_pieces": {
+        "available": 8236,
+        "exact": 3851,
+        "pc_mode": 3879,
+        "positions": 8236
+      },
+      "schumann_kinderszenen": {
+        "available": 948,
+        "exact": 708,
+        "pc_mode": 716,
+        "positions": 948
+      },
+      "tchaikovsky_seasons": {
+        "available": 3059,
+        "exact": 2143,
+        "pc_mode": 2221,
+        "positions": 3059
+      }
+    },
+    "music21 window 2": {
+      "all": {
+        "available": 37199,
+        "exact": 23728,
+        "pc_mode": 24320,
+        "positions": 37199
+      },
+      "chopin_mazurkas": {
+        "available": 9125,
+        "exact": 5614,
+        "pc_mode": 5852,
+        "positions": 9125
+      },
+      "corelli": {
+        "available": 14292,
+        "exact": 10002,
+        "pc_mode": 10002,
+        "positions": 14292
+      },
+      "dvorak_silhouettes": {
+        "available": 1539,
+        "exact": 799,
+        "pc_mode": 1017,
+        "positions": 1539
+      },
+      "grieg_lyric_pieces": {
+        "available": 8236,
+        "exact": 4694,
+        "pc_mode": 4750,
+        "positions": 8236
+      },
+      "schumann_kinderszenen": {
+        "available": 948,
+        "exact": 682,
+        "pc_mode": 682,
+        "positions": 948
+      },
+      "tchaikovsky_seasons": {
+        "available": 3059,
+        "exact": 1937,
+        "pc_mode": 2017,
+        "positions": 3059
+      }
+    },
+    "music21 window 4": {
+      "all": {
+        "available": 37199,
+        "exact": 23207,
+        "pc_mode": 23756,
+        "positions": 37199
+      },
+      "chopin_mazurkas": {
+        "available": 9125,
+        "exact": 4769,
+        "pc_mode": 4998,
+        "positions": 9125
+      },
+      "corelli": {
+        "available": 14292,
+        "exact": 9479,
+        "pc_mode": 9479,
+        "positions": 14292
+      },
+      "dvorak_silhouettes": {
+        "available": 1539,
+        "exact": 736,
+        "pc_mode": 949,
+        "positions": 1539
+      },
+      "grieg_lyric_pieces": {
+        "available": 8236,
+        "exact": 5977,
+        "pc_mode": 6084,
+        "positions": 8236
+      },
+      "schumann_kinderszenen": {
+        "available": 948,
+        "exact": 627,
+        "pc_mode": 627,
+        "positions": 948
+      },
+      "tchaikovsky_seasons": {
+        "available": 3059,
+        "exact": 1619,
+        "pc_mode": 1619,
+        "positions": 3059
+      }
+    },
+    "music21 window 8": {
+      "all": {
+        "available": 37199,
+        "exact": 23012,
+        "pc_mode": 23568,
+        "positions": 37199
+      },
+      "chopin_mazurkas": {
+        "available": 9125,
+        "exact": 4610,
+        "pc_mode": 4839,
+        "positions": 9125
+      },
+      "corelli": {
+        "available": 14292,
+        "exact": 9456,
+        "pc_mode": 9456,
+        "positions": 14292
+      },
+      "dvorak_silhouettes": {
+        "available": 1539,
+        "exact": 760,
+        "pc_mode": 980,
+        "positions": 1539
+      },
+      "grieg_lyric_pieces": {
+        "available": 8236,
+        "exact": 5956,
+        "pc_mode": 6063,
+        "positions": 8236
+      },
+      "schumann_kinderszenen": {
+        "available": 948,
+        "exact": 631,
+        "pc_mode": 631,
+        "positions": 948
+      },
+      "tchaikovsky_seasons": {
+        "available": 3059,
+        "exact": 1599,
+        "pc_mode": 1599,
+        "positions": 3059
+      }
+    }
+  },
+  "split": "development"
+}

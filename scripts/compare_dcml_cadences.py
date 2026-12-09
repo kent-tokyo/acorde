@@ -98,6 +98,7 @@ def main():
     if args.music21:
         tools["music21-recipe-v1"] = None
     totals = {tool: {} for tool in tools}
+    failures = {}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         for case in protocol["cases"]:
@@ -115,8 +116,14 @@ def main():
                                 encoding="utf-8")
             expected = gold(labels)
             for tool in tools:
-                found = (music21_recipe(args.acorde, stripped, work) if tool.startswith("music21")
-                         else tools[tool](args.acorde, stripped))
+                try:
+                    found = (music21_recipe(args.acorde, stripped, work)
+                             if tool.startswith("music21")
+                             else tools[tool](args.acorde, stripped))
+                except subprocess.CalledProcessError:
+                    # A score the tool cannot read predicts nothing; its labels still count.
+                    found = {}
+                    failures.setdefault(tool, []).append(case["id"])
                 for group in ("all", corpus):
                     counts = totals[tool].setdefault(group, Counter())
                     counts["gold"] += len(expected)
@@ -129,7 +136,8 @@ def main():
                             k == kind and expected.get(p) == k for p, k in found.items())
     result = {tool: {group: {**counts, "f1": f1(counts)} for group, counts in groups.items()}
               for tool, groups in totals.items()}
-    text = json.dumps({"protocol": args.protocol.name, "split": args.split, "results": result},
+    text = json.dumps({"protocol": args.protocol.name, "split": args.split,
+                       "unreadable": failures, "results": result},
                       indent=2, sort_keys=True)
     if args.out:
         args.out.write_text(text + "\n")

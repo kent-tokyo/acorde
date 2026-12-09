@@ -15,4 +15,30 @@ pub enum Error {
     Midi(String),
     #[error("ABC parse error: {0}")]
     Abc(String),
+    /// A strict import found content it would otherwise drop or approximate. Holds every
+    /// problem found, ordered by source position; each carries its element path and, where
+    /// known, its 1-based line and column.
+    #[error("{}", strict_message(.0))]
+    Strict(Vec<crate::Diagnostic>),
+}
+
+fn strict_message(diagnostics: &[crate::Diagnostic]) -> String {
+    let Some(first) = diagnostics.first() else {
+        return "strict import rejected the input".to_string();
+    };
+    let mut message = String::from("strict import rejected the input: ");
+    if let (Some(line), Some(column)) = (first.line, first.column) {
+        message.push_str(&format!("line {line}, column {column}: "));
+    }
+    message.push_str(&first.code);
+    if let Some(reason) = &first.loss_reason {
+        message.push_str(&format!(" ({reason})"));
+    }
+    if let Some(location) = &first.source_location {
+        message.push_str(&format!(" at {location}"));
+    }
+    if diagnostics.len() > 1 {
+        message.push_str(&format!(" and {} more", diagnostics.len() - 1));
+    }
+    message
 }
