@@ -9,6 +9,7 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 
 | Task | Start here |
 |---|---|
+| Use acorde from a shell, an AI assistant, or JavaScript without writing Rust | [Using acorde without writing Rust](without-rust.md) |
 | Check supported notation and format loss | [Notation coverage](notation-coverage.md), [interchange evidence](interchange-evidence.md) |
 | Upgrade an existing integration | [Migration notes](migrations.md), [changelog](../CHANGELOG.md), [3.0 type extensibility plan](api-extensibility.md) |
 | Embed in a browser or reduce WASM size | [Browser contract](browser-rendering.md), [browser checks](browser-support.md), [viewer](wasm-viewer-profile.md) and [playback-only](wasm-playback-profile.md) profiles |
