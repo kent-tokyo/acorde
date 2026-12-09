@@ -1055,7 +1055,14 @@ pub(crate) fn parse_musicxml_collecting(
     let mut part_group_barlines = false;
     let mut part_list_part_count: usize = 0;
 
+    // Diagnostics raised while handling an event get that event's source position.
+    let lines = super::strict::LineIndex::new(xml);
+    let mut unstamped_from = tolerated.len();
+    let mut event_offset = 0u64;
     loop {
+        lines.stamp(&mut tolerated[unstamped_from..], event_offset);
+        unstamped_from = tolerated.len();
+        event_offset = reader.buffer_position();
         match crate::xml_events::read_event(&mut reader, xml.as_bytes(), is_empty_form) {
             Ok(Event::Start(ref e)) => {
                 element_count += 1;
@@ -4956,7 +4963,10 @@ pub(crate) fn parse_musicxml_collecting(
                 }
             }
             Ok(Event::Eof) => break,
-            Err(e) => return Err(Error::Xml(format!("{e}"))),
+            Err(e) => {
+                let (line, column) = lines.locate(reader.error_position());
+                return Err(Error::Xml(format!("{e} (line {line}, column {column})")));
+            }
             Ok(Event::DocType(declaration)) if !is_safe_musicxml_doctype(declaration.as_ref()) => {
                 return Err(Error::Xml("unsafe DOCTYPE declaration".into()));
             }

@@ -2,12 +2,80 @@ mod attributes;
 pub(crate) mod mxl;
 mod parser;
 mod serializer;
+mod strict;
 
 pub use mxl::parse_mxl;
 pub(crate) use mxl::read_mxl_score;
 pub use parser::parse_musicxml;
 pub(crate) use parser::parse_musicxml_collecting;
 pub use serializer::{serialize_musicxml, serialize_musicxml_with_auto_beams};
+pub use strict::MusicXmlParseOptions;
+
+/// Parse MusicXML text with options. With default options this is [`parse_musicxml`]; with
+/// [`MusicXmlParseOptions::strict`] it fails with [`Error::Strict`](crate::Error::Strict),
+/// listing every unsupported element, lossy construct, and malformed value with its line and
+/// column, instead of importing what it can.
+///
+/// ```
+/// use acorde_io::{Error, musicxml::{MusicXmlParseOptions, parse_musicxml_with_options}};
+///
+/// let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1">
+///   <part-name>P</part-name></score-part></part-list><part id="P1"><measure number="1">
+///   <attributes><divisions>1</divisions></attributes>
+///   <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration>
+///   <type>whole</type><notehead-text>x</notehead-text></note></measure></part></score-partwise>"#;
+///
+/// assert!(parse_musicxml_with_options(xml, &MusicXmlParseOptions::default()).is_ok());
+/// let options = MusicXmlParseOptions::new().with_strict(true);
+/// let Err(Error::Strict(problems)) = parse_musicxml_with_options(xml, &options) else {
+///     panic!("strict import must reject <notehead-text>");
+/// };
+/// assert_eq!(problems[0].code, "musicxml.unsupported-element");
+/// assert_eq!((problems[0].line, problems[0].column), (Some(5), Some(21)));
+/// ```
+pub fn parse_musicxml_with_options(
+    xml: &str,
+    options: &MusicXmlParseOptions,
+) -> Result<acorde_core::Score, crate::Error> {
+    if !options.strict {
+        return parse_musicxml(xml);
+    }
+    let mut problems = strict::scan_diagnostics(xml);
+    if problems
+        .iter()
+        .any(|problem| problem.code == "musicxml.malformed-xml")
+    {
+        return Err(crate::Error::Strict(problems));
+    }
+    problems.extend(loss_diagnostics(xml));
+    let mut tolerated = Vec::new();
+    match parse_musicxml_collecting(xml, &mut tolerated) {
+        Ok(score) => {
+            problems.extend(tolerated);
+            problems.extend(deferred_tie_diagnostics(&score));
+            strict::reject(problems)?;
+            Ok(score)
+        }
+        // Unsupported content usually explains why the import failed, so report it first.
+        Err(error) => {
+            strict::reject(problems)?;
+            Err(error)
+        }
+    }
+}
+
+/// Parse a compressed MusicXML (`.mxl`) archive with options; see
+/// [`parse_musicxml_with_options`]. Line and column refer to the score document inside the
+/// archive.
+pub fn parse_mxl_with_options(
+    data: &[u8],
+    options: &MusicXmlParseOptions,
+) -> Result<acorde_core::Score, crate::Error> {
+    if !options.strict {
+        return parse_mxl(data);
+    }
+    parse_musicxml_with_options(&read_mxl_score(data)?, options)
+}
 
 // MusicXML stores initial mix settings as percentages and degrees. MIDI CC7/CC10
 // are seven-bit, so the conversion is intentionally quantized at the I/O edge.
@@ -45,9 +113,12 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
     let mut degree_context: Option<(Vec<String>, Option<String>, Option<String>)> = None;
     // Staff count declared by `<staves>` for the current part, if any.
     let mut declared_staves: Option<u16> = None;
+    let lines = strict::LineIndex::new(xml);
     // The model keeps one key per measure, so a key change after a note in it is lost.
     let mut measure_has_note = false;
     loop {
+        let offset = reader.buffer_position();
+        let before = diagnostics.len();
         match reader.read_event() {
             Ok(quick_xml::events::Event::Start(event)) => {
                 let name = String::from_utf8_lossy(event.name().as_ref()).into_owned();
@@ -258,6 +329,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
             Ok(quick_xml::events::Event::Eof) | Err(_) => break,
             _ => {}
         }
+        lines.stamp(&mut diagnostics[before..], offset);
     }
     diagnostics
 }
