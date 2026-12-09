@@ -101,7 +101,9 @@ open a network port. Add it to your MCP client's configuration, for example:
 
 If the client cannot find `acorde` on its `PATH`, use the full path, such as
 `/usr/local/bin/acorde` (or `~/.cargo/bin/acorde` after `cargo install`). The server is
-read-only by default. Add `--allow-write` to let it write exported scores. Edits are previewed and applied in an undoable session. The tools and
+read-only by default. Add `--allow-write` to let it write exported scores. The assistant can read
+notes as compact text (`C4/4`, `[C4 E4 G4]/2`), analyze harmony, and rewrite measures; edits are
+previewed and applied in an undoable session. The tools and
 their limits are listed in the [CLI README](../crates/cli/README.md).
 
 ## 4. WebAssembly for browsers and JavaScript

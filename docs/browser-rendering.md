@@ -57,6 +57,27 @@ short notes whose beam state was unspecified. The option applies to full-score, 
 and row rendering without changing Score JSON, playback, or export data. Explicit beams and
 explicitly unbeamed notes are preserved. The default is `false`.
 
+### Beaming newly composed notes
+
+`auto_beam_unmarked` only changes the drawing. An editor that wants newly entered notes to be
+beamed in the score itself (so the SVG and the MusicXML export agree) calls
+`apply_auto_beams(score_json)` after editing and keeps the returned Score JSON; in Rust this is
+`Score::apply_auto_beams`. Six eighths in 3/4 become three pairs, six eighths in 6/8 two groups
+of three. Groups follow the meter of each measure (time signature changes carry forward), end at
+rests, longer notes, beat boundaries and tuplet boundaries, and skip grace, cue, hidden and
+`explicit_unbeamed` notes. A voice that already has any beam state is left untouched, so imported
+or hand-made groupings are never overwritten; to regroup such a voice, clear its beam states
+first. Plain `serialize_musicxml` then writes the same groups `render_score_svg` draws, and a
+MusicXML round trip keeps them. To opt out, skip the call or set `explicit_unbeamed` on notes
+that must stay flagged.
+
+```js
+let score = engine.get_score();              // or any Score JSON you built
+score = acorde.apply_auto_beams(score);      // write beat-based beams into unmarked voices
+const svg = acorde.render_score_svg(score, "{}");
+const xml = acorde.serialize_musicxml(score);
+```
+
 Pass `"smufl_font": "Bravura"` to draw clefs, noteheads, rests, accidentals, flags, time
 signatures, dynamics, articulations and ornaments as SMuFL code points in that font family. The
 host must load the font itself (for example with `@font-face`); none is bundled. Unmapped symbols

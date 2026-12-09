@@ -4,7 +4,7 @@ use crate::{
 };
 use acorde_core::{
     AccidentalDisplay, BeamState, HairpinKind, NotationSpanner, NotationSpannerKind, NoteAddr,
-    OttavaKind, Score, Step, TupletBoundary, compute_beams,
+    OttavaKind, Score, Step, auto_beam_groups,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -530,51 +530,15 @@ fn collect_beam_groups(score: &Score, infer_unmarked: bool) -> Vec<BeamGroup> {
                         }
                     }
                     if infer_unmarked {
-                        let recommended = compute_beams(voice, &meter);
-                        let mut candidate = Vec::new();
-                        let mut flush = |candidate: &mut Vec<usize>| {
-                            if candidate.len() >= 2 {
-                                groups.push(BeamGroup {
-                                    part: pi,
-                                    staff: si,
-                                    measure: mi,
-                                    voice: vi,
-                                    note_indices: std::mem::take(candidate),
-                                });
-                            } else {
-                                candidate.clear();
-                            }
-                        };
-                        for (ni, (note, suggested)) in voice.iter().zip(&recommended).enumerate() {
-                            if matches!(suggested, BeamState::Begin | BeamState::None)
-                                || matches!(
-                                    note.tuplet_boundary,
-                                    Some(TupletBoundary::Start | TupletBoundary::StartStop)
-                                )
-                            {
-                                flush(&mut candidate);
-                            }
-                            if *suggested != BeamState::None
-                                && note.beam == BeamState::None
-                                && !note.explicit_unbeamed
-                                && !note.is_grace
-                                && !note.is_cue
-                                && !note.hidden
-                            {
-                                candidate.push(ni);
-                            } else {
-                                flush(&mut candidate);
-                            }
-                            if *suggested == BeamState::End
-                                || matches!(
-                                    note.tuplet_boundary,
-                                    Some(TupletBoundary::Stop | TupletBoundary::StartStop)
-                                )
-                            {
-                                flush(&mut candidate);
-                            }
+                        for note_indices in auto_beam_groups(voice, &meter) {
+                            groups.push(BeamGroup {
+                                part: pi,
+                                staff: si,
+                                measure: mi,
+                                voice: vi,
+                                note_indices,
+                            });
                         }
-                        flush(&mut candidate);
                     }
                 }
             }

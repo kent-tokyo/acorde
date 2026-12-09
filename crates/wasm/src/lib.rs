@@ -3316,6 +3316,20 @@ pub fn compute_beams(notes_json: &str, time_sig_json: &str) -> Result<String, Js
     serde_json::to_string(&states).map_err(|e| js_err(format!("beam serialization failed: {e}")))
 }
 
+/// Write meter-aware beam states into every voice of a score (JSON string) that has no
+/// authored beams, and return the updated score JSON.
+///
+/// Use this for newly composed notes: afterwards `render_score_svg` and
+/// `serialize_musicxml` show the same beat-based groups without any display option.
+/// Voices that already carry a beam state are left unchanged, and notes marked
+/// `explicit_unbeamed` stay flagged. See `acorde_core::Score::apply_auto_beams`.
+#[wasm_bindgen]
+pub fn apply_auto_beams(score_json: &str) -> Result<String, JsValue> {
+    let mut score = score_from_json(score_json)?;
+    score.apply_auto_beams();
+    score_to_json(&score)
+}
+
 /// Return the stable i18n key for a JSON-encoded `Command`.
 ///
 /// Returns strings like `"AddNote"`, `"SetTempo"`, etc.
@@ -3948,6 +3962,28 @@ mod tests {
                 .unwrap(),
             serde_json::to_value(playback_before).unwrap()
         );
+    }
+
+    #[cfg(feature = "musicxml")]
+    #[test]
+    fn applied_auto_beams_agree_between_svg_and_musicxml() {
+        let mut score = Score::new("composed", 120, 3, 4, 0, 1);
+        score.parts[0].staves[0].measures[0].voices[0] = (0..6)
+            .map(|_| {
+                acorde_core::Note::new(
+                    acorde_core::Pitch::from_midi(67, false),
+                    acorde_core::Duration::Eighth,
+                )
+            })
+            .collect();
+        let beamed = apply_auto_beams(&serde_json::to_string(&score).unwrap()).unwrap();
+        let svg = render_score_svg(&beamed, "{}").unwrap();
+        assert_eq!(svg.matches("class=\"acorde-beam\"").count(), 3);
+        let xml = serialize_musicxml(&beamed).unwrap();
+        assert_eq!(xml.matches("<beam number=\"1\">begin</beam>").count(), 3);
+        assert_eq!(xml.matches("<beam number=\"1\">end</beam>").count(), 3);
+        // Applying again changes nothing: the voice is now authored.
+        assert_eq!(apply_auto_beams(&beamed).unwrap(), beamed);
     }
 
     #[cfg(feature = "omr")]

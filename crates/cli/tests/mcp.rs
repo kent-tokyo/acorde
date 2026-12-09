@@ -9,10 +9,12 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 const FIXTURE: &str = "openscore_lieder_aloha_oe.mxl";
 const MSCX_FIXTURE: &str = "openscore_lieder_aloha_oe.mscx";
 const READ_ONLY_TOOLS: &[&str] = &[
+    "analyze_score",
     "compatibility_report",
     "import_report",
     "open_session",
     "preview_edit",
+    "read_measures",
     "render_svg_preview",
     "score_info",
     "session_diff",
@@ -79,6 +81,12 @@ impl Client {
             }),
         );
         assert_eq!(init["result"]["serverInfo"]["name"], "acorde", "{init}");
+        assert!(
+            init["result"]["instructions"]
+                .as_str()
+                .is_some_and(|text| text.contains("read_measures")),
+            "{init}"
+        );
         client.send(json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }));
         client
     }
@@ -340,7 +348,11 @@ fn reviewed_editing_with_undo_redo_and_bounded_writes() {
         serde_json::to_value(acorde_core::diff(&source, &expected.score)).expect("diff");
     assert_ne!(expected_changes, json!([]));
 
-    for rejected in [json!({ "type": "new_score" }), json!({ "type": "batch" })] {
+    for rejected in [
+        json!({ "type": "new_score" }),
+        json!({ "type": "paste_voice" }),
+        json!({ "type": "batch", "commands": [{ "type": "new_score" }] }),
+    ] {
         let message = error_text(&client.call(
             "preview_edit",
             json!({ "session_id": session, "command": rejected }),
@@ -478,7 +490,7 @@ fn documented_edit_command_shapes_are_accepted() {
     let opened = client.call("open_session", json!({ "path": FIXTURE }));
     let session = ok(&opened)["session_id"].clone();
     let measures = ok(&opened)["statistics"]["measure_count"].clone();
-    let note = json!({ "part_index": 0, "staff_index": 0, "measure_index": 2, "voice": 0, "note_index": 0 });
+    let note = json!({ "part_index": 0, "staff_index": 0, "measure_index": 6, "voice": 0, "note_index": 0 });
     let with_note = |extra: Value| {
         let mut command = note.clone();
         command
@@ -503,6 +515,31 @@ fn documented_edit_command_shapes_are_accepted() {
                 "start_measure": 0, "end_measure": measures, "semitones": -1, "target": "concert" }),
         json!({ "type": "add_measure", "after_index": 0 }),
         json!({ "type": "delete_measure", "measure_index": 1 }),
+        json!({ "type": "set_voice_notes", "part_index": 0, "staff_index": 0, "measure_index": 6,
+                "voice": 1, "notes": ["r/1"] }),
+        json!({ "type": "add_note", "part_index": 0, "staff_index": 0, "measure_index": 6,
+                "voice": 0, "position": 0, "pitch": "G4", "duration": "8" }),
+        json!({ "type": "add_note", "part_index": 0, "staff_index": 0, "measure_index": 6,
+                "voice": 0, "position": 0, "duration": "quarter", "dot_count": 1 }),
+        with_note(json!({ "type": "add_pitch", "pitch": "Bb4" })),
+        with_note(json!({ "type": "set_duration", "duration": "Half" })),
+        with_note(json!({ "type": "delete_note" })),
+        with_note(json!({ "type": "toggle_tie" })),
+        with_note(json!({ "type": "toggle_articulation", "articulation": "Staccato" })),
+        json!({ "type": "toggle_slur",
+                "start": { "part": 0, "staff": 0, "measure": 6, "voice": 0, "note": 0 },
+                "end": { "part": 0, "staff": 0, "measure": 6, "voice": 0, "note": 1 } }),
+        with_note(json!({ "type": "set_chord_symbol",
+                          "chord": { "root": "F#", "kind": "minor-seventh", "bass": null } })),
+        with_note(json!({ "type": "set_chord_symbol", "chord": null })),
+        with_note(json!({ "type": "set_lyric", "lyric": { "text": "la", "syllabic": "single" } })),
+        json!({ "type": "set_clef", "part_index": 0, "staff_index": 0, "clef": "Bass" }),
+        json!({ "type": "set_barline", "measure_index": 3, "side": "right", "barline": "Double" }),
+        json!({ "type": "set_rehearsal_mark", "measure_index": 0, "text": "A" }),
+        json!({ "type": "batch", "label": "Two edits", "commands": [
+            { "type": "set_tempo", "bpm": 80 },
+            { "type": "set_rehearsal_mark", "measure_index": 1, "text": "B" },
+        ] }),
     ];
     let mut covered: Vec<_> = commands
         .iter()
@@ -545,4 +582,168 @@ fn documented_edit_command_shapes_are_accepted() {
         accepted == commands_len - 1,
         "{accepted}/{commands_len} previews succeeded"
     );
+}
+
+#[test]
+fn llm_reads_and_rewrites_notes_with_tokens() {
+    let mut client = Client::start(&fixtures());
+    let opened = client.call("open_session", json!({ "path": FIXTURE }));
+    let session = ok(&opened)["session_id"].clone();
+
+    let file = client.call(
+        "read_measures",
+        json!({ "path": FIXTURE, "start_measure": 6, "end_measure": 8 }),
+    );
+    let read = client.call(
+        "read_measures",
+        json!({ "session_id": session, "start_measure": 6, "end_measure": 8 }),
+    );
+    let tokens_of = |value: &Value, measure: usize| -> Vec<String> {
+        value["measures"][measure]["staves"][0]["voices"][0]["notes"]
+            .as_array()
+            .expect("notes")
+            .iter()
+            .map(|n| n["token"].as_str().expect("token").to_string())
+            .collect()
+    };
+    assert_eq!(tokens_of(ok(&file), 0), tokens_of(ok(&read), 0));
+    assert_eq!(ok(&read)["measures"].as_array().map(Vec::len), Some(2));
+    assert_eq!(ok(&read)["measures"][0]["measure_index"], json!(6));
+    let tokens = tokens_of(ok(&read), 0);
+    assert!(tokens.len() > 1, "{tokens:?}");
+
+    for (arguments, expected) in [
+        (
+            json!({ "session_id": session, "path": FIXTURE }),
+            "exactly one",
+        ),
+        (json!({}), "exactly one"),
+        (
+            json!({ "session_id": session, "start_measure": 0, "end_measure": 40 }),
+            "at most 32",
+        ),
+        (
+            json!({ "session_id": session, "start_measure": 100000 }),
+            "empty measure range",
+        ),
+        (
+            json!({ "session_id": session, "part_index": 99 }),
+            "out of range",
+        ),
+    ] {
+        let message = error_text(&client.call("read_measures", arguments.clone()));
+        assert!(message.contains(expected), "{arguments}: {message}");
+    }
+
+    // Reordering a bar's notes keeps its length, so the rewrite is valid and reads back exactly.
+    let mut reversed = tokens.clone();
+    reversed.reverse();
+    let rewrite = json!({ "type": "set_voice_notes", "part_index": 0, "staff_index": 0,
+                          "measure_index": 6, "voice": 0, "notes": reversed });
+    let preview = client.call(
+        "preview_edit",
+        json!({ "session_id": session, "command": rewrite }),
+    );
+    assert_eq!(ok(&preview)["valid"], json!(true), "{preview}");
+    let applied = client.call(
+        "apply_edit",
+        json!({ "session_id": session, "proposal_id": ok(&preview)["proposal_id"] }),
+    );
+    ok(&applied);
+    let after = client.call(
+        "read_measures",
+        json!({ "session_id": session, "start_measure": 6, "end_measure": 7 }),
+    );
+    assert_eq!(tokens_of(ok(&after), 0), reversed);
+
+    // An underfull bar is a warning; the engine rejects an overfull bar outright.
+    let short = json!({ "type": "set_voice_notes", "part_index": 0, "staff_index": 0,
+                        "measure_index": 6, "voice": 0, "notes": ["C4/16"] });
+    let preview = client.call(
+        "preview_edit",
+        json!({ "session_id": session, "command": short }),
+    );
+    assert_eq!(ok(&preview)["valid"], json!(true), "{preview}");
+    assert_ne!(
+        ok(&preview)["validation"]["warnings"],
+        json!([]),
+        "{preview}"
+    );
+    let long = json!({ "type": "set_voice_notes", "part_index": 0, "staff_index": 0,
+                       "measure_index": 6, "voice": 0, "notes": ["C4/1", "D4/4"] });
+    let message = error_text(&client.call(
+        "preview_edit",
+        json!({ "session_id": session, "command": long }),
+    ));
+    assert!(message.contains("rejected"), "{message}");
+
+    for (notes, expected) in [
+        (json!(["C4"]), "invalid note"),
+        (json!(["H4/4"]), "invalid pitch"),
+    ] {
+        let message = error_text(&client.call(
+            "preview_edit",
+            json!({ "session_id": session, "command": { "type": "set_voice_notes",
+                "part_index": 0, "staff_index": 0, "measure_index": 6, "voice": 0, "notes": notes } }),
+        ));
+        assert!(message.contains(expected), "{message}");
+    }
+
+    // A batch is one undo step, and later steps see earlier ones (note indices shift).
+    let batch = json!({ "type": "batch", "label": "Trim", "commands": [
+        { "type": "delete_note", "part_index": 0, "staff_index": 0, "measure_index": 7, "voice": 0, "note_index": 0 },
+        { "type": "set_rehearsal_mark", "measure_index": 7, "text": "B" },
+    ] });
+    let preview = client.call(
+        "preview_edit",
+        json!({ "session_id": session, "command": batch }),
+    );
+    let applied = client.call(
+        "apply_edit",
+        json!({ "session_id": session, "proposal_id": ok(&preview)["proposal_id"] }),
+    );
+    assert_eq!(ok(&applied)["undo_label"], json!("Trim"), "{applied}");
+    let mark = client.call(
+        "read_measures",
+        json!({ "session_id": session, "start_measure": 7, "end_measure": 8 }),
+    );
+    assert_eq!(ok(&mark)["measures"][0]["rehearsal"], json!("B"));
+    client.call("undo_edit", json!({ "session_id": session }));
+    let mark = client.call(
+        "read_measures",
+        json!({ "session_id": session, "start_measure": 7, "end_measure": 8 }),
+    );
+    assert_eq!(ok(&mark)["measures"][0].get("rehearsal"), None);
+    assert_eq!(tokens_of(ok(&mark), 0), tokens_of(ok(&file), 1));
+
+    let message = error_text(&client.call(
+        "preview_edit",
+        json!({ "session_id": session, "command": { "type": "batch", "commands": [
+            { "type": "batch", "commands": [] }] } }),
+    ));
+    assert!(message.contains("cannot be nested"), "{message}");
+
+    // Analysis and preview see the session's edited score.
+    let summary = client.call("analyze_score", json!({ "session_id": session }));
+    assert!(ok(&summary)["key_estimates"].is_array(), "{summary}");
+    let roman = client.call(
+        "analyze_score",
+        json!({ "path": FIXTURE, "kind": "roman_numerals", "key": "G major" }),
+    );
+    assert!(ok(&roman)["roman_numerals"].is_array());
+    let cadences = client.call(
+        "analyze_score",
+        json!({ "session_id": session, "kind": "cadences" }),
+    );
+    assert!(ok(&cadences)["phrase_cadences"].is_array());
+    let message =
+        error_text(&client.call("analyze_score", json!({ "path": FIXTURE, "kind": "fugue" })));
+    assert!(message.contains("unknown analysis kind"));
+    let message = error_text(&client.call(
+        "analyze_score",
+        json!({ "path": FIXTURE, "kind": "roman_numerals", "key": "Q major" }),
+    ));
+    assert!(message.contains("unrecognized key"));
+    let svg = client.call("render_svg_preview", json!({ "session_id": session }));
+    assert!(ok(&svg)["svg"].as_str().expect("svg").starts_with("<svg"));
 }

@@ -11,6 +11,22 @@
   for browsers and bundlers and an `acorde-wasm/node` entry for Node.js. The
   `npm package` workflow builds, smoke-tests and publishes it when a GitHub
   Release is published. `docs/without-rust.md` describes both.
+- Beams for newly composed notes (#648): `Score::apply_auto_beams` (WASM
+  `apply_auto_beams`) writes meter-aware beam states into voices that have no
+  authored beams, so SVG rendering and plain MusicXML export show the same
+  groups. Partially authored voices and `explicit_unbeamed` notes are kept.
+  `auto_beam_groups` exposes the grouping the renderer's `auto_beam_unmarked`
+  option uses.
+- CLI `mcp`: tools for a language model to read and rewrite notes. `read_measures`
+  returns a measure range as compact note tokens (`C4/4`, `[C4 E4 G4]/2~`, `r/8`)
+  with note indices and ids, and `analyze_score` returns the analysis summary,
+  roman numerals or phrase cadences. Both, and `render_svg_preview`, accept an
+  editing `session_id` instead of a path. `preview_edit` adds `set_voice_notes`
+  (replace a voice of a measure with tokens), `batch` (several commands as one
+  reviewed, undoable step), and `add_note`, `add_pitch`, `set_duration`,
+  `delete_note`, `toggle_tie`, `toggle_slur`, `toggle_articulation`,
+  `set_chord_symbol`, `set_lyric`, `set_clef`, `set_barline` and
+  `set_rehearsal_mark`; pitches and durations may be written as `"C#4"` and `"8"`.
 - MusicXML: opt-in strict import. `musicxml::parse_musicxml_with_options` and
   `parse_mxl_with_options` with `MusicXmlParseOptions::new().with_strict(true)`
   fail with the new `Error::Strict` instead of importing what they can. It
@@ -41,6 +57,9 @@
   (`labelBeatDepth`; 53,853 of 53,853 offsets). `contiguous_segments` and
   `find_segments` port music21's `search.serial` segment searcher and its six
   row matchers (5,280 of 5,280 searches).
+- Print parity: the v76 holdout selection was void (OpenScore Lieder had no
+  unused collection left, so it held 2 of 6 vocal inputs) and was never run.
+  From v77 each unused Lieder song is its own work.
 - Print parity: the v75 holdout cohort (24 inputs) failed gate 3: 74 pages
   against Verovio 6.4.1's 88 with no input over Verovio, but first-page text
   was missing.

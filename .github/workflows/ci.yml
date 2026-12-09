@@ -9,88 +9,63 @@ on:
     - cron: "17 18 * * *"
   workflow_dispatch:
 
-# A new push to a pull request cancels its older runs. Runs on main always finish.
+# A new push cancels older runs of the same pull request, and a new main commit
+# cancels the superseded main run, so back-to-back merges do not queue twice.
+# Scheduled and manual runs always finish.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
 
 jobs:
-  security:
-    name: Dependency security and license checks
+  # GitHub's free plan runs at most 20 jobs at once for the whole account (5 on
+  # macOS). Each job below waits for its own runner, and on 2026-12-09 that
+  # wait was 10 to 60 minutes per job while the work itself took 1 to 14. So
+  # quick checks share a runner instead of taking one each.
+  checks:
+    name: Contracts, dependency policy, SemVer, package, MSRV and fuzz smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-      # Caches ~/.cargo/bin, so the pinned installs below are skipped (~3.7 min)
-      # until the toolchain or lockfile changes, as wasm-pack already is.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - name: Install cargo-audit and cargo-deny
-        run: |
-          cargo install cargo-audit --version 0.22.1 --locked
-          cargo install cargo-deny --version 0.19.9 --locked
-      - name: Audit advisories
-        run: cargo audit
-      - name: Check advisories, licenses, sources, and dependency bans
-        run: cargo deny check advisories licenses sources bans
 
-  fuzz-smoke:
-    name: Parser fuzz smoke
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # nightly action
-        with:
-          toolchain: nightly-2026-05-22
-      - name: Install cargo-fuzz
-        # cargo-fuzz 0.13.1's locked dependency graph predates the pinned nightly.
-        # Build the CLI with the runner's stable toolchain; fuzz targets still run on nightly.
-        run: cargo +stable install cargo-fuzz --version 0.13.1 --locked
-      - name: Run bounded parser fuzz targets
-        working-directory: fuzz
-        shell: bash
-        run: |
-          set -euo pipefail
-          for target in musicxml midi abc mei mscz score_json; do
-            cargo +nightly fuzz run --sanitizer address "$target" -- \
-              -runs=100 -max_len=4096 -timeout=5 -rss_limit_mb=512
-          done
-
-  interoperability-contract:
-    name: External interoperability contract
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Plain Python and Node checks first, so they fail within seconds.
       - name: Validate external-interoperability and print corpus contracts
         run: |
           python3 -B scripts/validate_interoperability_manifest.py
           python3 -B scripts/validate_print_corpus.py --check-only
       - name: Check relative documentation links and anchors
         run: python3 -B scripts/check_doc_links.py
-
-  release-metadata:
-    name: Release version markers
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check Cargo, scorecard, changelog and roadmap versions agree
         run: |
           python3 -B -m unittest discover -s scripts/tests -p 'test_check_release_consistency.py'
           python3 -B scripts/check_release_consistency.py
+      - name: Typecheck framework-neutral browser adapter
+        run: npx --yes -p typescript@5.8.3 tsc --noEmit --target ES2022 --module ES2022 --moduleResolution bundler --strict --skipLibCheck examples/browser/acorde-adapter.ts
 
-  semver:
-    name: SemVer compatibility with crates.io
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - name: Install MSRV and fuzz toolchains
+        run: rustup toolchain install 1.89.0 nightly-2026-05-22 --profile minimal
+      # Caches ~/.cargo/bin, so the pinned installs below are skipped
+      # until the toolchain or lockfile changes.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - name: Install cargo-semver-checks
-        run: cargo install cargo-semver-checks --version 0.51.0 --locked
+      - name: Install cargo tools
+        run: |
+          cargo install cargo-audit --version 0.22.1 --locked
+          cargo install cargo-deny --version 0.19.9 --locked
+          cargo install cargo-semver-checks --version 0.51.0 --locked
+          # cargo-fuzz 0.13.1's locked dependency graph predates the pinned nightly.
+          # Build the CLI with stable; fuzz targets still run on nightly.
+          cargo install cargo-fuzz --version 0.13.1 --locked
+
+      - name: Audit advisories
+        run: cargo audit
+      - name: Check advisories, licenses, sources, and dependency bans
+        run: cargo deny check advisories licenses sources bans
+
       - name: Compare the public API with the latest published release
         # The release type is derived from the workspace version. While main
         # still carries the last published version, any breaking change fails;
@@ -103,24 +78,46 @@ jobs:
           cargo semver-checks -p acorde-wasm --only-explicit-features \
             --features musicxml,midi,gp,mei,soundfont,omr,measured-print
 
-  msrv:
-    name: MSRV (Rust 1.89)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # pinned toolchain action
+      - name: cargo package
+        run: cargo package --workspace --locked
+      - name: Record package provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-provenance
+          cargo metadata --format-version 1 --locked > release-provenance/cargo-metadata.json
+          rustc -Vv > release-provenance/rustc-version.txt
+          sha256sum target/package/*.crate > release-provenance/crates.sha256
+      - name: Upload package provenance
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          toolchain: 1.89.0
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - name: Check workspace at the declared MSRV
-        run: cargo check --workspace --all-features --locked
+          name: acorde-package-provenance
+          path: release-provenance/
+
+      - name: Check workspace at the declared MSRV (Rust 1.89)
+        run: cargo +1.89.0 check --workspace --all-features --locked
+
+      - name: Run bounded parser fuzz targets
+        timeout-minutes: 15
+        working-directory: fuzz
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in musicxml midi abc mei mscz score_json; do
+            cargo +nightly-2026-05-22 fuzz run --sanitizer address "$target" -- \
+              -runs=100 -max_len=4096 -timeout=5 -rss_limit_mb=512
+          done
 
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Pull requests test on Linux only: macOS runners queued for up to an
+        # hour. Every main push, the nightly schedule and manual runs still
+        # test macOS and Windows.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
@@ -135,45 +132,16 @@ jobs:
       - name: cargo clippy
         run: cargo clippy --all-features --locked --all-targets -- -D warnings
 
-  io-feature-matrix:
-    name: IO feature contract
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - name: Test default IO round trips
-        run: cargo test -p acorde-io --test roundtrip --locked
-      - name: Test MEI without ABC and MSCZ
-        run: cargo test -p acorde-io --test roundtrip --features mei --locked
-      - name: Test ABC and MSCZ without MEI
-        run: cargo test -p acorde-io --features "abc mscz" --locked
-
-  package:
-    name: Package workspace
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-
-      - name: cargo package
-        run: cargo package --workspace --locked
-
-      - name: Record package provenance
-        shell: bash
+      - name: IO feature contract
+        if: runner.os == 'Linux'
         run: |
-          set -euo pipefail
-          mkdir -p release-provenance
-          cargo metadata --format-version 1 --locked > release-provenance/cargo-metadata.json
-          rustc -Vv > release-provenance/rustc-version.txt
-          sha256sum target/package/*.crate > release-provenance/crates.sha256
+          cargo test -p acorde-io --test roundtrip --locked
+          cargo test -p acorde-io --test roundtrip --features mei --locked
+          cargo test -p acorde-io --features "abc mscz" --locked
 
-      - name: Upload package provenance
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: acorde-package-provenance
-          path: release-provenance/
+      - name: Renderer performance budget
+        if: runner.os == 'Linux'
+        run: cargo run --release -p acorde-render-svg --example benchmark
 
   wasm:
     name: WASM build
@@ -201,7 +169,7 @@ jobs:
             --out-dir ../../target/wasm-profiles/viewer \
             --no-default-features --features viewer
           declarations=target/wasm-profiles/viewer/acorde_wasm.d.ts
-          for binding in arrange_rhythm_section replay_rhythm_section suggest_phrase_harmony_targets replay_phrase_harmony_target expand_harmony plan_harmony_voicings parse_abc parse_mscz compute_beams detect_chord extract_chord_plan suggest_chord_plans assess_chord_presets arrange_from_chord_proposal arrange_accordion_plan arrange_from_resolved_plan shuffle_accordion_plan arrange_with_drone standard_bass_chord_candidates located_standard_bass_candidates arrange_standard_bass_located arrange_standard_bass_located_screened arrange_standard_bass_located_selected_screened find_located_standard_bass_path profile_chord_plan arrange_standard_bass_with_annotations arrange_standard_bass arrange_standard_bass_with_pitch_selection arrange_standard_bass_screened arrange_standard_bass_find_buttons arrange_standard_bass_find_voicings arrange_profiled_bass_pulse arrange_profiled_accompaniment profiled_accompaniment_capabilities render_score_svg render_print_page_svgs to_playback_events_ex serialize_mscz arrange_standard_bass_transposed evaluate_standard_bass_transpositions arrange_standard_bass_proposed_harmony arrange_standard_bass_with_phrases standard_bass_double_chord_candidates screen_harmony_groove_standard_bass suggest_chord_plans_at_positions suggest_chord_plans_with_locks suggest_phrase_harmony arrange_chordal_pad arrange_bass_line arrange_ensemble_form replay_ensemble_form arrange_ensemble_form_visits replay_ensemble_form_visits arrange_ensemble_form_visits_score replay_ensemble_form_visits_score arrange_with_voice_leading arrange_with_sections arrange_sections_with_dynamics arrange_sections_with_melodic_voices arrange_with_response_fills arrange_sections_with_voice_leading; do
+          for binding in arrange_rhythm_section replay_rhythm_section suggest_phrase_harmony_targets replay_phrase_harmony_target expand_harmony plan_harmony_voicings parse_abc parse_mscz compute_beams apply_auto_beams detect_chord extract_chord_plan suggest_chord_plans assess_chord_presets arrange_from_chord_proposal arrange_accordion_plan arrange_from_resolved_plan shuffle_accordion_plan arrange_with_drone standard_bass_chord_candidates located_standard_bass_candidates arrange_standard_bass_located arrange_standard_bass_located_screened arrange_standard_bass_located_selected_screened find_located_standard_bass_path profile_chord_plan arrange_standard_bass_with_annotations arrange_standard_bass arrange_standard_bass_with_pitch_selection arrange_standard_bass_screened arrange_standard_bass_find_buttons arrange_standard_bass_find_voicings arrange_profiled_bass_pulse arrange_profiled_accompaniment profiled_accompaniment_capabilities render_score_svg render_print_page_svgs to_playback_events_ex serialize_mscz arrange_standard_bass_transposed evaluate_standard_bass_transpositions arrange_standard_bass_proposed_harmony arrange_standard_bass_with_phrases standard_bass_double_chord_candidates screen_harmony_groove_standard_bass suggest_chord_plans_at_positions suggest_chord_plans_with_locks suggest_phrase_harmony arrange_chordal_pad arrange_bass_line arrange_ensemble_form replay_ensemble_form arrange_ensemble_form_visits replay_ensemble_form_visits arrange_ensemble_form_visits_score replay_ensemble_form_visits_score arrange_with_voice_leading arrange_with_sections arrange_sections_with_dynamics arrange_sections_with_melodic_voices arrange_with_response_fills arrange_sections_with_voice_leading; do
             grep -q "^export function $binding(" "$declarations"
           done
           if grep -q '^export function parse_musicxml(' "$declarations"; then
@@ -404,35 +372,21 @@ jobs:
           # plus 139,848 measured print increment, with 53,522 bytes of margin.
           test "$size" -le 8900000
 
-  renderer-benchmark:
-    name: Renderer performance budget
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - name: Enforce benchmark budget
-        run: cargo run --release -p acorde-render-svg --example benchmark
-
-  wasm-browser:
-    name: WASM browser contract (${{ matrix.profile }})
-    runs-on: ubuntu-latest
+  browser:
+    # One job builds once and runs the wasm-bindgen browser tests for all three
+    # profiles and every Playwright project. They used to take five runners.
+    name: Browser tests (WASM profiles, chromium, firefox, webkit, HiDPI)
+    # Playwright 1.55.0 does not install browsers on ubuntu-26.04.
+    runs-on: ubuntu-24.04
     # Run 43984805684 passed 24 binaries before the old 8-minute full-profile cap.
     # Browser startup costs ~16 s per binary, so crates/wasm/tests/browser.rs now
     # builds every test file into one binary. Stage 6's full profile reached
-    # standard_bass_transition with passing tests at the old 20-minute command
-    # cap (run 44079917318, attempt 1); allow compilation plus the full suite.
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: full
-            feature_args: ''
-          - profile: viewer
-            feature_args: '--no-default-features --features viewer'
-          - profile: playback-only
-            feature_args: '--no-default-features --features playback-only'
+    # standard_bass_transition at the old 20-minute command cap
+    # (run 44079917318, attempt 1); each profile keeps its own 30-minute cap.
+    timeout-minutes: 75
+    env:
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+      CARGO_PROFILE_RELEASE_LTO: thin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
@@ -442,39 +396,37 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: Install wasm-pack
         run: cargo install wasm-pack --version 0.15.0 --locked
-      - name: wasm browser tests
-        # wasm-bindgen-test-runner stops a headless run after 20 s by default. That
-        # covered one test file per binary; one binary now runs them all.
+
+      # wasm-bindgen-test-runner stops a headless run after 20 s by default. That
+      # covered one test file per binary; one binary now runs them all.
+      - name: WASM browser contract (full)
         env:
           WASM_BINDGEN_TEST_TIMEOUT: '1200'
-        run: timeout 30m wasm-pack test --headless --chrome crates/wasm ${{ matrix.feature_args }}
+        run: timeout 30m wasm-pack test --headless --chrome crates/wasm
+      - name: WASM browser contract (viewer)
+        if: success() || failure()
+        env:
+          WASM_BINDGEN_TEST_TIMEOUT: '1200'
+        run: timeout 30m wasm-pack test --headless --chrome crates/wasm --no-default-features --features viewer
+      - name: WASM browser contract (playback-only)
+        if: success() || failure()
+        env:
+          WASM_BINDGEN_TEST_TIMEOUT: '1200'
+        run: timeout 30m wasm-pack test --headless --chrome crates/wasm --no-default-features --features playback-only
 
-  browser-smoke:
-    # One job builds the WASM package once and runs every Playwright project.
-    # Four jobs used to build the same package (~3.5 min each).
-    name: Browser smoke (chromium, firefox, webkit, Chromium HiDPI)
-    # Playwright 1.55.0 does not install browsers on ubuntu-26.04.
-    runs-on: ubuntu-24.04
-    env:
-      CARGO_PROFILE_RELEASE_OPT_LEVEL: s
-      CARGO_PROFILE_RELEASE_LTO: thin
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-        with:
-          targets: wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - name: Install wasm-pack
-        run: cargo install wasm-pack --version 0.15.0 --locked
       - name: Build WASM package
+        if: success() || failure()
         run: wasm-pack build crates/wasm --target web
       - name: Install Playwright and browsers
+        if: success() || failure()
         run: |
           npm install --no-save playwright@1.55.0
           npx playwright install --with-deps chromium firefox webkit
       - name: Start fixture server
+        if: success() || failure()
         run: python3 -m http.server 8000 > /tmp/acorde-browser-server.log 2>&1 &
       - name: Run browser contract smoke tests
+        if: success() || failure()
         run: >-
           npx playwright test examples/browser/smoke.spec.mjs
           --project=chromium --project=firefox --project=webkit --project=chromium-hidpi
@@ -484,11 +436,3 @@ jobs:
         with:
           name: acorde-browser-screenshots
           path: test-results/**/*.png
-
-  browser-adapter-typecheck:
-    name: Browser adapter typecheck
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Typecheck framework-neutral adapter
-        run: npx --yes -p typescript@5.8.3 tsc --noEmit --target ES2022 --module ES2022 --moduleResolution bundler --strict --skipLibCheck examples/browser/acorde-adapter.ts
