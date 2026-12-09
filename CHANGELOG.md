@@ -32,6 +32,9 @@
   (`labelBeatDepth`; 53,853 of 53,853 offsets). `contiguous_segments` and
   `find_segments` port music21's `search.serial` segment searcher and its six
   row matchers (5,280 of 5,280 searches).
+- Print parity: the v76 holdout selection was void (OpenScore Lieder had no
+  unused collection left, so it held 2 of 6 vocal inputs) and was never run.
+  From v77 each unused Lieder song is its own work.
 - Print parity: the v75 holdout cohort (24 inputs) failed gate 3: 74 pages
   against Verovio 6.4.1's 88 with no input over Verovio, but first-page text
   was missing.
