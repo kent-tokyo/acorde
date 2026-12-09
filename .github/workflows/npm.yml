@@ -5,8 +5,10 @@ name: npm package
 # existing tag. Pull requests that change the package files build, pack and
 # smoke-test it without publishing.
 #
-# Publishing uses the NPM_TOKEN repository secret when it is set, and npm trusted
-# publishing (OIDC) otherwise.
+# Publishing uses npm trusted publishing (OIDC), or the NPM_TOKEN repository
+# secret when it is set. npm requires the package to exist before a trusted
+# publisher can be registered, so the first version was staged by hand from a
+# tarball this workflow uploaded (manual run with publish off).
 on:
   release:
     types: [published]
@@ -16,6 +18,11 @@ on:
         description: "Existing release tag to publish to npm (for example v3.2.0)"
         required: true
         type: string
+      publish:
+        description: "Publish to npm. Leave off to only build and upload the tarball as an artifact."
+        required: false
+        default: true
+        type: boolean
   pull_request:
     paths:
       - ".github/workflows/npm.yml"
@@ -87,11 +94,19 @@ jobs:
       - name: Smoke-test the packed tarball
         run: node scripts/check-npm-package.mjs target/npm/acorde-wasm
 
-      - name: Show package contents
-        run: npm pack --dry-run target/npm/acorde-wasm
+      - name: Pack the tarball
+        run: |
+          mkdir -p target/npm/dist
+          npm pack target/npm/acorde-wasm --pack-destination target/npm/dist
+
+      - name: Upload the tarball
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: acorde-wasm-npm
+          path: target/npm/dist/*.tgz
 
       - name: Publish to npm
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
         working-directory: target/npm/acorde-wasm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
