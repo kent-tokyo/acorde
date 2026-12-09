@@ -10,6 +10,8 @@
 //! `--allow-write`, an explicit destination, never writes over the source, and refuses to
 //! replace an existing file unless asked.
 
+mod notes;
+
 use acorde_core::{Command, Score, ScoreEngine};
 use rmcp::{
     ErrorData, ServerHandler, ServiceExt,
@@ -42,7 +44,25 @@ pub(crate) const EDIT_COMMANDS: &[&str] = &[
     "transpose_staff_region",
     "add_measure",
     "delete_measure",
+    "set_voice_notes",
+    "add_note",
+    "add_pitch",
+    "set_duration",
+    "delete_note",
+    "toggle_tie",
+    "toggle_slur",
+    "toggle_articulation",
+    "set_chord_symbol",
+    "set_lyric",
+    "set_clef",
+    "set_barline",
+    "set_rehearsal_mark",
+    "batch",
 ];
+/// Workflow hint sent to clients at initialization.
+pub(crate) const INSTRUCTIONS: &str = "Acorde reads, checks and edits music scores (MusicXML, MIDI, ABC, MEI, MuseScore, …) inside the configured roots. To edit: open_session on a file, read_measures with the session_id to see notes as tokens (C4/4, [C4 E4 G4]/2~, r/8; indices are 0-based), preview_edit a command (set_voice_notes rewrites a voice of one measure from tokens; batch groups several commands), check the returned diff and validation, then apply_edit with the proposal_id. analyze_score and render_svg_preview also accept the session_id. write_score saves to a new file only when the server runs with --allow-write.";
+/// Largest number of commands in one `batch`.
+pub(crate) const MAX_BATCH_COMMANDS: usize = 256;
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub(crate) struct ScorePath {
@@ -60,14 +80,45 @@ pub(crate) struct ComparePaths {
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub(crate) struct RenderPreview {
-    /// Score file path inside a configured root.
-    pub path: String,
+    /// Score file path inside a configured root (or give session_id).
+    pub path: Option<String>,
+    /// Render an editing session's current score instead of a file.
+    pub session_id: Option<String>,
     /// SVG width in pixels (clamped to 200–4000; default 900).
     pub width: Option<f32>,
     /// Staff-line spacing in pixels (clamped to 4–48; default 24).
     pub staff_size: Option<f32>,
     /// Measures per system (clamped to 1–16; default 4).
     pub measures_per_system: Option<usize>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub(crate) struct ReadMeasures {
+    /// Score file path inside a configured root (or give session_id).
+    pub path: Option<String>,
+    /// Read an editing session's current score instead of a file.
+    pub session_id: Option<String>,
+    /// First measure, 0-based (default 0).
+    pub start_measure: Option<usize>,
+    /// End measure, exclusive (default start + 8; at most 32 measures per call).
+    pub end_measure: Option<usize>,
+    /// Only this part (default all parts).
+    pub part_index: Option<usize>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub(crate) struct AnalyzeRequest {
+    /// Score file path inside a configured root (or give session_id).
+    pub path: Option<String>,
+    /// Analyze an editing session's current score instead of a file.
+    pub session_id: Option<String>,
+    /// "summary" (key estimates, chords, intervals; the default), "roman_numerals" or
+    /// "cadences".
+    pub kind: Option<String>,
+    /// For roman_numerals: a fixed key such as "G major" or "f# minor" (default: estimated).
+    pub key: Option<String>,
+    /// For roman_numerals: prefer secondary-dominant readings (default false).
+    pub secondary_dominants: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -89,6 +140,25 @@ pub(crate) struct EditRequest {
     /// transpose_staff_region {part_index, staff_index, start_measure (inclusive), end_measure
     /// (exclusive), semitones, target: "written"|"concert" (concert needs the whole staff)};
     /// add_measure {after_index}; delete_measure {measure_index}.
+    /// Note editing (use read_measures for indices, ids and current tokens): set_voice_notes
+    /// {part_index, staff_index, measure_index, voice (0-3), notes: ["C4/4", "[E4 G4]/8.",
+    /// "r/16", "D4/2~"]} replaces the whole voice of that measure (tokens are pitch/duration,
+    /// dots and an optional ~ tie; durations 1 2 4 8 16 32 64 128; their sum must fill the
+    /// bar; articulations, lyrics and dynamics of replaced notes are dropped); add_note
+    /// {part_index, staff_index, measure_index, voice, position, pitch: "C#4" (omit for a
+    /// rest), duration: "4"|"quarter", dot_count, is_rest}; add_pitch {…note address,
+    /// note_index, pitch} adds a chord tone; set_duration {…note address, note_index, duration,
+    /// dot_count}; delete_note {…note address, note_index (or note_id)}; toggle_tie and
+    /// toggle_articulation {…note address, note_index, articulation: "Staccato"|"Accent"|
+    /// "Tenuto"|"Fermata"|…}; toggle_slur {start, end: {part, staff, measure, voice, note}};
+    /// set_chord_symbol {…note address, note_index, chord: {root: "F#", kind: "minor-seventh",
+    /// bass: null} or null}; set_lyric {…note address, note_index, lyric: {text, syllabic:
+    /// "single"|"begin"|"middle"|"end"} or null, verse?}; set_clef {part_index, staff_index,
+    /// clef: "Treble"|"Bass"|"Alto"|…}; set_barline {measure_index, side: "left"|"right",
+    /// barline: "Double"|"Final"|"RepeatStart"|"RepeatEnd"|…}; set_rehearsal_mark
+    /// {measure_index, text or null}. A "note address" is part_index, staff_index,
+    /// measure_index, voice. batch {commands: [...], label?} applies several of these as one
+    /// reviewed, undoable step; later commands see the effect of earlier ones.
     pub command: Value,
 }
 
@@ -238,8 +308,59 @@ impl AcordeMcp {
         to_value(&report)
     }
 
+    /// Loads the score named by exactly one of a file path or an editing session.
+    fn load_score(&self, path: Option<&str>, session_id: Option<&str>) -> Result<Score, String> {
+        match (path, session_id) {
+            (Some(path), None) => super::parse_score(&self.resolve(path)?),
+            (None, Some(id)) => {
+                self.with_session(id, |session, _| Ok(session.engine.score.clone()))
+            }
+            _ => Err("give exactly one of path or session_id".into()),
+        }
+    }
+
+    pub(crate) fn read_measures(&self, request: &ReadMeasures) -> Result<Value, String> {
+        let score = self.load_score(request.path.as_deref(), request.session_id.as_deref())?;
+        notes::read_measures(
+            &score,
+            request.start_measure.unwrap_or(0),
+            request.end_measure,
+            request.part_index,
+        )
+    }
+
+    pub(crate) fn analyze(&self, request: &AnalyzeRequest) -> Result<Value, String> {
+        use acorde_analysis::{RomanKeySource, SpelledKey};
+        let score = self.load_score(request.path.as_deref(), request.session_id.as_deref())?;
+        match request.kind.as_deref().unwrap_or("summary") {
+            "summary" => to_value(&acorde_analysis::analyze_score(&score)),
+            "roman_numerals" => {
+                let source = match &request.key {
+                    Some(name) => RomanKeySource::Fixed(
+                        SpelledKey::parse(name)
+                            .ok_or_else(|| format!("unrecognized key name: {name}"))?,
+                    ),
+                    None => RomanKeySource::Global,
+                };
+                Ok(json!({
+                    "roman_numerals": acorde_analysis::analyze_roman_numerals(
+                        &score,
+                        &source,
+                        request.secondary_dominants.unwrap_or(false),
+                    ),
+                }))
+            }
+            "cadences" => Ok(json!({
+                "phrase_cadences": acorde_analysis::analyze_phrase_cadences(&score),
+            })),
+            other => Err(format!(
+                "unknown analysis kind '{other}'; use summary, roman_numerals or cadences"
+            )),
+        }
+    }
+
     pub(crate) fn svg_preview(&self, request: &RenderPreview) -> Result<Value, String> {
-        let score = super::parse_score(&self.resolve(&request.path)?)?;
+        let score = self.load_score(request.path.as_deref(), request.session_id.as_deref())?;
         let options = acorde_render_svg::SvgRenderOptions {
             width: request.width.unwrap_or(900.0).clamp(200.0, 4000.0),
             staff_size: request.staff_size.unwrap_or(24.0).clamp(4.0, 48.0),
@@ -327,8 +448,8 @@ impl AcordeMcp {
     }
 
     pub(crate) fn preview_edit(&self, session_id: &str, command: Value) -> Result<Value, String> {
-        let command = parse_edit(command)?;
         self.with_session(session_id, |session, next_id| {
+            let command = build_command(command, &session.engine.score)?;
             let mut trial = ScoreEngine::new();
             trial.replace_score(session.engine.score.clone());
             trial
@@ -465,7 +586,11 @@ impl AcordeMcp {
     }
 }
 
-fn parse_edit(command: Value) -> Result<Command, String> {
+/// Turns an exposed MCP command into an engine `Command`, resolved against `score`: pitch and
+/// duration shorthands are expanded, `delete_note` may name a note by index,
+/// `set_voice_notes` becomes a voice paste, and `batch` resolves each step against the score
+/// left by the steps before it.
+fn build_command(mut command: Value, score: &Score) -> Result<Command, String> {
     let kind = command
         .get("type")
         .and_then(Value::as_str)
@@ -477,7 +602,140 @@ fn parse_edit(command: Value) -> Result<Command, String> {
             EDIT_COMMANDS.join(", ")
         ));
     }
-    serde_json::from_value(command).map_err(|e| format!("invalid {kind} command: {e}"))
+    let invalid = |e: &dyn std::fmt::Display| format!("invalid {kind} command: {e}");
+    match kind.as_str() {
+        "batch" => {
+            let steps = command
+                .get("commands")
+                .and_then(Value::as_array)
+                .ok_or_else(|| invalid(&"missing commands array"))?;
+            if steps.is_empty() || steps.len() > MAX_BATCH_COMMANDS {
+                return Err(invalid(&format!(
+                    "a batch holds 1 to {MAX_BATCH_COMMANDS} commands"
+                )));
+            }
+            let mut trial = ScoreEngine::new();
+            trial.replace_score(score.clone());
+            let mut built = Vec::with_capacity(steps.len());
+            for (i, step) in steps.iter().enumerate() {
+                if step.get("type").and_then(Value::as_str) == Some("batch") {
+                    return Err(invalid(&format!("commands[{i}]: batches cannot be nested")));
+                }
+                let step = build_command(step.clone(), &trial.score)
+                    .map_err(|e| format!("commands[{i}]: {e}"))?;
+                trial
+                    .apply(step.clone())
+                    .map_err(|e| format!("commands[{i}] rejected: {e}"))?;
+                built.push(to_value(&step)?);
+            }
+            let label = command.get("label").cloned().unwrap_or(Value::Null);
+            serde_json::from_value(json!({ "type": "batch", "commands": built, "label": label }))
+                .map_err(|e| invalid(&e))
+        }
+        "set_voice_notes" => {
+            let index = |field: &str| {
+                command
+                    .get(field)
+                    .and_then(Value::as_u64)
+                    .map(|v| v as usize)
+                    .ok_or_else(|| invalid(&format!("missing {field}")))
+            };
+            let (part, staff, measure, voice) = (
+                index("part_index")?,
+                index("staff_index")?,
+                index("measure_index")?,
+                index("voice")?,
+            );
+            if voice >= 4 {
+                return Err(invalid(&"voice must be 0-3"));
+            }
+            let tokens = command
+                .get("notes")
+                .and_then(Value::as_array)
+                .ok_or_else(|| invalid(&"missing notes array of tokens such as \"C4/4\""))?;
+            let mut notes = tokens
+                .iter()
+                .map(|t| {
+                    t.as_str()
+                        .ok_or_else(|| "each note must be a token string".to_string())
+                        .and_then(notes::parse_note_token)
+                })
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|e| invalid(&e))?;
+            notes::link_ties(&mut notes);
+            let previous = measure.checked_sub(1).and_then(|m| {
+                score
+                    .parts
+                    .get(part)?
+                    .staves
+                    .get(staff)?
+                    .measures
+                    .get(m)?
+                    .voices[voice]
+                    .last()
+            });
+            if let (Some(prev), Some(first)) = (previous, notes.first_mut())
+                && prev.tie_start
+                && !first.is_rest
+                && prev.pitches == first.pitches
+            {
+                first.tie_end = true;
+            }
+            serde_json::from_value(json!({
+                "type": "paste_voice",
+                "part_index": part,
+                "staff_index": staff,
+                "measure_index": measure,
+                "voice_index": voice,
+                "notes": to_value(&notes)?,
+            }))
+            .map_err(|e| invalid(&e))
+        }
+        _ => {
+            let Some(fields) = command.as_object_mut() else {
+                return Err(invalid(&"expected an object"));
+            };
+            if let Some(Value::String(text)) = fields.get("pitch") {
+                let pitch = notes::parse_pitch(text).map_err(|e| invalid(&e))?;
+                fields.insert("pitch".into(), to_value(&pitch)?);
+            }
+            if let Some(Value::String(text)) = fields.get("duration")
+                && let Ok(duration) = notes::parse_duration(text)
+            {
+                fields.insert("duration".into(), to_value(&duration)?);
+            }
+            if kind == "add_note" {
+                fields.entry("dot_count").or_insert(json!(0));
+                let rest = fields.get("pitch").is_none_or(Value::is_null);
+                fields.entry("is_rest").or_insert(json!(rest));
+            }
+            if kind == "set_duration" {
+                fields.entry("dot_count").or_insert(json!(0));
+            }
+            if kind == "delete_note" && !fields.contains_key("note_id") {
+                let at = |field: &str| {
+                    fields
+                        .get(field)
+                        .and_then(Value::as_u64)
+                        .map(|v| v as usize)
+                };
+                let id = (|| {
+                    let voice = &score
+                        .parts
+                        .get(at("part_index")?)?
+                        .staves
+                        .get(at("staff_index")?)?
+                        .measures
+                        .get(at("measure_index")?)?
+                        .voices;
+                    Some(voice.get(at("voice")?)?.get(at("note_index")?)?.id.clone())
+                })()
+                .ok_or_else(|| invalid(&"no note at that address; give note_index or note_id"))?;
+                fields.insert("note_id".into(), json!(id));
+            }
+            serde_json::from_value(command).map_err(|e| invalid(&e))
+        }
+    }
 }
 
 fn edit_outcome(session_id: &str, before: &Score, session: &Session) -> Value {
@@ -570,7 +828,7 @@ impl AcordeMcp {
 
     #[tool(
         name = "render_svg_preview",
-        description = "Render a score file to SVG and return the SVG text inline. Nothing is written to disk.",
+        description = "Render a score file, or an editing session's current score (session_id), to SVG and return the SVG text inline. Nothing is written to disk.",
         annotations(read_only_hint = true, open_world_hint = false)
     )]
     async fn tool_svg_preview(
@@ -578,6 +836,30 @@ impl AcordeMcp {
         Parameters(p): Parameters<RenderPreview>,
     ) -> Result<CallToolResult, ErrorData> {
         Ok(respond(self.svg_preview(&p)))
+    }
+
+    #[tool(
+        name = "read_measures",
+        description = "Read the notes of a measure range (default 8, at most 32 measures) from a score file or an editing session, measure by measure and voice by voice, as compact tokens such as C4/4, [C4 E4 G4]/2~ or r/8 (the same tokens set_voice_notes accepts), with note indices, ids, dynamics, articulations, lyrics and chord symbols.",
+        annotations(read_only_hint = true, open_world_hint = false)
+    )]
+    async fn tool_read_measures(
+        &self,
+        Parameters(p): Parameters<ReadMeasures>,
+    ) -> Result<CallToolResult, ErrorData> {
+        Ok(respond(self.read_measures(&p)))
+    }
+
+    #[tool(
+        name = "analyze_score",
+        description = "Analyze a score file or an editing session's current score: kind summary (key estimates, chords, intervals), roman_numerals (optionally in a fixed key) or cadences.",
+        annotations(read_only_hint = true, open_world_hint = false)
+    )]
+    async fn tool_analyze(
+        &self,
+        Parameters(p): Parameters<AnalyzeRequest>,
+    ) -> Result<CallToolResult, ErrorData> {
+        Ok(respond(self.analyze(&p)))
     }
 }
 
@@ -706,6 +988,7 @@ impl ServerHandler for AcordeMcp {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new("acorde", env!("CARGO_PKG_VERSION")))
+            .with_instructions(INSTRUCTIONS)
     }
 }
 
