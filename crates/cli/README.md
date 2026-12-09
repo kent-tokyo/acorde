@@ -74,7 +74,15 @@ and [validation boundary](../../docs/omr-validation.md).
 
 `mcp` serves score tools to a local MCP client over stdio. Inspection tools are `score_info`,
 `validate_score`, `import_report` (diagnostics and renderer issues, not the score),
-`compatibility_report`, and `render_svg_preview` (SVG returned inline). Each `--root` is a
+`compatibility_report`, `render_svg_preview` (SVG returned inline), `read_measures`, and
+`analyze_score`. `read_measures` lists up to 32 measures per call, measure by measure and voice by
+voice, as compact note tokens with note indices and ids, plus dynamics, articulations, lyrics,
+chord symbols and slurs. A token is `pitch/duration`, with dots and an optional `~` tie:
+`C4/4`, `F#5/8.`, `[C4 E4 G4]/2~` (a chord), `r/4` (a rest); durations are `1 2 4 8 16 32 64
+128 breve longa` and middle C is `C4`. `analyze_score` returns the analysis summary (key
+estimates, chords, intervals), roman numerals (estimated or fixed key), or phrase cadences.
+`read_measures`, `analyze_score` and `render_svg_preview` take either a file `path` or an editing
+`session_id`, so a client can inspect its unsaved edits. Each `--root` is a
 directory the tools may use; paths are resolved relative to the first root, symlinks are followed
 before the root check, and inputs over 64 MiB or results over 8 MiB are rejected. Domain failures
 return MCP tool errors. Stdout carries only protocol messages.
@@ -84,8 +92,16 @@ Editing is reviewed and in memory. `open_session` imports a file into an undoabl
 without changing the session; `apply_edit` commits only that latest, still-current, valid
 proposal; `undo_edit`, `redo_edit`, and `session_diff` (cumulative diff from the opened file)
 follow the engine history. Exposed commands are `set_metadata`, `set_tempo`, `set_tempo_at_measure`, `set_key_signature`,
-`set_time_signature`, `set_part_name`, `set_dynamic`, `transpose_staff_region`, `add_measure`, and
-`delete_measure`, in the serde shape of `acorde_core::Command`. `write_score` exports to an
+`set_time_signature`, `set_part_name`, `set_dynamic`, `transpose_staff_region`, `add_measure`,
+`delete_measure`, `add_note`, `add_pitch`, `set_duration`, `delete_note`, `toggle_tie`,
+`toggle_slur`, `toggle_articulation`, `set_chord_symbol`, `set_lyric`, `set_clef`, `set_barline`,
+and `set_rehearsal_mark`, in the serde shape of `acorde_core::Command`; a `pitch` may also be
+written as `"C#4"`, a `duration` as `"8"` or `"eighth"`, and `delete_note` may name its note by
+`note_index`. `set_voice_notes` replaces one voice of one measure with a list of note tokens (the
+same tokens `read_measures` returns), which is the easiest way for a language model to rewrite
+music; replaced notes lose their articulations, lyrics and dynamics, an underfull bar is a
+validation warning and an overfull bar is rejected. `batch` previews and applies up to 256 of
+these commands as one undoable step, each resolved against the score the earlier ones left. `write_score` exports to an
 explicit destination and returns the same loss report as `export-report`; it is disabled unless
 the server is started with `--allow-write`, never writes over the session's source, replaces
 another existing file only with `overwrite: true`, and refuses scores with validation errors.
