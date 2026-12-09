@@ -6,14 +6,15 @@ renderer as the Rust crates.
 
 The `acorde` CLI, which also contains the MCP server, is available as a **prebuilt executable**
 for macOS, Linux, and Windows on [GitHub Releases](https://github.com/kent-tokyo/acorde/releases).
-It needs no Rust toolchain. The WASM bindings are not published as an npm package yet, so the
-WASM module still has to be built once with a Rust toolchain. You never write or edit Rust code.
+It needs no Rust toolchain. The WebAssembly bindings are published on npm as
+[`acorde-wasm`](https://www.npmjs.com/package/acorde-wasm), so they need no Rust toolchain
+either. You never write or edit Rust code.
 
 | I want to… | Use | Rust toolchain needed? | Rust code needed? |
 |---|---|---|---|
 | Convert, validate, render, or analyze files from a shell or script (Python, Node.js, Make, …) | CLI (`acorde`) | No (prebuilt) | No |
 | Let an AI assistant read, check, and edit scores | Local MCP server (`acorde mcp`) | No (prebuilt) | No |
-| Render or play scores in a web page or JavaScript app | WASM bindings (`acorde-wasm`) | Once, to build the module | No |
+| Render or play scores in a web page or JavaScript app | npm package (`acorde-wasm`) | No (prebuilt) | No |
 | Use the score model directly inside a Rust program | Rust crates | Yes | Yes |
 
 ## 1. Download the CLI
@@ -59,6 +60,7 @@ Plaine & Easie), so no feature flags are needed.
 
 ```sh
 acorde render tune.abc tune.svg
+acorde preview tune.abc tune-preview.svg --measures 4 --width 320
 acorde convert tune.abc tune.musicxml
 acorde validate score.musicxml
 acorde analyze-roman score.musicxml --key "f# minor"
@@ -104,8 +106,78 @@ their limits are listed in the [CLI README](../crates/cli/README.md).
 
 ## 4. WebAssembly for browsers and JavaScript
 
-This is the one path that still needs a Rust toolchain ([rustup.rs](https://rustup.rs/), Rust
-1.89 or later), because no npm package is published yet. Build the module once with
+Install the npm package:
+
+```sh
+npm install acorde-wasm
+```
+
+In a browser or with a bundler (Vite, webpack 5, …), import the default entry point and call
+`init()` once. It loads `acorde_wasm_bg.wasm` from next to the module:
+
+```html
+<div id="score"></div>
+<script type="module">
+  import init, { parse_abc_render_svg } from "acorde-wasm";
+
+  await init();
+  const abc = "X:1\nT:Example\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c |]";
+  document.getElementById("score").innerHTML = parse_abc_render_svg(abc, "{}");
+</script>
+```
+
+Without a bundler, point the import at a CDN that serves npm packages, for example
+`https://cdn.jsdelivr.net/npm/acorde-wasm/web/acorde_wasm.js`, or copy the package's `web/`
+folder into your site.
+
+In Node.js, use `acorde-wasm/node`. It loads synchronously and needs no `init()`:
+
+```js
+import { readFileSync } from "node:fs";
+import { parse_musicxml_render_svg } from "acorde-wasm/node";
+
+const svg = parse_musicxml_render_svg(readFileSync("score.musicxml", "utf8"), "{}");
+```
+
+The full JavaScript API, smaller viewer-only and playback-only builds, and size-oriented
+build settings are described in the [browser contract](browser-rendering.md),
+[browser checks](browser-support.md), and the [viewer](wasm-viewer-profile.md) and
+[playback-only](wasm-playback-profile.md) profiles. Those smaller profiles are not on npm;
+build them with wasm-pack as below.
+
+### Small previews of the first measures
+
+For a song list or a file picker, the preview functions render only the first measures on one
+system, without the title, at a small staff size (8 px between staff lines, 480 px wide by
+default):
+
+```js
+import init, { parse_abc_preview_svg } from "acorde-wasm";
+
+await init();
+item.innerHTML = parse_abc_preview_svg(abc, JSON.stringify({ measures: 4, width: 320 }));
+```
+
+There is one for each common input: `parse_abc_preview_svg`, `parse_musicxml_preview_svg`,
+`parse_mxl_preview_svg`, `parse_midi_preview_svg`, `parse_mscz_preview_svg`, and
+`render_score_preview_svg` for score JSON. Every option is optional:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `measures` | `4` | Measures from the start, 1–64 (a pickup counts as one) |
+| `width` | `480` | SVG width in pixels |
+| `staff_size` | `8` | Distance between staff lines in pixels |
+| `measures_per_system` | all on one system | Wrap after this many measures |
+| `show_title` | `false` | Keep score-level text such as the title |
+| `interactive` | `false` | Emit `data-*` note hooks for click handling |
+
+The CLI has the same preview as `acorde preview`, and Rust code can call
+`acorde_render_svg::render_preview_svg`.
+
+### Building the module yourself
+
+To use an unreleased commit or a smaller profile, build with a Rust toolchain
+([rustup.rs](https://rustup.rs/), Rust 1.89 or later) and
 [wasm-pack](https://rustwasm.github.io/wasm-pack/):
 
 ```sh
@@ -116,29 +188,13 @@ wasm-pack build crates/wasm --target web --release
 ```
 
 The output in `crates/wasm/pkg/` is plain JavaScript, a `.wasm` file, and TypeScript
-declarations. Copy that folder into your site or app. Nothing else from Rust is needed at
-runtime.
-
-```html
-<div id="score"></div>
-<script type="module">
-  import init, { parse_abc_render_svg } from "./pkg/acorde_wasm.js";
-
-  await init();
-  const abc = "X:1\nT:Example\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c |]";
-  document.getElementById("score").innerHTML = parse_abc_render_svg(abc, "{}");
-</script>
-```
-
-Use `--target bundler` instead of `--target web` for webpack or Vite, and `--target nodejs` for
-Node.js. Smaller viewer-only and playback-only builds, size-oriented build settings, and the
-full JavaScript API are described in the [browser contract](browser-rendering.md),
-[browser checks](browser-support.md), and the [viewer](wasm-viewer-profile.md) and
-[playback-only](wasm-playback-profile.md) profiles.
+declarations. Use `--target bundler` for webpack or Vite, and `--target nodejs` for Node.js.
+`node scripts/build-npm-package.mjs` builds the same package that is published to npm.
 
 ## Not available yet
 
-- A published npm package for the WASM bindings.
+- npm packages for the smaller viewer-only and playback-only WASM profiles.
+- npm versions for releases before 3.2.0.
 - A Python package.
 - Code-signed or notarized executables.
 - Prebuilt executables for releases before 3.1.0.

@@ -37,6 +37,18 @@ let svg = render_svg(&Score::default(), &SvgRenderOptions::default())?;
 # Ok::<(), acorde_render_svg::RenderError>(())
 ```
 
+`render_preview_svg` renders only the first measures of a score on one small system, without
+score-level text, for song lists and file pickers:
+
+```rust
+use acorde_core::Score;
+use acorde_render_svg::{render_preview_svg, PreviewOptions};
+
+let preview = render_preview_svg(&Score::default(), &PreviewOptions::new(4).with_width(320.0))?;
+# let _ = preview;
+# Ok::<(), acorde_render_svg::RenderError>(())
+```
+
 ## SMuFL music fonts (opt-in)
 
 `SvgRenderConfig::new(options).with_smufl_font("Bravura")` draws music symbols as SMuFL code

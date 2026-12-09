@@ -129,6 +129,12 @@ fn render_svg_from_json(score: &Score, options_json: &str) -> Result<String, JsV
     }
 }
 
+fn render_preview_from_json(score: &Score, options_json: &str) -> Result<String, JsValue> {
+    let options: acorde_render_svg::PreviewOptions =
+        parse_json(options_json, "preview options", MAX_OPTIONS_JSON_BYTES)?;
+    acorde_render_svg::render_preview_svg(score, &options).map_err(js_err)
+}
+
 #[cfg(feature = "omr")]
 fn recognize_omr_png_json(data: &[u8], config_json: &str) -> Result<String, String> {
     if config_json.len() > MAX_SMALL_JSON_BYTES {
@@ -858,6 +864,67 @@ pub fn render_preflight(score_json: &str) -> Result<String, JsValue> {
 pub fn render_score_svg(score_json: &str, options_json: &str) -> Result<String, JsValue> {
     let score = score_from_json(score_json)?;
     render_svg_from_json(&score, options_json)
+}
+
+/// Render the first measures of a score (JSON string) as a small, single-system SVG preview.
+///
+/// `options_json` is a (partial) [`acorde_render_svg::PreviewOptions`] JSON object, e.g.
+/// `{"measures":4,"width":480,"staff_size":8}`; `"{}"` renders the first four measures at
+/// 480 px. Other fields: `measures_per_system` (default: every previewed measure on one
+/// system), `show_title` (keep score-level text, default `false`) and `interactive`
+/// (default `false`).
+#[wasm_bindgen]
+pub fn render_score_preview_svg(score_json: &str, options_json: &str) -> Result<String, JsValue> {
+    let score = score_from_json(score_json)?;
+    render_preview_from_json(&score, options_json)
+}
+
+/// Parse ABC Notation and render a small SVG preview of its first measures.
+///
+/// See [`render_score_preview_svg`] for `options_json`.
+#[wasm_bindgen]
+pub fn parse_abc_preview_svg(text: &str, options_json: &str) -> Result<String, JsValue> {
+    let score = acorde_io::parse_abc(text).map_err(js_err)?;
+    render_preview_from_json(&score, options_json)
+}
+
+/// Parse a MuseScore .mscz archive and render a small SVG preview of its first measures.
+///
+/// See [`render_score_preview_svg`] for `options_json`.
+#[wasm_bindgen]
+pub fn parse_mscz_preview_svg(data: &[u8], options_json: &str) -> Result<String, JsValue> {
+    let score = acorde_io::parse_mscz(data).map_err(js_err)?;
+    render_preview_from_json(&score, options_json)
+}
+
+/// Parse MusicXML and render a small SVG preview of its first measures.
+///
+/// See [`render_score_preview_svg`] for `options_json`.
+#[cfg(feature = "musicxml")]
+#[wasm_bindgen]
+pub fn parse_musicxml_preview_svg(xml: &str, options_json: &str) -> Result<String, JsValue> {
+    let score = acorde_io::parse_musicxml(xml).map_err(js_err)?;
+    render_preview_from_json(&score, options_json)
+}
+
+/// Parse compressed MusicXML (.mxl bytes) and render a small SVG preview of its first measures.
+///
+/// See [`render_score_preview_svg`] for `options_json`.
+#[cfg(feature = "musicxml")]
+#[wasm_bindgen]
+pub fn parse_mxl_preview_svg(data: &[u8], options_json: &str) -> Result<String, JsValue> {
+    let score = acorde_io::parse_mxl(data).map_err(js_err)?;
+    render_preview_from_json(&score, options_json)
+}
+
+/// Parse MIDI bytes and render a small SVG preview of its first measures.
+///
+/// See [`render_score_preview_svg`] for `options_json`.
+#[cfg(feature = "midi")]
+#[wasm_bindgen]
+pub fn parse_midi_preview_svg(data: &[u8], options_json: &str) -> Result<String, JsValue> {
+    let score = acorde_io::parse_midi(data).map_err(js_err)?;
+    render_preview_from_json(&score, options_json)
 }
 
 /// Render a score using a layout computed by [`compute_layout_ex`].
