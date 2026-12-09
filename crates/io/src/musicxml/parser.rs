@@ -83,8 +83,8 @@ fn figured_bass_modifier_display(value: &str) -> &str {
     acorde_core::FiguredBassFigure::modifier_display(value)
 }
 
-const MAX_ELEMENTS: usize = 500_000;
-const MAX_MUSICXML_BYTES: usize = 64 * 1024 * 1024;
+pub(super) const MAX_ELEMENTS: usize = 500_000;
+pub(super) const MAX_MUSICXML_BYTES: usize = 64 * 1024 * 1024;
 const MAX_PARTS: usize = 64;
 const MAX_MEASURES: usize = 10_000;
 const MAX_STAVES: usize = 32;
@@ -157,7 +157,7 @@ fn tuplet_ratio_from_duration(
 /// First synthetic number given to a `<voice>` that is a name, not a number.
 const NAMED_VOICE_BASE: u32 = 900_000;
 const MAX_NAMED_VOICES: usize = 64;
-const MAX_DEPTH: usize = 64;
+pub(super) const MAX_DEPTH: usize = 64;
 type ParsedPartSymbol = (PartGroupSymbol, Option<usize>, Option<usize>);
 
 /// Credits written without `<credit-type>` (older exports) still print the score's title:
@@ -1055,7 +1055,14 @@ pub(crate) fn parse_musicxml_collecting(
     let mut part_group_barlines = false;
     let mut part_list_part_count: usize = 0;
 
+    // Diagnostics raised while handling an event get that event's source position.
+    let lines = super::strict::LineIndex::new(xml);
+    let mut unstamped_from = tolerated.len();
+    let mut event_offset = 0u64;
     loop {
+        lines.stamp(&mut tolerated[unstamped_from..], event_offset);
+        unstamped_from = tolerated.len();
+        event_offset = reader.buffer_position();
         match crate::xml_events::read_event(&mut reader, xml.as_bytes(), is_empty_form) {
             Ok(Event::Start(ref e)) => {
                 element_count += 1;
@@ -4956,7 +4963,10 @@ pub(crate) fn parse_musicxml_collecting(
                 }
             }
             Ok(Event::Eof) => break,
-            Err(e) => return Err(Error::Xml(format!("{e}"))),
+            Err(e) => {
+                let (line, column) = lines.locate(reader.error_position());
+                return Err(Error::Xml(format!("{e} (line {line}, column {column})")));
+            }
             Ok(Event::DocType(declaration)) if !is_safe_musicxml_doctype(declaration.as_ref()) => {
                 return Err(Error::Xml("unsafe DOCTYPE declaration".into()));
             }

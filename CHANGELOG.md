@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+- MusicXML: opt-in strict import. `musicxml::parse_musicxml_with_options` and
+  `parse_mxl_with_options` with `MusicXmlParseOptions::new().with_strict(true)`
+  fail with the new `Error::Strict` instead of importing what they can. It
+  lists every element acorde does not import (including a `score-timewise`
+  root), every enumerated or bounded value outside MusicXML's value space
+  (`<step>H</step>`, `<octave>12</octave>`, an unknown `<type>`), every lossy
+  construct that `parse_musicxml_with_report` reports about the music, and
+  malformed XML. Layout, font, colour, and encoding metadata is accepted.
+  Default options keep the lenient behaviour. CLI: `acorde validate --strict`
+  prints each problem as `file:line:column: code: reason [path]`.
+- Import diagnostics carry 1-based `line` and `column` fields (omitted from
+  JSON when unknown), and MusicXML XML syntax errors name their line and
+  column.
+
 ## 3.1.0 - 2026-12-06
 
 - Analysis: `estimate_local_key_regions` (`analyze-local-keys --method

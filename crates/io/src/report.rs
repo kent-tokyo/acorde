@@ -29,6 +29,12 @@ pub struct Diagnostic {
     pub preserved_value: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loss_reason: Option<String>,
+    /// 1-based line in the source text where the reported construct starts, when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<u32>,
+    /// 1-based column (in characters) in the source text, when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub column: Option<u32>,
 }
 
 impl Diagnostic {
@@ -39,6 +45,8 @@ impl Diagnostic {
             source_location: None,
             preserved_value: Some(preserved_value.into()),
             loss_reason: None,
+            line: None,
+            column: None,
         }
     }
 
@@ -49,6 +57,8 @@ impl Diagnostic {
             source_location: None,
             preserved_value: None,
             loss_reason: Some(loss_reason.into()),
+            line: None,
+            column: None,
         }
     }
 
