@@ -95,6 +95,7 @@ fn serialize_musicxml_inner(
     for (kind, text) in [
         ("title", &score.metadata.print_title),
         ("subtitle", &score.metadata.print_subtitle),
+        ("dedication", &score.metadata.print_dedication),
     ] {
         if !text.is_empty() {
             xml.push_str(&format!("  <credit page=\"1\"><credit-type>{kind}</credit-type><credit-words>{}</credit-words></credit>\n", escape_xml(text)));
