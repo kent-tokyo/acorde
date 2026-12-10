@@ -8336,3 +8336,72 @@ fn an_unstopped_ending_closes_at_its_repeat_and_a_hidden_one_is_not_drawn() {
     assert_eq!(labels.len(), 1, "{labels:?}");
     assert!(labels[0].starts_with("1."), "{labels:?}");
 }
+
+#[test]
+fn breath_mark_is_a_comma_over_the_staff_after_its_note() {
+    // Warlock, "My gostly fader": a breath mark was drawn as a thin stroke over
+    // the notehead, slanting like a tick. It is a filled comma above the staff,
+    // between its note and the next.
+    let note = |breath: bool| {
+        format!(
+            r#"<note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type>{}</note>"#,
+            if breath {
+                "<notations><articulations><breath-mark>comma</breath-mark></articulations></notations>"
+            } else {
+                ""
+            }
+        )
+    };
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}{}{}{}</measure></part></score-partwise>"#,
+        note(false),
+        note(true),
+        note(false),
+        note(false),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let marks: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-articulation acorde-breath-mark"))
+        .collect();
+    assert_eq!(marks.len(), 1);
+    let head = marks[0]
+        .descendants()
+        .find(|n| n.has_tag_name("circle"))
+        .expect("the comma has a round head");
+    assert!(
+        marks[0]
+            .descendants()
+            .any(|n| n.has_tag_name("path") && n.attribute("fill") == Some("black")),
+        "the comma has a filled tail"
+    );
+    let value =
+        |n: roxmltree::Node<'_, '_>, a: &str| n.attribute(a).unwrap().parse::<f32>().unwrap();
+    let (cx, cy, r) = (
+        value(head, "cx") + translated_x(head),
+        value(head, "cy") + translated_y(head),
+        value(head, "r"),
+    );
+    let heads: Vec<(f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-notehead"))
+        .map(|n| (value(n, "cx") + translated_x(n), value(n, "rx")))
+        .collect();
+    assert_eq!(heads.len(), 4);
+    assert!(
+        cx - r > heads[1].0 + heads[1].1 && cx + r < heads[2].0 - heads[2].1,
+        "comma at {cx} is not between notes at {:?}",
+        heads
+    );
+    let staff_top = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| value(n, "y1") + translated_y(n))
+        .fold(f32::MAX, f32::min);
+    assert!(
+        cy + r < staff_top,
+        "comma head at {cy} is not over the staff top {staff_top}"
+    );
+}

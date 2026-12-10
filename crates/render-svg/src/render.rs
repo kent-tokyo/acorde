@@ -14214,16 +14214,29 @@ pub(crate) fn render_articulation(
             );
         }
         acorde_core::Articulation::BreathMark => {
+            // A comma: a round head with a tail curling down to the left. It was
+            // a thin stroke slanting the other way, read as a tick (Warlock, "My
+            // gostly fader", v87 print holdout).
             let _ = write!(
                 body,
-                r#"<path class="acorde-articulation acorde-breath-mark" d="M {},{} Q {},{} {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                f(x - 0.25 * space),
-                f(y + dir * 0.35 * space),
-                f(x),
-                f(y - dir * 0.05 * space),
-                f(x + 0.25 * space),
-                f(y - dir * 0.45 * space),
-                f(0.1 * space)
+                r#"<g class="acorde-articulation acorde-breath-mark"><circle cx="{}" cy="{}" r="{}" fill="black"/><path d="M {},{} C {},{} {},{} {},{} C {},{} {},{} {},{} Z" fill="black"/></g>"#,
+                f(x + 0.06 * space),
+                f(y - 0.2 * space),
+                f(0.21 * space),
+                f(x + 0.27 * space),
+                f(y - 0.22 * space),
+                f(x + 0.3 * space),
+                f(y + 0.15 * space),
+                f(x + 0.1 * space),
+                f(y + 0.38 * space),
+                f(x - 0.18 * space),
+                f(y + 0.5 * space),
+                f(x - 0.02 * space),
+                f(y + 0.3 * space),
+                f(x + 0.08 * space),
+                f(y + 0.12 * space),
+                f(x - 0.05 * space),
+                f(y - 0.05 * space)
             );
         }
         acorde_core::Articulation::Caesura => {
