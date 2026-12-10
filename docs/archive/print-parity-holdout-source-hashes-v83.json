@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "ae91a8c9d629d7bd7070a59856fdc2548417f2058c2c73f36c04888c726375d8",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "BWV816_06_Loure",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV816_06_Loure.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "32bf3fe5e05c6dc88199486bba0b845707dd2de7",
+      "sha256": "db9b4f1050cc3ba6f2413b51f247b2324cd3c07a18aa15d01f0095fd56c97672",
+      "bytes": 107345,
+      "local_path": "piano/BWV816_06_Loure.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV814_02_Courante",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV814_02_Courante.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f1dd383223362c1c5b042b9bd6e05f1c30178602",
+      "sha256": "74d13365febedc48ce69263b68bdac8a09924a176ea65fa92ff421715bd11ac6",
+      "bytes": 157048,
+      "local_path": "piano/BWV814_02_Courante.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K064",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K064.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "134e8c1687dac477092ff4ebe8685ff02e1391ae",
+      "sha256": "20d27422da633b08cc34c38b03f9dd9d970dcce9d2a322e974f25bfd3432c722",
+      "bytes": 140590,
+      "local_path": "piano/K064.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K001",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K001.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a979c5239f0169967051e7e7474e925532959685",
+      "sha256": "6a0baf1474d796650cc86adfd00eefafe31c469532d267b44042b67081c52e9f",
+      "bytes": 183954,
+      "local_path": "piano/K001.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op65n05",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op65n05.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4b9fba7d92569bbc47474c2f28d1c150d64d888e",
+      "sha256": "145240341cc7cced8fe56a1ec56197fea3e896ed1e76e4267a7f6c30dd98a7e3",
+      "bytes": 227737,
+      "local_path": "piano/op65n05.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op65n02",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op65n02.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "51d79c20a779c62732f94e2960e185730bad23a8",
+      "sha256": "3b0587c7b0f82ef546988876e356e0fb0b3829ad4aaf5342bfb52cf822195f6a",
+      "bytes": 190237,
+      "local_path": "piano/op65n02.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6997609",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mendelssohn%2C_Felix/6_Ges%C3%A4nge%2C_Op.86/6_Altdeutsches_Fr%C3%BChlingslied%2C_MWV_K_127/lc6997609.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cbb1574f3304bba43603284910df55c329b4f47e",
+      "sha256": "24852cfd6f987b941effcd8a05e2bec5e4613715ef770f06ca890439695a2592",
+      "bytes": 8006,
+      "local_path": "vocal/lc6997609.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6117552",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/6_Lieder%2C_Op.26/2_Bei_Nacht_und_Nebel/lc6117552.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "94e27538e12f98e9e4b51e6b6ec06bd1c56597a5",
+      "sha256": "862abee90c87e0c3128241c32bb16bbf31540bb509a1e28a71db4e1519d098d5",
+      "bytes": 6549,
+      "local_path": "vocal/lc6117552.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc9138579",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schoenberg%2C_Arnold/Das_Buch_der_h%C3%A4ngenden_G%C3%A4rten%2C_Op.15/5_Saget_mir%2C_auf_welchem_Pfade/lc9138579.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "43fcd36bd49558848d9ed4f74dfb8204da59a41a",
+      "sha256": "aed5175bbbd78e03bae3dc8894ff2d937944c7ede95647df60e0e49463320856",
+      "bytes": 10596,
+      "local_path": "vocal/lc9138579.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6137812",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/6_Gedichte%2C_Op.8/4_Abendfeier/lc6137812.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "007a4bc0419276495382e5cd4f7e763fdcff249f",
+      "sha256": "8954ed6ce37d2a573a87757e48b15657f569f560afad18c83c85a2c72605e13d",
+      "bytes": 10334,
+      "local_path": "vocal/lc6137812.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6214846",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Butterworth%2C_George/6_Songs_from_A_Shropshire_Lad/4_Think_no_more%2C_lad/lc6214846.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "dd12803c57342db19eb0467c99ed2f6e4e256581",
+      "sha256": "3142a7b04261a091b8623b5a6efeace3c94e0307430dde496d8b58235514048e",
+      "bytes": 10590,
+      "local_path": "vocal/lc6214846.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6202466",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/White%2C_Maude_Val%C3%A9rie/3_Little_Songs/1_When_the_Swallows_Homeward_Fly/lc6202466.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7d027f5086349b3e55161e39c6cf07ab6b0de3ff",
+      "sha256": "318ca80b29f64582e92bf9f4cf987b61822abe640bdd8b26947604f5330338df",
+      "bytes": 10085,
+      "local_path": "vocal/lc6202466.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq24619027",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq24619027.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ec46b1dceab1e1496cda0acebc07e3000a43a45e",
+      "sha256": "c7d36c23b8ffb8e77bbb949b35d058fbed21993253e5e041cdb5a34a7afeb3f7",
+      "bytes": 20458,
+      "local_path": "chamber/sq24619027.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc8702982",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/Marienlieder%2C_Op.22/6_Magdalena/lc8702982.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8b75c6c10b56dad67a0927dfcc0f26a89a1d371b",
+      "sha256": "b221414170578ed19bdd4f58dcec8756d7062affa1796baae82c765ff1bd1e29",
+      "bytes": 4458,
+      "local_path": "chamber/lc8702982.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6661509",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Netzel%2C_Laura/4_Songs%2C_Op.46/1_Rappelle-toi/lc6661509.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f1e81a48330dbb7c45257258038267fd4a8f8bfd",
+      "sha256": "6b8e34c31ef63f5fe9a163fa2e9331e39a651260b3b8d96b39896d182f655da8",
+      "bytes": 8159,
+      "local_path": "chamber/lc6661509.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6518082",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Burleigh%2C_Harry_Thacker/5_Songs_of_Laurence_Hope/1_Worth_While/lc6518082.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "024f34c9d05009f1b18c42c35a332398c03fa93c",
+      "sha256": "9acbd2ba0c161da6f7f6c6d143b05fe2a1c3ae6682fd3d49f5ba7b2c48170df9",
+      "bytes": 11060,
+      "local_path": "chamber/lc6518082.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6214847",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Butterworth%2C_George/6_Songs_from_A_Shropshire_Lad/5_The_lads_in_their_hundreds/lc6214847.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b27f161b14a19a420658728737f117bfa6c209bc",
+      "sha256": "b33c44748569172852dd37bc925cb24a07f0136a3b39edaec776a504efcd43f9",
+      "bytes": 8808,
+      "local_path": "chamber/lc6214847.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6988229",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Satie%2C_Erik/4_Petites_m%C3%A9lodies/1_El%C3%A9gie/lc6988229.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3c503b82d6850e23fb5e5ab4630aed1dae32af5a",
+      "sha256": "8acd48a807507ef99704b23011607659d96fb6ca941e479bc92540ef82b72abc",
+      "bytes": 3968,
+      "local_path": "chamber/lc6988229.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq26037754",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq26037754.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ac16691004bec027b5afc3ceac345027d8b04e71",
+      "sha256": "aad3c6660648e68c31b388eb00e28245997cb8143b123449a31afb2f82431377",
+      "bytes": 13612,
+      "local_path": "part/sq26037754.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6196804",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Warlock%2C_Peter/Songs/04_Take%2C_o_take_those_lips_away/lc6196804.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a1ce25a33c53604a9c64a356e51575c2f79e10f8",
+      "sha256": "f06ac3fe19867a7664b5bbfe13813ed1f26681894ff7e117113f7c2ffaac636d",
+      "bytes": 6790,
+      "local_path": "part/lc6196804.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6158825",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Zumsteeg%2C_Emilie/5_Lieder/2_Der_Geburtstag/lc6158825.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b1e98399632c969995287315ccdc68fd00481601",
+      "sha256": "2b158adbfa1cb8b1d91b7e0eb8af304d70f6c321afe69891d80c19531e8f6976",
+      "bytes": 2851,
+      "local_path": "part/lc6158825.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6089528",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/3_Lieder%2C_Op.8/3_Ewige_N%C3%A4he/lc6089528.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "eba58695bdff3c00a830ff5afd55bd693ea941a2",
+      "sha256": "9b5bcadeffb971b4fc9cc3069c1deac8e949b696181b38e330b496049dc91646",
+      "bytes": 10440,
+      "local_path": "part/lc6089528.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5118339",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Franz%2C_Robert/6_Ges%C3%A4nge%2C_Op.14/3_Waldfahrt/lc5118339.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "4fbc5efdd4ede934b43e3cc8a4717710e1a1d00f",
+      "sha256": "92383423689273219e86b6acc054c06abebcaa9085bb7e7be2034bddd424b78c",
+      "bytes": 11698,
+      "local_path": "part/lc5118339.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc8712648",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/Marienlieder%2C_Op.22/5_Ruf_zur_Maria/lc8712648.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "35afc5a28421bf032ec2588796ad0a4f29dcb5d5",
+      "sha256": "da8ac777f0a3b6668c8856d59213d2db5e8491337bb52a06d84e25826f5a3e88",
+      "bytes": 6702,
+      "local_path": "part/lc8712648.mxl"
+    }
+  ]
+}

@@ -10188,6 +10188,17 @@ fn render_all_spans(
                     if !(t > 0.0 && t < 1.0) {
                         continue;
                     }
+                    // The slur's own end notes (and a chord's other notes beside them)
+                    // are cleared by its anchor. Within a space of that end, a note a
+                    // fraction of a space past the anchor could otherwise demand a
+                    // bow of a dozen spaces (Butterworth, "The lads in their
+                    // hundreds", bar 7, a continuing slur rose to the voice's lyrics).
+                    let margin = space / (right - left);
+                    if measured_print_active()
+                        && ((first && t < margin) || (last && t > 1.0 - margin))
+                    {
+                        continue;
+                    }
                     let note_limit = y + offset + side * 0.8 * space;
                     let desired = if *stem_up == above {
                         beam_tip_points.get(key).map_or(note_limit, |tip| {

@@ -8100,3 +8100,54 @@ fn a_dynamic_between_piano_staves_stays_below_the_upper_staff() {
         lines[5]
     );
 }
+
+#[test]
+fn a_slur_continued_on_the_next_system_keeps_a_gentle_bow() {
+    // Butterworth, "The lads in their hundreds", bar 7: a slur from a stem-up
+    // note carried to the next system rose fourteen spaces over its notes,
+    // because its own first stem tip lay a fraction of a space past its anchor.
+    let note = |step: &str, octave: u8, extra: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>2</duration><voice>1</voice><type>half</type><stem>up</stem>{extra}</note>"#
+        )
+    };
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}{}</measure><measure number="2">{}{}</measure><measure number="3"><print new-system="yes"/>{}{}</measure><measure number="4">{}{}</measure></part></score-partwise>"#,
+        note(
+            "D",
+            5,
+            r#"<notations><slur type="start" placement="above" number="1"/></notations>"#
+        ),
+        note("A", 4, ""),
+        note("G", 4, ""),
+        note("A", 4, ""),
+        note("G", 4, ""),
+        note("A", 4, ""),
+        note(
+            "E",
+            4,
+            r#"<notations><slur type="stop" number="1"/></notations>"#
+        ),
+        note("A", 4, ""),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slurs: Vec<Vec<f32>> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-slur"))
+        .map(|n| {
+            n.attribute("d")
+                .unwrap()
+                .split([' ', ','])
+                .filter_map(|s| s.parse().ok())
+                .collect()
+        })
+        .collect();
+    assert_eq!(slurs.len(), 2, "one slur segment on each system");
+    for v in slurs {
+        let (y0, cy, y2) = (v[1], v[3], v[5]);
+        let bow = ((y0 + y2) / 2.0 - cy).abs() / 2.0;
+        assert!(bow < 3.0 * 7.2, "the slur segment bows {bow} past its ends");
+    }
+}
