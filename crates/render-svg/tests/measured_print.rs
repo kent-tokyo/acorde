@@ -8061,3 +8061,42 @@ fn a_slur_passes_outside_the_staccato_dots_of_its_notes() {
         );
     }
 }
+
+#[test]
+fn a_dynamic_between_piano_staves_stays_below_the_upper_staff() {
+    // Beethoven, Sonata no. 1, finale, bar 1: a bass "p" written above its
+    // staff, crowded in the gap under a resting treble staff by high notes and
+    // an analysis label, was set over the treble staff beside the tempo word.
+    // It stays in the gap, which opens for it.
+    let high = r#"<note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>eighth</type><stem>down</stem><staff>2</staff></note>"#.repeat(8);
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><direction placement="above"><direction-type><words>Presto</words></direction-type><staff>1</staff></direction><note><rest/><duration>8</duration><voice>1</voice><staff>1</staff></note><backup><duration>8</duration></backup><direction placement="above"><direction-type><dynamics><p/></dynamics></direction-type><staff>2</staff></direction><harmony print-frame="no"><root><root-step text="">C</root-step></root><kind text="f.i{{">none</kind></harmony>{high}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let mut lines: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse::<f32>().unwrap() + translated_y(n))
+        .collect();
+    lines.sort_by(f32::total_cmp);
+    lines.dedup_by(|a, b| (*a - *b).abs() < 0.01);
+    assert_eq!(lines.len(), 10, "{lines:?}");
+    let dynamic = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-dynamic"))
+        .expect("the dynamic is drawn");
+    let top = dynamic
+        .attribute("data-print-top")
+        .unwrap()
+        .parse::<f32>()
+        .unwrap()
+        + translated_y(dynamic);
+    assert!(
+        top > lines[4] && top < lines[5],
+        "the dynamic top {top} is not between the staves {} and {}",
+        lines[4],
+        lines[5]
+    );
+}

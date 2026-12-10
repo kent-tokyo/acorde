@@ -72,6 +72,10 @@
   against Verovio's 111, but accents were drawn as upright carets that read
   as marcato marks. The vector accent (used when no SMuFL font is loaded, as
   in print) is now the horizontal ">" wedge (v81 print holdout).
+- Print parity: the v82 holdout cohort (24 inputs) failed gate 3: 81 pages
+  against Verovio's 95, but a bass dynamic set in the gap under a resting
+  treble staff was lifted through that staff. A dynamic between two staves of
+  its instrument now stays in the gap, which opens for it (v82 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

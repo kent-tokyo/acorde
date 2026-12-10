@@ -2334,6 +2334,7 @@ pub(crate) fn resolve(
             right += shift_x;
             let mut y = original_y;
             let mut under = original_y > bottoms[row][staff];
+            let written_staff = staff;
             if text.attribute("class") == Some("acorde-fingering") {
                 // Start next to the owning staff instead of carrying the screen
                 // renderer's fixed five-space note offset into a crowded score.
@@ -2352,8 +2353,16 @@ pub(crate) fn resolve(
                         && original_y + metrics.bottom_mm > tops[row][candidate]
                         && original_y + metrics.top_mm < bottoms[row][candidate]
                     {
+                        // A dynamic of one staff reaching into its neighbour stays in
+                        // the gap between them, not on the neighbour's far side.
+                        under = match candidate.cmp(&staff) {
+                            std::cmp::Ordering::Less => true,
+                            std::cmp::Ordering::Greater => false,
+                            std::cmp::Ordering::Equal => {
+                                original_y > (tops[row][candidate] + bottoms[row][candidate]) / 2.0
+                            }
+                        };
                         staff = candidate;
-                        under = original_y > (tops[row][staff] + bottoms[row][staff]) / 2.0;
                         y = if under {
                             bottoms[row][staff] + CLEARANCE - metrics.top_mm
                         } else {
@@ -2387,6 +2396,16 @@ pub(crate) fn resolve(
             let ornament = text
                 .attribute("class")
                 .is_some_and(|c| c.contains("acorde-trill") || c.contains("acorde-ornament"));
+            // A dynamic set above the lower staff of its instrument, or moved into the
+            // gap from below it, belongs to the lower staff: it opens the gap instead
+            // of escaping past either staff (a bass "p" was set over the treble staff,
+            // beside its tempo word, in Beethoven's Sonata no. 1, finale, bar 1).
+            let gap_dynamic = text.attribute("class") == Some("acorde-dynamic")
+                && if under {
+                    staff < written_staff
+                } else {
+                    staff > 0 && refs[staff - 1].0 == p
+                };
             // Set once a neighbouring staff's slur leaves a chord symbol no free
             // height: it then looks for a lane beside the slur as well.
             let mut beside_neighbour_slur = false;
@@ -2856,6 +2875,7 @@ pub(crate) fn resolve(
                     y = ink_top - CLEARANCE - metrics.bottom_mm;
                 } else if !staff_scoped_text
                     && !ornament
+                    && !gap_dynamic
                     && under
                     && staff + 1 < refs.len()
                     && refs[staff + 1].0 == p
@@ -2865,6 +2885,7 @@ pub(crate) fn resolve(
                     y = y.max(bottoms[row][staff] + CLEARANCE - metrics.top_mm);
                 } else if !staff_scoped_text
                     && !ornament
+                    && !gap_dynamic
                     && !under
                     && staff > 0
                     && refs[staff - 1].0 == p
