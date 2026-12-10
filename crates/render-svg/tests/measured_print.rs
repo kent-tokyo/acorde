@@ -7761,3 +7761,63 @@ fn long_tempo_words_around_a_metronome_mark_print_once() {
         "the words lost their metronome mark: {texts:?}"
     );
 }
+
+#[test]
+fn cross_staff_tie_does_not_widen_the_gap_it_spans() {
+    let xml = |tie: bool| {
+        let (start, stop) = if tie {
+            (r#"<tie type="start"/>"#, r#"<tie type="stop"/>"#)
+        } else {
+            ("", "")
+        };
+        let (tied_start, tied_stop) = if tie {
+            (
+                r#"<notations><tied type="start"/></notations>"#,
+                r#"<notations><tied type="stop"/></notations>"#,
+            )
+        } else {
+            ("", "")
+        };
+        let eighth = |step: &str, octave: u8, extra: &str, notations: &str| {
+            format!(
+                r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>2</duration>{extra}<voice>1</voice><type>eighth</type><staff>2</staff>{notations}</note>"#
+            )
+        };
+        format!(
+            r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><rest/><duration>8</duration><voice>1</voice><type>half</type><staff>1</staff></note>{}{}{}{}<note><pitch><step>D</step><octave>4</octave></pitch><duration>8</duration>{stop}<voice>1</voice><type>half</type><staff>1</staff>{tied_stop}</note><backup><duration>16</duration></backup><note><pitch><step>D</step><octave>2</octave></pitch><duration>16</duration><voice>5</voice><type>whole</type><staff>2</staff></note></measure></part></score-partwise>"#,
+            eighth("F", 3, "", ""),
+            eighth("A", 3, "", ""),
+            eighth("C", 4, "", ""),
+            eighth("D", 4, start, tied_start),
+        )
+    };
+    let gap = |tie: bool| -> f32 {
+        let score = acorde_io::parse_musicxml(&xml(tie)).unwrap();
+        let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+        let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+        if tie {
+            assert!(
+                doc.descendants()
+                    .any(|n| n.attribute("class") == Some("acorde-tie")),
+                "the cross-staff tie is not drawn"
+            );
+        }
+        let tops: Vec<f32> = doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-staff"))
+            .map(|staff| {
+                staff
+                    .descendants()
+                    .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+                    .map(|n| n.attribute("y1").unwrap().parse::<f32>().unwrap())
+                    .fold(f32::INFINITY, f32::min)
+            })
+            .collect();
+        tops[1] - tops[0]
+    };
+    let (plain, tied) = (gap(false), gap(true));
+    assert!(
+        tied <= plain + 0.5,
+        "the tie widened the staff gap from {plain} to {tied}"
+    );
+}
