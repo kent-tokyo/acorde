@@ -201,9 +201,20 @@ pub(crate) fn print_lyric_font_size_u() -> f32 {
     }
 }
 
+/// Height a syllable rises above its baseline, in staff spaces: its tallest letters
+/// (ascenders, capitals) reach about 0.71 em and an accented capital 0.87 em, so
+/// 0.75 em keeps every letter clear of the stem tips and marks above the words.
+pub(crate) fn print_lyric_ascent_u() -> f32 {
+    if measured_print_active() {
+        0.75 * print_lyric_font_size_u()
+    } else {
+        print_lyric_font_size_u()
+    }
+}
+
 pub(crate) fn lyric_verse_spacing_u() -> f32 {
     if measured_print_active() {
-        2.9
+        2.5
     } else {
         LYRIC_VERSE_SPACING
     }
@@ -367,7 +378,7 @@ pub(crate) fn measured_row_geometry(
 }
 
 fn staff_lyric_baseline_u(staff: &acorde_core::Staff) -> (f32, u8) {
-    let mut baseline = 1.8 + print_lyric_font_size_u();
+    let mut baseline = 1.8 + print_lyric_ascent_u();
     let mut verses = 0;
     for index in 0..staff.measures.len() {
         for (note, low, high) in measure_note_positions(staff, index) {
@@ -389,7 +400,7 @@ fn staff_lyric_baseline_u(staff: &acorde_core::Staff) -> (f32, u8) {
             verses = verses.max(last);
             let stem_down = !note.stem_up.unwrap_or(4 - low > high - 4);
             let reach = if stem_down { 3.5 } else { 0.5 };
-            baseline = baseline.max(-(low as f32) * 0.5 + reach + 0.6 + print_lyric_font_size_u());
+            baseline = baseline.max(-(low as f32) * 0.5 + reach + 0.6 + print_lyric_ascent_u());
         }
     }
     (baseline, verses)

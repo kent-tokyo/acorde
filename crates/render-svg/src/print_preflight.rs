@@ -524,7 +524,7 @@ pub(crate) fn resolve(
                 geometry[row].lyric_baselines_u[staff] = geometry[row].lyric_baselines_u[staff]
                     .max(
                         (bottom - bottoms[row][staff] + CLEARANCE) / SPACE
-                            + crate::render::print_lyric_font_size_u(),
+                            + crate::render::print_lyric_ascent_u(),
                     );
             }
         }
@@ -1480,7 +1480,7 @@ pub(crate) fn resolve(
                         geometry[row].lyric_baselines_u[first] =
                             geometry[row].lyric_baselines_u[first].max(
                                 (high - bottoms[row][first] + CLEARANCE) / SPACE
-                                    + crate::render::print_lyric_font_size_u(),
+                                    + crate::render::print_lyric_ascent_u(),
                             );
                     }
                 }
@@ -1905,7 +1905,7 @@ pub(crate) fn resolve(
                 geometry[row].lyric_baselines_u[staff] = geometry[row].lyric_baselines_u[staff]
                     .max(
                         (ink.5 - bottoms[row][staff] + CLEARANCE) / SPACE
-                            + crate::render::print_lyric_font_size_u(),
+                            + crate::render::print_lyric_ascent_u(),
                     );
             }
             tuplet_ink.push(ink);
@@ -2064,7 +2064,7 @@ pub(crate) fn resolve(
                             * SPACE;
                     let lyric_top = bottoms[row][staff]
                         + (geometry[row].lyric_baselines_u[staff]
-                            - crate::render::print_lyric_font_size_u())
+                            - crate::render::print_lyric_ascent_u())
                             * SPACE;
                     if top + shift - CLEARANCE < lyric_bottom
                         && bottom + shift + CLEARANCE > lyric_top
@@ -2969,7 +2969,7 @@ pub(crate) fn resolve(
                 geometry[row].lyric_baselines_u[staff] = geometry[row].lyric_baselines_u[staff]
                     .max(
                         (y + metrics.bottom_mm - bottoms[row][staff] + CLEARANCE) / SPACE
-                            + crate::render::print_lyric_font_size_u(),
+                            + crate::render::print_lyric_ascent_u(),
                     );
             }
             if (y - original_y).abs() > 0.001 || shift_x.abs() > 0.001 {

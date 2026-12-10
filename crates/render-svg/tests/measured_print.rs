@@ -8209,6 +8209,80 @@ fn a_staccato_under_a_low_note_stays_above_its_syllable() {
 }
 
 #[test]
+fn two_verses_under_stems_sit_close_without_touching() {
+    // Franz, "Und die Rosen, die prangen": each verse line was set a whole font
+    // size below the stem tips and 2.9 spaces below the line above, so a
+    // three-system page held two systems and the song took three pages where
+    // Verovio took two. The words now start at their tallest letters and the
+    // verses sit 2.5 spaces apart, still clear of the stems and of each other.
+    let note = |verse1: &str, verse2: &str| {
+        format!(
+            r#"<note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><stem>down</stem><lyric number="1"><syllabic>single</syllabic><text>{verse1}</text></lyric><lyric number="2"><syllabic>single</syllabic><text>{verse2}</text></lyric></note>"#
+        )
+    };
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}{}{}{}</measure></part></score-partwise>"#,
+        note("Und", "And"),
+        note("die", "the"),
+        note("Lust", "joy"),
+        note("blüht", "grows"),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let space = 1.8 * 4.0;
+    let boxes = |class: &str| -> Vec<(f32, f32, f32, f32)> {
+        doc.descendants()
+            .filter(|n| n.attribute("class") == Some(class))
+            .map(outlined_text_box)
+            .collect()
+    };
+    let baselines = |class: &str| -> Vec<f32> {
+        doc.descendants()
+            .filter(|n| n.attribute("class") == Some(class))
+            .map(outlined_text_baseline)
+            .collect()
+    };
+    let (first, second) = (baselines("acorde-lyric"), baselines("acorde-lyric-verse"));
+    assert_eq!((first.len(), second.len()), (4, 4), "{first:?} {second:?}");
+    let spacing = (second[0] - first[0]) / space;
+    assert!(
+        (spacing - 2.5).abs() < 0.05,
+        "verse 2 sits {spacing} spaces below verse 1"
+    );
+    let stem_tips = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-stem"))
+        .map(|n| {
+            n.attribute("y1")
+                .unwrap()
+                .parse::<f32>()
+                .unwrap()
+                .max(n.attribute("y2").unwrap().parse::<f32>().unwrap())
+                + translated_y(n)
+        })
+        .fold(f32::MIN, f32::max);
+    let staff_bottom = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse::<f32>().unwrap() + translated_y(n))
+        .fold(f32::MIN, f32::max);
+    assert!(
+        (first[0] - staff_bottom) / space < 4.0,
+        "verse 1 sits {} spaces under the staff",
+        (first[0] - staff_bottom) / space
+    );
+    let (upper, lower) = (boxes("acorde-lyric"), boxes("acorde-lyric-verse"));
+    for (a, b) in upper.iter().zip(&lower) {
+        assert!(
+            a.2 > stem_tips,
+            "{a:?} reaches the stem tips at {stem_tips}"
+        );
+        assert!(a.3 < b.2, "verse lines touch: {a:?} {b:?}");
+    }
+}
+
+#[test]
 fn an_unstopped_ending_closes_at_its_repeat_and_a_hidden_one_is_not_drawn() {
     // Grandval, "Les clochettes": a first ending with no stop ran over every
     // later system to the end of the song, and a second ending marked
