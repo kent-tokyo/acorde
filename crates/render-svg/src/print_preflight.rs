@@ -517,6 +517,16 @@ pub(crate) fn resolve(
                 &bottoms,
                 (row, staff, left, right, top, bottom),
             );
+            // A mark under a note sits between it and the words: the lyric line
+            // goes below it (Mahler, "Gieng heut morgen", bar 2: a staccato under
+            // a low A was pushed beneath its syllable, away from the note).
+            if top > bottoms[row][staff] && lyric_verses[row][staff] > 0 {
+                geometry[row].lyric_baselines_u[staff] = geometry[row].lyric_baselines_u[staff]
+                    .max(
+                        (bottom - bottoms[row][staff] + CLEARANCE) / SPACE
+                            + crate::render::print_lyric_font_size_u(),
+                    );
+            }
         }
         for beam in doc
             .descendants()

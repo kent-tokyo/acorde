@@ -80,6 +80,10 @@
   against Verovio's 60, but two inputs took more pages than Verovio. A slur
   continued on the next system no longer bows over its own first note's stem,
   which had raised it up to fourteen spaces (v83 print holdout).
+- Print parity: the v84 holdout cohort (24 inputs) failed gate 3: 80 pages
+  against Verovio's 85, but a staccato under a low note was pushed beneath its
+  syllable. A mark under a note now stays at the note and the lyric line moves
+  down past it (v84 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

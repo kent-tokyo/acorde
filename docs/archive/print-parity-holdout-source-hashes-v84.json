@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "1cb36bb3d13f64404e42725deb48818912cf912b6a30fe7a9163e7d6caf3b6ed",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "op42_02",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/rachmaninoff_piano/a73f3246a764215863000357c81309b210a43f15/MS3/op42_02.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bebeb232a4660a8714ef547745312e55c4fac5e6",
+      "sha256": "614ac734980423d9ae82e24081df722d9e80ab93c24d48518b123acd67df6d17",
+      "bytes": 223654,
+      "local_path": "piano/op42_02.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op42_09",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/rachmaninoff_piano/a73f3246a764215863000357c81309b210a43f15/MS3/op42_09.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1b9cf67ab61fbdfb4731dd2ffe1af96e0c9fbf4e",
+      "sha256": "923b7d36980405886518ca880a49d7ddc46ee090bf0884f882975d66db91a947",
+      "bytes": 146900,
+      "local_path": "piano/op42_09.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op71n07",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op71n07.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "933ac8e5108c985d7627be05d5881f57a46cd9cc",
+      "sha256": "8c97b5ef8bf1ced97fa4a4bde5b672afa0553c9969a672b28b863c9eea5bad13",
+      "bytes": 227294,
+      "local_path": "piano/op71n07.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op71n01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op71n01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0f68e7bc32c639048ac69073eba0ada5136255d9",
+      "sha256": "14f8940120a8015426151b36be8e189f4e57397418eb551da067632c49459a3f",
+      "bytes": 369823,
+      "local_path": "piano/op71n01.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV806_07_Sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV806_07_Sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8664f704ba6b90f3fc6fcc46419c7ba0a9693db0",
+      "sha256": "d2b5d540b6e171095fa60039d7b8eb20241e193518193dc6c96449376b794250",
+      "bytes": 133021,
+      "local_path": "piano/BWV806_07_Sarabande.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV814_04_Gavotte",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV814_04_Gavotte.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8ceff56983421156cdf936362a6d49b90e621359",
+      "sha256": "f3d94771a5c83d2ba9d8e19b295e68b9438eb195700238fe22814dac544b6286",
+      "bytes": 116380,
+      "local_path": "piano/BWV814_04_Gavotte.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5071668",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/4_Ges%C3%A4nge%2C_Op.46/2_Magyarisch/lc5071668.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b6af6b03f90ee18b3e006b9896cd4a5f5bc525f0",
+      "sha256": "f6fa6de40cdbebbd57d20ae11d05e8b25bb068fd2cb672432c058966fa75aedb",
+      "bytes": 9769,
+      "local_path": "vocal/lc5071668.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6994338",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mendelssohn%2C_Felix/6_Ges%C3%A4nge%2C_Op.86/4_Alln%C3%A4chtlich_im_Traume_seh%E2%80%99_ich_dich%2C_MWV_K_78/lc6994338.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "083c7ccfa5d9676268bdeaaa1dcf2742c91cd2e5",
+      "sha256": "024d7708ca86dd7f9324a48d858de95a56ecebb14ca4805c03dff3d7227043bf",
+      "bytes": 8006,
+      "local_path": "vocal/lc6994338.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6010916",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/M%C3%A9lodies_pour_piano_et_chant/16_L%E2%80%99opprim%C3%A9e/lc6010916.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "da8ff829bead7f2fb6caba063026f915661deabb",
+      "sha256": "996d1763d0c00583afacdb8671cd5b41fea51bd435c6232c01ff27477b481294",
+      "bytes": 15850,
+      "local_path": "vocal/lc6010916.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6207054",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kralik%2C_Mathilde/Jugend-Lieder/07_Die_verschwiegene_Nachtigall/lc6207054.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2a57010517f05d962c100e0a4324f185a739a5af",
+      "sha256": "da59cc72a160bb21c87fd233fa7c25260e2b35dde6f3a12fcdc439f2cd642f75",
+      "bytes": 17194,
+      "local_path": "vocal/lc6207054.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5626070",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faur%C3%A9%2C_Gabriel/Cinq_M%C3%A9lodies%2C_Op.58/2_En_sourdine/lc5626070.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8f23db5d1a3e5bd60cc29b25f5298e821e499005",
+      "sha256": "ef164841338c7b62297b73f47086cebe946673bd53e14dd39cbf9c972cff4d0e",
+      "bytes": 12663,
+      "local_path": "vocal/lc5626070.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5062159",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cornelius%2C_Peter/An_Bertha%2C_Op.15/3_In_der_Ferne/lc5062159.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a82e851dbebe68aaaea5aa0eb4e8b4d7cc0e21eb",
+      "sha256": "33446c87c7ebdaeaafdf02b00ef196d50eaa634a211dfaf3aefca13a868f0be1",
+      "bytes": 14521,
+      "local_path": "vocal/lc5062159.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq25820692",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq25820692.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e8c058b879dfdb7596527c03a620a5b7108bb3fc",
+      "sha256": "6dd34df971bae5056e177c78fe56dcd9425e80720b21c72e2c8bba204b69e376",
+      "bytes": 29469,
+      "local_path": "chamber/sq25820692.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc8708253",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/Marienlieder%2C_Op.22/2_Marias_Kirchgang/lc8708253.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1da4be99c8c5e0b8316d92ef0ddc051eec8cc253",
+      "sha256": "0b4a2cfb91063bc1f8a6b55443f960d7ace174882d52f3a411eb788a12666d50",
+      "bytes": 7432,
+      "local_path": "chamber/lc8708253.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6179275",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faisst%2C_Clara_Mathilda/5_Lieder%2C_Op.4/2_Auf_den_gr%C3%BCnen_Auen/lc6179275.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ad548d91aca0c4381899795e684422a99db39038",
+      "sha256": "9a3fae5a14906f431146ef43c82fd244cd25f4f59d21036a3472707e83cb677b",
+      "bytes": 12330,
+      "local_path": "chamber/lc6179275.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc30437000",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schoenberg%2C_Arnold/Das_Buch_der_h%C3%A4ngenden_G%C3%A4rten%2C_Op.15/6_Jedem_Werke_bin_ich_f%C3%BCrder_tot/lc30437000.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "cf0344ccdca0fa977dd6479f54c05bbc70a95e71",
+      "sha256": "efdaa04d74973ac9eea20c7b0d26f8a20136a31701ffee6aa7f424d443ba4c60",
+      "bytes": 12043,
+      "local_path": "chamber/lc30437000.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5060972",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Debussy%2C_Claude/Cinq_Po%C3%ABmes_de_Baudelaire/3_Le_Jet_d%E2%80%99Eau/lc5060972.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "af12cc483285df7310cbcaab413438587bac26e2",
+      "sha256": "901cf173b7089ad1ea41cfaaab3e55e1c64d6ae2543aec0a2207503cc0e67a8a",
+      "bytes": 27390,
+      "local_path": "chamber/lc5060972.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5834245",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mayer%2C_Emilie/2_Ges%C3%A4nge/2_Das_Schl%C3%BCsselloch_im_Herzen/lc5834245.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e7a366f43dbfffffd8efb0c24e07b9aa9ec2cb0c",
+      "sha256": "d6b9f94c832a6ef19fe6c653205c0bbfe4739a5330f8432d02e3433e179ea07b",
+      "bytes": 15189,
+      "local_path": "chamber/lc5834245.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq25601941",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq25601941.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0b1d2c1e490811c97e271b5d70e99afcde9e6cc9",
+      "sha256": "35525159efcb57ef2187cbd372d82319a74c20323d747c82e4e8673c8d988ec2",
+      "bytes": 27483,
+      "local_path": "part/sq25601941.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5121692",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Beethoven%2C_Ludwig_van/6_Lieder%2C_Op.48/5_Gottes_Macht_und_Vorsehung/lc5121692.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "10af76e6c80a91856b829592fdbb4cdd90c918b5",
+      "sha256": "de665a004f7c55d30bf648b2b5ad17ab3afff16713a960f9441dce8ddce5b0ad",
+      "bytes": 3630,
+      "local_path": "part/lc5121692.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5004771",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Chaminade%2C_C%C3%A9cile/_/Souhait/lc5004771.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ef4d810a9732a95ac2027c0d28d44ba0d2df7ba2",
+      "sha256": "9eb89aba3fc52bd301896a632a6dbe3bc79f69f78e562a7d49141e240bde173d",
+      "bytes": 13736,
+      "local_path": "part/lc5004771.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5026309",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mahler%2C_Gustav/Lieder_eines_fahrenden_Gesellen/2_Gieng_heut_morgen_%C3%BCbers_Feld/lc5026309.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "57d3f4ce7fdddb60b9f8220584b806a780409085",
+      "sha256": "619ca1a7f4dd4f55870ac643b50d387bad696a2279200115506b8cac924e51be",
+      "bytes": 20001,
+      "local_path": "part/lc5026309.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc7374512",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mendelssohn%2C_Felix/6_Duets%2C_Op.63/4_Herbstlied%2C_MWV_J_11/lc7374512.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "de0f515edec30ef79a3bbef52f981d1c305f32c9",
+      "sha256": "290b0e85d501e10c41f11a80a7fd2a751823f64cd8e373003438511a664fc974",
+      "bytes": 14821,
+      "local_path": "part/lc7374512.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5069048",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/9_Lieder_und_Ges%C3%A4nge%2C_Op.32/4_Der_Strom%2C_der_neben_mir_verrauschte/lc5069048.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "eb568088f549f2bca3537ce077b0315df4bed3ab",
+      "sha256": "ce3d3e6359cebd43784c676f062511997a6c05d954ed1b820e4025f18702c77e",
+      "bytes": 12322,
+      "local_path": "part/lc5069048.mxl"
+    }
+  ]
+}
