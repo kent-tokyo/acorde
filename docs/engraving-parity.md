@@ -11,8 +11,10 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v77, v78, v79, v80 and v81 failed their frozen runs and are
-now development data. The v81 cohort (24 inputs, 2026-12-10) was run once and failed gate 1. All 24 inputs rendered in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v77, v78, v79, v80, v81 and v82 failed their frozen runs and are
+now development data. The v82 cohort (24 inputs, 2026-12-10) was run once and failed gate 3. All 24 inputs rendered in
+81 pages against Verovio 6.4.1's 95, none took more pages than Verovio and the pitch audit was clean, but in Beethoven's
+Sonata no. 1/iv the bass staff's opening "p" was lifted through the resting treble staff and drawn over the tempo word. The v81 cohort (24 inputs, 2026-12-10) was run once and failed gate 1. All 24 inputs rendered in
 88 pages against Verovio 6.4.1's 111 and none took more pages than Verovio, but every accent was drawn as an upright caret
 rather than the horizontal ">" wedge, so it read as a marcato. The v80 cohort (24 inputs, 2026-12-10) was run once and failed gate 3. All 24 inputs rendered in
 59 pages against Verovio 6.4.1's 68, none took more pages than Verovio and the pitch audit was clean, but in the violin 2
@@ -33,8 +35,9 @@ The v76 selection was void and never run: every OpenScore Lieder collection had 
 6 vocal inputs and the fetch step refused it before any source was opened. From v77 one Lieder song is one work: songs
 no cohort selected are eligible even when their collection was used (kent, 2026-12-06), while collections opened before
 v20 stay excluded whole.
-See [the v81 protocol](../benchmarks/print/parity-holdout-protocol-v81.json) and
-[its evaluation](archive/print-parity-holdout-v81-evaluation.json); earlier failed runs are in
+See [the v82 protocol](../benchmarks/print/parity-holdout-protocol-v82.json) and
+[its evaluation](archive/print-parity-holdout-v82-evaluation.json); earlier failed runs are in
+[v81](archive/print-parity-holdout-v81-evaluation.json),
 [v80](archive/print-parity-holdout-v80-evaluation.json),
 [v79](archive/print-parity-holdout-v79-evaluation.json),
 [v78](archive/print-parity-holdout-v78-evaluation.json),
