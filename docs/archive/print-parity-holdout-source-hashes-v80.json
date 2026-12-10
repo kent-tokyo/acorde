@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "84a91b9e754404377f6bc98ab5244db1187a09c57a481a2bdd6a1f8eba3b68eb",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "wa01op05no1b_Tempo_di_Minuetto",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa01op05no1b_Tempo_di_Minuetto.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "dae3d3946bcf33907f580e672847d561814402fe",
+      "sha256": "1d48b6ec02dfc600806e7e80c0efdd6a79dfb2ba867efef89b52186708c88d12",
+      "bytes": 227577,
+      "local_path": "piano/wa01op05no1b_Tempo_di_Minuetto.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wa11op17no5a_Allegro",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/jc_bach_sonatas/ac9fd07905eb62c3d8cfbd96811491170a216232/MS3/wa11op17no5a_Allegro.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "3b057866f64f100e530a98bd71e5c9ed7a1b589f",
+      "sha256": "089563d59f483d39edeb17613a9af0ede85289d6ae4973d3a2b6f0b0e48ab0f0",
+      "bytes": 461866,
+      "local_path": "piano/wa11op17no5a_Allegro.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op42_15",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/rachmaninoff_piano/a73f3246a764215863000357c81309b210a43f15/MS3/op42_15.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "88f8e96a5e36a20ff15a9c6cb311e335a89a9ccd",
+      "sha256": "6309b12706c231c5817972be6d0087ef3d95fa56351e82aee8e81fddc8da2f09",
+      "bytes": 203315,
+      "local_path": "piano/op42_15.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op42_08",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/rachmaninoff_piano/a73f3246a764215863000357c81309b210a43f15/MS3/op42_08.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6446ffa113bcc4c149511e902f5b1e654dce1ca2",
+      "sha256": "da45da812b36da649a8246c371de393810fe58c30659d20cafb902b1ceca34f8",
+      "bytes": 146682,
+      "local_path": "piano/op42_08.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "11-4",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/11-4.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5ea07c780b58508b24c33599a9593cfc75c5a88b",
+      "sha256": "09f29a0ceb506238b261385f14995ffbb9c1f3390760bcd0e7bb259a7ddf48a0",
+      "bytes": 1076614,
+      "local_path": "piano/11-4.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "20-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/20-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0ace9a32ee33aa6502210b96807e803c316b190a",
+      "sha256": "5b762c9433a345a742d2b590f55967ada601662d1f266f3ccd42360cdb8ec53e",
+      "bytes": 417356,
+      "local_path": "piano/20-2.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6434272",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Parry%2C_Hubert/3_Songs%2C_Op.12/1_The_Poet%E2%80%98s_Song/lc6434272.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "068a99213650260f2623975e973b27d78b579777",
+      "sha256": "775f6ab356827f026b7e115a51133199a4c427e51efe6f8b37eb439950672b62",
+      "bytes": 11110,
+      "local_path": "vocal/lc6434272.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc8707581",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/Marienlieder%2C_Op.22/1_Der_englische_Gruss/lc8707581.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2a45004138f1bcfdf07c7af651a6e05e6a5b17c8",
+      "sha256": "29d1103113ffeb761149a3e2a0d5641e6a7818b96f84586ea1c0143df485e9a7",
+      "bytes": 15580,
+      "local_path": "vocal/lc8707581.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6150402",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/6_Lieder%2C_Op.7/2_Wunsch/lc6150402.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "041108505b16ab373ff20fb03927d3fb451756d5",
+      "sha256": "40eac9c1345e7f142497a40bb0aa25f32888dfe1232ea7dc0c4b45387c129472",
+      "bytes": 10919,
+      "local_path": "vocal/lc6150402.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6160298",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Zumsteeg%2C_Emilie/6_Lieder%2C_Op.4/2_Morgenfreude/lc6160298.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "47a509bcab1558c61f7c4cbe97da4e5c12d920f3",
+      "sha256": "2332670298d4a3bfd9ae362f1bae0213e80a4bb073d28db87033965bf69398fd",
+      "bytes": 6520,
+      "local_path": "vocal/lc6160298.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6214845",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Butterworth%2C_George/6_Songs_from_A_Shropshire_Lad/3_Look_not_in_my_eyes/lc6214845.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "490c55d1d29c3ca15721e07e626819e07c99f807",
+      "sha256": "e53e0ba32c28cb80b283443f3a22c2c6709a07d8d732a94592856894c590b595",
+      "bytes": 9581,
+      "local_path": "vocal/lc6214845.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5062139",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cornelius%2C_Peter/Liebeslieder%2C_Op.4/2_Komm%2C_wir_wandeln_zusammen/lc5062139.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6b02e1500aeb096c75c86fa6cf014d59e2351c93",
+      "sha256": "398db4ca58b7993671caaca4e4c5c0c03272d7cf72adfd7d41c4c5dd42ba3639",
+      "bytes": 13354,
+      "local_path": "vocal/lc5062139.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "122_Ist_Gott_mein_Schild_und_Helfersmann",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/122%20Ist%20Gott%20mein%20Schild%20und%20Helfersmann.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "81a9fa3f7bcbca61221bacb1b64a15dd33603639",
+      "sha256": "509b69136c8d8c95e210cd63597192b78f14331d8a186722009e1d6c377e6645",
+      "bytes": 70077,
+      "local_path": "chamber/122_Ist_Gott_mein_Schild_und_Helfersmann.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "064_Was_Gott_tut__das_ist_wohlgetan",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/064%20Was%20Gott%20tut%2C%20das%20ist%20wohlgetan.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "fbb6fb089f8c758f770ac7476b0e5542b544298f",
+      "sha256": "61f326237332b95b8510f2b1bb65c46597a485ce5dc747e8d93a8501bfd4e339",
+      "bytes": 47247,
+      "local_path": "chamber/064_Was_Gott_tut__das_ist_wohlgetan.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "033_Erbarm_dich_mein__o_Herre_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/033%20Erbarm%20dich%20mein%2C%20o%20Herre%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9e41ede8eecc6f815f8008a6de08757e5f256387",
+      "sha256": "fdef1bfa6b0238ae45c1449651b9c1a482218d08408397da7e7b17af796817b5",
+      "bytes": 71090,
+      "local_path": "chamber/033_Erbarm_dich_mein__o_Herre_Gott.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "078_Herzliebster_Jesu__was_hast_du_verbrochen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/078%20Herzliebster%20Jesu%2C%20was%20hast%20du%20verbrochen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "fd14d88e886b4a43dc65832b94f6d9c3a5d38d1f",
+      "sha256": "9c92640a52760b73cfb91ec54a48953e7817eeeb2b1108376cc4e298fc683318",
+      "bytes": 45486,
+      "local_path": "chamber/078_Herzliebster_Jesu__was_hast_du_verbrochen.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "121_Werde_munter__mein_Gem_te",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/121%20Werde%20munter%2C%20mein%20Gem%C3%BCte.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "97acf0bb2241694808d7355a043d56bdc494642b",
+      "sha256": "ef7f573ab9b325e0b1e8387d002d84c3770c4b6dd24c441370e84bdf9f29aac3",
+      "bytes": 68459,
+      "local_path": "chamber/121_Werde_munter__mein_Gem_te.mscx"
+    },
+    {
+      "group": "chamber",
+      "id": "167_Herr_Gott__dich_loben_wir_alle",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/167%20Herr%20Gott%2C%20dich%20loben%20wir%20alle.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a618d53369e4f8508c9bbf37b6fed617031485e1",
+      "sha256": "0d325bd38524f749d5cf5b737c99d1e85f16463f981b7a87e095a6298d6c01f0",
+      "bytes": 44293,
+      "local_path": "chamber/167_Herr_Gott__dich_loben_wir_alle.mscx"
+    },
+    {
+      "group": "part",
+      "id": "336_O_Gott__du_frommer_Gott",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/336%20O%20Gott%2C%20du%20frommer%20Gott.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9783716cea82f2feb2fa98da915e23f2aa638fc2",
+      "sha256": "82fd023e341a88112b7dc3012eace21bd3bf593d8719a1db7baa05f250ce6fe9",
+      "bytes": 64159,
+      "local_path": "part/336_O_Gott__du_frommer_Gott.mscx"
+    },
+    {
+      "group": "part",
+      "id": "123_Helft_mir_Gottes_G_te_preisen",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_chorales/b8169ca06d9e183c59f317cce3b3b1e369f70d78/MS3/123%20Helft%20mir%20Gottes%20G%C3%BCte%20preisen.mscx",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0e7c8c5f631f9a7f00af811e40c4651cab9b8b0b",
+      "sha256": "a55279315968cc9e48627359b3de33a2876bde89e427443144338947bad68b5e",
+      "bytes": 55848,
+      "local_path": "part/123_Helft_mir_Gottes_G_te_preisen.mscx"
+    },
+    {
+      "group": "part",
+      "id": "sq26040274",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq26040274.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8277aab18764a6c4eb9cf22f13cfcd38b938a35c",
+      "sha256": "b6295d7fbc394d4b1e6908c6704b4f224874836f944b369680087123a03c91d3",
+      "bytes": 21804,
+      "local_path": "part/sq26040274.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq7095930",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_G_minor%2C_Op.14/sq7095930.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7dbbe53905375f8b3011497e3558302d7c488dbc",
+      "sha256": "6cde6525ed6e5cf67c386b1168cf138b7de2bdf376d4330c7db24bf11fda35f4",
+      "bytes": 79560,
+      "local_path": "part/sq7095930.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq7070781",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major%2C_K.464_%28Op._10%2C_No._5%29/sq7070781.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c2a9a8145f383de44d9c552b849005e979f136bd",
+      "sha256": "40deb66d70b8fc68cbaf9159f44e4290104f500a19fc08cf14d4eac6d516d80e",
+      "bytes": 21934,
+      "local_path": "part/sq7070781.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5987963",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hensel%2C_Fanny/6_Lieder%2C_Op.7/5_Bitte/lc5987963.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7ce9722cdf0f9a71b8e45b3ea498c46c8f189f25",
+      "sha256": "a303c8f5a7375df5cea275347204d7dc2021568ae22930a0ca03d0eaa82fde59",
+      "bytes": 4680,
+      "local_path": "part/lc5987963.mxl"
+    }
+  ]
+}
