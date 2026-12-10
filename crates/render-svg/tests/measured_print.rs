@@ -7821,3 +7821,105 @@ fn cross_staff_tie_does_not_widen_the_gap_it_spans() {
         "the tie widened the staff gap from {plain} to {tied}"
     );
 }
+
+#[test]
+fn cross_staff_notes_read_the_target_staffs_new_clef() {
+    // The lower staff turns to bass clef in bar 2; the upper staff's voice crosses
+    // to it there, so B3, E3 and D3 sit just above and inside the bass staff.
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>G</sign><line>2</line></clef></attributes><note><rest/><duration>12</duration><voice>1</voice><staff>1</staff></note><backup><duration>12</duration></backup><note><rest/><duration>12</duration><voice>5</voice><staff>2</staff></note></measure><measure number="2"><note><rest/><duration>12</duration><voice>1</voice><staff>1</staff></note><backup><duration>12</duration></backup><note><pitch><step>G</step><octave>5</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">begin</beam><beam number="2">begin</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">end</beam></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">begin</beam></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">end</beam></note><attributes><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>B</step><octave>3</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>up</stem><staff>2</staff><beam number="1">continue</beam><beam number="2">begin</beam></note><note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>up</stem><staff>2</staff><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>D</step><octave>3</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>up</stem><staff>2</staff><beam number="1">end</beam><beam number="2">end</beam></note><note><rest/><duration>3</duration><voice>5</voice><staff>2</staff></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lower: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff"))
+        .nth(1)
+        .unwrap()
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse::<f32>().unwrap() + translated_y(n))
+        .collect();
+    let (top, bottom) = (
+        lower.iter().copied().fold(f32::INFINITY, f32::min),
+        lower.iter().copied().fold(f32::NEG_INFINITY, f32::max),
+    );
+    let space = (bottom - top) / 4.0;
+    let head = |index: usize| -> f32 {
+        let note = doc
+            .descendants()
+            .find(|n| n.attribute("data-note-addr") == Some(&format!("0:0:1:1:{index}")))
+            .unwrap();
+        let head = note
+            .descendants()
+            .find(|n| n.attribute("class") == Some("acorde-notehead"))
+            .unwrap();
+        head.attribute("cy").unwrap().parse::<f32>().unwrap() + translated_y(head)
+    };
+    for (index, expected) in [
+        (6, top - 0.5 * space),
+        (7, top + 1.5 * space),
+        (8, top + 2.0 * space),
+    ] {
+        let y = head(index);
+        assert!(
+            (y - expected).abs() < 0.3 * space,
+            "note {index} drawn at {y}, expected {expected} on the bass staff {top}-{bottom}"
+        );
+    }
+}
+
+#[test]
+fn cross_staff_notes_after_a_mid_bar_clef_read_it_and_follow_it() {
+    // The lower staff holds a dotted quarter of its own in treble clef, then turns to bass
+    // clef at beat 1.5, where the upper staff's voice crosses to it: B3 sits just above the
+    // bass staff, and the small clef stands before it.
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>G</sign><line>2</line></clef></attributes><note><rest/><duration>12</duration><voice>1</voice><staff>1</staff></note><backup><duration>12</duration></backup><note><rest/><duration>12</duration><voice>5</voice><staff>2</staff></note></measure><measure number="2"><note><rest/><duration>12</duration><voice>1</voice><staff>1</staff></note><backup><duration>12</duration></backup><note><pitch><step>G</step><octave>4</octave></pitch><duration>6</duration><voice>2</voice><type>quarter</type><dot/><stem>down</stem><staff>2</staff></note><forward><duration>6</duration><voice>2</voice><staff>2</staff></forward><backup><duration>12</duration></backup><note><pitch><step>G</step><octave>5</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">begin</beam><beam number="2">begin</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">end</beam></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">begin</beam></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">end</beam></note><attributes><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>B</step><octave>3</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>up</stem><staff>2</staff><beam number="1">continue</beam><beam number="2">begin</beam></note><note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>up</stem><staff>2</staff><beam number="1">continue</beam><beam number="2">continue</beam></note><note><pitch><step>D</step><octave>3</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>up</stem><staff>2</staff><beam number="1">end</beam><beam number="2">end</beam></note><note><rest/><duration>3</duration><voice>5</voice><staff>2</staff></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lower: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff"))
+        .nth(1)
+        .unwrap()
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-staff-line"))
+        .map(|n| n.attribute("y1").unwrap().parse::<f32>().unwrap() + translated_y(n))
+        .collect();
+    let top = lower.iter().copied().fold(f32::INFINITY, f32::min);
+    let space = (lower.iter().copied().fold(f32::NEG_INFINITY, f32::max) - top) / 4.0;
+    let note = doc
+        .descendants()
+        .find(|n| n.attribute("data-note-addr") == Some("0:0:1:1:6"))
+        .unwrap();
+    let head = note
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-notehead"))
+        .unwrap();
+    let y = head.attribute("cy").unwrap().parse::<f32>().unwrap() + translated_y(head);
+    let x = head.attribute("cx").unwrap().parse::<f32>().unwrap() + translated_x(head);
+    assert!(
+        (y - (top - 0.5 * space)).abs() < 0.3 * space,
+        "B3 drawn at {y}, the bass staff's top line is {top}"
+    );
+    let clef = doc
+        .descendants()
+        .find(|n| {
+            n.attribute("class")
+                .is_some_and(|c| c.contains("acorde-mid-clef"))
+        })
+        .unwrap();
+    let clef_x: f32 = clef
+        .attribute("transform")
+        .unwrap()
+        .trim_start_matches("translate(")
+        .split_whitespace()
+        .next()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!(
+        clef_x + translated_x(clef.parent().unwrap()) < x - space,
+        "the mid-bar clef at {clef_x} does not stand before B3 at {x}"
+    );
+}
