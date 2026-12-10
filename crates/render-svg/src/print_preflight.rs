@@ -901,16 +901,21 @@ pub(crate) fn resolve(
             // A tie over a high note or under a low one stands outside its
             // staff like the note it joins: the gap to a neighbouring staff
             // and that staff's lyrics must clear it too.
-            let middle = (p[1] + p[7]) / 2.0;
-            let staff = tops[row]
-                .iter()
-                .enumerate()
-                .min_by(|(_, a), (_, b)| {
-                    (*a + 2.0 * SPACE - middle)
-                        .abs()
-                        .total_cmp(&(*b + 2.0 * SPACE - middle).abs())
-                })
-                .map(|(i, _)| i);
+            let nearest = |y: f32| {
+                tops[row]
+                    .iter()
+                    .enumerate()
+                    .min_by(|(_, a), (_, b)| {
+                        (*a + 2.0 * SPACE - y)
+                            .abs()
+                            .total_cmp(&(*b + 2.0 * SPACE - y).abs())
+                    })
+                    .map(|(i, _)| i)
+            };
+            // A tie from a cross-staff note to the next staff crosses the gap
+            // between them and moves with both: reserving it on one side would
+            // widen the gap it spans, which widens it again.
+            let staff = nearest((p[1] + p[7]) / 2.0).filter(|_| nearest(p[1]) == nearest(p[7]));
             for segment in 0..32 {
                 let (x, y) = point(segment as f32 / 32.0);
                 let (a, b) = point((segment + 1) as f32 / 32.0);

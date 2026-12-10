@@ -57,6 +57,11 @@
   (`labelBeatDepth`; 53,853 of 53,853 offsets). `contiguous_segments` and
   `find_segments` port music21's `search.serial` segment searcher and its six
   row matchers (5,280 of 5,280 searches).
+- Print parity: the v78 holdout cohort (24 inputs) failed gate 3: 100 pages
+  against Verovio's 118, but a tie from a cross-staff note to the next staff
+  widened the gap between the two staves it spans. Such a tie no longer
+  reserves room on either staff (v78 print holdout). The v79 cohort is
+  reserved.
 - Print parity: the v77 holdout cohort (24 inputs) failed gate 3: 59 pages
   against Verovio 6.4.1's 73 with no input over Verovio, but a song lost its
   dedication.
