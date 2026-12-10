@@ -95,6 +95,10 @@
   lines in measured print now clear stems and marks from their tallest letters
   (0.75 em) instead of a whole font size, and verses sit 2.5 spaces apart
   instead of 2.9 (v86 print holdout).
+- Print parity: the v87 holdout cohort (24 inputs) failed gate 1: 78 pages
+  against Verovio's 95, but breath marks were drawn as a thin slanting stroke
+  over the note. A breath mark is now a filled comma above the staff after its
+  note (v87 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

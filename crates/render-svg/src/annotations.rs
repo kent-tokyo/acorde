@@ -453,7 +453,14 @@ pub(crate) fn render_measure_semantic_annotations(
                         continue;
                     }
                     let stack = articulation_idx as f32 * 0.9 * space;
-                    let (above, y) = if articulation_at_notehead(articulation) {
+                    // A breath mark is a comma over the staff after the note, where the
+                    // breath is taken, not a mark over the notehead.
+                    let breath = matches!(articulation, Articulation::BreathMark);
+                    let note_x = x;
+                    let x = if breath { x + 1.3 * space } else { x };
+                    let (above, y) = if breath {
+                        (true, (band.top_y - 1.0 * space).min(note_top - space))
+                    } else if articulation_at_notehead(articulation) {
                         // Opposite the stem, just past the notehead.
                         if stem_up {
                             (false, anchor_y + 1.1 * space + stack)
@@ -484,7 +491,7 @@ pub(crate) fn render_measure_semantic_annotations(
                             measure_idx,
                             voice_idx,
                             note_idx,
-                            x,
+                            note_x,
                             note_points,
                             stem_tips,
                             band.top_y,
