@@ -1587,21 +1587,46 @@ pub(crate) fn build_svg_with_metadata_placement(
                         body.push_str("</g>");
                     }
                     let clef = &row_clefs[si_idx];
-                    // Where this part's other staves sit, for notes written across to them.
-                    let mut cross_frames: HashMap<usize, (i32, f32)> = HashMap::new();
+                    // Where this part's other staves sit, for notes written across to them,
+                    // and the clefs those notes read there: the staff's clef at this bar's
+                    // start, then its changes inside the bar. `row_clefs` cannot say: a
+                    // staff drawn later has not applied this bar's clef change yet, and one
+                    // drawn earlier has already moved on to its last mid-bar clef.
+                    let mut cross_frames: HashMap<usize, CrossFrame> = HashMap::new();
                     for (other_idx, &(other_pi, other_si)) in staff_refs.iter().enumerate() {
+                        let other_measure = score.parts[other_pi].staves[other_si]
+                            .measures
+                            .get(measure_idx);
+                        let other_clef = other_measure
+                            .and_then(|m| m.clef.as_ref())
+                            .filter(|_| col > 0)
+                            .unwrap_or(&saved_clefs[other_idx]);
                         if other_pi == pi
                             && other_si != si
                             && row_staff_visible[other_idx]
-                            && let Ok(bottom_line) =
-                                geometry::clef_bottom_line(&row_clefs[other_idx])
+                            && let Ok(bottom_line) = geometry::clef_bottom_line(other_clef)
                         {
+                            let changes = other_measure
+                                .map(|m| {
+                                    m.mid_clefs
+                                        .iter()
+                                        .filter_map(|change| {
+                                            Some((
+                                                change.offset.beats()?,
+                                                geometry::clef_bottom_line(&change.clef).ok()?,
+                                            ))
+                                        })
+                                        .collect()
+                                })
+                                .unwrap_or_default();
                             cross_frames.insert(
                                 other_si,
-                                (
+                                CrossFrame {
                                     bottom_line,
-                                    staff_y[other_idx] + staff_heights_u[other_idx] * space,
-                                ),
+                                    changes,
+                                    bottom_y: staff_y[other_idx]
+                                        + staff_heights_u[other_idx] * space,
+                                },
                             );
                         }
                     }
@@ -5219,7 +5244,7 @@ fn render_measure(
     bottom_y: f32,
     width: f32,
     clef_lead_u: f32,
-    cross_frames: &HashMap<usize, (i32, f32)>,
+    cross_frames: &HashMap<usize, CrossFrame>,
     space: f32,
     lyric_font_size_u: f32,
     lyric_char_width_u: f32,
@@ -5503,31 +5528,47 @@ fn render_measure(
             )?;
         }
         for (offset, change) in &mid_clefs {
-            // Right-align the small clef just clear of the first note at or after the change
-            // (and its accidentals); without such a note, at the change's own position.
-            let host = measure
-                .voices
-                .iter()
-                .enumerate()
-                .find_map(|(voice_idx, voice)| {
+            // Right-align the small clef just clear of the first note drawn on this staff at
+            // or after the change (and its accidentals), whether its own or one another staff
+            // of the part writes across to it; without such a note, at the change's own position.
+            let mut host: Option<(f64, f32)> = None;
+            for (source, source_staff) in score.parts[part].staves.iter().enumerate() {
+                let Some(source_measure) = source_staff.measures.get(measure_idx) else {
+                    continue;
+                };
+                for (voice_idx, voice) in source_measure.voices.iter().enumerate() {
                     let mut beat = 0.0;
                     for (note_idx, note) in voice.iter().enumerate() {
-                        if beat >= offset - 1e-9 {
-                            return Some((voice_idx, note_idx, note));
-                        }
+                        let onset = beat;
                         beat += note.beats();
+                        let drawn_on = note
+                            .cross_staff
+                            .as_ref()
+                            .map_or(source, |cross| cross.target_staff);
+                        if onset < offset - 1e-9 || (source != staff && drawn_on != staff) {
+                            continue;
+                        }
+                        if source == staff && drawn_on != staff {
+                            continue;
+                        }
+                        let Some(point) =
+                            note_points.get(&(part, source, measure_idx, voice_idx, note_idx))
+                        else {
+                            break;
+                        };
+                        let x = point.0
+                            - (glyphs::NOTEHEAD_RX_U + 0.25 + accidental_footprint_u(note)) * space;
+                        if host
+                            .is_none_or(|(b, hx)| onset < b - 1e-9 || (onset < b + 1e-9 && x < hx))
+                        {
+                            host = Some((onset, x));
+                        }
+                        break;
                     }
-                    None
-                });
+                }
+            }
             let right_x = host
-                .and_then(|(voice_idx, note_idx, note)| {
-                    let point =
-                        note_points.get(&(part, staff, measure_idx, voice_idx, note_idx))?;
-                    Some(
-                        point.0
-                            - (glyphs::NOTEHEAD_RX_U + 0.25 + accidental_footprint_u(note)) * space,
-                    )
-                })
+                .map(|(_, x)| x)
                 .unwrap_or_else(|| clef_gap_layout.x(content_x0, content_w, total_beats, *offset));
             let mut glyph = String::new();
             let width = write_clef(&mut glyph, change, 0.0, bottom_y, space)?;
@@ -5545,21 +5586,28 @@ fn render_measure(
 
     let cross_bands = cross_frames
         .iter()
-        .map(|(&target, &(_, bottom))| {
-            (
-                target,
-                annotations::StaffBand {
-                    top_y: bottom - staff_height_u(score, part, target) * space,
-                    bottom_y: bottom,
-                    lyric_baseline_y: measured_print_active()
-                        .then(|| lyric_baselines.get(&(part, target, row_idx)).copied())
-                        .flatten(),
-                    lyric_above_baseline_y: measured_print_active()
-                        .then(|| upper_lyric_baselines.get(&(part, target, row_idx)).copied())
-                        .flatten(),
+        .map(
+            |(
+                &target,
+                &CrossFrame {
+                    bottom_y: bottom, ..
                 },
-            )
-        })
+            )| {
+                (
+                    target,
+                    annotations::StaffBand {
+                        top_y: bottom - staff_height_u(score, part, target) * space,
+                        bottom_y: bottom,
+                        lyric_baseline_y: measured_print_active()
+                            .then(|| lyric_baselines.get(&(part, target, row_idx)).copied())
+                            .flatten(),
+                        lyric_above_baseline_y: measured_print_active()
+                            .then(|| upper_lyric_baselines.get(&(part, target, row_idx)).copied())
+                            .flatten(),
+                    },
+                )
+            },
+        )
         .collect();
     let semantic_placements = annotations::render_measure_semantic_annotations(
         body,
@@ -5966,7 +6014,7 @@ fn render_measure_voice<'a>(
     clef_gaps: &ClefGaps<'_>,
     ottava_shifts: &HashMap<NoteKey, i32>,
     bottom_y: f32,
-    cross_frames: &HashMap<usize, (i32, f32)>,
+    cross_frames: &HashMap<usize, CrossFrame>,
     space: f32,
     interactive: bool,
     mandatory: &HashMap<AccKey, i8>,
@@ -6160,7 +6208,7 @@ fn render_measure_voice<'a>(
             }
             let stem_up = note.stem_up.unwrap_or(up);
             let (clef_bottom, staff_bottom) =
-                note_staff_frame(note, (own_bottoms[index], bottom_y), cross_frames);
+                note_staff_frame(notes, index, (own_bottoms[index], bottom_y), cross_frames);
             let far_pos = note
                 .pitches
                 .iter()
@@ -6249,7 +6297,7 @@ struct VoiceNotesRenderContext<'a> {
     clef: &'a Clef,
     own_bottoms: &'a [i32],
     bottom_y: f32,
-    cross_frames: &'a HashMap<usize, (i32, f32)>,
+    cross_frames: &'a HashMap<usize, CrossFrame>,
     space: f32,
     voice_stem_up: bool,
     beam_tips: &'a HashMap<usize, f32>,
@@ -6312,8 +6360,12 @@ fn render_measure_voice_notes(
         };
         let stem_up = note.stem_up.unwrap_or(*voice_stem_up);
         // A cross-staff note is drawn on the staff it is written across to.
-        let (clef_bottom, bottom_y) =
-            note_staff_frame(note, (own_bottoms[note_idx], *bottom_y), cross_frames);
+        let (clef_bottom, bottom_y) = note_staff_frame(
+            notes,
+            note_idx,
+            (own_bottoms[note_idx], *bottom_y),
+            cross_frames,
+        );
         let (clef_bottom, bottom_y) = (&clef_bottom, &bottom_y);
         let point_y = note_anchor_y(note, *clef_bottom, stem_up, *bottom_y, *space, *tablature);
         note_points.insert(
@@ -7832,29 +7884,51 @@ fn render_lyric_extenders(
     }
 }
 
-/// Plan all beam groups for one voice and return both stem tips and SVG fragments.
-///
-/// Beam membership comes exclusively from `acorde-layout`; keeping this adapter separate from
-/// note emission prevents the renderer from accidentally re-inferring rhythmic grouping.
-#[allow(clippy::too_many_arguments)]
-/// The clef position and staff bottom a note is drawn against: its own staff's, or the
-/// target staff's for a cross-staff note whose target is shown in this system.
+/// Where a part's other staff sits in this system, for notes written across to it.
+pub(crate) struct CrossFrame {
+    /// Bottom-line position of the staff's clef at the bar's start.
+    bottom_line: i32,
+    /// Its clef changes inside the bar: (beat, bottom-line position), in order.
+    changes: Vec<(f64, i32)>,
+    bottom_y: f32,
+}
+
+/// The clef position and staff bottom `notes[index]` is drawn against: its own staff's, or
+/// the target staff's (in that staff's clef at the note's beat) for a cross-staff note whose
+/// target is shown in this system.
 fn note_staff_frame(
-    note: &Note,
+    notes: &[Note],
+    index: usize,
     own: (i32, f32),
-    cross_frames: &HashMap<usize, (i32, f32)>,
+    cross_frames: &HashMap<usize, CrossFrame>,
 ) -> (i32, f32) {
-    note.cross_staff
+    let Some(frame) = notes[index]
+        .cross_staff
         .as_ref()
         .and_then(|cross| cross_frames.get(&cross.target_staff))
-        .copied()
-        .unwrap_or(own)
+    else {
+        return own;
+    };
+    let mut bottom_line = frame.bottom_line;
+    if !frame.changes.is_empty() {
+        let beat: f64 = notes[..index].iter().map(Note::beats).sum();
+        for &(offset, line) in &frame.changes {
+            if offset <= beat + 1e-9 {
+                bottom_line = line;
+            }
+        }
+    }
+    (bottom_line, frame.bottom_y)
 }
 
 /// The least distance, in spaces, between the up-stem and down-stem heads of a kneed
 /// beam on one staff that leaves room for the beam and stems between them.
 const MIN_ONE_STAFF_KNEE_U: f32 = 3.0;
 
+/// Plan all beam groups for one voice and return both stem tips and SVG fragments.
+///
+/// Beam membership comes exclusively from `acorde-layout`; keeping this adapter separate from
+/// note emission prevents the renderer from accidentally re-inferring rhythmic grouping.
 #[allow(clippy::too_many_arguments)]
 fn plan_measure_beams(
     layout: &LayoutResult,
@@ -7867,7 +7941,7 @@ fn plan_measure_beams(
     up: bool,
     own_bottoms: &[i32],
     bottom_y: f32,
-    cross_frames: &HashMap<usize, (i32, f32)>,
+    cross_frames: &HashMap<usize, CrossFrame>,
     space: f32,
 ) -> BeamLayout {
     let mut beam_tips = HashMap::new();
@@ -7900,7 +7974,7 @@ fn plan_measure_beams(
             .iter()
             .map(|&i| {
                 let (clef_bottom, bottom_y) =
-                    note_staff_frame(&notes[i], (own_bottoms[i], bottom_y), cross_frames);
+                    note_staff_frame(notes, i, (own_bottoms[i], bottom_y), cross_frames);
                 note_beam_head_y(&notes[i], clef_bottom, group_stem_up, bottom_y, space)
                     + note_placement_offsets_u(&notes[i]).1 * space
             })
@@ -7909,7 +7983,7 @@ fn plan_measure_beams(
         // beam: upper-staff notes stem down, lower-staff notes up, to a beam between them.
         let frames: Vec<f32> = valid_indices
             .iter()
-            .map(|&i| note_staff_frame(&notes[i], (own_bottoms[i], bottom_y), cross_frames).1)
+            .map(|&i| note_staff_frame(notes, i, (own_bottoms[i], bottom_y), cross_frames).1)
             .collect();
         let top_frame = frames.iter().copied().fold(f32::INFINITY, f32::min);
         let spans_staves = frames.iter().any(|&frame| (frame - top_frame).abs() > 0.5);
@@ -7936,7 +8010,7 @@ fn plan_measure_beams(
                 .zip(&stem_ups)
                 .map(|(&i, &stem_up)| {
                     let (clef_bottom, bottom_y) =
-                        note_staff_frame(&notes[i], (own_bottoms[i], bottom_y), cross_frames);
+                        note_staff_frame(notes, i, (own_bottoms[i], bottom_y), cross_frames);
                     note_beam_head_y(&notes[i], clef_bottom, stem_up, bottom_y, space)
                         + note_placement_offsets_u(&notes[i]).1 * space
                 })
@@ -7991,7 +8065,7 @@ fn plan_measure_beams(
                 .zip(&stem_ups)
                 .map(|(&i, &stem_up)| {
                     let (clef_bottom, bottom_y) =
-                        note_staff_frame(&notes[i], (own_bottoms[i], bottom_y), cross_frames);
+                        note_staff_frame(notes, i, (own_bottoms[i], bottom_y), cross_frames);
                     note_beam_head_y(&notes[i], clef_bottom, stem_up, bottom_y, space)
                         + note_placement_offsets_u(&notes[i]).1 * space
                 })

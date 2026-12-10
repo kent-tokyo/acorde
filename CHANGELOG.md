@@ -57,6 +57,13 @@
   (`labelBeatDepth`; 53,853 of 53,853 offsets). `contiguous_segments` and
   `find_segments` port music21's `search.serial` segment searcher and its six
   row matchers (5,280 of 5,280 searches).
+- Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
+  against Verovio's 81, but notes crossing to a staff whose clef changes at
+  that bar were placed in the staff's previous clef. Cross-staff notes now
+  read the target staff's clef at their own beat, mid-bar changes included,
+  and a mid-bar clef stands before the first note drawn on its staff after
+  the change, including notes another staff writes across to it (v79 print
+  holdout).
 - Print parity: the v78 holdout cohort (24 inputs) failed gate 3: 100 pages
   against Verovio's 118, but a tie from a cross-staff note to the next staff
   widened the gap between the two staves it spans. Such a tie no longer
