@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "7819d7cda44b59a15f104064c1adf992bce49db643d12e85465debac5f5df1dd",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "BWV815_05_Air",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV815_05_Air.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "aafd2bd0160266cc3d15be60bf2e28ca34517c76",
+      "sha256": "2f8fa7302ffd24e90a26fcfc24ba3784139ef8bea48b79455d88399a585e0c60",
+      "bytes": 121462,
+      "local_path": "piano/BWV815_05_Air.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BWV814_03_Sarabande",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/9cd6d362ed8246ed8edfc425944862ed88ddf1a5/MS3/BWV814_03_Sarabande.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "46da40c5953045f226786282fdf3f7bc1170d130",
+      "sha256": "eefd7ad8e29db43c38877d566f2f0486e6ddf735860f0e515392f23b07c75300",
+      "bytes": 117290,
+      "local_path": "piano/BWV814_03_Sarabande.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "05-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/05-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "f9206454cd5e5e7701818b85b6fa5141df670381",
+      "sha256": "1864c03f5b6a79032500ef0cb1ab6707f341c50f36d20865f354092c4ee7566e",
+      "bytes": 629403,
+      "local_path": "piano/05-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "11-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/11-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ef5178807063847cb926e4c02b72bb0423cde909",
+      "sha256": "2d228452863e6aae3f0a03529b9464b4eea4e7d85c051f6bcb57b17fda74e728",
+      "bytes": 572402,
+      "local_path": "piano/11-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI60-2op06-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI60-2op06-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "324487d9d82cab40cd15687ba71437b5cc02e801",
+      "sha256": "6c880930c1f42409c1d88a68ed647291d0c4ec97c6efbdb21593651b630e281e",
+      "bytes": 313820,
+      "local_path": "piano/BI60-2op06-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI126-4op41-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI126-4op41-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "19bce441a33db6aebbc8d6ab25459065d6efc468",
+      "sha256": "07c7e29b6a22b98b257fc70f48f8c45aaa86f67556d9d78b045d443c5e446664",
+      "bytes": 356044,
+      "local_path": "piano/BI126-4op41-3.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5998497",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/M%C3%A9lodies_pour_piano_et_chant/06_R%C3%A9ponse_d%E2%80%99%C3%89ros/lc5998497.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ee481172208669fea2c581888b27fde07ef66fd1",
+      "sha256": "dc62b3a10ba80ccf45350ba500a11355ae9b4aa8fbcf85e8fdc9f23afb80defd",
+      "bytes": 19642,
+      "local_path": "vocal/lc5998497.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5069028",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/5_Poems%2C_Op.19/2_Scheiden_und_Meiden/lc5069028.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ef65b1e3408dabe1d722b01bba682b7a9566fda6",
+      "sha256": "cee38930a239fa3e13567cd86889a2a55570126d8f916d7c37820b357206f385",
+      "bytes": 4212,
+      "local_path": "vocal/lc5069028.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6243839",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/German%2C_Edward/3_Spring_Songs/3_My_Song_Is_of_the_Sturdy_North/lc6243839.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c504a0362ef79dd0d0ab18ac24697d3ee000966e",
+      "sha256": "29e5b7cc33b74c4f62b04ef91c4a4e4748b6c74abb89051defbc329fa64f5e4b",
+      "bytes": 16551,
+      "local_path": "vocal/lc6243839.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6990810",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Satie%2C_Erik/4_Petites_m%C3%A9lodies/3_Chanson/lc6990810.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f364cb4804686c62c9ac28ad508784ac80a2783f",
+      "sha256": "d5d7413c443a4d2b0c9123771c15950f8fab7d376147f718bdf1ce611a2f5d7d",
+      "bytes": 3923,
+      "local_path": "vocal/lc6990810.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5002062",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Reichardt%2C_Louise/6_Lieder_von_Novalis%2C_Op.4/4_Bergmannslied/lc5002062.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d03bfb36e3343627a8b9ba98ba2f1082470a8f3c",
+      "sha256": "2ef5077486ffbb85121ceceb361828a398bfb3de7c88414749b3731b47c68fed",
+      "bytes": 4773,
+      "local_path": "vocal/lc5002062.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc4982491",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.59/4_Lachen_und_Weinen/lc4982491.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e196b0309c7468f44d5e32140264a7021e961814",
+      "sha256": "85b46448450cae7c7ffb1f0557f5bed48402e7b111d049f81db0823ebef993d7",
+      "bytes": 10362,
+      "local_path": "vocal/lc4982491.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq7093885",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major%2C_K.464_%28Op._10%2C_No._5%29/sq7093885.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e954f97eef121613bbf3f25053dabaa5a5b9bad7",
+      "sha256": "59624603dbb9ba35d93f8be0754906b3504098b69c39e3346f6f172666e154bc",
+      "bytes": 51455,
+      "local_path": "chamber/sq7093885.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq24883141",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq24883141.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d84627ec8d750bfd2a8160f3e51b5010f48e250a",
+      "sha256": "593a05fcc0bfd519bbdb2f05effc1c47a24e8da4d62feed6c50aa701d99726a8",
+      "bytes": 18612,
+      "local_path": "chamber/sq24883141.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "sq7082029",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_G_minor%2C_Op.14/sq7082029.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3d6a20eaf5edd90c554bd8f69e4a229c6ef70f11",
+      "sha256": "7f8488788506e5429217c2aa14809de0b6a678ac616e9f658cbc8e1e196427a5",
+      "bytes": 38422,
+      "local_path": "chamber/sq7082029.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6130751",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/6_Gedichte%2C_Op.8/2_Rheinsage/lc6130751.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7d3484e3378126114035c59c8d10d14beaf770d9",
+      "sha256": "9070b88a91265d22912469b0be56b9dcc672c2cab30ab2aa0644c640dd38cf1c",
+      "bytes": 5816,
+      "local_path": "chamber/lc6130751.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6421659",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lehmann%2C_Liza/Bird_Songs/3_The_Yellowhammer/lc6421659.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "75e9b57ca802c9f2cfbc102e37179128a687beb5",
+      "sha256": "fd5449398bd74e466c8a1de88ad5bae8ae212305648ea71b6215d8d5609ea42f",
+      "bytes": 10747,
+      "local_path": "chamber/lc6421659.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6012390",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/2_Lieder%2C_Op.28/2_Herz%2C_mein_Herz%2C_so_schweig_auch_du%21/lc6012390.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "794fb4c3b9abba3cc0808f28b9fa0d457eb44af4",
+      "sha256": "fec126a2a5797aac43b1a0ac94226a4227f47b1d4677d5959a5ea7695de6e212",
+      "bytes": 18190,
+      "local_path": "chamber/lc6012390.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq26052757",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Dvo%C5%99%C3%A1k%2C_Anton%C3%ADn/Echo_of_Songs%2C_B.152/sq26052757.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b8d605020d0e151a4fe1bce6abb8b5ec2dfb0a5c",
+      "sha256": "aa9c22c8962d3ad2b6e1b47999a0ce753f4f457c951ec0029f0efc5a2a188960",
+      "bytes": 43355,
+      "local_path": "part/sq26052757.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq7075297",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mozart%2C_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major%2C_K.464_%28Op._10%2C_No._5%29/sq7075297.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a68c51544e646f61ce100ab258dc55cb471b71fe",
+      "sha256": "44fbd7d2587c940b8380756d331708cbde5d8fe242ac0b63acd94b07cca11b5e",
+      "bytes": 53580,
+      "local_path": "part/sq7075297.mxl"
+    },
+    {
+      "group": "part",
+      "id": "sq7236909",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/StringQuartets/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Mayer%2C_Emilie/String_Quartet_in_G_minor%2C_Op.14/sq7236909.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8752e460bbdeda340c2fe4a1d97eebe51560c1eb",
+      "sha256": "37981721c90e5d3dab4a52dabb534a6aca62c5e6360e600b7f540a7ae31661e2",
+      "bytes": 89270,
+      "local_path": "part/sq7236909.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5092612",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Reichardt%2C_Louise/6_Lieder_von_Novalis%2C_Op.4/5_Noch_ein_Bergmannslied/lc5092612.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f7754ce6fcea32222fe39387f158905e3d8ac819",
+      "sha256": "86c8dfe57e4e01294c7f0c69c850c01480b509c1d0cf629148fc7b1996469bf1",
+      "bytes": 2724,
+      "local_path": "part/lc5092612.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6001354",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/M%C3%A9lodies_pour_piano_et_chant/09_Journ%C3%A9e_fleurie/lc6001354.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b7ca0d958663c262aca50a8853573d9ecebfe232",
+      "sha256": "8f9b9057d66f304b638f5f15630e205123df91f9cadde51eabc8aa77505d1970",
+      "bytes": 16254,
+      "local_path": "part/lc6001354.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5060961",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Debussy%2C_Claude/Cinq_Po%C3%ABmes_de_Baudelaire/2_Harmonie_du_Soir/lc5060961.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6d67098a85be4600ecc3242e3015c56e6cdc0786",
+      "sha256": "e7596bacf7a0eede8448ea0f9f66d1b204cb36631e61aa0a47bae3496345e2e9",
+      "bytes": 20743,
+      "local_path": "part/lc5060961.mxl"
+    }
+  ]
+}

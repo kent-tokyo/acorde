@@ -14134,15 +14134,19 @@ pub(crate) fn render_articulation(
             );
         }
         acorde_core::Articulation::Accent => {
+            // A horizontal wedge opening to the left (">"), in the box the mark has
+            // always taken. It was drawn as an upright caret, which reads as a
+            // marcato (German, "My Song Is of the Sturdy North", v81 print holdout).
+            let centre = y + dir * 0.05 * space;
             let _ = write!(
                 body,
                 r#"<path class="acorde-articulation acorde-accent" d="M {},{} L {},{} L {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
                 f(x - 0.35 * space),
-                f(y + dir * 0.25 * space),
-                f(x),
-                f(y - dir * 0.15 * space),
+                f(centre - 0.2 * space),
                 f(x + 0.35 * space),
-                f(y + dir * 0.25 * space),
+                f(centre),
+                f(x - 0.35 * space),
+                f(centre + 0.2 * space),
                 f(0.09 * space)
             );
         }
@@ -15779,6 +15783,35 @@ mod tests {
             let mut svg = String::new();
             render_articulation(&mut svg, &mark, 100.0, 50.0, -1.0, 10.0);
             assert!(svg.is_empty(), "{mark:?} must be drawn by chord lines");
+        }
+    }
+
+    #[test]
+    fn an_accent_is_a_wedge_opening_to_the_left() {
+        // German, "My Song Is of the Sturdy North" (v81 print holdout): accents were
+        // drawn as upright carets, which read as marcato marks.
+        for dir in [-1.0, 1.0] {
+            let mut svg = String::new();
+            render_articulation(&mut svg, &Articulation::Accent, 100.0, 50.0, dir, 10.0);
+            let points: Vec<f32> = svg
+                .split("d=\"")
+                .nth(1)
+                .and_then(|d| d.split('"').next())
+                .expect("the accent is a path")
+                .split([' ', ','])
+                .filter_map(|v| v.parse().ok())
+                .collect();
+            let [x1, y1, x2, y2, x3, y3] = points[..] else {
+                panic!("the accent is not one wedge: {svg}");
+            };
+            assert!(
+                (x1 - x3).abs() < 1e-3 && x2 > x1 + 5.0,
+                "the accent's point must face right: {svg}"
+            );
+            assert!(
+                y1 < y2 && y2 < y3 && (y2 - (y1 + y3) / 2.0).abs() < 1e-3,
+                "the accent's arms must open evenly to the left: {svg}"
+            );
         }
     }
 
