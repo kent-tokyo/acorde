@@ -57,6 +57,10 @@
   (`labelBeatDepth`; 53,853 of 53,853 offsets). `contiguous_segments` and
   `find_segments` port music21's `search.serial` segment searcher and its six
   row matchers (5,280 of 5,280 searches).
+- Print parity: the v80 holdout cohort is reserved. The Bach chorales run
+  out, so chamber and part groups short of six take unused OpenScore string
+  quartet movements and then unused Lieder songs (the voice part for the part
+  group), by kent's choice on 2026-12-10.
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now
