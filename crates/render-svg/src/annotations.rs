@@ -486,7 +486,6 @@ pub(crate) fn render_measure_semantic_annotations(
                     } else {
                         y
                     };
-                    let at_notehead_above = above && articulation_at_notehead(articulation);
                     let stem_up = !above;
                     annotations.push(SemanticAnnotation::Articulation {
                         articulation,
@@ -513,7 +512,7 @@ pub(crate) fn render_measure_semantic_annotations(
                             // In print a mark at the notehead keeps its place over the
                             // note: a chord symbol or dynamic above moves clear of it, so
                             // text never comes between a staccato and its note.
-                            value.priority = if at_notehead_above
+                            value.priority = if articulation_at_notehead(articulation)
                                 && crate::render::measured_print_active()
                             {
                                 NOTEHEAD_ARTICULATION_PRIORITY

@@ -8151,3 +8151,59 @@ fn a_slur_continued_on_the_next_system_keeps_a_gentle_bow() {
         assert!(bow < 3.0 * 7.2, "the slur segment bows {bow} past its ends");
     }
 }
+
+#[test]
+fn a_staccato_under_a_low_note_stays_above_its_syllable() {
+    // Mahler, "Gieng heut morgen übers Feld", bar 2: the staccato under a low
+    // A collided with its syllable and was pushed beneath the lyric line, away
+    // from its note. The lyric line moves down past it instead.
+    let note = |step: &str, octave: u8, extra: &str, text: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><stem>up</stem>{extra}<lyric number="1"><syllabic>single</syllabic><text>{text}</text></lyric></note>"#
+        )
+    };
+    let staccato = "<notations><articulations><staccato/></articulations></notations>";
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>2</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}{}{}{}</measure></part></score-partwise>"#,
+        note("D", 4, staccato, "Gieng"),
+        note("A", 3, staccato, "heut"),
+        note("D", 4, staccato, "Mor"),
+        note("E", 4, staccato, "gen"),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lyric_tops: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-lyric"))
+        .map(outlined_text_baseline)
+        .collect();
+    assert_eq!(lyric_tops.len(), 4, "{lyric_tops:?}");
+    assert!(
+        lyric_tops.iter().all(|t| (t - lyric_tops[0]).abs() < 0.01),
+        "the syllables share one line: {lyric_tops:?}"
+    );
+    let lyric_tops: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-lyric"))
+        .map(|n| outlined_text_box(n).2)
+        .collect();
+    let marks: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("data-print-articulation") == Some("true"))
+        .map(|n| {
+            n.attribute("data-print-bottom")
+                .unwrap()
+                .parse::<f32>()
+                .unwrap()
+                + translated_y(n)
+        })
+        .collect();
+    assert_eq!(marks.len(), 4, "{marks:?}");
+    for bottom in marks {
+        assert!(
+            lyric_tops.iter().all(|&top| bottom < top),
+            "a staccato reaching {bottom} lies in or under the lyric line at {lyric_tops:?}"
+        );
+    }
+}
