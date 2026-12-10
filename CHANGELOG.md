@@ -61,6 +61,13 @@
   out, so chamber and part groups short of six take unused OpenScore string
   quartet movements and then unused Lieder songs (the voice part for the part
   group), by kent's choice on 2026-12-10.
+- Print parity: the v80 holdout cohort (24 inputs) failed gate 3: 59 pages
+  against Verovio's 68, but a short slur pushed aside by the dynamics under
+  its notes hung below them, and a movement title overprinted a long composer
+  credit. In measured print a slur now stays on its notes, moving out only
+  past their articulations, and the dynamics are set outside it; the header
+  measures the lyricist credit, so a centered title that would reach the
+  credits moves above them (v80 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

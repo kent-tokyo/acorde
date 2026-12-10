@@ -7923,3 +7923,141 @@ fn cross_staff_notes_after_a_mid_bar_clef_read_it_and_follow_it() {
         "the mid-bar clef at {clef_x} does not stand before B3 at {x}"
     );
 }
+
+#[test]
+fn a_short_slur_stays_on_its_notes_beside_dynamics() {
+    // Mozart, K. 464/ii, violin 2, bar 1 (v80 print holdout): an "f" under the first note
+    // and a "p" under the second pushed the slur joining them into an escape lane, and
+    // it hung beneath the dynamics, detached from both notes.
+    let xml = |dynamics: bool| {
+        let dynamic = |mark: &str| {
+            if dynamics {
+                format!(
+                    r#"<direction placement="below"><direction-type><dynamics><{mark}/></dynamics></direction-type></direction>"#
+                )
+            } else {
+                String::new()
+            }
+        };
+        format!(
+            r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>3</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}<note><pitch><step>A</step><octave>3</octave></pitch><duration>2</duration><voice>1</voice><type>half</type><stem>up</stem><notations><slur type="start" placement="below" number="1"/></notations></note>{}<note><pitch><step>C</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note></measure><measure number="2"><note><pitch><step>E</step><octave>4</octave></pitch><duration>3</duration><voice>1</voice><type>half</type><dot/></note></measure></part></score-partwise>"#,
+            dynamic("f"),
+            dynamic("p"),
+        )
+    };
+    // The slur's start below the first notehead.
+    let drop = |dynamics: bool| -> f32 {
+        let score = acorde_io::parse_musicxml(&xml(dynamics)).unwrap();
+        let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+        let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+        let head: f32 = doc
+            .descendants()
+            .find(|n| n.attribute("class") == Some("acorde-notehead"))
+            .unwrap()
+            .attribute("cy")
+            .unwrap()
+            .parse()
+            .unwrap();
+        let slur = doc
+            .descendants()
+            .find(|n| n.attribute("class") == Some("acorde-slur"))
+            .expect("the slur is drawn");
+        let numbers: Vec<f32> = slur
+            .attribute("d")
+            .unwrap()
+            .split([' ', ','])
+            .filter_map(|s| s.parse().ok())
+            .collect();
+        numbers[1] + translated_y(slur) - head
+    };
+    let (plain, marked) = (drop(false), drop(true));
+    assert!(
+        (marked - plain).abs() < 0.5,
+        "the dynamics moved the slur's start from {plain} to {marked} below its note"
+    );
+}
+
+#[test]
+fn a_movement_title_clears_a_long_composer_credit_beside_a_lyricist() {
+    // Kinkel, "Wunsch" (v80 print holdout): the lyricist's width was never measured, so
+    // the header could not tell that the long composer credit reached the centre, and
+    // the movement title was printed on the composer's baseline over it.
+    let xml = r#"<score-partwise><work><work-title>6 Lieder, Op.7</work-title></work><movement-title>Wunsch</movement-title><identification><creator type="composer">Johanna Kinkel (originally published under the name J. Mathieux)</creator><creator type="lyricist">August Kopisch</creator></identification><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let text_box = |class: &str| {
+        outlined_text_box(
+            doc.descendants()
+                .find(|n| n.attribute("class") == Some(class))
+                .unwrap(),
+        )
+    };
+    let movement = text_box("acorde-print-movement-title");
+    let composer = text_box("acorde-print-composer");
+    let overlap_x = movement.0 < composer.1 && composer.0 < movement.1;
+    let overlap_y = movement.2 < composer.3 && composer.2 < movement.3;
+    assert!(
+        !(overlap_x && overlap_y),
+        "the movement title {movement:?} overprints the composer credit {composer:?}"
+    );
+}
+
+#[test]
+fn a_slur_passes_outside_the_staccato_dots_of_its_notes() {
+    // Liszt, "Le mal du pays", bar 12: once slurs stopped escaping into lanes away
+    // from all text, a slur over staccato chords must still clear their dots itself.
+    let note = |step: &str, octave: u8, slur: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><articulations><staccato placement="below"/></articulations>{slur}</notations></note>"#
+        )
+    };
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}{}{}{}</measure></part></score-partwise>"#,
+        note(
+            "G",
+            4,
+            r#"<slur type="start" placement="below" number="1"/>"#
+        ),
+        note("D", 4, ""),
+        note("C", 4, ""),
+        note("G", 4, r#"<slur type="stop" number="1"/>"#),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-slur"))
+        .expect("the slur is drawn");
+    let v: Vec<f32> = slur
+        .attribute("d")
+        .unwrap()
+        .split([' ', ','])
+        .filter_map(|s| s.parse().ok())
+        .collect();
+    let dy = translated_y(slur);
+    let (x0, y0, cy, x2, y2) = (v[0], v[1] + dy, v[3] + dy, v[4], v[5] + dy);
+    let dots: Vec<(f32, f32)> = doc
+        .descendants()
+        .filter(|n| {
+            n.attribute("class")
+                .is_some_and(|c| c.contains("acorde-staccato"))
+        })
+        .map(|n| {
+            let x: f32 = n.attribute("cx").unwrap().parse().unwrap();
+            let y: f32 = n.attribute("cy").unwrap().parse().unwrap();
+            let r: f32 = n.attribute("r").unwrap().parse().unwrap();
+            (x, y + r + translated_y(n))
+        })
+        .collect();
+    assert_eq!(dots.len(), 4, "every note keeps its staccato dot");
+    for (x, bottom) in dots {
+        let t = ((x - x0) / (x2 - x0)).clamp(0.0, 1.0);
+        let curve = (1.0 - t).powi(2) * y0 + 2.0 * t * (1.0 - t) * cy + t * t * y2;
+        assert!(
+            curve > bottom,
+            "the slur at {curve} crosses the staccato dot reaching {bottom} at x {x}"
+        );
+    }
+}

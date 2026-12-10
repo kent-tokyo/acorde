@@ -9968,7 +9968,7 @@ fn render_all_spans(
     interactive: bool,
     resolved_annotation_obstacles: &[acorde_layout::GlyphPlacement],
 ) {
-    let lane_offsets = spans::resolve_lane_offsets(
+    let mut lane_offsets = spans::resolve_lane_offsets(
         score,
         layout,
         points,
@@ -9979,6 +9979,16 @@ fn render_all_spans(
         space,
         resolved_annotation_obstacles,
     );
+    // In measured print a slur stays on the notes it joins: the print pass sets
+    // dynamics and text outside the final curves, and the slur clears its own
+    // notes' articulations itself (below). A lane escape around every mark tore a
+    // short slur off its notes and hung it under the dynamics (Mozart, K. 464/ii,
+    // violin 2, bar 1: the slur dropped beneath the "f" and the "p").
+    if measured_print_active() {
+        lane_offsets.retain(|&(span_index, _), _| {
+            !matches!(layout.spans.get(span_index), Some(SpanMark::Slur { .. }))
+        });
+    }
     render_ties(body, score, points, measure_lefts, row_edges, space);
     for (span_index, span) in layout.spans.iter().enumerate() {
         let (start, end) = span.endpoints();
@@ -10346,18 +10356,33 @@ fn render_all_spans(
             .copied()
             .unwrap_or_default();
         let slur_geometry = slur_above.map(|above| {
-            same_row_slur_geometry(
-                score,
-                points,
-                beam_tip_points,
-                (start, end),
-                (x1, y1, up1),
-                (x2, y2, up2),
-                row1,
-                above,
-                offset,
-                space,
-            )
+            let geometry = |offset: f32| {
+                same_row_slur_geometry(
+                    score,
+                    points,
+                    beam_tip_points,
+                    (start, end),
+                    (x1, y1, up1),
+                    (x2, y2, up2),
+                    row1,
+                    above,
+                    offset,
+                    space,
+                )
+            };
+            let curve = geometry(offset);
+            if measured_print_active() && matches!(span, SpanMark::Slur { .. }) {
+                let shift = slur_articulation_shift(
+                    &curve,
+                    (start, end),
+                    resolved_annotation_obstacles,
+                    space,
+                );
+                if shift != 0.0 {
+                    return geometry(offset + shift);
+                }
+            }
+            curve
         });
         let measured_slur = measured_print_active() && matches!(span, SpanMark::Slur { .. });
         if measured_slur {
@@ -10808,6 +10833,70 @@ fn slur_physical_staves(
         last = last.max(physical);
     }
     (first, last)
+}
+
+/// How far a measured-print slur must move outward so that its curve clears the
+/// articulations of the notes it joins (staccato dots under a slurred run): the slur
+/// is drawn outside them, as engravers set it, rather than through them.
+fn slur_articulation_shift(
+    curve: &SlurCurve,
+    (start, end): (&acorde_layout::NoteAddr, &acorde_layout::NoteAddr),
+    obstacles: &[acorde_layout::GlyphPlacement],
+    space: f32,
+) -> f32 {
+    let ((x0, y0), (_, cy), (x2, y2), above) = *curve;
+    let (left, right) = (x0.min(x2), x0.max(x2));
+    if (x2 - x0).abs() < f32::EPSILON {
+        return 0.0;
+    }
+    let at = |x: f32| {
+        let t = ((x - x0) / (x2 - x0)).clamp(0.0, 1.0);
+        (1.0 - t).powi(2) * y0 + 2.0 * t * (1.0 - t) * cy + t * t * y2
+    };
+    let first = (start.measure, start.note).min((end.measure, end.note));
+    let last = (start.measure, start.note).max((end.measure, end.note));
+    let mut shift = 0.0_f32;
+    for placement in obstacles {
+        let Some(rest) = placement.resource_key.strip_prefix("articulation:") else {
+            continue;
+        };
+        let fields: Vec<usize> = rest.split(':').filter_map(|v| v.parse().ok()).collect();
+        let [part, staff, measure, voice, note, _] = fields[..] else {
+            continue;
+        };
+        let owned = [start, end]
+            .iter()
+            .any(|a| (a.part, a.staff, a.voice) == (part, staff, voice));
+        if !owned || (measure, note) < first || (measure, note) > last {
+            continue;
+        }
+        let metrics = &placement.metrics;
+        let box_left = placement.x_mm + metrics.left_mm;
+        let box_right = box_left + metrics.width_mm;
+        if box_right < left || box_left > right {
+            continue;
+        }
+        let top = placement.y_mm + metrics.top_mm;
+        let bottom = top + metrics.height_mm;
+        let curve_y = at((box_left + box_right) / 2.0);
+        // A mark the curve crosses is in the way; one between the curve and the
+        // notes, or already beyond the curve, is not.
+        let crossed = if above {
+            top < curve_y + 0.25 * space && bottom > curve_y - 0.1 * space
+        } else {
+            bottom > curve_y - 0.25 * space && top < curve_y + 0.1 * space
+        };
+        if !crossed {
+            continue;
+        }
+        let need = if above {
+            curve_y - (top - 0.25 * space)
+        } else {
+            (bottom + 0.25 * space) - curve_y
+        };
+        shift = shift.max(need);
+    }
+    if above { -shift } else { shift }
 }
 
 /// Same-row slurs over `measure` whose end notes are already placed, and ties leaving the
