@@ -99,6 +99,12 @@
   against Verovio's 95, but breath marks were drawn as a thin slanting stroke
   over the note. A breath mark is now a filled comma above the staff after its
   note (v87 print holdout).
+- Print parity: the v88 holdout cohort (24 inputs) failed: 23 inputs took 67
+  pages against Verovio's 78, but a Bach Allemande did not import because a
+  staff carried five voices in one bar. MusicXML import now sends a voice
+  numbered for another staff (1-4 for staff 1, 5-8 for staff 2) back to that
+  staff as cross-staff notes when the staff it is written on would otherwise
+  hold more than four voices (v88 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

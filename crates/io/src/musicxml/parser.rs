@@ -760,6 +760,8 @@ pub(crate) fn parse_musicxml_collecting(
     if xml.len() > MAX_MUSICXML_BYTES {
         return Err(Error::TooLarge(xml.len()));
     }
+    let overfull_homes = overfull_staff_voice_homes(xml);
+    let mut measure_ordinal = 0usize;
     let mut reader = Reader::from_str(xml);
     reader.config_mut().trim_text(true);
 
@@ -1682,6 +1684,7 @@ pub(crate) fn parse_musicxml_collecting(
                         current_key = KeySignature::default();
                         current_clef = Clef::Treble;
                         current_measure_number = 0;
+                        measure_ordinal = 0;
                         source_voice_slots.clear();
                         preferred_source_voice_slots.clear();
                         measure_repeat_active = None;
@@ -4038,6 +4041,7 @@ pub(crate) fn parse_musicxml_collecting(
                         });
                     }
                     "measure" => {
+                        measure_ordinal += 1;
                         if !pending_figured_groups.is_empty() {
                             if let Some(pi) = part_index
                                 && let Some(measure) = score.parts[pi].staves[0].measures.last_mut()
@@ -4201,6 +4205,7 @@ pub(crate) fn parse_musicxml_collecting(
                                         measure_cursor_ticks,
                                         &source_voice_slots,
                                         &voice_cursor_ticks,
+                                        overfull_homes.contains(&(pi, measure_ordinal, note_voice)),
                                     )
                                 })
                             };
@@ -5362,6 +5367,84 @@ fn clef_in_effect(staff: &acorde_core::Staff, measure_index: usize, beats: f64) 
 /// staff that has no notes in some (or any) measures; the canonical model still requires one
 /// measure per staff and bar, so missing bars become empty measures with the bar's number and
 /// running time signature.
+/// Voices sent to their conventional staff as cross-staff notes because the staff they are
+/// written on would otherwise hold more than four voices in that measure: `(part, measure,
+/// voice)` by element order. Bach's keyboard textures write a held inner note as a fifth
+/// voice on the left-hand staff (BWV 806 Allemande, v88 print holdout); a voice numbered for
+/// the other staff (1–4 for staff 1, 5–8 for staff 2) goes home while that staff has room.
+fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, usize, u32)> {
+    use std::collections::{BTreeMap, BTreeSet, HashSet};
+    let mut homes = HashSet::new();
+    let mut reader = Reader::from_str(xml);
+    reader.config_mut().trim_text(true);
+    let (mut part, mut measure) = (0usize, 0usize);
+    let mut in_part = false;
+    let (mut in_note, mut field) = (false, None::<&'static str>);
+    let (mut staff, mut voice) = (1usize, 1u32);
+    let mut voices: BTreeMap<usize, BTreeSet<u32>> = BTreeMap::new();
+    loop {
+        match reader.read_event() {
+            Ok(Event::Start(ref e)) => match e.name().as_ref() {
+                b"part" => in_part = true,
+                b"measure" if in_part => voices.clear(),
+                b"note" if in_part => {
+                    (in_note, staff, voice) = (true, 1, 1);
+                }
+                b"staff" if in_note => field = Some("staff"),
+                b"voice" if in_note => field = Some("voice"),
+                _ => {}
+            },
+            Ok(Event::Text(ref e)) => {
+                let text = e.decode().unwrap_or_default();
+                match field {
+                    Some("staff") => staff = text.trim().parse().unwrap_or(1),
+                    Some("voice") => voice = text.trim().parse().unwrap_or(0),
+                    _ => {}
+                }
+            }
+            Ok(Event::End(ref e)) => match e.name().as_ref() {
+                b"staff" | b"voice" => field = None,
+                b"note" if in_note => {
+                    in_note = false;
+                    if voice > 0 && staff > 0 {
+                        voices.entry(staff - 1).or_default().insert(voice);
+                    }
+                }
+                b"measure" if in_part => {
+                    let staves: Vec<usize> = voices.keys().copied().collect();
+                    for written in staves {
+                        let candidates: Vec<u32> = voices[&written].iter().rev().copied().collect();
+                        for candidate in candidates {
+                            if voices[&written].len() <= 4 {
+                                break;
+                            }
+                            let home = ((candidate - 1) / 4) as usize;
+                            if home == written
+                                || voices.get(&home).is_some_and(|set| set.len() >= 4)
+                            {
+                                continue;
+                            }
+                            homes.insert((part, measure, candidate));
+                            voices.get_mut(&written).map(|set| set.remove(&candidate));
+                            voices.entry(home).or_default().insert(candidate);
+                        }
+                    }
+                    measure += 1;
+                }
+                b"part" if in_part => {
+                    in_part = false;
+                    part += 1;
+                    measure = 0;
+                }
+                _ => {}
+            },
+            Ok(Event::Eof) | Err(_) => break,
+            _ => {}
+        }
+    }
+    homes
+}
+
 /// Staves conventionally own four source voice numbers each (1–4 on staff 1, 5–8 on staff 2, …),
 /// the numbering MuseScore and acorde's serializer emit. A note written on another declared staff
 /// is a cross-staff placement owned by its voice's conventional staff when it continues that
@@ -5375,10 +5458,14 @@ fn declared_cross_staff_home(
     note_start: u32,
     source_slots: &HashMap<(usize, u32), usize>,
     voice_cursors: &HashMap<(usize, usize), u32>,
+    sent_home: bool,
 ) -> Option<usize> {
     let home = usize::try_from(source_voice.checked_sub(1)? / 4).ok()?;
     if home == requested_staff || home >= staff_count || requested_staff >= staff_count {
         return None;
+    }
+    if sent_home {
+        return Some(home);
     }
     let own_layer_active = source_slots
         .get(&(requested_staff, source_voice))
@@ -6012,6 +6099,32 @@ mod tests {
             restored.parts[0].staves[1].measures[0].voices[0][0].pitches[0].step,
             Step::F
         );
+    }
+
+    #[test]
+    fn upper_voice_written_first_on_a_staff_that_fills_later_crosses_from_home() {
+        // Bach, English Suite no. 1, Allemande bar 5: a held note in voice 4 is written on
+        // the bass staff before its voices 5 to 8, so that staff would hold five layers
+        // and the file did not import. Voice 4 belongs to staff 1 and crosses down.
+        let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><staves>2</staves><time><beats>4</beats><beat-type>4</beat-type></time><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type><staff>1</staff></note><backup><duration>4</duration></backup><forward><duration>2</duration></forward><note><pitch><step>G</step><octave>2</octave></pitch><duration>2</duration><voice>4</voice><type>half</type><staff>2</staff></note><backup><duration>4</duration></backup><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>5</voice><type>whole</type><staff>2</staff></note><backup><duration>4</duration></backup><note><pitch><step>E</step><octave>3</octave></pitch><duration>4</duration><voice>6</voice><type>whole</type><staff>2</staff></note><backup><duration>4</duration></backup><note><pitch><step>D</step><octave>3</octave></pitch><duration>4</duration><voice>7</voice><type>whole</type><staff>2</staff></note><backup><duration>4</duration></backup><note><pitch><step>B</step><octave>2</octave></pitch><duration>4</duration><voice>8</voice><type>whole</type><staff>2</staff></note></measure></part></score-partwise>"#;
+        let score = parse_musicxml(xml).expect("five voices written on one staff import");
+        let staves = &score.parts[0].staves;
+        let crossed = staves[0].measures[0]
+            .voices
+            .iter()
+            .flatten()
+            .find(|n| n.pitches.first().is_some_and(|p| p.step == Step::G))
+            .expect("voice 4 belongs to staff 1");
+        assert_eq!(
+            crossed.cross_staff.as_ref().map(|c| c.target_staff),
+            Some(1)
+        );
+        let lower_voices = staves[1].measures[0]
+            .voices
+            .iter()
+            .filter(|v| v.iter().any(|n| !n.is_rest))
+            .count();
+        assert_eq!(lower_voices, 4);
     }
 
     #[test]
