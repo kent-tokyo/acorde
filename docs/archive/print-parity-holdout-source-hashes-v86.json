@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "b4ba62d532ab520c2631149e634f125a868dcf1dc8f6097fd51d4ddea0d44478",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "K330-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K330-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "167fa4665053eecdaed30d8214808ec67055c2f9",
+      "sha256": "3b23e8e4d92bd761edc0975b4dcbe1dc7373c0c56cf7f3c2a80275270e7482bf",
+      "bytes": 401884,
+      "local_path": "piano/K330-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K284-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K284-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "05eded495bd4e5a23f48c1e963451ff2a6b0eb98",
+      "sha256": "4e150184ca804a7b0c7da27592e3cac68ab63806b63749feb158bddacf21b330",
+      "bytes": 530817,
+      "local_path": "piano/K284-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K053",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K053.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "5f3ebfd758019c1f361029ff0657c156ec6773ff",
+      "sha256": "2778aa2b371d2b7bccd682f62cf7a4f13da4bcb5054472c7b1168895e1e51a63",
+      "bytes": 287126,
+      "local_path": "piano/K053.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K019",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K019.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8e25d8e63d4b94e3da088e81e008c512399e0b8f",
+      "sha256": "2713a3efbf605ee7acba39b02f9ef0a5b09ed8a66e1abae844249c9f97d54a5d",
+      "bytes": 328110,
+      "local_path": "piano/K019.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.28_Toccata_avanti_il_Recercar",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.28_Toccata_avanti_il_Recercar.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "167368470a5f2a2cb49fc6eb9d00815c4163f045",
+      "sha256": "7cdb3f48b8d5fa5f27a4c63ff701f69ee222947a25796708647dbf1de43bbe26",
+      "bytes": 83282,
+      "local_path": "piano/12.28_Toccata_avanti_il_Recercar.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.25_Kyrie__Tema_G_2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.25_Kyrie%2C_Tema_G_2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "4f6f6a520735202377d25c0ce2b207b1936ff1ed",
+      "sha256": "0a3917271dfa236c99519510fcdbf98627a79f5e4b916f88f9f48641963cccca",
+      "bytes": 85339,
+      "local_path": "piano/12.25_Kyrie__Tema_G_2.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6205639",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Stanford%2C_Charles_Villiers/3_Songs_of_Robert_Bridges%2C_Op.43/1_Since_thou%2C_o_fondest_and_truest/lc6205639.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a292c92d690b9dc6e0f927600a9a3ff42d3fe957",
+      "sha256": "c2a94e2789fe2267b69af25c3c104ee60eb01fd8c3d4079382cd808a5e80a430",
+      "bytes": 9244,
+      "local_path": "vocal/lc6205639.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6005658",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/M%C3%A9lodies_pour_piano_et_chant/12_Thr%C3%AEn%C3%B4dia/lc6005658.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3c2bd029e16807f988891208754721e2746e9737",
+      "sha256": "cb34eddfdd0e0470dfa4031f442aa0bf79b5231b52cbc2331eb08113c8de5193",
+      "bytes": 16230,
+      "local_path": "vocal/lc6005658.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6196980",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Warlock%2C_Peter/Songs/06_The_bayly_berith_the_bell_away/lc6196980.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "754d498768b46e12fae91a0ec6387bb88e966a09",
+      "sha256": "c655e9ab4b385e1b331d2541aa8536d2b750bc9ef3a328a6c9f708f1f7ba3f61",
+      "bytes": 9724,
+      "local_path": "vocal/lc6196980.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6259568",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faisst%2C_Clara_Mathilda/5_Lieder%2C_Op.6/2_Hast_nicht_ein_einzig_Mal_zur%C3%BCckgeschaut/lc6259568.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c8a305956ac15b55a56ad8940803fe1a42f8b6fd",
+      "sha256": "350a7683bdae65999caf8d9f51ba4786b83b991cd1801ce0e01ab7c7076f2a6d",
+      "bytes": 10732,
+      "local_path": "vocal/lc6259568.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6827644",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Franz%2C_Robert/6_Ges%C3%A4nge%2C_Op.10/5_Und_die_Rosen%2C_die_prangen/lc6827644.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ecc758f32ea64f9404b3f2b4bc7ab218bf4d699b",
+      "sha256": "d142ee249c464b1d6288a68770635407cf8ed9e5bcfa47c2ea6a0cf6f46c2daa",
+      "bytes": 7749,
+      "local_path": "vocal/lc6827644.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6687153",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/4_Serious_Songs%2C_Op.121/4_Wenn_ich_mit_Menschen-_und_mit_Engelzungen_redete/lc6687153.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "83a509f73d0d6fc350fde136c677fc82d75714a7",
+      "sha256": "69e5fe3a28646463357ca0e1fd04f3aba01d3daf1de494adab61e412997080d4",
+      "bytes": 22035,
+      "local_path": "vocal/lc6687153.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6753355",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lehmann%2C_Liza/Songs_of_a_%E2%80%9CFlapper%E2%80%9D/5_Good-night_little_stars/lc6753355.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f9a2036922784d7bf2efecdafb7f7c1063a8b9cd",
+      "sha256": "c5ff107254752544059c3980f1102007794b1ca5d2e4c3f3a6fb60ea57b22843",
+      "bytes": 9369,
+      "local_path": "chamber/lc6753355.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6119892",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/6_Lieder%2C_Op.26/6_Schilflied/lc6119892.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3d6f7a35b3fa44abc8c2e9d43fbf623f51634fea",
+      "sha256": "14b54cf69f1d22202f69a3422cf239a2525c8c7aa46b7618d309722c5271d44e",
+      "bytes": 9179,
+      "local_path": "chamber/lc6119892.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5069058",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/9_Lieder_und_Ges%C3%A4nge%2C_Op.32/1_Wie_rafft_ich_mich_auf_in_der_Nacht/lc5069058.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "810685c24eac16568b9a9f3a8a73d1f9f7317be7",
+      "sha256": "a1bbfbe4a477c64a0e636de2c60d3e6a3fed35b106840e689380bcac97778dfb",
+      "bytes": 21544,
+      "local_path": "chamber/lc5069058.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5989993",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/M%C3%A9lodies_pour_piano_et_chant/04_Chanson_des_gars_d%E2%80%99Irlande/lc5989993.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "807e450f75157ccd8bb29444c506d63981c54047",
+      "sha256": "8d1d5505ed52abe8eff0dc022a779bf21d31396944428a9afa88e287087b9466",
+      "bytes": 20352,
+      "local_path": "chamber/lc5989993.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5051358",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cornelius%2C_Peter/6_Lieder%2C_Op.5/5_Zum_Ossa_sprach_der_Pelion_%28Unerh%C3%B6rt%29/lc5051358.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "57c62ba0bdc306f4c299541643e13a9a20f3c771",
+      "sha256": "6fc888d1cc98c13b86ffa3f7253f6b574606ad031f3cb410961127d9ff40cf17",
+      "bytes": 8251,
+      "local_path": "chamber/lc5051358.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc7346606",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faur%C3%A9%2C_Gabriel/Po%C3%A8me_d%E2%80%99un_jour%2C_Op.21/3_Adieu/lc7346606.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "138aae4be7b0865a38c8abdd472e6e08b290d647",
+      "sha256": "306c3c0763a4516f74fd871032d51d44129346b335fa8e4dbf5f1fc46abea826",
+      "bytes": 15851,
+      "local_path": "chamber/lc7346606.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6011018",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/M%C3%A9lodies_pour_piano_et_chant/17_Tireli%21/lc6011018.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2a6aa42a4adbcd50990cde1029b13a9a43aa3c87",
+      "sha256": "0d70e7ffc290158fad48fc097ac163cfd3077c55dea4511c6eeda6a9f2f88a7a",
+      "bytes": 21123,
+      "local_path": "part/lc6011018.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6177271",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/6_Lieder%2C_Op.10/3_So_wahr_die_Sonne_scheinet/lc6177271.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3443975d5f6cec9e3352be9e97214e25c2866eb9",
+      "sha256": "5c176538962fbbf58e438f9b395dd36dc6db4fb4735898726c7f8bfaed40b361",
+      "bytes": 7060,
+      "local_path": "part/lc6177271.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6588520",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Jacobs-Bond%2C_Carrie/3_Songs_as_Unpretentious_as_the_Wild_Rose/3_The_Angelus/lc6588520.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c0973936b263848538297a986e58d35c9c9eccf7",
+      "sha256": "4e71d7d123059440e0e3dac8a295360fa86921d7ef365c776fb99e1d4cb1c563",
+      "bytes": 5898,
+      "local_path": "part/lc6588520.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc30893834",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Zemlinsky%2C_Alexander_von/Walzer-Ges%C3%A4nge%2C_Op.6/1_Liebe_Schwalbe/lc30893834.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1ec0e9e1d5e20784adc5c368572a257f4b967535",
+      "sha256": "efead179d5cee97871431f573a58cf724dd2b6ae980b76748d60eb0e1715f4ae",
+      "bytes": 22794,
+      "local_path": "part/lc30893834.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6085883",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/Lieder_des_Leids%2C_Op.29/3_Gib_dich_dahin_in_Gottes_Sinn/lc6085883.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "14a40b32d95d4c830bd79a720b51b5c25b791e1e",
+      "sha256": "5fb5bf000cdbc88c78132c762023c720223a2d0ed318b90b695b41466bf713ba",
+      "bytes": 8310,
+      "local_path": "part/lc6085883.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6162720",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Zumsteeg%2C_Emilie/6_Lieder%2C_Op.4/5_Der_Sternenhimmel/lc6162720.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a102b3bc01e142c577ddd993f7cf114321425d81",
+      "sha256": "f50356e90215e653c2b8bb62c6da3c2b1f845a6d40297abad37eb56722654618",
+      "bytes": 5028,
+      "local_path": "part/lc6162720.mxl"
+    }
+  ]
+}

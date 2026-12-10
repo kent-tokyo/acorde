@@ -90,6 +90,11 @@
   the repeat that sends the music back, and MusicXML endings marked
   `print-object="no"` are kept unprinted (`Measure::volta_hidden`) through
   import and export (v85 print holdout).
+- Print parity: the v86 holdout cohort (24 inputs) failed gate 3: 71 pages
+  against Verovio's 86, but a two-verse song took 3 pages against 2. Lyric
+  lines in measured print now clear stems and marks from their tallest letters
+  (0.75 em) instead of a whole font size, and verses sit 2.5 spaces apart
+  instead of 2.9 (v86 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

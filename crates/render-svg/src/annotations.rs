@@ -178,6 +178,13 @@ pub(crate) fn render_measure_semantic_annotations(
     end_anchor: (f64, f32),
 ) -> Result<Vec<GlyphPlacement>, RenderError> {
     let mut annotations = Vec::new();
+    // In measured print a syllable's box starts at its tallest letters, not a whole
+    // font size above the baseline (see `print_lyric_ascent_u`).
+    let lyric_ascent_u = if crate::render::measured_print_active() {
+        0.75 * lyric_font_size_u
+    } else {
+        lyric_font_size_u
+    };
     let mut owner = CollisionOwner::with_fixed_obstacles(&[]);
     let active_voices = measure
         .voices
@@ -328,8 +335,8 @@ pub(crate) fn render_measure_semantic_annotations(
             // The baseline leaves 1.8 spaces under the staff and 0.6 under the lowest note above
             // the lyric's cap height.
             let lyric_baseline = band.lyric_baseline_y.unwrap_or_else(|| {
-                (band.bottom_y + (1.8 + lyric_font_size_u) * space)
-                    .max(note_bottom + (0.6 + lyric_font_size_u) * space)
+                (band.bottom_y + (1.8 + lyric_ascent_u) * space)
+                    .max(note_bottom + (0.6 + lyric_ascent_u) * space)
             });
             if kinds.lyrics
                 && let Some(lyric) = &note.lyric
@@ -354,9 +361,9 @@ pub(crate) fn render_measure_semantic_annotations(
                             let mut value = GlyphMetrics::default();
                             value.advance_mm = 0.0;
                             value.left_mm = -width / 2.0;
-                            value.top_mm = -lyric_font_size_u * space;
+                            value.top_mm = -lyric_ascent_u * space;
                             value.width_mm = width;
-                            value.height_mm = 1.25 * lyric_font_size_u * space;
+                            value.height_mm = (lyric_ascent_u + 0.25 * lyric_font_size_u) * space;
                             value
                         };
                         value.x_mm = x;
@@ -408,9 +415,10 @@ pub(crate) fn render_measure_semantic_annotations(
                                 let mut value = GlyphMetrics::default();
                                 value.advance_mm = 0.0;
                                 value.left_mm = -width / 2.0;
-                                value.top_mm = -lyric_font_size_u * space;
+                                value.top_mm = -lyric_ascent_u * space;
                                 value.width_mm = width;
-                                value.height_mm = 1.25 * lyric_font_size_u * space;
+                                value.height_mm =
+                                    (lyric_ascent_u + 0.25 * lyric_font_size_u) * space;
                                 value
                             };
                             value.x_mm = x;
