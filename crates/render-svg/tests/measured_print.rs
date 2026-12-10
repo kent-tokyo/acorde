@@ -8207,3 +8207,58 @@ fn a_staccato_under_a_low_note_stays_above_its_syllable() {
         );
     }
 }
+
+#[test]
+fn an_unstopped_ending_closes_at_its_repeat_and_a_hidden_one_is_not_drawn() {
+    // Grandval, "Les clochettes": a first ending with no stop ran over every
+    // later system to the end of the song, and a second ending marked
+    // print-object="no" was printed. The first closes at its repeat; the
+    // second stays unprinted.
+    let bar = |number: u32, extra: &str| {
+        format!(
+            r#"<measure number="{number}">{extra}<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure>"#
+        )
+    };
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{}{}{}{}{}{}</part></score-partwise>"#,
+        bar(
+            1,
+            r#"<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><barline location="left"><repeat direction="forward"/></barline>"#
+        ),
+        bar(2, r#"<barline location="left"><ending number="1" type="start">1.</ending></barline>"#),
+        bar(3, ""),
+        bar(4, "").replace(
+            "</measure>",
+            r#"<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline></measure>"#,
+        ),
+        bar(
+            5,
+            r#"<print new-system="yes"/><barline location="left"><ending number="2" type="start" print-object="no">2.</ending></barline>"#
+        ),
+        bar(6, ""),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let brackets = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-volta"))
+        .count();
+    let labels: Vec<String> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-volta-number"))
+        .map(|n| {
+            n.descendants()
+                .filter_map(|c| c.text())
+                .collect::<String>()
+                .trim()
+                .to_owned()
+        })
+        .collect();
+    assert_eq!(
+        brackets, 1,
+        "only the first ending is drawn, on its own system"
+    );
+    assert_eq!(labels.len(), 1, "{labels:?}");
+    assert!(labels[0].starts_with("1."), "{labels:?}");
+}

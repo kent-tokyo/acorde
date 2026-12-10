@@ -312,8 +312,13 @@ fn serialize_musicxml_inner(
                     && (v.kind == "begin" || v.kind == "begin_end")
                 {
                     xml.push_str(&format!(
-                        "        <ending number=\"{}\" type=\"start\"/>\n",
-                        musicxml_ending_number(v)
+                        "        <ending number=\"{}\" type=\"start\"{}/>\n",
+                        musicxml_ending_number(v),
+                        if measure.volta_hidden {
+                            " print-object=\"no\""
+                        } else {
+                            ""
+                        }
                     ));
                 }
                 if matches!(

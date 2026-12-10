@@ -84,6 +84,12 @@
   against Verovio's 85, but a staccato under a low note was pushed beneath its
   syllable. A mark under a note now stays at the note and the lyric line moves
   down past it (v84 print holdout).
+- Print parity: the v85 holdout cohort (24 inputs) failed gate 3: 73 pages
+  against Verovio's 87, but a first ending with no stop ran to the end of the
+  song and an unprinted ending was printed. An ending left open now closes at
+  the repeat that sends the music back, and MusicXML endings marked
+  `print-object="no"` are kept unprinted (`Measure::volta_hidden`) through
+  import and export (v85 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

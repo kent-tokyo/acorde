@@ -2605,6 +2605,10 @@ pub struct Measure {
     pub barline_right: Barline,
     #[serde(default)]
     pub volta: Option<VoltaBracket>,
+    /// The ending that begins at this measure is not printed (MusicXML
+    /// `print-object="no"`); it still decides which pass plays it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub volta_hidden: bool,
     #[serde(default)]
     pub tempo_text: Option<String>,
     #[serde(default)]
@@ -2721,6 +2725,7 @@ impl Measure {
             barline_left: Barline::Normal,
             barline_right: Barline::Normal,
             volta: None,
+            volta_hidden: false,
             tempo_text: None,
             rehearsal: None,
             navigation: None,
