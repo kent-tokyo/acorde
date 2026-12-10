@@ -1342,6 +1342,7 @@ pub(crate) fn parse_musicxml_collecting(
                         &barline_location,
                         attr_str(e, b"number"),
                         attr_str(e, b"type"),
+                        attr_str(e, b"print-object").as_deref() == Some("no"),
                     ),
                     "barline" => {
                         in_barline = true;
@@ -2277,6 +2278,7 @@ pub(crate) fn parse_musicxml_collecting(
                         &barline_location,
                         attr_str(e, b"number"),
                         attr_str(e, b"type"),
+                        attr_str(e, b"print-object").as_deref() == Some("no"),
                     ),
                     "segno" if in_direction_type => pending_navigation = Some("Segno".to_string()),
                     "coda" if in_direction_type => pending_navigation = Some("Coda".to_string()),
@@ -5759,6 +5761,7 @@ fn apply_musicxml_ending(
     barline_location: &str,
     number: Option<String>,
     ending_type: Option<String>,
+    hidden: bool,
 ) {
     // `1, 2` (or `1-3`): an ending played on several passes.
     let passes = number
@@ -5779,6 +5782,9 @@ fn apply_musicxml_ending(
             (Some(open), "end") if open.kind == "begin" && open.number == ending_num => "begin_end",
             _ => kind,
         };
+        if matches!(kind, "begin" | "begin_end") {
+            m.volta_hidden = hidden;
+        }
         m.volta = Some(VoltaBracket {
             number: ending_num,
             kind: kind.to_string(),

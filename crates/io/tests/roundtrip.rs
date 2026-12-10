@@ -8878,3 +8878,16 @@ fn musicxml_score_instrument_keeps_its_midi_program() {
     assert_eq!(voice.midi_program, Some(68));
     assert_eq!(score.parts[1].percussion_instruments[0].midi_program, None);
 }
+
+#[test]
+fn an_unprinted_ending_stays_unprinted_through_musicxml() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><rest/><duration>4</duration><voice>1</voice></note><barline location="right"><repeat direction="backward"/></barline></measure><measure number="2"><barline location="left"><ending number="2" type="start" print-object="no">2.</ending></barline><note><rest/><duration>4</duration><voice>1</voice></note></measure></part></score-partwise>"#;
+    let score = parse_musicxml(xml).unwrap();
+    let second = &score.parts[0].staves[0].measures[1];
+    assert_eq!(second.volta.as_ref().map(|v| v.number), Some(2));
+    assert!(second.volta_hidden);
+    let written = serialize_musicxml(&score).unwrap();
+    assert!(written.contains(r#"print-object="no""#), "{written}");
+    let again = parse_musicxml(&written).unwrap();
+    assert!(again.parts[0].staves[0].measures[1].volta_hidden);
+}

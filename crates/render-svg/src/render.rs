@@ -1015,6 +1015,8 @@ pub(crate) fn build_svg_with_metadata_placement(
         .collect();
     // A volta (1st/2nd ending) still open at the end of a system, by ending number.
     let mut open_volta: Option<u8> = None;
+    // Whether that open ending is unprinted (`print-object="no"`).
+    let mut open_volta_hidden = false;
 
     let row_tops: Vec<f32> = (0..layout.rows.len())
         .map(|row_idx| {
@@ -1900,14 +1902,28 @@ pub(crate) fn build_svg_with_metadata_placement(
                 .filter(|volta| matches!(volta.kind.as_str(), "begin" | "begin_end"));
             if let Some(volta) = begins {
                 open_volta = Some(volta.number);
-                volta_start = Some((mx + 0.2 * space, Some(volta.number)));
-            } else if col == 0 && open_volta.is_some() {
+                open_volta_hidden = measure.volta_hidden;
+                volta_start =
+                    (!open_volta_hidden).then_some((mx + 0.2 * space, Some(volta.number)));
+            } else if col == 0 && open_volta.is_some() && !open_volta_hidden {
                 volta_start = Some((mx, None));
             }
+            // An ending whose source never stops it closes at the repeat that sends the
+            // music back (Grandval, "Les clochettes": a first ending left open ran
+            // over every later system to the end of the song).
             let ends = measure
                 .volta
                 .as_ref()
-                .is_some_and(|volta| matches!(volta.kind.as_str(), "end" | "begin_end"));
+                .is_some_and(|volta| matches!(volta.kind.as_str(), "end" | "begin_end"))
+                || (open_volta.is_some()
+                    && matches!(
+                        measure.barline_right,
+                        acorde_core::Barline::RepeatEnd | acorde_core::Barline::RepeatBoth
+                    ));
+            if ends && volta_start.is_none() {
+                open_volta = None;
+                open_volta_hidden = false;
+            }
             let row_ends = col + 1 == row.measure_indices.len();
             if let Some((start_x, label)) = volta_start
                 && (ends || row_ends)
