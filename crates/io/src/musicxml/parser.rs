@@ -5413,7 +5413,7 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
                 b"measure" if in_part => {
                     let staves: Vec<usize> = voices.keys().copied().collect();
                     for written in staves {
-                        let candidates: Vec<u32> = voices[&written].iter().copied().collect();
+                        let candidates: Vec<u32> = voices[&written].iter().rev().copied().collect();
                         for candidate in candidates {
                             if voices[&written].len() <= 4 {
                                 break;
