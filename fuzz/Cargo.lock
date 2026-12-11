@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "acorde-core"
-version = "3.2.0"
+version = "3.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -24,7 +24,7 @@ dependencies = [
 
 [[package]]
 name = "acorde-io"
-version = "3.2.0"
+version = "3.3.0"
 dependencies = [
  "acorde-core",
  "flate2",
