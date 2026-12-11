@@ -118,6 +118,10 @@
   the roll of the chord after it; a pedal release and press on one beat print
   as one "* Ped." sign; and when squeezing lines by two per cent saves no page,
   four per cent is tried (v90 print holdout).
+- Print parity: the v91 holdout cohort (24 inputs) failed gate 3: 59 pages
+  against Verovio's 66, but a four-verse song took 3 pages against 2. In
+  measured print a second voice in unison with a sung note now shares its
+  notehead instead of standing beside it (v91 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

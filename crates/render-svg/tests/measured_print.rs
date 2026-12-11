@@ -8615,3 +8615,45 @@ fn pedal_change_on_one_beat_reads_as_one_sign() {
         "a pedal change is one sign"
     );
 }
+
+#[test]
+fn unison_of_a_second_voice_under_a_sung_note_shares_its_notehead() {
+    // Lang, "Rausche, rausche, froher Bach!" (v91 print holdout): a second voice in
+    // unison under the sung melody was set beside it, drawing each unison twice and
+    // widening its bars, because the sung note carried words.
+    let note = |voice: u8, stem: &str, lyric: &str| {
+        format!(
+            r#"<note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>{voice}</voice><type>16th</type><stem>{stem}</stem>{lyric}</note>"#
+        )
+    };
+    let sung: String = ["nie", "der", "schwan", "ken"]
+        .iter()
+        .map(|word| {
+            note(
+                1,
+                "up",
+                &format!("<lyric><syllabic>single</syllabic><text>{word}</text></lyric>"),
+            )
+        })
+        .collect();
+    let under: String = (0..4).map(|_| note(2, "down", "")).collect();
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>1</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{sung}<backup><duration>4</duration></backup>{under}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let mut xs: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-notehead"))
+        .map(|n| n.attribute("cx").unwrap().parse::<f32>().unwrap() + translated_x(n))
+        .collect();
+    assert_eq!(xs.len(), 8);
+    xs.sort_by(f32::total_cmp);
+    for pair in xs.chunks(2) {
+        assert!(
+            (pair[0] - pair[1]).abs() < 0.01,
+            "unison heads at {pair:?} stand apart ({xs:?})"
+        );
+    }
+}
