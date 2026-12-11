@@ -5463,8 +5463,9 @@ mod wasm_tests {
             &serde_json::to_string(&config).unwrap(), font).unwrap();
         let value: serde_json::Value = serde_json::from_str(&output).unwrap();
         assert_eq!(value["staff_space_mm"], 1.8);
-        // The native measured-print regression pins the same three-page input and settings.
-        assert_eq!(value["pages"].as_array().unwrap().len(), 3);
+        // The native measured-print regression pins the same input and settings: the choir
+        // staves rest after the first system and are left out, so the song takes two pages.
+        assert_eq!(value["pages"].as_array().unwrap().len(), 2);
         let pages = value["pages"].as_array().unwrap().iter().map(|p| p.as_str().unwrap()).collect::<String>();
         assert!(pages.contains("data-acorde-outlined-text"));
         assert!(pages.contains("acorde-lyric-extender\" data-verse=\"2\""));

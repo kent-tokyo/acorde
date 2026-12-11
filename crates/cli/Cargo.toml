@@ -18,13 +18,13 @@ path = "src/main.rs"
 
 [dependencies]
 # The CLI binary has no Rust API, so it always ships the experimental arrangement commands.
-acorde-core = { path = "../core", version = "3.1.0", features = ["unstable-arrangement"] }
-acorde-io   = { path = "../io", version = "3.1.0", features = ["abc", "gp", "humdrum", "mei", "mscz", "pae"] }
-acorde-analysis = { path = "../analysis", version = "3.1.0" }
-acorde-layout = { path = "../layout", version = "3.1.0" }
-acorde-render-svg = { path = "../render-svg", version = "3.1.0" }
-acorde-omr = { path = "../omr", version = "3.1.0" }
-acorde-soundfont = { path = "../soundfont", version = "3.1.0", features = ["full-sf2"] }
+acorde-core = { path = "../core", version = "3.2.0", features = ["unstable-arrangement"] }
+acorde-io   = { path = "../io", version = "3.2.0", features = ["abc", "gp", "humdrum", "mei", "mscz", "pae"] }
+acorde-analysis = { path = "../analysis", version = "3.2.0" }
+acorde-layout = { path = "../layout", version = "3.2.0" }
+acorde-render-svg = { path = "../render-svg", version = "3.2.0" }
+acorde-omr = { path = "../omr", version = "3.2.0" }
+acorde-soundfont = { path = "../soundfont", version = "3.2.0", features = ["full-sf2"] }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
