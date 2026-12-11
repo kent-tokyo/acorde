@@ -736,6 +736,23 @@ fn llm_reads_and_rewrites_notes_with_tokens() {
         json!({ "session_id": session, "kind": "cadences" }),
     );
     assert!(ok(&cadences)["phrase_cadences"].is_array());
+    for kind in [
+        "learned_cadences",
+        "local_keys",
+        "set_classes",
+        "melody",
+        "voice_leading",
+    ] {
+        let result = client.call(
+            "analyze_score",
+            json!({ "path": FIXTURE, "kind": kind, "parts": [0], "voices": [0],
+                    "start_measure": 0, "end_measure": 1, "chordify": kind == "set_classes" }),
+        );
+        assert!(ok(&result)[kind].is_array(), "{kind}: {result}");
+    }
+    let message =
+        error_text(&client.call("analyze_score", json!({ "path": FIXTURE, "parts": [9] })));
+    assert!(message.contains("no part 9"), "{message}");
     let message =
         error_text(&client.call("analyze_score", json!({ "path": FIXTURE, "kind": "fugue" })));
     assert!(message.contains("unknown analysis kind"));

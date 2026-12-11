@@ -38,11 +38,13 @@ mod features;
 mod learned_cadences;
 mod neo_riemannian;
 mod phrase_cadences;
+mod view;
 pub use learned_cadences::{
     LEARNED_CADENCE_THRESHOLD, LearnedCadence, analyze_learned_cadences,
     learned_cadence_probabilities,
 };
 pub use phrase_cadences::{PhraseCadence, analyze_phrase_cadences};
+pub use view::{ScoreSelection, SelectionError, chordify_score, select_score};
 
 /// Every candidate arrival with the features the learned cadence detector
 /// reads, as `(measure, beat, offset, features)`. For training and auditing

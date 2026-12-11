@@ -41,6 +41,24 @@ does not install music21.
 | `search.serial`: `ContiguousSegmentSearcher.byLength` (`reps` = `skipConsecutive`, `rowsOnly`, `includeAll`, `ignoreAll`; `includeChords`), `SegmentMatcher`, `TransposedSegmentMatcher`, `TransformedSegmentMatcher`, `MultisetSegmentMatcher`, `TransposedMultisetMatcher`, `TransposedInvertedMultisetMatcher` | `contiguous_segments`, `find_segments`, `SegmentRepeats`, `SegmentMatch` (on one line of notes and chords) | 5,280 / 5,280 searches on 66 lines (soprano, bass and chordify of 12 Bach chorales, 30 seeded random lines of notes and chords): every segment, and for matches the active and matched rows, including music21's shared segment objects that show the last row they matched (test `segment_search_music21`) |
 | `features.native.LanguageFeature` (trigram language guess from lyrics) | — | not yet |
 
+
+### Combining analyses
+
+music21 analyses compose on a `Stream`: take some parts or bars
+(`score.parts[0]`, `measures(5, 12)`), `chordify()` them into a new stream,
+then run any analysis on the result or show and write it. Acorde does the
+same with `select_score` and `ScoreSelection` (parts, `(part, staff)`
+pairs, voice slots, an inclusive bar range) and `chordify_score`, which
+writes the sounding slices as tied chords on a grand staff that renders,
+exports and analyzes like any score. A selection keeps the score's shape,
+so the note addresses every analysis reports still point into the
+original. CLI: `acorde analyze-selection FILE --parts 0 --measures 4-11
+[--chordify] --analyses roman,local-keys,learned-cadences,…` runs several
+analyses on one selection in one call, and `acorde chordify FILE OUT`
+writes the reduction. WASM: `select_score`, `chordify_score`. MCP:
+`analyze_score` takes `parts`, `voices`, `start_measure`, `end_measure` and
+`chordify`.
+
 Beyond music21: `Triad::shortest_plr_path` finds a shortest P/L/R path between any two triads, which music21 does not offer.
 Also beyond music21: `SetClass::tni_name`, `transpositional_invariance`,
 `is_inversionally_symmetric` and `SetClass::all_of_cardinality` (Forte's

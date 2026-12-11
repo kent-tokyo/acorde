@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- Analysis: analyses combine on a selection, as music21's do on a `Stream`.
+  `select_score` with `ScoreSelection` keeps chosen parts, staves, voice
+  slots and bars (note addresses stay those of the original score), and
+  `chordify_score` writes the sounding slices as tied chords on a grand
+  staff (music21 `Score.chordify()`) that can be rendered, exported or
+  analyzed again. CLI: `acorde analyze-selection` (`--parts`, `--staves`,
+  `--voices`, `--measures`, `--chordify`, `--analyses` with summary, slices,
+  set-classes, key, local-keys, roman, cadences, learned-cadences, melody,
+  voice-leading, features) and `acorde chordify`. WASM: `select_score`,
+  `chordify_score`, `analyze_learned_cadences`. MCP `analyze_score` takes a
+  selection, `chordify`, and the kinds `learned_cadences`, `local_keys`,
+  `set_classes`, `melody` and `voice_leading`.
+
 - Analysis: a learned cadence detector. `analyze_learned_cadences`
   (`analyze-cadences --method learned`) scores every sounding slice with
   gradient-boosted trees trained on ten DCML corpora and reports authentic
