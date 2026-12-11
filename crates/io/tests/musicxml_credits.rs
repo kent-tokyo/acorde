@@ -80,3 +80,14 @@ fn untyped_credit_above_the_title_prints_as_a_dedication() {
     let restored = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
     assert_eq!(restored.metadata.print_dedication, "To a friend");
 }
+
+#[test]
+fn composer_and_lyricist_credits_name_people_without_creators() {
+    let xml = r#"<score-partwise version="3.1"><identification><creator type="lyricist">Poet</creator></identification><credit page="1"><credit-type>lyricist</credit-type><credit-words justify="left" valign="bottom">Editions</credit-words></credit><credit page="1"><credit-type>composer</credit-type><credit-words justify="right" valign="bottom">Song - Composer</credit-words></credit><credit page="1"><credit-type>title</credit-type><credit-words justify="center" valign="top">Song</credit-words></credit><part-list><score-part id="P1"><part-name>Alto</part-name></score-part></part-list><part id="P1"><measure number="1"><note><rest/><duration>1</duration><type>quarter</type></note></measure></part></score-partwise>"#;
+    let score = parse_musicxml(xml).unwrap();
+    assert_eq!(score.metadata.composer, "Song - Composer");
+    // An identification creator still wins over the credit.
+    assert_eq!(score.metadata.lyricist, "Poet");
+    let restored = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
+    assert_eq!(restored.metadata.composer, "Song - Composer");
+}
