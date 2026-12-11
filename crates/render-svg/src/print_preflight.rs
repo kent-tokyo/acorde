@@ -2448,6 +2448,15 @@ pub(crate) fn resolve(
                 } else {
                     staff > 0 && refs[staff - 1].0 == p
                 };
+            // A pedal sign marks the beat it is written at: carried sideways past a
+            // beam to the next free lane it pressed or released the pedal a bar
+            // later ("Ped." set two beats late and stacked under the next one in
+            // Hensel's "Nachtwanderer", bar 13). It moves aside a little at most,
+            // and otherwise clears the ink vertically.
+            let pedal_sign = text
+                .attribute("class")
+                .is_some_and(|c| c.contains("acorde-measure-text-technique"))
+                && matches!(text.text().map(str::trim), Some("Ped." | "*" | "* Ped."));
             // Set once a neighbouring staff's slur leaves a chord symbol no free
             // height: it then looks for a lane beside the slur as well.
             let mut beside_neighbour_slur = false;
@@ -2590,6 +2599,7 @@ pub(crate) fn resolve(
                         unbarred_blocked,
                     )
                 });
+                let next = next.filter(|&next| !pedal_sign || (next - left).abs() <= 1.5 * SPACE);
                 if let Some(next) = next {
                     shift_x += next - left;
                     left = next;

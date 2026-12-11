@@ -149,6 +149,12 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v98 holdout cohort (24 inputs) failed gate 1: 70 pages
+  against Verovio's 87 and no input over Verovio's count, but a "Ped." whose
+  lane a beam closed was carried two beats on, past the release, under the
+  next press. Pedal signs in measured print now keep their written order
+  and stay near their beat: a sign is no longer moved past its neighbours to
+  find room, and clears the ink below instead (v98 print holdout).
 - Print parity: the v97 holdout cohort (24 inputs) failed gate 3: 71 pages
   against Verovio's 89 and no input over Verovio's count, but a long lyricist
   credit ran over the composer's name and off the page. In measured print a
