@@ -211,6 +211,11 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v103 holdout cohort (24 inputs) failed gate 3: 112 pages
+  against Verovio's 158 and no input over Verovio's count, but a score that
+  names its composer and lyricist only in typed credits printed neither.
+  MusicXML import now takes them from those credits when the identification
+  has no creator (v103 print holdout).
 - Print parity: the v103 holdout cohort is reserved with vocal, chamber and
   part inputs from PDMX (public-domain MuseScore scores on Zenodo); the
   holdout fetch reads them from the pinned archive.

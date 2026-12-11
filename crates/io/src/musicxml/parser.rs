@@ -3403,6 +3403,16 @@ pub(crate) fn parse_musicxml_collecting(
                                     text: credit_text.trim().to_owned(),
                                 });
                             }
+                            // A composer or lyricist credit names the person when the
+                            // identification has no creator for them (PDMX exports, v103).
+                            for (kind, target) in [
+                                ("composer", &mut score.metadata.composer),
+                                ("lyricist", &mut score.metadata.lyricist),
+                            ] {
+                                if credit_types.iter().any(|k| k == kind) && target.is_empty() {
+                                    *target = credit_text.trim().to_owned();
+                                }
+                            }
                             if credit_types.iter().any(|kind| kind == "dedication")
                                 && score.metadata.print_dedication.is_empty()
                             {
