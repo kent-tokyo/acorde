@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Built-in browser synthesizer: the WASM `ScoreSynth` class plays a score with
+  a caller-supplied SF2 SoundFont, block by block, with seeking and the note
+  addresses sounding at any time. The npm package adds `acorde-wasm/player`
+  (`AcordePlayer`: play, pause, stop, seek, volume, position callbacks) on Web
+  Audio. `acorde_soundfont::ScheduledSynth` is the streaming engine behind
+  full-SF2 WAV rendering. The full WASM build grows by about 228 KB.
+
 - Performance MIDI: `serialize_performance_midi` (WASM
   `serialize_performance_midi`, CLI `acorde performance-midi`) writes what
   playback plays rather than the notation. Ornaments, grace notes, tremolo and

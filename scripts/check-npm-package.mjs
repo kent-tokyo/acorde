@@ -46,6 +46,18 @@ for (const api of [web, nodeEsm, nodeCjs]) {
   assert.equal(JSON.parse(api.parse_abc(abc)).metadata.title, "npm check");
 }
 assert.equal(require("acorde-wasm/package.json").name, "acorde-wasm");
+// The browser player ships from 3.3.0; older tags can still be packaged.
+if (typeof web.ScoreSynth === "function") {
+  const { AcordePlayer } = await import("acorde-wasm/player");
+  assert.equal(typeof AcordePlayer.create, "function");
+  const soundfont = readFileSync("${join(root, "tests", "fixtures", "UprightPianoKW-small-20190703.sf2").replaceAll("\\", "/")}");
+  const synth = new web.ScoreSynth(web.parse_abc(abc), "", soundfont, 16000);
+  const left = new Float32Array(4096);
+  const right = new Float32Array(4096);
+  assert.equal(synth.render(left, right), 4096);
+  assert.ok(left.some((sample) => Math.abs(sample) > 1e-3));
+  synth.free();
+}
 console.log("acorde-wasm npm package: web and node entry points work");
 `;
 writeFileSync(join(scratch, "check.mjs"), check);

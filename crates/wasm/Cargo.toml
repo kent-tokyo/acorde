@@ -35,7 +35,7 @@ musicxml = ["acorde-io/musicxml"]
 midi = ["acorde-io/midi"]
 gp = ["acorde-io/gp"]
 mei = ["acorde-io/mei"]
-soundfont = ["dep:acorde-soundfont"]
+soundfont = ["dep:acorde-soundfont", "acorde-soundfont/full-sf2"]
 # Keep PNG decoding and OMR proposal generation out of the browser-score baseline.
 # Hosts that need it build explicitly with `--features omr`.
 omr = ["dep:acorde-omr"]

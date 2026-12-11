@@ -634,6 +634,124 @@ pub fn compare_playback_timing(
         .map_err(|e| js_err(format!("playback comparison serialization failed: {e}")))
 }
 
+/// A built-in SF2 synthesizer that plays a score in the browser.
+///
+/// It renders the same schedule as `acorde audio-render --full-sf2`: dynamics, articulations,
+/// pedal, tempo changes, played-out ornaments, and bends, slides, glissandi and vibrato as pitch
+/// motion. Call [`ScoreSynth::render`] from an audio callback (the npm package's
+/// `acorde-wasm/player` does this with Web Audio) and [`ScoreSynth::seek_secs`] to jump.
+#[cfg(feature = "soundfont")]
+#[wasm_bindgen]
+pub struct ScoreSynth {
+    player: acorde_soundfont::ScheduledSynth,
+    /// (start seconds, end seconds, note address) of every sounding event.
+    notes: Vec<(f64, f64, acorde_core::NoteAddr)>,
+}
+
+#[cfg(feature = "soundfont")]
+#[wasm_bindgen]
+impl ScoreSynth {
+    /// Prepare a score for playback with an SF2 SoundFont (`Uint8Array`).
+    ///
+    /// `options_json` is partial `PlaybackOptions` JSON (`""` for defaults; ornaments are played
+    /// out in the key unless `realization_profile` says otherwise). `sample_rate` must be the
+    /// audio context's rate, 16,000–192,000 Hz.
+    #[wasm_bindgen(constructor)]
+    pub fn new(
+        score_json: &str,
+        options_json: &str,
+        soundfont: &[u8],
+        sample_rate: u32,
+    ) -> Result<ScoreSynth, JsValue> {
+        if soundfont.len() > MAX_SOUNDFONT_BYTES {
+            return Err(js_err(format!(
+                "SoundFont exceeds limit: {} bytes",
+                soundfont.len()
+            )));
+        }
+        let score = score_from_json(score_json)?;
+        let mut value: serde_json::Value = if options_json.trim().is_empty() {
+            serde_json::json!({})
+        } else {
+            parse_json(options_json, "options", MAX_OPTIONS_JSON_BYTES)?
+        };
+        if let Some(object) = value.as_object_mut() {
+            object
+                .entry("realization_profile")
+                .or_insert_with(|| serde_json::json!("ornament-arpeggio-v2"));
+        }
+        let options: acorde_core::PlaybackOptions =
+            serde_json::from_value(value).map_err(|e| js_err(format!("invalid options: {e}")))?;
+        let mut request = acorde_core::OfflineRenderRequest::default();
+        request.sample_rate_hz = sample_rate;
+        request.channels = 2;
+        request.release_tail_millis = 1_000;
+        let manifest = acorde_core::build_offline_render_manifest(&score, &options, &request)
+            .map_err(js_err)?;
+        let player = acorde_soundfont::ScheduledSynth::new(&manifest, soundfont)
+            .map_err(|error| js_err(format!("cannot prepare synthesis: {error}")))?;
+        let notes = manifest
+            .events
+            .iter()
+            .filter_map(|event| {
+                event.source.clone().map(|source| {
+                    (
+                        event.time_secs,
+                        event.time_secs + event.duration_secs,
+                        source,
+                    )
+                })
+            })
+            .collect();
+        Ok(ScoreSynth { player, notes })
+    }
+
+    /// Render the next frames into two `Float32Array` channel buffers of equal length and
+    /// return how many frames were written; `0` once playback has ended.
+    pub fn render(&mut self, left: &mut [f32], right: &mut [f32]) -> usize {
+        self.player.render(left, right)
+    }
+
+    /// Jump to `seconds` from the start.
+    pub fn seek_secs(&mut self, seconds: f64) {
+        let frame = (seconds.max(0.0) * f64::from(self.player.sample_rate())).round() as usize;
+        self.player.seek(frame);
+    }
+
+    /// Seconds from the start of the next frame `render` produces.
+    pub fn position_secs(&self) -> f64 {
+        self.player.position() as f64 / f64::from(self.player.sample_rate())
+    }
+
+    /// Total length in seconds, including a one-second release tail.
+    pub fn duration_secs(&self) -> f64 {
+        self.player.frames() as f64 / f64::from(self.player.sample_rate())
+    }
+
+    /// Master volume; 1.0 is the default.
+    pub fn set_master_volume(&mut self, volume: f32) {
+        self.player.set_master_volume(volume);
+    }
+
+    /// Note addresses (`part:staff:measure:voice:note`) sounding at `seconds`, as a JSON array,
+    /// for highlighting the score while it plays.
+    pub fn sounding_notes_json(&self, seconds: f64) -> String {
+        let mut addresses: Vec<String> = self
+            .notes
+            .iter()
+            .filter(|(start, end, _)| *start <= seconds && seconds < *end)
+            .map(|(_, _, source)| {
+                format!(
+                    "{}:{}:{}:{}:{}",
+                    source.part, source.staff, source.measure, source.voice, source.note
+                )
+            })
+            .collect();
+        addresses.dedup();
+        serde_json::to_string(&addresses).unwrap_or_else(|_| "[]".to_owned())
+    }
+}
+
 /// Load a bounded SF2/SF3 asset and return one deterministic preset-zone snapshot as JSON.
 ///
 /// Zone metadata is provider-neutral; decoding, synthesis, and licensed sample ownership stay
