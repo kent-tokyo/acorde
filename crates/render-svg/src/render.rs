@@ -8674,6 +8674,40 @@ fn render_measure_text(
                 }
             }
         }
+        // The signs of one pedal line keep their written order: a sign stays
+        // after the previous sign's ink and before the next sign's beat.
+        let pedal_bounds = if is_timed_pedal {
+            let same_lane = |index: &usize| entries[*index].placement == styled.placement;
+            let after = (timed_pedal_start..text_index)
+                .rev()
+                .find(same_lane)
+                .map(|index| {
+                    let placed = &placements[annotation_count + index];
+                    placed.x_mm + placed.metrics.width_mm + 0.5 * space
+                })
+                .unwrap_or(f32::NEG_INFINITY);
+            let before = (text_index + 1..entries.len())
+                .find(same_lane)
+                .and_then(|index| entries[index].position_beats)
+                .and_then(|beats| {
+                    measure_text_beat_x(
+                        measure,
+                        part,
+                        staff,
+                        measure_idx,
+                        beats,
+                        note_points,
+                        end_anchor,
+                    )
+                })
+                .map_or(f32::INFINITY, |next| next - text_width - 0.5 * space);
+            (after, before)
+        } else {
+            (f32::NEG_INFINITY, f32::INFINITY)
+        };
+        if pedal_bounds.0 <= pedal_bounds.1 {
+            text_x = text_x.clamp(pedal_bounds.0, pedal_bounds.1);
+        }
         {
             let text_top = y - 0.78 * space * text_scale;
             let text_bottom = y + 0.12 * space * text_scale;
@@ -8701,8 +8735,22 @@ fn render_measure_text(
                 .any(|&(left, right)| text_x > left && text_x < right)
                 && let Some(candidate) = nearest_text_gap(
                     text_x,
-                    x + 0.5 * space,
-                    x + width - text_width - 0.5 * space,
+                    // A pedal sign keeps between its neighbours: moved left past
+                    // the release it follows, a press read as coming first (Hensel,
+                    // "Nachtwanderer", bar 13: "Ped. Ped. *" for "Ped. * Ped."),
+                    // and moved right onto the next sign's beat, a change read as
+                    // that note's. Without a lane between them it stays, and the
+                    // print pass clears the ink below.
+                    if is_timed_pedal {
+                        pedal_bounds.0.max(x + 0.5 * space)
+                    } else {
+                        x + 0.5 * space
+                    },
+                    if is_timed_pedal {
+                        pedal_bounds.1.min(x + width - text_width - 0.5 * space)
+                    } else {
+                        x + width - text_width - 0.5 * space
+                    },
                     blocked,
                 )
             {
