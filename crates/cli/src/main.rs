@@ -883,6 +883,37 @@ fn run(cli: &Cli) -> Result<(), String> {
         } => match method {
             CadenceMethod::Vertical => cmd_analyze_cadences(input, *infer_key),
             CadenceMethod::Phrase => cmd_analyze_phrase_cadences(input, *infer_key),
+            CadenceMethod::Learned => {
+                if *infer_key {
+                    return Err("--infer-key applies only to --method vertical".into());
+                }
+                let score = parse_score(input)?;
+                let report = serde_json::json!({
+                    "schema_version": 1,
+                    "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+                    "method": "learned",
+                    "key_source": "bellman-budge-local-key-regions",
+                    "threshold": acorde_analysis::LEARNED_CADENCE_THRESHOLD,
+                    "learned_cadences": acorde_analysis::analyze_learned_cadences(&score),
+                });
+                let json = serde_json::to_string_pretty(&report)
+                    .map_err(|error| format!("cadence analysis serialization failed: {error}"))?;
+                println!("{json}");
+                Ok(())
+            }
+            CadenceMethod::Features => {
+                let score = parse_score(input)?;
+                for (measure, beat, offset, features) in
+                    acorde_analysis::cadence_candidate_features(&score)
+                {
+                    let probabilities = acorde_analysis::learned_cadence_probabilities(&features);
+                    println!(
+                        "{}",
+                        serde_json::json!({"measure": measure, "beat": beat, "offset": offset, "features": features, "probabilities": probabilities})
+                    );
+                }
+                Ok(())
+            }
         },
         Commands::AnalyzeVoiceLeading { input } => cmd_analyze_voice_leading(input),
         Commands::AnalyzeSetClasses { input } => cmd_analyze_set_classes(input),
@@ -1466,6 +1497,11 @@ fn vertical_report(
 enum CadenceMethod {
     Vertical,
     Phrase,
+    /// Authentic and half cadences from the learned DCML detector
+    Learned,
+    /// Candidate features of the learned detector, one JSON line per slice (training).
+    #[value(hide = true)]
+    Features,
 }
 
 fn cmd_analyze_phrase_cadences(input: &Path, infer_key: bool) -> Result<(), String> {

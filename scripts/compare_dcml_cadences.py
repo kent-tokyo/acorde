@@ -5,6 +5,7 @@ Reads docs/archive/analysis-dcml-cadence-protocol-v1.json, checks every
 score and label file against its recorded SHA-256, removes <Harmony>
 elements from each MS3 score, and scores:
 
+* acorde-learned:  `acorde analyze-cadences --method learned`
 * acorde-phrase:   `acorde analyze-cadences --method phrase`
 * acorde-vertical: `acorde analyze-cadences --infer-key` (existing rule)
 * music21-recipe-v1 (optional, needs music21 10.5.2): the recipe from
@@ -47,6 +48,11 @@ def run(binary, *args):
 def acorde_phrase(binary, path):
     report = run(binary, "analyze-cadences", path, "--method", "phrase")
     return {(c["measure"], frac(c["beat"])): c["kind"].lower() for c in report["phrase_cadences"]}
+
+
+def acorde_learned(binary, path):
+    report = run(binary, "analyze-cadences", path, "--method", "learned")
+    return {(c["measure"], frac(c["beat"])): c["kind"].lower() for c in report["learned_cadences"]}
 
 
 def acorde_vertical(binary, path):
@@ -94,7 +100,8 @@ def main():
     parser.add_argument("--protocol", type=Path, default=PROTOCOL)
     args = parser.parse_args()
     protocol = json.loads(args.protocol.read_text())
-    tools = {"acorde-phrase": acorde_phrase, "acorde-vertical": acorde_vertical}
+    tools = {"acorde-learned": acorde_learned, "acorde-phrase": acorde_phrase,
+             "acorde-vertical": acorde_vertical}
     if args.music21:
         tools["music21-recipe-v1"] = None
     totals = {tool: {} for tool in tools}
