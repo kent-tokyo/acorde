@@ -361,8 +361,11 @@ pub(crate) fn measured_row_geometry(
     let hidden = row_hidden_staves(score, &all_refs, &row.measure_indices);
     let lyric_baselines_u = all_refs
         .iter()
-        .map(|&(p, s)| staff_lyric_baseline_u(&selected.parts[p].staves[s]).0)
-        .collect();
+        .map(|&(p, s)| {
+            let opening = effective_state(score, p, s, first).map_or(0, |state| state.key_fifths);
+            staff_lyric_baseline_u(&selected.parts[p].staves[s], opening).0
+        })
+        .collect::<Vec<_>>();
     // A condensed system measures only the staves it keeps; a dropped staff has no
     // height and no gap of its own.
     for (&(p, s), &drop) in all_refs.iter().zip(&hidden) {
@@ -408,7 +411,8 @@ pub(crate) fn measured_row_geometry(
     })
 }
 
-fn staff_lyric_baseline_u(staff: &acorde_core::Staff) -> (f32, u8) {
+/// `opening_fifths` is the key in force before the staff's first measure.
+fn staff_lyric_baseline_u(staff: &acorde_core::Staff, opening_fifths: i8) -> (f32, u8) {
     let mut baseline = 1.8 + print_lyric_ascent_u();
     let mut verses = 0;
     for index in 0..staff.measures.len() {
@@ -430,7 +434,11 @@ fn staff_lyric_baseline_u(staff: &acorde_core::Staff) -> (f32, u8) {
                 .unwrap_or(0);
             verses = verses.max(last);
             let stem_down = !note.stem_up.unwrap_or(4 - low > high - 4);
-            let reach = if stem_down { 3.5 } else { 0.5 };
+            let reach = if stem_down {
+                3.5
+            } else {
+                0.5 + lowest_accidental_drop_u(note, staff, index, low, opening_fifths)
+            };
             baseline = baseline.max(-(low as f32) * 0.5 + reach + 0.6 + print_lyric_ascent_u());
         }
     }
@@ -677,7 +685,8 @@ pub(crate) fn required_lyric_staff_gaps(score: &Score, base: f32) -> Vec<f32> {
             let upper = &score.parts[pair[0].0].staves[pair[0].1];
             let lower = &score.parts[pair[1].0].staves[pair[1].1];
             if measured_print_active() {
-                let (baseline, verses) = staff_lyric_baseline_u(upper);
+                let (baseline, verses) =
+                    staff_lyric_baseline_u(upper, score.settings.key_signature.fifths);
                 if verses > 0 {
                     // The lower staff's actual ink is reserved by the final skyline
                     // pass; only the lyric lane itself is a hard floor here.
@@ -739,6 +748,41 @@ pub(crate) fn required_lyric_staff_gaps(score: &Score, base: f32) -> Vec<f32> {
             required
         })
         .collect()
+}
+
+/// How far (u) an accidental on a note's lowest pitch hangs below its notehead: a
+/// sharp or natural reaches almost a space lower. A low C sharp in Jaëll's "En ramant"
+/// (v101 print holdout) touched the first letter of its syllable. A pitch the key
+/// signature already alters draws no accidental unless one is written.
+fn lowest_accidental_drop_u(
+    note: &Note,
+    staff: &acorde_core::Staff,
+    index: usize,
+    low: i32,
+    opening_fifths: i8,
+) -> f32 {
+    let key = staff.measures[..=index]
+        .iter()
+        .rev()
+        .find_map(|measure| measure.key_sig.clone())
+        .unwrap_or(acorde_core::KeySignature {
+            fifths: opening_fifths,
+            mode: "major".into(),
+        });
+    let clef = staff.measures[..=index]
+        .iter()
+        .rev()
+        .find_map(|measure| measure.clef.as_ref())
+        .unwrap_or(&staff.clef);
+    let Ok(clef_bottom) = geometry::clef_bottom_line(clef) else {
+        return 0.0;
+    };
+    let altered = note.pitches.iter().enumerate().any(|(i, pitch)| {
+        geometry::staff_position(&pitch.step, pitch.octave, clef_bottom) == low
+            && (pitch.alter != key.alter_for_step(&pitch.step)
+                || note.accidental_display(i) != acorde_core::AccidentalDisplay::Auto)
+    });
+    if altered { 0.75 } else { 0.0 }
 }
 
 /// Each pitched note of one measure with its lowest and highest staff position.
@@ -1419,7 +1463,11 @@ pub(crate) fn build_svg_with_metadata_placement(
                     *staff_lyric_baselines
                         .entry((part, staff))
                         .or_insert_with(|| {
-                            staff_lyric_baseline_u(&score.parts[part].staves[staff]).0
+                            staff_lyric_baseline_u(
+                                &score.parts[part].staves[staff],
+                                score.settings.key_signature.fifths,
+                            )
+                            .0
                         })
                 });
             lyric_baselines.insert(
