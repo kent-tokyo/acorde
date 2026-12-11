@@ -1213,7 +1213,9 @@ fn apply_note_effects(node: &Node, note: &mut Note, losses: &mut Losses) {
             push(Articulation::Tenuto);
         }
     }
-    if node.property("Harmonic").is_some() && !note.articulations.contains(&Articulation::Harmonic)
+    // Guitar Pro writes `HarmonicType` (and `HarmonicFret`); older files a bare `Harmonic`.
+    if (node.property("Harmonic").is_some() || node.property("HarmonicType").is_some())
+        && !note.articulations.contains(&Articulation::Harmonic)
     {
         note.articulations.push(Articulation::Harmonic);
         if property_text(node, "HarmonicType", "HType").is_some_and(|kind| kind != "Natural") {
@@ -1223,8 +1225,20 @@ fn apply_note_effects(node: &Node, note: &mut Note, losses: &mut Losses) {
             );
         }
     }
-    if node.child("Trill").is_some() && !note.articulations.contains(&Articulation::Trill) {
-        note.articulations.push(Articulation::Trill);
+    if let Some(trill) = node.child("Trill") {
+        if !note.articulations.contains(&Articulation::Trill) {
+            note.articulations.push(Articulation::Trill);
+        }
+        // GPIF stores the auxiliary note as a MIDI pitch.
+        if let (Some(target), Some(midi)) = (
+            trill.text.trim().parse::<i16>().ok(),
+            property_text(node, "Midi", "Number").and_then(|value| value.parse::<i16>().ok()),
+        ) {
+            let interval = target - midi;
+            if interval != 0 {
+                note.trill_interval_semitones = i8::try_from(interval).ok();
+            }
+        }
     }
     if node.property("Bended").is_some() && note.guitar_technique.is_none() {
         note.guitar_technique = Some(GuitarTechnique::Bend);
@@ -1847,6 +1861,31 @@ mod tests {
                 .all(|d| d.code != "gp.unsupported-fermata"
                     && d.code != "gp.unsupported-beat-ottava")
         );
+    }
+
+    #[test]
+    fn alphatab_exported_guitar_techniques_import() {
+        // Written by alphaTab 1.9.0's Gp7Exporter from alphatab_guitar_techniques.atex.
+        let bytes = include_bytes!("../../../../tests/fixtures/alphatab_guitar_techniques.gp");
+        let score = parse_gp_with_report(bytes)
+            .expect("GP7 archive parses")
+            .score;
+        let notes: Vec<&Note> = score.parts[0].staves[0]
+            .measures
+            .iter()
+            .flat_map(|measure| measure.voices[0].iter())
+            .collect();
+        assert_eq!(notes[0].guitar_technique, Some(GuitarTechnique::Bend));
+        assert!(notes[1].articulations.contains(&Articulation::Vibrato));
+        assert_eq!(notes[2].guitar_technique, Some(GuitarTechnique::Slide));
+        assert_eq!(notes[4].technique_text.as_deref(), Some("P.M."));
+        assert_eq!(notes[6].note_head, NoteHead::X);
+        assert!(notes[8].articulations.contains(&Articulation::Harmonic));
+        assert!(notes[9].articulations.contains(&Articulation::Harmonic));
+        assert_eq!(notes[10].technique_text.as_deref(), Some("let ring"));
+        assert!(notes[12].articulations.contains(&Articulation::Trill));
+        assert_eq!(notes[12].trill_interval_semitones, Some(2));
+        assert!(notes[13].is_parenthesized(0));
     }
 
     #[test]

@@ -1,5 +1,5 @@
 use super::duration::Duration;
-use super::notation::{Articulation, ChordSymbol, GuitarTechnique, TabPosition};
+use super::notation::{Articulation, ChordSymbol, GuitarTechnique, NoteHead, TabPosition};
 use super::pitch::{Pitch, Step};
 use super::repeat::measure_sequence;
 use super::score::{
@@ -62,8 +62,27 @@ pub enum PlaybackRealizationProfile {
     /// second (at least four attacks); mordents play three quick notes and turns four, then the
     /// main note holds the rest of its value. Arpeggiation is the same as in
     /// [`OrnamentArpeggioV1`](Self::OrnamentArpeggioV1).
+    ///
+    /// Guitar techniques are played too: a dead note (x notehead on a pitched part) is a
+    /// [`DEAD_NOTE_SECS`] click at reduced velocity; a palm-muted note ("P.M.") is shortened to
+    /// at most [`PALM_MUTE_SECS`] and played softer; a "let ring" note sounds until the next
+    /// attack on its string (or its pitch), at most two beats past its written end; a ghost note
+    /// (parenthesized) is played softer; the note after a hammer-on or pull-off is not picked
+    /// again and is played softer; and a natural harmonic on a tablature fret sounds the
+    /// harmonic of its string.
     OrnamentArpeggioV2,
 }
+
+/// Length of a realized dead note under [`PlaybackRealizationProfile::OrnamentArpeggioV2`].
+pub const DEAD_NOTE_SECS: f64 = 0.04;
+/// Longest sounding length of a palm-muted note under
+/// [`PlaybackRealizationProfile::OrnamentArpeggioV2`].
+pub const PALM_MUTE_SECS: f64 = 0.18;
+const DEAD_NOTE_VELOCITY_DROP: u8 = 30;
+const PALM_MUTE_VELOCITY_DROP: u8 = 12;
+const GHOST_VELOCITY_DROP: u8 = 16;
+const LEGATO_VELOCITY_DROP: u8 = 16;
+const LET_RING_MAX_EXTRA_BEATS: f64 = 2.0;
 
 /// Target alternation speed of a realized trill under
 /// [`PlaybackRealizationProfile::OrnamentArpeggioV2`].
@@ -3204,6 +3223,7 @@ fn apply_realization_profile(
     }
 
     if profile == PlaybackRealizationProfile::OrnamentArpeggioV2 {
+        let events = realize_guitar_techniques(score, events);
         return realize_diatonic_ornaments(score, events);
     }
     let mut realized = Vec::with_capacity(events.len());
@@ -3246,6 +3266,222 @@ fn apply_realization_profile(
         }
     }
     realized
+}
+
+fn source_note<'a>(score: &'a Score, source: &NoteAddr) -> Option<&'a Note> {
+    score
+        .parts
+        .get(source.part)?
+        .staves
+        .get(source.staff)?
+        .measures
+        .get(source.measure)?
+        .voices
+        .get(source.voice)?
+        .get(source.note)
+}
+
+/// Index of the chord member an event sounds, by its rank among the events of one attack.
+fn chord_member(note: &Note, rank: usize) -> usize {
+    let mut order: Vec<usize> = (0..note.pitches.len()).collect();
+    order.sort_by_key(|&index| note.pitches[index].to_midi_cents());
+    order.get(rank).copied().unwrap_or(0)
+}
+
+/// Semitones a natural harmonic at `fret` sounds above the open string.
+fn natural_harmonic_semitones(fret: u8) -> Option<i32> {
+    match fret {
+        12 => Some(12),
+        7 | 19 => Some(19),
+        5 | 24 => Some(24),
+        4 | 9 | 16 => Some(28),
+        3 => Some(31),
+        _ => None,
+    }
+}
+
+fn realize_guitar_techniques(score: &Score, mut events: Vec<PlaybackEvent>) -> Vec<PlaybackEvent> {
+    // Events of each attack, ranked by pitch, so a chord member finds its tab position.
+    let mut attacks: BTreeMap<(String, u64), Vec<usize>> = BTreeMap::new();
+    for (index, event) in events.iter().enumerate() {
+        if let Some(address) = event.address.as_ref().filter(|_| !event.is_metronome) {
+            attacks
+                .entry((address.clone(), event.time_beats.to_bits()))
+                .or_default()
+                .push(index);
+        }
+    }
+    let mut member = vec![0usize; events.len()];
+    for indices in attacks.values_mut() {
+        indices.sort_by_key(|&index| events[index].pitch_midi_cents);
+        for (rank, &index) in indices.iter().enumerate() {
+            member[index] = rank;
+        }
+    }
+    // Attacks of each voice in time order, for let ring and legato targets.
+    let mut voices: BTreeMap<(usize, usize, usize), Vec<usize>> = BTreeMap::new();
+    for (index, event) in events.iter().enumerate() {
+        if let Some(source) = event.source.as_ref().filter(|_| !event.is_metronome) {
+            voices
+                .entry((source.part, source.staff, source.voice))
+                .or_default()
+                .push(index);
+        }
+    }
+    for indices in voices.values_mut() {
+        indices.sort_by(|&a, &b| events[a].time_secs.total_cmp(&events[b].time_secs));
+    }
+    let string_of = |events: &[PlaybackEvent], index: usize| -> Option<u8> {
+        let note = source_note(score, events[index].source.as_ref()?)?;
+        let position = chord_member(note, member[index]);
+        note.tab_positions
+            .get(position)
+            .or(note.tab_position.as_ref().filter(|_| position == 0))
+            .map(|tab| tab.string)
+    };
+
+    let mut legato_targets: BTreeSet<usize> = BTreeSet::new();
+    let mut let_ring: Vec<(usize, f64)> = Vec::new();
+    for indices in voices.values() {
+        for (position, &index) in indices.iter().enumerate() {
+            let Some(note) = events[index]
+                .source
+                .as_ref()
+                .and_then(|source| source_note(score, source))
+            else {
+                continue;
+            };
+            let start = events[index].time_secs;
+            if matches!(
+                note.guitar_technique,
+                Some(GuitarTechnique::HammerOn | GuitarTechnique::PullOff)
+            ) && let Some(&next_start) = indices[position + 1..]
+                .iter()
+                .map(|&next| events[next].time_secs)
+                .find(|time| *time > start + 1e-9)
+                .as_ref()
+            {
+                legato_targets.extend(
+                    indices[position + 1..]
+                        .iter()
+                        .copied()
+                        .filter(|&next| (events[next].time_secs - next_start).abs() < 1e-9),
+                );
+            }
+            if note
+                .technique_text
+                .as_deref()
+                .is_some_and(|text| text.eq_ignore_ascii_case("let ring"))
+            {
+                let string = string_of(&events, index);
+                let pitch = events[index].pitch_midi;
+                let next = indices[position + 1..]
+                    .iter()
+                    .copied()
+                    .filter(|&next| events[next].time_secs > start + 1e-9)
+                    .find(|&next| match string {
+                        Some(string) => string_of(&events, next) == Some(string),
+                        None => events[next].pitch_midi == pitch,
+                    })
+                    .map(|next| events[next].time_secs);
+                let event = &events[index];
+                let secs_per_beat = if event.duration_beats > 0.0 {
+                    event.duration_secs / event.duration_beats
+                } else {
+                    0.0
+                };
+                let written_end = start + event.duration_secs;
+                let limit = written_end + LET_RING_MAX_EXTRA_BEATS * secs_per_beat;
+                let end = next.map_or(limit, |next| next.min(limit)).max(written_end);
+                let_ring.push((index, end));
+            }
+        }
+    }
+    for (index, end) in let_ring {
+        let event = &mut events[index];
+        let ratio = if event.duration_secs > 0.0 {
+            event.duration_beats / event.duration_secs
+        } else {
+            0.0
+        };
+        event.duration_secs = end - event.time_secs;
+        event.duration_beats = event.duration_secs * ratio;
+    }
+    for index in 0..events.len() {
+        let rank = member[index];
+        let event = &mut events[index];
+        if event.is_metronome || event.channel == 9 {
+            continue;
+        }
+        let Some(note) = event
+            .source
+            .as_ref()
+            .and_then(|source| source_note(score, source))
+        else {
+            continue;
+        };
+        let position = chord_member(note, rank);
+        let shorten = |event: &mut PlaybackEvent, secs: f64| {
+            if event.duration_secs > secs && event.duration_secs > 0.0 {
+                let ratio = event.duration_beats / event.duration_secs;
+                event.duration_secs = secs;
+                event.duration_beats = secs * ratio;
+            }
+        };
+        if note.note_head == NoteHead::X {
+            shorten(event, DEAD_NOTE_SECS);
+            event.velocity = event
+                .velocity
+                .saturating_sub(DEAD_NOTE_VELOCITY_DROP)
+                .max(1);
+        } else if note
+            .technique_text
+            .as_deref()
+            .is_some_and(|text| text.trim_end_matches('.').eq_ignore_ascii_case("p.m"))
+        {
+            shorten(event, PALM_MUTE_SECS);
+            event.velocity = event
+                .velocity
+                .saturating_sub(PALM_MUTE_VELOCITY_DROP)
+                .max(1);
+        }
+        if note.is_parenthesized(position) {
+            event.velocity = event.velocity.saturating_sub(GHOST_VELOCITY_DROP).max(1);
+        }
+        if legato_targets.contains(&index) {
+            event.velocity = event.velocity.saturating_sub(LEGATO_VELOCITY_DROP).max(1);
+        }
+        // Only a pitch written at its fretted position moves: some sources already write the
+        // harmonic's sounding pitch.
+        let tuning = event.source.as_ref().and_then(|source| {
+            score
+                .parts
+                .get(source.part)?
+                .staves
+                .get(source.staff)?
+                .tablature
+                .as_ref()
+        });
+        if note.articulations.contains(&Articulation::Harmonic)
+            && let Some(tab) = note
+                .tab_positions
+                .get(position)
+                .or(note.tab_position.as_ref().filter(|_| position == 0))
+            && let Some(above_open) = natural_harmonic_semitones(tab.fret)
+            && let Some(tuning) = tuning
+            && let Some(open) = tuning
+                .tuning_midi
+                .get(usize::from(tab.string).wrapping_sub(1))
+            && note.pitches.get(position).is_some_and(|pitch| {
+                pitch.to_midi() == open + i16::from(tuning.capo) + i16::from(tab.fret)
+            })
+        {
+            let shift = above_open - i32::from(tab.fret);
+            event.pitch_midi = (i32::from(event.pitch_midi) + shift).clamp(0, 127) as u8;
+            event.pitch_midi_cents = (event.pitch_midi_cents + shift * 100).clamp(0, 12_700);
+        }
+    }
+    events
 }
 
 /// Semitones from the written pitch of `event` to the next scale step above (`up`) or below,
@@ -3383,7 +3619,13 @@ fn realize_diatonic_ornaments(score: &Score, events: Vec<PlaybackEvent>) -> Vec<
         // (semitone offset, seconds) per attack; the last one takes what remains.
         let figure: Vec<(i32, f64)> = match ornaments[0] {
             Articulation::Trill | Articulation::Shake => {
-                let up = upper();
+                let up = event
+                    .source
+                    .as_ref()
+                    .and_then(|source| source_note(score, source))
+                    .and_then(|note| note.trill_interval_semitones)
+                    .filter(|interval| *interval != 0)
+                    .map_or_else(upper, i32::from);
                 let mut count = (event.duration_secs * ORNAMENT_NOTES_PER_SEC).round() as usize;
                 count = count.clamp(4, MAX_TRILL_ATTACKS);
                 count += count % 2;
@@ -4634,6 +4876,89 @@ mod tests {
         let mut note = Note::new(pitch, Duration::Quarter);
         note.articulations.push(mark);
         note
+    }
+
+    fn v2_events(notes: Vec<Note>) -> Vec<PlaybackEvent> {
+        let mut score = Score::new("guitar", 60, 4, 4, 0, 1);
+        score.parts[0].staves[0].measures[0].voices[0] = notes;
+        to_playback_events(
+            &score,
+            &PlaybackOptions {
+                realization_profile: PlaybackRealizationProfile::OrnamentArpeggioV2,
+                ..Default::default()
+            },
+        )
+    }
+
+    #[test]
+    fn guitar_techniques_shape_length_velocity_and_pitch() {
+        let plain = Note::new(Pitch::new(Step::E, 3), Duration::Quarter);
+        let mut dead = plain.clone();
+        dead.note_head = NoteHead::X;
+        let mut muted = plain.clone();
+        muted.technique_text = Some("P.M.".into());
+        let mut ghost = plain.clone();
+        ghost.set_parenthesized(0, true);
+        let events = v2_events(vec![plain, dead, muted, ghost]);
+        let base = events[0].velocity;
+        assert!((events[0].duration_secs - 1.0).abs() < 1e-9);
+        assert!((events[1].duration_secs - DEAD_NOTE_SECS).abs() < 1e-9);
+        assert!(events[1].velocity < base);
+        assert!((events[2].duration_secs - PALM_MUTE_SECS).abs() < 1e-9);
+        assert!(events[2].velocity < base);
+        assert!(events[3].velocity < base);
+        assert!((events[3].duration_secs - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn hammer_on_softens_the_next_note_and_harmonic_sounds_the_partial() {
+        let mut hammer = Note::new(Pitch::new(Step::A, 3), Duration::Quarter);
+        hammer.guitar_technique = Some(GuitarTechnique::HammerOn);
+        let target = Note::new(Pitch::new(Step::B, 3), Duration::Quarter);
+        // Fret 7 on the open A string (A2) is written E3 and sounds E4.
+        let mut harmonic = Note::new(Pitch::new(Step::E, 3), Duration::Quarter);
+        harmonic.articulations.push(Articulation::Harmonic);
+        harmonic.tab_position = Some(TabPosition { string: 2, fret: 7 });
+        // A source that already writes the sounding pitch is left alone.
+        let mut sounding = Note::new(Pitch::new(Step::E, 4), Duration::Quarter);
+        sounding.articulations.push(Articulation::Harmonic);
+        sounding.tab_position = Some(TabPosition { string: 2, fret: 7 });
+        let mut score = Score::new("guitar", 60, 4, 4, 0, 1);
+        score.parts[0].staves[0].tablature = Some(crate::TablatureConfig {
+            lines: 6,
+            tuning_midi: vec![40, 45, 50, 55, 59, 64],
+            capo: 0,
+        });
+        score.parts[0].staves[0].measures[0].voices[0] = vec![hammer, target, harmonic, sounding];
+        let events = to_playback_events(
+            &score,
+            &PlaybackOptions {
+                realization_profile: PlaybackRealizationProfile::OrnamentArpeggioV2,
+                ..Default::default()
+            },
+        );
+        assert_eq!(
+            events[1].velocity + LEGATO_VELOCITY_DROP,
+            events[0].velocity
+        );
+        assert_eq!(events[2].pitch_midi, 64);
+        assert_eq!(events[2].pitch_midi_cents, 6_400);
+        assert_eq!(events[3].pitch_midi, 64);
+    }
+
+    #[test]
+    fn let_ring_sounds_until_the_string_is_played_again() {
+        let mut first = Note::new(Pitch::new(Step::G, 3), Duration::Eighth);
+        first.technique_text = Some("let ring".into());
+        first.tab_position = Some(TabPosition { string: 3, fret: 0 });
+        let mut other = Note::new(Pitch::new(Step::B, 3), Duration::Eighth);
+        other.tab_position = Some(TabPosition { string: 2, fret: 0 });
+        let mut again = Note::new(Pitch::new(Step::A, 3), Duration::Quarter);
+        again.tab_position = Some(TabPosition { string: 3, fret: 2 });
+        let events = v2_events(vec![first, other, again]);
+        // The G rings through the B until the third string is played again at one second.
+        assert!((events[0].duration_secs - 1.0).abs() < 1e-9, "{events:?}");
+        assert!((events[0].duration_beats - 1.0).abs() < 1e-9);
     }
 
     #[test]
