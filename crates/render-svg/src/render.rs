@@ -1328,12 +1328,28 @@ pub(crate) fn build_svg_with_metadata_placement(
             }
             rhythmic_widths = next;
         }
+        // Room before a bar's notes under which its first syllable may reach back: the
+        // system header opening the row, inline signatures after.
+        let lyric_room_u = |col: usize| {
+            if col == 0 {
+                header_width_u
+            } else {
+                inline_meter_widths_u[col] + inline_key_widths_u[col]
+            }
+        };
         if measured_print_active() {
             let measured = row
                 .measure_indices
                 .iter()
-                .map(|&measure| {
-                    let spacing = measured_measure_spacing_u(score, measure, &mandatory, &courtesy);
+                .enumerate()
+                .map(|(col, &measure)| {
+                    let spacing = measured_measure_spacing_with_room_u(
+                        score,
+                        measure,
+                        &mandatory,
+                        &courtesy,
+                        lyric_room_u(col),
+                    );
                     acorde_layout::MeasuredSpacing {
                         minimum_mm: spacing.minimum_mm * space,
                         preferred_mm: spacing.preferred_mm * space,
@@ -1719,6 +1735,7 @@ pub(crate) fn build_svg_with_metadata_placement(
                         bottom_y,
                         notes_width,
                         clef_lead_u + inline_meter_widths_u[col] + inline_key_widths_u[col],
+                        lyric_room_u(col),
                         &cross_frames,
                         space,
                         if print_placement.is_some() {
@@ -5368,6 +5385,7 @@ fn render_measure(
     bottom_y: f32,
     width: f32,
     clef_lead_u: f32,
+    lyric_room_u: f32,
     cross_frames: &HashMap<usize, CrossFrame>,
     space: f32,
     lyric_font_size_u: f32,
@@ -5498,9 +5516,9 @@ fn render_measure(
         + partial_tie_lead_u;
     let columns = measured_print_active()
         .then(|| measured_columns(score, measure_idx, total_beats, mandatory, courtesy));
-    let lead_u = columns
-        .as_ref()
-        .map_or(lead_u, |plan| plan.lead_u + clef_lead_u);
+    let lead_u = columns.as_ref().map_or(lead_u, |plan| {
+        plan.lead_with_room(lyric_room_u) + clef_lead_u
+    });
     let content_x0 = x + lead_u * space;
     let content_w = (width - (lead_u + MEASURE_PAD_U) * space).max(space);
     let clef_bottom = geometry::clef_bottom_line(clef)?;
@@ -6853,16 +6871,35 @@ fn lyric_column_knots(
 struct MeasuredColumns {
     onsets: Vec<f64>,
     gaps: Vec<acorde_layout::MeasuredSpacing>,
-    lead_u: f32,
+    /// The part of the lead that keeps the notes' ink and other text clear of the
+    /// bar's start (forward-repeat dots included).
+    ink_lead_u: f32,
+    /// The lead a first syllable needs to clear the bar line; it may give up what a
+    /// signature or system header before the notes already leaves (see `lead_with_room`).
+    lyric_lead_u: f32,
 }
 
 impl MeasuredColumns {
     fn spacing(&self) -> acorde_layout::MeasuredSpacing {
+        self.spacing_with_room(0.0)
+    }
+
+    /// A syllable is set below its staff, so it may reach back under an inline key or
+    /// time signature, or under the system's clef and signatures, which stand between
+    /// it and the bar line. Warlock's "Sweet Content" (v100 print holdout) changes
+    /// meter in many sung bars: paying each first syllable's half width after the new
+    /// signature as well as the signature set thirteen systems where Verovio sets twelve.
+    fn lead_with_room(&self, room_u: f32) -> f32 {
+        self.ink_lead_u.max(self.lyric_lead_u - room_u.max(0.0))
+    }
+
+    fn spacing_with_room(&self, room_u: f32) -> acorde_layout::MeasuredSpacing {
+        let lead_u = self.lead_with_room(room_u);
         acorde_layout::MeasuredSpacing {
-            minimum_mm: self.lead_u
+            minimum_mm: lead_u
                 + MEASURE_PAD_U
                 + self.gaps.iter().map(|g| g.minimum_mm).sum::<f32>(),
-            preferred_mm: self.lead_u
+            preferred_mm: lead_u
                 + MEASURE_PAD_U
                 + self.gaps.iter().map(|g| g.preferred_mm).sum::<f32>(),
         }
@@ -6905,6 +6942,7 @@ fn measured_columns(
     let mut events = Vec::new();
     let mut lanes = Vec::new();
     let mut text_lead = 0.0_f32;
+    let mut lyric_lead = 0.0_f32;
     for (part_index, part) in score.parts.iter().enumerate() {
         for (staff_index, staff) in part.staves.iter().enumerate() {
             let Some(bar) = staff.measures.get(measure_idx) else {
@@ -7000,7 +7038,7 @@ fn measured_columns(
                             }
                             if let Some((width, _)) = lyric {
                                 // Half a hyphen gap from the bar line; the lead adds 1.0.
-                                text_lead = text_lead.max(
+                                lyric_lead = lyric_lead.max(
                                     width / 2.0 + LYRIC_HYPHEN_GAP_U / 2.0 - 1.0 - minimum_offset,
                                 );
                             }
@@ -7056,11 +7094,13 @@ fn measured_columns(
     } else {
         0.0
     };
-    let lead_u = (lefts.first().copied().unwrap_or(0.7)
+    let ink_lead_u = (lefts.first().copied().unwrap_or(0.7)
         + clef_extra.first().copied().unwrap_or(0.0))
     .max(text_lead)
         + 1.0
         + repeat_lead;
+    let lyric_lead_u = lyric_lead + 1.0 + repeat_lead;
+    let lead_u = ink_lead_u.max(lyric_lead_u);
     // Interleaved onsets on different staves need rhythmic order, not another full
     // notehead-width gap. Reserve actual neighboring ink on each physical staff
     // across the shared time columns (including cross-staff notes).
@@ -7278,7 +7318,8 @@ fn measured_columns(
     MeasuredColumns {
         onsets,
         gaps,
-        lead_u,
+        ink_lead_u,
+        lyric_lead_u,
     }
 }
 
@@ -7315,18 +7356,22 @@ fn courtesy_clef_reserve_u(score: &Score, measure: usize) -> f32 {
         .fold(0.0, f32::max)
 }
 
-pub(crate) fn measured_measure_spacing_u(
+/// Measured spacing (u) of bar `measure` whose notes follow `room_u` of inline
+/// signatures or a system header, under which its first syllable may reach back.
+pub(crate) fn measured_measure_spacing_with_room_u(
     score: &Score,
     measure: usize,
     mandatory: &HashMap<AccKey, i8>,
     courtesy: &HashMap<AccKey, i8>,
+    room_u: f32,
 ) -> acorde_layout::MeasuredSpacing {
     let staff_refs = collect_staff_refs(score);
     let beats = staff_refs
         .iter()
         .map(|s| measure_total_beats(score, s, measure))
         .fold(0.0_f64, f64::max);
-    let mut spacing = measured_columns(score, measure, beats, mandatory, courtesy).spacing();
+    let mut spacing =
+        measured_columns(score, measure, beats, mandatory, courtesy).spacing_with_room(room_u);
     let clef = score
         .parts
         .iter()
@@ -7511,14 +7556,20 @@ pub(crate) fn measured_print_widths(
             };
             inline = inline.max(key_width + meter_width);
         }
-        let spacing = measured_measure_spacing_u(score, measure, &mandatory, &courtesy);
+        let spacing =
+            measured_measure_spacing_with_room_u(score, measure, &mandatory, &courtesy, inline);
         widths.push(acorde_layout::MeasuredSpacing {
             minimum_mm: (spacing.minimum_mm + inline) * space_mm,
             preferred_mm: (spacing.preferred_mm + inline) * space_mm,
         });
+        // Opening a system, the bar's first syllable may reach back under the header
+        // instead (the renderer gives it that room): the header pays for the saving.
+        let opening =
+            measured_measure_spacing_with_room_u(score, measure, &mandatory, &courtesy, header);
+        let saving = (spacing.minimum_mm - opening.minimum_mm).max(0.0);
         // The shared side margins (brace, overhang) lie in the page margin, as in
         // conventional engraving; only a row-specific indent narrows the system.
-        headers.push((margins.row_start_extra_u(measure) + header) * space_mm);
+        headers.push(((margins.row_start_extra_u(measure) + header - saving) * space_mm).max(0.0));
     }
     Ok((widths, headers))
 }
@@ -15806,7 +15857,7 @@ mod tests {
         let marked = super::measured_columns(&score, 0, 4.0, &accidental, &empty);
         // An accidental on the first note increases the opening clearance,
         // while the distance to the following unaltered note stays identical.
-        assert!(marked.lead_u > plain.lead_u);
+        assert!(marked.lead_with_room(0.0) > plain.lead_with_room(0.0));
         assert_eq!(marked.gaps, plain.gaps);
     }
 

@@ -8852,3 +8852,47 @@ fn lower_staff_tuplet_digit_keeps_out_of_the_lyric_line_above() {
     }
     assert!(checked >= 4);
 }
+
+#[test]
+fn a_first_syllable_reaches_back_under_an_inline_time_signature() {
+    // Warlock, "Sweet Content" (v100 print holdout), changes meter in many sung
+    // bars. Each bar paid for its new signature and then again for half its first
+    // syllable, set wholly after it, and the song took a fifth page where Verovio
+    // sets four. Below the staff the syllable may reach back under the signature.
+    let (page, _, space) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Art</text></lyric></note><note><rest/><duration>2</duration><voice>1</voice><type>quarter</type></note></measure><measure number="2"><attributes><time><beats>3</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Wonderful</text></lyric></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>is</text></lyric></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>it</text></lyric></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let numbers = |d: &str| -> Vec<f32> {
+        d.split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+            .filter(|v| !v.is_empty())
+            .map(|v| v.parse().unwrap())
+            .collect()
+    };
+    let signature_right = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-time-sig-change"))
+        .flat_map(|n| n.descendants().filter(|p| p.has_tag_name("path")))
+        .flat_map(|p| numbers(p.attribute("d").unwrap()).into_iter().step_by(2))
+        .fold(f32::MIN, f32::max);
+    assert!(signature_right > f32::MIN, "no inline time signature");
+    let barline = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-barline"))
+        .map(|n| n.attribute("x1").unwrap().parse::<f32>().unwrap())
+        .fold(f32::MAX, f32::min);
+    let lyric = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("Wonderful"))
+        .unwrap();
+    let path = lyric
+        .descendants()
+        .find(|n| n.has_tag_name("path"))
+        .unwrap();
+    let left = numbers(path.attribute("transform").unwrap())[4];
+    assert!(
+        left < signature_right - 0.5 * space,
+        "{left} {signature_right}"
+    );
+    assert!(left > barline + 0.3 * space, "{left} {barline}");
+}
