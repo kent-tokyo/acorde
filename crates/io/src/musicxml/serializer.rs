@@ -2075,10 +2075,15 @@ fn serialize_typed_direction_spanners(
                     |value| format!(" placement=\"{}\"", escape_xml(value)),
                 );
                 let line = spanner.line_type.as_deref().unwrap_or("no");
+                let sign = if endpoint == "start" && spanner.text.as_deref() == Some("") {
+                    " sign=\"no\""
+                } else {
+                    ""
+                };
                 xml.push_str(&format!("      <direction{placement}>\n"));
                 xml.push_str("        <direction-type>\n");
                 xml.push_str(&format!(
-                    "          <pedal type=\"{endpoint}\" number=\"{number}\" line=\"{}\"/>\n",
+                    "          <pedal type=\"{endpoint}\" number=\"{number}\" line=\"{}\"{sign}/>\n",
                     escape_xml(line)
                 ));
                 xml.push_str("        </direction-type>\n");
