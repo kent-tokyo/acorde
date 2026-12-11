@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Guitar techniques in playback: `OrnamentArpeggioV2` (performance MIDI,
+  full-SF2 WAV and the browser player) plays dead notes as short clicks,
+  shortens and softens palm-muted notes, lets "let ring" notes sound until their
+  string is played again, softens ghost notes and the note after a hammer-on or
+  pull-off, and sounds natural harmonics at the string's harmonic pitch.
+
 - Analysis: DCML harmony tables (`harmonies/*.tsv`, standard v2) read as
   Roman numerals, as music21's `romanText.tsvConverter.TsvHandler` reads
   them. `read_dcml_harmonies` gives each row's measure, ending, beat, label

@@ -31,4 +31,18 @@ in the bar stays in force. Trills and shakes alternate at about 14 notes per sec
 four attacks. Mordents play three quick notes and turns four, then the main note holds the rest
 of its value. `OrnamentArpeggioV1` keeps its earlier chromatic, four-attack figures.
 
+## Guitar techniques
+
+The same profile plays guitar techniques imported from Guitar Pro, MusicXML or MuseScore:
+
+| Mark | Realization |
+|---|---|
+| Dead note (x notehead on a pitched part) | 40 ms at 30 lower velocity |
+| Palm mute (`P.M.`) | At most 0.18 s, 12 lower velocity |
+| Let ring | Sounds until the next attack on its string (or its pitch without tablature), at most two beats past its written end |
+| Ghost note (parenthesized) | 30 lower velocity |
+| Hammer-on / pull-off | The following attack is not picked again: 20 lower velocity |
+| Natural harmonic on a tab fret (12, 7, 5, 4, 3 and their octaves) | Sounds the string's harmonic, for example E4 for fret 7 on the A string |
+| Tremolo picking, pick strokes, brushes | Tremolo strokes and arpeggiated brushes, as for any instrument |
+
 These are deterministic defaults, not claims about a particular performance practice.
