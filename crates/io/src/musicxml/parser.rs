@@ -5149,6 +5149,25 @@ pub(crate) fn parse_musicxml_collecting(
         bar_starts.push(bar_starts[measure] + score.playback_measure_beats(measure));
     }
     for (pi, staff, mi, mut event) in timed_pedal_events {
+        // A pedal belongs to its own staff's timeline: under another part's
+        // meter a press late in a longer bar fell into the next one (Faltis's
+        // "Heimkehr", voice in 3/2 over a 9/4 piano, v95 print holdout).
+        let staff_starts = score
+            .parts
+            .get(pi)
+            .and_then(|part| part.staves.get(staff))
+            .map(|own| {
+                let mut starts = vec![0.0];
+                for measure in 0..own.measures.len() {
+                    starts.push(
+                        starts[measure]
+                            + own.measure_beats(measure, &score.settings.time_signature),
+                    );
+                }
+                starts
+            });
+        let bar_starts = staff_starts.as_ref().unwrap_or(&bar_starts);
+        let bar_count = bar_starts.len().saturating_sub(1);
         let Some(&start) = bar_starts.get(mi) else {
             continue;
         };
@@ -6656,6 +6675,44 @@ mod tests {
             })
             .collect::<Vec<_>>();
         assert_eq!(repedal.len(), 2);
+    }
+
+    #[test]
+    fn a_pedal_late_in_a_longer_bar_than_another_parts_stays_in_its_bar() {
+        // Voice in 3/2 over a piano in 9/4: the piano's press on beat 6 is
+        // inside its own bar, not the next bar of the voice's shorter meter.
+        let xml = r#"<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Voice</part-name></score-part>
+  <score-part id="P2"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1"><attributes><divisions>2</divisions><time><beats>3</beats><beat-type>2</beat-type></time></attributes>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>12</duration><type>whole</type><dot/></note></measure>
+    <measure number="2"><note><pitch><step>C</step><octave>5</octave></pitch><duration>12</duration><type>whole</type><dot/></note></measure>
+  </part>
+  <part id="P2">
+    <measure number="1"><attributes><divisions>2</divisions><time><beats>9</beats><beat-type>4</beat-type></time></attributes>
+      <direction placement="below"><direction-type><pedal type="start" line="no"/></direction-type></direction>
+      <note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><type>half</type><dot/></note>
+      <direction placement="below"><direction-type><pedal type="change" line="no"/></direction-type></direction>
+      <note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><type>half</type><dot/></note>
+      <direction placement="below"><direction-type><pedal type="change" line="no"/></direction-type></direction>
+      <note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><type>half</type><dot/></note></measure>
+    <measure number="2">
+      <direction placement="below"><direction-type><pedal type="start" line="no"/></direction-type></direction>
+      <note><pitch><step>C</step><octave>3</octave></pitch><duration>18</duration><type>whole</type><dot/></note></measure>
+  </part>
+</score-partwise>"#;
+        let score = parse_musicxml(xml).unwrap();
+        let presses = |measure: usize| {
+            score.parts[1].staves[0].measures[measure]
+                .timed_pedals
+                .iter()
+                .filter(|pedal| pedal.down)
+                .map(|pedal| pedal.position_beats)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(presses(0), [0.0, 3.0, 6.0]);
+        assert_eq!(presses(1), [0.0]);
     }
 
     #[test]
