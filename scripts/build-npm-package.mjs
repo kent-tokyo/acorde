@@ -102,16 +102,23 @@ const manifest = {
       types: "./node/acorde_wasm.d.ts",
       default: "./node/acorde_wasm.js",
     },
+    "./player": {
+      types: "./player.d.ts",
+      default: "./player.js",
+    },
     "./acorde_wasm_bg.wasm": "./web/acorde_wasm_bg.wasm",
     "./package.json": "./package.json",
   },
-  files: ["web", "node", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  files: ["web", "node", "player.js", "player.d.ts", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
   engines: { node: ">=18" },
 };
 
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 copyFileSync(join(root, "npm", "README.md"), join(out, "README.md"));
+for (const file of ["player.js", "player.d.ts"]) {
+  copyFileSync(join(root, "npm", file), join(out, file));
+}
 copyFileSync(join(root, "LICENSE-MIT"), join(out, "LICENSE-MIT"));
 copyFileSync(join(root, "LICENSE-APACHE"), join(out, "LICENSE-APACHE"));
 console.log(`acorde-wasm ${version} package ready in ${out}`);

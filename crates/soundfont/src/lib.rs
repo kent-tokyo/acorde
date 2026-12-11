@@ -22,7 +22,7 @@ pub use pcm::{PcmPeakReport, normalize_pcm16_wav_peak};
 #[cfg(feature = "full-sf2")]
 mod full_sf2;
 #[cfg(feature = "full-sf2")]
-pub use full_sf2::render_offline_wav_full_sf2;
+pub use full_sf2::{ScheduledSynth, render_offline_wav_full_sf2};
 
 pub const PLAYBACK_CONTRACT_VERSION: u16 = 1;
 /// Version of the provider capability/decoder/renderer adapter contract.

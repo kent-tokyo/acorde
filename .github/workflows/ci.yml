@@ -214,7 +214,10 @@ jobs:
           echo "Measured print WASM bytes: $size"
           # Includes caller-font shaping and outline geometry. The release
           # build uses the size-oriented Cargo settings documented in README.
-          test "$size" -le 11450000
+          # The built-in SF2 synthesizer (ScoreSynth) adds about 228 KB: main
+          # measured 11,234,398 bytes in CI, and a local -Oz build grew from
+          # 7,224,853 to 7,453,031 bytes for the full profile.
+          test "$size" -le 11700000
 
       - name: Check WASM artifact budget
         shell: bash

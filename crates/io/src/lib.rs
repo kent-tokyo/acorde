@@ -153,7 +153,10 @@ pub fn serialize_musicxml_with_report(
 }
 
 #[cfg(feature = "midi")]
-pub use midi::{parse_midi, serialize_midi, serialize_midi_region};
+pub use midi::{
+    PerformanceMidiOptions, parse_midi, serialize_midi, serialize_midi_region,
+    serialize_performance_midi, serialize_performance_midi_with_options,
+};
 
 #[cfg(feature = "midi")]
 pub fn parse_midi_with_report(data: &[u8]) -> Result<ImportReport, Error> {

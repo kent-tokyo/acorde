@@ -117,6 +117,17 @@ enum Commands {
         /// Output file (.musicxml, .mid, .midi, .abc, .mei)
         output: PathBuf,
     },
+    /// Write the realized performance as MIDI: ornaments, grace notes and tremolo played out,
+    /// bends, slides, glissandi, vibrato and microtones as pitch bends
+    PerformanceMidi {
+        /// Input score file
+        input: PathBuf,
+        /// Output .mid file
+        output: PathBuf,
+        /// Keep ornaments and arpeggios as single notes instead of playing them out
+        #[arg(long)]
+        authored_ornaments: bool,
+    },
     /// Recognize the supported printed-PNG subset and write a reviewed MuseScore .mscz draft
     Omr {
         /// Input high-contrast PNG score image
@@ -709,6 +720,11 @@ fn main() {
 fn run(cli: &Cli) -> Result<(), String> {
     match &cli.command {
         Commands::Convert { input, output } => cmd_convert(input, output),
+        Commands::PerformanceMidi {
+            input,
+            output,
+            authored_ornaments,
+        } => cmd_performance_midi(input, output, *authored_ornaments),
         Commands::Omr {
             input,
             output,
@@ -2142,6 +2158,24 @@ fn cmd_convert(input: &Path, output: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn cmd_performance_midi(
+    input: &Path,
+    output: &Path,
+    authored_ornaments: bool,
+) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let mut options = acorde_io::PerformanceMidiOptions::default();
+    if authored_ornaments {
+        options.playback.realization_profile = acorde_core::PlaybackRealizationProfile::Authored;
+    }
+    let bytes = acorde_io::serialize_performance_midi_with_options(&score, &options)
+        .map_err(|error| error.to_string())?;
+    std::fs::write(output, bytes)
+        .map_err(|error| format!("cannot write '{}': {error}", output.display()))?;
+    println!("wrote '{}'", output.display());
+    Ok(())
+}
+
 #[derive(Debug, Serialize)]
 struct OmrCliReport {
     contract_version: u32,
@@ -2741,7 +2775,7 @@ fn cmd_audio_render(
     let playback_options = {
         let mut value = PlaybackOptions::default();
         value.realization_profile = if options.realize_ornaments {
-            acorde_core::PlaybackRealizationProfile::OrnamentArpeggioV1
+            acorde_core::PlaybackRealizationProfile::OrnamentArpeggioV2
         } else {
             acorde_core::PlaybackRealizationProfile::Authored
         };
