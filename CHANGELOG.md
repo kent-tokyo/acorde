@@ -211,6 +211,11 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v101 holdout cohort (24 inputs) failed gate 3: 90 pages
+  against Verovio's 112 and no input over Verovio's count, but the sharp of a
+  low note with its stem up touched the syllable under it. The lyric line now
+  also clears an accidental hanging below a staff's lowest notes (v101 print
+  holdout).
 - Print parity: the v100 holdout cohort (24 inputs) failed gate 3: 72 pages
   against Verovio's 80, but one song took 5 pages against 4. A sung bar that
   changes meter reserved its new time signature and then half its first

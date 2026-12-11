@@ -8896,3 +8896,52 @@ fn a_first_syllable_reaches_back_under_an_inline_time_signature() {
     );
     assert!(left > barline + 0.3 * space, "{left} {barline}");
 }
+
+#[test]
+fn a_syllable_clears_the_sharp_under_a_low_note() {
+    // Jaëll, "En ramant" (v101 print holdout), bar 8: the sharp of a low C sharp
+    // with its stem up hangs almost a space below the notehead and touched the
+    // first letter of "Sans" under it.
+    let (page, _, space) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><key><fifths>1</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><rest/><duration>4</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>C</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><accidental>sharp</accidental><stem>up</stem><lyric><syllabic>single</syllabic><text>Sans</text></lyric></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let numbers = |d: &str| -> Vec<f32> {
+        d.split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+            .filter(|v| !v.is_empty())
+            .map(|v| v.parse().unwrap())
+            .collect()
+    };
+    let sharp_bottom = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-accidental acorde-sharp"))
+        .filter(|n| {
+            !n.ancestors()
+                .any(|a| a.attribute("class") == Some("acorde-key-sig"))
+        })
+        .flat_map(|n| n.descendants().filter(|p| p.has_tag_name("path")))
+        .flat_map(|p| {
+            numbers(p.attribute("d").unwrap())
+                .into_iter()
+                .skip(1)
+                .step_by(2)
+        })
+        .fold(f32::MIN, f32::max);
+    assert!(sharp_bottom > f32::MIN, "no sharp drawn");
+    let lyric = doc
+        .descendants()
+        .find(|n| n.attribute("data-text") == Some("Sans"))
+        .unwrap();
+    let path = lyric
+        .descendants()
+        .find(|n| n.has_tag_name("path"))
+        .unwrap();
+    let baseline = numbers(path.attribute("transform").unwrap())[5];
+    let top = baseline
+        + numbers(path.attribute("d").unwrap())
+            .into_iter()
+            .skip(1)
+            .step_by(2)
+            .fold(f32::MAX, f32::min);
+    assert!(top > sharp_bottom + 0.2 * space, "{top} {sharp_bottom}");
+}
