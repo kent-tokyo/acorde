@@ -6951,6 +6951,18 @@ fn a_pedal_line_timed_by_hidden_pedal_events_is_drawn() {
 }
 
 #[test]
+fn a_pedal_line_with_its_sign_hidden_draws_no_ped() {
+    // Warlock, "Whenas the rye reach to the chin" (v96 print holdout): pedal lines
+    // written with sign="no" mark a passage, as brackets; each was printed with a
+    // "Ped." the source hides.
+    let (page, _, _) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><rest/><duration>3</duration><voice>1</voice><type>half</type><staff>1</staff></note><backup><duration>3</duration></backup><direction placement="below"><direction-type><pedal type="start" line="yes" sign="no"/></direction-type><staff>2</staff></direction><note><pitch><step>A</step><octave>2</octave></pitch><duration>3</duration><voice>5</voice><type>half</type><dot/><staff>2</staff></note></measure><measure number="2"><note><rest/><duration>3</duration><voice>1</voice><type>half</type><staff>1</staff></note><backup><duration>3</duration></backup><note><pitch><step>A</step><octave>1</octave></pitch><duration>1</duration><voice>5</voice><type>quarter</type><staff>2</staff></note><note><rest/><duration>1</duration><voice>5</voice><type>quarter</type><staff>2</staff></note><note><rest/><duration>1</duration><voice>5</voice><type>quarter</type><staff>2</staff></note><direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type><staff>2</staff></direction></measure></part></score-partwise>"#,
+    );
+    assert!(page.contains(r#"class="acorde-pedal" data-sign="false""#));
+    assert!(!page.contains("Ped."));
+}
+
+#[test]
 fn a_chord_label_at_the_system_start_clears_the_clef() {
     // Mozart, K. 533 (v65 print holdout), bar 81: a label on the bass staff's first
     // beat at a system start found no room between the staves, crowded by both hands'

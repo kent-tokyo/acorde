@@ -393,6 +393,12 @@ fn parse_spanner_number(value: Option<String>) -> Result<u16, Error> {
     }
 }
 
+/// A pedal line whose `sign="no"` hides its "Ped." keeps that as empty text
+/// on its spanner: the line is drawn as a bare bracket.
+fn unsigned_pedal_text(e: &BytesStart<'_>) -> Option<String> {
+    (attr_str(e, b"sign").as_deref() == Some("no")).then(String::new)
+}
+
 /// A slur's explicit side wins. Some exporters omit `placement` while writing
 /// the starting endpoint's Bezier control in MusicXML tenths. Its sign gives a
 /// bounded bow-side hint; `default-y` alone is staff-relative and insufficient.
@@ -2233,7 +2239,7 @@ pub(crate) fn parse_musicxml_collecting(
                                 action: SpannerAction::Start,
                                 number: parse_spanner_number(attr_str(e, b"number"))?,
                                 line_type: attr_str(e, b"line"),
-                                text: None,
+                                text: unsigned_pedal_text(e),
                                 placement: pending_direction_placement.clone(),
                                 ottava_size: None,
                             });
@@ -2275,7 +2281,7 @@ pub(crate) fn parse_musicxml_collecting(
                                     action: SpannerAction::Start,
                                     number,
                                     line_type: attr_str(e, b"line"),
-                                    text: None,
+                                    text: unsigned_pedal_text(e),
                                     placement: pending_direction_placement.clone(),
                                     ottava_size: None,
                                 });
@@ -6675,6 +6681,32 @@ mod tests {
             })
             .collect::<Vec<_>>();
         assert_eq!(repedal.len(), 2);
+    }
+
+    #[test]
+    fn a_pedal_line_with_its_sign_hidden_keeps_it_hidden() {
+        let xml = r#"<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+    <direction placement="below"><direction-type><pedal type="start" line="yes" sign="no"/></direction-type></direction>
+    <note><pitch><step>C</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+    <note><pitch><step>D</step><octave>3</octave></pitch><duration>1</duration><type>quarter</type></note>
+    <direction placement="below"><direction-type><pedal type="stop" line="yes"/></direction-type></direction>
+  </measure></part>
+</score-partwise>"#;
+        let hidden = |score: &Score| {
+            score
+                .spanners
+                .iter()
+                .filter(|spanner| spanner.kind == NotationSpannerKind::Pedal)
+                .map(|spanner| spanner.text.clone())
+                .collect::<Vec<_>>()
+        };
+        let score = parse_musicxml(xml).unwrap();
+        assert_eq!(hidden(&score), [Some(String::new())]);
+        let again = parse_musicxml(&crate::musicxml::serialize_musicxml(&score).unwrap()).unwrap();
+        assert_eq!(hidden(&again), [Some(String::new())]);
     }
 
     #[test]

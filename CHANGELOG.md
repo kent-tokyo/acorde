@@ -142,6 +142,11 @@
   9/4 a pedal press late in a piano bar was drawn in the next bar. A MusicXML
   pedal direction is now placed by its own staff's bar lengths, not by another
   part's (v95 print holdout).
+- Print parity: the v96 holdout cohort (24 inputs) failed gate 1: 79 pages
+  against Verovio's 99 and no input over Verovio's count, but pedal lines
+  written with `sign="no"` were printed with a "Ped.". Such a line now keeps
+  its hidden sign through MusicXML import and export and is drawn as a bracket
+  with a starting hook (v96 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

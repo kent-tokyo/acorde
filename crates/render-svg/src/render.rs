@@ -42,6 +42,9 @@ thread_local! {
     static CONDENSE_EMPTY_STAVES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static CONDENSE_KEEPS_OPENING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static ROW_TEXT_END_X: std::cell::Cell<f32> = const { std::cell::Cell::new(f32::INFINITY) };
+    /// Whether the pedal line being drawn hides its "Ped." (MusicXML `sign="no"`):
+    /// it starts with a hook instead, as a bracket.
+    static PEDAL_LINE_UNSIGNED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static ROW_RUN_ON_TEXTS: std::cell::RefCell<Vec<(usize, acorde_layout::GlyphPlacement)>> =
         const { std::cell::RefCell::new(Vec::new()) };
     /// Each drawn bar's shared beat grid, `(part, measure) -> [(beat, x)]`, from every staff
@@ -10144,6 +10147,14 @@ fn render_all_spans(
     render_ties(body, score, points, measure_lefts, row_edges, space);
     for (span_index, span) in layout.spans.iter().enumerate() {
         let (start, end) = span.endpoints();
+        PEDAL_LINE_UNSIGNED.set(
+            matches!(span, SpanMark::Pedal { .. })
+                && score.spanners.iter().any(|spanner| {
+                    spanner.kind == acorde_core::NotationSpannerKind::Pedal
+                        && spanner.start == *start
+                        && spanner.text.as_deref() == Some("")
+                }),
+        );
         let (Some(&(x1, y1, up1, row1)), Some(&(x2, y2, up2, row2))) = (
             points.get(&(
                 start.part,
@@ -12069,6 +12080,20 @@ fn render_same_row_span(
                 f(x2),
                 f(y2),
                 f(0.08 * space)
+            );
+        }
+        SpanMark::Pedal { .. } if PEDAL_LINE_UNSIGNED.with(std::cell::Cell::get) => {
+            let y = y1 + 2.0 * space + 0.12 * space;
+            let _ = write!(
+                body,
+                r#"<g class="acorde-pedal" data-sign="false" data-above="false"><path d="M {},{} L {},{} L {},{}" fill="none" stroke="black" stroke-width="{}"/></g>"#,
+                f(left),
+                f(y - space),
+                f(left),
+                f(y),
+                f(right),
+                f(y),
+                f(0.06 * space)
             );
         }
         SpanMark::Pedal { .. } => {
