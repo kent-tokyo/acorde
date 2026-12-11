@@ -214,7 +214,10 @@ jobs:
           echo "Measured print WASM bytes: $size"
           # Includes caller-font shaping and outline geometry. The release
           # build uses the size-oriented Cargo settings documented in README.
-          test "$size" -le 11450000
+          # The learned cadence detector (145 KB compiled-in model), score
+          # selections/chordify and the DCML table reader (PR #684) measured
+          # 11,458,433 bytes on Linux CI, +224,035 over main's 11,234,398.
+          test "$size" -le 11500000
 
       - name: Check WASM artifact budget
         shell: bash
