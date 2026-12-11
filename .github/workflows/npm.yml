@@ -5,10 +5,11 @@ name: npm package
 # existing tag. Pull requests that change the package files build, pack and
 # smoke-test it without publishing.
 #
-# Publishing uses npm trusted publishing (OIDC), or the NPM_TOKEN repository
-# secret when it is set. npm requires the package to exist before a trusted
-# publisher can be registered, so the first version was staged by hand from a
-# tarball this workflow uploaded (manual run with publish off).
+# Publishing uses npm trusted publishing (OIDC) for kent-tokyo/acorde npm.yml,
+# or the NPM_TOKEN repository secret when it is set. If the trusted publisher
+# may only stage, the version is staged and a maintainer approves it on
+# npmjs.com with 2FA. npm needs a package to exist before a trusted publisher
+# can be registered, so 3.1.0 was staged by hand from this workflow's tarball.
 on:
   release:
     types: [published]
@@ -116,4 +117,13 @@ jobs:
             echo "acorde-wasm@$version is already on npm; nothing to publish."
             exit 0
           fi
-          npm publish --access public --provenance
+          # `npm stage` needs npm 12.
+          npm install -g npm@12
+          npm --version
+          # The trusted publisher may allow only staging. Then the version waits on
+          # npmjs.com (Settings > Staged Packages) until a maintainer approves it with 2FA.
+          if npm publish --access public --provenance; then
+            exit 0
+          fi
+          echo "::warning::Direct publish was refused; staging acorde-wasm@$version for approval on npmjs.com instead."
+          npm stage publish --access public
