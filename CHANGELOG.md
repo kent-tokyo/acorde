@@ -122,6 +122,10 @@
   against Verovio's 66, but a four-verse song took 3 pages against 2. In
   measured print a second voice in unison with a sung note now shares its
   notehead instead of standing beside it (v91 print holdout).
+- Print parity: the v92 holdout cohort (24 inputs) failed gate 1: 88 pages
+  against Verovio's 104 and no input over Verovio's count, but a song's white
+  words, written as invisible spacers, were printed in black. MusicXML words
+  colored white or fully transparent are now left out (v92 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now
