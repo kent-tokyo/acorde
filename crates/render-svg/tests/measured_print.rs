@@ -7019,6 +7019,31 @@ fn a_pedal_sign_stays_at_its_beat_beside_a_beam() {
 }
 
 #[test]
+fn a_gap_dynamic_at_a_cross_staff_stem_stays_in_the_gap() {
+    // Schoenberg, op. 15 no. 9 (v99 print holdout), bar 20: a bass "p" written
+    // above the lower staff at a sixteenth beamed from the treble down to the
+    // bass. The stem spans the gap, so clearing it vertically set the "p" on
+    // the treble note, and the reservation for it grew the gap between the
+    // piano staves on every pass until the system filled a page.
+    let (page, staves, space) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><rest/><duration>12</duration><voice>1</voice><staff>1</staff></note><backup><duration>12</duration></backup><note><rest/><duration>2</duration><voice>5</voice><type>eighth</type><staff>2</staff></note><direction placement="above"><direction-type><dynamics><p/></dynamics></direction-type><staff>2</staff></direction><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>1</staff><beam number="1">begin</beam><beam number="2">begin</beam></note><note><pitch><step>B</step><octave>3</octave></pitch><duration>1</duration><voice>5</voice><type>16th</type><stem>down</stem><staff>2</staff><beam number="1">end</beam><beam number="2">end</beam></note><note><rest/><duration>8</duration><voice>5</voice><type>half</type><staff>2</staff></note></measure></part></score-partwise>"#,
+    );
+    let gap = staves[1][0] - staves[0][4];
+    assert!(gap < 12.0 * space, "gap {gap} for space {space}");
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let dynamic = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-dynamic"))
+        .unwrap();
+    let edge =
+        |name| dynamic.attribute(name).unwrap().parse::<f32>().unwrap() + translated_y(dynamic);
+    // Between the staves: under the treble staff, over the bass staff.
+    let (top, bottom) = (edge("data-print-top"), edge("data-print-bottom"));
+    assert!(top > staves[0][4], "{top} {staves:?}");
+    assert!(bottom < staves[1][0], "{bottom} {staves:?}");
+}
+
+#[test]
 fn a_chord_label_at_the_system_start_clears_the_clef() {
     // Mozart, K. 533 (v65 print holdout), bar 81: a label on the bass staff's first
     // beat at a system start found no room between the staves, crowded by both hands'

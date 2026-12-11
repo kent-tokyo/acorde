@@ -2952,6 +2952,86 @@ pub(crate) fn resolve(
                     break;
                 }
             }
+            // A dynamic between the staves of its instrument that was cleared
+            // vertically past the other staff over a cross-staff stem that spans
+            // the gap is no longer in the gap: its reservation then
+            // grows the gap on every pass, and it lands on the other staff's
+            // notes (a bass "p" at a beam rising to the treble in Schoenberg's
+            // op. 15 no. 9, bar 20, v99 print holdout). It goes back to the gap
+            // and moves sideways past the ink there.
+            if gap_dynamic && staff == written_staff {
+                let other = if under {
+                    staff + 1
+                } else {
+                    staff.wrapping_sub(1)
+                };
+                // Wholly past the other staff's near line: a mark merely reaching
+                // under a low note of that staff (a bass "p" beneath a treble
+                // ledger note) stays where it was cleared.
+                let escaped = if under {
+                    other < refs.len() && y + metrics.top_mm >= tops[row][other]
+                } else {
+                    other < refs.len() && y + metrics.bottom_mm <= bottoms[row][other]
+                };
+                // Only a stem crossing the whole gap at the mark closes every
+                // height there.
+                let (gap_top, gap_bottom) = if under {
+                    (bottoms[row][staff], tops[row][other.min(refs.len() - 1)])
+                } else {
+                    (bottoms[row][other.min(refs.len() - 1)], tops[row][staff])
+                };
+                let spanned = stems.iter().any(|&(r, _, x, t, b)| {
+                    r == row
+                        && left - CLEARANCE < x
+                        && x < right + CLEARANCE
+                        && t <= gap_top
+                        && b >= gap_bottom
+                });
+                if escaped && spanned {
+                    let lane_y = if under {
+                        bottoms[row][staff] + CLEARANCE - metrics.top_mm
+                    } else {
+                        tops[row][staff] - CLEARANCE - metrics.bottom_mm
+                    };
+                    let width = right - left;
+                    let overlaps = |t: f32, b: f32| {
+                        lane_y + metrics.bottom_mm + CLEARANCE > t
+                            && lane_y + metrics.top_mm - CLEARANCE < b
+                    };
+                    let mut blocked: Vec<(f32, f32)> = note_bounds
+                        .iter()
+                        .chain(&rest_bounds)
+                        .chain(&placed)
+                        .filter(|&&(r, _, _, _, t, b)| r == row && overlaps(t, b))
+                        .map(|&(_, _, l, h, _, _)| (l - width - CLEARANCE, h + CLEARANCE))
+                        .collect();
+                    blocked.extend(
+                        stems
+                            .iter()
+                            .filter(|&&(r, _, _, t, b)| r == row && overlaps(t, b))
+                            .map(|&(_, _, x, _, _)| (x - width - CLEARANCE, x + CLEARANCE)),
+                    );
+                    blocked.extend(
+                        rolls
+                            .iter()
+                            .chain(&ink_obstacles)
+                            .chain(&floating_obstacles)
+                            .filter(|&&(r, _, _, t, b)| r == row && overlaps(t, b))
+                            .map(|&(_, l, h, _, _)| (l - width - CLEARANCE, h + CLEARANCE)),
+                    );
+                    if let Some(next) = crate::render::nearest_text_gap(
+                        left,
+                        minimum_left,
+                        row_widths[row] - 0.25 * SPACE - width,
+                        blocked,
+                    ) {
+                        shift_x += next - left;
+                        left = next;
+                        right = left + width;
+                        y = lane_y;
+                    }
+                }
+            }
             // A direction in the gap above another staff of its instrument must
             // not touch that staff's notes. Lift it, by no more than the
             // clearance it keeps from its own staff's ink.
