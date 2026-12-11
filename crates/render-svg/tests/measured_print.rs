@@ -7860,6 +7860,28 @@ fn long_tempo_words_around_a_metronome_mark_print_once() {
 }
 
 #[test]
+fn repeated_tempo_words_print_their_metronome_mark_once() {
+    let words = |tempo: u32| {
+        format!(
+            r#"<direction placement="above"><direction-type><words font-weight="bold">Modéré</words></direction-type><sound tempo="{tempo}"/></direction>"#
+        )
+    };
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{}{}<direction placement="above"><direction-type><metronome parentheses="no"><beat-unit>quarter</beat-unit><per-minute>80</per-minute></metronome></direction-type><sound tempo="80"/></direction><note><rest measure="yes"/><duration>2</duration><voice>1</voice></note></measure></part></score-partwise>"#,
+        words(58),
+        words(80)
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let marks = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-metronome"))
+        .count();
+    assert_eq!(marks, 1, "the one metronome mark printed {marks} times");
+}
+
+#[test]
 fn cross_staff_tie_does_not_widen_the_gap_it_spans() {
     let xml = |tie: bool| {
         let (start, stop) = if tie {
