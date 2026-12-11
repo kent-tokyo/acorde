@@ -33,6 +33,10 @@ impl PrintTextScope {
             // let the subtitle share the long composer line's baseline and overprint it).
             .chain(score.metadata.composer.lines().map(str::trim))
             .chain(score.metadata.lyricist.lines().map(str::trim))
+            // A lyricist credit too long to stand beside the composer is set
+            // smaller and, if need be, broken between words.
+            .chain(score.metadata.lyricist.split_whitespace())
+            .chain(std::iter::once(" "))
         {
             metrics.insert(text.to_owned(), font.measure(text, 1.0)?);
         }

@@ -610,6 +610,40 @@ fn lyricist_written_over_lines_prints_each_line() {
 }
 
 #[test]
+fn a_long_lyricist_credit_clears_the_composer_and_the_paper_edge() {
+    // Zumsteeg, "Des Kaufmanns Liebeswerbung" (v97 print holdout): a source note
+    // written as the lyricist ran over the composer's name and off the page.
+    let xml = r#"<score-partwise><work><work-title>5 Lieder</work-title></work><movement-title>Des Kaufmanns Liebeswerbung</movement-title><identification><creator type="composer">Emilie Zumsteeg</creator><creator type="lyricist">Possibly by Conradi? (poem 'Der Kaufmann' is credited to Conradi in "Universal-Liederbuch weltlicher Liederschatz für Deutschlands Gesangfreunde" publ. Reutlingen 1841 - Druck und Verlag von Fleischauer und Spahn)</creator></identification><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let boxes = |class: &str| {
+        doc.descendants()
+            .filter(|n| n.attribute("class") == Some(class))
+            .map(outlined_text_box)
+            .collect::<Vec<_>>()
+    };
+    let composer = boxes("acorde-print-composer")[0];
+    let movement = boxes("acorde-print-movement-title")[0];
+    let lyricist = boxes("acorde-print-lyricist");
+    assert!(!lyricist.is_empty());
+    for line in lyricist {
+        for other in [composer, movement] {
+            let overlap_x = line.0 < other.1 && other.0 < line.1;
+            let overlap_y = line.2 < other.3 && other.2 < line.3;
+            assert!(
+                !(overlap_x && overlap_y),
+                "the lyricist line {line:?} overprints {other:?}"
+            );
+        }
+        assert!(
+            line.1 <= composer.1,
+            "the lyricist line {line:?} runs off the page"
+        );
+    }
+}
+
+#[test]
 fn dedication_prints_above_the_title() {
     let mut score = Score::new("Song", 120, 4, 4, 0, 1);
     score.metadata.print_title = "Rondel".into();

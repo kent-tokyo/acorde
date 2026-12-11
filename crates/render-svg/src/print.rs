@@ -828,20 +828,34 @@ fn write_publication(
         }
         // A lyricist credit written over several lines stacks upward so its last line keeps
         // the composer's baseline.
-        let lyricist_lines = page
+        #[allow(unused_mut)]
+        let mut lyricist_lines = page
             .publication
             .lyricist
             .lines()
             .map(str::trim)
             .filter(|line| !line.is_empty())
+            .map(str::to_owned)
             .collect::<Vec<_>>();
+        #[allow(unused_mut)]
+        let mut lyricist_size = 4.0_f32;
+        #[cfg(feature = "font-metrics")]
+        if render::measured_print_active() {
+            (lyricist_lines, lyricist_size) = fit_lyricist_credit(
+                lyricist_lines,
+                &page.publication.composer,
+                page.content_width_mm,
+            );
+        }
         for (line_index, line) in lyricist_lines.iter().enumerate() {
-            let y = credit_y - (lyricist_lines.len() - 1 - line_index) as f32 * 4.5 * scale;
+            let y = credit_y
+                - (lyricist_lines.len() - 1 - line_index) as f32 * 4.5 * lyricist_size / 4.0
+                    * scale;
             let _ = write!(
                 svg,
                 "<text class=\"acorde-print-lyricist\" x=\"{:.3}\" y=\"{y:.3}\" text-anchor=\"start\" font-family=\"serif\" font-size=\"{:.3}\">{}</text>",
                 page.content_left_mm * scale,
-                4.0 * scale,
+                lyricist_size * scale,
                 escape_xml(line)
             );
         }
@@ -1155,6 +1169,79 @@ fn escape_xml(text: &str) -> String {
         }
     }
     escaped
+}
+
+/// The lyricist credit's lines and font size in measured print. It stands at the
+/// left margin on the composer's baseline; a credit too long to clear the composer
+/// is set smaller, down to half size, then broken between words (Zumsteeg's "Des
+/// Kaufmanns Liebeswerbung", v97 print holdout: a source note as lyricist ran over
+/// the composer's name and off the page).
+#[cfg(feature = "font-metrics")]
+fn fit_lyricist_credit(
+    lines: Vec<String>,
+    composer: &str,
+    content_width_mm: f32,
+) -> (Vec<String>, f32) {
+    const SIZE: f32 = 4.0;
+    let width = |text: &str, size: f32| crate::font_metrics::print_text_width(text, size);
+    let composer_width = composer
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .map(|line| width(line, SIZE))
+        .try_fold(0.0_f32, |widest, line| line.map(|line| widest.max(line)));
+    let Some(composer_width) = composer_width else {
+        return (lines, SIZE);
+    };
+    let available =
+        content_width_mm - composer_width - if composer_width > 0.0 { 4.0 } else { 0.0 };
+    let Some(widest) = lines
+        .iter()
+        .map(|line| width(line, SIZE))
+        .try_fold(0.0_f32, |widest, line| line.map(|line| widest.max(line)))
+    else {
+        return (lines, SIZE);
+    };
+    if widest <= available || available <= 0.0 {
+        return (lines, SIZE);
+    }
+    let size = (SIZE * available / widest).max(SIZE / 2.0);
+    let Some(space) = width(" ", size) else {
+        return (lines, size);
+    };
+    let mut wrapped = Vec::new();
+    for line in lines {
+        if width(&line, size).is_some_and(|line_width| line_width <= available) {
+            wrapped.push(line);
+            continue;
+        }
+        if line
+            .split_whitespace()
+            .any(|word| width(word, size).is_none())
+        {
+            wrapped.push(line);
+            continue;
+        }
+        let mut current = String::new();
+        let mut current_width = 0.0;
+        for word in line.split_whitespace() {
+            let word_width = width(word, size).unwrap_or_default();
+            if !current.is_empty() && current_width + space + word_width > available {
+                wrapped.push(std::mem::take(&mut current));
+                current_width = 0.0;
+            }
+            if !current.is_empty() {
+                current.push(' ');
+                current_width += space;
+            }
+            current.push_str(word);
+            current_width += word_width;
+        }
+        if !current.is_empty() {
+            wrapped.push(current);
+        }
+    }
+    (wrapped, size)
 }
 
 #[cfg(test)]

@@ -149,6 +149,11 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v97 holdout cohort (24 inputs) failed gate 3: 71 pages
+  against Verovio's 89 and no input over Verovio's count, but a long lyricist
+  credit ran over the composer's name and off the page. In measured print a
+  lyricist credit too wide to stand beside the composer is now set smaller,
+  down to half size, and broken between words if need be (v97 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "8b492513ed5d627dba22da9ea560170eaf926ed08c1c11f14a6012ed61095190",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "K021",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K021.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a4a5df0626082746411331656a290c7982cade59",
+      "sha256": "af0285a8d10dea64cd42326fd310323e12adf1e1c9ff07a71d706122abc9e905",
+      "bytes": 506401,
+      "local_path": "piano/K021.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K066",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K066.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "8fa1105e28487cb99c93b43e2671fa29b736d3c8",
+      "sha256": "a93f91be2213c08b0359f8e627cc13b1ccaa7f4262f70c92aee5c445daeac738",
+      "bytes": 237479,
+      "local_path": "piano/K066.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq112n08",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq112n08.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "21d2f6144fc39c75264149ed0fa8391134371195",
+      "sha256": "0e2b5fdbcc614625e4075ab2565522a34fb8590ae559413655a7db8217194c24",
+      "bytes": 100210,
+      "local_path": "piano/wq112n08.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq56n01",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq56n01.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "2c872987ffcdb086d980c040fb713baeb1388029",
+      "sha256": "eaf425c58fbe025f99c5e92c16c9e3ca7c56eb1aa42b76f463bc73111004a70f",
+      "bytes": 965348,
+      "local_path": "piano/wq56n01.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K309-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K309-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "fa5e6f8111cdbb0174e8fd21e5298b4dcc0710b2",
+      "sha256": "cd38460283d7578a6ae34cd4bde55cc8d3ca3c4240ed5ee86336f4e756fcf707",
+      "bytes": 573835,
+      "local_path": "piano/K309-2.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K331-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K331-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "c74a9c900c188d46ee51b2ddc6fe75eb8329e515",
+      "sha256": "384c42371b83277c4ccea937d24b094b2e988dcad8d78297e46c5429093e459b",
+      "bytes": 517285,
+      "local_path": "piano/K331-3.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5652206",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/6_Songs%2C_Op.7/2_Parole/lc5652206.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7cac145f663814d54196b0b17f8afa3cc186cca2",
+      "sha256": "3d3e32ccad81c50d885b01c34eec39d4748dfd8c168be78e97652e8479fb9155",
+      "bytes": 12464,
+      "local_path": "vocal/lc5652206.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5115311",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Beethoven%2C_Ludwig_van/6_Lieder%2C_Op.48/1_Bitten/lc5115311.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f09f2f8c6b3d02b697eca6cfdcdf5b4594e554e8",
+      "sha256": "e211bc4cb7e974c802fefc6835ab015db57983239d33b141ec1043714e6891f2",
+      "bytes": 5920,
+      "local_path": "vocal/lc5115311.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc29199584",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Quilter%2C_Roger/3_Shakespeare_Songs%2C_Op.6/1_Come_Away%2C_Death/lc29199584.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "65cc2058c29ec34666240c2b14d7a933b2623760",
+      "sha256": "743630e7bbb3aa2cabf8d6cab12346a67c776eed16dbd9ea3419388cc621c677",
+      "bytes": 24134,
+      "local_path": "vocal/lc29199584.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5002052",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Reichardt%2C_Louise/6_Lieder_von_Novalis%2C_Op.4/2_Fr%C3%BChlingslied/lc5002052.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "45b16c9028402ca1317fd632742cb40a884d6e61",
+      "sha256": "dd46fafb575e5a8781497ff488490de42adcc689a57c8854752adad0fd11a0d8",
+      "bytes": 5622,
+      "local_path": "vocal/lc5002052.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc8832018",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Debussy%2C_Claude/3_Chansons_de_France/02_La_Grotte_Aupr%C3%A8s_de_cette_grotte_sombre/lc8832018.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a542a3b36aed6e71f223b9921b7f48abbbc5bb93",
+      "sha256": "ad5de750a9b3b1b4e3354e32d11327e96f3da1e13996e35e0f59ac1469091777",
+      "bytes": 17048,
+      "local_path": "vocal/lc8832018.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc30321236",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.3/3_Heidenr%C3%B6slein%2C_D.257/lc30321236.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "eb1bac5760600c1d39ed926d4bc576285bead2ac",
+      "sha256": "3ca81e695fac504fddf87c7aaaea6d4354667e8352fc59cd563ed9975b675506",
+      "bytes": 7568,
+      "local_path": "vocal/lc30321236.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6661685",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Netzel%2C_Laura/4_Songs%2C_Op.46/4_Je_pense_%C3%A0_toi%21/lc6661685.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "98220ae5517aad7ea04f5b38de1dc1716fd0ab37",
+      "sha256": "016e13f431b385f31a1418a336e56d15052a5899933759a29a1e7e1720af3805",
+      "bytes": 10647,
+      "local_path": "chamber/lc6661685.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6158642",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Zumsteeg%2C_Emilie/5_Lieder/1_Des_Kaufmanns_Liebeswerbung/lc6158642.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c8c34f1aea2c4b50f46673e67b16858fd8613af8",
+      "sha256": "f2901553a2d16a34079e39c5db43a84c9e2117d757475e2013a3dd495e37cd78",
+      "bytes": 4182,
+      "local_path": "chamber/lc6158642.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5060932",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Debussy%2C_Claude/Ariettes_Oubli%C3%A9es/4_Paysages_belges._Chevaux_de_bois/lc5060932.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "de3808e3da382c5af2f77b84df9658a83e0f2afb",
+      "sha256": "0766fcde15024cfdafa5ff660e3958735e41978ba0f16fff420e46deee84f8ee",
+      "bytes": 22184,
+      "local_path": "chamber/lc5060932.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5667849",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/6_Songs%2C_Op.3/4_Lied_aus_dem_Gedicht_%E2%80%9EIvan%E2%80%9C/lc5667849.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3e484b72fe4aa17a7ff4478d406937bf4cc7664f",
+      "sha256": "852fba3fcd53d78a6ee022304dcd54d6a604b3c10b0c993e86dfa45ee047d444",
+      "bytes": 15965,
+      "local_path": "chamber/lc5667849.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6491461",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Beethoven%2C_Ludwig_van/8_Lieder%2C_Op.52/7_Marmotte/lc6491461.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "20cdf453c43b36a81f22858578511d60748c8b93",
+      "sha256": "9c4d9590be5e3b99ca7ade1fc3888757d136b5e4978c011e3d828e5e09066ba4",
+      "bytes": 3794,
+      "local_path": "chamber/lc6491461.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6181076",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.52/2_Ellens_Gesang_II%2C_D.838/lc6181076.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b575cda826ea5481417954767cd6e521fce0414f",
+      "sha256": "4e627f16f6c6fa8d285a0e89e63f7a6419ae8029e8425e3f1866b14836f6062c",
+      "bytes": 16492,
+      "local_path": "chamber/lc6181076.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5069066",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/9_Lieder_und_Ges%C3%A4nge%2C_Op.32/3_Ich_schleich_umher_betr%C3%BCbt/lc5069066.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1fa363e5bc93cee01803cc8dce28501218144f50",
+      "sha256": "b812eee46a7ee3d14ddaeaa2596f987f5b669d26d487dcd02ab34963ba0f64a8",
+      "bytes": 5278,
+      "local_path": "part/lc5069066.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6159729",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Zumsteeg%2C_Emilie/6_Lieder%2C_Op.4/1_Die_Kapelle/lc6159729.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d4fe43380ff56e6df46c15d185f82f50aa2f9b22",
+      "sha256": "c8b061076abff74f7187b6d4b294920b9af2804640fd6422ec1071cab48af9d8",
+      "bytes": 6226,
+      "local_path": "part/lc6159729.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6518141",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Burleigh%2C_Harry_Thacker/5_Songs_of_Laurence_Hope/3_Kashmiri_Song/lc6518141.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6f291faf465b0e0de63b620453856e9f9b9e7561",
+      "sha256": "23344089e1535e2e12823901e0b23108610d96f41440e39a7970a6cf807a64c9",
+      "bytes": 13776,
+      "local_path": "part/lc6518141.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6205716",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Stanford%2C_Charles_Villiers/3_Songs_of_Robert_Bridges%2C_Op.43/3_Say%2C_o_say%21_saith_the_music/lc6205716.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "54bf92fe7b0363931b94aff9e208dc57b1b83d88",
+      "sha256": "e9d3b11615f0fff88007cfe6c532b1e87a1ee44fe588df1dadd7c4d219dd7e16",
+      "bytes": 11656,
+      "local_path": "part/lc6205716.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6447758",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Warlock%2C_Peter/Peterisms%2C_Set_2/1_Roister_Doister/lc6447758.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e5118646f89fa235707d27c8cb5ae0eb7985909a",
+      "sha256": "4261173de4051c50b129241386668f8d4ef8b995197c97ee6038e46ff788127f",
+      "bytes": 11089,
+      "local_path": "part/lc6447758.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6067798",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/6_Lieder%2C_Op.13/1_Abschied/lc6067798.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "87aee607d279fca867623010914c6f9eeb8a8a02",
+      "sha256": "68fa4040183eef5cb43297d0a178e17cb2cbe7aee0450f2a799318d5b97f1985",
+      "bytes": 6984,
+      "local_path": "part/lc6067798.mxl"
+    }
+  ]
+}
