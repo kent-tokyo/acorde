@@ -110,6 +110,14 @@
   against 15. In measured print a score of five or more staves now leaves out,
   after its first system, the staves a system has nothing for (v89 print
   holdout).
+- Print parity: the v90 holdout cohort (24 inputs) failed gate 3: 78 pages
+  against Verovio's 90, but a song whose piano bass changes clef in every bar
+  took 6 pages against 5. In measured print a clef change at a barline inside
+  a system is now drawn before the barline, in the room the bar reserves for a
+  courtesy clef, instead of again after it; a small clef inside a bar clears
+  the roll of the chord after it; a pedal release and press on one beat print
+  as one "* Ped." sign; and when squeezing lines by two per cent saves no page,
+  four per cent is tried (v90 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

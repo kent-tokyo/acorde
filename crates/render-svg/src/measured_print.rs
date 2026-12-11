@@ -97,8 +97,10 @@ pub fn engrave_print_pages(
 /// Lines may close up slightly below their measured minimums when that alone saves a
 /// page. Chaminade's "Colette" (v66 print holdout) took a sixth page, one third
 /// empty, because its last five bars overran one system by one per cent; engravers
-/// squeeze such a line rather than turn a page.
-const TIGHT_LINE_FACTOR: f32 = 0.98;
+/// squeeze such a line rather than turn a page. A closer squeeze is tried only when
+/// the slight one saves nothing: Holmès's "Sérénade d'hiver" (v90) needed three per
+/// cent to set three bars a system, as Verovio does, instead of a sixth page.
+const TIGHT_LINE_FACTORS: [f32; 2] = [0.98, 0.96];
 /// Staves at which a score leaves out the empty staves of every system after its first.
 const CONDENSE_STAFF_COUNT: usize = 5;
 
@@ -115,22 +117,24 @@ fn tighten_to_save_a_page(
     // whole measures overstates the saving (lead and padding keep their size), so
     // this never rules out a line the engraving would close up.
     let systems: usize = chosen.layout.pages.iter().map(|p| p.systems.len()).sum();
-    let mut closer = chosen.measurements.clone();
-    for measure in &mut closer.measures {
-        measure.minimum_mm *= TIGHT_LINE_FACTOR;
-        measure.preferred_mm *= TIGHT_LINE_FACTOR;
+    for factor in TIGHT_LINE_FACTORS {
+        let mut closer = chosen.measurements.clone();
+        for measure in &mut closer.measures {
+            measure.minimum_mm *= factor;
+            measure.preferred_mm *= factor;
+        }
+        if break_measured_print_systems(score, config, &closer)
+            .map_or(true, |rows| rows.len() >= systems)
+        {
+            continue;
+        }
+        if let Ok((tight, _)) = engrave_print_pages_with(score, config, font_bytes, false, factor)
+            && tight.layout.pages.len() < chosen.layout.pages.len()
+        {
+            return Ok(tight);
+        }
     }
-    if break_measured_print_systems(score, config, &closer)
-        .map_or(true, |rows| rows.len() >= systems)
-    {
-        return Ok(chosen);
-    }
-    Ok(
-        match engrave_print_pages_with(score, config, font_bytes, false, TIGHT_LINE_FACTOR) {
-            Ok((tight, _)) if tight.layout.pages.len() < chosen.layout.pages.len() => tight,
-            _ => chosen,
-        },
-    )
+    Ok(chosen)
 }
 
 /// Pedal signs belong under an instrument's lowest staff. An export that writes them

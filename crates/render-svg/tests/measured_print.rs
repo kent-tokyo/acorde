@@ -6864,9 +6864,10 @@ fn pedal_signs_written_for_the_upper_staff_print_under_the_lowest() {
     let bottom = *staves[1].last().unwrap();
     let signs: Vec<_> = doc
         .descendants()
-        .filter(|n| matches!(n.attribute("data-text"), Some("Ped." | "*")))
+        .filter(|n| matches!(n.attribute("data-text"), Some("Ped." | "*" | "* Ped.")))
         .collect();
-    assert_eq!(signs.len(), 4);
+    // The release at the barline and the next press are one pedal change.
+    assert_eq!(signs.len(), 3);
     for sign in signs {
         let (_, baseline) = outlined_text_origin(sign);
         assert!(
@@ -8461,5 +8462,156 @@ fn many_staff_score_leaves_out_empty_staves_after_its_first_system() {
         staves,
         5 + 4 * (systems - 1),
         "{staves} staves in {systems} systems"
+    );
+}
+
+/// A bar of Holmès's "Sérénade d'hiver" (v90 print holdout): sixteenths over a
+/// bass that starts each bar in the bass clef, changes to the treble clef for two
+/// rolled chords, and changes back at the barline, with the pedal changed on the
+/// beat.
+fn clef_changing_piano_bar(first: bool) -> String {
+    let sixteenth = r#"<note><pitch><step>G</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><staff>1</staff></note>"#;
+    let chord = |arpeggio: bool, chord: bool, step: &str| {
+        format!(
+            r#"<note>{}<pitch><step>{step}</step><octave>4</octave></pitch><duration>4</duration><voice>5</voice><type>quarter</type><staff>2</staff>{}</note>"#,
+            if chord { "<chord/>" } else { "" },
+            if arpeggio {
+                "<notations><arpeggiate/></notations>"
+            } else {
+                ""
+            }
+        )
+    };
+    let rolled = format!(
+        "{}{}{}",
+        chord(true, false, "C"),
+        chord(true, true, "E"),
+        chord(true, true, "G")
+    );
+    let pedal = |kind: &str| {
+        format!(
+            r#"<direction placement="below"><direction-type><pedal type="{kind}" line="no"/></direction-type><staff>2</staff></direction>"#
+        )
+    };
+    format!(
+        r#"<attributes>{}<clef number="2"><sign>F</sign><line>4</line></clef></attributes>{}{}<backup><duration>12</duration></backup>{}<note><pitch><step>G</step><octave>2</octave></pitch><duration>4</duration><voice>5</voice><type>quarter</type><staff>2</staff></note><attributes><clef number="2"><sign>G</sign><line>2</line></clef></attributes>{rolled}{rolled}"#,
+        if first {
+            r#"<divisions>4</divisions><key><fifths>0</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef>"#
+        } else {
+            ""
+        },
+        sixteenth.repeat(12),
+        "",
+        if first {
+            pedal("start")
+        } else {
+            format!("{}{}", pedal("stop"), pedal("start"))
+        },
+    )
+}
+
+fn clef_changing_piano_score(bars: usize) -> acorde_core::Score {
+    let measures: String = (0..bars)
+        .map(|i| {
+            format!(
+                r#"<measure number="{}">{}</measure>"#,
+                i + 1,
+                clef_changing_piano_bar(i == 0)
+            )
+        })
+        .collect();
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">{measures}</part></score-partwise>"#
+    );
+    acorde_io::parse_musicxml(&xml).unwrap()
+}
+
+#[test]
+fn clef_change_at_a_barline_is_drawn_before_it_inside_a_system() {
+    // Holmès, "Sérénade d'hiver" (v90): each bar reserved room for a courtesy clef
+    // before its barline and drew the clef again after it, paying twice for one
+    // clef in every bar; the song took six pages where Verovio sets five.
+    let score = clef_changing_piano_score(12);
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let mut before_barline = 0;
+    let mut after_barline = 0;
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        for n in doc.descendants() {
+            match n.attribute("class") {
+                Some("acorde-clef-change acorde-courtesy-clef") => before_barline += 1,
+                Some("acorde-clef-change") => after_barline += 1,
+                _ => {}
+            }
+        }
+    }
+    assert_eq!(after_barline, 0, "no clef is drawn after a barline");
+    assert_eq!(before_barline, 11, "each change back to the bass clef");
+}
+
+#[test]
+fn mid_bar_clef_clears_the_rolled_chord_it_precedes() {
+    // Holmès (v90): the small treble clef was set against the chord's noteheads,
+    // over the wavy line of its roll.
+    let score = clef_changing_piano_score(2);
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let numbers = |d: &str| -> Vec<f32> {
+        d.split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+            .filter(|s| !s.is_empty() && *s != "-")
+            .map(|s| s.parse::<f32>().unwrap())
+            .collect()
+    };
+    let arpeggios: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-arpeggio"))
+        .map(|n| {
+            numbers(n.attribute("d").unwrap())
+                .iter()
+                .step_by(2)
+                .copied()
+                .fold(f32::INFINITY, f32::min)
+                + translated_x(n)
+        })
+        .collect();
+    let clefs: Vec<f32> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-clef-change acorde-mid-clef"))
+        .map(|n| {
+            let transform = n.attribute("transform").unwrap();
+            let values = numbers(transform);
+            let (x, scale) = (values[0], values[2]);
+            let right = n
+                .descendants()
+                .filter_map(|p| p.attribute("d"))
+                .flat_map(|d| numbers(d).into_iter().step_by(2).collect::<Vec<_>>())
+                .fold(f32::NEG_INFINITY, f32::max);
+            x + right * scale + translated_x(n) - x
+        })
+        .collect();
+    assert_eq!(clefs.len(), 2);
+    for clef_right in clefs {
+        let next = arpeggios
+            .iter()
+            .copied()
+            .filter(|&a| a > clef_right - 20.0)
+            .fold(f32::INFINITY, f32::min);
+        assert!(
+            clef_right < next,
+            "clef ends at {clef_right}, its chord's roll starts at {next} ({arpeggios:?})"
+        );
+    }
+}
+
+#[test]
+fn pedal_change_on_one_beat_reads_as_one_sign() {
+    // Holmès (v90), Fauré's "Green" (v87): a release and the next press on one
+    // beat were stacked on two lines below the staff.
+    let score = clef_changing_piano_score(2);
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let page = &output.pages[0];
+    assert!(
+        page.contains(r#"data-text="* Ped.""#),
+        "a pedal change is one sign"
     );
 }
