@@ -531,7 +531,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
         svg.push_str("</g>");
         // Part labels stand at the page's first system, or at every system of a
         // condensed score, beside the staves that system keeps.
-        let labelled = if render::condense_empty_staves() {
+        let labelled = if render::condense_labels_every_system() {
             page.systems.len()
         } else {
             1
@@ -874,7 +874,7 @@ fn write_publication(
                 &label.short_name
             } else if system_index > 0
                 && render::measured_print_active()
-                && !render::condense_empty_staves()
+                && !render::condense_labels_every_system()
             {
                 // As in published scores, later systems carry only an authored
                 // abbreviation; without one the full name stays on the first system.

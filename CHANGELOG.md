@@ -105,6 +105,11 @@
   numbered for another staff (1-4 for staff 1, 5-8 for staff 2) back to that
   staff as cross-staff notes when the staff it is written on would otherwise
   hold more than four voices (v88 print holdout).
+- Print parity: the v89 holdout cohort (24 inputs) failed gate 3: 99 pages
+  against Verovio's 107, but a song for solo, choir and piano took 22 pages
+  against 15. In measured print a score of five or more staves now leaves out,
+  after its first system, the staves a system has nothing for (v89 print
+  holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now
