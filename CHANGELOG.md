@@ -126,6 +126,12 @@
   against Verovio's 104 and no input over Verovio's count, but a song's white
   words, written as invisible spacers, were printed in black. MusicXML words
   colored white or fully transparent are now left out (v92 print holdout).
+- Print parity: the v93 holdout cohort (24 inputs) failed gate 3: 71 pages
+  against Verovio's 85 and no input over Verovio's count, but a piano
+  triplet's digit stood in the voice's line of words above it. In measured
+  print a mark from another part's staff below now keeps about a staff space
+  clear of the syllables, hyphens and extenders of a sung line above (v93
+  print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

@@ -7,6 +7,12 @@ use acorde_layout::PrintLayoutResult;
 
 const SPACE: f32 = 1.8 * 4.0;
 const CLEARANCE: f32 = 0.45 * SPACE;
+/// A line of words reads as one line: a mark from another part's staff below
+/// may not stand in it closer than this beside a syllable, hyphen or extender
+/// (Fauré's "C'est l'extase" set a piano triplet's digit after "dor-man",
+/// reading "dorman3"). Within one part the words are often analysis labels
+/// between the hands, which the other hand's marks may pass.
+const LYRIC_LINE_PAD: f32 = 0.6 * SPACE;
 
 /// Horizontal interval and outward distance from a staff edge, in renderer units.
 type EdgeInk = (f32, f32, f32);
@@ -132,6 +138,16 @@ fn floating_gap(
     current + delta / SPACE
 }
 
+/// Words, not marks some sources write as lyrics ("<", "p", "sf" between the
+/// hands of a two-part piano score).
+fn sung_word(text: &str) -> bool {
+    text.chars().any(char::is_alphabetic)
+        && !text
+            .chars()
+            .filter(|c| c.is_alphabetic())
+            .all(|c| "pmfsrzn".contains(c))
+}
+
 fn adjacent_gap(upper: &[EdgeInk], lower: &[EdgeInk]) -> f32 {
     let mut gap = upper
         .iter()
@@ -244,6 +260,7 @@ pub(crate) fn resolve(
     let mut below = above.clone();
     let mut upper_ink = vec![vec![Vec::new(); refs.len()]; old.len()];
     let mut lower_ink = upper_ink.clone();
+    let mut lyric_line_ink = upper_ink.clone();
     let mut lyric_verses = vec![vec![0_u8; refs.len()]; old.len()];
     for (staff, &(p, s)) in refs.iter().enumerate() {
         for (m, bar) in score.parts[p].staves[s].measures.iter().enumerate() {
@@ -706,6 +723,14 @@ pub(crate) fn resolve(
                 _ => 0.0,
             };
             if ink.has_ink {
+                let bottom = y + ink.bottom_mm;
+                if bottom > bottoms[row][physical] && sung_word(text.text().unwrap_or("")) {
+                    lyric_line_ink[row][physical].push((
+                        start + ink.left_mm - LYRIC_LINE_PAD,
+                        start + ink.right_mm + LYRIC_LINE_PAD,
+                        bottom - bottoms[row][physical],
+                    ));
+                }
                 lyric_ink.push((
                     row,
                     start + ink.left_mm,
@@ -981,6 +1006,13 @@ pub(crate) fn resolve(
                 .and_then(|v| v.parse::<f32>().ok())
                 .filter(|v| v.is_finite())
                 .ok_or(Error::InvalidGeneratedGeometry)?;
+            if y + 0.1 * SPACE > bottoms[row][staff] {
+                lyric_line_ink[row][staff].push((
+                    x1.min(x2) - LYRIC_LINE_PAD,
+                    x1.max(x2) + LYRIC_LINE_PAD,
+                    y + 0.1 * SPACE - bottoms[row][staff],
+                ));
+            }
             lyric_lines.push((
                 row,
                 x1.min(x2),
@@ -3320,6 +3352,14 @@ pub(crate) fn resolve(
         let mut row_observed_gaps = Vec::with_capacity(g.gaps_u.len());
         for (staff, gap) in g.gaps_u.iter_mut().enumerate() {
             let required = adjacent_gap(&lower_ink[row][staff], &upper_ink[row][staff + 1]);
+            let required = if refs[staff].0 == refs[staff + 1].0 {
+                required
+            } else {
+                required.max(adjacent_gap(
+                    &lyric_line_ink[row][staff],
+                    &upper_ink[row][staff + 1],
+                ))
+            };
             let floating: Vec<GapInk> = gap_ink
                 .iter()
                 .filter(|ink| ink.0 == row && ink.1 == staff)
