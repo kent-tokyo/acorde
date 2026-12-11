@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Analysis: DCML harmony tables (`harmonies/*.tsv`, standard v2) read as
+  Roman numerals, as music21's `romanText.tsvConverter.TsvHandler` reads
+  them. `read_dcml_harmonies` gives each row's measure, ending, beat, label
+  and reading (figure, local key and realized chord, or no chord); CLI
+  `acorde read-dcml-harmonies FILE`. On 608 tables of 19 DCML corpora
+  (112,478 rows) every row agrees with music21 10.5.2.
+
 - Analysis: analyses combine on a selection, as music21's do on a `Stream`.
   `select_score` with `ScoreSelection` keeps chosen parts, staves, voice
   slots and bars (note addresses stay those of the original score), and

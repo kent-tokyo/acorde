@@ -421,6 +421,11 @@ enum Commands {
         #[arg(long)]
         rntxt: bool,
     },
+    /// Read a DCML harmony table (`harmonies/*.tsv`, standard v2) as Roman numerals, as music21's `TsvHandler` does, and print its rows as JSON
+    ReadDcmlHarmonies {
+        /// DCML harmony table (tab-separated, with a header row)
+        input: PathBuf,
+    },
     /// Realize a Roman numeral figure (`V65/V`, `It6`, `viio7`) in a key as pitches, as music21's `RomanNumeral` does
     RealizeRoman {
         /// Figure such as `V65/V`, `bVI`, `Ger65`, `I[add6]`
@@ -966,6 +971,7 @@ fn run(cli: &Cli) -> Result<(), String> {
         } => cmd_analyze_roman(input, key.as_deref(), *local, *secondary),
         Commands::AnalyzeMelody { input } => cmd_analyze_melody(input),
         Commands::ReadRomantext { input, rntxt } => cmd_read_romantext(input, *rntxt),
+        Commands::ReadDcmlHarmonies { input } => cmd_read_dcml_harmonies(input),
         Commands::RealizeRoman { figure, key } => cmd_realize_roman(figure, key),
         Commands::Scale {
             kind,
@@ -1888,6 +1894,42 @@ fn cmd_read_romantext(input: &Path, rntxt: bool) -> Result<(), String> {
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("RomanText serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn cmd_read_dcml_harmonies(input: &Path) -> Result<(), String> {
+    let text =
+        std::fs::read_to_string(input).map_err(|error| format!("{}: {error}", input.display()))?;
+    let rows = acorde_analysis::read_dcml_harmonies(&text).map_err(|error| error.to_string())?;
+    let rows: Vec<serde_json::Value> = rows
+        .iter()
+        .map(|row| {
+            let mut value = serde_json::json!({
+                "mn": row.measure_number,
+                "volta": row.volta,
+                "beat": row.beat,
+                "label": row.label,
+            });
+            match (&row.reading, row.music21_names()) {
+                (_, Some((figure, key, pitches))) => {
+                    value["figure"] = figure.into();
+                    value["key"] = key.into();
+                    value["pitches"] = pitches.into();
+                }
+                (acorde_analysis::DcmlReading::NoChord, None) => {
+                    value["no_chord"] = true.into();
+                }
+                (acorde_analysis::DcmlReading::Unreadable { reason }, None) => {
+                    value["error"] = reason.clone().into();
+                }
+                _ => {}
+            }
+            value
+        })
+        .collect();
+    let json = serde_json::to_string_pretty(&rows)
+        .map_err(|error| format!("DCML serialization failed: {error}"))?;
     println!("{json}");
     Ok(())
 }

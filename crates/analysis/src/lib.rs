@@ -63,6 +63,8 @@ pub fn cadence_candidate_features(score: &Score) -> Vec<(usize, f64, f64, Vec<f6
         })
         .collect()
 }
+mod dcml_tsv;
+pub use dcml_tsv::{DcmlHarmony, DcmlReading, DcmlTsvError, read_dcml_harmonies};
 mod romantext;
 pub use romantext::{
     RomanTextAnalysis, RomanTextChord, RomanTextError, RomanTextEvent, RomanTextMeasure,
