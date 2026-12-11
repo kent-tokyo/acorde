@@ -21,3 +21,14 @@ pub(super) fn attr_present(e: &BytesStart<'_>, key: &[u8]) -> bool {
         .filter_map(|a| a.ok())
         .any(|a| a.key.as_ref() == key)
 }
+
+/// True for a MusicXML color (`#RRGGBB` or `#AARRGGBB`) that cannot show on a white
+/// page: white, or fully transparent.
+pub(super) fn invisible_color(color: &str) -> bool {
+    let hex = color.trim().trim_start_matches('#').to_ascii_uppercase();
+    match hex.len() {
+        6 => hex == "FFFFFF",
+        8 => hex.starts_with("00") || &hex[2..] == "FFFFFF",
+        _ => false,
+    }
+}

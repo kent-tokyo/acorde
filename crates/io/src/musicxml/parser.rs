@@ -13,7 +13,7 @@ use quick_xml::events::{BytesStart, Event};
 use quick_xml::reader::Reader;
 use std::collections::HashMap;
 
-use super::attributes::{attr_is_yes, attr_present, attr_str};
+use super::attributes::{attr_is_yes, attr_present, attr_str, invisible_color};
 use super::{pan_to_cc, volume_to_cc};
 
 // MusicXML puts a new-page/new-system directive at the start of the next
@@ -1005,6 +1005,7 @@ pub(crate) fn parse_musicxml_collecting(
     let mut pending_direction_relative_x: Option<f64> = None;
     let mut pending_direction_relative_y: Option<f64> = None;
     let mut pending_words_enclosure: Option<String> = None;
+    let mut words_unprinted = false;
     let mut pending_rehearsal_enclosure: Option<String> = None;
     let mut pending_direction_position_beats: Option<f64> = None;
     let mut pending_harp_pedal_diagrams: Vec<HarpPedalDiagram> = Vec::new();
@@ -1410,27 +1411,34 @@ pub(crate) fn parse_musicxml_collecting(
                         // spaces around XML references arrive in separate events
                         // ("passage &lt;i&gt;piano" lost its space).
                         reader.config_mut().trim_text(false);
-                        if tag == "rehearsal" && pending_rehearsal.is_none() {
-                            pending_rehearsal_enclosure = attr_str(e, b"enclosure");
-                        } else if tag == "words" {
-                            pending_words_enclosure = attr_str(e, b"enclosure");
-                        }
-                        let position = |name: &[u8]| {
-                            attr_str(e, name)
-                                .and_then(|value| value.parse::<f64>().ok())
-                                .filter(|value| value.is_finite())
-                        };
-                        if let Some(value) = position(b"default-x") {
-                            pending_direction_offset_x = Some(value);
-                        }
-                        if let Some(value) = position(b"default-y") {
-                            pending_direction_offset_y = Some(value);
-                        }
-                        if let Some(value) = position(b"relative-x") {
-                            pending_direction_relative_x = Some(value);
-                        }
-                        if let Some(value) = position(b"relative-y") {
-                            pending_direction_relative_y = Some(value);
+                        // White or fully transparent words are an engraver's invisible
+                        // spacer (Holmès's "Dans les bois" sets white boxed dots); a print
+                        // must not show them.
+                        words_unprinted = tag == "words"
+                            && attr_str(e, b"color").is_some_and(|color| invisible_color(&color));
+                        if !words_unprinted {
+                            if tag == "rehearsal" && pending_rehearsal.is_none() {
+                                pending_rehearsal_enclosure = attr_str(e, b"enclosure");
+                            } else if tag == "words" {
+                                pending_words_enclosure = attr_str(e, b"enclosure");
+                            }
+                            let position = |name: &[u8]| {
+                                attr_str(e, name)
+                                    .and_then(|value| value.parse::<f64>().ok())
+                                    .filter(|value| value.is_finite())
+                            };
+                            if let Some(value) = position(b"default-x") {
+                                pending_direction_offset_x = Some(value);
+                            }
+                            if let Some(value) = position(b"default-y") {
+                                pending_direction_offset_y = Some(value);
+                            }
+                            if let Some(value) = position(b"relative-x") {
+                                pending_direction_relative_x = Some(value);
+                            }
+                            if let Some(value) = position(b"relative-y") {
+                                pending_direction_relative_y = Some(value);
+                            }
                         }
                     }
                     "harp-pedals" if in_direction_type => {
@@ -3279,7 +3287,11 @@ pub(crate) fn parse_musicxml_collecting(
                     }
                     "words" if in_direction_type => {
                         reader.config_mut().trim_text(true);
-                        let text = current_text.trim().to_string();
+                        let text = if std::mem::take(&mut words_unprinted) {
+                            String::new()
+                        } else {
+                            current_text.trim().to_string()
+                        };
                         if !text.is_empty() {
                             if let Some(nav) = words_to_navigation(&text) {
                                 pending_navigation = Some(nav);
@@ -6809,5 +6821,19 @@ mod tests {
         assert_eq!(diagram.positions[0], HarpPedalPosition::Flat);
         assert_eq!(diagram.positions[1], HarpPedalPosition::Sharp);
         assert_eq!(diagram.placement.as_deref(), Some("below"));
+    }
+
+    #[test]
+    fn white_words_are_an_invisible_spacer_and_not_printed() {
+        let xml = r##"<score-partwise><part-list><score-part id="P1"/></part-list><part id="P1"><measure number="1"><direction placement="above"><direction-type><words enclosure="rectangle" color="#FFFFFF">.</words></direction-type></direction><direction><direction-type><words color="#00000000">hidden</words></direction-type></direction><direction><direction-type><words color="#FF0000">dolce</words></direction-type></direction><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>"##;
+        let score = parse_musicxml(xml).unwrap();
+        let measure = &score.parts[0].staves[0].measures[0];
+        let texts: Vec<_> = measure
+            .texts
+            .iter()
+            .map(|text| text.text.as_str())
+            .collect();
+        assert_eq!(texts, ["dolce"]);
+        assert!(measure.texts[0].enclosure.is_none());
     }
 }
