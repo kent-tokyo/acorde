@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "classification": "final v91 print holdout protocol; fixed before any v91 source is opened or rendered",
+ "fixed_on": "2026-12-11",
+ "selection": "benchmarks/print/parity-holdout-selection-v91.json",
+ "selection_sha256": "ef2715d2142a5673e16a39cc99a2475dc7dea2616e5cc2342247bd3ed237b01b",
+ "source_hash_receipt": "docs/archive/print-parity-holdout-source-hashes-v91.json (written by scripts/fetch_print_holdout.py at fetch time)",
+ "verovio": {
+  "package": "verovio",
+  "version": "6.4.1",
+  "page_width": 2100,
+  "page_height": 2970,
+  "page_margin_top": 160,
+  "page_margin_bottom": 160,
+  "page_margin_left": 140,
+  "page_margin_right": 140,
+  "layout": "default automatic breaks",
+  "script": "scripts/export_verovio_pages.mjs"
+ },
+ "acorde": {
+  "strategy": "measured",
+  "paper": "A4",
+  "margin_top_mm": 16.0,
+  "margin_bottom_mm": 16.0,
+  "margin_left_mm": 14.0,
+  "margin_right_mm": 14.0,
+  "staff_space_mm": 1.8,
+  "measures_per_system": 64,
+  "font": "crates/pdf/tests/fixtures/Tuffy.ttf",
+  "examples": [
+   "print_mxl",
+   "measured_print"
+  ],
+  "measures_per_system_note": "From v73 Acorde chooses the measures of each system from the paper width, as Verovio does; 64 only bounds the search and no development input reaches it. v1-v72 held Acorde to 8 measures per system while Verovio had no cap (kent, 2026-12-05)."
+ },
+ "shared_input": "Prepared once by scripts/prepare_print_holdout.py on Linux with PRINT_HOLDOUT_PARTS=xml, PRINT_BREAKS=stripped and PRINT_HOLDOUT_MSCORE_FORCE=1 (MuseScore -f, so files saved by later MuseScore 3 releases convert): DCMLab MSCX converted by MuseScore 3.2.3 (Ubuntu musescore3), MXL unpacked, a part group input is the selected <part> of the source MusicXML (for a DCMLab MSCX movement, of MuseScore's export of the whole movement; the part is the first eight selection-rank hex digits modulo that export's part count) with the other parts removed, and encoded system/page breaks are removed so both engines choose their own breaks. Acorde does not prepare any input. From v33, a nameless element that MuseScore 3.2.3 writes on the middle notes of a bracketed chord is dropped from its MusicXML export before parsing. From v60 that element is also dropped when the source moved the bracket by hand, so it carries relative-x and relative-y. From v80 a Lieder song selected for the part group is cut to its first part, the voice (the selection gives part_index 0).",
+ "evaluator": "scripts/evaluate_print_holdout.py",
+ "gate": "docs/engraving-parity.md gates 1-3 on every input: no unexplained omitted or wrong essential marks, no page-edge clipping or confirmed reading-obstructing collisions; staff space and typography floors hold; per-page assistant review finds no unresolved material Acorde disadvantage. Page and system counts are reported per score and per group against Verovio. Gate 4 (native/WASM agreement, three-OS tests, performance) is reported separately. Page use against Verovio (kent, 2026-12-05): an input that takes more pages than Verovio fails gate 3 unless per-page review confirms that Verovio saved the page only through collisions in its own rendering (for example overlapping lyric syllables or text) that Acorde avoids; the evaluation records each such exception with the colliding marks.",
+ "run_rule": "Freeze candidate binaries, font, source and shared-input hashes first (scripts/freeze_print_holdout.py). Run once. Outputs are not inspected while algorithms change. Report pass or fail; on fail the cohort retires to development and any later claim needs a disjoint cohort.",
+ "status": "fixed; not yet run",
+ "failure_rule": "Every selected input counts. An input that Acorde cannot import or render, including one whose shared MuseScore conversion is defective, is an Acorde failure for this run; nothing is excluded after the freeze."
+}

@@ -1556,11 +1556,33 @@ pub(crate) fn build_svg_with_metadata_placement(
         // and the finished segments (start, end, number, closing hook).
         let mut volta_start: Option<(f32, Option<u8>)> = None;
         let mut volta_segments: Vec<(f32, f32, Option<u8>, bool)> = Vec::new();
+        let mut previous_barline_clefs: Vec<Option<Clef>> = vec![None; staff_refs.len()];
         for (col, &measure_idx) in row.measure_indices.iter().enumerate() {
             let mwidth = measure_widths[col];
-            // The last bar's notes stop short of a courtesy clef before its barline.
+            // Inside a measured print system, a clef change at the next barline is
+            // drawn before it, as engraved music does, in the room the bar reserves for
+            // a courtesy clef; the next bar then needs no clef lead of its own.
+            let barline_clefs: Vec<Option<Clef>> = if col + 1 == row.measure_indices.len() {
+                courtesy_clefs.clone()
+            } else if measured_print_active() && print_placement.is_some() {
+                staff_refs
+                    .iter()
+                    .enumerate()
+                    .map(|(si_idx, &(pi, si))| {
+                        let staff = &score.parts[pi].staves[si];
+                        (row_staff_visible[si_idx] && staff.tablature_at(measure_idx + 1).is_none())
+                            .then(|| courtesy_clef_after(staff, measure_idx).cloned())
+                            .flatten()
+                    })
+                    .collect()
+            } else {
+                vec![None; staff_refs.len()]
+            };
+            // The bar's notes stop short of a clef before its barline.
             let notes_width = if col + 1 == row.measure_indices.len() {
                 mwidth - courtesy_clef_width_u * space
+            } else if barline_clefs.iter().any(Option::is_some) {
+                mwidth - courtesy_clef_reserve_u(score, measure_idx) * space
             } else {
                 mwidth
             };
@@ -1580,6 +1602,13 @@ pub(crate) fn build_svg_with_metadata_placement(
                     let staff_ref = &score.parts[pi].staves[si];
                     let mut clef_lead_u = 0.0;
                     if col > 0
+                        && staff_ref.tablature_at(measure_idx).is_none()
+                        && let Some(change) = staff_ref.measures[measure_idx].clef.as_ref()
+                        && *change != row_clefs[si_idx]
+                        && previous_barline_clefs[si_idx].as_ref() == Some(change)
+                    {
+                        row_clefs[si_idx] = change.clone();
+                    } else if col > 0
                         && staff_ref.tablature_at(measure_idx).is_none()
                         && let Some(change) = staff_ref.measures[measure_idx].clef.as_ref()
                         && *change != row_clefs[si_idx]
@@ -1871,8 +1900,8 @@ pub(crate) fn build_svg_with_metadata_placement(
                 shared_alignment = false;
             }
             let bar_x = mx + mwidth;
-            if col + 1 == row.measure_indices.len() {
-                for (si_idx, change) in courtesy_clefs.iter().enumerate() {
+            {
+                for (si_idx, change) in barline_clefs.iter().enumerate() {
                     let Some(change) = change else { continue };
                     let bottom_y = staff_y[si_idx] + staff_heights_u[si_idx] * space;
                     let clef_x = mx + notes_width + 0.3 * space;
@@ -1888,6 +1917,7 @@ pub(crate) fn build_svg_with_metadata_placement(
                     );
                 }
             }
+            previous_barline_clefs = barline_clefs;
             let measure =
                 &score.parts[staff_refs[0].0].staves[staff_refs[0].1].measures[measure_idx];
             write_grouped_barlines(
@@ -4286,11 +4316,46 @@ pub(crate) fn measure_text_entries(measure: &Measure) -> Vec<StyledText> {
         }
         index += 1;
     }
-    for pedal in measure.timed_pedals.iter().filter(|pedal| !pedal.hide_sign) {
+    entries.extend(pedal_sign_entries(measure));
+    entries
+}
+
+/// The drawn pedal signs of a bar, as words below (or above) its staff.
+fn pedal_sign_entries(measure: &Measure) -> Vec<StyledText> {
+    let mut entries = Vec::new();
+    let pedals: Vec<_> = measure
+        .timed_pedals
+        .iter()
+        .filter(|pedal| !pedal.hide_sign)
+        .collect();
+    for (index, pedal) in pedals.iter().enumerate() {
+        // A release and the next press on one beat (a pedal change) read as one
+        // sign, "* Ped.", on one line: as separate words the lane stacked them
+        // (Fauré's "Green", Holmès's "Sérénade d'hiver", v87 and v90).
+        let changes = |a: &&acorde_core::TimedPedalDirection,
+                       b: &&acorde_core::TimedPedalDirection| {
+            !a.down
+                && b.down
+                && (a.position_beats - b.position_beats).abs() < 1e-9
+                && a.placement == b.placement
+        };
+        if index > 0 && changes(&pedals[index - 1], pedal) {
+            continue;
+        }
+        let change = pedals
+            .get(index + 1)
+            .is_some_and(|next| changes(pedal, next));
         entries.push({
             let mut value = StyledText::new(
                 TextStyle::Technique,
-                if pedal.down { "Ped." } else { "*" }.to_owned(),
+                if change {
+                    "* Ped."
+                } else if pedal.down {
+                    "Ped."
+                } else {
+                    "*"
+                }
+                .to_owned(),
             );
             value.position_beats = Some(pedal.position_beats);
             value.placement = pedal.placement.clone().or_else(|| Some("below".to_owned()));
@@ -5612,8 +5677,19 @@ fn render_measure(
                         else {
                             break;
                         };
+                        // A rolled chord's wavy line stands left of its accidentals;
+                        // the clef clears it too (Holmès, v90, set the clef over it).
+                        let arpeggio = if note.arpeggiate.is_some() && !note.is_rest {
+                            ARPEGGIO_CLEARANCE_U
+                        } else {
+                            0.0
+                        };
                         let x = point.0
-                            - (glyphs::NOTEHEAD_RX_U + 0.25 + accidental_footprint_u(note)) * space;
+                            - (glyphs::NOTEHEAD_RX_U
+                                + 0.25
+                                + accidental_footprint_u(note)
+                                + arpeggio)
+                                * space;
                         if host
                             .is_none_or(|(b, hx)| onset < b - 1e-9 || (onset < b + 1e-9 && x < hx))
                         {
@@ -7255,8 +7331,17 @@ pub(crate) fn measured_measure_spacing_u(
         .filter_map(|s| s.measures.get(measure))
         .any(|m| m.clef.is_some());
     if clef && measure > 0 {
-        spacing.minimum_mm += 3.0;
-        spacing.preferred_mm += 3.0;
+        // The bar before reserves room for this clef as a courtesy clef, which is
+        // only drawn when a system ends there; otherwise this bar's clef uses it.
+        // Paying both pushed Holmès's "Sérénade d'hiver", whose bass staff changes
+        // clef in every bar, to two bars a system where Verovio sets three (v90).
+        let extra = if courtesy_clef_reserve_u(score, measure - 1) > 0.0 {
+            0.0
+        } else {
+            3.0
+        };
+        spacing.minimum_mm += extra;
+        spacing.preferred_mm += extra;
     }
     // Room for a courtesy clef, should a system end here before a clef change.
     let reserve = courtesy_clef_reserve_u(score, measure);
@@ -7483,6 +7568,9 @@ pub(crate) fn measured_side_margins_u(
 
 /// Room left in a bar for a small mid-bar clef (u).
 const MID_CLEF_GAP_U: f32 = 2.4;
+/// Room a rolled chord's wavy line takes left of the chord's accidentals: its offset
+/// from the notehead and its half wave.
+const ARPEGGIO_CLEARANCE_U: f32 = 0.45 + 0.18;
 /// Size of a mid-bar clef relative to the system clef.
 const MID_CLEF_SCALE: f32 = 0.75;
 
@@ -8342,13 +8430,9 @@ fn render_measure_text(
     let mut above_texts = 0usize;
     let mut below_texts = 0usize;
     let entries = measure_text_entries(measure);
-    let timed_pedal_start = entries.len().saturating_sub(
-        measure
-            .timed_pedals
-            .iter()
-            .filter(|pedal| !pedal.hide_sign)
-            .count(),
-    );
+    let timed_pedal_start = entries
+        .len()
+        .saturating_sub(pedal_sign_entries(measure).len());
     let mut text_lanes = Vec::with_capacity(entries.len());
     let mut placements = resolved_annotations.to_vec();
     // Words from earlier bars of this row that run on over this one.
