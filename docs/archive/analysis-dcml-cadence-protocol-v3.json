@@ -1,0 +1,3975 @@
+{
+ "schema_version": 1,
+ "task": "cadence arrival position and class (PAC/IAC->authentic, HC->half, DC->deceptive, EC->evaded, PC->plagal)",
+ "sources": {
+  "corelli": {
+   "url": "https://github.com/DCMLab/corelli",
+   "commit": "5d58a0f3982da87de3d1e74cf1808c807d72fafb",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "schumann_kinderszenen": {
+   "url": "https://github.com/DCMLab/schumann_kinderszenen",
+   "commit": "ee929c1556bc937fe1ea7303cac4476e37caa4d1",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "chopin_mazurkas": {
+   "url": "https://github.com/DCMLab/chopin_mazurkas",
+   "commit": "5931135e614985023b96de2a291c74b7ef90b287",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "grieg_lyric_pieces": {
+   "url": "https://github.com/DCMLab/grieg_lyric_pieces",
+   "commit": "91a304563521f3f273b8c0aadec1ce2ede2d1384",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "tchaikovsky_seasons": {
+   "url": "https://github.com/DCMLab/tchaikovsky_seasons",
+   "commit": "5af15033c5f9c282f38fcf71234b86349e61e8c3",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "dvorak_silhouettes": {
+   "url": "https://github.com/DCMLab/dvorak_silhouettes",
+   "commit": "f228006fcd8696c809cfc8e701ed215cec3d07f1",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "jc_bach_sonatas": {
+   "url": "https://github.com/DCMLab/jc_bach_sonatas",
+   "commit": "ac9fd07905eb62c3d8cfbd96811491170a216232",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "handel_keyboard": {
+   "url": "https://github.com/DCMLab/handel_keyboard",
+   "commit": "d3b42765e0d2457b6abb1bdb3e8dd622db61b084",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "liszt_pelerinage": {
+   "url": "https://github.com/DCMLab/liszt_pelerinage",
+   "commit": "f1cfd308adba5763aad3a18885eac48d42449fc4",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "mozart_piano_sonatas": {
+   "url": "https://github.com/DCMLab/mozart_piano_sonatas",
+   "commit": "5337257a5318711e6302cfe85c3f1a6ade3c6271",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "medtner_tales": {
+   "url": "https://github.com/DCMLab/medtner_tales",
+   "commit": "1d2e58ba8d329463829e45e75900af43be4256bf",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "wf_bach_sonatas": {
+   "url": "https://github.com/DCMLab/wf_bach_sonatas",
+   "commit": "379e50dd389dbdbcf77f5eb88ecac7841c7ed0e4",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "c_schumann_lieder": {
+   "url": "https://github.com/DCMLab/c_schumann_lieder",
+   "commit": "9ed9255559c670a79a76bc1b21a911b16efe492d",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "couperin_clavecin": {
+   "url": "https://github.com/DCMLab/couperin_clavecin",
+   "commit": "3bd00fc56d3473b26f1bea5fe50d1a1f2458c462",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  },
+  "rachmaninoff_piano": {
+   "url": "https://github.com/DCMLab/rachmaninoff_piano",
+   "commit": "a73f3246a764215863000357c81309b210a43f15",
+   "license": "CC BY-NC-SA 4.0 (data not redistributed here)"
+  }
+ },
+ "selection": "Every MS3 score with a harmonies TSV. Development: the nine corpora of protocol v2 (its holdout was scored and is spent) and Mozart's piano sonatas. Holdout: Medtner, W. F. Bach, Clara Schumann lieder, Couperin clavecin and Rachmaninoff piano, chosen by corpus on 2026-12-11 before any v3 rule change; only aggregate cadence-label counts per corpus were looked at, no holdout label positions were read.",
+ "inputs": "Each MS3 file with every <Harmony> element removed, so neither tool sees the annotations.",
+ "scoring": "A prediction is correct when its measure count (mc - 1) and onset in quarter notes from the measure start equal a gold cadence label position and its class equals the gold class. Gold rows without a cadence label are not eligible negatives; precision counts every prediction.",
+ "gate": "The holdout is scored once with the candidate frozen before it is opened. The candidate is reported as an improvement only if its overall F1 and its overall recall on the holdout both exceed those of the v2 phrase rule run on the same inputs; per-class recall and the music21 recipe-v1 baseline are reported alongside.",
+ "cases": [
+  {
+   "id": "corelli/op01n01a",
+   "split": "development",
+   "score_path": "MS3/op01n01a.mscx",
+   "score_sha256": "d538b7557a5a8207bec7dcd5f965937a109bf85c51e45e2a7cb9ef09c496bab3",
+   "labels_path": "harmonies/op01n01a.harmonies.tsv",
+   "labels_sha256": "691ce306334154ad52a55460d63919c61db6239cc83558be74d5fcbf6e9bc833"
+  },
+  {
+   "id": "corelli/op01n01b",
+   "split": "development",
+   "score_path": "MS3/op01n01b.mscx",
+   "score_sha256": "bd32533ae3d69217eed349435357a8b74e03c05d44765473ae3545528a2d4bf4",
+   "labels_path": "harmonies/op01n01b.harmonies.tsv",
+   "labels_sha256": "e6565ff622462c6feeb01c9fae63ed3949768fb481ef0561decc32628da13be0"
+  },
+  {
+   "id": "corelli/op01n01c",
+   "split": "development",
+   "score_path": "MS3/op01n01c.mscx",
+   "score_sha256": "f966eb85d3ec16b2307995c4a883fcce6cbfae5cf79f7431b1abecf8b5b71579",
+   "labels_path": "harmonies/op01n01c.harmonies.tsv",
+   "labels_sha256": "551aaa267b7592fa1bee5cbd4c0c9a545dd3e54183b2f0d23c60d7c26009b0f2"
+  },
+  {
+   "id": "corelli/op01n01d",
+   "split": "development",
+   "score_path": "MS3/op01n01d.mscx",
+   "score_sha256": "67e1975f426b446c4a2b0de7f35455ebae898a6c43ef164387e6cc1b4ecef38e",
+   "labels_path": "harmonies/op01n01d.harmonies.tsv",
+   "labels_sha256": "512e04edba41c603fab5a78937c8d0ed52dd6de8e5af45e4bc0b0eb7cee11eba"
+  },
+  {
+   "id": "corelli/op01n02a",
+   "split": "development",
+   "score_path": "MS3/op01n02a.mscx",
+   "score_sha256": "d46d4f3c83219c6727f9239d8d36049ab04a3f53f5a62e03181b148234d8a43a",
+   "labels_path": "harmonies/op01n02a.harmonies.tsv",
+   "labels_sha256": "56779c3ed89ad84b46444a3496ea34385cbc35c6694deabdee38ea11ee8e86b8"
+  },
+  {
+   "id": "corelli/op01n02b",
+   "split": "development",
+   "score_path": "MS3/op01n02b.mscx",
+   "score_sha256": "58a8cea4a5b7482d83ec6f2eb41bd265115d16afbbcf827e66171b83720d512f",
+   "labels_path": "harmonies/op01n02b.harmonies.tsv",
+   "labels_sha256": "125d4d5534889c8de72028254e65f89e0a37ba8e0c2e6788fd938d7860701beb"
+  },
+  {
+   "id": "corelli/op01n02c",
+   "split": "development",
+   "score_path": "MS3/op01n02c.mscx",
+   "score_sha256": "4665504e13de541528f23a7f376261abf17cd6431418348be4a5219af2e4dd51",
+   "labels_path": "harmonies/op01n02c.harmonies.tsv",
+   "labels_sha256": "dafe2924489bbfc175186d6c159ff29ec36437309ba546198bfe64e7da407968"
+  },
+  {
+   "id": "corelli/op01n02d",
+   "split": "development",
+   "score_path": "MS3/op01n02d.mscx",
+   "score_sha256": "27375e65591bdb26f63ee31a0891eb6e9f1c48b5a204f348b554ea67cf56d1e4",
+   "labels_path": "harmonies/op01n02d.harmonies.tsv",
+   "labels_sha256": "118bd30462a33906e8f3282ce7314602ca400dd3591429414176be9052f981ea"
+  },
+  {
+   "id": "corelli/op01n03a",
+   "split": "development",
+   "score_path": "MS3/op01n03a.mscx",
+   "score_sha256": "68a952d98c11d5064b389096cdf9b15ce42403df07ee9099e95e2ed8e1bff48f",
+   "labels_path": "harmonies/op01n03a.harmonies.tsv",
+   "labels_sha256": "ea9ac72bc3fbd86733cd37174401e48b9f5fc7a5671cae7a92d2e909728ba828"
+  },
+  {
+   "id": "corelli/op01n03b",
+   "split": "development",
+   "score_path": "MS3/op01n03b.mscx",
+   "score_sha256": "fffacf7c0ab19d4d92c33cf8ece44b60a45db7f06e4f08b77b2b4ababb193037",
+   "labels_path": "harmonies/op01n03b.harmonies.tsv",
+   "labels_sha256": "1e3ac38999cce0c2eb3a406b3572883b57ea9afcbe5d86161b8b4a1c9f39f8e2"
+  },
+  {
+   "id": "corelli/op01n03c",
+   "split": "development",
+   "score_path": "MS3/op01n03c.mscx",
+   "score_sha256": "d9f939edda8e0abf36edac07eae0d8d9c261ed005a3b0edfe849cdcb04b06cf9",
+   "labels_path": "harmonies/op01n03c.harmonies.tsv",
+   "labels_sha256": "d27116d8d38bc765faa394ea794fd85515dff442c1735262db472b1f4be1cfc9"
+  },
+  {
+   "id": "corelli/op01n03d",
+   "split": "development",
+   "score_path": "MS3/op01n03d.mscx",
+   "score_sha256": "b9b12ab43cb166a2813bd895e88d507a28e65ce62801eee053e086a3a4e0b8e7",
+   "labels_path": "harmonies/op01n03d.harmonies.tsv",
+   "labels_sha256": "953b4de31ef1a7ff21cc5c1f56975495c934bdb028a03df8d31701d8b19b6b5b"
+  },
+  {
+   "id": "corelli/op01n04a",
+   "split": "development",
+   "score_path": "MS3/op01n04a.mscx",
+   "score_sha256": "1f2920cdf65d466195b9176d5b7c12f64d46157868dc5482590c3f9fefee96cf",
+   "labels_path": "harmonies/op01n04a.harmonies.tsv",
+   "labels_sha256": "0d893b563cd94bf315312dff6a7af8b61bc1bcf3d78629c4f3fe299134b512c6"
+  },
+  {
+   "id": "corelli/op01n04b",
+   "split": "development",
+   "score_path": "MS3/op01n04b.mscx",
+   "score_sha256": "4d6f219dd4cf735179cf6800b758045ef95fb8ed32b086f0dcac94ef6c9e0f52",
+   "labels_path": "harmonies/op01n04b.harmonies.tsv",
+   "labels_sha256": "c18ecb6125367502a3f6c816815db3b64a9604ab1527c1c446a491a1e77103c5"
+  },
+  {
+   "id": "corelli/op01n04c",
+   "split": "development",
+   "score_path": "MS3/op01n04c.mscx",
+   "score_sha256": "155d905f0224dfc5c695116a44615a6e242b05889ffe2b4af5df53b485686be7",
+   "labels_path": "harmonies/op01n04c.harmonies.tsv",
+   "labels_sha256": "7252b6a0871aeb0342ec4ecdfaddfc91dea104fcc5cbbcc32d983b96d8b86b97"
+  },
+  {
+   "id": "corelli/op01n04d",
+   "split": "development",
+   "score_path": "MS3/op01n04d.mscx",
+   "score_sha256": "f8b8eb0c77e3df6d732f09f1163b9261f15a8e9a8ae0778cff9a7ae597077a93",
+   "labels_path": "harmonies/op01n04d.harmonies.tsv",
+   "labels_sha256": "99989e55cef7edc7eebc9a2b4bd06609b919e4a1015c41cd1587ae25d007111c"
+  },
+  {
+   "id": "corelli/op01n05a",
+   "split": "development",
+   "score_path": "MS3/op01n05a.mscx",
+   "score_sha256": "900476d2a51252a3292e256392eeb6cf8614939c672b692968c38ea01b8a9332",
+   "labels_path": "harmonies/op01n05a.harmonies.tsv",
+   "labels_sha256": "5c9a47724e0038271c1325654e864acc1828988d9c24b84653a3f375353f5ce3"
+  },
+  {
+   "id": "corelli/op01n05b",
+   "split": "development",
+   "score_path": "MS3/op01n05b.mscx",
+   "score_sha256": "ba0bfd901e0feda3314c36a78c13fa5b5de6dc23ebf1cf6ed1079ac6b65da2f4",
+   "labels_path": "harmonies/op01n05b.harmonies.tsv",
+   "labels_sha256": "ec7b8c74f4cc6f284d2a0c02811bfbaf63d7c4270271e54600fc317fff84a583"
+  },
+  {
+   "id": "corelli/op01n05c",
+   "split": "development",
+   "score_path": "MS3/op01n05c.mscx",
+   "score_sha256": "f524552b320efb983a548703ef53eb795c960b18e78c4c948aea06092c1a3522",
+   "labels_path": "harmonies/op01n05c.harmonies.tsv",
+   "labels_sha256": "b214420c6953f0ac53f524adff1e0f9f2fec295ed90b37d1b5788f3b6c52046f"
+  },
+  {
+   "id": "corelli/op01n05d",
+   "split": "development",
+   "score_path": "MS3/op01n05d.mscx",
+   "score_sha256": "9d3939c6b552ff85edcd955a35ec1d4a504c80d4f718e2b23f63591a211346a4",
+   "labels_path": "harmonies/op01n05d.harmonies.tsv",
+   "labels_sha256": "5bb3586c4d193c40e247f482d7ff02809e24f210c765c33e77ce6fe1e7202cf3"
+  },
+  {
+   "id": "corelli/op01n06a",
+   "split": "development",
+   "score_path": "MS3/op01n06a.mscx",
+   "score_sha256": "72d1d51fb8f4ff86512d516db307157368f6f296130e62429da632d7361860e7",
+   "labels_path": "harmonies/op01n06a.harmonies.tsv",
+   "labels_sha256": "cb5d5320245438c033d2cae5074dd5e302a2138350114b369dd98e7a6107278a"
+  },
+  {
+   "id": "corelli/op01n06b",
+   "split": "development",
+   "score_path": "MS3/op01n06b.mscx",
+   "score_sha256": "8cb85603dfd277ba7165d25bcac6132b3370f4e4e4052bdfbc60225ce229e40c",
+   "labels_path": "harmonies/op01n06b.harmonies.tsv",
+   "labels_sha256": "ced9a390a035e3b26974de959eb8f0ab3b9840bdd2133830ce66c4f537bb4d62"
+  },
+  {
+   "id": "corelli/op01n06c",
+   "split": "development",
+   "score_path": "MS3/op01n06c.mscx",
+   "score_sha256": "01a4bf0beb2d178cc2b9485b361ab77866ff7e544bb6928816b3fd8ee1460ec9",
+   "labels_path": "harmonies/op01n06c.harmonies.tsv",
+   "labels_sha256": "af413c05b8603c599b994dc8105d15235590e46c85292f24b9fa134e710afd43"
+  },
+  {
+   "id": "corelli/op01n06d",
+   "split": "development",
+   "score_path": "MS3/op01n06d.mscx",
+   "score_sha256": "162d616e5fab59d37bea83c94e977915a909bd0734d422a15fc0dc10cb640ec3",
+   "labels_path": "harmonies/op01n06d.harmonies.tsv",
+   "labels_sha256": "b400acce4479907cccb7daccdab03e625958fbb4180a01491f8e2a5d35b32376"
+  },
+  {
+   "id": "corelli/op01n07a",
+   "split": "development",
+   "score_path": "MS3/op01n07a.mscx",
+   "score_sha256": "53215efd09259e9e777c901aa9fde0b540463686dafacaaf25d0132a2e355684",
+   "labels_path": "harmonies/op01n07a.harmonies.tsv",
+   "labels_sha256": "5a720edf4ec6590596fd1dcdb3f553bf2461d1007f624a668093c06cd8b79453"
+  },
+  {
+   "id": "corelli/op01n07b",
+   "split": "development",
+   "score_path": "MS3/op01n07b.mscx",
+   "score_sha256": "2289b74250159d7a1d5a5090b6b551d7a6ea02db29430a28716b5807d8214090",
+   "labels_path": "harmonies/op01n07b.harmonies.tsv",
+   "labels_sha256": "accdd61ea16cfadfa541fe9c57df9d13e656f39ecad43efc57fa1dfd97d0822f"
+  },
+  {
+   "id": "corelli/op01n07c",
+   "split": "development",
+   "score_path": "MS3/op01n07c.mscx",
+   "score_sha256": "d2299e78cae2e9ea00a8a04152c3767e9bde0e132b2747ebec5934bb1e6a7602",
+   "labels_path": "harmonies/op01n07c.harmonies.tsv",
+   "labels_sha256": "a216dce0fe3480d1c1012f656124c2471f56457a148c6a37acf8ed9e0c82ac4c"
+  },
+  {
+   "id": "corelli/op01n08a",
+   "split": "development",
+   "score_path": "MS3/op01n08a.mscx",
+   "score_sha256": "90006898274d1d21cc8a41009a0ef2ec9e5d8a90acf91b44611b175292b5f3d8",
+   "labels_path": "harmonies/op01n08a.harmonies.tsv",
+   "labels_sha256": "5736341885e7788e6216f5619229a8d49aa0dadd3db9b162712358ecbb8c4005"
+  },
+  {
+   "id": "corelli/op01n08b",
+   "split": "development",
+   "score_path": "MS3/op01n08b.mscx",
+   "score_sha256": "c934f2267ec97f8a82285d4ecf139a477d4f51a4c12c5f172e4c57274075fad8",
+   "labels_path": "harmonies/op01n08b.harmonies.tsv",
+   "labels_sha256": "cd832eedaa6526c4ad78b41c41ea0c80066f9d7f92560f6513df56b5988a7f0f"
+  },
+  {
+   "id": "corelli/op01n08c",
+   "split": "development",
+   "score_path": "MS3/op01n08c.mscx",
+   "score_sha256": "d4e2bab0dd427abea6d2f643a0ed7c75833ca7b53f036d87ddd38a8b9787ebf4",
+   "labels_path": "harmonies/op01n08c.harmonies.tsv",
+   "labels_sha256": "d2d75e14a2ab20e9d199f7378f30530368285afb1910d671984923e292c0aed8"
+  },
+  {
+   "id": "corelli/op01n08d",
+   "split": "development",
+   "score_path": "MS3/op01n08d.mscx",
+   "score_sha256": "cc787a47e3b8132a82cf788c4ff464265c145d195052a224efbf08ab53df6a80",
+   "labels_path": "harmonies/op01n08d.harmonies.tsv",
+   "labels_sha256": "e32ba23685f7cea00bd60acfed94597b77d49b77bf32ff7832861114645c6842"
+  },
+  {
+   "id": "corelli/op01n09a",
+   "split": "development",
+   "score_path": "MS3/op01n09a.mscx",
+   "score_sha256": "093beb527d85fa96f6461a18f5d4c6d6751be31bbd3f4d042f964b62fd6c0a86",
+   "labels_path": "harmonies/op01n09a.harmonies.tsv",
+   "labels_sha256": "408a63718ab23b160decbf09eaf63f946c211b17a89211db86c5afeea6fc1bc3"
+  },
+  {
+   "id": "corelli/op01n09b",
+   "split": "development",
+   "score_path": "MS3/op01n09b.mscx",
+   "score_sha256": "e1f5ab398de5dd8fe58c028c093c9805d9cf03e979b67a5f111e1698031c1dad",
+   "labels_path": "harmonies/op01n09b.harmonies.tsv",
+   "labels_sha256": "cac0de83cbc09f141801accba551ac8b0d24c3109357b53e6a55380d9ce9a916"
+  },
+  {
+   "id": "corelli/op01n09c",
+   "split": "development",
+   "score_path": "MS3/op01n09c.mscx",
+   "score_sha256": "fd9430b2c32a9ce8d60360fe1490d0e39c42ba7dc30e249eba8ad7821130fc47",
+   "labels_path": "harmonies/op01n09c.harmonies.tsv",
+   "labels_sha256": "be8885a02a3549c95df44e9552f9bcaf4b2b36dd7bd5f9d2eee48fd3e6539553"
+  },
+  {
+   "id": "corelli/op01n09d",
+   "split": "development",
+   "score_path": "MS3/op01n09d.mscx",
+   "score_sha256": "6a5ba79f7dbb767c6bc68053fffd5f2572549fe49324ea112209fc994922c07c",
+   "labels_path": "harmonies/op01n09d.harmonies.tsv",
+   "labels_sha256": "3c68345786d465aabc50424fc5bffc0d9f3d6b29e85f56904ea3898cd9a5ea46"
+  },
+  {
+   "id": "corelli/op01n10a",
+   "split": "development",
+   "score_path": "MS3/op01n10a.mscx",
+   "score_sha256": "9de67fd9c93342ec3ac2d86dd435807d45ec6125f798e8fe4e81e16274c226fb",
+   "labels_path": "harmonies/op01n10a.harmonies.tsv",
+   "labels_sha256": "9e8d6d35bb3fbe6271b2fa432e0f14cdf188f62f9a0fa62a50f3523bb1918a73"
+  },
+  {
+   "id": "corelli/op01n10b",
+   "split": "development",
+   "score_path": "MS3/op01n10b.mscx",
+   "score_sha256": "caf1905fa9df928fe62087ff4fdcb9cd264570ffe7c52a58e5574283c67db089",
+   "labels_path": "harmonies/op01n10b.harmonies.tsv",
+   "labels_sha256": "eb4ff8136420b52e0c823d8f5b73e06450c4c7e8c0fd919bdb7b871e1c982df7"
+  },
+  {
+   "id": "corelli/op01n10c",
+   "split": "development",
+   "score_path": "MS3/op01n10c.mscx",
+   "score_sha256": "7e869e04fa1b6613998466fa189521f5275e148daf593894ab5d6f040c1eabfa",
+   "labels_path": "harmonies/op01n10c.harmonies.tsv",
+   "labels_sha256": "469ac3221d5f9b2dd9e3730ab2ecbca37631a36dcd7072a17a08bd3d3e6a5eac"
+  },
+  {
+   "id": "corelli/op01n10d",
+   "split": "development",
+   "score_path": "MS3/op01n10d.mscx",
+   "score_sha256": "93889b36cca848a136eab316a733d4c186e5b704daf5d1a908615a1d3bc0941b",
+   "labels_path": "harmonies/op01n10d.harmonies.tsv",
+   "labels_sha256": "fd28b3e75a718d9eaf4c1aad1549df50974953e1faab5b0968248fa8bd4973ff"
+  },
+  {
+   "id": "corelli/op01n10e",
+   "split": "development",
+   "score_path": "MS3/op01n10e.mscx",
+   "score_sha256": "795a5f9480347f9cee874b9246e2564db5b8360d4442cf04973ef366988815a1",
+   "labels_path": "harmonies/op01n10e.harmonies.tsv",
+   "labels_sha256": "798f7cee645ad64240f951313d990209e8d0e3a6e81282da4bc7b2f837facabe"
+  },
+  {
+   "id": "corelli/op01n11a",
+   "split": "development",
+   "score_path": "MS3/op01n11a.mscx",
+   "score_sha256": "7766429bc6324891f66a0f3cadc0f0d6a0a8138726531dfc359732a5a982445f",
+   "labels_path": "harmonies/op01n11a.harmonies.tsv",
+   "labels_sha256": "51ed9f541560e5b3b2810895b43c9378510ea97d93ec81082fc51ab9cd0bced1"
+  },
+  {
+   "id": "corelli/op01n11b",
+   "split": "development",
+   "score_path": "MS3/op01n11b.mscx",
+   "score_sha256": "4b1165e5f6c791a460cb6403697afb1e547f4c8c145997a44aac3ec95cb5248b",
+   "labels_path": "harmonies/op01n11b.harmonies.tsv",
+   "labels_sha256": "806b324a69707521d9c39e60ce0db767bed3bcd1dfe9bdc5629152fc440c8a01"
+  },
+  {
+   "id": "corelli/op01n11c",
+   "split": "development",
+   "score_path": "MS3/op01n11c.mscx",
+   "score_sha256": "1a5e1e793fd0e44f46578dad287e04d7dd910a705e1da78ff926667c4baf3b1e",
+   "labels_path": "harmonies/op01n11c.harmonies.tsv",
+   "labels_sha256": "61f61c01dbd1598490876ae5b7e7813e373c19e468b0131d5a9f9da322e7b4ba"
+  },
+  {
+   "id": "corelli/op01n11d",
+   "split": "development",
+   "score_path": "MS3/op01n11d.mscx",
+   "score_sha256": "1cc73534a1cab55ef48b74df0c06f20eb4065419e86e89cb35c81c022c8dcc9d",
+   "labels_path": "harmonies/op01n11d.harmonies.tsv",
+   "labels_sha256": "4be095a37868eb5cf0b9dc542244f7c66ee4f0045de563a69d74e77e8db602ae"
+  },
+  {
+   "id": "corelli/op01n12a",
+   "split": "development",
+   "score_path": "MS3/op01n12a.mscx",
+   "score_sha256": "af206ef7f5f85a350294f6522046bc0cf27e0bed0e5ac2ef540d4957a49206dd",
+   "labels_path": "harmonies/op01n12a.harmonies.tsv",
+   "labels_sha256": "5f1979f3213506985c5f41a0097f6cb2b1be15cac0aad39b128fd56bded4aba7"
+  },
+  {
+   "id": "corelli/op01n12b",
+   "split": "development",
+   "score_path": "MS3/op01n12b.mscx",
+   "score_sha256": "7c8e3ac351783d8829a834558fe1af2471637a9f595e1200bf54810e69d4ab69",
+   "labels_path": "harmonies/op01n12b.harmonies.tsv",
+   "labels_sha256": "ebf1ef06ffc6065bb415f245ae126335d45d2e89686d5879166cd4d24ee81522"
+  },
+  {
+   "id": "corelli/op01n12c",
+   "split": "development",
+   "score_path": "MS3/op01n12c.mscx",
+   "score_sha256": "51131660453875158026e3bf7d68221fd92b9092fdb875d778b2b0fcdcfceb6d",
+   "labels_path": "harmonies/op01n12c.harmonies.tsv",
+   "labels_sha256": "840359e3045ecd8d81c908ea7a90051376c11df4a44558576f26910b1c310060"
+  },
+  {
+   "id": "corelli/op01n12d",
+   "split": "development",
+   "score_path": "MS3/op01n12d.mscx",
+   "score_sha256": "d04a46b609a0db8c0d4a61c7d42d76269e4981f37111fbcfd3b00b8c7a2c43fe",
+   "labels_path": "harmonies/op01n12d.harmonies.tsv",
+   "labels_sha256": "e2918b999e756f3ac358e3487870fe25660e1578289589f0951492732a977383"
+  },
+  {
+   "id": "corelli/op03n01a",
+   "split": "development",
+   "score_path": "MS3/op03n01a.mscx",
+   "score_sha256": "6a7f3ee07d9cf438f276e60c66077fe6e6593dae9be231a099af34c4e94cce79",
+   "labels_path": "harmonies/op03n01a.harmonies.tsv",
+   "labels_sha256": "fea984f8604fe149474c368806e0bd92e0a406ccfce1a128ba45782ce0e47dd7"
+  },
+  {
+   "id": "corelli/op03n01b",
+   "split": "development",
+   "score_path": "MS3/op03n01b.mscx",
+   "score_sha256": "407b7d4492dab960eac7245c2ad8c53ee765d3a0434bfdc6c57c391ca5f20994",
+   "labels_path": "harmonies/op03n01b.harmonies.tsv",
+   "labels_sha256": "80bbcb06263f262b04dcd1b9ca1f9097162c4b8271ab724dbd5e5a82299dfc32"
+  },
+  {
+   "id": "corelli/op03n01c",
+   "split": "development",
+   "score_path": "MS3/op03n01c.mscx",
+   "score_sha256": "060d5118a57d6fd470692a7a3268c1524fa7eb0e8b501a0d641f035d3d7765d2",
+   "labels_path": "harmonies/op03n01c.harmonies.tsv",
+   "labels_sha256": "484de8b28135aa7aa470438d4c4767d6d47e2666eb768315247c28c893b5c41f"
+  },
+  {
+   "id": "corelli/op03n01d",
+   "split": "development",
+   "score_path": "MS3/op03n01d.mscx",
+   "score_sha256": "d9dcb424fc8657d38bc9aeff070f07e7e7f54e7ef3555e830be28e3e86c04584",
+   "labels_path": "harmonies/op03n01d.harmonies.tsv",
+   "labels_sha256": "ab62fe2dc79fea96e041b4e08d50ccf0f8823db285466e9b4e7239ffcd87d8c8"
+  },
+  {
+   "id": "corelli/op03n02a",
+   "split": "development",
+   "score_path": "MS3/op03n02a.mscx",
+   "score_sha256": "38f1a1b146d51c246a14746cea3d8e5a56fa4fdce8a4b1ac1d9a894277f3f8fc",
+   "labels_path": "harmonies/op03n02a.harmonies.tsv",
+   "labels_sha256": "bb6dacc6866dc7ff7ea20ea386ea78144d59b9e414ba7dd9648d3b0ff044240e"
+  },
+  {
+   "id": "corelli/op03n02b",
+   "split": "development",
+   "score_path": "MS3/op03n02b.mscx",
+   "score_sha256": "04c3f9b14b03e0a2e0d7d182069f6c7fd46ea1dbf51c092aab36af19b1184cd6",
+   "labels_path": "harmonies/op03n02b.harmonies.tsv",
+   "labels_sha256": "23135e5fb82aca2ea08660a1b4ccfe33a291761e542438992f9caec13176acab"
+  },
+  {
+   "id": "corelli/op03n02c",
+   "split": "development",
+   "score_path": "MS3/op03n02c.mscx",
+   "score_sha256": "c90120beb7f2fc5e0156f5d26ce2ec8b359d8b1d6a81beef8680d4ccea783a21",
+   "labels_path": "harmonies/op03n02c.harmonies.tsv",
+   "labels_sha256": "26a997fdef3fe4885f7104f912ee5ef1888041890d98d143ed33fd9ea648c469"
+  },
+  {
+   "id": "corelli/op03n02d",
+   "split": "development",
+   "score_path": "MS3/op03n02d.mscx",
+   "score_sha256": "daa0e0d6b6d775ebcbab6e2afb10d4c3ca5a4d968708a7f7a873616fce1bc393",
+   "labels_path": "harmonies/op03n02d.harmonies.tsv",
+   "labels_sha256": "9b887c49cba0b2f070af0989c498b455c0a87f45c2acb19bbc0a2b243f2930ee"
+  },
+  {
+   "id": "corelli/op03n03a",
+   "split": "development",
+   "score_path": "MS3/op03n03a.mscx",
+   "score_sha256": "7e766f4e09ef6691fceaf85c3d37ae14b2de0bed2c3eb847de8bdb4316c376d7",
+   "labels_path": "harmonies/op03n03a.harmonies.tsv",
+   "labels_sha256": "e2215843d5b8fdd2c32e065fc4de89fca3314538d59d7e49410376eac50d29f9"
+  },
+  {
+   "id": "corelli/op03n03b",
+   "split": "development",
+   "score_path": "MS3/op03n03b.mscx",
+   "score_sha256": "b1169258905265cb979b7557850ef72090be6b6ac89f8626b6e85e02b2e9a5f2",
+   "labels_path": "harmonies/op03n03b.harmonies.tsv",
+   "labels_sha256": "b4df363b09d75d73cb570bb0f06e04c904d3b4e7eab7c19ab92be38d739dd52c"
+  },
+  {
+   "id": "corelli/op03n03c",
+   "split": "development",
+   "score_path": "MS3/op03n03c.mscx",
+   "score_sha256": "b19133dcea519ab721f2bdfcf61bd9783e489c30a65047bf6b66686c5cbff70d",
+   "labels_path": "harmonies/op03n03c.harmonies.tsv",
+   "labels_sha256": "2274e7e9a8d7747f519c1f6dc6a6502fc60ff11ba4c587904e9d662bc137441c"
+  },
+  {
+   "id": "corelli/op03n03d",
+   "split": "development",
+   "score_path": "MS3/op03n03d.mscx",
+   "score_sha256": "c7203616da91d57f284d6771b7abb2734f960ec01e9f2ee23249993456ae6403",
+   "labels_path": "harmonies/op03n03d.harmonies.tsv",
+   "labels_sha256": "cfc74752b7d7b900265d03118b4a84c2399b0a23a8ec2a82f7731ae9c4a0c858"
+  },
+  {
+   "id": "corelli/op03n04a",
+   "split": "development",
+   "score_path": "MS3/op03n04a.mscx",
+   "score_sha256": "524bf375a87cf37ea26e87356ace8945d75eb0b260cbc6a83486f50cdb400751",
+   "labels_path": "harmonies/op03n04a.harmonies.tsv",
+   "labels_sha256": "2b4f8100f90cc44f8b8dd8208ee0dddfea957b052801f1fa8b9362c0b0237e09"
+  },
+  {
+   "id": "corelli/op03n04b",
+   "split": "development",
+   "score_path": "MS3/op03n04b.mscx",
+   "score_sha256": "d846929768e857118ddf118e0152e04898b7b6246e8bb33f97d9f6d848ba443a",
+   "labels_path": "harmonies/op03n04b.harmonies.tsv",
+   "labels_sha256": "971d18b2efc4323c5e3f9b52a3b29e99ab22dd3df80059bc9c06b133a186bba6"
+  },
+  {
+   "id": "corelli/op03n04c",
+   "split": "development",
+   "score_path": "MS3/op03n04c.mscx",
+   "score_sha256": "5fdddb5f86fb6b82283c37db7e2aa0f1b1a2d9c39897a3607831b887a58b45e1",
+   "labels_path": "harmonies/op03n04c.harmonies.tsv",
+   "labels_sha256": "76a82440a7372ae93ca5cbc8209adb84532a7c2f816a3d347d4d8ba0653f4167"
+  },
+  {
+   "id": "corelli/op03n04d",
+   "split": "development",
+   "score_path": "MS3/op03n04d.mscx",
+   "score_sha256": "cf018f5f95a59d9f7532ad37b14c9076460a5f35de9426465f2fa22a3614940c",
+   "labels_path": "harmonies/op03n04d.harmonies.tsv",
+   "labels_sha256": "b8cade01d07475250645715b131e80090a9aaf6b97ea1235fb374512860f4e8c"
+  },
+  {
+   "id": "corelli/op03n05a",
+   "split": "development",
+   "score_path": "MS3/op03n05a.mscx",
+   "score_sha256": "784ffe34337ac851c7bdbfe92ab8de8ff69ead21c145710309350ef4b2234de6",
+   "labels_path": "harmonies/op03n05a.harmonies.tsv",
+   "labels_sha256": "10eec52cce1f6cc0a55539318fc89234dad892d2bc3f5d3287c96a0ac79f5990"
+  },
+  {
+   "id": "corelli/op03n05b",
+   "split": "development",
+   "score_path": "MS3/op03n05b.mscx",
+   "score_sha256": "04c9bc6b3931e9e64fd0cc5247232004ecb9e8082dd2787dce8b17af7996aa7e",
+   "labels_path": "harmonies/op03n05b.harmonies.tsv",
+   "labels_sha256": "ef14e19bd618a7858673a4c72fdfac2341e98922956d456e8ba6f7b0411a2a84"
+  },
+  {
+   "id": "corelli/op03n05c",
+   "split": "development",
+   "score_path": "MS3/op03n05c.mscx",
+   "score_sha256": "9d3960c7420d2f9df85e97f07c61ac042b5d80d58a0ce875a8f4684c0314aec5",
+   "labels_path": "harmonies/op03n05c.harmonies.tsv",
+   "labels_sha256": "8d29ad3d28459f67b6b47a8910ef6fe8eea7231643b2e3d07c3e7d3cb1331ec3"
+  },
+  {
+   "id": "corelli/op03n05d",
+   "split": "development",
+   "score_path": "MS3/op03n05d.mscx",
+   "score_sha256": "86a0011527c11bbc2657579334cf070d3698d76ce9b4f463ab377405efb99fa0",
+   "labels_path": "harmonies/op03n05d.harmonies.tsv",
+   "labels_sha256": "42433754c3b3cbb7625aac34976976b792269918a70ea496f12411bdcd4bd3ce"
+  },
+  {
+   "id": "corelli/op03n06a",
+   "split": "development",
+   "score_path": "MS3/op03n06a.mscx",
+   "score_sha256": "37ef10f17f7ef3cf93a4eaf77123104a3a61f4ae2a235981e85a73adf983fe05",
+   "labels_path": "harmonies/op03n06a.harmonies.tsv",
+   "labels_sha256": "76b47783f1196400134b63d9a2377ae6fd757940bfe71025b25f985645d9061b"
+  },
+  {
+   "id": "corelli/op03n06b",
+   "split": "development",
+   "score_path": "MS3/op03n06b.mscx",
+   "score_sha256": "02d55db7ea0869adbc6fcd82078ce3f43dc20055c0473c57546aa250ac51ab3a",
+   "labels_path": "harmonies/op03n06b.harmonies.tsv",
+   "labels_sha256": "62b8761f52cd93e3d66852923e3236314332ecef8d7936f71456f9dcffcddc0a"
+  },
+  {
+   "id": "corelli/op03n06c",
+   "split": "development",
+   "score_path": "MS3/op03n06c.mscx",
+   "score_sha256": "d769411cf85c101e9625388719b422a0494162701d3bf15eb485ccaae675359b",
+   "labels_path": "harmonies/op03n06c.harmonies.tsv",
+   "labels_sha256": "835ce8c45e3cad20dc6db00ace050ec6a8e9eea4a3b56fbb00638a8df24d1b00"
+  },
+  {
+   "id": "corelli/op03n06d",
+   "split": "development",
+   "score_path": "MS3/op03n06d.mscx",
+   "score_sha256": "4acbfaa9946c0188b631b6a33128589f2a56c729145141c459e2a52b11428196",
+   "labels_path": "harmonies/op03n06d.harmonies.tsv",
+   "labels_sha256": "f135f9c4488801553d545b146bb60cb93880b1f3b3f2d3ca2fe4d4b8ca722540"
+  },
+  {
+   "id": "corelli/op03n07a",
+   "split": "development",
+   "score_path": "MS3/op03n07a.mscx",
+   "score_sha256": "7ef9b207d62179c8f73ffb0a73c416593221c8f48e9309168e9d906dac36df57",
+   "labels_path": "harmonies/op03n07a.harmonies.tsv",
+   "labels_sha256": "5a02208d9eb24b5546f3009154ec46b79859284f6367d25cf214c0e703945360"
+  },
+  {
+   "id": "corelli/op03n07b",
+   "split": "development",
+   "score_path": "MS3/op03n07b.mscx",
+   "score_sha256": "964ab10d8553bdf51170db344b2aaaa87764384a0433101e56b8f723d85183ff",
+   "labels_path": "harmonies/op03n07b.harmonies.tsv",
+   "labels_sha256": "608946738ddb4754ed77231e6b166dabf7c613649e91f2ea8f50636c2dc6c136"
+  },
+  {
+   "id": "corelli/op03n07c",
+   "split": "development",
+   "score_path": "MS3/op03n07c.mscx",
+   "score_sha256": "6d3c9afc0b0dc5b84f404822ec2b8906069d77b86e140000132e9e5fa42f293c",
+   "labels_path": "harmonies/op03n07c.harmonies.tsv",
+   "labels_sha256": "920c3450268d410916cd09639af29444c64ea3083897fb5a562cfa823deef7b5"
+  },
+  {
+   "id": "corelli/op03n07d",
+   "split": "development",
+   "score_path": "MS3/op03n07d.mscx",
+   "score_sha256": "2edb42c7e2e7d275db53c69f896a6aa139c216dd82d93a04bece3dff04a86e08",
+   "labels_path": "harmonies/op03n07d.harmonies.tsv",
+   "labels_sha256": "7b3e0c003eec4cb71622d83b2cfdf3dd36208f272a949bc4b6782b342cd28b93"
+  },
+  {
+   "id": "corelli/op03n08a",
+   "split": "development",
+   "score_path": "MS3/op03n08a.mscx",
+   "score_sha256": "3efd7092e159b1db259a336ab73430d7bfed7b2e78f6303f17d6dee2c9d26fc3",
+   "labels_path": "harmonies/op03n08a.harmonies.tsv",
+   "labels_sha256": "04d152aeeed6e4f560a88a761c5f4e12914981b2abc69f3f81503bcd1d5a950c"
+  },
+  {
+   "id": "corelli/op03n08b",
+   "split": "development",
+   "score_path": "MS3/op03n08b.mscx",
+   "score_sha256": "d94fd233990b4df2b10568e23e1cfab118ef07f1ba88a54686b0b0485dea692d",
+   "labels_path": "harmonies/op03n08b.harmonies.tsv",
+   "labels_sha256": "d76906daffa2dda4e1deeebe430f95d0b8bac7c969347695b038b46c13b98332"
+  },
+  {
+   "id": "corelli/op03n08c",
+   "split": "development",
+   "score_path": "MS3/op03n08c.mscx",
+   "score_sha256": "251a7766fba7d4e9c942eeade53c57ad242700ad8f2b614ca1d9f4fd0722309f",
+   "labels_path": "harmonies/op03n08c.harmonies.tsv",
+   "labels_sha256": "1a38cd8877e90ad878f0bd15b50c9081c82fb7ef8e6de6655414331ff1b5793a"
+  },
+  {
+   "id": "corelli/op03n08d",
+   "split": "development",
+   "score_path": "MS3/op03n08d.mscx",
+   "score_sha256": "a82bff1cba495e392456e8f0a9e51d7dfcf9bdfe91da6a432a727625c269e259",
+   "labels_path": "harmonies/op03n08d.harmonies.tsv",
+   "labels_sha256": "479ff8e1f2e085c8477944fb11198c497c4737ded218409dd1bf361118f89210"
+  },
+  {
+   "id": "corelli/op03n09a",
+   "split": "development",
+   "score_path": "MS3/op03n09a.mscx",
+   "score_sha256": "65699cd16b308b5619a890369e3da374e8cb75f89687fab5038ef15c57d95d97",
+   "labels_path": "harmonies/op03n09a.harmonies.tsv",
+   "labels_sha256": "673a2b6c80661b0a932f62e9d2c3cf963507a73fa849f81de58e56674f7784ec"
+  },
+  {
+   "id": "corelli/op03n09b",
+   "split": "development",
+   "score_path": "MS3/op03n09b.mscx",
+   "score_sha256": "c850968a4514e632195030dbe2e9363d938035601a0aec02f2f3b603747dc56d",
+   "labels_path": "harmonies/op03n09b.harmonies.tsv",
+   "labels_sha256": "c3b824859a469da74a259d0a12889af36e1d29c75092190fcec871a3c4647a2e"
+  },
+  {
+   "id": "corelli/op03n09c",
+   "split": "development",
+   "score_path": "MS3/op03n09c.mscx",
+   "score_sha256": "f9c39956b6d09e4ee4947c9f8050503049918f3a291331927b42d1e4103b70af",
+   "labels_path": "harmonies/op03n09c.harmonies.tsv",
+   "labels_sha256": "a7cce17af0b8fb3074196682ba5efb99182b2a6ca5220c6f37d9275ad030473d"
+  },
+  {
+   "id": "corelli/op03n09d",
+   "split": "development",
+   "score_path": "MS3/op03n09d.mscx",
+   "score_sha256": "e0794741391d541f67acef4c16e7e304b73784b26ddaca1b01391cbd6d6166d8",
+   "labels_path": "harmonies/op03n09d.harmonies.tsv",
+   "labels_sha256": "7c1d72842e73a7e1d1620b65f38229f84e17c2f1cbd855eb6de56db6634df269"
+  },
+  {
+   "id": "corelli/op03n10a",
+   "split": "development",
+   "score_path": "MS3/op03n10a.mscx",
+   "score_sha256": "a11657310bcaaeca70ad8f94e3e91a5f07364618aae8c724770830469b395482",
+   "labels_path": "harmonies/op03n10a.harmonies.tsv",
+   "labels_sha256": "718a972b66727744776b3a3e9c7ac76931d5089d83bc85944cac59c711505eef"
+  },
+  {
+   "id": "corelli/op03n10b",
+   "split": "development",
+   "score_path": "MS3/op03n10b.mscx",
+   "score_sha256": "24d1de350fc14ed308a0e278598a58d2b8d7f037b101968ebd77daf6f286ffce",
+   "labels_path": "harmonies/op03n10b.harmonies.tsv",
+   "labels_sha256": "9551235850caea5dcff5826af07b7d0b4862f74db056115bb2fba13c5a419de6"
+  },
+  {
+   "id": "corelli/op03n10c",
+   "split": "development",
+   "score_path": "MS3/op03n10c.mscx",
+   "score_sha256": "d7d849fda17bd373497a40e9da6564996ab5258a480aa0fb0b317be5daa1c572",
+   "labels_path": "harmonies/op03n10c.harmonies.tsv",
+   "labels_sha256": "c5bcdf6310893fff6ab79b5dc9f046a0b821ac4edd4586225fe88d6e7e3496e8"
+  },
+  {
+   "id": "corelli/op03n10d",
+   "split": "development",
+   "score_path": "MS3/op03n10d.mscx",
+   "score_sha256": "f1cd1efe0312d0a358755853620c95e34cf4275dfd032fbb71ae88b279b63e70",
+   "labels_path": "harmonies/op03n10d.harmonies.tsv",
+   "labels_sha256": "921946232d13cac3f3602446d50f69203fc901a7c9656e632149a87d43165682"
+  },
+  {
+   "id": "corelli/op03n11a",
+   "split": "development",
+   "score_path": "MS3/op03n11a.mscx",
+   "score_sha256": "2ef30b115fc7c590ce3f13c1e119c381f4c9bc166e3474138033e125f59423ae",
+   "labels_path": "harmonies/op03n11a.harmonies.tsv",
+   "labels_sha256": "aa703a5d7863c940f63abcd34cb091fe6b3d452b5bfa0a38447321de8905e78c"
+  },
+  {
+   "id": "corelli/op03n11b",
+   "split": "development",
+   "score_path": "MS3/op03n11b.mscx",
+   "score_sha256": "744e9f36d179c6e1eb22467ba5030d179245764bdd990c778cff9bcc148df8d8",
+   "labels_path": "harmonies/op03n11b.harmonies.tsv",
+   "labels_sha256": "fe2559c71473501a53915d8bc969f6132286ae872697b86be2df786fe37482cd"
+  },
+  {
+   "id": "corelli/op03n11c",
+   "split": "development",
+   "score_path": "MS3/op03n11c.mscx",
+   "score_sha256": "f9c7f8e9f1ab3823df3a5f74028640c49c8ec1a4aa716a92c2b6602e1e4e6c53",
+   "labels_path": "harmonies/op03n11c.harmonies.tsv",
+   "labels_sha256": "a2b380ec6a2f8bdc7e6f313c281e12319dd23f241cf94094cefbd25b0d1a5590"
+  },
+  {
+   "id": "corelli/op03n11d",
+   "split": "development",
+   "score_path": "MS3/op03n11d.mscx",
+   "score_sha256": "44cc8caecab66255d22415ca8c26e5e2919e67030785a16dfd032211e3b9ee97",
+   "labels_path": "harmonies/op03n11d.harmonies.tsv",
+   "labels_sha256": "f89eb15b021e673327f1f24e06717559c7649cc47f0c211e70e6739956ecdd7a"
+  },
+  {
+   "id": "corelli/op03n12a",
+   "split": "development",
+   "score_path": "MS3/op03n12a.mscx",
+   "score_sha256": "d47a1fb371121b2814d39dff8cfafcde716c988695c6f1c6abfc31ddd46701e1",
+   "labels_path": "harmonies/op03n12a.harmonies.tsv",
+   "labels_sha256": "2722cea04a237359a1d3ac80a02a8e6a03bd6193694c158ef5d3a68de3d8ad61"
+  },
+  {
+   "id": "corelli/op03n12b",
+   "split": "development",
+   "score_path": "MS3/op03n12b.mscx",
+   "score_sha256": "115d73e0db57b8b5f700966ac4bd9d7f663dacbb7472b7f8d1f619c3b11015b9",
+   "labels_path": "harmonies/op03n12b.harmonies.tsv",
+   "labels_sha256": "b1b314e18476c38549f2fe3d5acb94346de55a10b055954d66b0cb40b7f57d84"
+  },
+  {
+   "id": "corelli/op03n12c",
+   "split": "development",
+   "score_path": "MS3/op03n12c.mscx",
+   "score_sha256": "36607df1df1fe786a0f5e3db270dc0ffe7520a2535765da3751dbef27fd8651a",
+   "labels_path": "harmonies/op03n12c.harmonies.tsv",
+   "labels_sha256": "ac05e7b046e231a5cbbfd189197420af526372ef4cfb2c5642aa4bb8fa29269a"
+  },
+  {
+   "id": "corelli/op03n12d",
+   "split": "development",
+   "score_path": "MS3/op03n12d.mscx",
+   "score_sha256": "89e777fe6d0c15851c0b47b400f104c6d10346f230f2c538646f9255b94a9d4a",
+   "labels_path": "harmonies/op03n12d.harmonies.tsv",
+   "labels_sha256": "2a423a97428c202233b9b2622ad944622191ba7a5082e7648e5a1b5263765ba9"
+  },
+  {
+   "id": "corelli/op03n12e",
+   "split": "development",
+   "score_path": "MS3/op03n12e.mscx",
+   "score_sha256": "f8d2f84c5382c21d361bfec4e04012f24dd463b63759f3c04a16e0f8965f0d69",
+   "labels_path": "harmonies/op03n12e.harmonies.tsv",
+   "labels_sha256": "8eb9a5f24eea1a78401e33066acf6b9f3d87b27dd3d6d09204619d0cee3e1a58"
+  },
+  {
+   "id": "corelli/op03n12f",
+   "split": "development",
+   "score_path": "MS3/op03n12f.mscx",
+   "score_sha256": "aa81bb1ed40729842d4afd7c373d52fd6934e548e3a7758138f0892800ac1956",
+   "labels_path": "harmonies/op03n12f.harmonies.tsv",
+   "labels_sha256": "9b4bdeb7b95b0fc5a05db47d22e8912d3afaf0b5fa7f240e3fdecdb3bfe2de38"
+  },
+  {
+   "id": "corelli/op03n12g",
+   "split": "development",
+   "score_path": "MS3/op03n12g.mscx",
+   "score_sha256": "f4d57e1c5ee8ca944d32c00f3fa3bd1d3fa29f5ba42387b730f1eed336dfb0eb",
+   "labels_path": "harmonies/op03n12g.harmonies.tsv",
+   "labels_sha256": "ff18bb05a6e3c41bcab99a6d725ac0dace380e92b646f773910c526cfa6ea28c"
+  },
+  {
+   "id": "corelli/op04n01a",
+   "split": "development",
+   "score_path": "MS3/op04n01a.mscx",
+   "score_sha256": "c9d7960ce6e3f57197b92fe6eff4862b3c774147919c3355af80736115b6e537",
+   "labels_path": "harmonies/op04n01a.harmonies.tsv",
+   "labels_sha256": "8681fd7d5540eb2249aec3e08d3df36f8219f650fdb2d9ef206c2dcc44d6afc7"
+  },
+  {
+   "id": "corelli/op04n01b",
+   "split": "development",
+   "score_path": "MS3/op04n01b.mscx",
+   "score_sha256": "ba1626b73e95781daf628b87b07b52de3c655e3a823c1ef645f30c53000261f3",
+   "labels_path": "harmonies/op04n01b.harmonies.tsv",
+   "labels_sha256": "b68d6c5792568f71a3fa52ca941e810e498f5e81e89a0bf84585a1637f0b57c7"
+  },
+  {
+   "id": "corelli/op04n01c",
+   "split": "development",
+   "score_path": "MS3/op04n01c.mscx",
+   "score_sha256": "50fff00b9f705109a45ea5a536fe1e8056f7ba963f8b9045b8f49dd382699eb4",
+   "labels_path": "harmonies/op04n01c.harmonies.tsv",
+   "labels_sha256": "deeaee98ad765acd06a54ebfbc5db0b43cc0d52e41010970865a44e59ad70f11"
+  },
+  {
+   "id": "corelli/op04n01d",
+   "split": "development",
+   "score_path": "MS3/op04n01d.mscx",
+   "score_sha256": "e00b373fffb7d7e8403c4f3419f84e833acf53d24ac987e6bd4f0855be147202",
+   "labels_path": "harmonies/op04n01d.harmonies.tsv",
+   "labels_sha256": "f5a6c2a1ad2d29bf1cff2c7964dcd4a4f58c3703ed11dd9c4e23b7e198d8d411"
+  },
+  {
+   "id": "corelli/op04n02a",
+   "split": "development",
+   "score_path": "MS3/op04n02a.mscx",
+   "score_sha256": "cec27995f4ebb0090554192e77042cfef7f2628a37077a0b0d5bcaacf98f4fb9",
+   "labels_path": "harmonies/op04n02a.harmonies.tsv",
+   "labels_sha256": "c9735ce76afeca140c6066c58a61f47bdb37e35e4751e8774a02450162fd421a"
+  },
+  {
+   "id": "corelli/op04n02b",
+   "split": "development",
+   "score_path": "MS3/op04n02b.mscx",
+   "score_sha256": "99157b889169b514117545722576a8768cbe6ed4244270e3762d60eba59f744e",
+   "labels_path": "harmonies/op04n02b.harmonies.tsv",
+   "labels_sha256": "c6421296606fd5432333190d36531762b7bdfdf596016ecf30b26513762f31b5"
+  },
+  {
+   "id": "corelli/op04n02c",
+   "split": "development",
+   "score_path": "MS3/op04n02c.mscx",
+   "score_sha256": "3ec86017c339535e50f75a7caaceebc8453b41065a74c0668e5ba33a4da0d8dc",
+   "labels_path": "harmonies/op04n02c.harmonies.tsv",
+   "labels_sha256": "d85e073eea627dc38d32ee6f1e1cd738222f8718cba5019361bb81ac782b59e3"
+  },
+  {
+   "id": "corelli/op04n02d",
+   "split": "development",
+   "score_path": "MS3/op04n02d.mscx",
+   "score_sha256": "479cb884406dc092f6a02f6c883d94f70ebd6f7d8c20172e75ed579cd4a3970f",
+   "labels_path": "harmonies/op04n02d.harmonies.tsv",
+   "labels_sha256": "1c9d53cb2ebe4d5ebbfe305cbc7f0e3503e3effa2bfe32ddee2bdf3f74b89d41"
+  },
+  {
+   "id": "corelli/op04n03a",
+   "split": "development",
+   "score_path": "MS3/op04n03a.mscx",
+   "score_sha256": "ad2af08db93b8f48a8b65b29a2b6f3fc114c2baf93abe4dd206ae8a67a082b29",
+   "labels_path": "harmonies/op04n03a.harmonies.tsv",
+   "labels_sha256": "2af42ca911c188dfdb739882ebb0962c81293199972c81e9f3dfba62ff476bba"
+  },
+  {
+   "id": "corelli/op04n03b",
+   "split": "development",
+   "score_path": "MS3/op04n03b.mscx",
+   "score_sha256": "67adb9a43ad6059904107110792224ceeb7f8a9dc6eb527afbe99eb8cca07671",
+   "labels_path": "harmonies/op04n03b.harmonies.tsv",
+   "labels_sha256": "fe39114096e04e3949bd78e6ae1043081035c76f9937a7379e3d1f6e11e0bfa9"
+  },
+  {
+   "id": "corelli/op04n03c",
+   "split": "development",
+   "score_path": "MS3/op04n03c.mscx",
+   "score_sha256": "9452c9a89a31986aa7aa052fd97f8b20ace67f19d86c8482c8142b5f60039846",
+   "labels_path": "harmonies/op04n03c.harmonies.tsv",
+   "labels_sha256": "82ba49eec50fc7af38b9e449f03014eec23eee1dc08a7652d467c06ffb2d9019"
+  },
+  {
+   "id": "corelli/op04n03d",
+   "split": "development",
+   "score_path": "MS3/op04n03d.mscx",
+   "score_sha256": "70004fd072d6011c5f1270c3355812bc794c1be17bbc3fb7c57b0bc18577d01f",
+   "labels_path": "harmonies/op04n03d.harmonies.tsv",
+   "labels_sha256": "3b26651c0748369810a24379d09ac0d530e53c582369ea4bbb4c7cab47d116e4"
+  },
+  {
+   "id": "corelli/op04n04a",
+   "split": "development",
+   "score_path": "MS3/op04n04a.mscx",
+   "score_sha256": "479fe8e23d8de8e104ee5a8998bb2514c90d96192626fd031b2103d83854194b",
+   "labels_path": "harmonies/op04n04a.harmonies.tsv",
+   "labels_sha256": "3f25648f0ef2552d903de15e4d0d5eafd2522986ccafecc0ca87926096d7cbc9"
+  },
+  {
+   "id": "corelli/op04n04b",
+   "split": "development",
+   "score_path": "MS3/op04n04b.mscx",
+   "score_sha256": "cf2538ce4698a293492f7a6bd3a591a0d033cb9a2972ba47b026b2eac3fda896",
+   "labels_path": "harmonies/op04n04b.harmonies.tsv",
+   "labels_sha256": "653b851c59de7853c4b0be5a627c093ab751696ca71f21a6a183d2ee01712f3c"
+  },
+  {
+   "id": "corelli/op04n04c",
+   "split": "development",
+   "score_path": "MS3/op04n04c.mscx",
+   "score_sha256": "5611a11350ebe7dcc2559cc8a49ca18a548a5f0291c1f70db430ad4dda0b98e2",
+   "labels_path": "harmonies/op04n04c.harmonies.tsv",
+   "labels_sha256": "f16a4afa93202e51f0cdc7f2217bd03fc9cd5f0d0125569d142de107c5fbbf49"
+  },
+  {
+   "id": "corelli/op04n04d",
+   "split": "development",
+   "score_path": "MS3/op04n04d.mscx",
+   "score_sha256": "4aa9c95c77cbeb8afde6a11667958c7d169b2948866681584ccfdfab368bcf9d",
+   "labels_path": "harmonies/op04n04d.harmonies.tsv",
+   "labels_sha256": "c85e5a1ec59f3f39c857a7c2010631e0b4345ccfc892d30ada5b7b7fcfdc7c91"
+  },
+  {
+   "id": "corelli/op04n05a",
+   "split": "development",
+   "score_path": "MS3/op04n05a.mscx",
+   "score_sha256": "7af70cc4bf0a7c5fe1cf71acff4d3a9e978d4315ae215cd095f8f720d4956c28",
+   "labels_path": "harmonies/op04n05a.harmonies.tsv",
+   "labels_sha256": "9c83f1d42c5a193218d67b18764b2b8db1ad4c99f2e2a86c41f87595c8ea88c3"
+  },
+  {
+   "id": "corelli/op04n05b",
+   "split": "development",
+   "score_path": "MS3/op04n05b.mscx",
+   "score_sha256": "3d3d20cae52b1c1cc2beb2766fec867fe039a378b32a623b9417bcc679d459b1",
+   "labels_path": "harmonies/op04n05b.harmonies.tsv",
+   "labels_sha256": "8ac1d7491edb1badb7db9632dbbe0a87b5f2248f599e048b4a18f0f2629d07c7"
+  },
+  {
+   "id": "corelli/op04n05c",
+   "split": "development",
+   "score_path": "MS3/op04n05c.mscx",
+   "score_sha256": "87ebc2f0b4a2cc03780ce064d7c30f007c25a5da7cff5714d17810cab6193bb4",
+   "labels_path": "harmonies/op04n05c.harmonies.tsv",
+   "labels_sha256": "e0a3023c3c704c569474997417846872188f54542c05d79df767ed42b24ade64"
+  },
+  {
+   "id": "corelli/op04n05d",
+   "split": "development",
+   "score_path": "MS3/op04n05d.mscx",
+   "score_sha256": "34bd469d58b466c85fa2a9ae110bc2e7c8604b6d9facd470c929993c21dec01c",
+   "labels_path": "harmonies/op04n05d.harmonies.tsv",
+   "labels_sha256": "a49b548d5d903635e461647f561573088fb5735c392b112b1ba5936a4578f8ca"
+  },
+  {
+   "id": "corelli/op04n06a",
+   "split": "development",
+   "score_path": "MS3/op04n06a.mscx",
+   "score_sha256": "d71ae1a7419aae7f9f1154363d465d7ce8f52fcffc9445afc0d05242903c6fd1",
+   "labels_path": "harmonies/op04n06a.harmonies.tsv",
+   "labels_sha256": "5a396ab831806dcb6d7ab6a30b1d7edb67976d9917c5eb5300948d2bbe60c2c4"
+  },
+  {
+   "id": "corelli/op04n06b",
+   "split": "development",
+   "score_path": "MS3/op04n06b.mscx",
+   "score_sha256": "a0876f61d6c2b1be2071d68d45210698344444e92fc90567187f6b7320068e46",
+   "labels_path": "harmonies/op04n06b.harmonies.tsv",
+   "labels_sha256": "f9b5db4c404b2e8792ae9743ed4093085e9b30c2a0df1c3beee0b86e3edfa498"
+  },
+  {
+   "id": "corelli/op04n06c",
+   "split": "development",
+   "score_path": "MS3/op04n06c.mscx",
+   "score_sha256": "bd7b24c6bd5442dd327a86d076d9bad6b3e4cb305c13609c37935c250331e36d",
+   "labels_path": "harmonies/op04n06c.harmonies.tsv",
+   "labels_sha256": "475d554ee347d04e6aaae9df9f6b3f1a02e5b236dfbbfcf2c94632680660cc14"
+  },
+  {
+   "id": "corelli/op04n06d",
+   "split": "development",
+   "score_path": "MS3/op04n06d.mscx",
+   "score_sha256": "c90f96d880924a87ccea61979f719457946f64663ab1b552837f8fb9cdb43640",
+   "labels_path": "harmonies/op04n06d.harmonies.tsv",
+   "labels_sha256": "b2e7bb9656eb746624dab5f07e34f2368d657167d54fac110545b32a65359716"
+  },
+  {
+   "id": "corelli/op04n06e",
+   "split": "development",
+   "score_path": "MS3/op04n06e.mscx",
+   "score_sha256": "42dfb47dbd24b7bc3bede5e1e864a6e43d1350257248807cad96837c19e5ab85",
+   "labels_path": "harmonies/op04n06e.harmonies.tsv",
+   "labels_sha256": "d27f81de73c5e367aff2f330a388bc4aae8e5ceb717a22e03a40274ff0cb8da4"
+  },
+  {
+   "id": "corelli/op04n06f",
+   "split": "development",
+   "score_path": "MS3/op04n06f.mscx",
+   "score_sha256": "408fd924538372be7d4e3f85fb14b3342378becdf9642ad71063f5c8a32744a8",
+   "labels_path": "harmonies/op04n06f.harmonies.tsv",
+   "labels_sha256": "f0bdfd4bc5333250908c0d5b7dda0233874b1ab0ee681ba58092ebb953b8037e"
+  },
+  {
+   "id": "corelli/op04n06g",
+   "split": "development",
+   "score_path": "MS3/op04n06g.mscx",
+   "score_sha256": "bde31eb911f863577209b5956ec18675e9396535a5b333f529430cdd6cd88564",
+   "labels_path": "harmonies/op04n06g.harmonies.tsv",
+   "labels_sha256": "daf50a5ea6b4ca8c1ea52343a0c906d2321e557c9b83a303e0457dc7e5bfe7a2"
+  },
+  {
+   "id": "corelli/op04n07a",
+   "split": "development",
+   "score_path": "MS3/op04n07a.mscx",
+   "score_sha256": "ff10feb84b8e86f41fc56ec1c5de2df6fba08b5416a8af245bee2c81ffa7e840",
+   "labels_path": "harmonies/op04n07a.harmonies.tsv",
+   "labels_sha256": "d3d9e1c9e8c7abd79f9ec0709d695d746a03fb06785e73e43f1be6c3d3373c93"
+  },
+  {
+   "id": "corelli/op04n07b",
+   "split": "development",
+   "score_path": "MS3/op04n07b.mscx",
+   "score_sha256": "0efa36ba712394a6815580e07e26265d3edd963f7eb25605204b43b95b1b5fa7",
+   "labels_path": "harmonies/op04n07b.harmonies.tsv",
+   "labels_sha256": "6351e7760c506c4c0473f9a2a9d147cd4b21f50051fe0923b324ac2851f8c86f"
+  },
+  {
+   "id": "corelli/op04n07c",
+   "split": "development",
+   "score_path": "MS3/op04n07c.mscx",
+   "score_sha256": "5c07ae5d6a7e29fe63b226ec5e735c1ce0072b12b56dfdae639d2c2cc2824189",
+   "labels_path": "harmonies/op04n07c.harmonies.tsv",
+   "labels_sha256": "cdef850453cf3a36d9c460e137cddf6126de8d57207ddc874ccf2d20cc103636"
+  },
+  {
+   "id": "corelli/op04n07d",
+   "split": "development",
+   "score_path": "MS3/op04n07d.mscx",
+   "score_sha256": "ec5eca814d8242ac25340835c971921e3882553e44ebad0bb224e33e9b9f9ea1",
+   "labels_path": "harmonies/op04n07d.harmonies.tsv",
+   "labels_sha256": "399fea07b4c014edc25542a7c71d23857b3b833a7dbb90977f97db982d91088d"
+  },
+  {
+   "id": "corelli/op04n07e",
+   "split": "development",
+   "score_path": "MS3/op04n07e.mscx",
+   "score_sha256": "cfc1abaf75822555e6d593cc26257fe56a26ccac78001b69f99a21cade99ab80",
+   "labels_path": "harmonies/op04n07e.harmonies.tsv",
+   "labels_sha256": "443939b14639239b4b315f4fcf1adef63cc88b71d3598bb5d57ea9b7208bb489"
+  },
+  {
+   "id": "corelli/op04n08a",
+   "split": "development",
+   "score_path": "MS3/op04n08a.mscx",
+   "score_sha256": "4ca2198d3163498cc2bf6976e4ec686c02e84fe9d7a15148586f2fab5a40e485",
+   "labels_path": "harmonies/op04n08a.harmonies.tsv",
+   "labels_sha256": "661b6440211565a4ae2c4c8ea040812b78dd6f5a593e2f7dfbef83d83fcdae0a"
+  },
+  {
+   "id": "corelli/op04n08b",
+   "split": "development",
+   "score_path": "MS3/op04n08b.mscx",
+   "score_sha256": "9edbf09beda718eb51a5aff9ac3f18fd8a75aa9dae5e239f6238374a5b0ed254",
+   "labels_path": "harmonies/op04n08b.harmonies.tsv",
+   "labels_sha256": "d8b5cbf95f9f39b97f2779f8137f4466008165943c7608af6163059935e0c744"
+  },
+  {
+   "id": "corelli/op04n08c",
+   "split": "development",
+   "score_path": "MS3/op04n08c.mscx",
+   "score_sha256": "1c94db785a3f836ef9521a52bd3e35b268514e3cd06c635f1f65c12f2cd3ec55",
+   "labels_path": "harmonies/op04n08c.harmonies.tsv",
+   "labels_sha256": "6538465274733702bc886b3b630760e998e6d1c2b71034a756b4a5500cd4a185"
+  },
+  {
+   "id": "corelli/op04n09a",
+   "split": "development",
+   "score_path": "MS3/op04n09a.mscx",
+   "score_sha256": "693b9900d9a63f9e3ec89019a6479716f8c2b21599d0654ce5d5f8a329696d87",
+   "labels_path": "harmonies/op04n09a.harmonies.tsv",
+   "labels_sha256": "1212b0b3fba40ef20370179ba2fbda705a7837d6919604a543d2f695f4820f86"
+  },
+  {
+   "id": "corelli/op04n09b",
+   "split": "development",
+   "score_path": "MS3/op04n09b.mscx",
+   "score_sha256": "ab0536407dc897d1a3010179004ec4f9190bb5afacfd098ccc60c609ddc102d3",
+   "labels_path": "harmonies/op04n09b.harmonies.tsv",
+   "labels_sha256": "d41e1ececb09ff35972b6e5b56c6a9a72dd3002199780d7ef975731866a9f97e"
+  },
+  {
+   "id": "corelli/op04n09c",
+   "split": "development",
+   "score_path": "MS3/op04n09c.mscx",
+   "score_sha256": "20519b2dbd23d323554db93807606fabebf77ad09b356d3429c9f28bfbb77c91",
+   "labels_path": "harmonies/op04n09c.harmonies.tsv",
+   "labels_sha256": "7db65381d74e9c701ef41b36d11cdce4a7817510fccb71a961ac1351164136ce"
+  },
+  {
+   "id": "corelli/op04n09d",
+   "split": "development",
+   "score_path": "MS3/op04n09d.mscx",
+   "score_sha256": "a651fc0c6bd4c8f411ef4a686f2ad44a403b63e8833ca31d05ec971d730cc7cf",
+   "labels_path": "harmonies/op04n09d.harmonies.tsv",
+   "labels_sha256": "8aa17ebe1c051267af181d67b9a5cf8698d6c9c92d8c96b312fca29c073851fe"
+  },
+  {
+   "id": "corelli/op04n10a",
+   "split": "development",
+   "score_path": "MS3/op04n10a.mscx",
+   "score_sha256": "01e7ef2f825a6a0a686882e8b2194fa455a290e317d4d0e16f23e6fc09ddf8f7",
+   "labels_path": "harmonies/op04n10a.harmonies.tsv",
+   "labels_sha256": "a0d17f42033fd50cc7196add2982ab5bdaf419b7f5c298d728147cfca70e58b7"
+  },
+  {
+   "id": "corelli/op04n10b",
+   "split": "development",
+   "score_path": "MS3/op04n10b.mscx",
+   "score_sha256": "c5fe533237d36448888cc2285a764b1380805d2e39d5ad0c1dde74a87878f7ea",
+   "labels_path": "harmonies/op04n10b.harmonies.tsv",
+   "labels_sha256": "746d9b2e9d62a28952e17ba5f9318e6885fbf637df8911a2afbf0b6ea7e75ff4"
+  },
+  {
+   "id": "corelli/op04n10c",
+   "split": "development",
+   "score_path": "MS3/op04n10c.mscx",
+   "score_sha256": "c606bf7a3e069f169a1d49689d5f100583c6a9d7bc368bf91449b84a7d8eaa45",
+   "labels_path": "harmonies/op04n10c.harmonies.tsv",
+   "labels_sha256": "2d193e09c11b4efcb7022b8cfd44f8348a01c68c3002dfd6266f1923ee154915"
+  },
+  {
+   "id": "corelli/op04n10d",
+   "split": "development",
+   "score_path": "MS3/op04n10d.mscx",
+   "score_sha256": "6e01e7372b4ce3d2ae9141fffc9efb9abc2bf9aebd9878c322d34f3c7820c8b9",
+   "labels_path": "harmonies/op04n10d.harmonies.tsv",
+   "labels_sha256": "50f9767e44ac7998ea27d30daa71db051c3cd3fb0b1b8f055e7f573e079fccec"
+  },
+  {
+   "id": "corelli/op04n10e",
+   "split": "development",
+   "score_path": "MS3/op04n10e.mscx",
+   "score_sha256": "baba50c91045778603550dc457f1bf0af9d88760dd18775c3739072d0e8c0a64",
+   "labels_path": "harmonies/op04n10e.harmonies.tsv",
+   "labels_sha256": "9ea23dad6bf7423aef521fb30209ae4e63b0951da7901b808a6835681bb42cf0"
+  },
+  {
+   "id": "corelli/op04n11a",
+   "split": "development",
+   "score_path": "MS3/op04n11a.mscx",
+   "score_sha256": "be4a75ecd8c6bf3152df3669f91b73389c40122e262d47adba48273b0015791e",
+   "labels_path": "harmonies/op04n11a.harmonies.tsv",
+   "labels_sha256": "2f22eeb5b0b7045a936219e67f86c4849843e7c7ce1b20595f50439d30f46758"
+  },
+  {
+   "id": "corelli/op04n11b",
+   "split": "development",
+   "score_path": "MS3/op04n11b.mscx",
+   "score_sha256": "c6551d96802275336d92544f07f2de1f22d82bdf97ddf78a5dfbcaa1b6be924f",
+   "labels_path": "harmonies/op04n11b.harmonies.tsv",
+   "labels_sha256": "0295c7a9b9051c70c1b993fa60e3bd2bc063a6c7fe029327fa8f345e5c4edd3c"
+  },
+  {
+   "id": "corelli/op04n11c",
+   "split": "development",
+   "score_path": "MS3/op04n11c.mscx",
+   "score_sha256": "21f9a7e5f82c363081a151cf4a18492133101967302acc8d547a68898959c64a",
+   "labels_path": "harmonies/op04n11c.harmonies.tsv",
+   "labels_sha256": "fe1a0dd788d8a0df0d1f69f2c5682bf85347b777bece11193ebd7550a1b0202f"
+  },
+  {
+   "id": "corelli/op04n12a",
+   "split": "development",
+   "score_path": "MS3/op04n12a.mscx",
+   "score_sha256": "37429d0da523c2fa8fa2c8c52c5ec44569a5b4b95827beaf28bdf3c2342e6a1d",
+   "labels_path": "harmonies/op04n12a.harmonies.tsv",
+   "labels_sha256": "06aa356c38a9dd7efe0df253a60dbbf0985677073364eeeeeb1f2d3612e3c34b"
+  },
+  {
+   "id": "corelli/op04n12b",
+   "split": "development",
+   "score_path": "MS3/op04n12b.mscx",
+   "score_sha256": "ce621d85f1a3c2de3b8859cbdc7e711ff18209472891653d3900b6e59326d4e4",
+   "labels_path": "harmonies/op04n12b.harmonies.tsv",
+   "labels_sha256": "dd46d40cd2dcf61a32b817a66f15d9d8b1c9096b27037daca553d1deeb196d71"
+  },
+  {
+   "id": "corelli/op04n12c",
+   "split": "development",
+   "score_path": "MS3/op04n12c.mscx",
+   "score_sha256": "5c8ef161a1aa42a49a51f90c991cf25aa2b5bfdb24a81e0a3fd9479a7db02d48",
+   "labels_path": "harmonies/op04n12c.harmonies.tsv",
+   "labels_sha256": "d0bf732e0ab5ec6d91e828d41c1eebce58f32d2eee81f9c2295b4b326621dff4"
+  },
+  {
+   "id": "schumann_kinderszenen/n01",
+   "split": "development",
+   "score_path": "MS3/n01.mscx",
+   "score_sha256": "a429734372753b7447e95c7cf8fc290da5d506c66f7ead355c4245ca0eaf4bc7",
+   "labels_path": "harmonies/n01.harmonies.tsv",
+   "labels_sha256": "43f07ca82a01d745c801fd4e0caec07697eb9baec2e9676a76d279f27bfeef65"
+  },
+  {
+   "id": "schumann_kinderszenen/n02",
+   "split": "development",
+   "score_path": "MS3/n02.mscx",
+   "score_sha256": "25e589462b8599690bd00c00b684f9fecc776f1224e5b11071b49fd99082e2eb",
+   "labels_path": "harmonies/n02.harmonies.tsv",
+   "labels_sha256": "3d0f6a9da4af04024f8374874c024894d5e29202bf0856d8a792b4e09a35ce13"
+  },
+  {
+   "id": "schumann_kinderszenen/n03",
+   "split": "development",
+   "score_path": "MS3/n03.mscx",
+   "score_sha256": "b210ae0e77f6b6fba8707859cef41ba4b71a5934a959c1979e9029f6cd3612e3",
+   "labels_path": "harmonies/n03.harmonies.tsv",
+   "labels_sha256": "55efaa23bc2a8d05bc9333485fd877dc7b57ea6dc7ff1202c2f03c517f8c75d8"
+  },
+  {
+   "id": "schumann_kinderszenen/n04",
+   "split": "development",
+   "score_path": "MS3/n04.mscx",
+   "score_sha256": "c6152e0c3bcfcd34f471b5d676b2e1bd9e64249b7ece6b8bffd4b582e5196e39",
+   "labels_path": "harmonies/n04.harmonies.tsv",
+   "labels_sha256": "5bbce391af43a5c53a2a582126e5e28c6995d9119c36ead0f369003527327e22"
+  },
+  {
+   "id": "schumann_kinderszenen/n05",
+   "split": "development",
+   "score_path": "MS3/n05.mscx",
+   "score_sha256": "187ea18543ca0d9c2e965f99aa01e873c9e3f422f6281dac380fa48f0717b88e",
+   "labels_path": "harmonies/n05.harmonies.tsv",
+   "labels_sha256": "4d21cc6d4722c85811eb1ef77c657d35c7ef8ae82901611649d83d370435444b"
+  },
+  {
+   "id": "schumann_kinderszenen/n06",
+   "split": "development",
+   "score_path": "MS3/n06.mscx",
+   "score_sha256": "7360ea86f9a3df23695a8455e4cea5d81fac380adf4e85d2a2cd254a36f77bd4",
+   "labels_path": "harmonies/n06.harmonies.tsv",
+   "labels_sha256": "d9619aa6c7955d9edcb2c792515f28d22eebea1edc542089fa6279c45cbcb55b"
+  },
+  {
+   "id": "schumann_kinderszenen/n07",
+   "split": "development",
+   "score_path": "MS3/n07.mscx",
+   "score_sha256": "2c668d0b0eb567083daee9bc62c58343747b0a65a764ad16886f37efb5301c02",
+   "labels_path": "harmonies/n07.harmonies.tsv",
+   "labels_sha256": "ffa84b636de96c64d417ffa0eb71d63bc3ff473fc809071feca1797db6544f35"
+  },
+  {
+   "id": "schumann_kinderszenen/n08",
+   "split": "development",
+   "score_path": "MS3/n08.mscx",
+   "score_sha256": "ad074625b50729ac888d7dec007ff2941d97faa6df164262506ccd7796e3a6f6",
+   "labels_path": "harmonies/n08.harmonies.tsv",
+   "labels_sha256": "2b1b3954a0c0b31b4131cbc7831a00710585e0f255f2a1a32bd3251153be7371"
+  },
+  {
+   "id": "schumann_kinderszenen/n09",
+   "split": "development",
+   "score_path": "MS3/n09.mscx",
+   "score_sha256": "8ed686c90879b009badea6a99a899f29cd8e0fd173df7f201b87f93a7860dcda",
+   "labels_path": "harmonies/n09.harmonies.tsv",
+   "labels_sha256": "2482c3de0c504c9a54de93f1186b0ecdc8f258d0286a422843ff16c141eec7ab"
+  },
+  {
+   "id": "schumann_kinderszenen/n10",
+   "split": "development",
+   "score_path": "MS3/n10.mscx",
+   "score_sha256": "57ec070f7a9087eeacce7c895538604afa00052e50e6fc389df3879a0c6147f5",
+   "labels_path": "harmonies/n10.harmonies.tsv",
+   "labels_sha256": "7f3316c20d2837a11a44140f6d5c27e433c459bd0eb3f41841d215090151b140"
+  },
+  {
+   "id": "schumann_kinderszenen/n11",
+   "split": "development",
+   "score_path": "MS3/n11.mscx",
+   "score_sha256": "b69854dfa573723f4142ee5f7553bfda96b450223c541f0cea7a12d8f62fa759",
+   "labels_path": "harmonies/n11.harmonies.tsv",
+   "labels_sha256": "de5e5676ba9d1ec530825dc29bdd14c25ee83c5a46c6bc843c3760ddab2ce743"
+  },
+  {
+   "id": "schumann_kinderszenen/n12",
+   "split": "development",
+   "score_path": "MS3/n12.mscx",
+   "score_sha256": "944e04d85bc89580f4a4b287ff8098150c0b7240a4314f5ede48a3b1e08c4991",
+   "labels_path": "harmonies/n12.harmonies.tsv",
+   "labels_sha256": "e2413326800260b6e2b16730f2f2718db68b53318c7e2afc8dfd9edb3531fae4"
+  },
+  {
+   "id": "schumann_kinderszenen/n13",
+   "split": "development",
+   "score_path": "MS3/n13.mscx",
+   "score_sha256": "96ee737c3b93b73292e4956eaff78f24c87bb0d915ceed4c7a70edc37c70bfdb",
+   "labels_path": "harmonies/n13.harmonies.tsv",
+   "labels_sha256": "0ee43b5ae0d8a2baaa50fc85b92ccd6d5f01c544c64bc761e85e84465b964b10"
+  },
+  {
+   "id": "chopin_mazurkas/BI105-2op30-2",
+   "split": "development",
+   "score_path": "MS3/BI105-2op30-2.mscx",
+   "score_sha256": "20d45791508e405a347b1da5c48d68236b732a74f32a4bd26cd4a5cef4a7070a",
+   "labels_path": "harmonies/BI105-2op30-2.harmonies.tsv",
+   "labels_sha256": "82884811c241da8bf44cee61cc146ad1a1421e09e81826135b79b753f058ef3a"
+  },
+  {
+   "id": "chopin_mazurkas/BI105-3op30-3",
+   "split": "development",
+   "score_path": "MS3/BI105-3op30-3.mscx",
+   "score_sha256": "6fef9a1c75780842d21e2098931f6977553659209257e1ec7efba8b78a063343",
+   "labels_path": "harmonies/BI105-3op30-3.harmonies.tsv",
+   "labels_sha256": "912c0a00f4720b84ab9c0559e32b63ce13f51cab5acde1626f610d2c880edcfd"
+  },
+  {
+   "id": "chopin_mazurkas/BI105-4op30-4",
+   "split": "development",
+   "score_path": "MS3/BI105-4op30-4.mscx",
+   "score_sha256": "d5b41412e149daa50cccef6321ffeac2883efe1eebf37b69da26a89461ec87ec",
+   "labels_path": "harmonies/BI105-4op30-4.harmonies.tsv",
+   "labels_sha256": "557a0c320d8362cead545d01b2c3d4c9e37957b376e7f79ad6f284764d607b14"
+  },
+  {
+   "id": "chopin_mazurkas/BI115-1op33-1",
+   "split": "development",
+   "score_path": "MS3/BI115-1op33-1.mscx",
+   "score_sha256": "b44055baa492bcf54e0be97f3eed0421245774f6b15acef13370543322a216e6",
+   "labels_path": "harmonies/BI115-1op33-1.harmonies.tsv",
+   "labels_sha256": "861ef0abbe242ff710f4a2d20afeaac79bbe39cbb45db7738f121ec1cdbf8d82"
+  },
+  {
+   "id": "chopin_mazurkas/BI115-2op33-2",
+   "split": "development",
+   "score_path": "MS3/BI115-2op33-2.mscx",
+   "score_sha256": "53c33a6954d2144f7da88c720bf9370dd72942d692cf46968f95a49a0d731754",
+   "labels_path": "harmonies/BI115-2op33-2.harmonies.tsv",
+   "labels_sha256": "ae24eb16fc0ccff0e2bdc5b2a1de9ca2c10ec37b563b3ec8d909f62b2084a725"
+  },
+  {
+   "id": "chopin_mazurkas/BI115-3op33-3",
+   "split": "development",
+   "score_path": "MS3/BI115-3op33-3.mscx",
+   "score_sha256": "c93bff1d6218afb802594778fef325912afa4d2d4d8a3b9fabead15b0227f0dd",
+   "labels_path": "harmonies/BI115-3op33-3.harmonies.tsv",
+   "labels_sha256": "1c1ec39b6ad7514d544e1060ba199626d794e63e67b19da9a6d42abbe7ba522c"
+  },
+  {
+   "id": "chopin_mazurkas/BI115-4op33-4",
+   "split": "development",
+   "score_path": "MS3/BI115-4op33-4.mscx",
+   "score_sha256": "61010c0e471f20debf20705d532045cb02f8e0098b2543fb683d9c370ccb61ad",
+   "labels_path": "harmonies/BI115-4op33-4.harmonies.tsv",
+   "labels_sha256": "7b496348700fcfb85943cf60578dd81dd2d92f4fd7d2143527bb5689c66c74a3"
+  },
+  {
+   "id": "chopin_mazurkas/BI122op41-2",
+   "split": "development",
+   "score_path": "MS3/BI122op41-2.mscx",
+   "score_sha256": "4f585cbf6669c738e319f5fc9d553972b8deae1d50ec5f3544ce9aff99d7b07c",
+   "labels_path": "harmonies/BI122op41-2.harmonies.tsv",
+   "labels_sha256": "f0531230c2101dbc4faf244f0986da1655ee905dcf3d7995e6c7e9e5d6cd0d80"
+  },
+  {
+   "id": "chopin_mazurkas/BI126-1op41-4",
+   "split": "development",
+   "score_path": "MS3/BI126-1op41-4.mscx",
+   "score_sha256": "1042580741a10c9fddea78fe0a38471633066c56ef2de04605d1edcb817c209f",
+   "labels_path": "harmonies/BI126-1op41-4.harmonies.tsv",
+   "labels_sha256": "392d7fee74346ecf8fcebd390e1f32d8a23d1de6bf6492b5e73f791a83191d52"
+  },
+  {
+   "id": "chopin_mazurkas/BI126-3op41-1",
+   "split": "development",
+   "score_path": "MS3/BI126-3op41-1.mscx",
+   "score_sha256": "4336e6858802decf830215580b9a5f82efa80317206fb93cdfb44d5d3884d90b",
+   "labels_path": "harmonies/BI126-3op41-1.harmonies.tsv",
+   "labels_sha256": "96bd6a943b31ab9601e9719ab731169e767956932cbfe7dd414921fbb226ffd3"
+  },
+  {
+   "id": "chopin_mazurkas/BI126-4op41-3",
+   "split": "development",
+   "score_path": "MS3/BI126-4op41-3.mscx",
+   "score_sha256": "07c7e29b6a22b98b257fc70f48f8c45aaa86f67556d9d78b045d443c5e446664",
+   "labels_path": "harmonies/BI126-4op41-3.harmonies.tsv",
+   "labels_sha256": "d4e99dcc714f172da117aea1ab3bebe008ff1b055bdc0d21c2af47121d2dce5a"
+  },
+  {
+   "id": "chopin_mazurkas/BI134",
+   "split": "development",
+   "score_path": "MS3/BI134.mscx",
+   "score_sha256": "467a7e2cc9e747d2c2b31f6675e094ede16682098846c6abe08a92d0fb10eadd",
+   "labels_path": "harmonies/BI134.harmonies.tsv",
+   "labels_sha256": "d760d469219c6afabefa4c5650bf2dda6521cfccee807bf58e2adc190640cb73"
+  },
+  {
+   "id": "chopin_mazurkas/BI140",
+   "split": "development",
+   "score_path": "MS3/BI140.mscx",
+   "score_sha256": "1a4f8d35950059afcd1110c212d789e3cf46ff3eeb8da59be2c4b3f2fbb81a85",
+   "labels_path": "harmonies/BI140.harmonies.tsv",
+   "labels_sha256": "226a500a56cce25716ba650f3bf7028e624aa70c58b7af06ae48cb80b56f401e"
+  },
+  {
+   "id": "chopin_mazurkas/BI145-1op50-1",
+   "split": "development",
+   "score_path": "MS3/BI145-1op50-1.mscx",
+   "score_sha256": "b5873fb48f015a5bdc501b47047efcfd120583a457c129a1fe84cfaa11eedac9",
+   "labels_path": "harmonies/BI145-1op50-1.harmonies.tsv",
+   "labels_sha256": "063dda0a90ef4296e59a038807ea92b32035517f4d86d21e92b5b0f0518506f9"
+  },
+  {
+   "id": "chopin_mazurkas/BI145-2op50-2",
+   "split": "development",
+   "score_path": "MS3/BI145-2op50-2.mscx",
+   "score_sha256": "936e7cce782e7858175bc22f8a2f40f8758cf2df8b54cab80d6928d182be9de1",
+   "labels_path": "harmonies/BI145-2op50-2.harmonies.tsv",
+   "labels_sha256": "d2e69d710a9e21b95e58b5dea515a7fd603088ccd2e093a5fbb6148400266a76"
+  },
+  {
+   "id": "chopin_mazurkas/BI145-3op50-3",
+   "split": "development",
+   "score_path": "MS3/BI145-3op50-3.mscx",
+   "score_sha256": "b0b72ec5872337d0ace162dcb1df22d59dc4cd5385ac814d8004a7da9ed9aa12",
+   "labels_path": "harmonies/BI145-3op50-3.harmonies.tsv",
+   "labels_sha256": "a842a8f653759bf8d33ab0c5290925962fb5284a746ca6f6ad8d39798d03eeef"
+  },
+  {
+   "id": "chopin_mazurkas/BI153-1op56-1",
+   "split": "development",
+   "score_path": "MS3/BI153-1op56-1.mscx",
+   "score_sha256": "3f4cd5ebb2937a6b9922b0bbc81ed752426dc24170b6bf1172f182e72dac3a63",
+   "labels_path": "harmonies/BI153-1op56-1.harmonies.tsv",
+   "labels_sha256": "489fe237d090a58dbf01313959d73eaf4bd6a43c689dd7995f50e03237d8efed"
+  },
+  {
+   "id": "chopin_mazurkas/BI153-2op56-2",
+   "split": "development",
+   "score_path": "MS3/BI153-2op56-2.mscx",
+   "score_sha256": "514b43d4cf8750b3c067d5c8763c8568624c849bb5b6682e2303c8ef4c24b43b",
+   "labels_path": "harmonies/BI153-2op56-2.harmonies.tsv",
+   "labels_sha256": "95338e0d78e5595a73e9cb6e05b90fa597dbfd111438a54dea5d36d8cf92bdef"
+  },
+  {
+   "id": "chopin_mazurkas/BI153-3op56-3",
+   "split": "development",
+   "score_path": "MS3/BI153-3op56-3.mscx",
+   "score_sha256": "521384bb3c95f70327a3d2ca58845172a87ac602be17beec8c5d123627805242",
+   "labels_path": "harmonies/BI153-3op56-3.harmonies.tsv",
+   "labels_sha256": "a488f9b8ffd4ee77c14047b0c23bd45ac9863925659bd520d31a6b7721107ca3"
+  },
+  {
+   "id": "chopin_mazurkas/BI157-1op59-1",
+   "split": "development",
+   "score_path": "MS3/BI157-1op59-1.mscx",
+   "score_sha256": "28e607d39a116b8cafacdae3b50508baf0e3b08c3af8527ab0694fc6f5e2cdf2",
+   "labels_path": "harmonies/BI157-1op59-1.harmonies.tsv",
+   "labels_sha256": "27d22c89c15e2310429af1e4a077a7c1fb7f34814395a36ea4cea8f6340c0c4b"
+  },
+  {
+   "id": "chopin_mazurkas/BI157-2op59-2",
+   "split": "development",
+   "score_path": "MS3/BI157-2op59-2.mscx",
+   "score_sha256": "2920d36d6e81660bc8a7d76647a86c093fb4864f6a9dd6c85c018f0a0987d51a",
+   "labels_path": "harmonies/BI157-2op59-2.harmonies.tsv",
+   "labels_sha256": "6714e4e04dbf8183fedf29244fd4453fab7eb374f9e44e41337de005334e7cad"
+  },
+  {
+   "id": "chopin_mazurkas/BI157-3op59-3",
+   "split": "development",
+   "score_path": "MS3/BI157-3op59-3.mscx",
+   "score_sha256": "d42ed7d23ba30662e3e1b95f6f167b7b804ab177814eef2e51d755960e42e055",
+   "labels_path": "harmonies/BI157-3op59-3.harmonies.tsv",
+   "labels_sha256": "7473f078acb2151980a60ee42ce7c5d828c99f70d75aaf56ad25ae1e1a3ed5b7"
+  },
+  {
+   "id": "chopin_mazurkas/BI16-1",
+   "split": "development",
+   "score_path": "MS3/BI16-1.mscx",
+   "score_sha256": "b7daed62b4426a675497d0ec42d3179e240e6856283278a71dcaa565d1968305",
+   "labels_path": "harmonies/BI16-1.harmonies.tsv",
+   "labels_sha256": "badff21fe2ac97932588849f3b0ee7a81505fa9ea19f7cd9e41c9ee303366da7"
+  },
+  {
+   "id": "chopin_mazurkas/BI16-2",
+   "split": "development",
+   "score_path": "MS3/BI16-2.mscx",
+   "score_sha256": "197f9e87c52c2a5a7860672dd23ad2ebbb56c3f2742190bd1bb5f4263fd8d4c2",
+   "labels_path": "harmonies/BI16-2.harmonies.tsv",
+   "labels_sha256": "dc2566bce5feeb225328e7cab088fb33b144210137de90676212f0e0e0386ff9"
+  },
+  {
+   "id": "chopin_mazurkas/BI162-1op63-1",
+   "split": "development",
+   "score_path": "MS3/BI162-1op63-1.mscx",
+   "score_sha256": "05ecfab55db89fe72c4a8a1f3bfe36cedf63496c831e9adedff17e44e90f7c4d",
+   "labels_path": "harmonies/BI162-1op63-1.harmonies.tsv",
+   "labels_sha256": "15b1217a36c3d00d5e6d1387ff39a8fe4d8da56dd67d9133557720be2780eeec"
+  },
+  {
+   "id": "chopin_mazurkas/BI162-2op63-2",
+   "split": "development",
+   "score_path": "MS3/BI162-2op63-2.mscx",
+   "score_sha256": "c3eb48bb292cac7c5f33a322086881f295266956921b6b0fc6741e5f870e005a",
+   "labels_path": "harmonies/BI162-2op63-2.harmonies.tsv",
+   "labels_sha256": "51e847327bfeb7a5c9488a0185a20e8db4ce267e1392b6bf224a3d69e55f1376"
+  },
+  {
+   "id": "chopin_mazurkas/BI162-3op63-3",
+   "split": "development",
+   "score_path": "MS3/BI162-3op63-3.mscx",
+   "score_sha256": "5355e23d23817d26705014b5c0eb8c4ffdb8ef2b769b5bb7c46ca7ea80444c8c",
+   "labels_path": "harmonies/BI162-3op63-3.harmonies.tsv",
+   "labels_sha256": "e233096aa61a5fcaaf4e98d7b0af1e97b1d6945769f293b410bf2c36dae89e7c"
+  },
+  {
+   "id": "chopin_mazurkas/BI163op67-4",
+   "split": "development",
+   "score_path": "MS3/BI163op67-4.mscx",
+   "score_sha256": "ddaae3f7c157aeab7db4e4e7ff267fd480b98e1445ac630c952a46fd8497d119",
+   "labels_path": "harmonies/BI163op67-4.harmonies.tsv",
+   "labels_sha256": "b272800c550028f287d3aac496f000e07a63d13c1cd41d187c9b1dcccfb5a68f"
+  },
+  {
+   "id": "chopin_mazurkas/BI167op67-2",
+   "split": "development",
+   "score_path": "MS3/BI167op67-2.mscx",
+   "score_sha256": "73e538878d7fcfdb6c45c9c937f2409e12c67b2c45ffa412f9c4a74b3be74629",
+   "labels_path": "harmonies/BI167op67-2.harmonies.tsv",
+   "labels_sha256": "2fd2cff0c68d1c08880b1497314aace20e9dc503ec6b66dff35df77aec6ff1c6"
+  },
+  {
+   "id": "chopin_mazurkas/BI168op68-4",
+   "split": "development",
+   "score_path": "MS3/BI168op68-4.mscx",
+   "score_sha256": "039cc2fbf8bbfc42382103886a1d779ef8ae039a7bf8f99b6a672c3396957752",
+   "labels_path": "harmonies/BI168op68-4.harmonies.tsv",
+   "labels_sha256": "8af5fa2230392e95ceb6c24c6501d4e5b9c9c0bdc5d729cc9c481c254991aa3c"
+  },
+  {
+   "id": "chopin_mazurkas/BI18op68-2",
+   "split": "development",
+   "score_path": "MS3/BI18op68-2.mscx",
+   "score_sha256": "2080da188d2bac6e32d470fd0d291d0ca72ab572795d5b6d00c544c1c1e73b58",
+   "labels_path": "harmonies/BI18op68-2.harmonies.tsv",
+   "labels_sha256": "b8696836fcdd8a8e7772a4f3a2efb92e9740ffbd7d25346fcfc2bc6cba88e507"
+  },
+  {
+   "id": "chopin_mazurkas/BI34op68-3",
+   "split": "development",
+   "score_path": "MS3/BI34op68-3.mscx",
+   "score_sha256": "758ba04732589a85600491a89f26205f9bf87a22b97ab8c9711d13a0f9c861fb",
+   "labels_path": "harmonies/BI34op68-3.harmonies.tsv",
+   "labels_sha256": "fd9fffa8d69bbc9ca431e8023feb2206008efa27375bea26b03b38add58023ce"
+  },
+  {
+   "id": "chopin_mazurkas/BI38op68-1",
+   "split": "development",
+   "score_path": "MS3/BI38op68-1.mscx",
+   "score_sha256": "6279c011dc387a3b1ce41a9585b1078430f99bac8ab8f6482c113ddf2fc1f9b2",
+   "labels_path": "harmonies/BI38op68-1.harmonies.tsv",
+   "labels_sha256": "a521aa487dec595cd832ead1424158ba56ba3a184afb4559d8b1705567e7d380"
+  },
+  {
+   "id": "chopin_mazurkas/BI60-1op06-1",
+   "split": "development",
+   "score_path": "MS3/BI60-1op06-1.mscx",
+   "score_sha256": "64034858d0d2d1692e59b003d94ec8c84881e94dddd5e35bd60b6ed07972e410",
+   "labels_path": "harmonies/BI60-1op06-1.harmonies.tsv",
+   "labels_sha256": "c831ebacb24f38a836424e19b755d6a55325d866320f2c58c1e61d50fff4fb26"
+  },
+  {
+   "id": "chopin_mazurkas/BI60-2op06-2",
+   "split": "development",
+   "score_path": "MS3/BI60-2op06-2.mscx",
+   "score_sha256": "6c880930c1f42409c1d88a68ed647291d0c4ec97c6efbdb21593651b630e281e",
+   "labels_path": "harmonies/BI60-2op06-2.harmonies.tsv",
+   "labels_sha256": "5e2d7b39d070a02672a0edde98f620d8ee2334bad7048352c7ec681538966df9"
+  },
+  {
+   "id": "chopin_mazurkas/BI60-3op06-3",
+   "split": "development",
+   "score_path": "MS3/BI60-3op06-3.mscx",
+   "score_sha256": "3412908a6aa94d26b446de175f6a2322fd9b8cb0bb3d02acb00ff6d3681c5764",
+   "labels_path": "harmonies/BI60-3op06-3.harmonies.tsv",
+   "labels_sha256": "cb767979e364ed7536bac9846aaefca8138446c6efd88dee6aca3e6ac7540f17"
+  },
+  {
+   "id": "chopin_mazurkas/BI60-4op06-4",
+   "split": "development",
+   "score_path": "MS3/BI60-4op06-4.mscx",
+   "score_sha256": "0987a3ba4f3965dbea9f61345a2ee215654d7273c305c1dd8de57d1bc77c21ad",
+   "labels_path": "harmonies/BI60-4op06-4.harmonies.tsv",
+   "labels_sha256": "2dc46c80e622fb40ff57fefce8ec677f6c0693f15132815ef5072383e33e100b"
+  },
+  {
+   "id": "chopin_mazurkas/BI61-1op07-1",
+   "split": "development",
+   "score_path": "MS3/BI61-1op07-1.mscx",
+   "score_sha256": "b000bc1a8c5bc354a507922b2845e75ce93ca6658e46f14e2a012f918c40bcc1",
+   "labels_path": "harmonies/BI61-1op07-1.harmonies.tsv",
+   "labels_sha256": "a6ad76d0d75a05b59ffad161e4012a4b1839cd3222aaa2b1592276bb5035634f"
+  },
+  {
+   "id": "chopin_mazurkas/BI61-2op07-2",
+   "split": "development",
+   "score_path": "MS3/BI61-2op07-2.mscx",
+   "score_sha256": "0b042c2b85201d0eb753f4f2a1fb37e1baca4930a98615735c1aebb4e5453620",
+   "labels_path": "harmonies/BI61-2op07-2.harmonies.tsv",
+   "labels_sha256": "1bb902188cb09facee150b623b8fc88082f2518acae6ba37f46ade22cc5141d5"
+  },
+  {
+   "id": "chopin_mazurkas/BI61-3op07-3",
+   "split": "development",
+   "score_path": "MS3/BI61-3op07-3.mscx",
+   "score_sha256": "6e744cf48b3cdb66de8135d76ea933f899b55302e1908da3239f858b13adb0f1",
+   "labels_path": "harmonies/BI61-3op07-3.harmonies.tsv",
+   "labels_sha256": "251cd84fae3d5c98a25f891175c7f9cb1c36b84b9c3b1a5e1c17b5264680cbfd"
+  },
+  {
+   "id": "chopin_mazurkas/BI61-4op07-4",
+   "split": "development",
+   "score_path": "MS3/BI61-4op07-4.mscx",
+   "score_sha256": "33e15fa473981dba0397012c99cdead9ff8b5a657cceddc6e47f9cc2cd6b7097",
+   "labels_path": "harmonies/BI61-4op07-4.harmonies.tsv",
+   "labels_sha256": "6facb794871577b57d8689d1c0390f7080c698bece4c9a9c5eb8e23ecda57071"
+  },
+  {
+   "id": "chopin_mazurkas/BI61-5op07-5",
+   "split": "development",
+   "score_path": "MS3/BI61-5op07-5.mscx",
+   "score_sha256": "1836953b2bf528ab2963c1a1055c80b03e680d0976b949114e24cb8cb898231d",
+   "labels_path": "harmonies/BI61-5op07-5.harmonies.tsv",
+   "labels_sha256": "1cd29203ea53acc782a8bce4fe8110ee2b80dcb54b0c9d2c3247f5fc4be4f088"
+  },
+  {
+   "id": "chopin_mazurkas/BI71",
+   "split": "development",
+   "score_path": "MS3/BI71.mscx",
+   "score_sha256": "04289c712f338b669dc204552badbec6bf19767fea64761d1d62ef3dd40bcec1",
+   "labels_path": "harmonies/BI71.harmonies.tsv",
+   "labels_sha256": "10d13463a31e5f922f6b09100b0c706c86719d50399dd337f8bb3d850f35c192"
+  },
+  {
+   "id": "chopin_mazurkas/BI73",
+   "split": "development",
+   "score_path": "MS3/BI73.mscx",
+   "score_sha256": "362209ca45656a91724bfdb258dd19dba9db55b6fbc7c479dfacb31426fad9ed",
+   "labels_path": "harmonies/BI73.harmonies.tsv",
+   "labels_sha256": "4600458cf03c59b998661945cdceb26d6e26d2c475ca15fc8d3d6efed5c9e0b2"
+  },
+  {
+   "id": "chopin_mazurkas/BI77-1op17-1",
+   "split": "development",
+   "score_path": "MS3/BI77-1op17-1.mscx",
+   "score_sha256": "d07a6b2b8552105269c58bcedf68bcc048e29cc90040cdc6dfe127a31c936159",
+   "labels_path": "harmonies/BI77-1op17-1.harmonies.tsv",
+   "labels_sha256": "47758547358a65e5a19491c203bf6d4dd7ed29ba1f6f03c4888d8c5e4bc0dfe9"
+  },
+  {
+   "id": "chopin_mazurkas/BI77-2op17-2",
+   "split": "development",
+   "score_path": "MS3/BI77-2op17-2.mscx",
+   "score_sha256": "f273a6617e893f4461c380f6c321a5be10887e38d85a9905bedfc73236b58d07",
+   "labels_path": "harmonies/BI77-2op17-2.harmonies.tsv",
+   "labels_sha256": "3305277dcf8ac3a594a04d17bd276eb15429d23c1de80ff6b355e1f301004776"
+  },
+  {
+   "id": "chopin_mazurkas/BI77-3op17-3",
+   "split": "development",
+   "score_path": "MS3/BI77-3op17-3.mscx",
+   "score_sha256": "204ba7b8cb76e33bd4f54e280acc895c34f0ad4ee15cadb238dcc2924e044958",
+   "labels_path": "harmonies/BI77-3op17-3.harmonies.tsv",
+   "labels_sha256": "d9b6dadfb19983ab7544a05eb9d173dd4be7677ab3be13ec60086f10fd8947ed"
+  },
+  {
+   "id": "chopin_mazurkas/BI77-4op17-4",
+   "split": "development",
+   "score_path": "MS3/BI77-4op17-4.mscx",
+   "score_sha256": "00533ed2620758e71154d32e971c37e2f2091e8cfcd9f48af26bfe1c279e73c1",
+   "labels_path": "harmonies/BI77-4op17-4.harmonies.tsv",
+   "labels_sha256": "717e5c6f91d1a75bfea5e577db9d297195d53265afc5c84b8d10019f87c0fe7f"
+  },
+  {
+   "id": "chopin_mazurkas/BI85",
+   "split": "development",
+   "score_path": "MS3/BI85.mscx",
+   "score_sha256": "c39a7dc578ea569adef4ce8e3c40552c66ffec24113fe4906e703b58d6137ec6",
+   "labels_path": "harmonies/BI85.harmonies.tsv",
+   "labels_sha256": "67963f003cf8108624a336a60fe16d88e9b0f02bda801b5022b5ca824916d9f9"
+  },
+  {
+   "id": "chopin_mazurkas/BI89-1op24-1",
+   "split": "development",
+   "score_path": "MS3/BI89-1op24-1.mscx",
+   "score_sha256": "38f6db6e085b5b467247d2157f6e70d920ea3a17ad08018f47626c8db356e858",
+   "labels_path": "harmonies/BI89-1op24-1.harmonies.tsv",
+   "labels_sha256": "1feaaa87c5830a87dbf903db4db056dcb52d3326be3f86ce66537a203fe2e5d6"
+  },
+  {
+   "id": "chopin_mazurkas/BI89-2op24-2",
+   "split": "development",
+   "score_path": "MS3/BI89-2op24-2.mscx",
+   "score_sha256": "c45973c33c2f58127accf427134c755b57d09a559bf993dc47e1d0a3793e192f",
+   "labels_path": "harmonies/BI89-2op24-2.harmonies.tsv",
+   "labels_sha256": "ccb75ce0475c01db83b4346dd7a55df8fe2bb86b5a54db91dc3bcc8115af91c3"
+  },
+  {
+   "id": "chopin_mazurkas/BI89-3op24-3",
+   "split": "development",
+   "score_path": "MS3/BI89-3op24-3.mscx",
+   "score_sha256": "62b17bb2276ddd567339e892c7b299d73aea2bfadd0ef7b9b3b26db3aab21ea4",
+   "labels_path": "harmonies/BI89-3op24-3.harmonies.tsv",
+   "labels_sha256": "16de065214d0a72cfdb74d4cd9f77f27cd87cd8bbebc6db395d94cbb1374dccf"
+  },
+  {
+   "id": "chopin_mazurkas/BI89-4op24-4",
+   "split": "development",
+   "score_path": "MS3/BI89-4op24-4.mscx",
+   "score_sha256": "643c6e754cc1b87acdd67a6395b1d2a174b4596c32521b412a4de2c0683464ad",
+   "labels_path": "harmonies/BI89-4op24-4.harmonies.tsv",
+   "labels_sha256": "a6bb1a788baf20fe7584c8a825171bff4ac399c705e5eb93ccf5842c80c50c07"
+  },
+  {
+   "id": "chopin_mazurkas/BI93-1op67-1",
+   "split": "development",
+   "score_path": "MS3/BI93-1op67-1.mscx",
+   "score_sha256": "6de60e1b13dab0156a9e588dcbef32e62ca430da6533fde21285776b3fe0512f",
+   "labels_path": "harmonies/BI93-1op67-1.harmonies.tsv",
+   "labels_sha256": "91f2fefc3c072c430d0e28410713131040100b64976e2dc2a2865f8251b48b1e"
+  },
+  {
+   "id": "chopin_mazurkas/BI93-2op67-3",
+   "split": "development",
+   "score_path": "MS3/BI93-2op67-3.mscx",
+   "score_sha256": "77d49c6b5ac74e26631e56dd3b1a9e8754e96d7716189a39cab4f79752ca5b0e",
+   "labels_path": "harmonies/BI93-2op67-3.harmonies.tsv",
+   "labels_sha256": "79b87ccb32e27d2ba06069513ef083cf0edf8bfea5db1053eb6aa930fcc91cf0"
+  },
+  {
+   "id": "grieg_lyric_pieces/op12n01",
+   "split": "development",
+   "score_path": "MS3/op12n01.mscx",
+   "score_sha256": "574960852f69fe626978fc9a8549d792848f46d52d780d6d5eb66ed70a508a2b",
+   "labels_path": "harmonies/op12n01.harmonies.tsv",
+   "labels_sha256": "edd632546f87767289d462c038f4fb39d4ff70825a8632b46c93247a3ffbb6cf"
+  },
+  {
+   "id": "grieg_lyric_pieces/op12n02",
+   "split": "development",
+   "score_path": "MS3/op12n02.mscx",
+   "score_sha256": "3af9c12ec79b22a59409719f361d04a743ed8ddce572d06022390c8d26524f14",
+   "labels_path": "harmonies/op12n02.harmonies.tsv",
+   "labels_sha256": "f03f0dcb4921d33dcba61ab857d6459ca3bc81ab20316745087f00ce74478c92"
+  },
+  {
+   "id": "grieg_lyric_pieces/op12n03",
+   "split": "development",
+   "score_path": "MS3/op12n03.mscx",
+   "score_sha256": "de1be1b7e009419598dc5df7729f8f7db9002f97fc9b9ce96fb0676eb5c57bbc",
+   "labels_path": "harmonies/op12n03.harmonies.tsv",
+   "labels_sha256": "d425a40aecc6df017e2ba2d107009ad34205c0c116369d77f936743066dc7705"
+  },
+  {
+   "id": "grieg_lyric_pieces/op12n04",
+   "split": "development",
+   "score_path": "MS3/op12n04.mscx",
+   "score_sha256": "3f8e33c122a5a4cdbcb6ce7806e9644a1eb2e5b6f1f2a43cf62824c75c1639f9",
+   "labels_path": "harmonies/op12n04.harmonies.tsv",
+   "labels_sha256": "c1219ba4c1fe5c24f169b7e58a5136ad48d0b499ca5a686e8976a8645cbcaff4"
+  },
+  {
+   "id": "grieg_lyric_pieces/op12n05",
+   "split": "development",
+   "score_path": "MS3/op12n05.mscx",
+   "score_sha256": "99d69b1298a7c56e4f60f75b8ef5f3f3cba732b8b1b0b80191db3c4f974b92fd",
+   "labels_path": "harmonies/op12n05.harmonies.tsv",
+   "labels_sha256": "1852560aaff4bf98303fb28ebee0577206a0e09328264d164e7b8fb5002728c4"
+  },
+  {
+   "id": "grieg_lyric_pieces/op12n06",
+   "split": "development",
+   "score_path": "MS3/op12n06.mscx",
+   "score_sha256": "18d3e226553778ecb2fd98c000b3ca085243ae1e4f91e2ff45f1990486f7e0b9",
+   "labels_path": "harmonies/op12n06.harmonies.tsv",
+   "labels_sha256": "6ec0f7262bf68f9d3da2a9514ec4b9b3d4bfcd70ad26652b926b543f1c65b8c1"
+  },
+  {
+   "id": "grieg_lyric_pieces/op12n07",
+   "split": "development",
+   "score_path": "MS3/op12n07.mscx",
+   "score_sha256": "b3c5a5d300dcc47b38323c590ea8cfefe81d38e60c313e8cdc70239d3a77a659",
+   "labels_path": "harmonies/op12n07.harmonies.tsv",
+   "labels_sha256": "72486c310eb0cd835c2272ba94233a0e9e9e36f5d856c6dba415a206f39dcac2"
+  },
+  {
+   "id": "grieg_lyric_pieces/op12n08",
+   "split": "development",
+   "score_path": "MS3/op12n08.mscx",
+   "score_sha256": "26e54ff163d5298e59efb4a308b76f1f05c90c0de540421aeef80f5cc974c664",
+   "labels_path": "harmonies/op12n08.harmonies.tsv",
+   "labels_sha256": "1696aee8fc687272aade9c65deaa7f121cb6e82da884de5b5968a9f83026a3e2"
+  },
+  {
+   "id": "grieg_lyric_pieces/op38n01",
+   "split": "development",
+   "score_path": "MS3/op38n01.mscx",
+   "score_sha256": "a3b95e46850004e02f0a92b676988641ef698754d965c7d11011dbbc26ae043e",
+   "labels_path": "harmonies/op38n01.harmonies.tsv",
+   "labels_sha256": "e4cdda01b03a26ccac65559790d7116405afb269fbbb2c94ddc598d3e069e5bf"
+  },
+  {
+   "id": "grieg_lyric_pieces/op38n02",
+   "split": "development",
+   "score_path": "MS3/op38n02.mscx",
+   "score_sha256": "35db679784a8ea38adf5588efc3fa1c3b1dcdb205998b5b17f47c6184b238100",
+   "labels_path": "harmonies/op38n02.harmonies.tsv",
+   "labels_sha256": "d3c7a31b4b2e867cfee769a50f7a9e1cf78579846b4c955d9bf4ee1d91f5afa7"
+  },
+  {
+   "id": "grieg_lyric_pieces/op38n03",
+   "split": "development",
+   "score_path": "MS3/op38n03.mscx",
+   "score_sha256": "6c430fc0206c0a136baa760d5ccac68af0da178e2d721bfd6fee6fdc95361386",
+   "labels_path": "harmonies/op38n03.harmonies.tsv",
+   "labels_sha256": "132336f0091b02b4d7dfe39224f1bc27c20b1c476ac3217847a2152b5a4872bc"
+  },
+  {
+   "id": "grieg_lyric_pieces/op38n04",
+   "split": "development",
+   "score_path": "MS3/op38n04.mscx",
+   "score_sha256": "d3c666beeb95570dc87885470e016da074c7ca04a7b86f0113a2480b6077d0ec",
+   "labels_path": "harmonies/op38n04.harmonies.tsv",
+   "labels_sha256": "ac97a460f7c933bc658e5ffac9daf1459c361877980bb8c05c2e3e449a1f6159"
+  },
+  {
+   "id": "grieg_lyric_pieces/op38n05",
+   "split": "development",
+   "score_path": "MS3/op38n05.mscx",
+   "score_sha256": "5ad9df1d86f29faceb077416fcfaa22c149c954c60398f1cb460bc792cf7602c",
+   "labels_path": "harmonies/op38n05.harmonies.tsv",
+   "labels_sha256": "d701750cff608db882dc6100d28bbdda5259fb0397a0632efa06eac92260a181"
+  },
+  {
+   "id": "grieg_lyric_pieces/op38n06",
+   "split": "development",
+   "score_path": "MS3/op38n06.mscx",
+   "score_sha256": "1140e92281f17fc1d22cb1a3621d19d71fec38e85b32ec276f0a2dda31a04bf4",
+   "labels_path": "harmonies/op38n06.harmonies.tsv",
+   "labels_sha256": "7a78b11f69673a2e86b599add9d6c4ef937754682f852f529a56731e0876805d"
+  },
+  {
+   "id": "grieg_lyric_pieces/op38n07",
+   "split": "development",
+   "score_path": "MS3/op38n07.mscx",
+   "score_sha256": "e00a885b0bd979a0302f11a515b714da6c291f799468f0fb33566fc0071e3789",
+   "labels_path": "harmonies/op38n07.harmonies.tsv",
+   "labels_sha256": "61c86d808e2c756e404c13f102331afb10d1a361bafa92bf751769206a16885c"
+  },
+  {
+   "id": "grieg_lyric_pieces/op38n08",
+   "split": "development",
+   "score_path": "MS3/op38n08.mscx",
+   "score_sha256": "ba954d497ed7bc3d4d2446b6fea227993bbdd72944e82a4f12758a6b6ce3cfed",
+   "labels_path": "harmonies/op38n08.harmonies.tsv",
+   "labels_sha256": "28af3dd5b3078c8f66fc237c687cdb873ab56dfab6bce7cb422d90d3e11270f2"
+  },
+  {
+   "id": "grieg_lyric_pieces/op43n01",
+   "split": "development",
+   "score_path": "MS3/op43n01.mscx",
+   "score_sha256": "94563697d7a4829c13b179a304c7493dc10e30d951a2996b12bd0c5673739073",
+   "labels_path": "harmonies/op43n01.harmonies.tsv",
+   "labels_sha256": "0feb70c8b079835393cd014db3098159875b2c16e2054775355254cb894bf3d5"
+  },
+  {
+   "id": "grieg_lyric_pieces/op43n02",
+   "split": "development",
+   "score_path": "MS3/op43n02.mscx",
+   "score_sha256": "0f8bb174c2c90a6ba21329901d4a74e21f4ad0c3b33ad70076eba11219d19bf3",
+   "labels_path": "harmonies/op43n02.harmonies.tsv",
+   "labels_sha256": "597dd0a9f2f30c2739c8765b5a38f072113484c27f2da753e3e4252faa7701a0"
+  },
+  {
+   "id": "grieg_lyric_pieces/op43n03",
+   "split": "development",
+   "score_path": "MS3/op43n03.mscx",
+   "score_sha256": "7dad950527b3d7e19730cc3b71c76f5cf3b58e999bec9ab4af073075c08781c3",
+   "labels_path": "harmonies/op43n03.harmonies.tsv",
+   "labels_sha256": "3f58a6dee8f0068928ecbd01a634d36ffa8a37d65a62806dd2f8d34b12f57ba4"
+  },
+  {
+   "id": "grieg_lyric_pieces/op43n04",
+   "split": "development",
+   "score_path": "MS3/op43n04.mscx",
+   "score_sha256": "78095eda4b1e6e3496dd2390b2c62b0c62fcc36eb476d4b0236e77438894b03a",
+   "labels_path": "harmonies/op43n04.harmonies.tsv",
+   "labels_sha256": "f16481e9ae79c07fd0262b16f6fd81bf16fba3a680996a9e904b22e8474f6d78"
+  },
+  {
+   "id": "grieg_lyric_pieces/op43n05",
+   "split": "development",
+   "score_path": "MS3/op43n05.mscx",
+   "score_sha256": "e1c92e5874d4549b6874e269ac8539bca0a4fa6217d72d2e6de4c98f3cb2f6cc",
+   "labels_path": "harmonies/op43n05.harmonies.tsv",
+   "labels_sha256": "871125cb7915642e1fb7744bc374656c6036ba2d3dd18117cd1b372683e65ee1"
+  },
+  {
+   "id": "grieg_lyric_pieces/op43n06",
+   "split": "development",
+   "score_path": "MS3/op43n06.mscx",
+   "score_sha256": "b722e60114009b6bc41c9208b273f007f25d17e25a3233eb27378b0c16529333",
+   "labels_path": "harmonies/op43n06.harmonies.tsv",
+   "labels_sha256": "d8879873ccc57308a732f3114e58b30d6cbb79abf269e96b30c343de4fda2a03"
+  },
+  {
+   "id": "grieg_lyric_pieces/op47n01",
+   "split": "development",
+   "score_path": "MS3/op47n01.mscx",
+   "score_sha256": "cfbc52b270dc1e3de3d77a10d265d3598cf4052051153b2e50f14dffe66b5976",
+   "labels_path": "harmonies/op47n01.harmonies.tsv",
+   "labels_sha256": "eb31b735b621f1d35deb21319679e5bfb94a91c7c3b0cf9c732ab0dc831fcae1"
+  },
+  {
+   "id": "grieg_lyric_pieces/op47n02",
+   "split": "development",
+   "score_path": "MS3/op47n02.mscx",
+   "score_sha256": "121ca9d4ff71655a3e8a6fb06d06bc1f3636387e20f592bdd285809d30c1d698",
+   "labels_path": "harmonies/op47n02.harmonies.tsv",
+   "labels_sha256": "a7006cf9efb4e3e26fe89f5050f006cc811bf67839a5a92e2b6769c9fe040b9f"
+  },
+  {
+   "id": "grieg_lyric_pieces/op47n03",
+   "split": "development",
+   "score_path": "MS3/op47n03.mscx",
+   "score_sha256": "692a3419946972b26cde5e35fd4c6f9871c19a140f926b30ddbe9b7e136e38ad",
+   "labels_path": "harmonies/op47n03.harmonies.tsv",
+   "labels_sha256": "838dfe787f7150b63a26fbb13c4fb8e892e2c99673c6ab368851bd439b97b573"
+  },
+  {
+   "id": "grieg_lyric_pieces/op47n04",
+   "split": "development",
+   "score_path": "MS3/op47n04.mscx",
+   "score_sha256": "7c21977e075470d5914c76c93cb39b091f21892ba0145d060d133c208cfd3bce",
+   "labels_path": "harmonies/op47n04.harmonies.tsv",
+   "labels_sha256": "dede9a071c4e83a94b37d0cb77cfdd29dd7a46255257e51678f222a07f1b5fad"
+  },
+  {
+   "id": "grieg_lyric_pieces/op47n05",
+   "split": "development",
+   "score_path": "MS3/op47n05.mscx",
+   "score_sha256": "0622ad53ebefd2ecdb256f70bbbfcb2ccc5b3927305bb99fd94e1c08f38a2820",
+   "labels_path": "harmonies/op47n05.harmonies.tsv",
+   "labels_sha256": "a2abe01c1a6f34161ab94006105e0997e67d8a8d891c03bccfa4c349bc3ff6a4"
+  },
+  {
+   "id": "grieg_lyric_pieces/op47n06",
+   "split": "development",
+   "score_path": "MS3/op47n06.mscx",
+   "score_sha256": "375f16f153d4028e8fe994d79d29353d42510a517cf3ba587cd3dacb6bc4d6aa",
+   "labels_path": "harmonies/op47n06.harmonies.tsv",
+   "labels_sha256": "50e6061fa48bdac4df295269172f88059ce859e436a218fcdff6d27173ad08e7"
+  },
+  {
+   "id": "grieg_lyric_pieces/op47n07",
+   "split": "development",
+   "score_path": "MS3/op47n07.mscx",
+   "score_sha256": "5f9d690a2fbcf18b225c409907d80aa1e3703bea5be2499d6b76dc9df5b30cad",
+   "labels_path": "harmonies/op47n07.harmonies.tsv",
+   "labels_sha256": "587d8c4b943965fe21186d7a4eef5ef03a1044c8bb0fa0334648047946db5c09"
+  },
+  {
+   "id": "grieg_lyric_pieces/op54n01",
+   "split": "development",
+   "score_path": "MS3/op54n01.mscx",
+   "score_sha256": "6fb95bd24eb9d9a1eea785209dd6795b0730fa159017eb90a69603a2a0da5eee",
+   "labels_path": "harmonies/op54n01.harmonies.tsv",
+   "labels_sha256": "ae9ba70892b93276a19a55e49e8379c5d5934577c506b03583ccba827307010e"
+  },
+  {
+   "id": "grieg_lyric_pieces/op54n02",
+   "split": "development",
+   "score_path": "MS3/op54n02.mscx",
+   "score_sha256": "1ab151603ec1224490888ca1cb1d4248545226fc87ac26e250ffb38883af5e3c",
+   "labels_path": "harmonies/op54n02.harmonies.tsv",
+   "labels_sha256": "2e483b72fedb1b41bf8ba03560c961fa599f133102f52900fe47685255c8d3c0"
+  },
+  {
+   "id": "grieg_lyric_pieces/op54n03",
+   "split": "development",
+   "score_path": "MS3/op54n03.mscx",
+   "score_sha256": "1114fe89bc63d04585036370b149794d492c5cdfbcd3ed495dcf11266f766566",
+   "labels_path": "harmonies/op54n03.harmonies.tsv",
+   "labels_sha256": "732e6b635e3fe9d81c54945d0de472a9a4a984ec43bd8a7ab866934b81b46526"
+  },
+  {
+   "id": "grieg_lyric_pieces/op54n04",
+   "split": "development",
+   "score_path": "MS3/op54n04.mscx",
+   "score_sha256": "8479b9abdc943b6c2aad188a1eb3f8430e0c8e070868cdab21e3f71baf56ec9d",
+   "labels_path": "harmonies/op54n04.harmonies.tsv",
+   "labels_sha256": "91be9cb489f0806e82c8c9653a8bdeec45ba18a23e475baa47f1d3e5c5223001"
+  },
+  {
+   "id": "grieg_lyric_pieces/op54n05",
+   "split": "development",
+   "score_path": "MS3/op54n05.mscx",
+   "score_sha256": "eaa79aa15e9133f87db4cedba3267c796e5c40b488499befab49d26b5d41a230",
+   "labels_path": "harmonies/op54n05.harmonies.tsv",
+   "labels_sha256": "0c0316745d2215cf6d9484df3aba96efc2c08956ef4ac9f23efd3220cd630950"
+  },
+  {
+   "id": "grieg_lyric_pieces/op54n06",
+   "split": "development",
+   "score_path": "MS3/op54n06.mscx",
+   "score_sha256": "566032c03a3fbf1f0c64a5357f275cb0dd96f0e698df895f58d8c4349a58bc0f",
+   "labels_path": "harmonies/op54n06.harmonies.tsv",
+   "labels_sha256": "73c70b8f7ff1cd2b06b7a1832def5b3629da92fc90b2373b55cf7cfc5c92036e"
+  },
+  {
+   "id": "grieg_lyric_pieces/op57n01",
+   "split": "development",
+   "score_path": "MS3/op57n01.mscx",
+   "score_sha256": "aa39d2ae75d19ce8106c1fdda749a64ec881f342c28c6735139249a9a4e2e014",
+   "labels_path": "harmonies/op57n01.harmonies.tsv",
+   "labels_sha256": "b36d33b1a66540c781c45b5c11bb9a32404ad82b7fd028dfec0c855d5a93dcb9"
+  },
+  {
+   "id": "grieg_lyric_pieces/op57n02",
+   "split": "development",
+   "score_path": "MS3/op57n02.mscx",
+   "score_sha256": "8b07e581e0123e9a1a08d3197b60247904a96a7f96df65360971596a852651a2",
+   "labels_path": "harmonies/op57n02.harmonies.tsv",
+   "labels_sha256": "06ae478aa2ba0b97145a5e550ff56648c82cff34b5157913eb25fa50a7a77083"
+  },
+  {
+   "id": "grieg_lyric_pieces/op57n03",
+   "split": "development",
+   "score_path": "MS3/op57n03.mscx",
+   "score_sha256": "539b516d84b533ad7a8e5204f1f7ccb53b8a895c03977d3409e5b705b95c5f66",
+   "labels_path": "harmonies/op57n03.harmonies.tsv",
+   "labels_sha256": "6982f00fbfd1e424d8a6a8be81e9a5a54c0c8c2f0dfa2601b747ec82f9ee2d7e"
+  },
+  {
+   "id": "grieg_lyric_pieces/op57n04",
+   "split": "development",
+   "score_path": "MS3/op57n04.mscx",
+   "score_sha256": "6946d9dcf80d65bb8b213476c764402c5174ba4b6e410d5b8f173de0a2eee042",
+   "labels_path": "harmonies/op57n04.harmonies.tsv",
+   "labels_sha256": "1521b3b936ca9e7da1715b1c773f97e9240f30e684576bfbb54ceb360f5fd2e2"
+  },
+  {
+   "id": "grieg_lyric_pieces/op57n05",
+   "split": "development",
+   "score_path": "MS3/op57n05.mscx",
+   "score_sha256": "c3eff184ac19e01144710b0e2e951c635a2fe2959c4d14ee0a6bfe63bb8ce77c",
+   "labels_path": "harmonies/op57n05.harmonies.tsv",
+   "labels_sha256": "1273849286addeeb5a54a0c1013e3c6b25a40028901262e0870ff07a4b3ad714"
+  },
+  {
+   "id": "grieg_lyric_pieces/op57n06",
+   "split": "development",
+   "score_path": "MS3/op57n06.mscx",
+   "score_sha256": "e73941c9e316973c0195058e6af95afcd7c1e41e29156b2cff86d939cf818747",
+   "labels_path": "harmonies/op57n06.harmonies.tsv",
+   "labels_sha256": "b3b54a8e6b9302b7edfb63819406d3ed07554d4ccf8c153fd0153a8bfaf87adf"
+  },
+  {
+   "id": "grieg_lyric_pieces/op62n01",
+   "split": "development",
+   "score_path": "MS3/op62n01.mscx",
+   "score_sha256": "6b8556aad933b444489bfb1354c61eb2abb8a961bd6ffa06b8519b1aa64d4a04",
+   "labels_path": "harmonies/op62n01.harmonies.tsv",
+   "labels_sha256": "59dd91f5acc65624667221d5719c393a2293f838004a3219a7baf9aa43b4641c"
+  },
+  {
+   "id": "grieg_lyric_pieces/op62n02",
+   "split": "development",
+   "score_path": "MS3/op62n02.mscx",
+   "score_sha256": "a2d324daea1fcb3d3226bf66ffb9e3e158ae2cedd7568d96307c14b25d099986",
+   "labels_path": "harmonies/op62n02.harmonies.tsv",
+   "labels_sha256": "2253321c28d45a80d5141d9858db07ad1fb666d173ef4a1900f7e110522c4164"
+  },
+  {
+   "id": "grieg_lyric_pieces/op62n03",
+   "split": "development",
+   "score_path": "MS3/op62n03.mscx",
+   "score_sha256": "9930d51891c2272b5ceccc936d8fcb7c39a193487059071b7205e4f168b64288",
+   "labels_path": "harmonies/op62n03.harmonies.tsv",
+   "labels_sha256": "fe861ad350df4c727b58e2b8af5fd76dd0dba5418cc3af6f6fdb4e846429c2a1"
+  },
+  {
+   "id": "grieg_lyric_pieces/op62n04",
+   "split": "development",
+   "score_path": "MS3/op62n04.mscx",
+   "score_sha256": "991e81c2d7b7d1f3ac2fbf9d1bcd893e3797723130b07ad3bca3cd9d24e7fe2b",
+   "labels_path": "harmonies/op62n04.harmonies.tsv",
+   "labels_sha256": "fbd3c2c65f249e9a1e76017157950b1714a8654bd0eb61443fa5d1e2ba3c0c57"
+  },
+  {
+   "id": "grieg_lyric_pieces/op62n05",
+   "split": "development",
+   "score_path": "MS3/op62n05.mscx",
+   "score_sha256": "557a1fa8c2d452be68c034b3c0ad80f044f58a936e17804c8cf491e479482086",
+   "labels_path": "harmonies/op62n05.harmonies.tsv",
+   "labels_sha256": "fa687acc40ca9d4b3bffaf0d9312b25ad50e4da501eb3f704b7a5b9b435d3d61"
+  },
+  {
+   "id": "grieg_lyric_pieces/op62n06",
+   "split": "development",
+   "score_path": "MS3/op62n06.mscx",
+   "score_sha256": "41d81bb92ca36bfa28b26a616f6883ba55030b53915110da8bc323bf444c8154",
+   "labels_path": "harmonies/op62n06.harmonies.tsv",
+   "labels_sha256": "57d15b7a81f0c93d1ca7e6f427fa5f3b7c01d99613a3f0393a5be929f1351438"
+  },
+  {
+   "id": "grieg_lyric_pieces/op65n01",
+   "split": "development",
+   "score_path": "MS3/op65n01.mscx",
+   "score_sha256": "82d17489a3be730d9ea156ccf115d3d0501f74db0461053b389580307898e415",
+   "labels_path": "harmonies/op65n01.harmonies.tsv",
+   "labels_sha256": "1fc0e792b6fa33b3787caf84d9d264eb4b437414e91b0e1ed907713796c733a6"
+  },
+  {
+   "id": "grieg_lyric_pieces/op65n02",
+   "split": "development",
+   "score_path": "MS3/op65n02.mscx",
+   "score_sha256": "3b0587c7b0f82ef546988876e356e0fb0b3829ad4aaf5342bfb52cf822195f6a",
+   "labels_path": "harmonies/op65n02.harmonies.tsv",
+   "labels_sha256": "bff3d261b4e6f09acef4f4915b0b65ccbedb2edb0059a4686ad0d9c60cf4bd81"
+  },
+  {
+   "id": "grieg_lyric_pieces/op65n03",
+   "split": "development",
+   "score_path": "MS3/op65n03.mscx",
+   "score_sha256": "ed7f23c5eac21c3245bb7a674f756a272f358df2ae2316875b8b23b85a0ddd7d",
+   "labels_path": "harmonies/op65n03.harmonies.tsv",
+   "labels_sha256": "1306524106e5d78b40a22bb02b0ca0f8f8b295a022e3bc682dcb72538c8e0208"
+  },
+  {
+   "id": "grieg_lyric_pieces/op65n04",
+   "split": "development",
+   "score_path": "MS3/op65n04.mscx",
+   "score_sha256": "118b41b4fd00fdda240e2959cf996e069c818c101ce8bfb49e3f449657d7a83b",
+   "labels_path": "harmonies/op65n04.harmonies.tsv",
+   "labels_sha256": "57cf57b6b19f1a1a5a17e6f103799287e735efb3361979633021d42679dae362"
+  },
+  {
+   "id": "grieg_lyric_pieces/op65n05",
+   "split": "development",
+   "score_path": "MS3/op65n05.mscx",
+   "score_sha256": "145240341cc7cced8fe56a1ec56197fea3e896ed1e76e4267a7f6c30dd98a7e3",
+   "labels_path": "harmonies/op65n05.harmonies.tsv",
+   "labels_sha256": "6e6aae795cb1c3de148fc56c52381af638fbd800a289e6b25167cb6537c29b10"
+  },
+  {
+   "id": "grieg_lyric_pieces/op65n06",
+   "split": "development",
+   "score_path": "MS3/op65n06.mscx",
+   "score_sha256": "8dbb9261a6c3cb8c264c97f5466f252e6781cace1f8791474a973a611ad1d8bc",
+   "labels_path": "harmonies/op65n06.harmonies.tsv",
+   "labels_sha256": "5287f6e0966f585eb29b598f59be755dccabb4bea13ec0b2ecc7539df040156d"
+  },
+  {
+   "id": "grieg_lyric_pieces/op68n01",
+   "split": "development",
+   "score_path": "MS3/op68n01.mscx",
+   "score_sha256": "18bfd01921f26594c6511da5613a64b26846ab0c5a0449268650fe59859a45e9",
+   "labels_path": "harmonies/op68n01.harmonies.tsv",
+   "labels_sha256": "dfd14aaec5838d95627ef6a9e02e1f8e1bdc8c475d7c5561adae5effa1b6fd9c"
+  },
+  {
+   "id": "grieg_lyric_pieces/op68n02",
+   "split": "development",
+   "score_path": "MS3/op68n02.mscx",
+   "score_sha256": "e335b9dd717fc267f56926b2df73db440b3c88dc01f5d142c78b174624437e15",
+   "labels_path": "harmonies/op68n02.harmonies.tsv",
+   "labels_sha256": "d45f85929e6a94639d9d80bec4983e6543bce31459fd774588bd7ecddef6639a"
+  },
+  {
+   "id": "grieg_lyric_pieces/op68n03",
+   "split": "development",
+   "score_path": "MS3/op68n03.mscx",
+   "score_sha256": "67af776967892f46669adee58df23ced2ce16644515950c2c450705d1faecca6",
+   "labels_path": "harmonies/op68n03.harmonies.tsv",
+   "labels_sha256": "9f21dacfe72eab4184518d169b2b9a42eca2e6f8d49c9c328e2f67fc4790a017"
+  },
+  {
+   "id": "grieg_lyric_pieces/op68n04",
+   "split": "development",
+   "score_path": "MS3/op68n04.mscx",
+   "score_sha256": "9edaf060ddfea5f12cbc7065152b6e9fa742a3033a7e8ca235e81ba1288f07cb",
+   "labels_path": "harmonies/op68n04.harmonies.tsv",
+   "labels_sha256": "063ee26447b61995e679a6af20029103b813b89b684dad58e958e1f0d20d1edc"
+  },
+  {
+   "id": "grieg_lyric_pieces/op68n05",
+   "split": "development",
+   "score_path": "MS3/op68n05.mscx",
+   "score_sha256": "3e93b4270a831f1e98332c787787876dec3d3ff99a81555f78f1afd491de2d2d",
+   "labels_path": "harmonies/op68n05.harmonies.tsv",
+   "labels_sha256": "a4f78c8276aabb2c7ac7a311b0d3f7383b1eb4e92efc8405efa3ffd217ef5db2"
+  },
+  {
+   "id": "grieg_lyric_pieces/op68n06",
+   "split": "development",
+   "score_path": "MS3/op68n06.mscx",
+   "score_sha256": "0633dfa03ddb7fed23ab404f7c9009af1a3be906d288a5350c5b7caf6cefc837",
+   "labels_path": "harmonies/op68n06.harmonies.tsv",
+   "labels_sha256": "108fa2c79a432112ed779d128a7994e6a51b93e62d86bc41093ae38b874eea60"
+  },
+  {
+   "id": "grieg_lyric_pieces/op71n01",
+   "split": "development",
+   "score_path": "MS3/op71n01.mscx",
+   "score_sha256": "14f8940120a8015426151b36be8e189f4e57397418eb551da067632c49459a3f",
+   "labels_path": "harmonies/op71n01.harmonies.tsv",
+   "labels_sha256": "b920bf1f78536e125fce5ce209dcec73ca3b946bedc644ce99d965961a96bc8e"
+  },
+  {
+   "id": "grieg_lyric_pieces/op71n02",
+   "split": "development",
+   "score_path": "MS3/op71n02.mscx",
+   "score_sha256": "d5dc19ceb93e985656c5e6f318afa63a7a7d48d5fe2f8f459123635ebccdfe60",
+   "labels_path": "harmonies/op71n02.harmonies.tsv",
+   "labels_sha256": "af68d57971cecdedfd47e43987fa833a518717376f91fd5531f5c770290d2a94"
+  },
+  {
+   "id": "grieg_lyric_pieces/op71n03",
+   "split": "development",
+   "score_path": "MS3/op71n03.mscx",
+   "score_sha256": "d65f6ab7dabdd694abc10bce67c334e91972e692c6b82ee0ef21511ff2854e6c",
+   "labels_path": "harmonies/op71n03.harmonies.tsv",
+   "labels_sha256": "058227ddbbe74c947feb96268d291e4f489e7b801d389bb9e8d639cd2735b3fd"
+  },
+  {
+   "id": "grieg_lyric_pieces/op71n04",
+   "split": "development",
+   "score_path": "MS3/op71n04.mscx",
+   "score_sha256": "739312a56dd54aa93f8d9a0989a6af30cba47ef6443a7dabf38364c8787a223e",
+   "labels_path": "harmonies/op71n04.harmonies.tsv",
+   "labels_sha256": "13dceb2bad9b4f56578039d76cbba1019cc5e254d16aa50c484097158348a153"
+  },
+  {
+   "id": "grieg_lyric_pieces/op71n05",
+   "split": "development",
+   "score_path": "MS3/op71n05.mscx",
+   "score_sha256": "e9e6da83bfe68d780afe3490a1d173c897fd61d9d0e7f51c5e792fad2919e5aa",
+   "labels_path": "harmonies/op71n05.harmonies.tsv",
+   "labels_sha256": "9b0a6dee5dc7ff3061e9975e61d840bb91b30eadd1c6b8bd8148c66c64bf02ae"
+  },
+  {
+   "id": "grieg_lyric_pieces/op71n06",
+   "split": "development",
+   "score_path": "MS3/op71n06.mscx",
+   "score_sha256": "28b528b81875f2bd4c8f8a3044abb058f691e7c14c9b2b45673fdd667bcb9750",
+   "labels_path": "harmonies/op71n06.harmonies.tsv",
+   "labels_sha256": "25958912bc41e05c37d852e15a62588b6117aa240187cec9d154de4ade3c6f11"
+  },
+  {
+   "id": "grieg_lyric_pieces/op71n07",
+   "split": "development",
+   "score_path": "MS3/op71n07.mscx",
+   "score_sha256": "8c97b5ef8bf1ced97fa4a4bde5b672afa0553c9969a672b28b863c9eea5bad13",
+   "labels_path": "harmonies/op71n07.harmonies.tsv",
+   "labels_sha256": "ce08fd1e1ab1f631e7524583e385063581b4edcdbbb51d787e126cc7e5b30219"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a01",
+   "split": "development",
+   "score_path": "MS3/op37a01.mscx",
+   "score_sha256": "429def7bd3ea09615a6598e5406c152af6ed4c2cd6766deda049b9432b20a8a5",
+   "labels_path": "harmonies/op37a01.harmonies.tsv",
+   "labels_sha256": "9840e8d900d55338cdae43c7078c386bd0ada69ae82aefe99b343918af89481f"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a02",
+   "split": "development",
+   "score_path": "MS3/op37a02.mscx",
+   "score_sha256": "f8e24b00e79916c88c354f87502eb15014bbda5bc685014dbc7ed388b66e5d70",
+   "labels_path": "harmonies/op37a02.harmonies.tsv",
+   "labels_sha256": "17d308f02666f77dd18a14c86e0688b661f96a5e6fafed631033d0dc8c7bcbee"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a03",
+   "split": "development",
+   "score_path": "MS3/op37a03.mscx",
+   "score_sha256": "196203b8d53992d832655243e0a09edd5bf3416d146a5995e3b9cd75b6ad77b9",
+   "labels_path": "harmonies/op37a03.harmonies.tsv",
+   "labels_sha256": "b5f76c9aedca12242e59625aa0440b76cd3101e441a6a94716ee5e8096a08dac"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a04",
+   "split": "development",
+   "score_path": "MS3/op37a04.mscx",
+   "score_sha256": "5b244969023022916cf40af3459ff06a41781ac8764f00e54a30b7a1d76332f5",
+   "labels_path": "harmonies/op37a04.harmonies.tsv",
+   "labels_sha256": "be72208b90ebd698772999364307d662d7907e9b9929b8de2fafe86083143c44"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a05",
+   "split": "development",
+   "score_path": "MS3/op37a05.mscx",
+   "score_sha256": "cca288b81527aab40c6456963daf33dba4632de54ffab1c3f0237659b23bc4e4",
+   "labels_path": "harmonies/op37a05.harmonies.tsv",
+   "labels_sha256": "2648c6c9d8d0bfad456acca33411be10cbcf6ab7a4af7ea2d097c351d3286df0"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a06",
+   "split": "development",
+   "score_path": "MS3/op37a06.mscx",
+   "score_sha256": "bbbe625822c1b67fa7efe7dfb5e5de6fad6c57b38aaf3f8e45f9cdcd409353f3",
+   "labels_path": "harmonies/op37a06.harmonies.tsv",
+   "labels_sha256": "81d47935334b399ae016dba7722bbc2fdf642f2f2bd3af7cb9c805a5725b2ca4"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a07",
+   "split": "development",
+   "score_path": "MS3/op37a07.mscx",
+   "score_sha256": "b63455c45d40c179afe79877f1727ea27d18c9827872d1193e26a21fb11cc276",
+   "labels_path": "harmonies/op37a07.harmonies.tsv",
+   "labels_sha256": "cf3e92a266bca1fed4a163ac543b680cb0d63d6694ced432cd97783c6db8b22c"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a08",
+   "split": "development",
+   "score_path": "MS3/op37a08.mscx",
+   "score_sha256": "9f399ff7c2b8aa73960ceb80bb37d502268c95bc9dcd8c0533555d6d4b5eae20",
+   "labels_path": "harmonies/op37a08.harmonies.tsv",
+   "labels_sha256": "6ae30fdb1d9e8678c59440a30739a032799d9d8a549403fdd97c58a44852d241"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a09",
+   "split": "development",
+   "score_path": "MS3/op37a09.mscx",
+   "score_sha256": "588021c4ed36d3a9c73423d6e323ca2025e00bbeefc91c3309cb6a34b1973915",
+   "labels_path": "harmonies/op37a09.harmonies.tsv",
+   "labels_sha256": "48a94bfe393f3bbcc1f0186cf791c051660cd29c8ba01ed492da7860840901b1"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a10",
+   "split": "development",
+   "score_path": "MS3/op37a10.mscx",
+   "score_sha256": "8a2d4ec089348a5147c1248109a618dd4aec3b8a3f7d2ca752f1cfe4664336f1",
+   "labels_path": "harmonies/op37a10.harmonies.tsv",
+   "labels_sha256": "101f37b963601f24feba2b749289b29cf0f3c7162507cd6d27c245ef9432bb0f"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a11",
+   "split": "development",
+   "score_path": "MS3/op37a11.mscx",
+   "score_sha256": "3e31ddf1d298c57e490b11b8c6ddad4e3ec0c60ca48a46101dc0753bde618fee",
+   "labels_path": "harmonies/op37a11.harmonies.tsv",
+   "labels_sha256": "bf365df47e5fd69cca2c040d7a1057efb66484a4acebdf86eb8bb7ef1d2c9a24"
+  },
+  {
+   "id": "tchaikovsky_seasons/op37a12",
+   "split": "development",
+   "score_path": "MS3/op37a12.mscx",
+   "score_sha256": "30363dcb55f22a13d2b3708e6654ffcc52d6a67abd6d14c23e51b34b987cf01b",
+   "labels_path": "harmonies/op37a12.harmonies.tsv",
+   "labels_sha256": "fc657ecaa4a327cca1460029fdaf93b89607d3863f6984bcba557a7533181a93"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n01",
+   "split": "development",
+   "score_path": "MS3/op08n01.mscx",
+   "score_sha256": "774f5236acacab36ea8ed30976333b298d187b6317d9eb4c8faf2805256fcd7f",
+   "labels_path": "harmonies/op08n01.harmonies.tsv",
+   "labels_sha256": "2124c11de3a17157e8970aff41bc5378aef053ce6208b3fdf291be738866cd8d"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n02",
+   "split": "development",
+   "score_path": "MS3/op08n02.mscx",
+   "score_sha256": "3b7c57008528a57327a616c0d0af206372cd77b67f63755db82408ed6e0af80a",
+   "labels_path": "harmonies/op08n02.harmonies.tsv",
+   "labels_sha256": "29783e95d7eacc54f82f44421fe06b509b26688911c7b3228cd871c21df73143"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n03",
+   "split": "development",
+   "score_path": "MS3/op08n03.mscx",
+   "score_sha256": "b25e3d568fc17387003a25df32e0007db32491a6537941b5ab04885f2d861d17",
+   "labels_path": "harmonies/op08n03.harmonies.tsv",
+   "labels_sha256": "28fb84c5c0f48ef04477f733eb5d536abad21076df356c23849ab13e0bb10238"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n04",
+   "split": "development",
+   "score_path": "MS3/op08n04.mscx",
+   "score_sha256": "5697c66958ec102bde3a380abe050679e324955bd8ad1eed7eb69a38215cdfa2",
+   "labels_path": "harmonies/op08n04.harmonies.tsv",
+   "labels_sha256": "88260d18a819b282f8bd2a80478d6b412dda15e8faeb803b096a4ccd4878a0e6"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n05",
+   "split": "development",
+   "score_path": "MS3/op08n05.mscx",
+   "score_sha256": "b4e2eb4678d64de93d938826bd30298102186f6b190fa079ee292f6a262e0474",
+   "labels_path": "harmonies/op08n05.harmonies.tsv",
+   "labels_sha256": "af4fa64b098eb401adc5e59bbf24233b39a922732b268d277fb6faf4b0ee8d0b"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n06",
+   "split": "development",
+   "score_path": "MS3/op08n06.mscx",
+   "score_sha256": "090f9dd8cc8d258261fee47b0481fceacd711cab4b1c9249cd7f8e20cc0ce072",
+   "labels_path": "harmonies/op08n06.harmonies.tsv",
+   "labels_sha256": "b7afa96404f52f27f1c6df58d374ccf08ea8a605407ba6c3dafd14e5a193d4da"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n07",
+   "split": "development",
+   "score_path": "MS3/op08n07.mscx",
+   "score_sha256": "8b64d7de50c5f027fc7660a45e2f6078a8fd447b3b90c5ce6aa12f424b554a0e",
+   "labels_path": "harmonies/op08n07.harmonies.tsv",
+   "labels_sha256": "8959da55848750bcb0fd7461b16458d494edaddc5d4b73219b4dd8f3b4cd09f1"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n08",
+   "split": "development",
+   "score_path": "MS3/op08n08.mscx",
+   "score_sha256": "727b87343d7ffe325334f21372b32384ce6bc3af5be4745ac711f6419904a599",
+   "labels_path": "harmonies/op08n08.harmonies.tsv",
+   "labels_sha256": "5b44b6f6bd00ee8a41fe14e5e851a0a6c4943eea859fca8d5ffca687b9a1df7d"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n09",
+   "split": "development",
+   "score_path": "MS3/op08n09.mscx",
+   "score_sha256": "f8f1626268f4e785aa4897c0ac7efc0cd2db615c2b816f025bd6f9a7273757e6",
+   "labels_path": "harmonies/op08n09.harmonies.tsv",
+   "labels_sha256": "d4db818b238c90189687c72a0fa39f2f16f624d346700cbf7cd04d76dfe9089f"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n10",
+   "split": "development",
+   "score_path": "MS3/op08n10.mscx",
+   "score_sha256": "5de6557c88d5d0f6b7f1565c21755482bd8be5fec77793988d6fd776dcb8854c",
+   "labels_path": "harmonies/op08n10.harmonies.tsv",
+   "labels_sha256": "ce953a95b8f324abd858d9542182ef6e8ebded5afef2b2343036de5f81ff5f6f"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n11",
+   "split": "development",
+   "score_path": "MS3/op08n11.mscx",
+   "score_sha256": "0ba6a161cc97c0f47ea8c28ad2020073cbd330c9486f4b6c3fe37a88a11d5c51",
+   "labels_path": "harmonies/op08n11.harmonies.tsv",
+   "labels_sha256": "06e747e2e58bd85397f869b1026a5cddb4e17f29621bc46a390b4e2b36b8621a"
+  },
+  {
+   "id": "dvorak_silhouettes/op08n12",
+   "split": "development",
+   "score_path": "MS3/op08n12.mscx",
+   "score_sha256": "21ae741bceffdb9d199f60c5bbf716b3bddf677d8132d684dc037a07c5af2612",
+   "labels_path": "harmonies/op08n12.harmonies.tsv",
+   "labels_sha256": "0c3d27a503d40d6ec8e7aca1964f81933f0997e8814051129dc42a804c3f8c9d"
+  },
+  {
+   "id": "jc_bach_sonatas/wa01op05no1a_Allegretto",
+   "split": "development",
+   "score_path": "MS3/wa01op05no1a_Allegretto.mscx",
+   "score_sha256": "08d56c05f32a3532812f24e690b6e0a66a83d4c19a0735bb8b8d9a0cb8a1e9d8",
+   "labels_path": "harmonies/wa01op05no1a_Allegretto.harmonies.tsv",
+   "labels_sha256": "19bf9b91b0c7f82d136b780351e397b8cd21667d6caeeb10cab483ed6b16a5dd"
+  },
+  {
+   "id": "jc_bach_sonatas/wa01op05no1b_Tempo_di_Minuetto",
+   "split": "development",
+   "score_path": "MS3/wa01op05no1b_Tempo_di_Minuetto.mscx",
+   "score_sha256": "1d48b6ec02dfc600806e7e80c0efdd6a79dfb2ba867efef89b52186708c88d12",
+   "labels_path": "harmonies/wa01op05no1b_Tempo_di_Minuetto.harmonies.tsv",
+   "labels_sha256": "daf403e32caa655c32103cb74f0c3b8544412a40ec3992de76643dff80d60ce5"
+  },
+  {
+   "id": "jc_bach_sonatas/wa02op05no2a_Allegro_di_molto",
+   "split": "development",
+   "score_path": "MS3/wa02op05no2a_Allegro_di_molto.mscx",
+   "score_sha256": "81feb3e6e4efec9b82353da8fe35114b510601224472cfad02d273047e2ce05f",
+   "labels_path": "harmonies/wa02op05no2a_Allegro_di_molto.harmonies.tsv",
+   "labels_sha256": "3f775fd1ac297fdb705e97c55a277152e8173080c298e74bb93572f53c69fad2"
+  },
+  {
+   "id": "jc_bach_sonatas/wa02op05no2b_Andante_di_molto",
+   "split": "development",
+   "score_path": "MS3/wa02op05no2b_Andante_di_molto.mscx",
+   "score_sha256": "23b29c3f28d3e389937ea1bba74a0103db91e073d239f1ff42b0f39b6ae38f43",
+   "labels_path": "harmonies/wa02op05no2b_Andante_di_molto.harmonies.tsv",
+   "labels_sha256": "66f97dddb3181fe5df54797e0a802d189032d96e89edfcd7891d0b537223d117"
+  },
+  {
+   "id": "jc_bach_sonatas/wa02op05no2c_Minuetto",
+   "split": "development",
+   "score_path": "MS3/wa02op05no2c_Minuetto.mscx",
+   "score_sha256": "9bd04615a37e01add2aca52a405dd80c804b7d0a012f57b0b3f502f665d47767",
+   "labels_path": "harmonies/wa02op05no2c_Minuetto.harmonies.tsv",
+   "labels_sha256": "ea1057425ae990f612323a348e41df7ee3228bc0a84ae7144c22374ad3e083eb"
+  },
+  {
+   "id": "jc_bach_sonatas/wa02op05no2d_Minore",
+   "split": "development",
+   "score_path": "MS3/wa02op05no2d_Minore.mscx",
+   "score_sha256": "30eb649fd0acb4bbb83aff4294736f907ed1034dcb368e6fdd66ee915a9ca8be",
+   "labels_path": "harmonies/wa02op05no2d_Minore.harmonies.tsv",
+   "labels_sha256": "32fcb253643a99c752a8cef84a1a76ae0f7a4e31f82ed944dad489ad05379549"
+  },
+  {
+   "id": "jc_bach_sonatas/wa03op05no3a_Allegro",
+   "split": "development",
+   "score_path": "MS3/wa03op05no3a_Allegro.mscx",
+   "score_sha256": "8b9daa0ad55f100c3b900af1b023643d486fa450d5e7ded29ddf633510ac1d28",
+   "labels_path": "harmonies/wa03op05no3a_Allegro.harmonies.tsv",
+   "labels_sha256": "5cb6cfba0df160413d4c870c4baae9d0ea175690ff6c725e3367e2f1e0209344"
+  },
+  {
+   "id": "jc_bach_sonatas/wa03op05no3b_Allegretto",
+   "split": "development",
+   "score_path": "MS3/wa03op05no3b_Allegretto.mscx",
+   "score_sha256": "d06db01f693cbded3c898183d11c5e1e3508bd1d6f8b67cdc94768e1159409fb",
+   "labels_path": "harmonies/wa03op05no3b_Allegretto.harmonies.tsv",
+   "labels_sha256": "7b527d06fd0323ff2f587a3ec3355a2ff6cfbca767a1df6bb0fd6879d956bc0f"
+  },
+  {
+   "id": "jc_bach_sonatas/wa04op05no4a_Allegro",
+   "split": "development",
+   "score_path": "MS3/wa04op05no4a_Allegro.mscx",
+   "score_sha256": "471e51e73c535d813ba5a8bd498a3d35c2494ea585f6b119efe7235b9f3131ae",
+   "labels_path": "harmonies/wa04op05no4a_Allegro.harmonies.tsv",
+   "labels_sha256": "1d1652446eefbba40ad4adefcc2a978198f60f758bc77f7af3a1512e62bd091f"
+  },
+  {
+   "id": "jc_bach_sonatas/wa04op05no4b_Rondeaux",
+   "split": "development",
+   "score_path": "MS3/wa04op05no4b_Rondeaux.mscx",
+   "score_sha256": "249334e5873518b7442151b1493969e29f5a46d30924bb63b4fd1431530e9557",
+   "labels_path": "harmonies/wa04op05no4b_Rondeaux.harmonies.tsv",
+   "labels_sha256": "c16bcb7330e7054a7f44157a11b4995dc8ddab434945880282faf1692fd30619"
+  },
+  {
+   "id": "jc_bach_sonatas/wa05op05no5a_Allegro_Assai",
+   "split": "development",
+   "score_path": "MS3/wa05op05no5a_Allegro_Assai.mscx",
+   "score_sha256": "4fb56a2afe02578b08bd69a545a12de5a4bdee6c2f62933e0e597466af98c9bc",
+   "labels_path": "harmonies/wa05op05no5a_Allegro_Assai.harmonies.tsv",
+   "labels_sha256": "4f3d5cd389bd76e2a3ce9bfec3a7426a296399e54575bd898e53efb63fcd7bdd"
+  },
+  {
+   "id": "jc_bach_sonatas/wa05op05no5b_Adagio",
+   "split": "development",
+   "score_path": "MS3/wa05op05no5b_Adagio.mscx",
+   "score_sha256": "0cc5e199008b30b68f472a3cf861de7551e2d06fa40744c0f7c3f038aec828ba",
+   "labels_path": "harmonies/wa05op05no5b_Adagio.harmonies.tsv",
+   "labels_sha256": "63794c36ffd9de5cb954a714875a94853e1c55fc815a7be9ed73ab4c234aae14"
+  },
+  {
+   "id": "jc_bach_sonatas/wa05op05no5c_Prestissimo",
+   "split": "development",
+   "score_path": "MS3/wa05op05no5c_Prestissimo.mscx",
+   "score_sha256": "d3c99b965eced625f7a80569695e64e33f0685b73effc7616b3ca1f1e83d24ce",
+   "labels_path": "harmonies/wa05op05no5c_Prestissimo.harmonies.tsv",
+   "labels_sha256": "66528c459efc67b2df02e3b7f1c1af96658256f4d0a534482769cca17642fe52"
+  },
+  {
+   "id": "jc_bach_sonatas/wa06op05no6a_Grave",
+   "split": "development",
+   "score_path": "MS3/wa06op05no6a_Grave.mscx",
+   "score_sha256": "4d945998239bd337dfbafc33d4ca9a20e7e781741f2617ea4d2b1b35aee5cf83",
+   "labels_path": "harmonies/wa06op05no6a_Grave.harmonies.tsv",
+   "labels_sha256": "b7a6fc76a41662063435f56c652d20d00440e41601af7bb7bc2f6aa12a8a6a97"
+  },
+  {
+   "id": "jc_bach_sonatas/wa06op05no6b_Allegro_Moderato",
+   "split": "development",
+   "score_path": "MS3/wa06op05no6b_Allegro_Moderato.mscx",
+   "score_sha256": "4b0ca6d8fbdd28e0f0b02c2692a200524f9c05f111048471ff831886cfd6812f",
+   "labels_path": "harmonies/wa06op05no6b_Allegro_Moderato.harmonies.tsv",
+   "labels_sha256": "ca693bcc224241e3276784986cab31f3b4642cf8dfbb8b644c7a408c8868b497"
+  },
+  {
+   "id": "jc_bach_sonatas/wa06op05no6c_Allegretto",
+   "split": "development",
+   "score_path": "MS3/wa06op05no6c_Allegretto.mscx",
+   "score_sha256": "2a3dc53eb6b690a2fa95ca4bb2e0b13cd043ba995e6942347e7101d08dec74c6",
+   "labels_path": "harmonies/wa06op05no6c_Allegretto.harmonies.tsv",
+   "labels_sha256": "d489a89b47efd06d6e35167bdacec641a5cc45c79bb9af63422ea08a61116b00"
+  },
+  {
+   "id": "jc_bach_sonatas/wa07op17no1a_Minuetto_Con_Variatione",
+   "split": "development",
+   "score_path": "MS3/wa07op17no1a_Minuetto_Con_Variatione.mscx",
+   "score_sha256": "d83c3de8de76f357341c86468f54293d4deaa68ea412068c0d668d6f44828c12",
+   "labels_path": "harmonies/wa07op17no1a_Minuetto_Con_Variatione.harmonies.tsv",
+   "labels_sha256": "60909487cc036cd6bc2bbb294d5a00748ca67aa03ca1228398b499fee676e336"
+  },
+  {
+   "id": "jc_bach_sonatas/wa08op17no2a_Allegro",
+   "split": "development",
+   "score_path": "MS3/wa08op17no2a_Allegro.mscx",
+   "score_sha256": "f0bc176e5125cdc82e039d93bf495c636cb211f8f780b707507ccda32f7e1d0d",
+   "labels_path": "harmonies/wa08op17no2a_Allegro.harmonies.tsv",
+   "labels_sha256": "05c3aa0cd169b40abcfb759d2e326bff9f1c0b9f54ea5e53034f799ccd9357bc"
+  },
+  {
+   "id": "jc_bach_sonatas/wa08op17no2b_Andante",
+   "split": "development",
+   "score_path": "MS3/wa08op17no2b_Andante.mscx",
+   "score_sha256": "af2beec6e3e398efb853217cd1fc0ac4a4698cc540d8cc6ef275546371dec265",
+   "labels_path": "harmonies/wa08op17no2b_Andante.harmonies.tsv",
+   "labels_sha256": "c015e0a51598c1a797bb36e81df64115643f9c818dca6c284962f8b9868abd18"
+  },
+  {
+   "id": "jc_bach_sonatas/wa08op17no2c_Prestissimo",
+   "split": "development",
+   "score_path": "MS3/wa08op17no2c_Prestissimo.mscx",
+   "score_sha256": "8b73e7fdaf4e913db76f839d3d6ac3412d784967e2a1f434f155a0e9ca1d00df",
+   "labels_path": "harmonies/wa08op17no2c_Prestissimo.harmonies.tsv",
+   "labels_sha256": "fdb942ef4990957a886430ddab6a90288cd25b268e45a5054355ae9eea6f1609"
+  },
+  {
+   "id": "jc_bach_sonatas/wa09op17no3a_Allegro_Assai",
+   "split": "development",
+   "score_path": "MS3/wa09op17no3a_Allegro_Assai.mscx",
+   "score_sha256": "ab7dbfb5c7adec8ec76ef36546f131314fc15c86ec9b20664e184af0ac90c927",
+   "labels_path": "harmonies/wa09op17no3a_Allegro_Assai.harmonies.tsv",
+   "labels_sha256": "b6302fe9e82f4d6ded138718e8993372546b43f44e86856b42acd9bd0c5ae647"
+  },
+  {
+   "id": "jc_bach_sonatas/wa09op17no3b_Allegro",
+   "split": "development",
+   "score_path": "MS3/wa09op17no3b_Allegro.mscx",
+   "score_sha256": "9c3ad684f5ace7d99047c2245d3755d771c2e209a6e4e53373bbd8fe379de5dc",
+   "labels_path": "harmonies/wa09op17no3b_Allegro.harmonies.tsv",
+   "labels_sha256": "96fc645f5b0c9443680a3e1d4ddda41db24137ebad135060716eb7c8c438106c"
+  },
+  {
+   "id": "jc_bach_sonatas/wa10op17no4a_Allegro",
+   "split": "development",
+   "score_path": "MS3/wa10op17no4a_Allegro.mscx",
+   "score_sha256": "040c68482adb24cd7b844e20ac3fced2caa98dc85ab004c1b382de45f1bd8437",
+   "labels_path": "harmonies/wa10op17no4a_Allegro.harmonies.tsv",
+   "labels_sha256": "3817c2fe4e4027787ec4202c6eda83d4beaaab96f60bdef102e7cc87fe7f1fb6"
+  },
+  {
+   "id": "jc_bach_sonatas/wa10op17no4b_Presto_Assai",
+   "split": "development",
+   "score_path": "MS3/wa10op17no4b_Presto_Assai.mscx",
+   "score_sha256": "57227925bd0cf2e5a4b58099515fac15cb184860bda44a19066a28dc3cada52b",
+   "labels_path": "harmonies/wa10op17no4b_Presto_Assai.harmonies.tsv",
+   "labels_sha256": "b324bed8d9d6e085f1b4b7ce3681f3164be0e26c8a166c638f0071683d1fba40"
+  },
+  {
+   "id": "jc_bach_sonatas/wa11op17no5a_Allegro",
+   "split": "development",
+   "score_path": "MS3/wa11op17no5a_Allegro.mscx",
+   "score_sha256": "089563d59f483d39edeb17613a9af0ede85289d6ae4973d3a2b6f0b0e48ab0f0",
+   "labels_path": "harmonies/wa11op17no5a_Allegro.harmonies.tsv",
+   "labels_sha256": "d6a2eed5d2d5d576d99dcbfee6ea0d41e98641f7b94be16f02e2cd6c01270150"
+  },
+  {
+   "id": "jc_bach_sonatas/wa11op17no5b_Presto",
+   "split": "development",
+   "score_path": "MS3/wa11op17no5b_Presto.mscx",
+   "score_sha256": "f616b5dea1ea49cc59862dae46ae874b890f7a8fc0181599c5693aa62f1529ec",
+   "labels_path": "harmonies/wa11op17no5b_Presto.harmonies.tsv",
+   "labels_sha256": "89110c960a5f6b9592424fa4c61f4f75af75e2b224f78ce6a49f172dde6a2146"
+  },
+  {
+   "id": "jc_bach_sonatas/wa12op17no6a_Allegro",
+   "split": "development",
+   "score_path": "MS3/wa12op17no6a_Allegro.mscx",
+   "score_sha256": "c24213bfde006583ad870f471e0e1967b94d9923df26ce0ba9d1c5042df3a022",
+   "labels_path": "harmonies/wa12op17no6a_Allegro.harmonies.tsv",
+   "labels_sha256": "31108915d68581468584f18af4e37a6e741d0a2284ffbea0da5e11d5fcfe61bf"
+  },
+  {
+   "id": "jc_bach_sonatas/wa12op17no6b_Andante",
+   "split": "development",
+   "score_path": "MS3/wa12op17no6b_Andante.mscx",
+   "score_sha256": "d6cfff46252ead800aee3ea8a9120a9c8dc387fc8e996be2a002c85ab5fe8eb3",
+   "labels_path": "harmonies/wa12op17no6b_Andante.harmonies.tsv",
+   "labels_sha256": "ecdf709825d31e164866fd3fd8c792d6c7479e084e4d72d118d2683c434a6a2d"
+  },
+  {
+   "id": "jc_bach_sonatas/wa12op17no6c_Prestissimo",
+   "split": "development",
+   "score_path": "MS3/wa12op17no6c_Prestissimo.mscx",
+   "score_sha256": "36a828e8a0107994c2712a719f2bf8044d5eb939fdbc9a230719ba2e551c5432",
+   "labels_path": "harmonies/wa12op17no6c_Prestissimo.harmonies.tsv",
+   "labels_sha256": "ebc1a30798b03d571361117ebf4f931e4d99e34f1f69dcd2c4a8c97265fa5b25"
+  },
+  {
+   "id": "handel_keyboard/hwv430d_Grobschmied_Aria",
+   "split": "development",
+   "score_path": "MS3/hwv430d_Grobschmied_Aria.mscx",
+   "score_sha256": "7aa85dba192582eb818d359404a717f2559a815a0a560704496ce9f7e816a6eb",
+   "labels_path": "harmonies/hwv430d_Grobschmied_Aria.harmonies.tsv",
+   "labels_sha256": "a8a60af7b5037ca37463808811901084aff5b749b0995ee3b00a0845c56dca9e"
+  },
+  {
+   "id": "handel_keyboard/hwv430d_Grobschmied_Var1",
+   "split": "development",
+   "score_path": "MS3/hwv430d_Grobschmied_Var1.mscx",
+   "score_sha256": "a7d59c3faa6c22394e7698e8111e871ab4aeb8d9d1bfca373577268ab725d3b7",
+   "labels_path": "harmonies/hwv430d_Grobschmied_Var1.harmonies.tsv",
+   "labels_sha256": "48c9bcc2f45186b95fbd8c9e213e3e3a04965d32aa6d0ca0f544948f8c18f8d6"
+  },
+  {
+   "id": "handel_keyboard/hwv430d_Grobschmied_Var2",
+   "split": "development",
+   "score_path": "MS3/hwv430d_Grobschmied_Var2.mscx",
+   "score_sha256": "5ce927cd12937077fa183105bf5cdeb2c494a45eba2e8553b5aae01007975832",
+   "labels_path": "harmonies/hwv430d_Grobschmied_Var2.harmonies.tsv",
+   "labels_sha256": "452e7f4aff3510eed5d1110d79bcb6a7d62a8c29310d01bedb4ba25ec58671eb"
+  },
+  {
+   "id": "handel_keyboard/hwv430d_Grobschmied_Var3",
+   "split": "development",
+   "score_path": "MS3/hwv430d_Grobschmied_Var3.mscx",
+   "score_sha256": "4eb43a839d364420b370b6d95f98c556aef599c79fee264387299f6310a2bf52",
+   "labels_path": "harmonies/hwv430d_Grobschmied_Var3.harmonies.tsv",
+   "labels_sha256": "3513e680414913374f4e9e610491ab6ce99281858b17e0a67564aa2db03b5fd1"
+  },
+  {
+   "id": "handel_keyboard/hwv430d_Grobschmied_Var4",
+   "split": "development",
+   "score_path": "MS3/hwv430d_Grobschmied_Var4.mscx",
+   "score_sha256": "6d84102adfb92f3b72282d12b3436d0bc0182742e3b12045a55121262e90628b",
+   "labels_path": "harmonies/hwv430d_Grobschmied_Var4.harmonies.tsv",
+   "labels_sha256": "fc7c2d597695befd3174416fefb5a7d47614f101816f3e6c65e4e8f6dffe6827"
+  },
+  {
+   "id": "handel_keyboard/hwv430d_Grobschmied_Var5",
+   "split": "development",
+   "score_path": "MS3/hwv430d_Grobschmied_Var5.mscx",
+   "score_sha256": "bebeef8a64d157e25dad4d77b143caf75d26a27191ef5fde3dfe5c9444d329f5",
+   "labels_path": "harmonies/hwv430d_Grobschmied_Var5.harmonies.tsv",
+   "labels_sha256": "460e10b01d898a23b4a834e39a371de3ee692411b0ce791ed9cb88c3f3cab386"
+  },
+  {
+   "id": "liszt_pelerinage/160.01_Chapelle_de_Guillaume_Tell",
+   "split": "development",
+   "score_path": "MS3/160.01_Chapelle_de_Guillaume_Tell.mscx",
+   "score_sha256": "54027e444eda9fdf89d31d30dfe57870ce770513f5619fcce56cced4a4bf24a8",
+   "labels_path": "harmonies/160.01_Chapelle_de_Guillaume_Tell.harmonies.tsv",
+   "labels_sha256": "0d019ce29f0bde1d04147093ee2068c586310ec5149409d2beae5847ccf34917"
+  },
+  {
+   "id": "liszt_pelerinage/160.02_Au_Lac_de_Wallenstadt",
+   "split": "development",
+   "score_path": "MS3/160.02_Au_Lac_de_Wallenstadt.mscx",
+   "score_sha256": "4d7f4a34767974895c20f58f8ae4e60fa921713d39f5f635ec4565e2fe2599c9",
+   "labels_path": "harmonies/160.02_Au_Lac_de_Wallenstadt.harmonies.tsv",
+   "labels_sha256": "de95d508458536feef6d19302d35b63257b658d226d9c7ad1ad654849467275a"
+  },
+  {
+   "id": "liszt_pelerinage/160.03_Pastorale",
+   "split": "development",
+   "score_path": "MS3/160.03_Pastorale.mscx",
+   "score_sha256": "1aad73dd4c4cc45a003d5e465e2b6a072d3ec4b9bd38fbcacd0d3f991601c9df",
+   "labels_path": "harmonies/160.03_Pastorale.harmonies.tsv",
+   "labels_sha256": "3d939be3c6b7af9719699335610b305a0865db1b92ccfec03c8152f690bbd029"
+  },
+  {
+   "id": "liszt_pelerinage/160.04_Au_Bord_dUne_Source",
+   "split": "development",
+   "score_path": "MS3/160.04_Au_Bord_dUne_Source.mscx",
+   "score_sha256": "b85e252f1f06e8d982020113426fc40408872c74fc0e52e45065a9e2e383be92",
+   "labels_path": "harmonies/160.04_Au_Bord_dUne_Source.harmonies.tsv",
+   "labels_sha256": "ea187a54d8cb8a941cbfaa9088ccc218e24cbfadc9537300147471ea72688ed3"
+  },
+  {
+   "id": "liszt_pelerinage/160.05_Orage",
+   "split": "development",
+   "score_path": "MS3/160.05_Orage.mscx",
+   "score_sha256": "f156dd52cdb995aa100ef061ae4c1668093c0bd0a26bf2ee6d3b1e7fd12f9fa5",
+   "labels_path": "harmonies/160.05_Orage.harmonies.tsv",
+   "labels_sha256": "33dd20f6eed9a0cc52e81de30264714d40e617dc636930e560d608a79ea490ec"
+  },
+  {
+   "id": "liszt_pelerinage/160.06_Vallee_dObermann",
+   "split": "development",
+   "score_path": "MS3/160.06_Vallee_dObermann.mscx",
+   "score_sha256": "a4af16e04bb601ee1b943c4226f148e66dcbd5555540378008988748191ad414",
+   "labels_path": "harmonies/160.06_Vallee_dObermann.harmonies.tsv",
+   "labels_sha256": "5469057b2daf48693acd10a214f87087dc6d40ed10a2a53a81f7bdce785a5ff3"
+  },
+  {
+   "id": "liszt_pelerinage/160.07_Eglogue",
+   "split": "development",
+   "score_path": "MS3/160.07_Eglogue.mscx",
+   "score_sha256": "a6ebbeaf9a0a7ea86bc8c2527863700db4d7426e28d35d36c51853d944b674ff",
+   "labels_path": "harmonies/160.07_Eglogue.harmonies.tsv",
+   "labels_sha256": "dcd4f3202f9048b7b0bb94008679eb9bb39e05a63c2fa6fbde7c4fed1228eded"
+  },
+  {
+   "id": "liszt_pelerinage/160.08_Le_Mal_du_Pays_(Heimweh)",
+   "split": "development",
+   "score_path": "MS3/160.08_Le_Mal_du_Pays_(Heimweh).mscx",
+   "score_sha256": "00e10eff61c12eeb68dcdf50f8f06d55c7bf3e4ec29f14966750e48c66b0b951",
+   "labels_path": "harmonies/160.08_Le_Mal_du_Pays_(Heimweh).harmonies.tsv",
+   "labels_sha256": "f67bcb80228c07814e613ac89cb00cc7a5b2eeb2773379ef20b9cdf733e4952e"
+  },
+  {
+   "id": "liszt_pelerinage/160.09_Les_Cloches_de_Geneve_(Nocturne)",
+   "split": "development",
+   "score_path": "MS3/160.09_Les_Cloches_de_Geneve_(Nocturne).mscx",
+   "score_sha256": "52b67a744505005b7757d19877592074a9216435b24b2cf8b6bce1ae4f664686",
+   "labels_path": "harmonies/160.09_Les_Cloches_de_Geneve_(Nocturne).harmonies.tsv",
+   "labels_sha256": "7493519762f909029bcf2c2a53f6559af0f2b37517f6d223234b9efbad03a785"
+  },
+  {
+   "id": "liszt_pelerinage/161.01_Sposalizio",
+   "split": "development",
+   "score_path": "MS3/161.01_Sposalizio.mscx",
+   "score_sha256": "d363f9ea0e2c2cf656891521119e676aef748420107deb8199fa1c10729e278e",
+   "labels_path": "harmonies/161.01_Sposalizio.harmonies.tsv",
+   "labels_sha256": "3ad4d9d0177f1860cc05fc89055f35212cf772a81f905f9f831fc3e1fa729743"
+  },
+  {
+   "id": "liszt_pelerinage/161.02_Il_Pensieroso",
+   "split": "development",
+   "score_path": "MS3/161.02_Il_Pensieroso.mscx",
+   "score_sha256": "13bceb9e15349870f894fbac9730cf886b744f9e7e61c0e71c9a120e23cdcdac",
+   "labels_path": "harmonies/161.02_Il_Pensieroso.harmonies.tsv",
+   "labels_sha256": "335b314a0dee42493c71c359997944e0c30eaab43b81ef87c7619b3795a829e9"
+  },
+  {
+   "id": "liszt_pelerinage/161.03_Canzonetta_del_Salvator_Rosa",
+   "split": "development",
+   "score_path": "MS3/161.03_Canzonetta_del_Salvator_Rosa.mscx",
+   "score_sha256": "9161b5ee0a64ad1abe435840a64d78ee1003e1a22fe35e2a33ab1b3b273f791f",
+   "labels_path": "harmonies/161.03_Canzonetta_del_Salvator_Rosa.harmonies.tsv",
+   "labels_sha256": "43b8102fba8eb8465ab9c27f2fd4752d27ccd05652941b4be36987273c427cde"
+  },
+  {
+   "id": "liszt_pelerinage/161.04_Sonetto_47_del_Petrarca",
+   "split": "development",
+   "score_path": "MS3/161.04_Sonetto_47_del_Petrarca.mscx",
+   "score_sha256": "fa4e1c1ae36f96553d6b3839f747aa49c4ade16269b2bd36d59339155125fdd2",
+   "labels_path": "harmonies/161.04_Sonetto_47_del_Petrarca.harmonies.tsv",
+   "labels_sha256": "6e40c8877ac092cae870f7e1223c75ede734e44f61782f8df7099330c7aa6a55"
+  },
+  {
+   "id": "liszt_pelerinage/161.05_Sonetto_104_del_Petrarca",
+   "split": "development",
+   "score_path": "MS3/161.05_Sonetto_104_del_Petrarca.mscx",
+   "score_sha256": "9d4960f4b54291e27de1a84815255f63626971b33d25c1cba3931355afc45999",
+   "labels_path": "harmonies/161.05_Sonetto_104_del_Petrarca.harmonies.tsv",
+   "labels_sha256": "9c61b35c168f3e0e71a0b471fb452ca21bc15b886ec9c95dbeedeac3fc4d6bf7"
+  },
+  {
+   "id": "liszt_pelerinage/161.06_Sonetto_123_del_Petrarca",
+   "split": "development",
+   "score_path": "MS3/161.06_Sonetto_123_del_Petrarca.mscx",
+   "score_sha256": "38849cd7950edaeabbb4805dc76b26b7caa979e92b62f987e5a9878a4695a2d9",
+   "labels_path": "harmonies/161.06_Sonetto_123_del_Petrarca.harmonies.tsv",
+   "labels_sha256": "e88c30af21054e2d031988050091ea4d40780a7919e28bfe8aa58dfdd4b7de5d"
+  },
+  {
+   "id": "liszt_pelerinage/161.07_Apres_une_lecture_du_Dante",
+   "split": "development",
+   "score_path": "MS3/161.07_Apres_une_lecture_du_Dante.mscx",
+   "score_sha256": "ce0f8fc52e036293f53eee4541b11901a353c0da8e7c0b6c1e41a139c6e29679",
+   "labels_path": "harmonies/161.07_Apres_une_lecture_du_Dante.harmonies.tsv",
+   "labels_sha256": "1bc24af8f64ba06e097525960e2deca993651fae025f69d7d5863d5ade413140"
+  },
+  {
+   "id": "liszt_pelerinage/162.01_Gondoliera",
+   "split": "development",
+   "score_path": "MS3/162.01_Gondoliera.mscx",
+   "score_sha256": "6300caf8dd765bac3febb7134afcdee6d454a035b8fc8674ddca61428f661d3a",
+   "labels_path": "harmonies/162.01_Gondoliera.harmonies.tsv",
+   "labels_sha256": "289ce9deaeb7a302c5d343a9fee7f226514f481ccab27dbeca55c82fbb750e37"
+  },
+  {
+   "id": "liszt_pelerinage/162.02_Canzone",
+   "split": "development",
+   "score_path": "MS3/162.02_Canzone.mscx",
+   "score_sha256": "50dc8013b2d8218bf5345f3628f27304650885a96f31bfb0df3d40527b96e054",
+   "labels_path": "harmonies/162.02_Canzone.harmonies.tsv",
+   "labels_sha256": "ff61b23a0d888f08ad055aa398df5d6c847dfa0275d4affd2ab6102f1bc43a62"
+  },
+  {
+   "id": "liszt_pelerinage/162.03_Tarantella_da_Guillaume_Louis_Cottrau._Presto_e_canzone_napolitana",
+   "split": "development",
+   "score_path": "MS3/162.03_Tarantella_da_Guillaume_Louis_Cottrau._Presto_e_canzone_napolitana.mscx",
+   "score_sha256": "1d7a1d123bf9d9ae0eca4bd107c03c274598e97a081f73702e3f448cab4f95a0",
+   "labels_path": "harmonies/162.03_Tarantella_da_Guillaume_Louis_Cottrau._Presto_e_canzone_napolitana.harmonies.tsv",
+   "labels_sha256": "a7612adb315a62d057e32d908fe7180be61d96c75fb035713d50b965228f9659"
+  },
+  {
+   "id": "mozart_piano_sonatas/K279-1",
+   "split": "development",
+   "score_path": "MS3/K279-1.mscx",
+   "score_sha256": "4c62cf06d65cd76c5b600c1cb08da3c441d55a24046a8eef01af150737acf94f",
+   "labels_path": "harmonies/K279-1.harmonies.tsv",
+   "labels_sha256": "fe50912d969fb810f314805d4da335b027cdcbae146e0edad1a55528208cb5cd"
+  },
+  {
+   "id": "mozart_piano_sonatas/K279-2",
+   "split": "development",
+   "score_path": "MS3/K279-2.mscx",
+   "score_sha256": "effa41cfe00ecbc7c8ccbc702afffb8dd24124ae95e48109e97a8f6147a89de6",
+   "labels_path": "harmonies/K279-2.harmonies.tsv",
+   "labels_sha256": "9fbcd0723e1a96fdaadda8acd0579e39bbca6e4c4c8bae5bf64bab6fc507eed5"
+  },
+  {
+   "id": "mozart_piano_sonatas/K279-3",
+   "split": "development",
+   "score_path": "MS3/K279-3.mscx",
+   "score_sha256": "05dd442d07fb56e1fc4e20eff87d32225f28dc8e6568825ceb9ad6b4d6b4dd39",
+   "labels_path": "harmonies/K279-3.harmonies.tsv",
+   "labels_sha256": "b8c34dc0a42f332fb1fafc279dd225d4c9da94359c60187162cf30223657aac3"
+  },
+  {
+   "id": "mozart_piano_sonatas/K280-1",
+   "split": "development",
+   "score_path": "MS3/K280-1.mscx",
+   "score_sha256": "790e5df29776813f83dae41c837773191f75e491c6d6b7a9c53d68ab5965dadc",
+   "labels_path": "harmonies/K280-1.harmonies.tsv",
+   "labels_sha256": "d5d2d346bf5ef23090306dc47bf091964ddf8d5fb492857181d93439dfb82622"
+  },
+  {
+   "id": "mozart_piano_sonatas/K280-2",
+   "split": "development",
+   "score_path": "MS3/K280-2.mscx",
+   "score_sha256": "7bd4cd2fa97faea24b5cc318e54759408456b612bdf8d9e58e17bfa56258d7ea",
+   "labels_path": "harmonies/K280-2.harmonies.tsv",
+   "labels_sha256": "2d696ccd9c342ffc8740c4297be96870fa99d25b70db597643974ff07253c936"
+  },
+  {
+   "id": "mozart_piano_sonatas/K280-3",
+   "split": "development",
+   "score_path": "MS3/K280-3.mscx",
+   "score_sha256": "a234fd5aa4aeab65266514eb835d4f27568f5d94dbc09908c6e4188281616bcf",
+   "labels_path": "harmonies/K280-3.harmonies.tsv",
+   "labels_sha256": "116b5183f89956bb3569578ab62d1386fc9fd94807375a3d34071617f381b16a"
+  },
+  {
+   "id": "mozart_piano_sonatas/K281-1",
+   "split": "development",
+   "score_path": "MS3/K281-1.mscx",
+   "score_sha256": "525b66ab51b43613d2509cdfa97401ed10b76c3274b13f936bb4608ae99a66fc",
+   "labels_path": "harmonies/K281-1.harmonies.tsv",
+   "labels_sha256": "a0b6710e62034ca07c4ae47d46510186510fc5849bbf77ad868dd003f5759211"
+  },
+  {
+   "id": "mozart_piano_sonatas/K281-2",
+   "split": "development",
+   "score_path": "MS3/K281-2.mscx",
+   "score_sha256": "bd84b4184e2b991a6f5f16cbbe8a96bcd84a1248a24977c6843f1c6f5403f8bd",
+   "labels_path": "harmonies/K281-2.harmonies.tsv",
+   "labels_sha256": "e42314f16dbb6e7f7faefd385ec40eb12e027437bac78965447c8ad0e902c690"
+  },
+  {
+   "id": "mozart_piano_sonatas/K281-3",
+   "split": "development",
+   "score_path": "MS3/K281-3.mscx",
+   "score_sha256": "22e5ff157f82b7372a8f6a8388dfd2698c95139ab410ea4afedfe7fb00e678a9",
+   "labels_path": "harmonies/K281-3.harmonies.tsv",
+   "labels_sha256": "ae4a36ef023db9b254da00d58092778096017446560222fccd7bb28a9ecff856"
+  },
+  {
+   "id": "mozart_piano_sonatas/K282-1",
+   "split": "development",
+   "score_path": "MS3/K282-1.mscx",
+   "score_sha256": "ae92dc6582d2f0e1de3b620f9952e02d57d4b6602935805363e5995ef30043c2",
+   "labels_path": "harmonies/K282-1.harmonies.tsv",
+   "labels_sha256": "4a3797c2635c202715137c9a1030aa3be21e316221a57603b061872c0112278c"
+  },
+  {
+   "id": "mozart_piano_sonatas/K282-2",
+   "split": "development",
+   "score_path": "MS3/K282-2.mscx",
+   "score_sha256": "db3a3719165a2b82b63f5ac1c11cd867da81e6e8f3c5ee384569e653ce8df53f",
+   "labels_path": "harmonies/K282-2.harmonies.tsv",
+   "labels_sha256": "1eabd7789ae577a9e2f5728948ba683ac1e0af232341c02d23c871c5abc53bae"
+  },
+  {
+   "id": "mozart_piano_sonatas/K282-3",
+   "split": "development",
+   "score_path": "MS3/K282-3.mscx",
+   "score_sha256": "c88cd42026fff207c96aa6ee3154d88aa9b1e439a135494c119120fa969a711f",
+   "labels_path": "harmonies/K282-3.harmonies.tsv",
+   "labels_sha256": "799a8859e0ee526b5d49cbbf5d85fbf5e5c7403ac3940e7c7a983dc3e02ee5fe"
+  },
+  {
+   "id": "mozart_piano_sonatas/K283-1",
+   "split": "development",
+   "score_path": "MS3/K283-1.mscx",
+   "score_sha256": "53f22c67bd08a94b4a8f5b838ae71ca5b071553682de6fe83a98d2fb93f53f5e",
+   "labels_path": "harmonies/K283-1.harmonies.tsv",
+   "labels_sha256": "83026eca3a662995d2eb342a5f05fd8efec9f565e87b775b78a6ff6e09149ef7"
+  },
+  {
+   "id": "mozart_piano_sonatas/K283-2",
+   "split": "development",
+   "score_path": "MS3/K283-2.mscx",
+   "score_sha256": "1b316a64e5bda2999a661e3d024a8a3a58584d1f5488ed60d6efb5dfd2646e65",
+   "labels_path": "harmonies/K283-2.harmonies.tsv",
+   "labels_sha256": "b4e4a45fe6524125051d1cbfd4203bf9194c5ac523b8ec843a6a442c3b00fa15"
+  },
+  {
+   "id": "mozart_piano_sonatas/K283-3",
+   "split": "development",
+   "score_path": "MS3/K283-3.mscx",
+   "score_sha256": "bf427498316a0d19e20a1b49a074a625eaf718c308f98008cd8ddde0c9c515bc",
+   "labels_path": "harmonies/K283-3.harmonies.tsv",
+   "labels_sha256": "da8bb53d2650706b4c03b95fecd2440bb4d833b335203ea67e406a46dafa843e"
+  },
+  {
+   "id": "mozart_piano_sonatas/K284-1",
+   "split": "development",
+   "score_path": "MS3/K284-1.mscx",
+   "score_sha256": "3bf45125e04d29ca52b0bc444ca409e067c6766b04890f3687833f6a54c70957",
+   "labels_path": "harmonies/K284-1.harmonies.tsv",
+   "labels_sha256": "1f00b421ba827e02aafa067f977572b80db48d2def7b374a1a59e4c10d66dac6"
+  },
+  {
+   "id": "mozart_piano_sonatas/K284-2",
+   "split": "development",
+   "score_path": "MS3/K284-2.mscx",
+   "score_sha256": "4e150184ca804a7b0c7da27592e3cac68ab63806b63749feb158bddacf21b330",
+   "labels_path": "harmonies/K284-2.harmonies.tsv",
+   "labels_sha256": "1794d2615377714be2e32ef418799f63e50d708ed7ebebc2a3c3cc82759b5c27"
+  },
+  {
+   "id": "mozart_piano_sonatas/K284-3",
+   "split": "development",
+   "score_path": "MS3/K284-3.mscx",
+   "score_sha256": "35cd6937d5391c8436227b177df946bb99bd8c2ec93409edf4ed62fb18625d82",
+   "labels_path": "harmonies/K284-3.harmonies.tsv",
+   "labels_sha256": "4a136db94c7672e1c6eca78c0fa3b3ab5753345f02307177704d5adc8d539a70"
+  },
+  {
+   "id": "mozart_piano_sonatas/K309-1",
+   "split": "development",
+   "score_path": "MS3/K309-1.mscx",
+   "score_sha256": "a8f73a60aa4ef59ab34e86cedd88139f71c2ed42eb43ab97ab39f04d0b2b743b",
+   "labels_path": "harmonies/K309-1.harmonies.tsv",
+   "labels_sha256": "9519668b2015cd1e1099c56dfde65745d08db1a0ac15788a7e876b21720f293f"
+  },
+  {
+   "id": "mozart_piano_sonatas/K309-2",
+   "split": "development",
+   "score_path": "MS3/K309-2.mscx",
+   "score_sha256": "cd38460283d7578a6ae34cd4bde55cc8d3ca3c4240ed5ee86336f4e756fcf707",
+   "labels_path": "harmonies/K309-2.harmonies.tsv",
+   "labels_sha256": "70d0c3695b92f625e90691362d09559b0e4c4edab35f8053f7aea7c45f5a519c"
+  },
+  {
+   "id": "mozart_piano_sonatas/K309-3",
+   "split": "development",
+   "score_path": "MS3/K309-3.mscx",
+   "score_sha256": "a196e0b2c0a1a4ccef5d5bc30d29ce3295355aae1254809667339635030474c7",
+   "labels_path": "harmonies/K309-3.harmonies.tsv",
+   "labels_sha256": "10c5921cd2e80d822ef115a5052a1454057b288b71f252355eaaff60acbebc25"
+  },
+  {
+   "id": "mozart_piano_sonatas/K310-1",
+   "split": "development",
+   "score_path": "MS3/K310-1.mscx",
+   "score_sha256": "c56119e3d702b1921ae20e73eae583380647eb94ed74c03a42e4c3d34b83a24a",
+   "labels_path": "harmonies/K310-1.harmonies.tsv",
+   "labels_sha256": "7ce85f8fb8a2ae63a2d313eee89758f4bcfaad80868c0061861a934eed6bae1a"
+  },
+  {
+   "id": "mozart_piano_sonatas/K310-2",
+   "split": "development",
+   "score_path": "MS3/K310-2.mscx",
+   "score_sha256": "6821473d685f2d034187e967e0eb9896e1a83e895ebdc79aec918b3da735a878",
+   "labels_path": "harmonies/K310-2.harmonies.tsv",
+   "labels_sha256": "a1e08a5cd06d9f654ca4ecb2cfb9d1582e6979f5b2fcee20c9d7daf929adfc3e"
+  },
+  {
+   "id": "mozart_piano_sonatas/K310-3",
+   "split": "development",
+   "score_path": "MS3/K310-3.mscx",
+   "score_sha256": "b670f02222e9fd8ea1fd7709f387f347a5864973b9dfbdbdd3af9923c9c12494",
+   "labels_path": "harmonies/K310-3.harmonies.tsv",
+   "labels_sha256": "775aaadefe86e331a579e56bba81b468c63ae4d9abc4cb2574f6a078859730e5"
+  },
+  {
+   "id": "mozart_piano_sonatas/K311-1",
+   "split": "development",
+   "score_path": "MS3/K311-1.mscx",
+   "score_sha256": "20d13012e2d0e6e54410c28d93fb5fc1effa0811a17acb93048495be82fd2b72",
+   "labels_path": "harmonies/K311-1.harmonies.tsv",
+   "labels_sha256": "8ff319ae55ab6e19851201a7266b40efa31af141b0bc9376d900e8209283af33"
+  },
+  {
+   "id": "mozart_piano_sonatas/K311-2",
+   "split": "development",
+   "score_path": "MS3/K311-2.mscx",
+   "score_sha256": "b3ddc0da6fbf4ba1ba342a9da42ff60353f94f560cb64fd5c2166c396df501fb",
+   "labels_path": "harmonies/K311-2.harmonies.tsv",
+   "labels_sha256": "1c0903e5fd6c7d0488ee4409ab329576dcb914216af267f8db03efb47aa89fba"
+  },
+  {
+   "id": "mozart_piano_sonatas/K311-3",
+   "split": "development",
+   "score_path": "MS3/K311-3.mscx",
+   "score_sha256": "630c19b67083ba4b899915c344f7922f8ed621701ab949c7b470dfdcb3e88493",
+   "labels_path": "harmonies/K311-3.harmonies.tsv",
+   "labels_sha256": "3b7f449392745aefb657505927199954fb7bf073692ffe8a0f78636c0a316149"
+  },
+  {
+   "id": "mozart_piano_sonatas/K330-1",
+   "split": "development",
+   "score_path": "MS3/K330-1.mscx",
+   "score_sha256": "35f1d9d6f2e2b44d120afe04e84e0aedb460dc203fe19e8ac7ee7d56cf67f666",
+   "labels_path": "harmonies/K330-1.harmonies.tsv",
+   "labels_sha256": "4788f97ed8d7a705b59fc16f185e086444fde83520b9e338c4aa2ee10b0f5b35"
+  },
+  {
+   "id": "mozart_piano_sonatas/K330-2",
+   "split": "development",
+   "score_path": "MS3/K330-2.mscx",
+   "score_sha256": "3b23e8e4d92bd761edc0975b4dcbe1dc7373c0c56cf7f3c2a80275270e7482bf",
+   "labels_path": "harmonies/K330-2.harmonies.tsv",
+   "labels_sha256": "65860153cf039f8a07f5d0fa899558c2b5215fa5b9617443d92e66ae7277c053"
+  },
+  {
+   "id": "mozart_piano_sonatas/K330-3",
+   "split": "development",
+   "score_path": "MS3/K330-3.mscx",
+   "score_sha256": "c1430afea2a7541a0debde0f347a6b4a08aac2cbfc7c552208e208504db80dee",
+   "labels_path": "harmonies/K330-3.harmonies.tsv",
+   "labels_sha256": "9ff210bf1c59faf46effe394187c6ac86d22e0d20c10752e0fb4e6640e3f2498"
+  },
+  {
+   "id": "mozart_piano_sonatas/K331-1",
+   "split": "development",
+   "score_path": "MS3/K331-1.mscx",
+   "score_sha256": "9fcd0d320edc61a508d913792d9ed17d820806f8997686ea95ba96d0c12a103a",
+   "labels_path": "harmonies/K331-1.harmonies.tsv",
+   "labels_sha256": "27266f7206feac651874f998f4fd4ed3d9719c6c2c7ada74b6c3bbf154916c29"
+  },
+  {
+   "id": "mozart_piano_sonatas/K331-2",
+   "split": "development",
+   "score_path": "MS3/K331-2.mscx",
+   "score_sha256": "f21f5344ec1e8350bb9eff410b4e1470b7c34c583a0703b2af8bfa6f9e934024",
+   "labels_path": "harmonies/K331-2.harmonies.tsv",
+   "labels_sha256": "83b2729ae706feff8636da4db7a2a8139cb70ebea2295511b6676538b51728f3"
+  },
+  {
+   "id": "mozart_piano_sonatas/K331-3",
+   "split": "development",
+   "score_path": "MS3/K331-3.mscx",
+   "score_sha256": "384c42371b83277c4ccea937d24b094b2e988dcad8d78297e46c5429093e459b",
+   "labels_path": "harmonies/K331-3.harmonies.tsv",
+   "labels_sha256": "54ba2ae7d6509f58abd45389858db338bd161d76532188751a953e1669b739c3"
+  },
+  {
+   "id": "mozart_piano_sonatas/K332-1",
+   "split": "development",
+   "score_path": "MS3/K332-1.mscx",
+   "score_sha256": "1f5094ea083c2edc64fa309981016d38c900280bd42e4e0c17cc441e6e8cb686",
+   "labels_path": "harmonies/K332-1.harmonies.tsv",
+   "labels_sha256": "d0ff65a67ad5ecaab7464c7de03a63d05cc4e6a83e57495bc9600fa84793c9cb"
+  },
+  {
+   "id": "mozart_piano_sonatas/K332-2",
+   "split": "development",
+   "score_path": "MS3/K332-2.mscx",
+   "score_sha256": "335c8ee334f0d4b75b9c3626aa5fbdebbf6e3a46ff7c4b9bad29751a48c1172c",
+   "labels_path": "harmonies/K332-2.harmonies.tsv",
+   "labels_sha256": "df385e2e87ce4a8f2ee7cf8dcf5a8517a8d2a201b8292e72f2a1c7476e6c8baf"
+  },
+  {
+   "id": "mozart_piano_sonatas/K332-3",
+   "split": "development",
+   "score_path": "MS3/K332-3.mscx",
+   "score_sha256": "3888cc3225fcb7d59472b71b994738526fafc3f3a99240a7924d85ca6070a17a",
+   "labels_path": "harmonies/K332-3.harmonies.tsv",
+   "labels_sha256": "3220b92660ac8659d26ec2be178d27504ef13cca9c3acfaf14da7399e1f6dcfa"
+  },
+  {
+   "id": "mozart_piano_sonatas/K333-1",
+   "split": "development",
+   "score_path": "MS3/K333-1.mscx",
+   "score_sha256": "2822921745818df3d3194215b33ea0a46c72756a6468426ed22f575a056839f2",
+   "labels_path": "harmonies/K333-1.harmonies.tsv",
+   "labels_sha256": "7fe4cb22f2e3c70f4e93982221be311f538d3bfe518329d1aab25e8252929114"
+  },
+  {
+   "id": "mozart_piano_sonatas/K333-2",
+   "split": "development",
+   "score_path": "MS3/K333-2.mscx",
+   "score_sha256": "55a6a66e6df2494000227cd89e23d3b4aa5f9ae7ed19ceb3129e016121c412d3",
+   "labels_path": "harmonies/K333-2.harmonies.tsv",
+   "labels_sha256": "8e3f45a11e8c11578de85f0bdb4d21002d8be08f376b18be28c86d98a45e713a"
+  },
+  {
+   "id": "mozart_piano_sonatas/K333-3",
+   "split": "development",
+   "score_path": "MS3/K333-3.mscx",
+   "score_sha256": "e7915503d7d8755c92cfa8ab18a62df897763de280c7ddf93fb4402ec95a125b",
+   "labels_path": "harmonies/K333-3.harmonies.tsv",
+   "labels_sha256": "6889e4a29440e5abab13c6dad8e270bfcae09c8dbe0c1564c18ee4d7e8dd2bf3"
+  },
+  {
+   "id": "mozart_piano_sonatas/K457-1",
+   "split": "development",
+   "score_path": "MS3/K457-1.mscx",
+   "score_sha256": "dffdf5f163d725a1bcc2900f350a4b6c94edcd9781be9b394fd91c9deec17b25",
+   "labels_path": "harmonies/K457-1.harmonies.tsv",
+   "labels_sha256": "347fa8278e003cede4ed3adbbb315ed30d1e8eebf845ff3cc0a1afcc2a3c9010"
+  },
+  {
+   "id": "mozart_piano_sonatas/K457-2",
+   "split": "development",
+   "score_path": "MS3/K457-2.mscx",
+   "score_sha256": "91dab72b44d16c1122dd6f76e5006e3e4713cbb10980fbb052e20eb31a5861ba",
+   "labels_path": "harmonies/K457-2.harmonies.tsv",
+   "labels_sha256": "4a7ce4bc53d4af6043a7270201c2b073cca4145e0aadc8c5be678940cbed948b"
+  },
+  {
+   "id": "mozart_piano_sonatas/K457-3",
+   "split": "development",
+   "score_path": "MS3/K457-3.mscx",
+   "score_sha256": "20e4034ac053f0b4448bf3212e87db387cd2c29ebb1cce2084d809967d916056",
+   "labels_path": "harmonies/K457-3.harmonies.tsv",
+   "labels_sha256": "e2d397977447976864388f8e226b019d0ca0ec673e9aad22ab3d3dc79faf5b6d"
+  },
+  {
+   "id": "mozart_piano_sonatas/K533-1",
+   "split": "development",
+   "score_path": "MS3/K533-1.mscx",
+   "score_sha256": "79a414b6506efc2a8237bc5c59111856f348051ecc0c1cda5ee25fadc85060bc",
+   "labels_path": "harmonies/K533-1.harmonies.tsv",
+   "labels_sha256": "6b637e5ea48440b399b8fbe5ab36414580528d390db9451a21ccbeb40a3f65ea"
+  },
+  {
+   "id": "mozart_piano_sonatas/K533-2",
+   "split": "development",
+   "score_path": "MS3/K533-2.mscx",
+   "score_sha256": "63df639b9575f6210b96894ad0126385a3c87876e8627210899319e37fee53b5",
+   "labels_path": "harmonies/K533-2.harmonies.tsv",
+   "labels_sha256": "c9fd70dcd8c5ce5ce978040a104f7475e331b330751d664f6d33aac914e5b647"
+  },
+  {
+   "id": "mozart_piano_sonatas/K533-3",
+   "split": "development",
+   "score_path": "MS3/K533-3.mscx",
+   "score_sha256": "a00c16e9c710b247162b0a5fa861ba347b800b798b9fefddc12835fd5a626ee4",
+   "labels_path": "harmonies/K533-3.harmonies.tsv",
+   "labels_sha256": "3823f01b8309b5802aaa648d2027fcec2c3309b89e18ab2a48c9956dcc2f2493"
+  },
+  {
+   "id": "mozart_piano_sonatas/K545-1",
+   "split": "development",
+   "score_path": "MS3/K545-1.mscx",
+   "score_sha256": "1d54af691e2b24be8f977b048d7417ff2abc79b69bdd484de82a85f4dcf33654",
+   "labels_path": "harmonies/K545-1.harmonies.tsv",
+   "labels_sha256": "1dc046fcc155b80ca11aa90d0c27ae6cf8b4fb06814eb81aa1407975300d2706"
+  },
+  {
+   "id": "mozart_piano_sonatas/K545-2",
+   "split": "development",
+   "score_path": "MS3/K545-2.mscx",
+   "score_sha256": "0b338f6d602592d59a57e230006fb4d803924b0680c25a659ed3da0eff1c4d93",
+   "labels_path": "harmonies/K545-2.harmonies.tsv",
+   "labels_sha256": "bb91a77a4213faa8387995e87081ed1d0769ad47dda922a24b83b1e93621f8e5"
+  },
+  {
+   "id": "mozart_piano_sonatas/K545-3",
+   "split": "development",
+   "score_path": "MS3/K545-3.mscx",
+   "score_sha256": "aefbec14cfec48975604a6495cce9d8d85c58ca40855b6f0ebfb649f3d761af2",
+   "labels_path": "harmonies/K545-3.harmonies.tsv",
+   "labels_sha256": "73ca26a19042b55113f9d47d4b3b57001d5edbc55ac9e3323c71d4b6ff38a039"
+  },
+  {
+   "id": "mozart_piano_sonatas/K570-1",
+   "split": "development",
+   "score_path": "MS3/K570-1.mscx",
+   "score_sha256": "326fecaedf12ebe933bb14b13aef62bd33127cf5df9f7946bb4d4af9bd0443a8",
+   "labels_path": "harmonies/K570-1.harmonies.tsv",
+   "labels_sha256": "02e1258d2c900dda09d882126b8cfd48394680e8d930e56878663b99a26db6d4"
+  },
+  {
+   "id": "mozart_piano_sonatas/K570-2",
+   "split": "development",
+   "score_path": "MS3/K570-2.mscx",
+   "score_sha256": "486c340a244ddf946eed6cca4ad87454b5627c303bb1eaba189f8e7aa6a072b8",
+   "labels_path": "harmonies/K570-2.harmonies.tsv",
+   "labels_sha256": "0a7be114d02abeb12e80b79795fb488218a5dc73eeba67a90f94c9b9f007486f"
+  },
+  {
+   "id": "mozart_piano_sonatas/K570-3",
+   "split": "development",
+   "score_path": "MS3/K570-3.mscx",
+   "score_sha256": "592dbadf4598c7f0d0032d87a563b1c96e267b7afb6c48419352b9b8f1d0c1af",
+   "labels_path": "harmonies/K570-3.harmonies.tsv",
+   "labels_sha256": "4dc16ab70213f24e6e3d984c36ccd22fa44f055157543cb7b6efb81dab913553"
+  },
+  {
+   "id": "mozart_piano_sonatas/K576-1",
+   "split": "development",
+   "score_path": "MS3/K576-1.mscx",
+   "score_sha256": "02344e831b8ffb5242b89448fe26177a87dab4da645df2cffd6b558f67f9ecd5",
+   "labels_path": "harmonies/K576-1.harmonies.tsv",
+   "labels_sha256": "d2fcf2b1608590daeb2fc83fa300b1943c1008a6cd22b2e5064c4aa562a7c0ca"
+  },
+  {
+   "id": "mozart_piano_sonatas/K576-2",
+   "split": "development",
+   "score_path": "MS3/K576-2.mscx",
+   "score_sha256": "d3c2dd74144b01a56749f48cf2934326ac0907bb636b4c29964d2dc89c006f20",
+   "labels_path": "harmonies/K576-2.harmonies.tsv",
+   "labels_sha256": "fe8bff2e740975bebc8cef624226b332c01992f78079ab1a4630fc7f76879fc2"
+  },
+  {
+   "id": "mozart_piano_sonatas/K576-3",
+   "split": "development",
+   "score_path": "MS3/K576-3.mscx",
+   "score_sha256": "a981d2c47bb2c06a59eb470d0831366c8d9bd167df281e27a70e5cbc08b6e869",
+   "labels_path": "harmonies/K576-3.harmonies.tsv",
+   "labels_sha256": "40d8b228f9c05336f75d23746046f07ad1834945e4b9bcf4fadf799c5608910d"
+  },
+  {
+   "id": "medtner_tales/op08n01",
+   "split": "holdout",
+   "score_path": "MS3/op08n01.mscx",
+   "score_sha256": "94294ccfbc414ef3d675d1556fc63dc8826a0a4c91f82a958d32c9f316a15406",
+   "labels_path": "harmonies/op08n01.harmonies.tsv",
+   "labels_sha256": "b2371ce8cb3c7eb3b8eb31c6bdc46d4bd797bcd1514ddd2a7eb707d161a8d30e"
+  },
+  {
+   "id": "medtner_tales/op14n01",
+   "split": "holdout",
+   "score_path": "MS3/op14n01.mscx",
+   "score_sha256": "c344d9ee5ab36766168af7a0381693c5c1bb3249d9bf9b5debdd706cc928bb2b",
+   "labels_path": "harmonies/op14n01.harmonies.tsv",
+   "labels_sha256": "5adf1824ceafd283b3ed6b1593ebccc06eda38b48d35bb73ba37436e0b3fc0db"
+  },
+  {
+   "id": "medtner_tales/op26n01",
+   "split": "holdout",
+   "score_path": "MS3/op26n01.mscx",
+   "score_sha256": "5c1514755ae4f5be1d0babc1dd8c0abd04ccae8571f067c25fcf03fbc74306f3",
+   "labels_path": "harmonies/op26n01.harmonies.tsv",
+   "labels_sha256": "e7827ac59345c3b70fc5736811134e72442a5b7f3df8958f851c8ebfd0282fbc"
+  },
+  {
+   "id": "medtner_tales/op26n02",
+   "split": "holdout",
+   "score_path": "MS3/op26n02.mscx",
+   "score_sha256": "5b5a90155ac4b1cb0b9e475bd741dc69c8bb9aec8a49fe4a11b2ab6ee944cf1c",
+   "labels_path": "harmonies/op26n02.harmonies.tsv",
+   "labels_sha256": "b62f020114b1b3a4057bac5a1f11d13ae14725e24355106b8c8018b91cfd8b86"
+  },
+  {
+   "id": "medtner_tales/op26n03",
+   "split": "holdout",
+   "score_path": "MS3/op26n03.mscx",
+   "score_sha256": "427e54b4152fda709fb6fa64dce5e35d1e2bdd81a16ee91d5d5c6336516deefb",
+   "labels_path": "harmonies/op26n03.harmonies.tsv",
+   "labels_sha256": "a301119e86684b30d235e8bef3b347536e41519caf5dd62a8e83a6dbced03446"
+  },
+  {
+   "id": "medtner_tales/op26n04",
+   "split": "holdout",
+   "score_path": "MS3/op26n04.mscx",
+   "score_sha256": "e002140678c0e25dc2ebd63f70f60d9b9253f0ea6c391e7a0cfb65ef45dba3fe",
+   "labels_path": "harmonies/op26n04.harmonies.tsv",
+   "labels_sha256": "b4a29a215907cb7d77e987a88e36a856ae0562276a2d4d9147bf8cdd45f60308"
+  },
+  {
+   "id": "medtner_tales/op34n01",
+   "split": "holdout",
+   "score_path": "MS3/op34n01.mscx",
+   "score_sha256": "069937deee9fcc275095eaab7880004bff891d763f0ba3b4932515f0d8273a84",
+   "labels_path": "harmonies/op34n01.harmonies.tsv",
+   "labels_sha256": "2220734950a33d114be8d78374927440f26a7bccc50002c0fae592f6064127fc"
+  },
+  {
+   "id": "medtner_tales/op34n02",
+   "split": "holdout",
+   "score_path": "MS3/op34n02.mscx",
+   "score_sha256": "8dd006025448fa2fb207d4453ad16b97770422d30f59c7ec8146b3ebf2167942",
+   "labels_path": "harmonies/op34n02.harmonies.tsv",
+   "labels_sha256": "568da4d567f41cf95b5c3bfb19f4908f57f8e356139426be11b2ea75d918666e"
+  },
+  {
+   "id": "medtner_tales/op34n03",
+   "split": "holdout",
+   "score_path": "MS3/op34n03.mscx",
+   "score_sha256": "91d8785bc6eb9da943dd4be22e70ed0805ec1cc3f485e4912868da5f2e013c33",
+   "labels_path": "harmonies/op34n03.harmonies.tsv",
+   "labels_sha256": "0089b673d29bc3680444baee08d43fd1e70e526ce728f8d873eaa4c4189b6533"
+  },
+  {
+   "id": "medtner_tales/op34n04",
+   "split": "holdout",
+   "score_path": "MS3/op34n04.mscx",
+   "score_sha256": "45b9f5c44c93a2dd0cb7061559e49382487d27ea3059816c536a8e39c7ab46e7",
+   "labels_path": "harmonies/op34n04.harmonies.tsv",
+   "labels_sha256": "e1377634de61074420470797d12acce64c88a68e6bbc8736f90e399694e65a7d"
+  },
+  {
+   "id": "medtner_tales/op35n01",
+   "split": "holdout",
+   "score_path": "MS3/op35n01.mscx",
+   "score_sha256": "2f4b3a8816b245f91eaafc6e52b292c23366b495c1d55c24b1ba47c095a751f2",
+   "labels_path": "harmonies/op35n01.harmonies.tsv",
+   "labels_sha256": "c265b38887c85d0ddf3bc6406ce668df7ed9e92f2f76c87596fe46a16e09059b"
+  },
+  {
+   "id": "medtner_tales/op35n02",
+   "split": "holdout",
+   "score_path": "MS3/op35n02.mscx",
+   "score_sha256": "4d7e3244e18ab359488b41b381758041afacb716b5cd85496de53d943f8f5981",
+   "labels_path": "harmonies/op35n02.harmonies.tsv",
+   "labels_sha256": "942ebc67c8481cfbdb80090fe43a8f8bc5eae7781f663eaa8e2844c370e913d4"
+  },
+  {
+   "id": "medtner_tales/op35n03",
+   "split": "holdout",
+   "score_path": "MS3/op35n03.mscx",
+   "score_sha256": "6f8365b4691e66a710d3e6602be976c77d1d5204dc8e3298044d83e1de8a3453",
+   "labels_path": "harmonies/op35n03.harmonies.tsv",
+   "labels_sha256": "41424cabf4e01acc9fc08527a72fbeb201082963a174b703deb36a21cb54da9a"
+  },
+  {
+   "id": "medtner_tales/op35n04",
+   "split": "holdout",
+   "score_path": "MS3/op35n04.mscx",
+   "score_sha256": "f9bcab191d3199e4a9b69cf583079f9a73bffcbe3f1599b3041c06c94c64e65a",
+   "labels_path": "harmonies/op35n04.harmonies.tsv",
+   "labels_sha256": "f3d1a3ea234fb17bf604f6be55f7431337d2021fbf46635839928be506488763"
+  },
+  {
+   "id": "medtner_tales/op42n01",
+   "split": "holdout",
+   "score_path": "MS3/op42n01.mscx",
+   "score_sha256": "d12a5ee1b67026eddf0d3e207531f3ff2eec5a64bbe217ed3d54c918e73fc7d6",
+   "labels_path": "harmonies/op42n01.harmonies.tsv",
+   "labels_sha256": "a42cefb3f102d70676c549bf24df096ba2fa59d9b91ceb11253c563dbc958151"
+  },
+  {
+   "id": "medtner_tales/op42n02",
+   "split": "holdout",
+   "score_path": "MS3/op42n02.mscx",
+   "score_sha256": "4313216b8a272afcf264d3bf654bfa862ee2ff82ecc9cb721ed817bd8f0e4173",
+   "labels_path": "harmonies/op42n02.harmonies.tsv",
+   "labels_sha256": "792223ad1ff0335e68b491f9bd9635b8b571ee0124c635970f2030d4994e06cf"
+  },
+  {
+   "id": "medtner_tales/op42n03",
+   "split": "holdout",
+   "score_path": "MS3/op42n03.mscx",
+   "score_sha256": "0d700bf447a9e2fd0e4922114d34367d000c65d68bb5069ce9928a85cb8fdf50",
+   "labels_path": "harmonies/op42n03.harmonies.tsv",
+   "labels_sha256": "018ef6c9ff8670247b82a998cfd4d425df042de65739717d776d207db6d0c417"
+  },
+  {
+   "id": "medtner_tales/op48n01",
+   "split": "holdout",
+   "score_path": "MS3/op48n01.mscx",
+   "score_sha256": "68c45b17c3d1b17eebcfbd0f0d29a7dfee11d4710912514a4dee551e1938fc95",
+   "labels_path": "harmonies/op48n01.harmonies.tsv",
+   "labels_sha256": "3793aedb41743ee8326d279a2df7319ea3472843028ce4fee9f0951c319f68c4"
+  },
+  {
+   "id": "medtner_tales/op48n02",
+   "split": "holdout",
+   "score_path": "MS3/op48n02.mscx",
+   "score_sha256": "ffdb031b27f7d95d6c4581684e69e30d0bf7951be099ddfb38fae23830043583",
+   "labels_path": "harmonies/op48n02.harmonies.tsv",
+   "labels_sha256": "ef44ece733949368f8b16f0c5e77437e63dd1b682cc9df386e4bda83dc0b5daf"
+  },
+  {
+   "id": "wf_bach_sonatas/F001_n08a",
+   "split": "holdout",
+   "score_path": "MS3/F001_n08a.mscx",
+   "score_sha256": "27fc1f4903624adfba7f21c1eb09cad82a0d67bffbdd12c948f30f5201048abf",
+   "labels_path": "harmonies/F001_n08a.harmonies.tsv",
+   "labels_sha256": "2dc361f2d860c3aaa6a56552dfa19b76c221184d77a615ca04e57d702a1fa646"
+  },
+  {
+   "id": "wf_bach_sonatas/F001_n08b",
+   "split": "holdout",
+   "score_path": "MS3/F001_n08b.mscx",
+   "score_sha256": "17d648d072386edd33e56fa6f4dedea179751546f2568b7798bca976601f6a69",
+   "labels_path": "harmonies/F001_n08b.harmonies.tsv",
+   "labels_sha256": "2e81b6165fe8a9931651ddb370577478d424efd53224ada52220712d71807d61"
+  },
+  {
+   "id": "wf_bach_sonatas/F001_n08c",
+   "split": "holdout",
+   "score_path": "MS3/F001_n08c.mscx",
+   "score_sha256": "c7f96b96a5be270d99985f970b8e5c7c7c85a0fae23991db428a00f8f8a585cc",
+   "labels_path": "harmonies/F001_n08c.harmonies.tsv",
+   "labels_sha256": "e9d21d33fa7ac486112dd1986d0edf188a38f1b3bd6f47a6c3cc3c6798aa91a6"
+  },
+  {
+   "id": "wf_bach_sonatas/F002_n07a",
+   "split": "holdout",
+   "score_path": "MS3/F002_n07a.mscx",
+   "score_sha256": "8bc245b9e09336a162cca70ae803f4c875a0deb0e854ca717bc1079ff8b21f55",
+   "labels_path": "harmonies/F002_n07a.harmonies.tsv",
+   "labels_sha256": "1b04c3c5f37e5a10c9a3d8c5f5ea2b44b61e3ef580cf75a8254f891a8a43a3ba"
+  },
+  {
+   "id": "wf_bach_sonatas/F002_n07b",
+   "split": "holdout",
+   "score_path": "MS3/F002_n07b.mscx",
+   "score_sha256": "ec026c6ef1ee86e5dc039150a8cbe323bf7b9e1fbf38dbb7f15b1c033bfe29e2",
+   "labels_path": "harmonies/F002_n07b.harmonies.tsv",
+   "labels_sha256": "4a5dff25ec07c9f5d91a027dc6fd45c9ee3bf78cd56ab0c48776a94fc06f714b"
+  },
+  {
+   "id": "wf_bach_sonatas/F002_n07c",
+   "split": "holdout",
+   "score_path": "MS3/F002_n07c.mscx",
+   "score_sha256": "c21393b0bfb405d08d9c390dbbaadd4b11182b168d68330e700cd0709551cad1",
+   "labels_path": "harmonies/F002_n07c.harmonies.tsv",
+   "labels_sha256": "21ce8a05685b39f2ad4c1b56d5e480e5d2a693b83f6dcf6039b22fcd9b41ef9a"
+  },
+  {
+   "id": "wf_bach_sonatas/F003_n04a",
+   "split": "holdout",
+   "score_path": "MS3/F003_n04a.mscx",
+   "score_sha256": "c1e696105f3faa0c8c6d9bee8135ddaabc429829d9255a83b03c7d5d83128f22",
+   "labels_path": "harmonies/F003_n04a.harmonies.tsv",
+   "labels_sha256": "b48534dfb1df5c8b6d7a6b46d954cd5648b758655ce59bb730e696e24e298525"
+  },
+  {
+   "id": "wf_bach_sonatas/F003_n04b",
+   "split": "holdout",
+   "score_path": "MS3/F003_n04b.mscx",
+   "score_sha256": "0fa09e4b93a1b6b161e631f32b5a314bedc6c5513aeede82d94a6e77aa511724",
+   "labels_path": "harmonies/F003_n04b.harmonies.tsv",
+   "labels_sha256": "b366dc45bdde3128c528360141164b152a73676ae24efc10eceaae804f458e04"
+  },
+  {
+   "id": "wf_bach_sonatas/F003_n04c",
+   "split": "holdout",
+   "score_path": "MS3/F003_n04c.mscx",
+   "score_sha256": "fde73e1b7f6f9ec9905e27a6ef3a1756232384d40b36766f94098dd2f9f23f4c",
+   "labels_path": "harmonies/F003_n04c.harmonies.tsv",
+   "labels_sha256": "552e22454c185957451be9c053b639969032cfeb23b6f9f4a72233434008a0df"
+  },
+  {
+   "id": "c_schumann_lieder/op13no1 Ich stand in dunklen Traumen",
+   "split": "holdout",
+   "score_path": "MS3/op13no1 Ich stand in dunklen Traumen.mscx",
+   "score_sha256": "eb24700a961fd3c94490f3ece66c9ea0ebf23e1a953255d1ba4b37898b20698c",
+   "labels_path": "harmonies/op13no1 Ich stand in dunklen Traumen.harmonies.tsv",
+   "labels_sha256": "9d120b5b49cf679b3c2301b3916904bbcceaf8e13ba0790ec928a72cb9709bd0"
+  },
+  {
+   "id": "c_schumann_lieder/op13no2 Sie liebten sich beide",
+   "split": "holdout",
+   "score_path": "MS3/op13no2 Sie liebten sich beide.mscx",
+   "score_sha256": "3e66bced2b03ff996d8cc773d3220995d0824b732c92df463226b6ba1008655a",
+   "labels_path": "harmonies/op13no2 Sie liebten sich beide.harmonies.tsv",
+   "labels_sha256": "999367aa87236084ad72dd74648d25db432690149a2523e2456ac3ae58675f6e"
+  },
+  {
+   "id": "c_schumann_lieder/op13no3 Liebeszauber",
+   "split": "holdout",
+   "score_path": "MS3/op13no3 Liebeszauber.mscx",
+   "score_sha256": "1be3e62595bad97410e5b63ae1b6805eed8bc1aefd226c229076e505b25e2a29",
+   "labels_path": "harmonies/op13no3 Liebeszauber.harmonies.tsv",
+   "labels_sha256": "a22777e5cbacf3b22dadaed349faf75c234bcb1818285964589731770c3a3936"
+  },
+  {
+   "id": "c_schumann_lieder/op13no4 Der Mond kommt still gegangen",
+   "split": "holdout",
+   "score_path": "MS3/op13no4 Der Mond kommt still gegangen.mscx",
+   "score_sha256": "944f5f6247f39ff6968390f0522563051dcaf08e5a96520f6d4ca74ab2df414c",
+   "labels_path": "harmonies/op13no4 Der Mond kommt still gegangen.harmonies.tsv",
+   "labels_sha256": "6c77df31d5df5808e111e53f68a667db2072d68a3d6a8fe5eaa80cabbca25608"
+  },
+  {
+   "id": "c_schumann_lieder/op13no5 Ich hab in deinem Auge",
+   "split": "holdout",
+   "score_path": "MS3/op13no5 Ich hab in deinem Auge.mscx",
+   "score_sha256": "24ff2dd89cbf2482d465dd86d0bd63c46ab5a14bbe41fa9ced6e6a3ddc087c74",
+   "labels_path": "harmonies/op13no5 Ich hab in deinem Auge.harmonies.tsv",
+   "labels_sha256": "464028e0207c9c3c06773dba221f05061b529af4cf4679c100d58557e2a497c6"
+  },
+  {
+   "id": "c_schumann_lieder/op13no6 Die stille Lotosblume",
+   "split": "holdout",
+   "score_path": "MS3/op13no6 Die stille Lotosblume.mscx",
+   "score_sha256": "0cd35c53466248c57c80e4fac490981a1ec36c9c792b620dcb0afbcaa4a45958",
+   "labels_path": "harmonies/op13no6 Die stille Lotosblume.harmonies.tsv",
+   "labels_sha256": "8515f797edbcb9808f1f0800a8f9e17e0b323565bd635b21f0a4b75f8b969dff"
+  },
+  {
+   "id": "c_schumann_lieder/op23no1 Was weinst du Blumlein",
+   "split": "holdout",
+   "score_path": "MS3/op23no1 Was weinst du Blumlein.mscx",
+   "score_sha256": "0e49ae34b5b377fc937820e03a1c9c29e8c43fc53244f9dce5f0a86318a2fdec",
+   "labels_path": "harmonies/op23no1 Was weinst du Blumlein.harmonies.tsv",
+   "labels_sha256": "77b9d8cccac6e7363adcea564f4fa4ea8c8ef5375a2ec5e84ff0a0917ccad301"
+  },
+  {
+   "id": "c_schumann_lieder/op23no2 An einem lichten Morgen",
+   "split": "holdout",
+   "score_path": "MS3/op23no2 An einem lichten Morgen.mscx",
+   "score_sha256": "9f41c83494ecc18b7418ec2bdf0a5d9fb4206673e76a76be6ed8517c4703cc48",
+   "labels_path": "harmonies/op23no2 An einem lichten Morgen.harmonies.tsv",
+   "labels_sha256": "1de3bcfc75d0ffd3f3001e91b2875d279accacb61dec2718d8f3c5f7bd0dc020"
+  },
+  {
+   "id": "c_schumann_lieder/op23no3 Geheimes Flustern hier und dort",
+   "split": "holdout",
+   "score_path": "MS3/op23no3 Geheimes Flustern hier und dort.mscx",
+   "score_sha256": "97e119b794c971d62bba59e310447611a0743f6d08f8e4206d4a72a4c2dbf857",
+   "labels_path": "harmonies/op23no3 Geheimes Flustern hier und dort.harmonies.tsv",
+   "labels_sha256": "8e1ebdc3c64452653ed0b3924eb98ee3e9c201e54e4d66b57d13c01bcb178ddd"
+  },
+  {
+   "id": "c_schumann_lieder/op23no4 Auf einem grunen Hugel",
+   "split": "holdout",
+   "score_path": "MS3/op23no4 Auf einem grunen Hugel.mscx",
+   "score_sha256": "c6d0ea0ba3ab0f23b3a117880cea81514838e42fd13569e2d6ba8cd69117eee9",
+   "labels_path": "harmonies/op23no4 Auf einem grunen Hugel.harmonies.tsv",
+   "labels_sha256": "e5fd7c70d7a623e12af588522778b85681fdb028976f91a67b086f1315e5d1ff"
+  },
+  {
+   "id": "c_schumann_lieder/op23no5 Das ist ein Tag der klingen mag",
+   "split": "holdout",
+   "score_path": "MS3/op23no5 Das ist ein Tag der klingen mag.mscx",
+   "score_sha256": "af2df8d67bf4dd99e468aaa13caa781138773cbdd80320e9b0cd5087d3f85f83",
+   "labels_path": "harmonies/op23no5 Das ist ein Tag der klingen mag.harmonies.tsv",
+   "labels_sha256": "27b9fe7e8b29def94033441094f75f658fb973b967c33292ac7c87d36bedb419"
+  },
+  {
+   "id": "c_schumann_lieder/op23no6 O Lust o Lust",
+   "split": "holdout",
+   "score_path": "MS3/op23no6 O Lust o Lust.mscx",
+   "score_sha256": "2ec9a71dd06d3c761569d1553719ea9f1ce6ed9756ec94a56528660ef52d29ed",
+   "labels_path": "harmonies/op23no6 O Lust o Lust.harmonies.tsv",
+   "labels_sha256": "f0c0d3f302454858f6f7a5047566a3ddb7d66283359a659f366ba3a240ab3696"
+  },
+  {
+   "id": "couperin_clavecin/00_allemande",
+   "split": "holdout",
+   "score_path": "MS3/00_allemande.mscx",
+   "score_sha256": "431724ce820bd09b0d6e95bb2843a32a7be596754a0d8f3e16f1f0de8d7fbd58",
+   "labels_path": "harmonies/00_allemande.harmonies.tsv",
+   "labels_sha256": "caa38fad2a8a791359d78c7ee41773b4e3446ff5b488f5b98f62800be3b82c0e"
+  },
+  {
+   "id": "couperin_clavecin/01_premier_prelude",
+   "split": "holdout",
+   "score_path": "MS3/01_premier_prelude.mscx",
+   "score_sha256": "ca70fd273607510513f910b4210da564a355edf7d5bfe9542aa9f0cb5f5b9b17",
+   "labels_path": "harmonies/01_premier_prelude.harmonies.tsv",
+   "labels_sha256": "3c9e8f3b17a62bc56e5dd86350ee45927912babe5c8001c1f5ea74700f18772a"
+  },
+  {
+   "id": "couperin_clavecin/02_second_prelude",
+   "split": "holdout",
+   "score_path": "MS3/02_second_prelude.mscx",
+   "score_sha256": "d6879f4d54cea2e18aa5b3467fff5dbfa86d35c0442d06fba5bc7b360deb9267",
+   "labels_path": "harmonies/02_second_prelude.harmonies.tsv",
+   "labels_sha256": "9b42e431f3efe1033e7a7af7290f5ab4561e28ad351a12013033417913eb1340"
+  },
+  {
+   "id": "couperin_clavecin/03_troisieme_prelude",
+   "split": "holdout",
+   "score_path": "MS3/03_troisieme_prelude.mscx",
+   "score_sha256": "d6cf3ac9ee0b25e54afd575b755a06442d662162e37d21001d1c7b51a3bdb137",
+   "labels_path": "harmonies/03_troisieme_prelude.harmonies.tsv",
+   "labels_sha256": "924c5877959638d01228d2181c628943b0938c733c0671a56e1adecc2f759c2d"
+  },
+  {
+   "id": "couperin_clavecin/04_quatrieme_prelude",
+   "split": "holdout",
+   "score_path": "MS3/04_quatrieme_prelude.mscx",
+   "score_sha256": "8f2c0673605d1f2dffcb4404060ef6c98202cce11e4ee7287b4e626a3978154d",
+   "labels_path": "harmonies/04_quatrieme_prelude.harmonies.tsv",
+   "labels_sha256": "695476c1e7fca1241611e66863545c6b8fdd14bdac83d58ab05bd51f22f6dbc6"
+  },
+  {
+   "id": "couperin_clavecin/05_cinquieme_prelude",
+   "split": "holdout",
+   "score_path": "MS3/05_cinquieme_prelude.mscx",
+   "score_sha256": "a2a1ccd12c498034074154d9b9fc60ed98bdff092d43801f66bd23befb530510",
+   "labels_path": "harmonies/05_cinquieme_prelude.harmonies.tsv",
+   "labels_sha256": "173e41b1c3143f808cbe2ec61655b367a9fa74e539beed88bc1c8f615bb40783"
+  },
+  {
+   "id": "couperin_clavecin/06_sixieme_prelude",
+   "split": "holdout",
+   "score_path": "MS3/06_sixieme_prelude.mscx",
+   "score_sha256": "3340372244d1292717882431c8b5fb279186fba87acf9ceabca983531e25d421",
+   "labels_path": "harmonies/06_sixieme_prelude.harmonies.tsv",
+   "labels_sha256": "1470555b94b3095cbfb29f4b6b69e6b57e4627f1629efdfc8a1245b891d06a08"
+  },
+  {
+   "id": "couperin_clavecin/07_septieme_prelude",
+   "split": "holdout",
+   "score_path": "MS3/07_septieme_prelude.mscx",
+   "score_sha256": "cd4edfd4f25f56dcbdd93e97917a697940a29d7277f4dc710b9d9f5e00367949",
+   "labels_path": "harmonies/07_septieme_prelude.harmonies.tsv",
+   "labels_sha256": "01258edc0d77933feb1a13528b86fdfe3ab52e6b1a305a9274eb7134f4385dd6"
+  },
+  {
+   "id": "couperin_clavecin/08_huitieme_prelude",
+   "split": "holdout",
+   "score_path": "MS3/08_huitieme_prelude.mscx",
+   "score_sha256": "e8b9ee1efca114d505ae94f42ce835e479dee10536f702ac8c88b64e38ef0169",
+   "labels_path": "harmonies/08_huitieme_prelude.harmonies.tsv",
+   "labels_sha256": "0640ff8481ea99c316b2498550bb1b949f6edd757654f7cb991922304244505a"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_01a",
+   "split": "holdout",
+   "score_path": "MS3/op42_01a.mscx",
+   "score_sha256": "aa2150267feabd0b45b84fa9556b07f5247c4133456030fe41d7b12317c3f3e5",
+   "labels_path": "harmonies/op42_01a.harmonies.tsv",
+   "labels_sha256": "6b26a4e5a7f446e42924b199a2b67f4d6c6a0ed25586aa5881339adc850f41dd"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_01b",
+   "split": "holdout",
+   "score_path": "MS3/op42_01b.mscx",
+   "score_sha256": "36954a26d0567c56b470a3096a9e33591619e2d5606d99c52fe06579b6d054b6",
+   "labels_path": "harmonies/op42_01b.harmonies.tsv",
+   "labels_sha256": "3f3dfc6f2948798f4c46a0b2881ff7dbd2fc597f21f47a64ebca5e6d684f9d78"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_02",
+   "split": "holdout",
+   "score_path": "MS3/op42_02.mscx",
+   "score_sha256": "614ac734980423d9ae82e24081df722d9e80ab93c24d48518b123acd67df6d17",
+   "labels_path": "harmonies/op42_02.harmonies.tsv",
+   "labels_sha256": "a59da261faeccee4cc97918433fbf90c1fc50602e8ae6b9acc2f8aa487202ee7"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_03",
+   "split": "holdout",
+   "score_path": "MS3/op42_03.mscx",
+   "score_sha256": "375e838e0c2e737794ee2b8f296bee1dfdf235bbf05032df5c4f7f3a95103854",
+   "labels_path": "harmonies/op42_03.harmonies.tsv",
+   "labels_sha256": "81ab360d20c3787a292dcc36a205742026afda68629ad3412f80c0559822a7ca"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_04",
+   "split": "holdout",
+   "score_path": "MS3/op42_04.mscx",
+   "score_sha256": "182d230dc162e987218f47cfd616970095d747002a237ff9271c8131d1d5fad5",
+   "labels_path": "harmonies/op42_04.harmonies.tsv",
+   "labels_sha256": "6481e1a8f171253e1a0c84545243e7a052bcc6a6aa252935acc8bb79455a6e87"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_05",
+   "split": "holdout",
+   "score_path": "MS3/op42_05.mscx",
+   "score_sha256": "9461231e813ead17399000ae645cc9eb256d2eff92364db29b28495bba2917c1",
+   "labels_path": "harmonies/op42_05.harmonies.tsv",
+   "labels_sha256": "2bee6fc04733d89b08e2f1fc3307dbe7c86ac29c66d744dfec8852a05f73636b"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_06",
+   "split": "holdout",
+   "score_path": "MS3/op42_06.mscx",
+   "score_sha256": "5411dadb2bce7ce07472d7410195e33b031ac0aaad957e41895d5eca121214b3",
+   "labels_path": "harmonies/op42_06.harmonies.tsv",
+   "labels_sha256": "40fcca28b11abfba3b9b8739ef9bf674a92340c5ce8d83d388654183cac1de04"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_07",
+   "split": "holdout",
+   "score_path": "MS3/op42_07.mscx",
+   "score_sha256": "da4a581f90a1aa1dc6bd7a7e35da1ffbc22e7159c3cd3f584158ad38cd5c56b7",
+   "labels_path": "harmonies/op42_07.harmonies.tsv",
+   "labels_sha256": "ae8952a915b5365ef50283e171e499eca2d9190fe25b467ffea036d6ea528314"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_08",
+   "split": "holdout",
+   "score_path": "MS3/op42_08.mscx",
+   "score_sha256": "da45da812b36da649a8246c371de393810fe58c30659d20cafb902b1ceca34f8",
+   "labels_path": "harmonies/op42_08.harmonies.tsv",
+   "labels_sha256": "e4f8de34bfc9cd31bdc8c414a349a76f81a040cd843e6c61a982f74afd64b6ac"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_09",
+   "split": "holdout",
+   "score_path": "MS3/op42_09.mscx",
+   "score_sha256": "923b7d36980405886518ca880a49d7ddc46ee090bf0884f882975d66db91a947",
+   "labels_path": "harmonies/op42_09.harmonies.tsv",
+   "labels_sha256": "1dd51c42517ba9612148282327d71e09dcaeef7be189c1536eb977081de37cf2"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_10",
+   "split": "holdout",
+   "score_path": "MS3/op42_10.mscx",
+   "score_sha256": "5e7e5e9820873b5a689993934a20a62dd6dc0466668455c4ca21e7a855058441",
+   "labels_path": "harmonies/op42_10.harmonies.tsv",
+   "labels_sha256": "200560c8f7e23805f91043ed4cc0620aebef3f70ab98438408af5554e3a0f3fa"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_11",
+   "split": "holdout",
+   "score_path": "MS3/op42_11.mscx",
+   "score_sha256": "958ad97ea1590ce15e47d024247d94570acff8f7e2e48a345a13edd4b5820020",
+   "labels_path": "harmonies/op42_11.harmonies.tsv",
+   "labels_sha256": "244da89c74ce007ed20c475c6832f17bc244f20312f58b7df06b757091dd588d"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_12",
+   "split": "holdout",
+   "score_path": "MS3/op42_12.mscx",
+   "score_sha256": "6faaf8610b88b72f3a8021167db2056f2ebed98feebdda939ba12e3530a3dc93",
+   "labels_path": "harmonies/op42_12.harmonies.tsv",
+   "labels_sha256": "a988c6a9d686d9044ec7934e484b3d8ec785feaeb273e339097e0c63c6427b89"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_13a",
+   "split": "holdout",
+   "score_path": "MS3/op42_13a.mscx",
+   "score_sha256": "228a24ab176bd2795397e047fc12e697d41314cde5c6b4618a1239bfba328a3a",
+   "labels_path": "harmonies/op42_13a.harmonies.tsv",
+   "labels_sha256": "6a513dce875440263c8ca7649990d4bcc91be6ea5ea7217d4ace72f7c036ac2b"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_13b",
+   "split": "holdout",
+   "score_path": "MS3/op42_13b.mscx",
+   "score_sha256": "cd41577a61f8effbd41e5b033ff80f2abbc134b0437bb6a659dbca4acc81e32f",
+   "labels_path": "harmonies/op42_13b.harmonies.tsv",
+   "labels_sha256": "cb0eb0470efc57396abc1a5f0fea0756ed2665d04c03d1a000aecee1cf2a1d41"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_14",
+   "split": "holdout",
+   "score_path": "MS3/op42_14.mscx",
+   "score_sha256": "3f9b61c8245dfef62150101709a23de85761e23a94af0f5f563b90af9d9f4c5b",
+   "labels_path": "harmonies/op42_14.harmonies.tsv",
+   "labels_sha256": "2ad2e1847b824ab0ec2ba5ddf3f7314281c08d8b685599b80435aaf3a2ed139b"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_15",
+   "split": "holdout",
+   "score_path": "MS3/op42_15.mscx",
+   "score_sha256": "6309b12706c231c5817972be6d0087ef3d95fa56351e82aee8e81fddc8da2f09",
+   "labels_path": "harmonies/op42_15.harmonies.tsv",
+   "labels_sha256": "f366a84bf19604cffef8d47b39ec6965fea13069a96d1a320c37ca9398dddae5"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_16",
+   "split": "holdout",
+   "score_path": "MS3/op42_16.mscx",
+   "score_sha256": "d9a83d6b24d11fc08007ccffce9bdd4061428e49e87efa9a171384f83d64e9af",
+   "labels_path": "harmonies/op42_16.harmonies.tsv",
+   "labels_sha256": "fdf0f06833aae44f322613bcddf295603f49e06a749b1cba510d15a8d13b65de"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_17",
+   "split": "holdout",
+   "score_path": "MS3/op42_17.mscx",
+   "score_sha256": "fa10ed013041aa19bcbe0eff685cb9bb523dca94df7725cdfe17f7e66dcdb53a",
+   "labels_path": "harmonies/op42_17.harmonies.tsv",
+   "labels_sha256": "40dd7830b0fbf4747c504c22a5b088172044aef56eb8f97dd1eb923b09bc0087"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_18",
+   "split": "holdout",
+   "score_path": "MS3/op42_18.mscx",
+   "score_sha256": "feca955bf02b57099a5dfeee2ceafccdd09983a4ceae0438f4cf4a222b58c4e7",
+   "labels_path": "harmonies/op42_18.harmonies.tsv",
+   "labels_sha256": "f86bc3b2f687fbc4137e5d461f81f41ebec6f947fb8a61c9dfb3b45880850815"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_19",
+   "split": "holdout",
+   "score_path": "MS3/op42_19.mscx",
+   "score_sha256": "93c4ab35ba3ab34166e1f83d9b8ede471fc1041a9c87a655c88c450114542312",
+   "labels_path": "harmonies/op42_19.harmonies.tsv",
+   "labels_sha256": "45a149a86ec3b578f0429fb3b0f081958013495482f1aa6e2a18c02d389ae7f7"
+  },
+  {
+   "id": "rachmaninoff_piano/op42_20",
+   "split": "holdout",
+   "score_path": "MS3/op42_20.mscx",
+   "score_sha256": "c30ca799ee6267672c8e55e1a04dfb7ad56a8f37af6f72ad74d11178780cc514",
+   "labels_path": "harmonies/op42_20.harmonies.tsv",
+   "labels_sha256": "479e527534daab173655b1862924667293410188bb0757fefbb0cc30daa3a652"
+  }
+ ]
+}

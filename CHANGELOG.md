@@ -2,6 +2,43 @@
 
 ## [Unreleased]
 
+- Analysis: DCML harmony tables (`harmonies/*.tsv`, standard v2) read as
+  Roman numerals, as music21's `romanText.tsvConverter.TsvHandler` reads
+  them. `read_dcml_harmonies` gives each row's measure, ending, beat, label
+  and reading (figure, local key and realized chord, or no chord); CLI
+  `acorde read-dcml-harmonies FILE`. On 608 tables of 19 DCML corpora
+  (112,478 rows) every row agrees with music21 10.5.2.
+
+- Analysis: analyses combine on a selection, as music21's do on a `Stream`.
+  `select_score` with `ScoreSelection` keeps chosen parts, staves, voice
+  slots and bars (note addresses stay those of the original score), and
+  `chordify_score` writes the sounding slices as tied chords on a grand
+  staff (music21 `Score.chordify()`) that can be rendered, exported or
+  analyzed again. CLI: `acorde analyze-selection` (`--parts`, `--staves`,
+  `--voices`, `--measures`, `--chordify`, `--analyses` with summary, slices,
+  set-classes, key, local-keys, roman, cadences, learned-cadences, melody,
+  voice-leading, features) and `acorde chordify`. WASM: `select_score`,
+  `chordify_score`, `analyze_learned_cadences`. MCP `analyze_score` takes a
+  selection, `chordify`, and the kinds `learned_cadences`, `local_keys`,
+  `set_classes`, `melody` and `voice_leading`.
+
+- Analysis: a learned cadence detector. `analyze_learned_cadences`
+  (`analyze-cadences --method learned`) scores every sounding slice with
+  gradient-boosted trees trained on ten DCML corpora and reports authentic
+  and half cadence arrivals with their probability. On a new, frozen holdout
+  (Medtner, W. F. Bach, Clara Schumann, Couperin, Rachmaninoff; 512 labels)
+  it scores F1 0.3933 with recall 0.32, against 0.2344 and 0.15 for the
+  phrase rule and 0.0377 for the music21 recipe.
+
+- MuseScore: a chord or rest written after a backward cursor step, so that it
+  overlaps what its voice already holds, is read at its onset in a free voice
+  of the bar instead of failing with "MSCX backward voice location before a
+  chord/rest is unsupported". Steps of 1/960 of a whole note or less are
+  tuplet rounding and are ignored. The three Liszt movements in the DCML
+  holdout now read; with them, the re-measured holdout gives the labelled
+  local key at 8,010 of 10,480 positions (music21 6,862) and phrase cadences
+  F1 0.318 (music21 recipe 0.048).
+
 - Built-in browser synthesizer: the WASM `ScoreSynth` class plays a score with
   a caller-supplied SF2 SoundFont, block by block, with seeking and the note
   addresses sounding at any time. The npm package adds `acorde-wasm/player`

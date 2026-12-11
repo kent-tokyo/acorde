@@ -171,6 +171,131 @@ struct StaffAssemblyData {
 /// part names, MIDI program, tempo, repeat barlines, volta brackets, dynamics,
 /// lyrics, slur starts, tablature staff metadata, string/fret positions, fingering, and basic
 /// guitar techniques are extracted.
+/// A signed fraction of a whole note, kept exact for MuseScore voice cursors.
+type WholeFraction = (i128, i128);
+
+/// Offsets at or below this size (1/960 of a whole note) are rounding left by
+/// MuseScore's tuplet ticks, not rhythm.
+fn whole_fraction_is_negligible((numerator, denominator): WholeFraction) -> bool {
+    numerator.abs() * 960 <= denominator
+}
+
+fn whole_fraction_add(a: WholeFraction, b: WholeFraction) -> Result<WholeFraction, Error> {
+    let overflow = || Error::Xml("MSCX voice location overflow".into());
+    let numerator =
+        a.0.checked_mul(b.1)
+            .and_then(|left| {
+                b.0.checked_mul(a.1)
+                    .and_then(|right| left.checked_add(right))
+            })
+            .ok_or_else(overflow)?;
+    let denominator = a.1.checked_mul(b.1).ok_or_else(overflow)?;
+    let mut gcd = (numerator.abs(), denominator.abs());
+    while gcd.1 != 0 {
+        gcd = (gcd.1, gcd.0 % gcd.1);
+    }
+    let gcd = gcd.0.max(1);
+    Ok((numerator / gcd, denominator / gcd))
+}
+
+/// The written length of a voice event, as MuseScore advances its cursor.
+fn mscx_event_whole_fraction(note: &Note) -> Result<WholeFraction, Error> {
+    if note.is_grace || note.is_cue {
+        return Ok((0, 1));
+    }
+    let (numerator, denominator) = note.duration.as_fraction();
+    let dots = u32::from(note.dot_count).min(8);
+    let mut length = (
+        i128::from(numerator) * ((1i128 << (dots + 1)) - 1),
+        i128::from(denominator) * (1i128 << dots),
+    );
+    if let Some(tuplet) = &note.tuplet {
+        length.0 *= i128::from(tuplet.normal_notes);
+        length.1 *= i128::from(tuplet.actual_notes.max(1));
+    }
+    whole_fraction_add(length, (0, 1))
+}
+
+fn mscx_voice_whole_fraction(voice: &[Note]) -> Result<WholeFraction, Error> {
+    voice.iter().try_fold((0, 1), |total, note| {
+        whole_fraction_add(total, mscx_event_whole_fraction(note)?)
+    })
+}
+
+/// Fill `voice` with hidden rests for a forward gap of `gap` whole notes.
+fn append_mscx_gap(voice: &mut Vec<Note>, gap: WholeFraction) -> Result<(), Error> {
+    if gap.0 <= 0 || whole_fraction_is_negligible(gap) {
+        return Ok(());
+    }
+    let ticks =
+        u32::try_from(gap.0 * 4).map_err(|_| Error::Xml("MSCX voice location overflow".into()))?;
+    let divisions =
+        u32::try_from(gap.1).map_err(|_| Error::Xml("MSCX voice location overflow".into()))?;
+    crate::gap::append_gap_rests(voice, ticks, divisions)
+}
+
+/// MuseScore may move a voice's cursor back before a chord or rest, so that it
+/// overlaps what the voice already holds (Liszt's cadenzas in the DCML corpus).
+/// A voice here is one sequence, so once every voice of the bar is read, each
+/// such event goes to a voice that has not reached its onset, padded with
+/// hidden rests up to it. An event no voice can take is left out.
+fn place_mscx_backward_events(
+    voices: &mut [Vec<Note>; 4],
+    mut events: Vec<(WholeFraction, Note)>,
+) -> Result<(), Error> {
+    if events.is_empty() {
+        return Ok(());
+    }
+    events.sort_by(|a, b| {
+        a.0.0
+            .saturating_mul(b.0.1)
+            .cmp(&b.0.0.saturating_mul(a.0.1))
+    });
+    let mut lengths = [(0, 1); 4];
+    for (length, voice) in lengths.iter_mut().zip(voices.iter()) {
+        *length = mscx_voice_whole_fraction(voice)?;
+    }
+    for (onset, note) in events {
+        let mut gaps = [(0, 1); 4];
+        for (gap, length) in gaps.iter_mut().zip(lengths) {
+            *gap = whole_fraction_add(onset, (-length.0, length.1))?;
+        }
+        let exact = (0..4)
+            .rev()
+            .find(|&voice| whole_fraction_is_negligible(gaps[voice]));
+        let Some(voice) = exact.or_else(|| (0..4).rev().find(|&voice| gaps[voice].0 > 0)) else {
+            continue;
+        };
+        append_mscx_gap(&mut voices[voice], gaps[voice])?;
+        let length = mscx_event_whole_fraction(&note)?;
+        // A negligible gap gets no rest, so the voice simply grows by the event.
+        let start = if whole_fraction_is_negligible(gaps[voice]) {
+            lengths[voice]
+        } else {
+            onset
+        };
+        lengths[voice] = whole_fraction_add(start, length)?;
+        voices[voice].push(note);
+    }
+    Ok(())
+}
+
+/// Move a backward cursor on by an event placed in another voice. Once it
+/// reaches the voice's own end it is back in step; past the end, the voice
+/// gets a hidden gap up to it.
+fn advance_mscx_backward_cursor(
+    main_voice: &mut Vec<Note>,
+    offset: &mut WholeFraction,
+    length: WholeFraction,
+) -> Result<(), Error> {
+    *offset = whole_fraction_add(*offset, length)?;
+    if offset.0 >= 0 || whole_fraction_is_negligible(*offset) {
+        append_mscx_gap(main_voice, *offset)?;
+        *offset = (0, 1);
+    }
+    Ok(())
+}
+
 pub fn parse_mscz(data: &[u8]) -> Result<Score, Error> {
     let mscx = extract_mscx_bytes(data)?;
     parse_mscx(&mscx)
@@ -342,6 +467,13 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
     let mut voice_location_depth: Option<usize> = None;
     let mut voice_has_backward_location = false;
     let mut voice_backward_beats = 0.0f64;
+    let mut voice_backward: WholeFraction = (0, 1);
+    // The voice's own length while its cursor is behind it.
+    let mut backward_base: Option<WholeFraction> = None;
+    // The onset of a chord or rest read behind its voice's end, and the bar's
+    // such events, placed in free voices when the bar closes.
+    let mut backward_event_onset: Option<WholeFraction> = None;
+    let mut backward_events: Vec<(WholeFraction, Note)> = Vec::new();
 
     // MuseScore tab staff metadata (3.x/4.x use StaffType/StringData).
     let mut in_staff_type = false;
@@ -832,11 +964,6 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                         figured_bass_extender = false;
                     }
                     "Chord" if in_measure && !in_chord && !in_rest_elem => {
-                        if voice_has_backward_location {
-                            return Err(Error::Xml(
-                                "MSCX backward voice location before a chord is unsupported".into(),
-                            ));
-                        }
                         in_chord = true;
                         chord_duration = None;
                         chord_dots = 0;
@@ -845,6 +972,31 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                         } else {
                             0
                         };
+                        backward_event_onset = None;
+                        if voice_has_backward_location {
+                            if whole_fraction_is_negligible(voice_backward) {
+                                voice_has_backward_location = false;
+                                voice_backward = (0, 1);
+                                backward_base = None;
+                                voice_backward_beats = 0.0;
+                            } else {
+                                let base = match backward_base {
+                                    Some(base) => base,
+                                    None => mscx_voice_whole_fraction(
+                                        &cur_voices[measure_voice_index.min(3)],
+                                    )?,
+                                };
+                                backward_base = Some(base);
+                                let onset = whole_fraction_add(base, voice_backward)?;
+                                if onset.0 < 0 {
+                                    return Err(Error::Xml(
+                                        "MSCX backward voice location before the bar start is unsupported"
+                                            .into(),
+                                    ));
+                                }
+                                backward_event_onset = Some(onset);
+                            }
+                        }
                         last_voice_index = chord_voice.min(3);
                         chord_stem_up = None;
                         chord_beam = BeamState::None;
@@ -883,11 +1035,6 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                         tuplet_normal_notes = None;
                     }
                     "Rest" if in_measure && !in_chord && !in_rest_elem => {
-                        if voice_has_backward_location {
-                            return Err(Error::Xml(
-                                "MSCX backward voice location before a rest is unsupported".into(),
-                            ));
-                        }
                         in_rest_elem = true;
                         rest_depth = element_depth;
                         rest_hidden = false;
@@ -898,6 +1045,31 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                         } else {
                             0
                         };
+                        backward_event_onset = None;
+                        if voice_has_backward_location {
+                            if whole_fraction_is_negligible(voice_backward) {
+                                voice_has_backward_location = false;
+                                voice_backward = (0, 1);
+                                backward_base = None;
+                                voice_backward_beats = 0.0;
+                            } else {
+                                let base = match backward_base {
+                                    Some(base) => base,
+                                    None => mscx_voice_whole_fraction(
+                                        &cur_voices[measure_voice_index.min(3)],
+                                    )?,
+                                };
+                                backward_base = Some(base);
+                                let onset = whole_fraction_add(base, voice_backward)?;
+                                if onset.0 < 0 {
+                                    return Err(Error::Xml(
+                                        "MSCX backward voice location before the bar start is unsupported"
+                                            .into(),
+                                    ));
+                                }
+                                backward_event_onset = Some(onset);
+                            }
+                        }
                     }
                     "Note" if in_chord && !in_note_elem => {
                         in_note_elem = true;
@@ -1169,25 +1341,32 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                                 "invalid MSCX voice location denominator".into(),
                             ));
                         }
-                        let delta = numerator as f64 * 4.0 / f64::from(denominator);
-                        if numerator < 0 {
-                            voice_backward_beats += delta;
-                            voice_has_backward_location = true;
-                        } else if voice_has_backward_location {
-                            voice_backward_beats += delta;
-                            if voice_backward_beats.abs() < 1e-9 {
-                                voice_backward_beats = 0.0;
-                                voice_has_backward_location = false;
-                            } else if voice_backward_beats > 0.0 {
-                                return Err(Error::Xml(
-                                    "MSCX location after a backward voice offset is unsupported"
-                                        .into(),
-                                ));
+                        if numerator < 0 || voice_has_backward_location {
+                            voice_backward = whole_fraction_add(
+                                voice_backward,
+                                (i128::from(numerator), i128::from(denominator)),
+                            )?;
+                            voice_backward_beats =
+                                voice_backward.0 as f64 * 4.0 / voice_backward.1 as f64;
+                            voice_has_backward_location = voice_backward.0 != 0;
+                            if !voice_has_backward_location {
+                                backward_base = None;
                             }
                             // MuseScore may visit several earlier directions before
-                            // returning to the note cursor. A partial forward step
-                            // is not a new rhythmic gap. Chord/Rest still reject a
-                            // cursor that has not returned to the note position.
+                            // returning to the note cursor; a partial forward step
+                            // is not a new rhythmic gap. A cursor still behind the
+                            // voice places the next chord or rest in another voice,
+                            // and one past it leaves a gap in this voice.
+                            if voice_backward.0 > 0 {
+                                append_mscx_gap(
+                                    &mut cur_voices[measure_voice_index.min(3)],
+                                    voice_backward,
+                                )?;
+                                voice_backward = (0, 1);
+                                backward_base = None;
+                                voice_backward_beats = 0.0;
+                                voice_has_backward_location = false;
+                            }
                         } else {
                             let ticks = u32::try_from(numerator)
                                 .ok()
@@ -1452,6 +1631,10 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                     // Measure close
                     "Measure" if in_measure => {
                         let sid = current_staff_id.unwrap_or(1);
+                        place_mscx_backward_events(
+                            &mut cur_voices,
+                            std::mem::take(&mut backward_events),
+                        )?;
                         close_implicit_mscx_beam_groups(&mut cur_voices);
                         // Sort the bar's clefs: at its start, inside it (before a later note
                         // of the same voice), or after its last note (the next bar's clef).
@@ -1858,6 +2041,9 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                         in_measure_voice_wrapper = false;
                         voice_has_backward_location = false;
                         voice_backward_beats = 0.0;
+                        voice_backward = (0, 1);
+                        backward_base = None;
+                        backward_event_onset = None;
                         measure_voice_index += 1;
                     }
 
@@ -2386,6 +2572,11 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                             }
                             let staff_id = current_staff_id.unwrap_or(1);
                             let measure = staff_measures.get(&staff_id).map_or(0, Vec::len);
+                            if backward_event_onset.is_some() {
+                                // Moved to another voice once the bar closes, so a
+                                // cross-voice slur from it cannot be located here.
+                                chord_cross_slurs.clear();
+                            }
                             for location in chord_cross_slurs.drain(..) {
                                 cross_voice_slurs.push(CrossVoiceSlur {
                                     staff_id,
@@ -2395,8 +2586,25 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                                     location,
                                 });
                             }
-                            cur_voices[v].push(note);
+                            if let Some(onset) = backward_event_onset.take() {
+                                let length = mscx_event_whole_fraction(&note)?;
+                                backward_events.push((onset, note));
+                                advance_mscx_backward_cursor(
+                                    &mut cur_voices[measure_voice_index.min(3)],
+                                    &mut voice_backward,
+                                    length,
+                                )?;
+                                voice_has_backward_location = voice_backward.0 != 0;
+                                if !voice_has_backward_location {
+                                    backward_base = None;
+                                }
+                                voice_backward_beats =
+                                    voice_backward.0 as f64 * 4.0 / voice_backward.1 as f64;
+                            } else {
+                                cur_voices[v].push(note);
+                            }
                         }
+                        backward_event_onset = None;
                         in_chord = false;
                     }
 
@@ -2418,7 +2626,23 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
                         }
                         rest.pedal_start = std::mem::take(&mut pending_pedal[v]);
                         rest.ottava_start = pending_ottava[v].take();
-                        cur_voices[v].push(rest);
+                        if let Some(onset) = backward_event_onset.take() {
+                            let length = mscx_event_whole_fraction(&rest)?;
+                            backward_events.push((onset, rest));
+                            advance_mscx_backward_cursor(
+                                &mut cur_voices[measure_voice_index.min(3)],
+                                &mut voice_backward,
+                                length,
+                            )?;
+                            voice_has_backward_location = voice_backward.0 != 0;
+                            if !voice_has_backward_location {
+                                backward_base = None;
+                            }
+                            voice_backward_beats =
+                                voice_backward.0 as f64 * 4.0 / voice_backward.1 as f64;
+                        } else {
+                            cur_voices[v].push(rest);
+                        }
                         pending_chord_symbol = None;
                         in_rest_elem = false;
                     }
@@ -5976,17 +6200,39 @@ mod tests {
     }
 
     #[test]
-    fn backward_direction_cursor_must_return_before_notes_or_rests() {
-        for element in [
-            "<Chord><durationType>quarter</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord>",
-            "<Rest><durationType>quarter</durationType></Rest>",
+    fn a_chord_or_rest_behind_its_voice_keeps_its_onset_in_a_free_voice() {
+        for (element, is_rest) in [
+            (
+                "<Chord><durationType>quarter</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord>",
+                false,
+            ),
+            ("<Rest><durationType>quarter</durationType></Rest>", true),
         ] {
+            // Half rest, back to beat 1 (a quarter behind the voice's end): the
+            // event overlaps the rest and is read at beat 1 in another voice.
             let xml = simple_mscx(&format!(
                 "<Measure><voice><Rest><durationType>half</durationType></Rest>\
                  <location><fractions>-1/2</fractions></location>\
-                 <location><fractions>1/4</fractions></location>{element}</voice></Measure>"
+                 <location><fractions>1/4</fractions></location>{element}</voice>\
+                 <voice><Chord><durationType>half</durationType><Note><pitch>48</pitch><tpc>14</tpc></Note></Chord></voice></Measure>"
             ));
-            assert!(parse_mscx(&xml).is_err());
+            let score = parse_mscx(&xml).unwrap();
+            let voices = &score.parts[0].staves[0].measures[0].voices;
+            assert_eq!(voices[0].len(), 1, "the voice keeps only its own rest");
+            assert_eq!(
+                voices[1].len(),
+                1,
+                "a later voice of the bar is not displaced"
+            );
+            assert_eq!(voices[1][0].pitches[0].to_midi(), 48);
+            let moved = &voices[3];
+            assert_eq!(moved.len(), 2);
+            assert!(moved[0].is_rest && moved[0].hidden);
+            assert_eq!(moved[0].beats(), 1.0);
+            assert_eq!(moved[1].is_rest, is_rest);
+            assert_eq!(moved[1].beats(), 1.0);
+
+            // Back in step with the voice: the event follows in the same voice.
             let returned = xml.replace(
                 element,
                 &format!("<location><fractions>1/4</fractions></location>{element}"),
@@ -5995,10 +6241,44 @@ mod tests {
             let voice = &score.parts[0].staves[0].measures[0].voices[0];
             assert_eq!(voice.len(), 2);
             assert_eq!(voice.iter().map(Note::beats).sum::<f64>(), 3.0);
+
+            // Past the voice's end: a hidden gap, as a forward location gives.
             let overshoot =
                 returned.replace("<fractions>1/4</fractions>", "<fractions>3/4</fractions>");
-            assert!(parse_mscx(&overshoot).is_err());
+            let score = parse_mscx(&overshoot).unwrap();
+            let voice = &score.parts[0].staves[0].measures[0].voices[0];
+            // Both forward steps move on: back a half and forward three quarters
+            // leaves a quarter gap, and the second step another three quarters.
+            assert_eq!(voice.iter().map(Note::beats).sum::<f64>(), 7.0);
+            assert_eq!(voice.last().unwrap().is_rest, is_rest);
         }
+    }
+
+    #[test]
+    fn tuplet_rounding_behind_the_voice_is_not_an_overlap() {
+        let xml = simple_mscx(
+            "<Measure><voice><Rest><durationType>half</durationType></Rest>\
+             <location><fractions>-1/5760</fractions></location>\
+             <Chord><durationType>half</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord>\
+             </voice></Measure>",
+        );
+        let score = parse_mscx(&xml).unwrap();
+        let voices = &score.parts[0].staves[0].measures[0].voices;
+        assert_eq!(voices[0].len(), 2);
+        assert!(voices[1..].iter().all(Vec::is_empty));
+    }
+
+    #[test]
+    fn overlapping_events_beyond_four_voices_are_left_out() {
+        let chord = "<location><fractions>-1/4</fractions></location>\
+                     <Chord><durationType>quarter</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord>";
+        let xml = simple_mscx(&format!(
+            "<Measure><voice><Chord><durationType>quarter</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord>{}</voice></Measure>",
+            chord.repeat(4)
+        ));
+        let score = parse_mscx(&xml).unwrap();
+        let voices = &score.parts[0].staves[0].measures[0].voices;
+        assert_eq!(voices.iter().map(Vec::len).sum::<usize>(), 4);
     }
 
     #[test]

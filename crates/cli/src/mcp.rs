@@ -112,13 +112,24 @@ pub(crate) struct AnalyzeRequest {
     pub path: Option<String>,
     /// Analyze an editing session's current score instead of a file.
     pub session_id: Option<String>,
-    /// "summary" (key estimates, chords, intervals; the default), "roman_numerals" or
-    /// "cadences".
+    /// "summary" (key estimates, chords, intervals; the default), "roman_numerals",
+    /// "cadences" (phrase rule), "learned_cadences", "local_keys", "set_classes", "melody" or
+    /// "voice_leading".
     pub kind: Option<String>,
     /// For roman_numerals: a fixed key such as "G major" or "f# minor" (default: estimated).
     pub key: Option<String>,
     /// For roman_numerals: prefer secondary-dominant readings (default false).
     pub secondary_dominants: Option<bool>,
+    /// Analyze only these 0-based parts (default: all).
+    pub parts: Option<Vec<usize>>,
+    /// Analyze only these voice slots 0-3 (default: all).
+    pub voices: Option<Vec<usize>>,
+    /// First 0-based physical measure to analyze (default 0).
+    pub start_measure: Option<usize>,
+    /// Last 0-based physical measure to analyze, inclusive (default: the last).
+    pub end_measure: Option<usize>,
+    /// Analyze the chordified selection (music21 `chordify`) instead (default false).
+    pub chordify: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -332,6 +343,34 @@ impl AcordeMcp {
     pub(crate) fn analyze(&self, request: &AnalyzeRequest) -> Result<Value, String> {
         use acorde_analysis::{RomanKeySource, SpelledKey};
         let score = self.load_score(request.path.as_deref(), request.session_id.as_deref())?;
+        let mut selection = acorde_analysis::ScoreSelection::new();
+        if let Some(parts) = &request.parts {
+            selection = selection.with_parts(parts.iter().copied());
+        }
+        if let Some(voices) = &request.voices {
+            selection = selection.with_voices(voices.iter().copied());
+        }
+        if request.start_measure.is_some() || request.end_measure.is_some() {
+            let last = score
+                .parts
+                .iter()
+                .flat_map(|part| &part.staves)
+                .map(|staff| staff.measures.len())
+                .max()
+                .unwrap_or(0)
+                .saturating_sub(1);
+            selection = selection.with_measures(
+                request.start_measure.unwrap_or(0),
+                request.end_measure.unwrap_or(last),
+            );
+        }
+        let selected =
+            acorde_analysis::select_score(&score, &selection).map_err(|error| error.to_string())?;
+        let score = if request.chordify.unwrap_or(false) {
+            acorde_analysis::chordify_score(&selected)
+        } else {
+            selected
+        };
         match request.kind.as_deref().unwrap_or("summary") {
             "summary" => to_value(&acorde_analysis::analyze_score(&score)),
             "roman_numerals" => {
@@ -353,8 +392,22 @@ impl AcordeMcp {
             "cadences" => Ok(json!({
                 "phrase_cadences": acorde_analysis::analyze_phrase_cadences(&score),
             })),
+            "learned_cadences" => Ok(json!({
+                "learned_cadences": acorde_analysis::analyze_learned_cadences(&score),
+            })),
+            "local_keys" => Ok(json!({
+                "local_keys": acorde_analysis::estimate_local_key_regions(&score),
+            })),
+            "set_classes" => Ok(json!({
+                "set_classes": acorde_analysis::analyze_set_classes(&score),
+            })),
+            "melody" => Ok(json!({ "melody": acorde_analysis::analyze_melody(&score) })),
+            "voice_leading" => Ok(json!({
+                "voice_leading": acorde_analysis::analyze_voice_leading_quartets(&score),
+            })),
             other => Err(format!(
-                "unknown analysis kind '{other}'; use summary, roman_numerals or cadences"
+                "unknown analysis kind '{other}'; use summary, roman_numerals, cadences, \
+                 learned_cadences, local_keys, set_classes, melody or voice_leading"
             )),
         }
     }
@@ -852,7 +905,7 @@ impl AcordeMcp {
 
     #[tool(
         name = "analyze_score",
-        description = "Analyze a score file or an editing session's current score: kind summary (key estimates, chords, intervals), roman_numerals (optionally in a fixed key) or cadences.",
+        description = "Analyze a score file or an editing session's current score, or a selection of it (parts, voices, start_measure..end_measure, optionally chordified): kind summary (key estimates, chords, intervals), roman_numerals (optionally in a fixed key), cadences, learned_cadences, local_keys, set_classes, melody or voice_leading.",
         annotations(read_only_hint = true, open_world_hint = false)
     )]
     async fn tool_analyze(

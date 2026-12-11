@@ -1560,6 +1560,49 @@ pub fn analyze_melody(score_json: &str) -> Result<String, JsValue> {
         .map_err(|error| js_err(format!("melodic profile serialization failed: {error}")))
 }
 
+/// Keep only a selection of a score (music21-style `Stream` filtering).
+///
+/// `selection_json` is a `ScoreSelection` object such as
+/// `{"parts":[0],"voices":[0],"measures":[4,11]}` (any field may be left
+/// out). Unselected voices are emptied and the shape is kept, so note
+/// addresses in any analysis of the returned score JSON name notes of the
+/// original score.
+#[wasm_bindgen]
+pub fn select_score(score_json: &str, selection_json: &str) -> Result<String, JsValue> {
+    let score = validated_score_from_json(score_json)?;
+    let selection: acorde_analysis::ScoreSelection = serde_json::from_str(selection_json)
+        .map_err(|error| js_err(format!("invalid selection: {error}")))?;
+    let selected = acorde_analysis::select_score(&score, &selection)
+        .map_err(|error| js_err(error.to_string()))?;
+    serde_json::to_string(&selected)
+        .map_err(|error| js_err(format!("score serialization failed: {error}")))
+}
+
+/// The sounding slices of a score written as chords on a grand staff
+/// (music21 `Score.chordify()`), as score JSON that can be rendered,
+/// exported or analyzed again.
+#[wasm_bindgen]
+pub fn chordify_score(score_json: &str) -> Result<String, JsValue> {
+    let score = validated_score_from_json(score_json)?;
+    serde_json::to_string(&acorde_analysis::chordify_score(&score))
+        .map_err(|error| js_err(format!("score serialization failed: {error}")))
+}
+
+/// Authentic and half cadence arrivals from the learned DCML detector, with
+/// the same fields as `acorde analyze-cadences --method learned`.
+#[wasm_bindgen]
+pub fn analyze_learned_cadences(score_json: &str) -> Result<String, JsValue> {
+    let score = validated_score_from_json(score_json)?;
+    let report = serde_json::json!({
+        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+        "method": "learned",
+        "threshold": acorde_analysis::LEARNED_CADENCE_THRESHOLD,
+        "learned_cadences": acorde_analysis::analyze_learned_cadences(&score),
+    });
+    serde_json::to_string(&report)
+        .map_err(|error| js_err(format!("cadence serialization failed: {error}")))
+}
+
 /// Rank all major/minor keys in a score by the Aarden-Essen profile.
 ///
 /// The returned JSON is an array of `KeyEstimate` objects. This opt-in route
@@ -4039,6 +4082,38 @@ mod tests {
             serde_json::to_value(acorde_analysis::analyze_voice_leading_quartets(&score)).unwrap()
         );
         assert_eq!(output["quartets"].as_array().unwrap().len(), 3);
+    }
+
+    #[test]
+    #[cfg(feature = "musicxml")]
+    fn selection_chordify_and_learned_cadences_match_native() {
+        let score_json = parse_musicxml(include_str!(
+            "../../../tests/fixtures/voice_leading_crossbar.musicxml"
+        ))
+        .unwrap();
+        let score: Score = serde_json::from_str(&score_json).unwrap();
+        let selection = r#"{"voices":[0],"measures":[0,0]}"#;
+        let selected: Score =
+            serde_json::from_str(&select_score(&score_json, selection).unwrap()).unwrap();
+        let native = acorde_analysis::select_score(
+            &score,
+            &acorde_analysis::ScoreSelection::new()
+                .with_voices([0])
+                .with_measures(0, 0),
+        )
+        .unwrap();
+        assert_eq!(
+            acorde_analysis::chordify(&selected),
+            acorde_analysis::chordify(&native)
+        );
+        let chords: Score = serde_json::from_str(&chordify_score(&score_json).unwrap()).unwrap();
+        assert_eq!(chords.parts[0].staves.len(), 2);
+        let cadences: serde_json::Value =
+            serde_json::from_str(&analyze_learned_cadences(&score_json).unwrap()).unwrap();
+        assert_eq!(
+            cadences["learned_cadences"],
+            serde_json::to_value(acorde_analysis::analyze_learned_cadences(&score)).unwrap()
+        );
     }
 
     #[cfg(feature = "unstable-arrangement")]

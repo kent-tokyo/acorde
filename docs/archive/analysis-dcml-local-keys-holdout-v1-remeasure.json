@@ -1,0 +1,86 @@
+{
+  "cases": 54,
+  "errors": {},
+  "protocol": "analysis-dcml-local-key-protocol-v1.json",
+  "results": {
+    "acorde path": {
+      "all": {
+        "available": 10480,
+        "exact": 7433,
+        "pc_mode": 7545,
+        "positions": 10480
+      },
+      "handel_keyboard": {
+        "available": 350,
+        "exact": 350,
+        "pc_mode": 350,
+        "positions": 350
+      },
+      "jc_bach_sonatas": {
+        "available": 5061,
+        "exact": 4570,
+        "pc_mode": 4570,
+        "positions": 5061
+      },
+      "liszt_pelerinage": {
+        "available": 5069,
+        "exact": 2513,
+        "pc_mode": 2625,
+        "positions": 5069
+      }
+    },
+    "acorde regions": {
+      "all": {
+        "available": 10480,
+        "exact": 8010,
+        "pc_mode": 8070,
+        "positions": 10480
+      },
+      "handel_keyboard": {
+        "available": 350,
+        "exact": 350,
+        "pc_mode": 350,
+        "positions": 350
+      },
+      "jc_bach_sonatas": {
+        "available": 5061,
+        "exact": 4610,
+        "pc_mode": 4610,
+        "positions": 5061
+      },
+      "liszt_pelerinage": {
+        "available": 5069,
+        "exact": 3050,
+        "pc_mode": 3110,
+        "positions": 5069
+      }
+    },
+    "music21 window 2": {
+      "all": {
+        "available": 10480,
+        "exact": 6862,
+        "pc_mode": 6928,
+        "positions": 10480
+      },
+      "handel_keyboard": {
+        "available": 350,
+        "exact": 327,
+        "pc_mode": 327,
+        "positions": 350
+      },
+      "jc_bach_sonatas": {
+        "available": 5061,
+        "exact": 4215,
+        "pc_mode": 4215,
+        "positions": 5061
+      },
+      "liszt_pelerinage": {
+        "available": 5069,
+        "exact": 2320,
+        "pc_mode": 2386,
+        "positions": 5069
+      }
+    }
+  },
+  "split": "holdout"
+}

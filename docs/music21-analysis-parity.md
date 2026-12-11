@@ -35,11 +35,30 @@ does not install music21.
 | `VoiceLeadingQuartet` on located score quartets | `analyze_voice_leading_quartets` (now with parallel unison, hidden fifth/octave, crossing, overlap, `leapNotSetWithStep`, `motion_type`), CLI `acorde analyze-voice-leading` | 30,837 / 30,861 quartets of 60 Bach chorales, 12 fields; the 24 others are a unison moving to an octave or back, which `parallel_octave` excludes by its own definition and `SpelledQuartet::parallel_octave` counts as music21 does ([report](archive/analysis-music21-voice-leading-bach-v1.json)) |
 | `analysis.transposition.TranspositionChecker` | `PitchClassSet::distinct_transpositions` | built on `normal_order`, which matches music21 on all 4,095 sets |
 | `romanText` (`converter.parse(..., format='romantext')`: beats incl. `b1.66.5`, `fast`/`slow`/additive/`Cut` meters, keys, pivot chords, `NC`, measure copies, gaps, repeat letters, pickup `m0`, `Sixth Minor`/`Seventh Minor`; variants skipped) | `parse_romantext`, `write_romantext`, `RomanTextAnalysis`, CLI `acorde read-romantext FILE [--rntxt]`; `roman_numeral_chord_with` and `Minor67Default` for `RomanNumeral(..., sixthMinor=, seventhMinor=)` | When-in-Rome (1,662 files): every one of the 1,633 files music21 reads agrees, 263,354 / 263,354 chords (measure, offset, length, figure, key, pitches, pivot); Acorde refuses the other 29 as music21 does. music21's own corpus: 68 / 68 files, 8,112 / 8,112 chords. Writing and reading back: 1,692 / 1,701 files equal ([report](archive/analysis-music21-romantext-v1.json)). Minor sixth/seventh rules: 20,752 / 20,752 figure–key–rule cases (test `roman_minor67_music21`; 16 more where music21 spells quadruple sharps are left out) |
+| `romanText.tsvConverter` (`TsvHandler(path, dcml_version=2)`: DCML harmony tables to `RomanNumeral`, added and replaced tones as `[addN]`/`[noN]`, `Cad64`, `d` prefix for major-minor sevenths, local keys as numerals of the global key) | `read_dcml_harmonies`, `DcmlHarmony`, CLI `acorde read-dcml-harmonies FILE` | 608 harmony tables of 19 DCML corpora: 112,478 / 112,478 rows agree (measure, ending, beat, figure, key, pitches, no chord; `scripts/compare_dcml_harmony_tables.py`, [report](archive/analysis-music21-dcml-tsv-v1.json)). Test `dcml_harmonies_music21`: 11,957 generated labels (no corpus data), including 19 music21 refuses |
 | `harmony.chordSymbolFigureFromChord` (with `includeChordType`) | `chord_symbol_figure_from_chord`, `ChordSymbolFigure` | 5,011 / 5,011 chords (every distinct sonority of 60 Bach chorales plus 3,000 seeded random chords): figure and kind, with the names after `add`/`omit` sorted because music21 lists them in set order; music21 raises `IntervalException` on 5 of them and Acorde refuses the same 5 (test `chord_symbols_music21`) |
 | `voiceLeading.ThreeNoteLinearSegment`: `couldBePassingTone`, `couldBeDiatonicPassingTone`, `couldBeChromaticPassingTone`, `couldBeNeighborTone`, `couldBeDiatonicNeighborTone`, `couldBeChromaticNeighborTone` | `ThreeNoteLinearSegment` | 8,264 / 8,264 runs of three notes (every run in the parts of 60 Bach chorales plus 6,000 seeded random runs), all six tests, including where music21 raises (test `linear_segments_music21`) |
 | `analysis.metrical.labelBeatDepth` (`subdivideNestedHierarchy(depth=3)`, `getBeatDepth`) | `beat_depth` | 53,853 / 53,853 offsets: every n/d with n ≤ 18 and d ≤ 32 at every 1/24 and 1/20 quarter of the bar (test `beat_depth_music21`) |
 | `search.serial`: `ContiguousSegmentSearcher.byLength` (`reps` = `skipConsecutive`, `rowsOnly`, `includeAll`, `ignoreAll`; `includeChords`), `SegmentMatcher`, `TransposedSegmentMatcher`, `TransformedSegmentMatcher`, `MultisetSegmentMatcher`, `TransposedMultisetMatcher`, `TransposedInvertedMultisetMatcher` | `contiguous_segments`, `find_segments`, `SegmentRepeats`, `SegmentMatch` (on one line of notes and chords) | 5,280 / 5,280 searches on 66 lines (soprano, bass and chordify of 12 Bach chorales, 30 seeded random lines of notes and chords): every segment, and for matches the active and matched rows, including music21's shared segment objects that show the last row they matched (test `segment_search_music21`) |
 | `features.native.LanguageFeature` (trigram language guess from lyrics) | — | not yet |
+
+
+### Combining analyses
+
+music21 analyses compose on a `Stream`: take some parts or bars
+(`score.parts[0]`, `measures(5, 12)`), `chordify()` them into a new stream,
+then run any analysis on the result or show and write it. Acorde does the
+same with `select_score` and `ScoreSelection` (parts, `(part, staff)`
+pairs, voice slots, an inclusive bar range) and `chordify_score`, which
+writes the sounding slices as tied chords on a grand staff that renders,
+exports and analyzes like any score. A selection keeps the score's shape,
+so the note addresses every analysis reports still point into the
+original. CLI: `acorde analyze-selection FILE --parts 0 --measures 4-11
+[--chordify] --analyses roman,local-keys,learned-cadences,…` runs several
+analyses on one selection in one call, and `acorde chordify FILE OUT`
+writes the reduction. WASM: `select_score`, `chordify_score`. MCP:
+`analyze_score` takes `parts`, `voices`, `start_measure`, `end_measure` and
+`chordify`.
 
 Beyond music21: `Triad::shortest_plr_path` finds a shortest P/L/R path between any two triads, which music21 does not offer.
 Also beyond music21: `SetClass::tni_name`, `transpositional_invariance`,
@@ -123,6 +142,44 @@ their labels count as missed. The first scoring run stopped on that error
 before printing any result; the scorer now records unreadable scores, and
 the second run is the one reported.
 
+### Third holdout (protocol v3) and the learned detector
+
+The phrase rule finds few half cadences and none of the other kinds, so its
+recall stayed near 20%. [Protocol v3](archive/analysis-dcml-cadence-protocol-v3.json)
+makes every corpus scored so far development (the nine above and Mozart's
+piano sonatas, 415 movements, 4,062 labels) and sets aside five corpora no
+cadence work had opened: Medtner's *Forgotten Tales*, W. F. Bach's sonatas,
+Clara Schumann's lieder, Couperin's *Pièces de clavecin* and Rachmaninoff's
+piano pieces (71 movements, 512 labels). They were chosen by corpus, on
+aggregate label counts only, before any v3 change.
+
+`analyze-cadences --method learned` (`analyze_learned_cadences`) scores
+every sounding slice with gradient-boosted trees over 186 features: the
+bass, top voice, previous and next bass in the local key (`regions`),
+pitch-class content of the arrival and the two quarters before it, metre,
+rhythmic slowing, rests, fermatas and the phrase rule's own verdict. It was
+trained on development with `scripts/train_dcml_cadence_model.py`; model
+size and the 0.25 threshold were chosen by leaving one development corpus
+out at a time (F1 0.477, recall 0.45, against 0.401 and 0.31 for the phrase
+rule on the same corpora). The model was then frozen
+([freeze](archive/analysis-dcml-v3-holdout-freeze.json)) and the holdout
+scored once.
+
+| Holdout v3 (512 labels) | `--method learned` | `--method phrase` | music21 recipe-v1 |
+|---|---|---|---|
+| All | **F1 0.3933** (164 correct of 322, P 0.51, R 0.32) | F1 0.2344 (79 of 162, R 0.15) | F1 0.0377 (R 0.02) |
+| Clara Schumann | 0.4779 | 0.3333 | 0.2078 |
+| Couperin | 0.5 | 0.2727 | 0.0 |
+| Medtner | 0.3562 | 0.2733 | 0.0085 |
+| Rachmaninoff | 0.225 | 0.0909 | 0.0 |
+| W. F. Bach | 0.4318 | 0.1231 | 0.0179 |
+
+[Report](archive/analysis-dcml-cadences-holdout-v3.json). Recall doubles:
+authentic cadences 121 of 317 (phrase rule 76), half cadences
+43 of 163 (phrase rule 3). The detector reports authentic and half
+cadences only; deceptive, evaded and plagal labels (32 here) count as
+missed. `--infer-key` scores F1 0.0291.
+
 ## Local keys against DCML labels
 
 The DCML harmony tables give a local key at every label. The gold key is
@@ -145,6 +202,28 @@ Reports: [development](archive/analysis-dcml-local-keys-development-v1.json),
 leads on each holdout corpus (Handel 350 vs 327, J. C. Bach 4,610 vs 4,215,
 Liszt 2,585 vs 2,004). The three unreadable Liszt movements (906 positions)
 count as wrong for both tools.
+
+### Re-measured after 3.2.0 (all 54 holdout movements read)
+
+The three Liszt movements (Sonetto 47, Sonetto 104, *Après une lecture du
+Dante*) move a voice's cursor back before a chord or rest, so that it
+overlaps what the voice already holds. The MuseScore reader now keeps each
+such event at its onset in a free voice of the bar instead of refusing the
+file, and ignores backward steps of 1/960 of a whole note or less (tuplet
+rounding). Both holdouts were then scored again with the frozen candidates,
+unchanged, on main after 3.2.0 (`e2d385c` plus this reader change). Nothing
+was tuned on these numbers; they replace the counts that treated the three
+movements as unreadable.
+
+| Holdout v2, re-measured | Acorde | music21 |
+|---|---|---|
+| Local key, exact at 10,480 positions | **8,010 (76.4%)** `regions` (`path` 7,433) | 6,862 (65.5%) floatingKey, window 2 |
+| Cadences, 706 labels | **F1 0.318** (153 correct of 257, P 0.60, R 0.22) | F1 0.048 recipe-v1 (Acorde `--infer-key` 0.072) |
+
+Liszt alone: local key 3,050 vs 2,320, cadences F1 0.220 (was 0.192). J. C.
+Bach and Handel are unchanged. Reports:
+[cadences](archive/analysis-dcml-cadences-holdout-v2-remeasure.json),
+[local keys](archive/analysis-dcml-local-keys-holdout-v1-remeasure.json).
 
 music21 reads a copied RomanText measure by setting the current key on
 each chord. Its `RomanNumeral.key` setter takes new pitches from the new

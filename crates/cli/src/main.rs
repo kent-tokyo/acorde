@@ -387,6 +387,29 @@ enum Commands {
         /// Input score file
         input: PathBuf,
     },
+    /// Select parts, staves, voices or bars, optionally chordify, and run several analyses on the result as JSON
+    AnalyzeSelection {
+        /// Input score file
+        input: PathBuf,
+        #[command(flatten)]
+        selection: SelectionArgs,
+        /// Analyze the chordified score (music21 `Score.chordify()`) instead of the selection
+        #[arg(long)]
+        chordify: bool,
+        /// Analyses to run, comma-separated: summary, slices, set-classes, key, local-keys,
+        /// roman, cadences, learned-cadences, melody, voice-leading, features
+        #[arg(long, value_delimiter = ',', default_value = "summary")]
+        analyses: Vec<SelectionAnalysis>,
+    },
+    /// Write the sounding slices of a score (or a selection of it) as chords on a grand staff (music21 `Score.chordify()`)
+    Chordify {
+        /// Input score file
+        input: PathBuf,
+        /// Output file (any format `convert` writes)
+        output: PathBuf,
+        #[command(flatten)]
+        selection: SelectionArgs,
+    },
     /// Read every sounding slice as a Roman numeral (music21 `romanNumeralFromChord` on `chordify`) as JSON
     AnalyzeRoman {
         /// Input score file
@@ -408,6 +431,11 @@ enum Commands {
         /// Print the analysis back as RomanText instead of JSON
         #[arg(long)]
         rntxt: bool,
+    },
+    /// Read a DCML harmony table (`harmonies/*.tsv`, standard v2) as Roman numerals, as music21's `TsvHandler` does, and print its rows as JSON
+    ReadDcmlHarmonies {
+        /// DCML harmony table (tab-separated, with a header row)
+        input: PathBuf,
     },
     /// Realize a Roman numeral figure (`V65/V`, `It6`, `viio7`) in a key as pitches, as music21's `RomanNumeral` does
     RealizeRoman {
@@ -899,10 +927,58 @@ fn run(cli: &Cli) -> Result<(), String> {
         } => match method {
             CadenceMethod::Vertical => cmd_analyze_cadences(input, *infer_key),
             CadenceMethod::Phrase => cmd_analyze_phrase_cadences(input, *infer_key),
+            CadenceMethod::Learned => {
+                if *infer_key {
+                    return Err("--infer-key applies only to --method vertical".into());
+                }
+                let score = parse_score(input)?;
+                let report = serde_json::json!({
+                    "schema_version": 1,
+                    "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+                    "method": "learned",
+                    "key_source": "bellman-budge-local-key-regions",
+                    "threshold": acorde_analysis::LEARNED_CADENCE_THRESHOLD,
+                    "learned_cadences": acorde_analysis::analyze_learned_cadences(&score),
+                });
+                let json = serde_json::to_string_pretty(&report)
+                    .map_err(|error| format!("cadence analysis serialization failed: {error}"))?;
+                println!("{json}");
+                Ok(())
+            }
+            CadenceMethod::Features => {
+                let score = parse_score(input)?;
+                for (measure, beat, offset, features) in
+                    acorde_analysis::cadence_candidate_features(&score)
+                {
+                    let probabilities = acorde_analysis::learned_cadence_probabilities(&features);
+                    println!(
+                        "{}",
+                        serde_json::json!({"measure": measure, "beat": beat, "offset": offset, "features": features, "probabilities": probabilities})
+                    );
+                }
+                Ok(())
+            }
         },
         Commands::AnalyzeVoiceLeading { input } => cmd_analyze_voice_leading(input),
         Commands::AnalyzeSetClasses { input } => cmd_analyze_set_classes(input),
         Commands::AnalyzeFeatures { input } => cmd_analyze_features(input),
+        Commands::AnalyzeSelection {
+            input,
+            selection,
+            chordify,
+            analyses,
+        } => cmd_analyze_selection(input, selection, *chordify, analyses),
+        Commands::Chordify {
+            input,
+            output,
+            selection,
+        } => {
+            let score = parse_score(input)?;
+            let selected = selection.select(&score)?;
+            write_score(&acorde_analysis::chordify_score(&selected), output)?;
+            eprintln!("wrote '{}'", output.display());
+            Ok(())
+        }
         Commands::AnalyzeRoman {
             input,
             key,
@@ -911,6 +987,7 @@ fn run(cli: &Cli) -> Result<(), String> {
         } => cmd_analyze_roman(input, key.as_deref(), *local, *secondary),
         Commands::AnalyzeMelody { input } => cmd_analyze_melody(input),
         Commands::ReadRomantext { input, rntxt } => cmd_read_romantext(input, *rntxt),
+        Commands::ReadDcmlHarmonies { input } => cmd_read_dcml_harmonies(input),
         Commands::RealizeRoman { figure, key } => cmd_realize_roman(figure, key),
         Commands::Scale {
             kind,
@@ -1482,6 +1559,11 @@ fn vertical_report(
 enum CadenceMethod {
     Vertical,
     Phrase,
+    /// Authentic and half cadences from the learned DCML detector
+    Learned,
+    /// Candidate features of the learned detector, one JSON line per slice (training).
+    #[value(hide = true)]
+    Features,
 }
 
 fn cmd_analyze_phrase_cadences(input: &Path, infer_key: bool) -> Result<(), String> {
@@ -1568,6 +1650,186 @@ fn cmd_analyze_set_classes(input: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Which parts, staves, voices and bars to analyze (all when omitted).
+#[derive(clap::Args, Debug, Clone, Default)]
+struct SelectionArgs {
+    /// Zero-based part indices, e.g. `0,2`
+    #[arg(long, value_delimiter = ',')]
+    parts: Option<Vec<usize>>,
+    /// Zero-based `part:staff` pairs, e.g. `0:1`
+    #[arg(long, value_delimiter = ',')]
+    staves: Option<Vec<String>>,
+    /// Voice slots 0-3, e.g. `0`
+    #[arg(long, value_delimiter = ',')]
+    voices: Option<Vec<usize>>,
+    /// Physical bars, zero-based and inclusive, e.g. `4-11` or `7`
+    #[arg(long)]
+    measures: Option<String>,
+}
+
+impl SelectionArgs {
+    fn selection(&self) -> Result<acorde_analysis::ScoreSelection, String> {
+        let mut selection = acorde_analysis::ScoreSelection::new();
+        if let Some(parts) = &self.parts {
+            selection = selection.with_parts(parts.iter().copied());
+        }
+        if let Some(staves) = &self.staves {
+            let pairs = staves
+                .iter()
+                .map(|pair| {
+                    let (part, staff) = pair
+                        .split_once(':')
+                        .ok_or_else(|| format!("--staves expects part:staff, got {pair}"))?;
+                    Ok((
+                        part.trim()
+                            .parse()
+                            .map_err(|_| format!("invalid part in {pair}"))?,
+                        staff
+                            .trim()
+                            .parse()
+                            .map_err(|_| format!("invalid staff in {pair}"))?,
+                    ))
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            selection = selection.with_staves(pairs);
+        }
+        if let Some(voices) = &self.voices {
+            selection = selection.with_voices(voices.iter().copied());
+        }
+        if let Some(range) = &self.measures {
+            let (first, last) = range.split_once('-').unwrap_or((range, range));
+            let first = first
+                .trim()
+                .parse()
+                .map_err(|_| format!("invalid --measures {range}"))?;
+            let last = last
+                .trim()
+                .parse()
+                .map_err(|_| format!("invalid --measures {range}"))?;
+            selection = selection.with_measures(first, last);
+        }
+        Ok(selection)
+    }
+
+    fn select(&self, score: &Score) -> Result<Score, String> {
+        acorde_analysis::select_score(score, &self.selection()?).map_err(|error| error.to_string())
+    }
+}
+
+#[derive(clap::ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+enum SelectionAnalysis {
+    Summary,
+    Slices,
+    SetClasses,
+    Key,
+    LocalKeys,
+    Roman,
+    Cadences,
+    LearnedCadences,
+    Melody,
+    VoiceLeading,
+    Features,
+}
+
+fn selection_report(
+    score: &Score,
+    selection: &SelectionArgs,
+    chordify: bool,
+    analyses: &[SelectionAnalysis],
+) -> Result<serde_json::Value, String> {
+    use acorde_analysis as a;
+    let selected = selection.select(score)?;
+    let target = if chordify {
+        a::chordify_score(&selected)
+    } else {
+        selected
+    };
+    let json = |value: Result<serde_json::Value, serde_json::Error>| {
+        value.map_err(|error| format!("analysis serialization failed: {error}"))
+    };
+    let mut results = serde_json::Map::new();
+    for analysis in analyses {
+        let (name, value) = match analysis {
+            SelectionAnalysis::Summary => (
+                "summary",
+                json(serde_json::to_value(a::analyze_score(&target)))?,
+            ),
+            SelectionAnalysis::Slices => {
+                ("slices", json(serde_json::to_value(a::chordify(&target)))?)
+            }
+            SelectionAnalysis::SetClasses => (
+                "set_classes",
+                json(serde_json::to_value(a::analyze_set_classes(&target)))?,
+            ),
+            SelectionAnalysis::Key => (
+                "key",
+                json(serde_json::to_value(
+                    a::estimate_keys_with_aarden_essen_profile(&target)
+                        .into_iter()
+                        .take(3)
+                        .collect::<Vec<_>>(),
+                ))?,
+            ),
+            SelectionAnalysis::LocalKeys => (
+                "local_keys",
+                json(serde_json::to_value(a::estimate_local_key_regions(&target)))?,
+            ),
+            SelectionAnalysis::Roman => (
+                "roman_numerals",
+                json(serde_json::to_value(a::analyze_roman_numerals(
+                    &target,
+                    &a::RomanKeySource::Global,
+                    false,
+                )))?,
+            ),
+            SelectionAnalysis::Cadences => (
+                "phrase_cadences",
+                json(serde_json::to_value(a::analyze_phrase_cadences(&target)))?,
+            ),
+            SelectionAnalysis::LearnedCadences => (
+                "learned_cadences",
+                json(serde_json::to_value(a::analyze_learned_cadences(&target)))?,
+            ),
+            SelectionAnalysis::Melody => (
+                "melody",
+                json(serde_json::to_value(a::analyze_melody(&target)))?,
+            ),
+            SelectionAnalysis::VoiceLeading => (
+                "voice_leading",
+                json(serde_json::to_value(a::analyze_voice_leading_quartets(
+                    &target,
+                )))?,
+            ),
+            SelectionAnalysis::Features => (
+                "features",
+                json(serde_json::to_value(a::extract_features(&target)))?,
+            ),
+        };
+        results.insert(name.to_string(), value);
+    }
+    Ok(serde_json::json!({
+        "schema_version": 1,
+        "score_fingerprint": a::score_fingerprint(score),
+        "selection": selection.selection()?,
+        "chordified": chordify,
+        "results": results,
+    }))
+}
+
+fn cmd_analyze_selection(
+    input: &Path,
+    selection: &SelectionArgs,
+    chordify: bool,
+    analyses: &[SelectionAnalysis],
+) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let report = selection_report(&score, selection, chordify, analyses)?;
+    let json = serde_json::to_string_pretty(&report)
+        .map_err(|error| format!("analysis serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
 fn cmd_analyze_roman(
     input: &Path,
     key: Option<&str>,
@@ -1648,6 +1910,42 @@ fn cmd_read_romantext(input: &Path, rntxt: bool) -> Result<(), String> {
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("RomanText serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn cmd_read_dcml_harmonies(input: &Path) -> Result<(), String> {
+    let text =
+        std::fs::read_to_string(input).map_err(|error| format!("{}: {error}", input.display()))?;
+    let rows = acorde_analysis::read_dcml_harmonies(&text).map_err(|error| error.to_string())?;
+    let rows: Vec<serde_json::Value> = rows
+        .iter()
+        .map(|row| {
+            let mut value = serde_json::json!({
+                "mn": row.measure_number,
+                "volta": row.volta,
+                "beat": row.beat,
+                "label": row.label,
+            });
+            match (&row.reading, row.music21_names()) {
+                (_, Some((figure, key, pitches))) => {
+                    value["figure"] = figure.into();
+                    value["key"] = key.into();
+                    value["pitches"] = pitches.into();
+                }
+                (acorde_analysis::DcmlReading::NoChord, None) => {
+                    value["no_chord"] = true.into();
+                }
+                (acorde_analysis::DcmlReading::Unreadable { reason }, None) => {
+                    value["error"] = reason.clone().into();
+                }
+                _ => {}
+            }
+            value
+        })
+        .collect();
+    let json = serde_json::to_string_pretty(&rows)
+        .map_err(|error| format!("DCML serialization failed: {error}"))?;
     println!("{json}");
     Ok(())
 }
@@ -4026,6 +4324,23 @@ mod tests {
             vec!["analyze-cadences", kern],
             vec!["analyze-cadences", kern, "--infer-key"],
             vec!["analyze-cadences", kern, "--method", "phrase"],
+            vec!["analyze-cadences", kern, "--method", "learned"],
+            vec!["analyze-cadences", kern, "--method", "features"],
+            vec![
+                "analyze-selection",
+                kern,
+                "--parts",
+                "0",
+                "--staves",
+                "0:0",
+                "--voices",
+                "0,1",
+                "--measures",
+                "0-1",
+                "--analyses",
+                "summary,slices,set-classes,key,local-keys,roman,cadences,learned-cadences,melody,voice-leading,features",
+            ],
+            vec!["analyze-selection", kern, "--chordify", "--measures", "1"],
             vec!["analyze-local-keys", kern, "--method", "path"],
         ] {
             invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
@@ -4041,6 +4356,44 @@ mod tests {
             .unwrap_err()
             .contains("--infer-key")
         );
+        assert!(
+            invoke(&[
+                "analyze-cadences",
+                kern,
+                "--method",
+                "learned",
+                "--infer-key"
+            ])
+            .unwrap_err()
+            .contains("--infer-key")
+        );
+        for (flag, value, message) in [
+            ("--staves", "0", "part:staff"),
+            ("--staves", "x:0", "invalid part"),
+            ("--staves", "0:x", "invalid staff"),
+            ("--measures", "a-2", "invalid --measures"),
+            ("--measures", "0-b", "invalid --measures"),
+            ("--measures", "0-999", "not a range"),
+        ] {
+            let error = invoke(&["analyze-selection", kern, flag, value]).unwrap_err();
+            assert!(error.contains(message), "{flag} {value}: {error}");
+        }
+        let chordified = std::env::temp_dir().join(format!(
+            "acorde-cli-chordify-{}.musicxml",
+            std::process::id()
+        ));
+        invoke(&[
+            "chordify",
+            kern,
+            chordified.to_str().unwrap(),
+            "--voices",
+            "0",
+        ])
+        .unwrap();
+        let reduced = parse_score(&chordified).unwrap();
+        assert_eq!(reduced.parts.len(), 1);
+        assert_eq!(reduced.parts[0].staves.len(), 2);
+        let _ = std::fs::remove_file(&chordified);
         let unknown = std::env::temp_dir().join(format!(
             "acorde-cli-unknown-input-{}.txt",
             std::process::id()

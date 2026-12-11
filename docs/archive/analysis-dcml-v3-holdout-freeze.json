@@ -1,0 +1,174 @@
+{
+ "date": "2026-12-11",
+ "protocol": "analysis-dcml-cadence-protocol-v3.json",
+ "candidate": {
+  "method": "analyze-cadences --method learned",
+  "model_id": "dcml-learned-cadence-v1",
+  "model_file": "crates/analysis/src/cadence_model_v1.bin",
+  "model_sha256": "7c0f3038a7a1464e0e440d3af81dd8625091d3615b9791aca19751345b356463",
+  "training": "scripts/train_dcml_cadence_model.py on the v3 development split (415 movements, 10 corpora); HistGradientBoostingClassifier max_iter=150, max_leaf_nodes=8, learning_rate=0.1, l2_regularization=1.0, random_state=0, scikit-learn 1.8; classes none/authentic/half/other",
+  "threshold": 0.25,
+  "selection": "Feature set, model size and threshold chosen by leave-one-corpus-out F1 on development only (thresholds 0.15-0.5; 200x15-leaf six-class and 150x8-leaf four-class models). The holdout was not read."
+ },
+ "baseline": "analyze-cadences --method phrase (unchanged since protocol v1)",
+ "development_leave_one_corpus_out": {
+  "learned_loco": {
+   "all": {
+    "gold": 4060,
+    "predicted": 3553,
+    "correct": 1814,
+    "f1": 0.4766,
+    "recall": 0.4468
+   },
+   "chopin_mazurkas": {
+    "gold": 344,
+    "predicted": 608,
+    "correct": 145,
+    "f1": 0.3046,
+    "recall": 0.4215
+   },
+   "corelli": {
+    "gold": 1059,
+    "predicted": 983,
+    "correct": 655,
+    "f1": 0.6415,
+    "recall": 0.6185
+   },
+   "dvorak_silhouettes": {
+    "gold": 139,
+    "predicted": 62,
+    "correct": 30,
+    "f1": 0.2985,
+    "recall": 0.2158
+   },
+   "grieg_lyric_pieces": {
+    "gold": 433,
+    "predicted": 294,
+    "correct": 132,
+    "f1": 0.3631,
+    "recall": 0.3048
+   },
+   "handel_keyboard": {
+    "gold": 28,
+    "predicted": 16,
+    "correct": 15,
+    "f1": 0.6818,
+    "recall": 0.5357
+   },
+   "jc_bach_sonatas": {
+    "gold": 406,
+    "predicted": 324,
+    "correct": 169,
+    "f1": 0.463,
+    "recall": 0.4163
+   },
+   "liszt_pelerinage": {
+    "gold": 272,
+    "predicted": 137,
+    "correct": 57,
+    "f1": 0.2787,
+    "recall": 0.2096
+   },
+   "mozart_piano_sonatas": {
+    "gold": 1115,
+    "predicted": 1006,
+    "correct": 549,
+    "f1": 0.5177,
+    "recall": 0.4924
+   },
+   "schumann_kinderszenen": {
+    "gold": 79,
+    "predicted": 52,
+    "correct": 34,
+    "f1": 0.5191,
+    "recall": 0.4304
+   },
+   "tchaikovsky_seasons": {
+    "gold": 185,
+    "predicted": 71,
+    "correct": 28,
+    "f1": 0.2188,
+    "recall": 0.1514
+   }
+  },
+  "phrase_rule": {
+   "all": {
+    "gold": 4060,
+    "predicted": 2299,
+    "correct": 1275,
+    "f1": 0.401,
+    "recall": 0.314
+   },
+   "chopin_mazurkas": {
+    "gold": 344,
+    "predicted": 362,
+    "correct": 113,
+    "f1": 0.3201,
+    "recall": 0.3285
+   },
+   "corelli": {
+    "gold": 1059,
+    "predicted": 735,
+    "correct": 587,
+    "f1": 0.6544,
+    "recall": 0.5543
+   },
+   "dvorak_silhouettes": {
+    "gold": 139,
+    "predicted": 36,
+    "correct": 13,
+    "f1": 0.1486,
+    "recall": 0.0935
+   },
+   "grieg_lyric_pieces": {
+    "gold": 433,
+    "predicted": 245,
+    "correct": 109,
+    "f1": 0.3215,
+    "recall": 0.2517
+   },
+   "handel_keyboard": {
+    "gold": 28,
+    "predicted": 15,
+    "correct": 14,
+    "f1": 0.6512,
+    "recall": 0.5
+   },
+   "jc_bach_sonatas": {
+    "gold": 406,
+    "predicted": 159,
+    "correct": 100,
+    "f1": 0.354,
+    "recall": 0.2463
+   },
+   "liszt_pelerinage": {
+    "gold": 272,
+    "predicted": 83,
+    "correct": 39,
+    "f1": 0.2197,
+    "recall": 0.1434
+   },
+   "mozart_piano_sonatas": {
+    "gold": 1115,
+    "predicted": 582,
+    "correct": 268,
+    "f1": 0.3159,
+    "recall": 0.2404
+   },
+   "schumann_kinderszenen": {
+    "gold": 79,
+    "predicted": 37,
+    "correct": 20,
+    "f1": 0.3448,
+    "recall": 0.2532
+   },
+   "tchaikovsky_seasons": {
+    "gold": 185,
+    "predicted": 45,
+    "correct": 12,
+    "f1": 0.1043,
+    "recall": 0.0649
+   }
+  }
+ }
+}
