@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+- Performance MIDI: `serialize_performance_midi` (WASM
+  `serialize_performance_midi`, CLI `acorde performance-midi`) writes what
+  playback plays rather than the notation. Ornaments, grace notes, tremolo and
+  arpeggios are played out; bends, slides, glissandi, vibrato, scoops, plops,
+  doits, falls and microtones become pitch-bend messages (RPN range 24
+  semitones). A note that bends while another sounds on its channel moves to a
+  free channel. The tempo map keeps fermata holds, tempo ramps and swing.
+- `realize_pitch_expressions` turns those marks into one pitch curve per
+  playback event; offline render manifests carry it as `pitch_expressions`.
+  Full-SF2 WAV rendering (`--full-sf2`) now plays bends, slides, glissandi,
+  vibrato, jazz articulations and microtones instead of rejecting them, and
+  accepts technical marks such as bowings.
+- `PlaybackRealizationProfile::OrnamentArpeggioV2` plays ornaments in the key:
+  the auxiliary note is the next scale step in the key signature (an earlier
+  accidental in the bar is kept), trills alternate at about 14 notes per second,
+  and mordents and turns are quick figures followed by the held main note.
+  `audio-render --realize-ornaments` uses it.
+
 ## 3.2.0 - 2026-12-11
 
 - Score previews: `render_preview_svg` with `PreviewOptions` renders the first

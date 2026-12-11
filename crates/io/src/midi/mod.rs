@@ -1,6 +1,11 @@
+mod performance;
 mod serialize;
 mod transcribe;
 mod validation;
+pub use performance::{
+    PERFORMANCE_BEND_RANGE_SEMITONES, PerformanceMidiOptions, serialize_performance_midi,
+    serialize_performance_midi_with_options,
+};
 pub use serialize::{serialize_midi, serialize_midi_region};
 
 use crate::{Diagnostic, Error, MAX_INPUT_BYTES, MAX_MIDI_EVENTS};

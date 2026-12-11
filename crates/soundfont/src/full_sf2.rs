@@ -102,7 +102,6 @@ pub fn render_offline_wav_full_sf2(
         if matches!(
             action.kind,
             OfflineRenderSemanticEventKind::Aftertouch { .. }
-                | OfflineRenderSemanticEventKind::GuitarBend { .. }
         ) {
             return Err(Error::UnsupportedOfflineFeature("MIDI automation"));
         }
@@ -210,11 +209,29 @@ pub fn render_offline_wav_full_sf2(
     }
 
     let mut actions = BTreeMap::<usize, Vec<Action>>::new();
+    // Every melodic channel bends over two octaves, the range realized expressions use.
+    for channel in (0..16u8).filter(|channel| *channel != 9) {
+        for (controller, value) in [(101, 0), (100, 0), (6, BEND_RANGE_SEMITONES), (38, 0)] {
+            actions.entry(0).or_default().push(Action::Controller {
+                channel,
+                controller,
+                value,
+            });
+        }
+    }
+    let expressions: BTreeMap<usize, &acorde_core::PitchExpression> = manifest
+        .pitch_expressions
+        .iter()
+        .map(|entry| (entry.event_index, &entry.expression))
+        .collect();
+    // Channels lent to one moving note at a time, with the frame each becomes free.
+    let mut expression_channels = BTreeMap::<u8, usize>::new();
+    let bend_step = (manifest.sample_rate_hz as usize / 200).max(8);
     let mut active_keys = BTreeMap::<(u8, u8), usize>::new();
     let mut collision_channels = BTreeMap::<(usize, u8), BTreeSet<u8>>::new();
-    let mut frame_events = manifest.frame_events.iter().collect::<Vec<_>>();
-    frame_events.sort_by_key(|event| (event.start_frame, event.end_frame));
-    for frame_event in frame_events {
+    let mut frame_events = manifest.frame_events.iter().enumerate().collect::<Vec<_>>();
+    frame_events.sort_by_key(|(_, event)| (event.start_frame, event.end_frame));
+    for (event_index, frame_event) in frame_events {
         if frame_event.duration_frames == 0 {
             continue;
         }
@@ -226,18 +243,20 @@ pub fn render_offline_wav_full_sf2(
             event.channel,
         );
         let &base_channel = lane_channels.get(&lane).ok_or(Error::InvalidEvent)?;
-        if event.pitch_midi_cents != i32::from(event.pitch_midi) * 100
-            || !event.pitch_bend_curve.is_empty()
-            || event.guitar_technique.is_some()
+        let expression = expressions.get(&event_index).copied();
+        // Pitch motion is realized below. Ornaments must already be played out by the
+        // schedule's realization profile; a plain note would misrepresent them.
+        if (expression.is_none() && event.pitch_midi_cents != i32::from(event.pitch_midi) * 100)
             || event.articulations.iter().any(|mark| {
-                !matches!(
+                matches!(
                     mark,
-                    Articulation::Staccato
-                        | Articulation::Staccatissimo
-                        | Articulation::Accent
-                        | Articulation::Tenuto
-                        | Articulation::Marcato
-                        | Articulation::Fermata
+                    Articulation::Trill
+                        | Articulation::Shake
+                        | Articulation::Mordent
+                        | Articulation::InvertedMordent
+                        | Articulation::Turn
+                        | Articulation::InvertedTurn
+                        | Articulation::Tremolo(_)
                 )
             })
         {
@@ -299,6 +318,60 @@ pub fn render_offline_wav_full_sf2(
         } else {
             base_channel
         };
+        // A moving note bends a channel of its own, so other notes keep their pitch.
+        let mut lent = false;
+        let channel = match expression {
+            Some(_) if channel != 9 => {
+                let free = expression_channels
+                    .iter()
+                    .find(|(_, free_at)| **free_at <= start)
+                    .map(|(channel, _)| *channel)
+                    .or_else(|| (0..16).find(|channel| *channel != 9 && !used.contains(channel)));
+                match free {
+                    Some(spare) => {
+                        used.insert(spare);
+                        expression_channels.insert(spare, end);
+                        part_channels
+                            .entry(event.part_index)
+                            .or_default()
+                            .insert(spare);
+                        lent = true;
+                        spare
+                    }
+                    None => channel,
+                }
+            }
+            _ => channel,
+        };
+        if let Some(expression) = expression.filter(|_| channel != 9) {
+            let rate = f64::from(manifest.sample_rate_hz);
+            let mut offsets: Vec<usize> = (0..end - start).step_by(bend_step).collect();
+            offsets.extend(
+                expression
+                    .breakpoints(event.duration_secs)
+                    .map(|secs| (secs * rate).round() as usize)
+                    .filter(|offset| *offset < end - start),
+            );
+            offsets.sort_unstable();
+            offsets.dedup();
+            let mut last = None;
+            for offset in offsets {
+                let value = bend_value(expression.cents_at(offset as f64 / rate));
+                if last != Some(value) {
+                    last = Some(value);
+                    actions
+                        .entry(start + offset)
+                        .or_default()
+                        .push(Action::PitchBend { channel, value });
+                }
+            }
+            if !lent {
+                actions
+                    .entry(end)
+                    .or_default()
+                    .push(Action::PitchBend { channel, value: 0 });
+            }
+        }
         active_keys.insert((channel, event.pitch_midi), end);
         let program = program_changes
             .get(&(event.part_index, event.channel))
@@ -503,6 +576,15 @@ pub fn render_offline_wav_full_sf2(
     Ok(wav)
 }
 
+/// Pitch-bend range, in semitones, set on every melodic channel before rendering.
+const BEND_RANGE_SEMITONES: u8 = 24;
+
+fn bend_value(cents: f64) -> i16 {
+    (cents / (f64::from(BEND_RANGE_SEMITONES) * 100.0) * 8192.0)
+        .round()
+        .clamp(-8192.0, 8191.0) as i16
+}
+
 fn render_segment(
     synth: &mut Synthesizer,
     wav: &mut Vec<u8>,
@@ -608,6 +690,75 @@ mod tests {
         );
     }
 
+    fn zero_crossings(wav: &[u8], from: usize, to: usize) -> usize {
+        let samples: Vec<i16> = wav[44..]
+            .chunks_exact(2)
+            .map(|pair| i16::from_le_bytes([pair[0], pair[1]]))
+            .collect();
+        samples[from..to]
+            .windows(2)
+            .filter(|pair| (pair[0] < 0) != (pair[1] < 0))
+            .count()
+    }
+
+    #[test]
+    fn full_sf2_glides_a_glissando_and_keeps_the_other_voice_steady() {
+        let mut score = Score::new("Glissando", 60, 4, 4, 0, 1);
+        let mut start = Note::new(Pitch::new(Step::A, 3), Duration::Half);
+        start.glissando_start = true;
+        let mut end = Note::new(Pitch::new(Step::A, 4), Duration::Half);
+        end.glissando_end = true;
+        score.parts[0].staves[0].measures[0].voices[0] = vec![start, end];
+        let schedule =
+            build_offline_render_manifest(&score, &acorde_core::PlaybackOptions::default(), &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value.channels = 1;
+                value
+            })
+            .unwrap();
+        assert_eq!(schedule.pitch_expressions.len(), 1);
+        let wav = render_offline_wav_full_sf2(&schedule, PIANO).expect("glissando renders");
+        // The first half note (two seconds) rises an octave: its last quarter second
+        // crosses zero far more often than its first.
+        let early = zero_crossings(&wav, 1_600, 5_600);
+        let late = zero_crossings(&wav, 26_000, 30_000);
+        assert!(late as f64 > early as f64 * 1.6, "{early} -> {late}");
+    }
+
+    #[test]
+    fn full_sf2_renders_vibrato_microtone_and_bend() {
+        let mut score = Score::new("Expression", 120, 4, 4, 0, 1);
+        let mut vibrato = Note::new(Pitch::new(Step::C, 4), Duration::Quarter);
+        vibrato.articulations.push(Articulation::Vibrato);
+        let mut quarter_tone = Note::new(Pitch::new(Step::D, 4), Duration::Quarter);
+        quarter_tone.pitches[0].microtone_cents = 50;
+        let mut bend = Note::new(Pitch::new(Step::E, 4), Duration::Half);
+        bend.guitar_technique = Some(acorde_core::GuitarTechnique::Bend);
+        bend.guitar_bend_curve = vec![
+            acorde_core::GuitarBendPoint {
+                position_per_mille: 0,
+                alter_cents: 0,
+            },
+            acorde_core::GuitarBendPoint {
+                position_per_mille: 500,
+                alter_cents: 200,
+            },
+        ];
+        score.parts[0].staves[0].measures[0].voices[0] = vec![vibrato, quarter_tone, bend];
+        let schedule =
+            build_offline_render_manifest(&score, &acorde_core::PlaybackOptions::default(), &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value.channels = 1;
+                value
+            })
+            .unwrap();
+        assert_eq!(schedule.pitch_expressions.len(), 3);
+        let wav = render_offline_wav_full_sf2(&schedule, PIANO).expect("expression renders");
+        assert!(wav[44..].iter().any(|byte| *byte != 0));
+    }
+
     #[test]
     fn full_sf2_renders_opt_in_turn_realization() {
         let mut score = Score::new("Turn", 120, 4, 4, 0, 1);
@@ -659,6 +810,24 @@ mod tests {
                 "unrealized note expression"
             ))
         );
+        let diatonic = build_offline_render_manifest(
+            &score,
+            &{
+                let mut value = acorde_core::PlaybackOptions::default();
+                value.realization_profile =
+                    acorde_core::PlaybackRealizationProfile::OrnamentArpeggioV2;
+                value
+            },
+            &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value.channels = 1;
+                value
+            },
+        )
+        .unwrap();
+        // Two ornaments on one note stay ambiguous in the key-aware profile too.
+        assert!(render_offline_wav_full_sf2(&diatonic, PIANO).is_err());
     }
 
     #[test]

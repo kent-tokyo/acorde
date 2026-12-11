@@ -217,6 +217,11 @@ pub use model::ensemble_roles::{
     EnsembleMeasureActivity, EnsembleRole, EnsembleRoleDiagnostic, EnsembleRoleOptions,
     EnsembleRolePart, EnsembleRoleResult, EnsembleRoleSection, arrange_ensemble_roles,
 };
+pub use model::expression::{
+    MAX_EXPRESSION_CENTS, PITCH_EXPRESSION_CONTRACT_VERSION, PitchExpression, PitchExpressionPoint,
+    SLIDE_MAX_SECS, VIBRATO_DEPTH_CENTS, VIBRATO_RATE_HZ, VibratoExpression,
+    realize_pitch_expressions,
+};
 pub use model::fragment::{
     MIN_SUPPORTED_SCORE_FRAGMENT_CONTRACT_VERSION, SCORE_FRAGMENT_CONTRACT_VERSION, ScoreFragment,
     ScoreFragmentCrossStaffTarget, ScoreFragmentDiagnostic, ScoreFragmentMeasure,
@@ -347,13 +352,14 @@ pub use model::phrase_melody::{
 pub use model::pitch::{Pitch, Step};
 pub use model::playback::{
     DynamicTimeline, MAX_PLAYBACK_COMPARISON_EVENTS, MAX_TAB_PERFORMANCE_EVENTS, MetronomeConfig,
-    OFFLINE_RENDER_CONTRACT_VERSION, OfflineRenderDiagnostic, OfflineRenderDiagnosticKind,
-    OfflineRenderFormat, OfflineRenderFrameEvent, OfflineRenderManifest,
-    OfflineRenderMeasureAddress, OfflineRenderNavigationPolicy, OfflineRenderRequest,
-    OfflineRenderResult, OfflineRenderScope, OfflineRenderSemanticEventKind,
-    OfflineRenderSemanticFrameEvent, PLAYBACK_COMPARISON_CONTRACT_VERSION,
-    PLAYBACK_ROUTING_CONTRACT_VERSION, PLAYBACK_TIMING_CORPUS_CONTRACT_VERSION, PlaybackAuxSend,
-    PlaybackBusRoute, PlaybackEffectRoute, PlaybackEvent, PlaybackOptions, PlaybackPosition,
+    OFFLINE_RENDER_CONTRACT_VERSION, ORNAMENT_NOTES_PER_SEC, OfflineRenderDiagnostic,
+    OfflineRenderDiagnosticKind, OfflineRenderFormat, OfflineRenderFrameEvent,
+    OfflineRenderManifest, OfflineRenderMeasureAddress, OfflineRenderNavigationPolicy,
+    OfflineRenderPitchExpression, OfflineRenderRequest, OfflineRenderResult, OfflineRenderScope,
+    OfflineRenderSemanticEventKind, OfflineRenderSemanticFrameEvent,
+    PLAYBACK_COMPARISON_CONTRACT_VERSION, PLAYBACK_ROUTING_CONTRACT_VERSION,
+    PLAYBACK_TIMING_CORPUS_CONTRACT_VERSION, PlaybackAuxSend, PlaybackBusRoute,
+    PlaybackEffectRoute, PlaybackEvent, PlaybackOptions, PlaybackPosition,
     PlaybackRealizationProfile, PlaybackRoutingConfig, PlaybackRoutingManifest, PlaybackTimingCase,
     PlaybackTimingCaseReport, PlaybackTimingCorpusReport, PlaybackTimingMismatch,
     PlaybackTimingReport, PlaybackTimingTolerance, SharedUnisonPlaybackEvent,

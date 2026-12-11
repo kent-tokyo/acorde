@@ -1,5 +1,6 @@
 use super::duration::Duration;
 use super::notation::{Articulation, ChordSymbol, GuitarTechnique, TabPosition};
+use super::pitch::{Pitch, Step};
 use super::repeat::measure_sequence;
 use super::score::{
     GuitarBendPoint, Measure, NotationSpannerKind, Note, NoteAddr, Score, TempoChange,
@@ -55,7 +56,19 @@ pub enum PlaybackRealizationProfile {
     /// low-to-high (or high-to-low) by at most 0.18 beats. This is a reproducible preview policy,
     /// not a claim about historical performance practice.
     OrnamentArpeggioV1,
+    /// Ornaments follow the key: the auxiliary note is the next scale step above or below in
+    /// the staff's key signature, and an accidental already written on that step earlier in the
+    /// bar is honoured. Trills and shakes alternate at about [`ORNAMENT_NOTES_PER_SEC`] notes per
+    /// second (at least four attacks); mordents play three quick notes and turns four, then the
+    /// main note holds the rest of its value. Arpeggiation is the same as in
+    /// [`OrnamentArpeggioV1`](Self::OrnamentArpeggioV1).
+    OrnamentArpeggioV2,
 }
+
+/// Target alternation speed of a realized trill under
+/// [`PlaybackRealizationProfile::OrnamentArpeggioV2`].
+pub const ORNAMENT_NOTES_PER_SEC: f64 = 14.0;
+const MAX_TRILL_ATTACKS: usize = 512;
 
 /// Click-track injected into [`to_playback_events`] output.
 ///
@@ -739,8 +752,21 @@ pub struct OfflineRenderManifest {
     /// sample clock.  Note attacks remain in [`Self::frame_events`].
     #[serde(default)]
     pub semantic_events: Vec<OfflineRenderSemanticFrameEvent>,
+    /// Realized pitch motion (bend, slide, glissando, vibrato, scoop/fall, microtone) of the
+    /// events in [`Self::events`] that do not sound at a constant integer MIDI pitch.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pitch_expressions: Vec<OfflineRenderPitchExpression>,
     #[serde(default)]
     pub diagnostics: Vec<OfflineRenderDiagnostic>,
+}
+
+/// The realized pitch motion of one manifest event, from
+/// [`realize_pitch_expressions`](crate::realize_pitch_expressions).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct OfflineRenderPitchExpression {
+    /// Index into [`OfflineRenderManifest::events`] and `frame_events`.
+    pub event_index: usize,
+    pub expression: crate::PitchExpression,
 }
 
 impl OfflineRenderManifest {
@@ -781,7 +807,12 @@ impl OfflineRenderManifest {
             .map(|event| event.frame)
             .max()
             .unwrap_or(0);
-        if latest_semantic_frame > self.duration_frames {
+        if latest_semantic_frame > self.duration_frames
+            || self
+                .pitch_expressions
+                .iter()
+                .any(|expression| expression.event_index >= self.events.len())
+        {
             return Err(crate::Error::InvalidOfflineRenderRequest);
         }
         if self.contract_version >= 2
@@ -1207,6 +1238,15 @@ pub fn build_offline_render_manifest(
             measure: None,
         });
     }
+    let pitch_expressions = crate::realize_pitch_expressions(&resolved_score, &events)
+        .into_iter()
+        .enumerate()
+        .filter(|(_, expression)| !expression.is_flat())
+        .map(|(event_index, expression)| OfflineRenderPitchExpression {
+            event_index,
+            expression,
+        })
+        .collect();
     let manifest = OfflineRenderManifest {
         contract_version: OFFLINE_RENDER_CONTRACT_VERSION,
         playback_contract_version: PLAYBACK_COMPARISON_CONTRACT_VERSION,
@@ -1224,6 +1264,7 @@ pub fn build_offline_render_manifest(
         events,
         frame_events,
         semantic_events,
+        pitch_expressions,
         diagnostics,
     };
     manifest.validate()?;
@@ -3162,6 +3203,9 @@ fn apply_realization_profile(
         }
     }
 
+    if profile == PlaybackRealizationProfile::OrnamentArpeggioV2 {
+        return realize_diatonic_ornaments(score, events);
+    }
     let mut realized = Vec::with_capacity(events.len());
     for event in events {
         let offsets = ornament_offsets(&event.articulations);
@@ -3198,6 +3242,194 @@ fn apply_realization_profile(
             if ordinal > 0 {
                 attack.chord_symbol = None;
             }
+            realized.push(attack);
+        }
+    }
+    realized
+}
+
+/// Semitones from the written pitch of `event` to the next scale step above (`up`) or below,
+/// read from the staff's key signature and accidentals earlier in the bar.
+fn diatonic_neighbor_semitones(score: &Score, event: &PlaybackEvent, up: bool) -> i32 {
+    let fallback = if up { 2 } else { -2 };
+    let Some(source) = event.source.as_ref() else {
+        return fallback;
+    };
+    let Some(staff) = score
+        .parts
+        .get(source.part)
+        .and_then(|part| part.staves.get(source.staff))
+    else {
+        return fallback;
+    };
+    let Some(measure) = staff.measures.get(source.measure) else {
+        return fallback;
+    };
+    let Some(note) = measure
+        .voices
+        .get(source.voice)
+        .and_then(|voice| voice.get(source.note))
+    else {
+        return fallback;
+    };
+    // The written pitch this event sounds, by its position among the chord's pitches.
+    let offset = event.pitch_midi_cents
+        - note
+            .pitches
+            .first()
+            .map_or(event.pitch_midi_cents, |pitch| pitch.to_midi_cents());
+    let Some(pitch) = note
+        .pitches
+        .iter()
+        .find(|pitch| pitch.to_midi_cents() + offset == event.pitch_midi_cents)
+        .or_else(|| note.pitches.first())
+    else {
+        return fallback;
+    };
+    const STEPS: [Step; 7] = [
+        Step::C,
+        Step::D,
+        Step::E,
+        Step::F,
+        Step::G,
+        Step::A,
+        Step::B,
+    ];
+    let index = STEPS
+        .iter()
+        .position(|step| *step == pitch.step)
+        .unwrap_or(0);
+    let (neighbor_index, octave) = if up {
+        ((index + 1) % 7, pitch.octave + i8::from(index == 6))
+    } else {
+        ((index + 6) % 7, pitch.octave - i8::from(index == 0))
+    };
+    let neighbor_step = STEPS[neighbor_index].clone();
+    let fifths = staff.measures[..=source.measure]
+        .iter()
+        .rev()
+        .find_map(|bar| bar.key_sig.as_ref())
+        .unwrap_or(&score.settings.key_signature)
+        .fifths;
+    // Order of sharps; flats run the same list backwards.
+    const SHARPS: [Step; 7] = [
+        Step::F,
+        Step::C,
+        Step::G,
+        Step::D,
+        Step::A,
+        Step::E,
+        Step::B,
+    ];
+    let mut alter = if fifths > 0 {
+        i8::from(SHARPS[..usize::from(fifths.unsigned_abs().min(7))].contains(&neighbor_step))
+    } else if fifths < 0 {
+        -i8::from(SHARPS[7 - usize::from(fifths.unsigned_abs().min(7))..].contains(&neighbor_step))
+    } else {
+        0
+    };
+    // An accidental written on the same step and octave earlier in the bar stays in force.
+    let onset: f64 = measure.voices[source.voice]
+        .iter()
+        .take(source.note)
+        .map(Note::beats)
+        .sum();
+    let mut latest = f64::NEG_INFINITY;
+    for voice in &measure.voices {
+        let mut at = 0.0;
+        for other in voice {
+            if at < onset - 1e-9
+                && at >= latest
+                && !other.is_rest
+                && let Some(written) = other
+                    .pitches
+                    .iter()
+                    .find(|p| p.step == neighbor_step && p.octave == octave)
+            {
+                alter = written.alter;
+                latest = at;
+            }
+            at += other.beats();
+        }
+    }
+    let neighbor = Pitch {
+        step: neighbor_step,
+        octave,
+        alter,
+        microtone_cents: 0,
+    };
+    (neighbor.to_midi_cents() - (pitch.to_midi_cents() - i32::from(pitch.microtone_cents))) / 100
+}
+
+fn realize_diatonic_ornaments(score: &Score, events: Vec<PlaybackEvent>) -> Vec<PlaybackEvent> {
+    let mut realized = Vec::with_capacity(events.len());
+    for event in events {
+        let ornaments: Vec<&Articulation> = event
+            .articulations
+            .iter()
+            .filter(|mark| is_playback_ornament(mark))
+            .collect();
+        if ornaments.len() != 1
+            || event.is_metronome
+            || event.duration_beats <= 0.0
+            || event.duration_secs <= 0.0
+        {
+            realized.push(event);
+            continue;
+        }
+        let upper = || diatonic_neighbor_semitones(score, &event, true);
+        let lower = || diatonic_neighbor_semitones(score, &event, false);
+        let quick = (1.0 / ORNAMENT_NOTES_PER_SEC).min(event.duration_secs / 4.0);
+        // (semitone offset, seconds) per attack; the last one takes what remains.
+        let figure: Vec<(i32, f64)> = match ornaments[0] {
+            Articulation::Trill | Articulation::Shake => {
+                let up = upper();
+                let mut count = (event.duration_secs * ORNAMENT_NOTES_PER_SEC).round() as usize;
+                count = count.clamp(4, MAX_TRILL_ATTACKS);
+                count += count % 2;
+                let each = event.duration_secs / count as f64;
+                (0..count)
+                    .map(|ordinal| (if ordinal % 2 == 1 { up } else { 0 }, each))
+                    .collect()
+            }
+            Articulation::Mordent => vec![(0, quick), (upper(), quick), (0, 0.0)],
+            Articulation::InvertedMordent => vec![(0, quick), (lower(), quick), (0, 0.0)],
+            Articulation::Turn => vec![(upper(), quick), (0, quick), (lower(), quick), (0, 0.0)],
+            Articulation::InvertedTurn => {
+                vec![(lower(), quick), (0, quick), (upper(), quick), (0, 0.0)]
+            }
+            _ => {
+                realized.push(event);
+                continue;
+            }
+        };
+        let beats_per_sec = event.duration_beats / event.duration_secs;
+        let mut elapsed = 0.0;
+        let last = figure.len() - 1;
+        for (ordinal, (semitones, secs)) in figure.into_iter().enumerate() {
+            let length = if ordinal == last {
+                event.duration_secs - elapsed
+            } else {
+                secs
+            };
+            let mut attack = event.clone();
+            attack.pitch_midi_cents = (attack.pitch_midi_cents + semitones * 100).clamp(0, 12_700);
+            attack.pitch_midi = (i32::from(attack.pitch_midi) + semitones).clamp(0, 127) as u8;
+            attack.time_secs += elapsed;
+            attack.time_beats += elapsed * beats_per_sec;
+            attack.duration_secs = length;
+            attack.duration_beats = length * beats_per_sec;
+            attack
+                .articulations
+                .retain(|mark| !is_playback_ornament(mark));
+            if ordinal > 0 {
+                attack.chord_symbol = None;
+                attack.pedal = false;
+            }
+            if ordinal < last {
+                attack.post_note_pause_beats = 0.0;
+            }
+            elapsed += length;
             realized.push(attack);
         }
     }
@@ -4379,6 +4611,71 @@ mod tests {
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].pitch_midi, 60);
         assert_eq!(events[0].articulations, vec![Articulation::Trill]);
+    }
+
+    fn v2_pitches(fifths: i8, notes: Vec<Note>) -> Vec<(u8, f64)> {
+        let mut score = Score::new("diatonic ornament", 60, 4, 4, fifths, 1);
+        score.parts[0].staves[0].measures[0].voices[0] = notes;
+        to_playback_events(
+            &score,
+            &PlaybackOptions {
+                realization_profile: PlaybackRealizationProfile::OrnamentArpeggioV2,
+                ..Default::default()
+            },
+        )
+        .into_iter()
+        .map(|event| (event.pitch_midi, event.duration_secs))
+        .collect()
+    }
+
+    fn ornamented(step: Step, octave: i8, alter: i8, mark: Articulation) -> Note {
+        let mut pitch = Pitch::new(step, octave);
+        pitch.alter = alter;
+        let mut note = Note::new(pitch, Duration::Quarter);
+        note.articulations.push(mark);
+        note
+    }
+
+    #[test]
+    fn diatonic_trill_uses_the_key_and_tempo() {
+        // C major: C trills with D, fourteen notes in one second.
+        let events = v2_pitches(0, vec![ornamented(Step::C, 4, 0, Articulation::Trill)]);
+        assert_eq!(events.len(), 14);
+        assert_eq!(events[0].0, 60);
+        assert_eq!(events[1].0, 62);
+        // G major: E trills with F sharp.
+        let events = v2_pitches(1, vec![ornamented(Step::E, 4, 0, Articulation::Trill)]);
+        assert_eq!(events[1].0, 66);
+        // F major: A trills with B flat.
+        let events = v2_pitches(-1, vec![ornamented(Step::A, 4, 0, Articulation::Trill)]);
+        assert_eq!(events[1].0, 70);
+        // B is a half step under C.
+        let events = v2_pitches(
+            0,
+            vec![ornamented(Step::C, 5, 0, Articulation::InvertedMordent)],
+        );
+        assert_eq!(
+            events.iter().map(|event| event.0).collect::<Vec<_>>(),
+            vec![72, 71, 72]
+        );
+        assert!((events[2].1 - (1.0 - 2.0 / ORNAMENT_NOTES_PER_SEC)).abs() < 1e-9);
+    }
+
+    #[test]
+    fn diatonic_ornament_honours_an_earlier_accidental() {
+        let mut sharp = Pitch::new(Step::D, 4);
+        sharp.alter = 1;
+        let events = v2_pitches(
+            0,
+            vec![
+                Note::new(sharp, Duration::Quarter),
+                ornamented(Step::C, 4, 0, Articulation::Turn),
+            ],
+        );
+        assert_eq!(
+            events.iter().map(|event| event.0).collect::<Vec<_>>(),
+            vec![63, 63, 60, 59, 60]
+        );
     }
 
     #[test]
