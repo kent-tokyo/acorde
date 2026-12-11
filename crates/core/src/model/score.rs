@@ -2967,6 +2967,10 @@ pub struct Note {
     /// Technique/style instruction attached to this note ("pizz.", "arco", "con sord.", etc.).
     #[serde(default)]
     pub technique_text: Option<String>,
+    /// Semitones from the note to the auxiliary note of its trill or shake, when the source
+    /// names it (a Guitar Pro trill fret). `None` leaves the auxiliary to the key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trill_interval_semitones: Option<i8>,
     #[serde(default)]
     pub glissando_start: bool,
     #[serde(default)]
@@ -3101,6 +3105,7 @@ impl Note {
             arpeggiate: None,
             arpeggio_number: None,
             technique_text: None,
+            trill_interval_semitones: None,
             glissando_start: false,
             glissando_end: false,
             cross_staff: None,
@@ -3170,6 +3175,7 @@ impl Note {
             arpeggiate: None,
             arpeggio_number: None,
             technique_text: None,
+            trill_interval_semitones: None,
             glissando_start: false,
             glissando_end: false,
             cross_staff: None,

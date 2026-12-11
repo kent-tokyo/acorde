@@ -108,6 +108,12 @@ Acorde's schedule and is a screening result, not an independent timing verdict.
 written beat positions with fermata stretching disabled; the record also
 documents a corrected whole-measure-rest fermata hold in default playback.
 
+## Guitar techniques against alphaTab 1.9.0 (2026-12-11)
+
+[Full record](archive/playback-alpha19-guitar-techniques.md). One GP7 file written by alphaTab
+exercises bends, vibrato, slides, palm mute, dead notes, harmonics, let ring, a named trill and a
+ghost note; attacks and pitches match alphaTab's MIDI except the trill's alternation speed.
+
 ## Evidence boundary
 
 [Full record](archive/playback-corpus-and-controls.md#evidence-boundary).

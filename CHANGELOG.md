@@ -7,6 +7,9 @@
   shortens and softens palm-muted notes, lets "let ring" notes sound until their
   string is played again, softens ghost notes and the note after a hammer-on or
   pull-off, and sounds natural harmonics at the string's harmonic pitch.
+- Guitar Pro: a trill's auxiliary fret is kept (`Note::trill_interval_semitones`)
+  and played, and harmonics written as `HarmonicType` (as alphaTab and current
+  Guitar Pro write them) import as harmonics.
 
 - Analysis: DCML harmony tables (`harmonies/*.tsv`, standard v2) read as
   Roman numerals, as music21's `romanText.tsvConverter.TsvHandler` reads

@@ -42,7 +42,8 @@ The same profile plays guitar techniques imported from Guitar Pro, MusicXML or M
 | Let ring | Sounds until the next attack on its string (or its pitch without tablature), at most two beats past its written end |
 | Ghost note (parenthesized) | 30 lower velocity |
 | Hammer-on / pull-off | The following attack is not picked again: 20 lower velocity |
-| Natural harmonic on a tab fret (12, 7, 5, 4, 3 and their octaves) | Sounds the string's harmonic, for example E4 for fret 7 on the A string |
+| Natural harmonic on a tab fret (12, 7, 5, 4, 3 and their octaves) | Sounds the string's harmonic, for example E4 for fret 7 on the A string, when the note is written at its fretted pitch on a staff with a tuning |
+| Trill with a named auxiliary (Guitar Pro trill fret) | Alternates with that note instead of the key's next step |
 | Tremolo picking, pick strokes, brushes | Tremolo strokes and arpeggiated brushes, as for any instrument |
 
 These are deterministic defaults, not claims about a particular performance practice.

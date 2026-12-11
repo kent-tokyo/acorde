@@ -80,8 +80,8 @@ pub const DEAD_NOTE_SECS: f64 = 0.04;
 pub const PALM_MUTE_SECS: f64 = 0.18;
 const DEAD_NOTE_VELOCITY_DROP: u8 = 30;
 const PALM_MUTE_VELOCITY_DROP: u8 = 12;
-const GHOST_VELOCITY_DROP: u8 = 30;
-const LEGATO_VELOCITY_DROP: u8 = 20;
+const GHOST_VELOCITY_DROP: u8 = 16;
+const LEGATO_VELOCITY_DROP: u8 = 16;
 const LET_RING_MAX_EXTRA_BEATS: f64 = 2.0;
 
 /// Target alternation speed of a realized trill under
@@ -3451,12 +3451,30 @@ fn realize_guitar_techniques(score: &Score, mut events: Vec<PlaybackEvent>) -> V
         if legato_targets.contains(&index) {
             event.velocity = event.velocity.saturating_sub(LEGATO_VELOCITY_DROP).max(1);
         }
+        // Only a pitch written at its fretted position moves: some sources already write the
+        // harmonic's sounding pitch.
+        let tuning = event.source.as_ref().and_then(|source| {
+            score
+                .parts
+                .get(source.part)?
+                .staves
+                .get(source.staff)?
+                .tablature
+                .as_ref()
+        });
         if note.articulations.contains(&Articulation::Harmonic)
             && let Some(tab) = note
                 .tab_positions
                 .get(position)
                 .or(note.tab_position.as_ref().filter(|_| position == 0))
             && let Some(above_open) = natural_harmonic_semitones(tab.fret)
+            && let Some(tuning) = tuning
+            && let Some(open) = tuning
+                .tuning_midi
+                .get(usize::from(tab.string).wrapping_sub(1))
+            && note.pitches.get(position).is_some_and(|pitch| {
+                pitch.to_midi() == open + i16::from(tuning.capo) + i16::from(tab.fret)
+            })
         {
             let shift = above_open - i32::from(tab.fret);
             event.pitch_midi = (i32::from(event.pitch_midi) + shift).clamp(0, 127) as u8;
@@ -3601,7 +3619,13 @@ fn realize_diatonic_ornaments(score: &Score, events: Vec<PlaybackEvent>) -> Vec<
         // (semitone offset, seconds) per attack; the last one takes what remains.
         let figure: Vec<(i32, f64)> = match ornaments[0] {
             Articulation::Trill | Articulation::Shake => {
-                let up = upper();
+                let up = event
+                    .source
+                    .as_ref()
+                    .and_then(|source| source_note(score, source))
+                    .and_then(|note| note.trill_interval_semitones)
+                    .filter(|interval| *interval != 0)
+                    .map_or_else(upper, i32::from);
                 let mut count = (event.duration_secs * ORNAMENT_NOTES_PER_SEC).round() as usize;
                 count = count.clamp(4, MAX_TRILL_ATTACKS);
                 count += count % 2;
@@ -4894,11 +4918,32 @@ mod tests {
         // Fret 7 on the open A string (A2) is written E3 and sounds E4.
         let mut harmonic = Note::new(Pitch::new(Step::E, 3), Duration::Quarter);
         harmonic.articulations.push(Articulation::Harmonic);
-        harmonic.tab_position = Some(TabPosition { string: 5, fret: 7 });
-        let events = v2_events(vec![hammer, target, harmonic]);
-        assert_eq!(events[1].velocity + LEGATO_VELOCITY_DROP, events[0].velocity);
+        harmonic.tab_position = Some(TabPosition { string: 2, fret: 7 });
+        // A source that already writes the sounding pitch is left alone.
+        let mut sounding = Note::new(Pitch::new(Step::E, 4), Duration::Quarter);
+        sounding.articulations.push(Articulation::Harmonic);
+        sounding.tab_position = Some(TabPosition { string: 2, fret: 7 });
+        let mut score = Score::new("guitar", 60, 4, 4, 0, 1);
+        score.parts[0].staves[0].tablature = Some(crate::TablatureConfig {
+            lines: 6,
+            tuning_midi: vec![40, 45, 50, 55, 59, 64],
+            capo: 0,
+        });
+        score.parts[0].staves[0].measures[0].voices[0] = vec![hammer, target, harmonic, sounding];
+        let events = to_playback_events(
+            &score,
+            &PlaybackOptions {
+                realization_profile: PlaybackRealizationProfile::OrnamentArpeggioV2,
+                ..Default::default()
+            },
+        );
+        assert_eq!(
+            events[1].velocity + LEGATO_VELOCITY_DROP,
+            events[0].velocity
+        );
         assert_eq!(events[2].pitch_midi, 64);
         assert_eq!(events[2].pitch_midi_cents, 6_400);
+        assert_eq!(events[3].pitch_midi, 64);
     }
 
     #[test]
