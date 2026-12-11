@@ -9,7 +9,10 @@ use acorde_render_svg::{
 const FONT: &[u8] = include_bytes!("fixtures/Tuffy.ttf");
 
 #[test]
-fn aloha_measured_print_has_three_pages_and_preserves_second_verse() {
+fn aloha_measured_print_has_two_pages_and_preserves_second_verse() {
+    // Voice, women's and men's choir and piano: after the first system the
+    // choir staves rest until the chorus and are left out, so the song takes
+    // two pages rather than three.
     let score = acorde_io::parse_mxl(include_bytes!(
         "../../../tests/fixtures/openscore_lieder_aloha_oe.mxl"
     ))
@@ -20,7 +23,7 @@ fn aloha_measured_print_has_three_pages_and_preserves_second_verse() {
         value
     };
     let output = engrave_print_pages(&score, &config, FONT).unwrap();
-    assert_eq!(output.pages.len(), 3);
+    assert_eq!(output.pages.len(), 2);
     assert!(
         output
             .pages
@@ -8403,5 +8406,60 @@ fn breath_mark_is_a_comma_over_the_staff_after_its_note() {
     assert!(
         cy + r < staff_top,
         "comma head at {cy} is not over the staff top {staff_top}"
+    );
+}
+
+#[test]
+fn many_staff_score_leaves_out_empty_staves_after_its_first_system() {
+    // Stanford, "Sailing at Dawn": solo, four choir staves and piano printed every
+    // empty choir staff in every system and took 22 pages against Verovio's 15.
+    // After the first system, which names every staff, a system of a score with
+    // five or more staves leaves out the staves it has nothing for.
+    let bar = |notes: bool| {
+        if notes {
+            r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>"#.repeat(4)
+        } else {
+            r#"<note><rest measure="yes"/><duration>4</duration><voice>1</voice></note>"#.to_owned()
+        }
+    };
+    let attributes = r#"<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"#;
+    let mut part_list = String::new();
+    let mut parts = String::new();
+    for index in 1..=5 {
+        part_list.push_str(&format!(
+            r#"<score-part id="P{index}"><part-name>Part {index}</part-name></score-part>"#
+        ));
+        parts.push_str(&format!(r#"<part id="P{index}">"#));
+        for measure in 1..=24 {
+            let notes = index < 5 || measure == 1;
+            parts.push_str(&format!(
+                r#"<measure number="{measure}">{}{}</measure>"#,
+                if measure == 1 { attributes } else { "" },
+                bar(notes)
+            ));
+        }
+        parts.push_str("</part>");
+    }
+    let xml =
+        format!(r#"<score-partwise><part-list>{part_list}</part-list>{parts}</score-partwise>"#);
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let (mut staves, mut systems) = (0, 0);
+    for page in &output.pages {
+        let doc = roxmltree::Document::parse(page).unwrap();
+        staves += doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-staff"))
+            .count();
+        systems += doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-system-barline"))
+            .count();
+    }
+    assert!(systems > 1, "{systems} systems");
+    assert_eq!(
+        staves,
+        5 + 4 * (systems - 1),
+        "{staves} staves in {systems} systems"
     );
 }

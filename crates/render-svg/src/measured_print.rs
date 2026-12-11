@@ -99,6 +99,8 @@ pub fn engrave_print_pages(
 /// empty, because its last five bars overran one system by one per cent; engravers
 /// squeeze such a line rather than turn a page.
 const TIGHT_LINE_FACTOR: f32 = 0.98;
+/// Staves at which a score leaves out the empty staves of every system after its first.
+const CONDENSE_STAFF_COUNT: usize = 5;
 
 fn tighten_to_save_a_page(
     score: &Score,
@@ -388,7 +390,20 @@ fn engrave_print_pages_with(
     let condensed;
     let _condense_scope;
     let condense = measurements.system_height_mm > page_height_mm;
-    let render_score = if condense {
+    // A score of many staves (a choir with solo and piano) leaves out, after its
+    // first system, the staves a system has nothing for, as Verovio and published
+    // vocal scores do (Stanford, "Sailing at Dawn", v89 print holdout).
+    let staff_count: usize = render_score.parts.iter().map(|p| p.staves.len()).sum();
+    let condense_after_opening = !condense && staff_count >= CONDENSE_STAFF_COUNT;
+    let render_score = if condense_after_opening {
+        let mut copy = render_score.clone();
+        for staff in copy.parts.iter_mut().flat_map(|part| &mut part.staves) {
+            staff.presentation.cutaway = true;
+        }
+        condensed = copy;
+        _condense_scope = crate::render::CondenseEmptyStavesScope::keeping_opening();
+        &condensed
+    } else if condense {
         let mut copy = render_score.clone();
         for staff in copy.parts.iter_mut().flat_map(|part| &mut part.staves) {
             staff.presentation.cutaway = true;

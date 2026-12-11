@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "a0b3ac1a86b54647520e4b780f362c742e0065d754b676e3525c302d24dfe68e",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "ambiguous_measure_numbers_for_K284-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/ambiguous_measure_numbers/ambiguous_measure_numbers_for_K284-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "39014a1c40f9ac946f555527178b032cb160f612",
+      "sha256": "bd720a40c182a6603ec67dd657880f41856eb84efff86306682f15f5deff3cb9",
+      "bytes": 1488570,
+      "local_path": "piano/ambiguous_measure_numbers_for_K284-3.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K283-1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/5337257a5318711e6302cfe85c3f1a6ade3c6271/MS3/K283-1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "54d4b9636d7778fd7e953462a1d9444b55ebdea4",
+      "sha256": "53f22c67bd08a94b4a8f5b838ae71ca5b071553682de6fe83a98d2fb93f53f5e",
+      "bytes": 560435,
+      "local_path": "piano/K283-1.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "28op30no1a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/28op30no1a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "7e4321af4702dcad6333e2ef451ba4b9f0124a7d",
+      "sha256": "f9ba9dbf73afb8c45263c199c86119f71d7ef6c44caaeadaa31bbee043ffc53c",
+      "bytes": 743740,
+      "local_path": "piano/28op30no1a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "23op20no2c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/kozeluh_sonatas/23c1983a48809647af1a08d54b1fade39ec93995/MS3/23op20no2c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "cf09bd41add643e1c954af6dfc1f5f27f0591a71",
+      "sha256": "75bb23a07e1a2ab392a08e2cf0ebece74fb6d35491f59ae75a1f0fb2e8020828",
+      "bytes": 641842,
+      "local_path": "piano/23op20no2c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K023",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K023.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "b3c1736fffb0e62d992b31b44b013a58c0e62409",
+      "sha256": "3f0dd95b771e47e39bb5a2677022dbd7ad67ef94cc6cce82f1bb299823307ec4",
+      "bytes": 463413,
+      "local_path": "piano/K023.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K059",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K059.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "3366e0b6f60d5a9057f3d539e7d5db6486332f43",
+      "sha256": "b1a1fdc83729bb628a64019abf76513b8e4e2c00e6399702d5b3998cf143f2fa",
+      "bytes": 132212,
+      "local_path": "piano/K059.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6598677",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Freer%2C_Eleanor_Everest/2_Songs%2C_Op.16/2_Daughter_of_Egypt%2C_veil_thine_eyes/lc6598677.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "ed2dd5fb9ffd73e8f29e58c68b73f506bad21056",
+      "sha256": "f7c55da3478161928807029646c3c37564d19a3fa62a9933c766a0485208ba5e",
+      "bytes": 7938,
+      "local_path": "vocal/lc6598677.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6230261",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Delius%2C_Frederick/4_Old_English_Lyrics/4_To_Daffodils/lc6230261.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9c537593c00e417718c63cbdbd327f57f40a4bb3",
+      "sha256": "edeca6ce3ff6b48118d6f7a374fb6c86abdcc1aef9306b9930b82d425eca4b61",
+      "bytes": 9434,
+      "local_path": "vocal/lc6230261.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc9138438",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schoenberg%2C_Arnold/Das_Buch_der_h%C3%A4ngenden_G%C3%A4rten%2C_Op.15/4_Da_meine_Lippen_reglos_sind_und_brennen/lc9138438.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "3bcf278496d39cfe73315e0fb0006de3b7899376",
+      "sha256": "0b5b702381efcfe96ab386b736ca3ec762891db03d3b4c1f5f55445a73d34798",
+      "bytes": 14189,
+      "local_path": "vocal/lc9138438.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6077132",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Lang%2C_Josephine/6_Lieder%2C_Op.13/3_Aus_der_Ferne/lc6077132.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8ac95ed8d79c4a0c9121a917d98b109c0d1c6405",
+      "sha256": "2dd6a19c34ea527a0f7b8ccf191a6aaa41dbe7e6c87bbe0b4f0ffc71d1f5146e",
+      "bytes": 8834,
+      "local_path": "vocal/lc6077132.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6207018",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kralik%2C_Mathilde/Jugend-Lieder/03_Mailied/lc6207018.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "48055f4418a9b5f062d256843f213891bafcb077",
+      "sha256": "7e1177dac2bdb43c2860dcdde3db3f7ee126800e82e20e84440385e442933d9e",
+      "bytes": 8586,
+      "local_path": "vocal/lc6207018.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5098625",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/6_Songs%2C_Op.7/5_Die_Trauernde/lc5098625.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "14d3d6cd8f6f0b8a2d974d5f63952e3015655edb",
+      "sha256": "2486b4248ad150c398e9a70a183d944dffbfb218d37dcc77571884e152e99b52",
+      "bytes": 4291,
+      "local_path": "vocal/lc5098625.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc31184216",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Stanford%2C_Charles_Villiers/Songs_of_the_Fleet_%28Piano%29%2C_Op.117/1_Sailing_at_Dawn/lc31184216.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1d3d7e2e34721bb8161f172325025f61e11aa874",
+      "sha256": "20e8c6dcbae55ad8b999b25056ec9d66d32eb9eedc14a0a8c073a97ca6991bbf",
+      "bytes": 53334,
+      "local_path": "chamber/lc31184216.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6130647",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/6_Gedichte%2C_Op.8/1_Der_spanische_Zitherknabe/lc6130647.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c696a7ba6afca4c7fb21ea9daca7e63e8076799e",
+      "sha256": "924250ddf97f951b1b4cc7fa7d182c64c412b6d75a6704b32a47d25063333fa7",
+      "bytes": 14304,
+      "local_path": "chamber/lc6130647.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6162644",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Zumsteeg%2C_Emilie/6_Lieder%2C_Op.4/3_Religion/lc6162644.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "39bebef7a9d0f18fd2a696e580a38f4a40154e19",
+      "sha256": "8fb759de0b4d846abeb739ee8fd04ae9d2e85a6afe4669f73b068c3b9295001a",
+      "bytes": 6360,
+      "local_path": "chamber/lc6162644.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6013106",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hensel%2C_Fanny/3_Lieder/2_Verlust/lc6013106.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "af49f5728cbf5ad892c8aabea47e6530a62791f5",
+      "sha256": "eeb985968e1a8398f92b0aeac65e098692a9c71a62a3f458e2e9eec8d4f90f11",
+      "bytes": 8897,
+      "local_path": "chamber/lc6013106.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6182149",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.52/4_Coronach%2C_D.836/lc6182149.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "2261883337170054fdf198b5651bb2c26c121f6f",
+      "sha256": "7bd0523f4bb7b8e32fa41575d996b4129838f82200912da16379fd8ccb7ec356",
+      "bytes": 9987,
+      "local_path": "chamber/lc6182149.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5840527",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mayer%2C_Emilie/3_Lieder%2C_Op.7/1_Du_bist_wie_eine_Blume/lc5840527.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "45a27026a6c8ba3e418d4897fe977e1b0cf16af6",
+      "sha256": "e4757c3cf72d248dcf7b6291fc6c7629949a39a64689d6ebc05a0554c7b57402",
+      "bytes": 8806,
+      "local_path": "chamber/lc5840527.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc4986030",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hensel%2C_Fanny/6_Lieder%2C_Op.9/6_Die_Mainacht/lc4986030.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "262c922cdacb88fc7e15ce69d0e03bdce22f8364",
+      "sha256": "3d3761c3c11e6f87976fcd9d99a423cc6c0597f2e735412d1cb14b71c96fb8cd",
+      "bytes": 5728,
+      "local_path": "part/lc4986030.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc30893624",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Wolf%2C_Hugo/M%C3%B6rike-Lieder/15_Auf_einer_Wanderung/lc30893624.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "fdbb6d74757bdb4685efa221b3b65feef9f7559b",
+      "sha256": "d8abee68bc97b53b9dda854f920213a1c1bd3d71e76135af8c5cb7402a5f9cd5",
+      "bytes": 40316,
+      "local_path": "part/lc30893624.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6491478",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Beethoven%2C_Ludwig_van/8_Lieder%2C_Op.52/8_Das_Bl%C3%BCmchen_Wunderhold/lc6491478.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c27c57d7c5d1567d31f9d9ee62631db17e739558",
+      "sha256": "f03f9caf76d912c16baf8a46e82aed6bf5bed8b893c0a7839e53b75c9e505399",
+      "bytes": 5134,
+      "local_path": "part/lc6491478.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6151337",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/6_Lieder%2C_Op.7/3_Vor%C3%BCberfahrt/lc6151337.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8a882ba1f1a2bb1cf61eb42d582960b21a2e9dee",
+      "sha256": "c555c8d5fe65ec224e1749491a22d3a87468117103f14291e75a1c758e11cd23",
+      "bytes": 8073,
+      "local_path": "part/lc6151337.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5656522",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/5_Lieder%2C_Op.47/1_Botschaft/lc5656522.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "98df407e226a3122a58e54dfba2503302ff15949",
+      "sha256": "91b1026a821c84f2acacc557a912fc2daf853cd192b06a94ac8ea534dfc075c0",
+      "bytes": 13312,
+      "local_path": "part/lc5656522.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc29243405",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faisst%2C_Clara_Mathilda/4_Lieder%2C_Op.1/1_Altdeutsches_Lied/lc29243405.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "9c25d16487cd6baa627d374b9bfc1c5569e6420c",
+      "sha256": "72a0bead7751f5f2f2333b426a7decb6f626b6b8541fb83c23697394f3986f72",
+      "bytes": 13068,
+      "local_path": "part/lc29243405.mxl"
+    }
+  ]
+}

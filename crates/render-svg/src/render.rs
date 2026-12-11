@@ -40,6 +40,7 @@ thread_local! {
     static MEASURED_MEASURE_LIMIT_U: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
     static MEASURED_LINE_FACTOR: std::cell::Cell<f32> = const { std::cell::Cell::new(1.0) };
     static CONDENSE_EMPTY_STAVES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static CONDENSE_KEEPS_OPENING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static ROW_TEXT_END_X: std::cell::Cell<f32> = const { std::cell::Cell::new(f32::INFINITY) };
     static ROW_RUN_ON_TEXTS: std::cell::RefCell<Vec<(usize, acorde_layout::GlyphPlacement)>> =
         const { std::cell::RefCell::new(Vec::new()) };
@@ -135,22 +136,49 @@ impl Drop for RowTextEndScope {
     }
 }
 
-pub(crate) struct CondenseEmptyStavesScope(bool);
+pub(crate) struct CondenseEmptyStavesScope(bool, bool);
 
 impl CondenseEmptyStavesScope {
     pub(crate) fn new() -> Self {
-        Self(CONDENSE_EMPTY_STAVES.with(|cell| cell.replace(true)))
+        Self::with_opening(false)
+    }
+
+    /// Condense every system but the score's first, which names every staff
+    /// in full, as large vocal and orchestral scores are printed.
+    pub(crate) fn keeping_opening() -> Self {
+        Self::with_opening(true)
+    }
+
+    fn with_opening(keep: bool) -> Self {
+        Self(
+            CONDENSE_EMPTY_STAVES.with(|cell| cell.replace(true)),
+            CONDENSE_KEEPS_OPENING.with(|cell| cell.replace(keep)),
+        )
     }
 }
 
 impl Drop for CondenseEmptyStavesScope {
     fn drop(&mut self) {
         CONDENSE_EMPTY_STAVES.with(|cell| cell.set(self.0));
+        CONDENSE_KEEPS_OPENING.with(|cell| cell.set(self.1));
     }
 }
 
 pub(crate) fn condense_empty_staves() -> bool {
     CONDENSE_EMPTY_STAVES.with(std::cell::Cell::get)
+}
+
+/// Whether every system names its staves: a condensed score whose systems keep
+/// different staves from the first. One condensed only after a full first system
+/// labels its systems as an uncondensed score does.
+pub(crate) fn condense_labels_every_system() -> bool {
+    condense_empty_staves() && !CONDENSE_KEEPS_OPENING.with(std::cell::Cell::get)
+}
+
+/// Whether a system is the opening one that a score condensed after its first
+/// system prints in full.
+fn condensed_opening_kept(measure_indices: &[usize]) -> bool {
+    CONDENSE_KEEPS_OPENING.with(std::cell::Cell::get) && measure_indices.contains(&0)
 }
 
 /// Per staff reference, whether a condensed system drops it: an empty cutaway staff.
@@ -160,7 +188,7 @@ pub(crate) fn row_hidden_staves(
     refs: &[(usize, usize)],
     measure_indices: &[usize],
 ) -> Vec<bool> {
-    if !condense_empty_staves() {
+    if !condense_empty_staves() || condensed_opening_kept(measure_indices) {
         return vec![false; refs.len()];
     }
     let mut hidden: Vec<bool> = refs
@@ -1075,6 +1103,7 @@ pub(crate) fn build_svg_with_metadata_placement(
                 let staff = &score.parts[pi].staves[si];
                 !staff.presentation.cutaway
                     || staff_has_visible_content(staff, &row.measure_indices)
+                    || condensed_opening_kept(&row.measure_indices)
             })
             .collect();
 
