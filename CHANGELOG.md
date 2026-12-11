@@ -132,6 +132,11 @@
   print a mark from another part's staff below now keeps about a staff space
   clear of the syllables, hyphens and extenders of a sung line above (v93
   print holdout).
+- Print parity: the v94 holdout cohort (24 inputs) failed gate 3: 75 pages
+  against Verovio's 87, but a song took 4 pages against 3. A tuplet that one
+  voice opens on the other hand's staff and closes on its own staff now imports
+  as one group on the voice's staff, its other-staff notes crossing, so it is
+  drawn once with one number (v94 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now

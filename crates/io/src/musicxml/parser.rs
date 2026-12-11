@@ -5394,13 +5394,43 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
     let (mut in_note, mut field) = (false, None::<&'static str>);
     let (mut staff, mut voice) = (1usize, 1u32);
     let mut voices: BTreeMap<usize, BTreeSet<u32>> = BTreeMap::new();
+    // A tuplet one voice opens on another staff and closes on its own staff is one
+    // group crossing between the hands (Obradors's "Del cabello más sutil" starts each
+    // eleven-note run in the left hand and ends it in the right, v94 print holdout).
+    // A run of one note there is a bass note the group starts from, and the voice
+    // keeps its written staves (Debussy's "pour les arpèges composés"), and so does a
+    // run whose authored beam carries on across the change, which the import already
+    // keeps on the staff it began on (Brahms's "Gestillte Sehnsucht").
+    let (mut tuplet_start, mut tuplet_stop) = (false, false);
+    let mut beam = String::new();
+    let mut previous_beam: BTreeMap<u32, String> = BTreeMap::new();
+    // Per voice: opening staff, notes in the run there, whether the run has
+    // left that staff, and whether it left inside one beam.
+    let mut open_tuplets: BTreeMap<u32, (usize, u32, bool, bool)> = BTreeMap::new();
     loop {
         match reader.read_event() {
+            Ok(Event::Empty(ref e) | Event::Start(ref e))
+                if in_note && e.name().as_ref() == b"tuplet" =>
+            {
+                match attr_str(e, b"type").as_deref() {
+                    Some("start") => tuplet_start = true,
+                    Some("stop") => tuplet_stop = true,
+                    _ => {}
+                }
+            }
             Ok(Event::Start(ref e)) => match e.name().as_ref() {
                 b"part" => in_part = true,
-                b"measure" if in_part => voices.clear(),
+                b"measure" if in_part => {
+                    voices.clear();
+                    open_tuplets.clear();
+                }
                 b"note" if in_part => {
                     (in_note, staff, voice) = (true, 1, 1);
+                    (tuplet_start, tuplet_stop) = (false, false);
+                    beam.clear();
+                }
+                b"beam" if in_note && attr_str(e, b"number").as_deref().unwrap_or("1") == "1" => {
+                    field = Some("beam");
                 }
                 b"staff" if in_note => field = Some("staff"),
                 b"voice" if in_note => field = Some("voice"),
@@ -5411,15 +5441,41 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
                 match field {
                     Some("staff") => staff = text.trim().parse().unwrap_or(1),
                     Some("voice") => voice = text.trim().parse().unwrap_or(0),
+                    Some("beam") => beam = text.trim().to_owned(),
                     _ => {}
                 }
             }
             Ok(Event::End(ref e)) => match e.name().as_ref() {
-                b"staff" | b"voice" => field = None,
+                b"staff" | b"voice" | b"beam" => field = None,
                 b"note" if in_note => {
                     in_note = false;
                     if voice > 0 && staff > 0 {
                         voices.entry(staff - 1).or_default().insert(voice);
+                        let home = ((voice - 1) / 4) as usize;
+                        if tuplet_start {
+                            open_tuplets.insert(voice, (staff - 1, 0, false, false));
+                        }
+                        // Count the notes of the run on the opening staff.
+                        if let Some((opened, run, left, beamed)) = open_tuplets.get_mut(&voice) {
+                            if !*left && *opened != staff - 1 {
+                                *left = true;
+                                *beamed = matches!(
+                                    previous_beam.get(&voice).map(String::as_str),
+                                    Some("begin" | "continue")
+                                ) && matches!(beam.as_str(), "continue" | "end");
+                            }
+                            *run += u32::from(!*left);
+                        }
+                        previous_beam.insert(voice, beam.clone());
+                        if tuplet_stop
+                            && let Some((opened, run, _, beamed)) = open_tuplets.remove(&voice)
+                            && opened != home
+                            && staff - 1 == home
+                            && run >= 2
+                            && !beamed
+                        {
+                            homes.insert((part, measure, voice));
+                        }
                     }
                 }
                 b"measure" if in_part => {
@@ -6163,6 +6219,51 @@ mod tests {
                 .filter(|v| v.iter().any(|n| !n.is_rest))
                 .count(),
             4
+        );
+    }
+
+    #[test]
+    fn tuplet_opened_in_the_left_hand_and_closed_in_the_right_is_one_cross_staff_group() {
+        // Obradors, "Del cabello más sutil": each run starts in the left hand and ends in
+        // the right inside one tuplet of voice 1. The voice stays on staff 1 and its
+        // left-hand notes cross down, so the tuplet stays one group with one number.
+        let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>3</divisions><staves>2</staves><time><beats>2</beats><beat-type>4</beat-type></time><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>C</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><staff>2</staff><notations><tuplet type="start"/></notations></note><note><pitch><step>G</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><staff>2</staff></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><staff>1</staff><notations><tuplet type="stop"/></notations></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>3</duration><voice>1</voice><type>quarter</type><staff>1</staff></note><backup><duration>6</duration></backup><note><pitch><step>C</step><octave>2</octave></pitch><duration>6</duration><voice>5</voice><type>half</type><staff>2</staff></note></measure></part></score-partwise>"#;
+        let score = parse_musicxml(xml).expect("the bar imports");
+        let staves = &score.parts[0].staves;
+        let upper: Vec<_> = staves[0].measures[0]
+            .voices
+            .iter()
+            .flatten()
+            .filter(|n| !n.is_rest)
+            .collect();
+        assert_eq!(upper.len(), 4, "voice 1 stays together on staff 1");
+        let crossed = upper
+            .iter()
+            .filter(|n| n.cross_staff.as_ref().map(|c| c.target_staff) == Some(1))
+            .count();
+        assert_eq!(crossed, 2);
+        assert!(
+            staves[1].measures[0]
+                .voices
+                .iter()
+                .flatten()
+                .all(|n| n.is_rest || n.pitches[0].octave == 2)
+        );
+
+        // One bass note opening the group is a note the run starts from; the voice
+        // keeps its written staves.
+        let lead = xml.replacen(
+            "<step>G</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><staff>2</staff>",
+            "<step>G</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><staff>1</staff>",
+            1,
+        );
+        let score = parse_musicxml(&lead).expect("the bar imports");
+        assert!(
+            score.parts[0].staves[0].measures[0]
+                .voices
+                .iter()
+                .flatten()
+                .all(|n| n.cross_staff.is_none())
         );
     }
 
