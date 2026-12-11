@@ -137,6 +137,11 @@
   voice opens on the other hand's staff and closes on its own staff now imports
   as one group on the voice's staff, its other-staff notes crossing, so it is
   drawn once with one number (v94 print holdout).
+- Print parity: the v95 holdout cohort (24 inputs) failed gate 3: 76 pages
+  against Verovio's 100, but in a song with the voice in 3/2 over a piano in
+  9/4 a pedal press late in a piano bar was drawn in the next bar. A MusicXML
+  pedal direction is now placed by its own staff's bar lengths, not by another
+  part's (v95 print holdout).
 - Print parity: the v79 holdout cohort (24 inputs) failed gate 1: 68 pages
   against Verovio's 81, but notes crossing to a staff whose clef changes at
   that bar were placed in the staff's previous clef. Cross-staff notes now
