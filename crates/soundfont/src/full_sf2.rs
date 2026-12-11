@@ -77,13 +77,209 @@ pub fn render_offline_wav_full_sf2(
     manifest: &OfflineRenderManifest,
     soundfont_bytes: &[u8],
 ) -> Result<Vec<u8>, Error> {
-    manifest.validate().map_err(|_| Error::InvalidEvent)?;
     if manifest.format != OfflineRenderFormat::Wav {
         return Err(Error::UnsupportedOfflineFeature("audio format"));
     }
     if !(1..=2).contains(&manifest.channels) {
         return Err(Error::UnsupportedOfflineFeature("output channel count"));
     }
+    let frames = usize::try_from(manifest.duration_frames)
+        .map_err(|_| Error::OfflineOutputTooLarge(MAX_OFFLINE_WAV_BYTES))?;
+    let channels = usize::from(manifest.channels);
+    let pcm_bytes = frames
+        .checked_mul(channels)
+        .and_then(|samples| samples.checked_mul(2))
+        .ok_or(Error::OfflineOutputTooLarge(MAX_OFFLINE_WAV_BYTES))?;
+    if pcm_bytes > MAX_OFFLINE_WAV_BYTES - 44 {
+        return Err(Error::OfflineOutputTooLarge(MAX_OFFLINE_WAV_BYTES));
+    }
+    let mut player = ScheduledSynth::new(manifest, soundfont_bytes)?;
+    let mut wav = Vec::with_capacity(44 + pcm_bytes);
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&(36 + pcm_bytes as u32).to_le_bytes());
+    wav.extend_from_slice(b"WAVEfmt ");
+    wav.extend_from_slice(&16_u32.to_le_bytes());
+    wav.extend_from_slice(&1_u16.to_le_bytes());
+    wav.extend_from_slice(&u16::from(manifest.channels).to_le_bytes());
+    wav.extend_from_slice(&manifest.sample_rate_hz.to_le_bytes());
+    wav.extend_from_slice(
+        &(manifest.sample_rate_hz * u32::from(manifest.channels) * 2).to_le_bytes(),
+    );
+    wav.extend_from_slice(&(u16::from(manifest.channels) * 2).to_le_bytes());
+    wav.extend_from_slice(&16_u16.to_le_bytes());
+    wav.extend_from_slice(b"data");
+    wav.extend_from_slice(&(pcm_bytes as u32).to_le_bytes());
+    let mut left = [0.0_f32; 4096];
+    let mut right = [0.0_f32; 4096];
+    loop {
+        let count = player.render(&mut left, &mut right);
+        if count == 0 {
+            break;
+        }
+        for index in 0..count {
+            if !left[index].is_finite() || !right[index].is_finite() {
+                return Err(Error::Decode("non-finite SF2 synthesis output".into()));
+            }
+            let to_pcm = |sample: f32| (sample * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
+            let mono = (left[index] + right[index]) * 0.5;
+            wav.extend_from_slice(
+                &to_pcm(if channels == 1 { mono } else { left[index] }).to_le_bytes(),
+            );
+            if channels == 2 {
+                wav.extend_from_slice(&to_pcm(right[index]).to_le_bytes());
+            }
+        }
+    }
+    Ok(wav)
+}
+
+/// A full-SF2 synthesizer driven by an offline render schedule, rendered block by block.
+///
+/// This is the engine behind [`render_offline_wav_full_sf2`], exposed for hosts that play the
+/// schedule live (for example a browser audio callback) and need to seek.
+pub struct ScheduledSynth {
+    synth: Synthesizer,
+    /// Actions by frame, each list already in application order.
+    actions: Vec<(usize, Vec<Action>)>,
+    next_action: usize,
+    frame: usize,
+    frames: usize,
+    sample_rate: u32,
+}
+
+impl ScheduledSynth {
+    /// Prepare a synthesizer for `manifest`. The manifest's channel count and format are not
+    /// used: output is always stereo `f32`.
+    pub fn new(manifest: &OfflineRenderManifest, soundfont_bytes: &[u8]) -> Result<Self, Error> {
+        let (synth, actions, frames) = prepare(manifest, soundfont_bytes)?;
+        let mut actions: Vec<(usize, Vec<Action>)> = actions.into_iter().collect();
+        for (_, list) in &mut actions {
+            list.sort_by_key(|action| action.priority());
+        }
+        Ok(Self {
+            synth,
+            actions,
+            next_action: 0,
+            frame: 0,
+            frames,
+            sample_rate: manifest.sample_rate_hz,
+        })
+    }
+
+    /// Total frames of the schedule, including the release tail.
+    pub fn frames(&self) -> usize {
+        self.frames
+    }
+
+    /// Output sample rate in Hz.
+    pub fn sample_rate(&self) -> u32 {
+        self.sample_rate
+    }
+
+    /// The next frame [`Self::render`] produces.
+    pub fn position(&self) -> usize {
+        self.frame
+    }
+
+    /// Render up to `left.len().min(right.len())` frames and return how many were written;
+    /// `0` once the schedule has ended.
+    pub fn render(&mut self, left: &mut [f32], right: &mut [f32]) -> usize {
+        let wanted = left.len().min(right.len()).min(self.frames - self.frame);
+        let mut written = 0;
+        while written < wanted {
+            while let Some((frame, list)) = self.actions.get(self.next_action) {
+                if *frame > self.frame {
+                    break;
+                }
+                for action in list.clone() {
+                    apply(&mut self.synth, action, true);
+                }
+                self.next_action += 1;
+            }
+            let until = self
+                .actions
+                .get(self.next_action)
+                .map_or(self.frames, |(frame, _)| *frame);
+            let count = (until - self.frame).min(wanted - written);
+            self.synth.render(
+                &mut left[written..written + count],
+                &mut right[written..written + count],
+            );
+            written += count;
+            self.frame += count;
+        }
+        written
+    }
+
+    /// Move to `frame`. Sounding notes stop; controllers, programs, pedal and bends take the
+    /// values they have at that frame, and notes starting there or later play as scheduled.
+    pub fn seek(&mut self, frame: usize) {
+        let frame = frame.min(self.frames);
+        self.synth.reset();
+        self.next_action = 0;
+        while let Some((at, list)) = self.actions.get(self.next_action) {
+            if *at >= frame {
+                break;
+            }
+            for action in list.clone() {
+                apply(&mut self.synth, action, false);
+            }
+            self.next_action += 1;
+        }
+        self.frame = frame;
+    }
+
+    /// Set the synthesizer's master volume (1.0 is the default).
+    pub fn set_master_volume(&mut self, volume: f32) {
+        self.synth.set_master_volume(volume.clamp(0.0, 4.0));
+    }
+}
+
+fn apply(synth: &mut Synthesizer, action: Action, sounding: bool) {
+    match action {
+        Action::NoteOff { channel, key } => {
+            if sounding {
+                synth.note_off(i32::from(channel), i32::from(key))
+            }
+        }
+        Action::Pedal { channel, down } => {
+            synth.process_midi_message(i32::from(channel), 0xB0, 64, if down { 127 } else { 0 })
+        }
+        Action::Controller {
+            channel,
+            controller,
+            value,
+        } => synth.process_midi_message(
+            i32::from(channel),
+            0xB0,
+            i32::from(controller),
+            i32::from(value),
+        ),
+        Action::PitchBend { channel, value } => {
+            let unsigned = i32::from(value) + 8192;
+            synth.process_midi_message(i32::from(channel), 0xE0, unsigned & 0x7f, unsigned >> 7);
+        }
+        Action::ProgramChange { channel, program } => {
+            synth.process_midi_message(i32::from(channel), 0xC0, i32::from(program), 0);
+        }
+        Action::NoteOn {
+            channel,
+            program,
+            key,
+            velocity,
+        } => {
+            synth.process_midi_message(i32::from(channel), 0xC0, i32::from(program), 0);
+            if sounding {
+                synth.note_on(i32::from(channel), i32::from(key), i32::from(velocity));
+            }
+        }
+    }
+}
+
+type Prepared = (Synthesizer, BTreeMap<usize, Vec<Action>>, usize);
+
+fn prepare(manifest: &OfflineRenderManifest, soundfont_bytes: &[u8]) -> Result<Prepared, Error> {
+    manifest.validate().map_err(|_| Error::InvalidEvent)?;
     if !(16_000..=192_000).contains(&manifest.sample_rate_hz) {
         return Err(Error::UnsupportedOfflineFeature("full SF2 sample rate"));
     }
@@ -102,22 +298,12 @@ pub fn render_offline_wav_full_sf2(
         if matches!(
             action.kind,
             OfflineRenderSemanticEventKind::Aftertouch { .. }
-                | OfflineRenderSemanticEventKind::GuitarBend { .. }
         ) {
             return Err(Error::UnsupportedOfflineFeature("MIDI automation"));
         }
     }
 
-    let frames = usize::try_from(manifest.duration_frames)
-        .map_err(|_| Error::OfflineOutputTooLarge(MAX_OFFLINE_WAV_BYTES))?;
-    let channels = usize::from(manifest.channels);
-    let pcm_bytes = frames
-        .checked_mul(channels)
-        .and_then(|samples| samples.checked_mul(2))
-        .ok_or(Error::OfflineOutputTooLarge(MAX_OFFLINE_WAV_BYTES))?;
-    if pcm_bytes > MAX_OFFLINE_WAV_BYTES - 44 {
-        return Err(Error::OfflineOutputTooLarge(MAX_OFFLINE_WAV_BYTES));
-    }
+    let frames = usize::try_from(manifest.duration_frames).map_err(|_| Error::InvalidEvent)?;
 
     let sound_font = Arc::new(
         SoundFont::new(&mut Cursor::new(soundfont_bytes))
@@ -127,7 +313,7 @@ pub fn render_offline_wav_full_sf2(
     settings.block_size = 8;
     settings.maximum_polyphony = MAX_POLYPHONY;
     settings.enable_reverb_and_chorus = false;
-    let mut synth = Synthesizer::new(&sound_font, &settings)
+    let synth = Synthesizer::new(&sound_font, &settings)
         .map_err(|error| Error::Decode(error.to_string()))?;
     let pedal_spans = pedal_intervals(manifest)?;
     // Isolate voices so an overlapping unison's note-off cannot release another voice.
@@ -210,11 +396,29 @@ pub fn render_offline_wav_full_sf2(
     }
 
     let mut actions = BTreeMap::<usize, Vec<Action>>::new();
+    // Every melodic channel bends over two octaves, the range realized expressions use.
+    for channel in (0..16u8).filter(|channel| *channel != 9) {
+        for (controller, value) in [(101, 0), (100, 0), (6, BEND_RANGE_SEMITONES), (38, 0)] {
+            actions.entry(0).or_default().push(Action::Controller {
+                channel,
+                controller,
+                value,
+            });
+        }
+    }
+    let expressions: BTreeMap<usize, &acorde_core::PitchExpression> = manifest
+        .pitch_expressions
+        .iter()
+        .map(|entry| (entry.event_index, &entry.expression))
+        .collect();
+    // Channels lent to one moving note at a time, with the frame each becomes free.
+    let mut expression_channels = BTreeMap::<u8, usize>::new();
+    let bend_step = (manifest.sample_rate_hz as usize / 200).max(8);
     let mut active_keys = BTreeMap::<(u8, u8), usize>::new();
     let mut collision_channels = BTreeMap::<(usize, u8), BTreeSet<u8>>::new();
-    let mut frame_events = manifest.frame_events.iter().collect::<Vec<_>>();
-    frame_events.sort_by_key(|event| (event.start_frame, event.end_frame));
-    for frame_event in frame_events {
+    let mut frame_events = manifest.frame_events.iter().enumerate().collect::<Vec<_>>();
+    frame_events.sort_by_key(|(_, event)| (event.start_frame, event.end_frame));
+    for (event_index, frame_event) in frame_events {
         if frame_event.duration_frames == 0 {
             continue;
         }
@@ -226,18 +430,20 @@ pub fn render_offline_wav_full_sf2(
             event.channel,
         );
         let &base_channel = lane_channels.get(&lane).ok_or(Error::InvalidEvent)?;
-        if event.pitch_midi_cents != i32::from(event.pitch_midi) * 100
-            || !event.pitch_bend_curve.is_empty()
-            || event.guitar_technique.is_some()
+        let expression = expressions.get(&event_index).copied();
+        // Pitch motion is realized below. Ornaments must already be played out by the
+        // schedule's realization profile; a plain note would misrepresent them.
+        if (expression.is_none() && event.pitch_midi_cents != i32::from(event.pitch_midi) * 100)
             || event.articulations.iter().any(|mark| {
-                !matches!(
+                matches!(
                     mark,
-                    Articulation::Staccato
-                        | Articulation::Staccatissimo
-                        | Articulation::Accent
-                        | Articulation::Tenuto
-                        | Articulation::Marcato
-                        | Articulation::Fermata
+                    Articulation::Trill
+                        | Articulation::Shake
+                        | Articulation::Mordent
+                        | Articulation::InvertedMordent
+                        | Articulation::Turn
+                        | Articulation::InvertedTurn
+                        | Articulation::Tremolo(_)
                 )
             })
         {
@@ -299,6 +505,60 @@ pub fn render_offline_wav_full_sf2(
         } else {
             base_channel
         };
+        // A moving note bends a channel of its own, so other notes keep their pitch.
+        let mut lent = false;
+        let channel = match expression {
+            Some(_) if channel != 9 => {
+                let free = expression_channels
+                    .iter()
+                    .find(|(_, free_at)| **free_at <= start)
+                    .map(|(channel, _)| *channel)
+                    .or_else(|| (0..16).find(|channel| *channel != 9 && !used.contains(channel)));
+                match free {
+                    Some(spare) => {
+                        used.insert(spare);
+                        expression_channels.insert(spare, end);
+                        part_channels
+                            .entry(event.part_index)
+                            .or_default()
+                            .insert(spare);
+                        lent = true;
+                        spare
+                    }
+                    None => channel,
+                }
+            }
+            _ => channel,
+        };
+        if let Some(expression) = expression.filter(|_| channel != 9) {
+            let rate = f64::from(manifest.sample_rate_hz);
+            let mut offsets: Vec<usize> = (0..end - start).step_by(bend_step).collect();
+            offsets.extend(
+                expression
+                    .breakpoints(event.duration_secs)
+                    .map(|secs| (secs * rate).round() as usize)
+                    .filter(|offset| *offset < end - start),
+            );
+            offsets.sort_unstable();
+            offsets.dedup();
+            let mut last = None;
+            for offset in offsets {
+                let value = bend_value(expression.cents_at(offset as f64 / rate));
+                if last != Some(value) {
+                    last = Some(value);
+                    actions
+                        .entry(start + offset)
+                        .or_default()
+                        .push(Action::PitchBend { channel, value });
+                }
+            }
+            if !lent {
+                actions
+                    .entry(end)
+                    .or_default()
+                    .push(Action::PitchBend { channel, value: 0 });
+            }
+        }
         active_keys.insert((channel, event.pitch_midi), end);
         let program = program_changes
             .get(&(event.part_index, event.channel))
@@ -429,108 +689,16 @@ pub fn render_offline_wav_full_sf2(
         }
     }
 
-    let mut wav = Vec::with_capacity(44 + pcm_bytes);
-    wav.extend_from_slice(b"RIFF");
-    wav.extend_from_slice(&(36 + pcm_bytes as u32).to_le_bytes());
-    wav.extend_from_slice(b"WAVEfmt ");
-    wav.extend_from_slice(&16_u32.to_le_bytes());
-    wav.extend_from_slice(&1_u16.to_le_bytes());
-    wav.extend_from_slice(&u16::from(manifest.channels).to_le_bytes());
-    wav.extend_from_slice(&manifest.sample_rate_hz.to_le_bytes());
-    wav.extend_from_slice(
-        &(manifest.sample_rate_hz * u32::from(manifest.channels) * 2).to_le_bytes(),
-    );
-    wav.extend_from_slice(&(u16::from(manifest.channels) * 2).to_le_bytes());
-    wav.extend_from_slice(&16_u16.to_le_bytes());
-    wav.extend_from_slice(b"data");
-    wav.extend_from_slice(&(pcm_bytes as u32).to_le_bytes());
-
-    let mut cursor = 0;
-    for (frame, mut frame_actions) in actions {
-        if frame > cursor {
-            render_segment(&mut synth, &mut wav, frame - cursor, channels)?;
-            cursor = frame;
-        }
-        frame_actions.sort_by_key(|action| action.priority());
-        for action in frame_actions {
-            match action {
-                Action::NoteOff { channel, key } => {
-                    synth.note_off(i32::from(channel), i32::from(key))
-                }
-                Action::Pedal { channel, down } => synth.process_midi_message(
-                    i32::from(channel),
-                    0xB0,
-                    64,
-                    if down { 127 } else { 0 },
-                ),
-                Action::Controller {
-                    channel,
-                    controller,
-                    value,
-                } => synth.process_midi_message(
-                    i32::from(channel),
-                    0xB0,
-                    i32::from(controller),
-                    i32::from(value),
-                ),
-                Action::PitchBend { channel, value } => {
-                    let unsigned = i32::from(value) + 8192;
-                    synth.process_midi_message(
-                        i32::from(channel),
-                        0xE0,
-                        unsigned & 0x7f,
-                        unsigned >> 7,
-                    );
-                }
-                Action::ProgramChange { channel, program } => {
-                    synth.process_midi_message(i32::from(channel), 0xC0, i32::from(program), 0);
-                }
-                Action::NoteOn {
-                    channel,
-                    program,
-                    key,
-                    velocity,
-                } => {
-                    synth.process_midi_message(i32::from(channel), 0xC0, i32::from(program), 0);
-                    synth.note_on(i32::from(channel), i32::from(key), i32::from(velocity));
-                }
-            }
-        }
-    }
-    if cursor < frames {
-        render_segment(&mut synth, &mut wav, frames - cursor, channels)?;
-    }
-    Ok(wav)
+    Ok((synth, actions, frames))
 }
 
-fn render_segment(
-    synth: &mut Synthesizer,
-    wav: &mut Vec<u8>,
-    frames: usize,
-    channels: usize,
-) -> Result<(), Error> {
-    let mut left = [0.0_f32; 4096];
-    let mut right = [0.0_f32; 4096];
-    let mut remaining = frames;
-    while remaining > 0 {
-        let count = remaining.min(left.len());
-        synth.render(&mut left[..count], &mut right[..count]);
-        for index in 0..count {
-            if !left[index].is_finite() || !right[index].is_finite() {
-                return Err(Error::Decode("non-finite SF2 synthesis output".into()));
-            }
-            let to_pcm = |sample: f32| (sample * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
-            let mono = (left[index] + right[index]) * 0.5;
-            wav.extend_from_slice(
-                &to_pcm(if channels == 1 { mono } else { left[index] }).to_le_bytes(),
-            );
-            if channels == 2 {
-                wav.extend_from_slice(&to_pcm(right[index]).to_le_bytes());
-            }
-        }
-        remaining -= count;
-    }
-    Ok(())
+/// Pitch-bend range, in semitones, set on every melodic channel before rendering.
+const BEND_RANGE_SEMITONES: u8 = 24;
+
+fn bend_value(cents: f64) -> i16 {
+    (cents / (f64::from(BEND_RANGE_SEMITONES) * 100.0) * 8192.0)
+        .round()
+        .clamp(-8192.0, 8191.0) as i16
 }
 
 #[cfg(test)]
@@ -609,6 +777,127 @@ mod tests {
     }
 
     #[test]
+    fn scheduled_synth_streams_the_same_audio_and_seeks() {
+        let mut score = Score::new("Stream", 120, 4, 4, 0, 1);
+        score.parts[0].staves[0].measures[0].voices[0] = vec![
+            Note::new(Pitch::new(Step::C, 4), Duration::Quarter),
+            Note::new(Pitch::new(Step::E, 4), Duration::Quarter),
+            Note::new(Pitch::new(Step::G, 4), Duration::Half),
+        ];
+        let schedule =
+            build_offline_render_manifest(&score, &acorde_core::PlaybackOptions::default(), &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value.channels = 2;
+                value
+            })
+            .unwrap();
+        let wav = render_offline_wav_full_sf2(&schedule, PIANO).unwrap();
+        let mut player = ScheduledSynth::new(&schedule, PIANO).unwrap();
+        assert_eq!(player.frames(), schedule.duration_frames as usize);
+        let mut left = vec![0.0_f32; 333];
+        let mut right = vec![0.0_f32; 333];
+        let mut streamed = Vec::new();
+        loop {
+            let count = player.render(&mut left, &mut right);
+            if count == 0 {
+                break;
+            }
+            for index in 0..count {
+                let pcm = |sample: f32| (sample * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
+                streamed.extend_from_slice(&pcm(left[index]).to_le_bytes());
+                streamed.extend_from_slice(&pcm(right[index]).to_le_bytes());
+            }
+        }
+        assert_eq!(&wav[44..], streamed.as_slice());
+
+        // Seeking to the third note plays it from its attack.
+        player.seek(16_000);
+        assert_eq!(player.position(), 16_000);
+        let mut left = vec![0.0_f32; 4_000];
+        let mut right = vec![0.0_f32; 4_000];
+        assert_eq!(player.render(&mut left, &mut right), 4_000);
+        assert!(left.iter().any(|sample| sample.abs() > 1e-3));
+        // Seeking into silence before the first attack is quiet.
+        player.seek(0);
+        let mut left = vec![0.0_f32; 8];
+        let mut right = vec![0.0_f32; 8];
+        player.render(&mut left, &mut right);
+        assert!(left.iter().all(|sample| sample.abs() < 0.5));
+    }
+
+    fn zero_crossings(wav: &[u8], from: usize, to: usize) -> usize {
+        let samples: Vec<i16> = wav[44..]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|pair| i16::from_le_bytes(*pair))
+            .collect();
+        samples[from..to]
+            .windows(2)
+            .filter(|pair| (pair[0] < 0) != (pair[1] < 0))
+            .count()
+    }
+
+    #[test]
+    fn full_sf2_glides_a_glissando_and_keeps_the_other_voice_steady() {
+        let mut score = Score::new("Glissando", 60, 4, 4, 0, 1);
+        let mut start = Note::new(Pitch::new(Step::A, 3), Duration::Half);
+        start.glissando_start = true;
+        let mut end = Note::new(Pitch::new(Step::A, 4), Duration::Half);
+        end.glissando_end = true;
+        score.parts[0].staves[0].measures[0].voices[0] = vec![start, end];
+        let schedule =
+            build_offline_render_manifest(&score, &acorde_core::PlaybackOptions::default(), &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value.channels = 1;
+                value
+            })
+            .unwrap();
+        assert_eq!(schedule.pitch_expressions.len(), 1);
+        let wav = render_offline_wav_full_sf2(&schedule, PIANO).expect("glissando renders");
+        // The first half note (two seconds) rises an octave: its last quarter second
+        // crosses zero far more often than its first.
+        let early = zero_crossings(&wav, 1_600, 5_600);
+        let late = zero_crossings(&wav, 26_000, 30_000);
+        assert!(late as f64 > early as f64 * 1.6, "{early} -> {late}");
+    }
+
+    #[test]
+    fn full_sf2_renders_vibrato_microtone_and_bend() {
+        let mut score = Score::new("Expression", 120, 4, 4, 0, 1);
+        let mut vibrato = Note::new(Pitch::new(Step::C, 4), Duration::Quarter);
+        vibrato.articulations.push(Articulation::Vibrato);
+        let mut quarter_tone = Note::new(Pitch::new(Step::D, 4), Duration::Quarter);
+        quarter_tone.pitches[0].microtone_cents = 50;
+        let mut bend = Note::new(Pitch::new(Step::E, 4), Duration::Half);
+        bend.guitar_technique = Some(acorde_core::GuitarTechnique::Bend);
+        bend.guitar_bend_curve = vec![
+            acorde_core::GuitarBendPoint {
+                position_per_mille: 0,
+                alter_cents: 0,
+            },
+            acorde_core::GuitarBendPoint {
+                position_per_mille: 500,
+                alter_cents: 200,
+            },
+        ];
+        score.parts[0].staves[0].measures[0].voices[0] = vec![vibrato, quarter_tone, bend];
+        let schedule =
+            build_offline_render_manifest(&score, &acorde_core::PlaybackOptions::default(), &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value.channels = 1;
+                value
+            })
+            .unwrap();
+        assert_eq!(schedule.pitch_expressions.len(), 3);
+        let wav = render_offline_wav_full_sf2(&schedule, PIANO).expect("expression renders");
+        assert!(wav[44..].iter().any(|byte| *byte != 0));
+    }
+
+    #[test]
     fn full_sf2_renders_opt_in_turn_realization() {
         let mut score = Score::new("Turn", 120, 4, 4, 0, 1);
         let mut note = Note::new(Pitch::new(Step::C, 4), Duration::Quarter);
@@ -659,6 +948,24 @@ mod tests {
                 "unrealized note expression"
             ))
         );
+        let diatonic = build_offline_render_manifest(
+            &score,
+            &{
+                let mut value = acorde_core::PlaybackOptions::default();
+                value.realization_profile =
+                    acorde_core::PlaybackRealizationProfile::OrnamentArpeggioV2;
+                value
+            },
+            &{
+                let mut value = OfflineRenderRequest::default();
+                value.sample_rate_hz = 16_000;
+                value.channels = 1;
+                value
+            },
+        )
+        .unwrap();
+        // Two ornaments on one note stay ambiguous in the key-aware profile too.
+        assert!(render_offline_wav_full_sf2(&diatonic, PIANO).is_err());
     }
 
     #[test]

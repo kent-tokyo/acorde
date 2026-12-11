@@ -39,6 +39,31 @@
   local key at 8,010 of 10,480 positions (music21 6,862) and phrase cadences
   F1 0.318 (music21 recipe 0.048).
 
+- Built-in browser synthesizer: the WASM `ScoreSynth` class plays a score with
+  a caller-supplied SF2 SoundFont, block by block, with seeking and the note
+  addresses sounding at any time. The npm package adds `acorde-wasm/player`
+  (`AcordePlayer`: play, pause, stop, seek, volume, position callbacks) on Web
+  Audio. `acorde_soundfont::ScheduledSynth` is the streaming engine behind
+  full-SF2 WAV rendering. The full WASM build grows by about 228 KB.
+
+- Performance MIDI: `serialize_performance_midi` (WASM
+  `serialize_performance_midi`, CLI `acorde performance-midi`) writes what
+  playback plays rather than the notation. Ornaments, grace notes, tremolo and
+  arpeggios are played out; bends, slides, glissandi, vibrato, scoops, plops,
+  doits, falls and microtones become pitch-bend messages (RPN range 24
+  semitones). A note that bends while another sounds on its channel moves to a
+  free channel. The tempo map keeps fermata holds, tempo ramps and swing.
+- `realize_pitch_expressions` turns those marks into one pitch curve per
+  playback event; offline render manifests carry it as `pitch_expressions`.
+  Full-SF2 WAV rendering (`--full-sf2`) now plays bends, slides, glissandi,
+  vibrato, jazz articulations and microtones instead of rejecting them, and
+  accepts technical marks such as bowings.
+- `PlaybackRealizationProfile::OrnamentArpeggioV2` plays ornaments in the key:
+  the auxiliary note is the next scale step in the key signature (an earlier
+  accidental in the bar is kept), trills alternate at about 14 notes per second,
+  and mordents and turns are quick figures followed by the held main note.
+  `audio-render --realize-ornaments` uses it.
+
 ## 3.2.0 - 2026-12-11
 
 - Score previews: `render_preview_svg` with `PreviewOptions` renders the first
@@ -186,6 +211,12 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v98 holdout cohort (24 inputs) failed gate 1: 70 pages
+  against Verovio's 87 and no input over Verovio's count, but a "Ped." whose
+  lane a beam closed was carried two beats on, past the release, under the
+  next press. Pedal signs in measured print now keep their written order
+  and stay near their beat: a sign is no longer moved past its neighbours to
+  find room, and clears the ink below instead (v98 print holdout).
 - Print parity: the v97 holdout cohort (24 inputs) failed gate 3: 71 pages
   against Verovio's 89 and no input over Verovio's count, but a long lyricist
   credit ran over the composer's name and off the page. In measured print a

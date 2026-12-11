@@ -55,6 +55,7 @@ pub mod ensemble_form_visits;
 pub mod ensemble_melody;
 #[cfg(feature = "unstable-arrangement")]
 pub mod ensemble_roles;
+pub mod expression;
 pub mod fragment;
 #[cfg(feature = "unstable-arrangement")]
 pub mod free_bass;

@@ -214,10 +214,14 @@ jobs:
           echo "Measured print WASM bytes: $size"
           # Includes caller-font shaping and outline geometry. The release
           # build uses the size-oriented Cargo settings documented in README.
+          # The built-in SF2 synthesizer (ScoreSynth) adds about 228 KB: main
+          # measured 11,234,398 bytes in CI, and a local -Oz build grew from
+          # 7,224,853 to 7,453,031 bytes for the full profile.
           # The learned cadence detector (145 KB compiled-in model), score
           # selections/chordify and the DCML table reader (PR #684) measured
-          # 11,458,433 bytes on Linux CI, +224,035 over main's 11,234,398.
-          test "$size" -le 11500000
+          # 11,458,433 bytes on Linux CI, +224,035 over main's 11,234,398;
+          # with the synthesizer about 11.69 MB.
+          test "$size" -le 11750000
 
       - name: Check WASM artifact budget
         shell: bash

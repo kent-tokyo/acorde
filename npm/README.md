@@ -62,6 +62,34 @@ MusicXML (`parse_musicxml_preview_svg`, `parse_mxl_preview_svg`), MIDI
 | `show_title` | `false` | Keep score-level text such as the title |
 | `interactive` | `false` | Emit `data-*` note hooks for click handling |
 
+## Playing a score
+
+`acorde-wasm/player` plays a score in the browser with acorde's built-in SF2 synthesizer on
+Web Audio. Bring your own SF2 SoundFont (for example a General MIDI set whose licence allows
+your use). Dynamics, articulations, pedal and tempo changes are played; ornaments are played
+out in the key; bends, slides, glissandi and vibrato move the pitch.
+
+```js
+import init, { parse_musicxml } from "acorde-wasm";
+import { AcordePlayer } from "acorde-wasm/player";
+
+await init();
+const scoreJson = parse_musicxml(xml);
+const soundfont = await (await fetch("/GeneralUser.sf2")).arrayBuffer();
+const player = await AcordePlayer.create({ scoreJson, soundfont });
+
+// Note addresses are `part:staff:measure:voice:note`, as in rendered SVG `data-` attributes.
+player.onposition = (seconds, notes) => highlight(notes);
+playButton.onclick = () => player.play(); // Browsers start audio after a user gesture.
+pauseButton.onclick = () => player.pause();
+player.seek(12.5);
+```
+
+`create` also accepts `options` (partial `PlaybackOptions`, for example
+`{ bpm_override: 90, metronome: {} }`), an existing `audioContext`, and a `destination` node.
+For lower-level control, the `ScoreSynth` class renders the same audio block by block into
+`Float32Array`s.
+
 ## More
 
 - [Using acorde without Rust](https://github.com/kent-tokyo/acorde/blob/main/docs/without-rust.md)

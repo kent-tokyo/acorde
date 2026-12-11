@@ -688,6 +688,29 @@ fn playback_and_soundfont_bindings_report_real_inputs() {
     assert!(!snapshot["zones"].as_array().unwrap().is_empty());
 }
 
+#[cfg(feature = "soundfont")]
+#[test]
+fn score_synth_plays_seeks_and_reports_sounding_notes() {
+    let score =
+        bindings::parse_abc("X:1\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\nC D !trill!E F |\n").unwrap();
+    let soundfont = include_bytes!("../../../tests/fixtures/UprightPianoKW-small-20190703.sf2");
+    let mut synth = bindings::ScoreSynth::new(&score, "", soundfont, 16_000).unwrap();
+    // Four quarters at 120 BPM plus the one-second release tail.
+    assert!((synth.duration_secs() - 3.0).abs() < 0.01);
+    let mut left = vec![0.0_f32; 8_000];
+    let mut right = vec![0.0_f32; 8_000];
+    assert_eq!(synth.render(&mut left, &mut right), 8_000);
+    assert!(left.iter().any(|sample| sample.abs() > 1e-3));
+    assert!((synth.position_secs() - 0.5).abs() < 1e-9);
+    synth.seek_secs(1.75);
+    assert!((synth.position_secs() - 1.75).abs() < 1e-9);
+    let sounding: Vec<String> = serde_json::from_str(&synth.sounding_notes_json(0.25)).unwrap();
+    assert_eq!(sounding, vec!["0:0:0:0:0".to_owned()]);
+    // The trill on E plays as several attacks of the same written note.
+    let trill: Vec<String> = serde_json::from_str(&synth.sounding_notes_json(1.1)).unwrap();
+    assert_eq!(trill, vec!["0:0:0:0:2".to_owned()]);
+}
+
 #[test]
 fn tablature_bindings_match_native_performance_and_roundtrip_reports() {
     let xml = include_str!("../../../tests/fixtures/external_tab.musicxml");
