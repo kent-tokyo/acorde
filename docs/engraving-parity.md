@@ -15,7 +15,7 @@ inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs e
 now development data. The v102 cohort (12 inputs, 2026-12-11; kent chose to run the inputs that remained) was run once
 and failed gate 3. All 12 inputs rendered in 36 pages against Verovio 6.4.1's 47 and none took more pages than Verovio,
 but in Brahms's "Mein wundes Herz" each slur from a bass note beamed between the staves up to the next treble note was
-drawn as a hairline spike. No v103 cohort is reserved until new vocal and chamber sources are chosen. The v101 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+drawn as a hairline spike. The v103 cohort is reserved: its piano inputs come from the DCMLab corpora as before, and its vocal, chamber and part inputs from PDMX, a public-domain MuseScore corpus on Zenodo (kent chose it on 2026-12-11), by the metadata rule in [its selection](../benchmarks/print/parity-holdout-selection-v103.json). The v101 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
 90 pages against Verovio 6.4.1's 112 and none took more pages than Verovio, but in Jaëll's "En ramant" the sharp of a low
 C sharp touched the syllable under it: the lyric line cleared the notehead, not the accidental below it. The v101 selection
 left the OpenScore Lieder songs nearly exhausted: the v102 selection holds 12 inputs (6 piano, 4 vocal, 1 chamber, 1 part).

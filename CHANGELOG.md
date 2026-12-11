@@ -211,6 +211,9 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v103 holdout cohort is reserved with vocal, chamber and
+  part inputs from PDMX (public-domain MuseScore scores on Zenodo); the
+  holdout fetch reads them from the pinned archive.
 - Print parity: the v102 holdout cohort (12 inputs) failed gate 3: 36 pages
   against Verovio's 47 and no input over Verovio's count, but steep slurs, from
   a bass note up to the next treble note of its voice, were drawn as hairlines.

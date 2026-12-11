@@ -28,7 +28,12 @@ REPOSITORIES = {
     "DCMLab/mendelssohn_quartets", "DCMLab/couperin_concerts",
     "DCMLab/pergolesi_stabat_mater", "DCMLab/kleine_geistliche_konzerte",
     "DCMLab/monteverdi_madrigals", "DCMLab/peri_euridice", "DCMLab/bach_chorales",
+    "PDMX",
 }
+# PDMX (from v103) is a Zenodo record, not a Git repository: a work names its
+# member of the pinned mxl.tar.gz, and git_blob_sha1 is the Git blob id of
+# that member's bytes.
+PDMX_RECORDS = {"zenodo:15571083": "https://zenodo.org/records/15571083/files/{}?download=1"}
 
 
 def validate_selection(selection):
@@ -43,9 +48,15 @@ def validate_selection(selection):
             raise ValueError("unsafe source path")
         if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", work["id"]) or ".." in work["id"]:
             raise ValueError("unsafe source id")
-        for key in ("revision", "git_blob_sha1"):
-            if not re.fullmatch(r"[0-9a-f]{40}", work[key]):
-                raise ValueError("source must use a full pinned Git hash")
+        if work["repository"] == "PDMX":
+            if (work["revision"] not in PDMX_RECORDS or work.get("archive") != "mxl.tar.gz"
+                    or not re.fullmatch(r"[0-9a-f]{32}", work.get("archive_md5", ""))
+                    or not re.fullmatch(r"[0-9a-f]{40}", work["git_blob_sha1"])):
+                raise ValueError("PDMX source must name the pinned record and archive")
+        else:
+            for key in ("revision", "git_blob_sha1"):
+                if not re.fullmatch(r"[0-9a-f]{40}", work[key]):
+                    raise ValueError("source must use a full pinned Git hash")
         identity = (work["repository"], work["work_id"])
         if identity in identities:
             raise ValueError("a work appears more than once")
@@ -65,19 +76,57 @@ def validate_selection(selection):
         raise ValueError(f"expected six inputs per group (piano and part two to six): {counts}")
 
 
+def pdmx_members(works, output_dir, allow_fetch):
+    """Read the selected members of the pinned PDMX archive (PDMX_DIR or a download)."""
+    if not works:
+        return {}
+    import os
+    import tarfile
+    import tempfile
+    record, archive, checksum = works[0]["revision"], works[0]["archive"], works[0]["archive_md5"]
+    if any((w["revision"], w["archive"], w["archive_md5"]) != (record, archive, checksum) for w in works):
+        raise ValueError("PDMX works must share one archive")
+    if all((output_dir / w["group"] / (w["id"] + ".mxl")).exists() for w in works):
+        return {}
+    path = Path(os.environ.get("PDMX_DIR", tempfile.gettempdir())) / archive
+    if not path.exists():
+        if not allow_fetch:
+            raise FileNotFoundError(path)
+        subprocess.run(["curl", "--fail", "--location", "--silent", "--show-error", "-o", str(path),
+                        PDMX_RECORDS[record].format(archive)], check=True)
+    digest = hashlib.md5()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    if digest.hexdigest() != checksum:
+        raise ValueError("PDMX archive differs from its pinned checksum")
+    wanted, found = {w["path"] for w in works}, {}
+    with tarfile.open(path, "r:gz") as members:
+        for member in members:
+            name = member.name.removeprefix("./")
+            if member.isfile() and name in wanted:
+                found[name] = members.extractfile(member).read()
+    return found
+
+
 def fetch(selection_path, output_dir, allow_fetch=False):
     data = selection_path.read_bytes()
     selection = json.loads(data)
     validate_selection(selection)
     records = []
+    pdmx = pdmx_members([w for w in selection["works"] if w["repository"] == "PDMX"], output_dir, allow_fetch)
     for work in selection["works"]:
         target = output_dir / work["group"] / (work["id"] + Path(work["path"]).suffix)
         if target.is_symlink():
             raise ValueError(f"source target is a symlink: {target}")
         url = (f"https://raw.githubusercontent.com/{work['repository']}/{work['revision']}/"
                + quote(work["path"]))
+        if work["repository"] == "PDMX":
+            url = PDMX_RECORDS[work["revision"]].format(work["archive"]) + "#" + quote(work["path"])
         if target.exists():
             content = target.read_bytes()
+        elif work["repository"] == "PDMX":
+            content = pdmx[work["path"]]
         elif allow_fetch:
             response = subprocess.run(
                 ["curl", "--fail", "--location", "--silent", "--show-error",
