@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "284bca29682b0f3f467e578b466d3fbad9e0df4e993912ca6bed452327f3ade2",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "wq50n02a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq50n02a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6b97d270d633fb8689bc11fb83f9c4dd74355943",
+      "sha256": "8dc7401f9e972602fc3f575b22bfc194c08f3cfcc654d10ec5329f1c3d4257ac",
+      "bytes": 722081,
+      "local_path": "piano/wq50n02a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq114n07",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq114n07.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ad077b344828aff456874d53dfb059fa66efe407",
+      "sha256": "2d4f1eddbbe9012e2699b287330525f952a9712b04d7fd2e7d799ccca1031a54",
+      "bytes": 77846,
+      "local_path": "piano/wq114n07.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K025",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K025.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0753728af4fb2714321af7b6886329916f79f7c0",
+      "sha256": "5431bc08d55f55f64257bc8e2e30958e7ffd1daf3dcc0e19717cce4270bd6036",
+      "bytes": 348193,
+      "local_path": "piano/K025.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K047",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K047.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "02a62e98d3be48d245083331053fe591b465276a",
+      "sha256": "ec6c98c06523daf5393cc438cb03a5e7a475678506bf189a9f5af847a6d02f2e",
+      "bytes": 392184,
+      "local_path": "piano/K047.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.16_Toccata_cromaticha_per_l_elevatione",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.16_Toccata_cromaticha_per_l%E2%80%99elevatione.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "a56d2e36bc8f1f26becd29884d99164084e94215",
+      "sha256": "75b5413cfd1dee2332afbfd46969f41c2b88e8c0d09ba81941b5b839fb882b02",
+      "bytes": 219471,
+      "local_path": "piano/12.16_Toccata_cromaticha_per_l_elevatione.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.21_Kyrie__Tema_E_3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.21_Kyrie%2C_Tema_E_3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "27252ffa3c83b2abd791ce6fe25b756d3efc79d7",
+      "sha256": "20f3f8e5709e9afe6764c209eea6b44f0d8efea74db1e2d293e3410e1f0d9518",
+      "bytes": 83384,
+      "local_path": "piano/12.21_Kyrie__Tema_E_3.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5071629",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/7_Lieder%2C_Op.48/5_Trost_in_Tr%C3%A4nen/lc5071629.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "1178c4c96fd2378d20186c3089d569b32b575e7d",
+      "sha256": "bb8aebb201893c3729bf6089fae3567019b2f481ebf7ce88692599be421845d0",
+      "bytes": 9614,
+      "local_path": "vocal/lc5071629.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6022316",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hensel%2C_Fanny/3_Songs/1_Das_Heimweh/lc6022316.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "104add281a8962dae64b7df5b2580bf87d42bb86",
+      "sha256": "3dda4748ed03c0f7d4e52084596ffe6a55a76cbef0940930ed14275d43ac9da5",
+      "bytes": 8299,
+      "local_path": "vocal/lc6022316.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6614717",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Grandval%2C_Cl%C3%A9mence_de/6_Nouvelles_m%C3%A9lodies/4_Mignonne/lc6614717.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b94233a9bb2b60522697f22bd439509374c9527f",
+      "sha256": "264a54b34e0a500c458a97d594cf3381448310df03c081dab81355ab17b61c99",
+      "bytes": 14693,
+      "local_path": "vocal/lc6614717.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6179021",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/6_Lieder%2C_Op.10/6_Der_M%C3%BCllerinn_Nachbar/lc6179021.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "409c6634247ad32f9c7928bd3c73ecb413f13e0e",
+      "sha256": "82bf1cd7081fd82f027b420b023da2897cae4045d605131c30d038799d750770",
+      "bytes": 7524,
+      "local_path": "vocal/lc6179021.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5058636",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/8_Lieder_und_Ges%C3%A4nge%2C_Op.59/7_Mein_wundes_Herz/lc5058636.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "91db0795c4db5a1f935b008da4386d07aa1b90ad",
+      "sha256": "c39cb0b423b29ccd38849cd63f0c21064af88fda67c195f1667c0b0582d5fefc",
+      "bytes": 8916,
+      "local_path": "chamber/lc5058636.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5084966",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/4_Ges%C3%A4nge%2C_Op.46/4_An_die_Nachtigall/lc5084966.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "34fc11ca4575883282eb3ff6e6f87e140a4d9d73",
+      "sha256": "b4cfb932284ec2f2806b86a162790d853455d9b8b3125ec641d7459bc13dbb3e",
+      "bytes": 11657,
+      "local_path": "part/lc5084966.mxl"
+    }
+  ]
+}
