@@ -8945,3 +8945,37 @@ fn a_syllable_clears_the_sharp_under_a_low_note() {
             .fold(f32::MAX, f32::min);
     assert!(top > sharp_bottom + 0.2 * space, "{top} {sharp_bottom}");
 }
+
+#[test]
+fn a_steep_slur_keeps_its_thickness() {
+    // Brahms, "Mein wundes Herz" (v102 print holdout), bars 20-22: each slur runs
+    // from a bass note, stem up to a beam between the staves, to the next note of
+    // its voice on the treble staff. The ribbon's inner edge was offset straight
+    // down from the outer one, and these steep slurs thinned to hairlines.
+    let (page, _, space) = engraved_page(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><rest/><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff></note><note><pitch><step>B</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>2</staff><beam number="1">begin</beam><notations><slur type="start" number="1"/></notations></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><notations><slur type="stop" number="1"/></notations></note><note><pitch><step>G</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>2</staff><beam number="1">end</beam><notations><slur type="start" number="1"/></notations></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">begin</beam><notations><slur type="stop" number="1"/></notations></note><note><pitch><step>F</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>2</staff><beam number="1">continue</beam><notations><slur type="start" number="1"/></notations></note><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>down</stem><staff>1</staff><beam number="1">continue</beam><notations><slur type="stop" number="1"/></notations></note><note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><stem>up</stem><staff>2</staff><beam number="1">end</beam></note><backup><duration>8</duration></backup><note><pitch><step>G</step><octave>2</octave></pitch><duration>8</duration><voice>5</voice><type>whole</type><staff>2</staff></note></measure></part></score-partwise>"#,
+    );
+    let doc = roxmltree::Document::parse(&page).unwrap();
+    let mut count = 0;
+    for slur in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-slur"))
+    {
+        let v: Vec<f32> = slur
+            .attribute("d")
+            .unwrap()
+            .split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+            .filter(|v| !v.is_empty())
+            .map(|v| v.parse().unwrap())
+            .collect();
+        // M x1,y1 Q cx,cy x2,y2 Q ix,iy x1,y1
+        let (x1, y1, cx, cy, x2, y2, ix, iy) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
+        let length = (x2 - x1).hypot(y2 - y1);
+        let (nx, ny) = (-(y2 - y1) / length, (x2 - x1) / length);
+        // Thickness across the chord at the middle of the ribbon.
+        let thickness = 0.5 * ((cx - ix) * nx + (cy - iy) * ny).abs();
+        assert!(thickness > 0.15 * space, "{thickness} {space} {v:?}");
+        count += 1;
+    }
+    assert_eq!(count, 3);
+}

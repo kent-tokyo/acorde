@@ -13004,7 +13004,30 @@ fn render_slur_ribbon(
     above: bool,
     space: f32,
 ) {
-    let inner_y = control_y + (if above { 0.36 } else { -0.36 }) * space;
+    // The inner edge sits 0.36 spaces inside the outer one, across the slur's chord
+    // rather than straight down: a steep slur, as from a bass note up to the next
+    // note of its voice on the treble staff (Brahms, "Mein wundes Herz", bars
+    // 20-22, v102 print holdout), otherwise thinned to a hairline.
+    let (dx, dy) = (x2 - x1, y2 - y1);
+    let length = dx.hypot(dy);
+    let (mut nx, mut ny) = if length > f32::EPSILON {
+        (-dy / length, dx / length)
+    } else {
+        (0.0, 1.0)
+    };
+    // Point the offset from the control point towards the chord.
+    let (mx, my) = ((x1 + x2) / 2.0 - control_x, (y1 + y2) / 2.0 - control_y);
+    let inward = if mx * nx + my * ny == 0.0 {
+        if above { ny > 0.0 } else { ny < 0.0 }
+    } else {
+        mx * nx + my * ny > 0.0
+    };
+    if !inward {
+        nx = -nx;
+        ny = -ny;
+    }
+    let inner_x = control_x + 0.36 * space * nx;
+    let inner_y = control_y + 0.36 * space * ny;
     let _ = write!(
         body,
         r#"<path class="acorde-slur" d="M {},{} Q {},{} {},{} Q {},{} {},{} Z" fill="black"/>"#,
@@ -13014,7 +13037,7 @@ fn render_slur_ribbon(
         f(control_y),
         f(x2),
         f(y2),
-        f(control_x),
+        f(inner_x),
         f(inner_y),
         f(x1),
         f(y1),

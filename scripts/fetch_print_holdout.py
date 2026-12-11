@@ -54,10 +54,14 @@ def validate_selection(selection):
     # Six inputs per group; piano may have fewer when the reserved keyboard pool
     # runs short (v11: two corpora with MS3 files remain), and parts when the
     # string-quartet pool does (v15: five unseen works remain), but never none.
+    # From v102 the OpenScore Lieder songs are nearly used up, and kent chose
+    # (2026-12-11) to run the cohort with what remains: every group keeps at
+    # least one input.
+    vocal_low = selection.get("classification", "").startswith("reserved final v102 ")
     if (set(counts) != {"piano", "vocal", "chamber", "part"}
-            or any(counts[g] != 6 for g in ("vocal", "chamber"))
+            or any(not (1 if vocal_low else 6) <= counts[g] <= 6 for g in ("vocal", "chamber"))
             or not 2 <= counts["piano"] <= 6
-            or not 2 <= counts["part"] <= 6):
+            or not (1 if vocal_low else 2) <= counts["part"] <= 6):
         raise ValueError(f"expected six inputs per group (piano and part two to six): {counts}")
 
 

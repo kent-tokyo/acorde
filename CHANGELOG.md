@@ -211,6 +211,10 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v102 holdout cohort (12 inputs) failed gate 3: 36 pages
+  against Verovio's 47 and no input over Verovio's count, but steep slurs, from
+  a bass note up to the next treble note of its voice, were drawn as hairlines.
+  A slur's thickness is now measured across its chord (v102 print holdout).
 - Print parity: the v101 holdout cohort (24 inputs) failed gate 3: 90 pages
   against Verovio's 112 and no input over Verovio's count, but the sharp of a
   low note with its stem up touched the syllable under it. The lyric line now
