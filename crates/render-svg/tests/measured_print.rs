@@ -8657,3 +8657,105 @@ fn unison_of_a_second_voice_under_a_sung_note_shares_its_notehead() {
         );
     }
 }
+
+#[test]
+fn lower_staff_tuplet_digit_keeps_out_of_the_lyric_line_above() {
+    // A sung line over a piano triplet under a long slur: the slur lifts the
+    // digit into the gap, where it once stood in the line of words ("dorman3").
+    let sung = |step: &str, octave: u8, kind: &str, text: &str, syllabic: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>{}</duration><voice>1</voice><type>{kind}</type><lyric number="1"><syllabic>{syllabic}</syllabic><text>{text}</text></lyric></note>"#,
+            if kind == "quarter" { 6 } else { 3 }
+        )
+    };
+    let voice_bar = [
+        sung("C", 5, "quarter", "te", "single"),
+        sung("C", 5, "eighth", "dor", "begin"),
+        sung("B", 4, "eighth", "man", "middle"),
+        sung("D", 5, "eighth", "tes", "middle"),
+        sung("B", 4, "eighth", "ques", "end"),
+        sung("B", 4, "quarter", "la", "single"),
+    ]
+    .concat();
+    let triplet = |step: &str, kind: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations>{kind}</notations></note>"#
+        )
+    };
+    let piano_bar = format!(
+        r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><notations><slur type="start" placement="above"/></notations></note>{}{}{}<note><pitch><step>C</step><octave>5</octave></pitch><duration>12</duration><voice>1</voice><type>half</type><notations><slur type="stop"/></notations></note>"#,
+        triplet(
+            "A",
+            r#"<tuplet type="start" bracket="no" placement="above"/>"#
+        ),
+        triplet("G", ""),
+        triplet("A", r#"<tuplet type="stop"/>"#),
+    );
+    let attributes = r#"<attributes><divisions>6</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"#;
+    let measures = |bar: &str| {
+        (1..=4)
+            .map(|n| {
+                format!(
+                    r#"<measure number="{n}">{}{bar}</measure>"#,
+                    if n == 1 { attributes } else { "" }
+                )
+            })
+            .collect::<String>()
+    };
+    let xml = format!(
+        r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part><score-part id="P2"><part-name>Piano</part-name></score-part></part-list><part id="P1">{}</part><part id="P2">{}</part></score-partwise>"#,
+        measures(&voice_bar),
+        measures(&piano_bar)
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let font = TextFont::new(FONT, 0).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let words: Vec<(f32, f32, f32, f32)> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-lyric"))
+        .filter_map(|word| {
+            let text = word.attribute("data-text")?;
+            let size: f32 = word.attribute("data-font-size")?.parse().ok()?;
+            let advance: f32 = word.attribute("data-text-advance")?.parse().ok()?;
+            let transform = word
+                .children()
+                .find(|n| n.has_tag_name("path"))?
+                .attribute("transform")?;
+            let mut values = transform
+                .trim_start_matches("matrix(")
+                .trim_end_matches(')')
+                .split_whitespace()
+                .map(|v| v.parse::<f32>().unwrap());
+            let (x, y) = (values.nth(4)?, values.next()?);
+            let ink = font.measure(text, size).unwrap();
+            Some((x, x + advance, y + ink.top_mm, y + ink.bottom_mm))
+        })
+        .collect();
+    assert!(!words.is_empty());
+    let mut checked = 0;
+    for tuplet in doc
+        .descendants()
+        .filter(|n| n.attribute("data-print-tuplet") == Some("true"))
+    {
+        let number = |name| tuplet.attribute(name).unwrap().parse::<f32>().unwrap();
+        let shift = tuplet
+            .parent()
+            .and_then(|p| p.attribute("data-print-tuplet-shift"))
+            .map_or(0.0, |v| v.parse::<f32>().unwrap());
+        let (left, right) = (number("data-print-left"), number("data-print-right"));
+        let (top, bottom) = (
+            number("data-print-top") + shift,
+            number("data-print-bottom") + shift,
+        );
+        for &(l, r, t, b) in &words {
+            let beside = left < r + 7.2 && right > l - 7.2;
+            assert!(
+                !beside || top > b || bottom < t,
+                "digit {left}..{right} x {top}..{bottom} stands in the words {l}..{r} x {t}..{b}"
+            );
+        }
+        checked += 1;
+    }
+    assert!(checked >= 4);
+}

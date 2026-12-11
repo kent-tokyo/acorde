@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "27a0d1f2da633feb62da043e7bd26c42cdd3273d13230fc4c799d04f8ca0f180",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "K076",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K076.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "100cb3c07f113bc35b53d062b213b1357cbf6243",
+      "sha256": "205b0c92d738e63337283c74139423a94a87d1abb94f15b8e7848eb9abfd0ae0",
+      "bytes": 247877,
+      "local_path": "piano/K076.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "K039",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/scarlatti_sonatas/7750a6086db69c48e5e65f71565d24bd0f68513a/MS3/K039.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0835da9990bfae160a14cde225d17db0ea89fbde",
+      "sha256": "1452fbcf8027657375bc4cab7e2ec6df5bb07d93a32b7234307c131c555b8bbb",
+      "bytes": 311386,
+      "local_path": "piano/K039.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.05_Christe__Tema_B__alio_modo",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.05_Christe%2C_Tema_B%2C_alio_modo.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "48accacd8db8a1a6d978f0295e8b10c8efefe31c",
+      "sha256": "dd6e76f6374eec1a0f7b32f8923e7b6c1f2a26797a366db531c9d446d84dae4f",
+      "bytes": 59636,
+      "local_path": "piano/12.05_Christe__Tema_B__alio_modo.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "12.22_Christe__Tema_F_1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/frescobaldi_fiori_musicali/e17de917111e900929db785bfa2d0313968ca5d4/MS3/12.22_Christe%2C_Tema_F_1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "fd7abcd033930ddcc2b0740b6559c8e1bd2c1183",
+      "sha256": "dc2610ea0a7e250ad44f73124dc38a19a2e72b3555bd8b130ab5c93d7d302192",
+      "bytes": 61241,
+      "local_path": "piano/12.22_Christe__Tema_F_1.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI38op68-1",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI38op68-1.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "bc6f2bd927a6d6ded36d39acf2a048dab740a857",
+      "sha256": "6279c011dc387a3b1ce41a9585b1078430f99bac8ab8f6482c113ddf2fc1f9b2",
+      "bytes": 355995,
+      "local_path": "piano/BI38op68-1.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "BI61-4op07-4",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/chopin_mazurkas/5931135e614985023b96de2a291c74b7ef90b287/MS3/BI61-4op07-4.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "747ffac93b7e789abc48d8af4680ad5927bb3b35",
+      "sha256": "33e15fa473981dba0397012c99cdead9ff8b5a657cceddc6e47f9cc2cd6b7097",
+      "bytes": 224629,
+      "local_path": "piano/BI61-4op07-4.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6181353",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schubert%2C_Franz/Op.52/1_Ellens_Gesang_I%2C_D.837/lc6181353.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b788a3b2e6e68dc76e609ae0f1edf7e0d9c41410",
+      "sha256": "f99d216edec7510357f6ed9ef0b699aa28b9fe2300fa5f796acda17d49d3ff62",
+      "bytes": 26611,
+      "local_path": "vocal/lc6181353.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5197231",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Schumann%2C_Clara/Lieder%2C_Op.12/11_Warum_willst_du_And%E2%80%99re_fragen/lc5197231.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8f79b0296cc00f4777cb76620eee01a2116b88b7",
+      "sha256": "23abe2c5e5083cc269764f4ff9bf665f5351408c1abd5e51b03bb980d0ae2e7c",
+      "bytes": 8776,
+      "local_path": "vocal/lc5197231.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5605080",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faur%C3%A9%2C_Gabriel/Cinq_M%C3%A9lodies%2C_Op.58/5_C%E2%80%99est_l%E2%80%99extase/lc5605080.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7263af362d056c592987921ec02abdc8e07dc151",
+      "sha256": "e9c95ccc3546b880d8a01c54be422225553377f43f1462597fa7bc63a61adbef",
+      "bytes": 17206,
+      "local_path": "vocal/lc5605080.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc6197282",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Warlock%2C_Peter/Songs/07_Two_Short_Songs/lc6197282.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0178d5faeb20544a96aa2b1d8decef4ad972f237",
+      "sha256": "6ef45cd5184a2f87dc39d3fc107652e406b749b4ba1caa030ae78e5df3d57d28",
+      "bytes": 13071,
+      "local_path": "vocal/lc6197282.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5051346",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Cornelius%2C_Peter/6_Lieder%2C_Op.5/1_Botschaft/lc5051346.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a748894ad80df438d2706adf4223f81c303f342b",
+      "sha256": "e933a8926f93ce110fb8771b25c68e8448e681b549456d4b3aed684707426fee",
+      "bytes": 12499,
+      "local_path": "vocal/lc5051346.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "lc5987993",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Hensel%2C_Fanny/6_Lieder%2C_Op.7/6_Dein_ist_mein_Herz/lc5987993.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f764d0c9ba0db016def607dd06c9758eeb0c884c",
+      "sha256": "a97b4c94f8740192fa324fa795ec70c75539f16911e3ddf4fa917e47be6417b9",
+      "bytes": 12180,
+      "local_path": "vocal/lc5987993.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6207104",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kralik%2C_Mathilde/Jugend-Lieder/12_Wanderlied/lc6207104.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8ac868cb77da1f2415a616b258b4da34438ba940",
+      "sha256": "2441fd51dd39a6770785601ca0f21c0aadce40e4de84fc1cfea334d1b80e9850",
+      "bytes": 20457,
+      "local_path": "chamber/lc6207104.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5058194",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/8_Lieder_und_Ges%C3%A4nge%2C_Op.59/4_Nachklang/lc5058194.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "90603f656ac58178fdd1132b9f19009fb202c849",
+      "sha256": "b5a4627d525989f5b35d2cddf94ba42a1e9a13873f4ca5c796fe96c7be14cc78",
+      "bytes": 8092,
+      "local_path": "chamber/lc5058194.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6575466",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faisst%2C_Clara_Mathilda/2_Lieder%2C_Op.19/2_Das_Br%C3%BCnnlein/lc6575466.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "7023d90e751d680f1a3d0176ce03c0f3d8c06589",
+      "sha256": "be4101db9e3ce69e74d4baa445c333de7e27e1299a900703130c569701fce742",
+      "bytes": 11832,
+      "local_path": "chamber/lc6575466.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc5117906",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Franz%2C_Robert/6_Ges%C3%A4nge%2C_Op.14/1_Widmung/lc5117906.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "6e4343661289f3fee9fac140c88b0feb4a22fb94",
+      "sha256": "21455742e6b3c509135f26f5fc4350dee59d673f26a143126af2984ad136f990",
+      "bytes": 7281,
+      "local_path": "chamber/lc5117906.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6247269",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Kinkel%2C_Johanna/6_Lieder%2C_Op.15/1_R%C3%B6mische_Nacht/lc6247269.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "74f90b62b62052d97c2fb1ce388f1ac7e62995a5",
+      "sha256": "94a98d0407ce124ee56afecae36815e32e949d9a89a2470a511169396d02185f",
+      "bytes": 13103,
+      "local_path": "chamber/lc6247269.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "lc6595529",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Faltis%2C_Evelyn/Lieder_fernen_Gedenkens%2C_Op._posth/1_Unklarheit/lc6595529.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "dc9f7ae60d8c1bd48e6b98f1a80b9e746252983d",
+      "sha256": "7fa2ed4840728aa7c9e3e390d8ddfa3b4abe311853a0f7bc0182fe685f66cc3d",
+      "bytes": 12214,
+      "local_path": "chamber/lc6595529.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6990957",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Satie%2C_Erik/4_Petites_m%C3%A9lodies/4_Adieu/lc6990957.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "80e6ff425c8e7dc4eaf515394049d4cd50e954bd",
+      "sha256": "60d5d520d722407254dcc12468fad5d80d5d7dae2a1fac834352db66525ef4a7",
+      "bytes": 3985,
+      "local_path": "part/lc6990957.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6001349",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Holm%C3%A8s%2C_Augusta_Mary_Anne/M%C3%A9lodies_pour_piano_et_chant/08_Souvenir/lc6001349.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "c119b82f13b7c794f65566f4e4245feac5816a5c",
+      "sha256": "bb13346db0b1ff7f3fe552404ab7e80ab115400b2692c58ce73c030cb310f527",
+      "bytes": 13653,
+      "local_path": "part/lc6001349.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5098690",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Brahms%2C_Johannes/6_Songs%2C_Op.6/4_Juchhe%21/lc5098690.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d805308ff9df4d86656d4e7f53fe98f464ad7da8",
+      "sha256": "f16d484d3ea84a8444608ba2ddce3b5c6dad8d8d9bea43d640851a534e7d0c45",
+      "bytes": 15262,
+      "local_path": "part/lc5098690.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc5840434",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Mayer%2C_Emilie/3_Lieder%2C_Op.7/2_O_lass_mich_dein_gedenken/lc5840434.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "970a485cafb13852e1f6104ae9035f629fd9a6c5",
+      "sha256": "d02b6012d08c700c81f20352057259abccb5fb4c6289d5c2c23905cd0d09bf74",
+      "bytes": 9417,
+      "local_path": "part/lc5840434.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6202660",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/White%2C_Maude_Val%C3%A9rie/3_Little_Songs/3_Let_Us_Forget/lc6202660.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "0bd56576bbdd51565bc2d772a21417ea1b91c308",
+      "sha256": "c4b26ae1f2c894365928d5f34bf93182c330f12a71b95489abebd139c183308f",
+      "bytes": 7846,
+      "local_path": "part/lc6202660.mxl"
+    },
+    {
+      "group": "part",
+      "id": "lc6491353",
+      "source_url": "https://raw.githubusercontent.com/OpenScore/Lieder/38c5db510224d9facdc4b08d741fc788cfb58ea8/scores/Beethoven%2C_Ludwig_van/8_Lieder%2C_Op.52/3_Das_Liedchen_von_der_Ruhe/lc6491353.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d3b235c7b78ed60ac5550257eafae670cc8255ee",
+      "sha256": "7d72370978ee1fb794a257d6986aa17559aeeaa7d28d7720a0e08f094e0952aa",
+      "bytes": 10371,
+      "local_path": "part/lc6491353.mxl"
+    }
+  ]
+}
