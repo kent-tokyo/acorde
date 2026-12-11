@@ -1,0 +1,41 @@
+{
+ "comparison": "acorde read-dcml-harmonies vs music21 10.5.2 romanText.tsvConverter.TsvHandler(path, dcml_version=2)",
+ "script": "scripts/compare_dcml_harmony_tables.py",
+ "date": "2026-12-11",
+ "fields": [
+  "mn",
+  "volta",
+  "beat",
+  "figure",
+  "key",
+  "pitches",
+  "NoChord",
+  "error"
+ ],
+ "corpora": {
+  "c_schumann_lieder": 12,
+  "chopin_mazurkas": 55,
+  "corelli": 149,
+  "couperin_clavecin": 9,
+  "dvorak_silhouettes": 12,
+  "grieg_lyric_pieces": 66,
+  "handel_keyboard": 6,
+  "jc_bach_sonatas": 29,
+  "kozeluh_sonatas": 49,
+  "liszt_pelerinage": 19,
+  "medtner_tales": 19,
+  "mendelssohn_quartets": 24,
+  "mozart_piano_sonatas": 54,
+  "rachmaninoff_piano": 22,
+  "schubert_winterreise": 48,
+  "schumann_kinderszenen": 13,
+  "sweelinck_keyboard": 1,
+  "tchaikovsky_seasons": 12,
+  "wf_bach_sonatas": 9
+ },
+ "tables": 608,
+ "rows": 112478,
+ "agree": 112478,
+ "differences": [],
+ "note": "DCML corpora are not redistributed; tables were read from local clones (commits as in analysis-dcml-cadence-protocol-v2/v3 where listed)."
+}

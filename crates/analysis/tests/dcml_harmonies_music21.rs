@@ -1,8 +1,9 @@
 //! DCML harmony tables read as music21 10.5.2's
 //! `TsvHandler(path, dcml_version=2)` reads them
-//! (`scripts/generate_music21_dcml_tsv_oracle.py`): every distinct label of
-//! the DCML corpora, read in one table, gives music21's beat, figure, key and
-//! pitches, or no chord.
+//! (`scripts/generate_music21_dcml_tsv_oracle.py`): a table of generated
+//! labels (keys, numerals, forms, figured bass, added and replaced tones,
+//! relative roots) gives music21's beat, figure, key and pitches, no chord,
+//! or a refusal where music21 raises.
 
 use acorde_analysis::{DcmlReading, read_dcml_harmonies};
 
@@ -16,7 +17,7 @@ fn dcml_labels_read_as_music21_reads_them() {
         .map(|line| line.split('\t').collect())
         .collect();
     assert_eq!(rows.len(), expected.len());
-    assert!(rows.len() > 13_000);
+    assert!(rows.len() > 10_000);
     let mut mismatches = Vec::new();
     for (row, fields) in rows.iter().zip(&expected) {
         let n = fields.len();
