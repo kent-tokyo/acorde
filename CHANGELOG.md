@@ -174,6 +174,12 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v99 holdout cohort (24 inputs) failed gate 3: 83 pages
+  against Verovio's 100, but one song took 3 pages against 2. A dynamic
+  between the staves of a piano at a stem beamed across the gap was cleared
+  past the stem onto the other staff's note, and its reservation grew the gap
+  between the staves on every pass. Such a dynamic now stays in the gap and
+  moves sideways past the stem (v99 print holdout).
 - Print parity: the v98 holdout cohort (24 inputs) failed gate 1: 70 pages
   against Verovio's 87 and no input over Verovio's count, but a "Ped." whose
   lane a beam closed was carried two beats on, past the release, under the
