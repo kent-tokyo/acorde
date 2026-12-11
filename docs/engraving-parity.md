@@ -11,8 +11,10 @@ Verovio.
 All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
-2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v77, v78, v79, v80, v81, v82, v83, v84, v85, v86, v87, v88, v89, v90, v91, v92, v93, v94, v95 and v96 failed their frozen runs and are
-now development data. The v96 cohort (24 inputs, 2026-12-11) was run once and failed gate 1. All 24 inputs rendered in
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v77, v78, v79, v80, v81, v82, v83, v84, v85, v86, v87, v88, v89, v90, v91, v92, v93, v94, v95, v96 and v97 failed their frozen runs and are
+now development data. The v97 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+71 pages against Verovio 6.4.1's 89 and none took more pages than Verovio, but in Zumsteeg's "Des Kaufmanns Liebeswerbung"
+a long lyricist credit ran over the composer's name and off the page. The v96 cohort (24 inputs, 2026-12-11) was run once and failed gate 1. All 24 inputs rendered in
 79 pages against Verovio 6.4.1's 99 and none took more pages than Verovio, but Warlock's "Whenas the rye reach to the chin"
 marks passages with pedal lines whose sign is hidden, and each was printed with a "Ped.". The v95 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
 76 pages against Verovio 6.4.1's 100, but in Faltis's "Heimkehr", a voice in 3/2 over a piano in 9/4, a pedal press late
@@ -65,8 +67,9 @@ The v76 selection was void and never run: every OpenScore Lieder collection had 
 6 vocal inputs and the fetch step refused it before any source was opened. From v77 one Lieder song is one work: songs
 no cohort selected are eligible even when their collection was used (kent, 2026-12-06), while collections opened before
 v20 stay excluded whole.
-See [the v96 protocol](../benchmarks/print/parity-holdout-protocol-v96.json) and
-[its evaluation](archive/print-parity-holdout-v96-evaluation.json); earlier failed runs are in
+See [the v97 protocol](../benchmarks/print/parity-holdout-protocol-v97.json) and
+[its evaluation](archive/print-parity-holdout-v97-evaluation.json); earlier failed runs are in
+[v96](archive/print-parity-holdout-v96-evaluation.json),
 [v95](archive/print-parity-holdout-v95-evaluation.json),
 [v94](archive/print-parity-holdout-v94-evaluation.json),
 [v93](archive/print-parity-holdout-v93-evaluation.json),
