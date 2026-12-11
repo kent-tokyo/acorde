@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- MuseScore: a chord or rest written after a backward cursor step, so that it
+  overlaps what its voice already holds, is read at its onset in a free voice
+  of the bar instead of failing with "MSCX backward voice location before a
+  chord/rest is unsupported". Steps of 1/960 of a whole note or less are
+  tuplet rounding and are ignored. The three Liszt movements in the DCML
+  holdout now read; with them, the re-measured holdout gives the labelled
+  local key at 8,010 of 10,480 positions (music21 6,862) and phrase cadences
+  F1 0.318 (music21 recipe 0.048).
+
 ## 3.2.0 - 2026-12-11
 
 - Score previews: `render_preview_svg` with `PreviewOptions` renders the first
