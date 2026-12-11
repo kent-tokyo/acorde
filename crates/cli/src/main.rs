@@ -4028,6 +4028,8 @@ mod tests {
             vec!["analyze-cadences", kern],
             vec!["analyze-cadences", kern, "--infer-key"],
             vec!["analyze-cadences", kern, "--method", "phrase"],
+            vec!["analyze-cadences", kern, "--method", "learned"],
+            vec!["analyze-cadences", kern, "--method", "features"],
             vec!["analyze-local-keys", kern, "--method", "path"],
         ] {
             invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
@@ -4038,6 +4040,17 @@ mod tests {
                 kern,
                 "--method",
                 "phrase",
+                "--infer-key"
+            ])
+            .unwrap_err()
+            .contains("--infer-key")
+        );
+        assert!(
+            invoke(&[
+                "analyze-cadences",
+                kern,
+                "--method",
+                "learned",
                 "--infer-key"
             ])
             .unwrap_err()

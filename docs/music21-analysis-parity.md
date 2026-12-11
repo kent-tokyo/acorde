@@ -123,6 +123,44 @@ their labels count as missed. The first scoring run stopped on that error
 before printing any result; the scorer now records unreadable scores, and
 the second run is the one reported.
 
+### Third holdout (protocol v3) and the learned detector
+
+The phrase rule finds few half cadences and none of the other kinds, so its
+recall stayed near 20%. [Protocol v3](archive/analysis-dcml-cadence-protocol-v3.json)
+makes every corpus scored so far development (the nine above and Mozart's
+piano sonatas, 415 movements, 4,062 labels) and sets aside five corpora no
+cadence work had opened: Medtner's *Forgotten Tales*, W. F. Bach's sonatas,
+Clara Schumann's lieder, Couperin's *Pièces de clavecin* and Rachmaninoff's
+piano pieces (71 movements, 512 labels). They were chosen by corpus, on
+aggregate label counts only, before any v3 change.
+
+`analyze-cadences --method learned` (`analyze_learned_cadences`) scores
+every sounding slice with gradient-boosted trees over 186 features: the
+bass, top voice, previous and next bass in the local key (`regions`),
+pitch-class content of the arrival and the two quarters before it, metre,
+rhythmic slowing, rests, fermatas and the phrase rule's own verdict. It was
+trained on development with `scripts/train_dcml_cadence_model.py`; model
+size and the 0.25 threshold were chosen by leaving one development corpus
+out at a time (F1 0.477, recall 0.45, against 0.401 and 0.31 for the phrase
+rule on the same corpora). The model was then frozen
+([freeze](archive/analysis-dcml-v3-holdout-freeze.json)) and the holdout
+scored once.
+
+| Holdout v3 (512 labels) | `--method learned` | `--method phrase` | music21 recipe-v1 |
+|---|---|---|---|
+| All | **F1 0.3933** (164 correct of 322, P 0.51, R 0.32) | F1 0.2344 (79 of 162, R 0.15) | F1 0.0377 (R 0.02) |
+| Clara Schumann | 0.4779 | 0.3333 | 0.2078 |
+| Couperin | 0.5 | 0.2727 | 0.0 |
+| Medtner | 0.3562 | 0.2733 | 0.0085 |
+| Rachmaninoff | 0.225 | 0.0909 | 0.0 |
+| W. F. Bach | 0.4318 | 0.1231 | 0.0179 |
+
+[Report](archive/analysis-dcml-cadences-holdout-v3.json). Recall doubles:
+authentic cadences 121 of 317 (phrase rule 76), half cadences
+43 of 163 (phrase rule 3). The detector reports authentic and half
+cadences only; deceptive, evaded and plagal labels (32 here) count as
+missed. `--infer-key` scores F1 0.0291.
+
 ## Local keys against DCML labels
 
 The DCML harmony tables give a local key at every label. The gold key is

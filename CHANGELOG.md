@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Analysis: a learned cadence detector. `analyze_learned_cadences`
+  (`analyze-cadences --method learned`) scores every sounding slice with
+  gradient-boosted trees trained on ten DCML corpora and reports authentic
+  and half cadence arrivals with their probability. On a new, frozen holdout
+  (Medtner, W. F. Bach, Clara Schumann, Couperin, Rachmaninoff; 512 labels)
+  it scores F1 0.3933 with recall 0.32, against 0.2344 and 0.15 for the
+  phrase rule and 0.0377 for the music21 recipe.
+
 - MuseScore: a chord or rest written after a backward cursor step, so that it
   overlaps what its voice already holds, is read at its onset in a free voice
   of the bar instead of failing with "MSCX backward voice location before a

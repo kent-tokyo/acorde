@@ -181,3 +181,57 @@ pub fn analyze_learned_cadences(score: &Score) -> Vec<LearnedCadence> {
 pub fn learned_cadence_probabilities(features: &[f64]) -> [f64; CLASSES] {
     probabilities(features)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use acorde_core::{Duration, Note, Pitch, Step};
+
+    fn n(step: Step, octave: i8, duration: Duration) -> Note {
+        Note::new(Pitch::new(step, octave), duration)
+    }
+
+    #[test]
+    fn model_loads_and_gives_probabilities() {
+        let p = learned_cadence_probabilities(&[0.0; FEATURE_COUNT]);
+        assert!((p.iter().sum::<f64>() - 1.0).abs() < 1e-12);
+        assert!(p.iter().all(|value| (0.0..=1.0).contains(value)));
+    }
+
+    #[test]
+    fn closing_dominant_tonic_is_an_authentic_arrival() {
+        use Duration::{Half, Whole};
+        let mut score = Score::new("cadence", 120, 4, 4, 0, 4);
+        let voices = [
+            vec![
+                vec![n(Step::E, 5, Half), n(Step::F, 5, Half)],
+                vec![n(Step::E, 5, Half), n(Step::D, 5, Half)],
+                vec![n(Step::C, 5, Half), n(Step::D, 5, Half)],
+                vec![n(Step::C, 5, Whole)],
+            ],
+            vec![
+                vec![n(Step::G, 4, Half), n(Step::A, 4, Half)],
+                vec![n(Step::G, 4, Half), n(Step::G, 4, Half)],
+                vec![n(Step::E, 4, Half), n(Step::B, 4, Half)],
+                vec![n(Step::G, 4, Whole)],
+            ],
+            vec![
+                vec![n(Step::C, 3, Half), n(Step::F, 3, Half)],
+                vec![n(Step::C, 3, Half), n(Step::B, 2, Half)],
+                vec![n(Step::A, 2, Half), n(Step::G, 2, Half)],
+                vec![n(Step::C, 3, Whole)],
+            ],
+        ];
+        for (index, voice) in voices.into_iter().enumerate() {
+            for (measure, notes) in voice.into_iter().enumerate() {
+                score.parts[0].staves[0].measures[measure].voices[index] = notes;
+            }
+        }
+        let found = analyze_learned_cadences(&score);
+        let last = found.last().expect("a cadence at the end");
+        assert_eq!((last.measure, last.beat), (3, 0.0), "{found:?}");
+        assert_eq!(last.kind, CadenceKind::Authentic);
+        assert_eq!(last.model_id, MODEL_ID);
+        assert!(last.probability > LEARNED_CADENCE_THRESHOLD);
+    }
+}
