@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 3.2.0 - 2026-12-11
+
 - Score previews: `render_preview_svg` with `PreviewOptions` renders the first
   measures of a score (4 by default, up to 64) on one small system without
   score-level text, for song lists and file pickers. WASM:
