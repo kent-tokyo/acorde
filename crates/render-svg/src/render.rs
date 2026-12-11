@@ -9497,14 +9497,26 @@ fn voice_separation_u(
     {
         notes.retain(|note| !(note.hidden && note.is_rest));
     }
+    // A unison two voices share takes one notehead even when one of them carries
+    // words: the sung voice's syllables keep their column. Songs write
+    // a second voice in unison under the melody (Lang's "Rausche, rausche, froher
+    // Bach!", v91); set side by side, the pair widened its bar and drew the
+    // unison twice.
+    // A slur ending on the shared head would take the other voice's stem side and
+    // bow through the words below (Virginia Gabriel's "Only", v65).
+    let slurred = |note: &Note| note.slur_start || note.slur_end || note.tie_start || note.tie_end;
+    let annotated = notes
+        .iter()
+        .filter(|note| note_annotation_width_u(note) > 0.0)
+        .count();
     if allow_shared_alignment
         && notes.len() >= 2
-        && notes
-            .iter()
-            .all(|note| note_annotation_width_u(note) == 0.0)
+        && annotated <= 1
         && notes.iter().enumerate().all(|(index, note)| {
             notes.iter().skip(index + 1).all(|other| {
-                noncolliding_voice_noteheads(note, other) || shared_print_noteheads(note, other)
+                (shared_print_noteheads(note, other)
+                    && (annotated == 0 || !(slurred(note) || slurred(other))))
+                    || (annotated == 0 && noncolliding_voice_noteheads(note, other))
             })
         })
     {
