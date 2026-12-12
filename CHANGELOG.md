@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 3.3.0 - 2026-12-12
+
 - Guitar techniques in playback: `OrnamentArpeggioV2` (performance MIDI,
   full-SF2 WAV and the browser player) plays dead notes as short clicks,
   shortens and softens palm-muted notes, lets "let ring" notes sound until their
