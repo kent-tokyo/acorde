@@ -1766,6 +1766,9 @@ pub(crate) fn resolve(
         let mut analysis_ink: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
         // Placed expression words ("cresc.", "dim."), for the dashed lines that continue them.
         let mut words: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
+        // The staff each word was written on, which it may have left for the next
+        // staff of its instrument to clear the notes between them.
+        let mut word_staves: Vec<usize> = Vec::new();
         // Fermatas, as drawn: (row, left, right, top, bottom). A tuplet's digit
         // moves past one rather than through it (Liszt, Sonetto 123, bar 48: a
         // fermata on a rest stood on the "6" of a group from the staff below).
@@ -3082,6 +3085,7 @@ pub(crate) fn resolve(
                     y + metrics.top_mm,
                     y + metrics.bottom_mm,
                 ));
+                word_staves.push(written_staff);
             }
             above[row][staff] =
                 above[row][staff].max((tops[row][staff] - y - metrics.top_mm) / SPACE + 0.45);
@@ -3110,6 +3114,9 @@ pub(crate) fn resolve(
         // A dashed line continuing a word ("cresc. - - -") is drawn from its note at a fixed
         // depth, which can run through notes the word itself was moved clear of. Continue it
         // from the word's placed middle instead, below any noteheads it passes over.
+        // Lines whose word left its staff for the next one; their later systems follow.
+        let mut handed_lines: std::collections::HashMap<&str, usize> =
+            std::collections::HashMap::new();
         for line in doc
             .descendants()
             .filter(|n| n.attribute("class") == Some("acorde-dashes"))
@@ -3160,7 +3167,8 @@ pub(crate) fn resolve(
             let word_at = |at: Option<(usize, usize)>| {
                 words
                     .iter()
-                    .filter(|&&(r, s, left, right, top, bottom)| {
+                    .zip(&word_staves)
+                    .filter(|&(&(r, s, left, right, top, bottom), &written)| {
                         // Only a word on the line's own side of its staff: "accel." over
                         // a bar does not carry the "cresc." line written under it.
                         let staff_middle = (tops[r][s] + bottoms[r][s]) / 2.0;
@@ -3169,14 +3177,19 @@ pub(crate) fn resolve(
                             && left < x2
                             && right > x1 - 4.0 * SPACE
                             && match at {
-                                Some(at) => (r, s) == at,
+                                // A word handed below the next staff (v110 print
+                                // holdout, Lutkin "The Lord bless you") still leads
+                                // its line, which otherwise stayed in the gap and ran
+                                // through the stems there.
+                                Some(at) => (r, s) == at || (r, written) == at,
                                 None => {
                                     (top + bottom) / 2.0 > y1 - 6.0 * SPACE
                                         && (top + bottom) / 2.0 < y1 + 6.0 * SPACE
                                 }
                             }
                     })
-                    .min_by(|a, b| (x1 - a.2).abs().total_cmp(&(x1 - b.2).abs()))
+                    .min_by(|a, b| (x1 - a.0.2).abs().total_cmp(&(x1 - b.0.2).abs()))
+                    .map(|(word, _)| word)
             };
             let mut line_row = row_of(staff_of_line);
             let mut word = word_at(line_row);
@@ -3188,6 +3201,18 @@ pub(crate) fn resolve(
                     line_row = drawn;
                 }
             }
+            let span_id = line.attribute("data-acorde-span-id").unwrap_or_default();
+            if let (Some(&(_, word_staff, ..)), Some((_, line_staff))) = (word, line_row)
+                && word_staff != line_staff
+            {
+                handed_lines.insert(span_id, word_staff);
+            }
+            let line_row = match (word, line_row, handed_lines.get(span_id)) {
+                (None, Some((row, _)), Some(&handed)) if handed < tops[row].len() => {
+                    Some((row, handed))
+                }
+                _ => line_row,
+            };
             let (row, staff, mut start, middle) = match (word, line_row) {
                 (Some(&(row, staff, _, right, top, bottom)), _) => {
                     (row, staff, right + 0.5 * SPACE, (top + bottom) / 2.0)

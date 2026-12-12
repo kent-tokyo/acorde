@@ -9257,3 +9257,71 @@ fn a_slur_across_a_condensed_system_stays_over_its_staff() {
     let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
     assert!(output.pages.len() <= 2, "{} pages", output.pages.len());
 }
+
+#[test]
+fn a_dashed_line_follows_its_word_below_the_lower_staff() {
+    // Lutkin, "The Lord bless you and keep you" (v110 print holdout): "dim. poco a
+    // poco e rit." written under the treble had no room above the bass notes and was
+    // set under the bass staff, but its dashed line stayed between the staves and ran
+    // into the stems there, on this system and the next.
+    let treble = |direction: &str, stop: &str| {
+        format!(
+            r#"{direction}<note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>half</type><stem>up</stem><staff>1</staff></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>half</type><stem>up</stem><staff>1</staff></note>{stop}<backup><duration>4</duration></backup><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type><stem>down</stem><staff>1</staff></note><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type><stem>down</stem><staff>1</staff></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type><stem>down</stem><staff>1</staff></note><note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type><stem>down</stem><staff>1</staff></note><backup><duration>4</duration></backup>"#
+        )
+    };
+    let bass = r#"<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>quarter</type><stem>up</stem><staff>2</staff></note><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>quarter</type><stem>up</stem><staff>2</staff></note><note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>5</voice><type>quarter</type><stem>up</stem><staff>2</staff></note><note><pitch><step>B</step><octave>3</octave></pitch><duration>1</duration><voice>5</voice><type>quarter</type><stem>up</stem><staff>2</staff></note>"#;
+    let mut measures = String::new();
+    for measure in 1..=16 {
+        let attributes = if measure == 1 {
+            r#"<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>"#
+        } else {
+            ""
+        };
+        let (direction, stop) = match measure {
+            2 => (
+                r#"<direction placement="below"><direction-type><words default-y="-95" font-style="italic">dim. poco a poco e rit.</words></direction-type><direction-type><dashes type="start" number="1" default-y="-95"/></direction-type><staff>1</staff></direction>"#,
+                "",
+            ),
+            15 => (
+                "",
+                r#"<direction placement="below"><direction-type><dashes type="stop" number="1"/></direction-type><staff>1</staff></direction>"#,
+            ),
+            _ => ("", ""),
+        };
+        measures.push_str(&format!(
+            r#"<measure number="{measure}">{attributes}{}{bass}</measure>"#,
+            treble(direction, stop)
+        ));
+    }
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">{measures}</part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let attribute = |element: &str, name: &str| -> f32 {
+        let start = element.find(&format!(" {name}=\"")).unwrap() + name.len() + 3;
+        element[start..].split('"').next().unwrap().parse().unwrap()
+    };
+    let mut dashes = 0;
+    for page in &output.pages {
+        let lines: Vec<f32> = page
+            .split("<line class=\"acorde-staff-line\"")
+            .skip(1)
+            .map(|line| attribute(line, "y1"))
+            .collect();
+        let staves: Vec<(f32, f32)> = lines.chunks(5).map(|c| (c[0], c[4])).collect();
+        for line in page.split("<line class=\"acorde-dashes\"").skip(1) {
+            dashes += 1;
+            let y = attribute(line, "y1");
+            for pair in staves.chunks(2) {
+                if let [(_, treble_bottom), (bass_top, _)] = pair {
+                    assert!(
+                        !(y > *treble_bottom && y < *bass_top),
+                        "dashes at {y} between staves {treble_bottom}..{bass_top}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(dashes >= 2, "{dashes} dashed lines");
+}

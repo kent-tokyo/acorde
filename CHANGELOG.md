@@ -222,6 +222,11 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- A dashed line continuing a word ("dim. - - -") follows the word when it is
+  set under the next staff of its instrument, on later systems too, instead of
+  staying between the staves (v110 print holdout).
+- Print parity: the v110 holdout cohort (24 inputs) failed gate 3: 73 pages
+  against Verovio's 95, none over, but a dashed "dim." line touched a stem.
 - Measured print draws a composer credit written over several lines line by
   line; the line break no longer stops the score with a missing glyph.
 - A slur or span continuing through a system that leaves out other staves
