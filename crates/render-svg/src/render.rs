@@ -8532,6 +8532,7 @@ fn render_measure_text(
     let mut above_texts = 0usize;
     let mut below_texts = 0usize;
     let entries = measure_text_entries(measure);
+    let tempo_owner = tempo_owner_index(measure, &entries);
     let timed_pedal_start = entries
         .len()
         .saturating_sub(pedal_sign_entries(measure).len());
@@ -8621,7 +8622,7 @@ fn render_measure_text(
         };
         let offset_y = measure_text_offset_y_tenths(styled);
         let offset_x = styled.offset_x.unwrap_or(0.0) + styled.relative_x.unwrap_or(0.0);
-        let tempo_mark = text_metronome_mark(measure, styled);
+        let tempo_mark = text_metronome_mark(measure, styled, tempo_owner == Some(text_index));
         let prefix = tempo_mark.map_or(styled.text.as_str(), |mark| {
             mark.written
                 .as_ref()
@@ -9027,7 +9028,7 @@ fn render_measure_text(
             String::new()
         };
         let style = if italic { " font-style=\"italic\"" } else { "" };
-        let mark = text_metronome_mark(measure, &styled);
+        let mark = text_metronome_mark(measure, &styled, tempo_owner == Some(text_index));
         let sign = is_navigation_sign(&styled.text);
         let displayed = if sign {
             ""
@@ -9201,12 +9202,24 @@ fn render_measure_text(
 fn text_metronome_mark<'a>(
     measure: &'a Measure,
     styled: &'a StyledText,
+    tempo_owner: bool,
 ) -> Option<&'a acorde_core::MetronomeMark> {
     styled.metronome.as_ref().or_else(|| {
-        (styled.style == TextStyle::Generic
+        (tempo_owner
+            && styled.style == TextStyle::Generic
             && measure.tempo_text.as_deref() == Some(styled.text.as_str()))
         .then_some(measure.metronome_mark.as_ref())
         .flatten()
+    })
+}
+
+/// The entry that prints the bar's first metronome mark with its tempo words: the first
+/// one. A source that repeats its tempo words (PDMX Debussy, v104) prints the mark once.
+fn tempo_owner_index(measure: &Measure, entries: &[StyledText]) -> Option<usize> {
+    entries.iter().position(|text| {
+        text.style == TextStyle::Generic
+            && text.metronome.is_none()
+            && measure.tempo_text.as_deref() == Some(text.text.as_str())
     })
 }
 
