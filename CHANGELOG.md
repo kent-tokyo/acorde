@@ -222,6 +222,11 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Measured print sets a styled mathematical letter or digit (U+1D400-U+1D7FF)
+  in directions and lyrics that no face has as its plain form: "𝒇" typed as a
+  dynamic prints as "f" (v112 print holdout).
+- Print parity: the v112 holdout cohort (24 inputs) failed: one chorus did not
+  render; the other 23 took 101 pages against Verovio's 127, none over.
 - Measured print accepts text and fallback fonts up to 32 MiB (was 16 MiB),
   so CJK font collections such as WenQuanYi Zen Hei load (v111 print holdout).
 - Print parity: the v111 holdout cohort (24 inputs) failed: a simplified

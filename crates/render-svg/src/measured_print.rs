@@ -925,6 +925,31 @@ fn superscript_base(c: char) -> Option<char> {
     })
 }
 
+/// The plain letter or digit behind a styled mathematical one (Unicode's
+/// Mathematical Alphanumeric Symbols, whose compatibility form is that letter): the
+/// "f" of MATHEMATICAL BOLD ITALIC SMALL F, typed as the dynamic "m\u{1d487}" from a
+/// symbol palette in a v112 print holdout chorus (Weill, "Youkali").
+fn compatible_form(c: char) -> Option<String> {
+    let code = u32::from(c);
+    let plain = match code {
+        // Thirteen styles of A-Z then a-z.
+        0x1D400..=0x1D6A3 => {
+            let index = (code - 0x1D400) % 52;
+            if index < 26 {
+                u32::from('A') + index
+            } else {
+                u32::from('a') + index - 26
+            }
+        }
+        0x1D6A4 => u32::from('ı'),
+        0x1D6A5 => u32::from('ȷ'),
+        // Five styles of 0-9.
+        0x1D7CE..=0x1D7FF => u32::from('0') + (code - 0x1D7CE) % 10,
+        _ => return None,
+    };
+    char::from_u32(plain).map(String::from)
+}
+
 /// Remove decorative and private-use symbols the print font has no glyph for (for
 /// example U+2B1B or a legacy Opus code entered as direction words) from measure
 /// directions and lyrics, so one
@@ -958,6 +983,13 @@ fn drop_unprintable_characters(
         let ok = match font.measure(c.encode_utf8(&mut [0; 4]), 1.0) {
             Ok(_) => true,
             Err(crate::font_metrics::FontMetricsError::MissingGlyph { .. }) if decorative => false,
+            // A styled letter no face has, whose compatibility form the faces do
+            // have, prints as that form (see `compatible_form`).
+            Err(crate::font_metrics::FontMetricsError::MissingGlyph { .. })
+                if compatible_form(c).is_some_and(|form| font.measure(&form, 1.0).is_ok()) =>
+            {
+                false
+            }
             Err(error) => return Err(error.into()),
         };
         known.insert(c, ok);
@@ -981,6 +1013,10 @@ fn drop_unprintable_characters(
                     && printable(base)?
                 {
                     out.push(base);
+                } else if let Some(form) = compatible_form(c)
+                    && font.measure(&form, 1.0).is_ok()
+                {
+                    out.push_str(&form);
                 }
             }
         }
