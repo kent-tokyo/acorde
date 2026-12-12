@@ -9325,3 +9325,13 @@ fn a_dashed_line_follows_its_word_below_the_lower_staff() {
     }
     assert!(dashes >= 2, "{dashes} dashed lines");
 }
+
+#[test]
+fn a_styled_letter_no_face_has_prints_as_its_plain_letter() {
+    // Weill, "Youkali" (v112 print holdout): a dynamic typed as the words "m𝒇", with
+    // MATHEMATICAL BOLD ITALIC SMALL F, stopped the score with a missing glyph.
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="below"><direction-type><words>m&#x1D487;</words></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(output.pages[0].contains("data-text=\"mf\""));
+}

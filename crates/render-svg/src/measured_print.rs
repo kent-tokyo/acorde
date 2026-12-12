@@ -925,6 +925,15 @@ fn superscript_base(c: char) -> Option<char> {
     })
 }
 
+/// The Unicode compatibility form (NFKC) of a character, when it differs: the plain
+/// "f" behind MATHEMATICAL BOLD ITALIC SMALL F, typed as the dynamic "m\u{1d487}"
+/// from a symbol palette in a v112 print holdout chorus (Weill, "Youkali").
+fn compatible_form(c: char) -> Option<String> {
+    use unicode_normalization::UnicodeNormalization as _;
+    let form: String = std::iter::once(c).nfkc().collect();
+    (form.chars().ne(std::iter::once(c)) && !form.trim().is_empty()).then_some(form)
+}
+
 /// Remove decorative and private-use symbols the print font has no glyph for (for
 /// example U+2B1B or a legacy Opus code entered as direction words) from measure
 /// directions and lyrics, so one
@@ -958,6 +967,13 @@ fn drop_unprintable_characters(
         let ok = match font.measure(c.encode_utf8(&mut [0; 4]), 1.0) {
             Ok(_) => true,
             Err(crate::font_metrics::FontMetricsError::MissingGlyph { .. }) if decorative => false,
+            // A styled letter no face has, whose compatibility form the faces do
+            // have, prints as that form (see `compatible_form`).
+            Err(crate::font_metrics::FontMetricsError::MissingGlyph { .. })
+                if compatible_form(c).is_some_and(|form| font.measure(&form, 1.0).is_ok()) =>
+            {
+                false
+            }
             Err(error) => return Err(error.into()),
         };
         known.insert(c, ok);
@@ -981,6 +997,10 @@ fn drop_unprintable_characters(
                     && printable(base)?
                 {
                     out.push(base);
+                } else if let Some(form) = compatible_form(c)
+                    && font.measure(&form, 1.0).is_ok()
+                {
+                    out.push_str(&form);
                 }
             }
         }

@@ -16,7 +16,7 @@ categories = ["multimedia::audio", "rendering"]
 [features]
 default = []
 # Caller-supplied font bytes; no filesystem, installed fonts, or browser measurement.
-font-metrics = ["dep:rustybuzz", "dep:thiserror", "dep:roxmltree"]
+font-metrics = ["dep:rustybuzz", "dep:thiserror", "dep:roxmltree", "dep:unicode-normalization"]
 
 [dependencies]
 acorde-core = { path = "../core", version = "3.3.0" }
@@ -25,6 +25,7 @@ serde = { version = "1", features = ["derive"] }
 rustybuzz = { version = "0.20.1", optional = true }
 thiserror = { version = "2", optional = true }
 roxmltree = { version = "0.21", optional = true }
+unicode-normalization = { version = "0.1.26", optional = true }
 
 [dev-dependencies]
 # Arrangement fixtures exercise the experimental core APIs in tests only.
