@@ -8,7 +8,14 @@ Verovio.
 
 ## Current status
 
-All four gates below are pending. The reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
+The v114 cohort (24 inputs: 6 piano, 6 vocal, 6 chamber, 6 part; 2026-12-12) is the first frozen cohort to pass
+gates 1-3. It was run once: all 24 inputs rendered in 88 pages against Verovio 6.4.1's 119, none took more pages than
+Verovio, no element left the page, no text stood over notation or other text, and every pitched-event audit matched but
+one, where the source writes septuplets with rounded durations. The review of all 88 pages found no wrong or omitted mark
+and no collision that obstructs reading; it noted two minor points that do not (a bass arpeggio's slur crossing the end
+of a wedge in Grieg's op. 38 no. 3, as Verovio's does, and a "cresc." dashed line level with a triplet bracket in
+Villa-Lobos's Bachianas Brasileiras no. 4). Gate 4 (native/WASM agreement, macOS/Linux/Windows tests, performance and
+memory) is still open. Before v114, the reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
 2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
 inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
 2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v77, v78, v79, v80, v81, v82, v83, v84, v85, v86, v87, v88, v89, v90, v91, v92, v93, v94, v95, v96, v97, v98, v99, v100, v101, v102, v103, v104, v105, v106, v107, v108, v109, v110, v111, v112 and v113 failed their frozen runs and are
@@ -83,8 +90,9 @@ The v76 selection was void and never run: every OpenScore Lieder collection had 
 6 vocal inputs and the fetch step refused it before any source was opened. From v77 one Lieder song is one work: songs
 no cohort selected are eligible even when their collection was used (kent, 2026-12-06), while collections opened before
 v20 stay excluded whole.
-See [the v113 protocol](../benchmarks/print/parity-holdout-protocol-v113.json) and
-[its evaluation](archive/print-parity-holdout-v113-evaluation.json); earlier failed runs are in
+See [the v114 protocol](../benchmarks/print/parity-holdout-protocol-v114.json) and
+[its evaluation](archive/print-parity-holdout-v114-evaluation.json); earlier failed runs are in
+[v113](archive/print-parity-holdout-v113-evaluation.json),
 [v112](archive/print-parity-holdout-v112-evaluation.json),
 [v111](archive/print-parity-holdout-v111-evaluation.json),
 [v110](archive/print-parity-holdout-v110-evaluation.json),
