@@ -222,6 +222,11 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Measured print starts a hairpin that begins on a note with a dynamic on
+  the same side after the dynamic, level with it ("pp <"), instead of under
+  the letters with the dynamic pushed below it (v113 print holdout).
+- Print parity: the v113 holdout cohort (24 inputs) failed gate 3: 95 pages
+  against Verovio's 119, none over, but a "pp" was pushed below its hairpin.
 - Measured print sets a styled mathematical letter or digit (U+1D400-U+1D7FF)
   in directions and lyrics that no face has as its plain form: "𝒇" typed as a
   dynamic prints as "f" (v112 print holdout).

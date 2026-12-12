@@ -1992,7 +1992,7 @@ pub(crate) fn resolve(
             if values.len() != 8 || values.iter().any(|v| !v.is_finite()) {
                 return Err(Error::InvalidGeneratedGeometry);
             }
-            let left = values[0].min(values[2]);
+            let mut left = values[0].min(values[2]);
             let right = values[0].max(values[2]);
             let top = values[1].min(values[3]).min(values[5]).min(values[7]) - 0.04 * SPACE;
             let bottom = values[1].max(values[3]).max(values[5]).max(values[7]) + 0.04 * SPACE;
@@ -2018,6 +2018,91 @@ pub(crate) fn resolve(
             } else {
                 (tops[row][staff] - CLEARANCE - bottom).min(0.0)
             };
+            // A dynamic written on the note where the wedge starts comes first and
+            // the wedge follows it on the same line, as engravers set "p <". Drawn
+            // from the note itself the wedge ran under the letters, and the "pp"
+            // was pushed below it, nearer the next system than its own staff
+            // (Morricone, "The Mission", double bass, bar 1, v113 print holdout).
+            let start_address = owner.attribute("data-start-note-addr");
+            let mut trimmed_path = None;
+            if let Some((dynamic_right, dynamic_top, dynamic_bottom)) = doc
+                .descendants()
+                .filter(|n| n.attribute("class") == Some("acorde-dynamic"))
+                .filter(|n| {
+                    n.ancestors()
+                        .find_map(|a| a.attribute("data-print-note-addr"))
+                        .is_some_and(|a| Some(a) == start_address)
+                })
+                .filter_map(|n| {
+                    let number = |name: &str| {
+                        n.attribute(name)
+                            .and_then(|v| v.parse::<f32>().ok())
+                            .filter(|v| v.is_finite())
+                    };
+                    Some((
+                        number("data-print-left")?,
+                        number("data-print-right")?,
+                        number("data-print-top")?,
+                        number("data-print-bottom")?,
+                    ))
+                })
+                .find(|&(l, r, t, b)| {
+                    l <= left + 0.5 * SPACE
+                        && r > left
+                        && (t + b >= tops[row][staff] + bottoms[row][staff]) == under
+                        && ((t + b) - (top + bottom)).abs() < 12.0 * SPACE
+                })
+                .map(|(_, r, t, b)| (r, t, b))
+            {
+                let start = dynamic_right + CLEARANCE + 0.15 * SPACE;
+                if right - start >= 2.0 * SPACE {
+                    let moved: Vec<f32> = values
+                        .iter()
+                        .enumerate()
+                        .map(|(i, &v)| {
+                            if i % 2 == 0 && (v - left).abs() < 0.001 {
+                                start
+                            } else {
+                                v
+                            }
+                        })
+                        .collect();
+                    trimmed_path = Some(format!(
+                        "M {:.2},{:.2} L {:.2},{:.2} M {:.2},{:.2} L {:.2},{:.2}",
+                        moved[0],
+                        moved[1],
+                        moved[2],
+                        moved[3],
+                        moved[4],
+                        moved[5],
+                        moved[6],
+                        moved[7]
+                    ));
+                    left = start;
+                    let level = (dynamic_top + dynamic_bottom) / 2.0 - (top + bottom) / 2.0;
+                    // Level with the letters, but never into the staff or onto a
+                    // stem the wedge passes; the passes below clear other ink.
+                    let mut floor = if under {
+                        bottoms[row][staff] + CLEARANCE - top
+                    } else {
+                        tops[row][staff] - CLEARANCE - bottom
+                    };
+                    for &(r, s, x, t, b) in &stems {
+                        if r == row && s == staff && x > left - CLEARANCE && x < right + CLEARANCE {
+                            floor = if under {
+                                floor.max(b + CLEARANCE - top)
+                            } else {
+                                floor.min(t - CLEARANCE - bottom)
+                            };
+                        }
+                    }
+                    shift = if under {
+                        level.max(floor).min(shift.max(0.0))
+                    } else {
+                        level.min(floor).max(shift.min(0.0))
+                    };
+                }
+            }
             let nearest_staff = |t: f32, b: f32| {
                 (0..refs.len())
                     .min_by(|&x, &y| {
@@ -2167,8 +2252,18 @@ pub(crate) fn resolve(
             below[row][staff] =
                 below[row][staff].max((bottom + shift - bottoms[row][staff]) / SPACE + 0.45);
             placed.push((row, staff, left, right, top + shift, bottom + shift));
+            let element = match (&trimmed_path, hairpin.attribute("d")) {
+                (Some(path), Some(original)) => svg[hairpin.range()].replacen(
+                    &format!("d=\"{original}\""),
+                    &format!("d=\"{path}\""),
+                    1,
+                ),
+                _ => svg[hairpin.range()].to_string(),
+            };
             if shift.abs() > 0.001 {
-                replacements.push((hairpin.range(), format!("<g data-print-hairpin-shift=\"{shift}\" transform=\"translate(0 {shift})\">{}</g>",&svg[hairpin.range()])));
+                replacements.push((hairpin.range(), format!("<g data-print-hairpin-shift=\"{shift}\" transform=\"translate(0 {shift})\">{element}</g>")));
+            } else if trimmed_path.is_some() {
+                replacements.push((hairpin.range(), element));
             }
         }
         for text in doc.descendants().filter(|n| {

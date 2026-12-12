@@ -9335,3 +9335,52 @@ fn a_styled_letter_no_face_has_prints_as_its_plain_letter() {
     let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
     assert!(output.pages[0].contains("data-text=\"mf\""));
 }
+
+#[test]
+fn a_wedge_starting_on_a_dynamic_follows_it_on_its_line() {
+    // Morricone, "The Mission", double bass (v113 print holdout): the wedge
+    // started under the "pp" of its note, and the "pp" was pushed below it,
+    // nearer the next system than its own staff.
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type></direction><direction placement="below"><direction-type><wedge type="crescendo" number="1"/></direction-type></direction><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><direction placement="below"><direction-type><wedge type="stop" number="1"/></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let page = &output.pages[0];
+    let number_after = |text: &str, key: &str| -> f32 {
+        let at = text.find(key).unwrap() + key.len();
+        let rest = &text[at..];
+        let end = rest
+            .find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+            .unwrap();
+        rest[..end].parse().unwrap()
+    };
+    let dynamic = &page[page
+        .find("<g class=\"acorde-dynamic\" data-text=\"p\"")
+        .unwrap()..];
+    let (dynamic_right, dynamic_top, dynamic_bottom) = (
+        number_after(dynamic, "data-print-right=\""),
+        number_after(dynamic, "data-print-top=\""),
+        number_after(dynamic, "data-print-bottom=\""),
+    );
+    // Nothing moved the letters.
+    let before = &page[..page.find("<g class=\"acorde-dynamic\"").unwrap()];
+    let wrapper = &before[before.rfind('<').unwrap()..];
+    assert!(!wrapper.contains("translate"), "dynamic moved: {wrapper}");
+    let hairpin_at = page.find("<path class=\"acorde-hairpin\"").unwrap();
+    let hairpin = &page[hairpin_at..];
+    let shift = page[..hairpin_at]
+        .rfind("data-print-hairpin-shift=\"")
+        .filter(|&at| !page[at..hairpin_at].contains("</g>"))
+        .map_or(0.0, |at| {
+            number_after(&page[at..], "data-print-hairpin-shift=\"")
+        });
+    let left = number_after(hairpin, " d=\"M ");
+    let y = number_after(hairpin, &format!("d=\"M {left:.2},")) + shift;
+    assert!(
+        left > dynamic_right,
+        "wedge {left} starts under the dynamic ending {dynamic_right}"
+    );
+    assert!(
+        y > dynamic_top && y < dynamic_bottom,
+        "wedge at {y} is not level with the dynamic {dynamic_top}..{dynamic_bottom}"
+    );
+}
