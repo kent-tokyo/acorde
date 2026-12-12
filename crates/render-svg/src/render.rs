@@ -283,6 +283,9 @@ const SYSTEM_GAP_U: f32 = 9.0; // extra gap between the last staff of a system a
 const STAFF_HEIGHT_U: f32 = 4.0; // top line to bottom line
 const HEADER_GAP_U: f32 = 0.4;
 const MEASURE_PAD_U: f32 = 0.85; // padding at each end of a measure's content area (clears a notehead)
+/// How much farther right than its notehead an unbeamed up-stem flag reaches at a rest's
+/// height, beyond the white the column plan already keeps between neighbouring ink.
+const FLAG_REACH_U: f32 = 0.3;
 const VOICE_SEPARATION_U: f32 = 0.65; // minimum center-to-center separation for simultaneous voices
 // A second in a chord puts one head on the other side of the stem: one head width, less the
 // shared stem line.
@@ -7070,7 +7073,34 @@ fn measured_columns(
                             .as_ref()
                             .map_or(staff_index, |c| c.target_staff);
                         last_event = Some(events.len());
-                        events.push((beat, left, right, part_index, physical_staff));
+                        // An unbeamed up-stem flag reaches past the notehead to the right.
+                        // A rest in the next column on the staff sits at the flag's height:
+                        // Siboney's bongo sixteenths (v105 print holdout) touched the
+                        // sixteenth rests after them.
+                        let flag_right = if !note.is_rest
+                            && note.stem_up != Some(false)
+                            && note.beam == acorde_core::BeamState::None
+                            && matches!(
+                                note.duration,
+                                Duration::Eighth
+                                    | Duration::Sixteenth
+                                    | Duration::ThirtySecond
+                                    | Duration::SixtyFourth
+                                    | Duration::HundredTwentyEighth
+                            ) {
+                            right + FLAG_REACH_U
+                        } else {
+                            right
+                        };
+                        events.push((
+                            beat,
+                            left,
+                            right,
+                            part_index,
+                            physical_staff,
+                            flag_right,
+                            note.is_rest,
+                        ));
                         // The renderer can switch between shared and separated
                         // voice alignment. Reserve both possible endpoints so
                         // adjacent syllables cannot be pushed onto different lines.
@@ -7101,8 +7131,9 @@ fn measured_columns(
                 if grace_width > 0.0
                     && let Some(index) = last_event
                 {
-                    let event: &mut (f64, f32, f32, usize, usize) = &mut events[index];
+                    let event = &mut events[index];
                     event.2 += grace_width + GRACE_NOTEHEAD_CLEARANCE_U;
+                    event.5 = event.5.max(event.2);
                 }
                 lanes.push((lane, lyrics_cross_barline, part_index, staff_index));
             }
@@ -7114,16 +7145,21 @@ fn measured_columns(
     onsets.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
     onsets.retain(|beat| *beat < total_beats - 1e-9);
     let mut lefts = vec![0.7_f32; onsets.len()];
-    type StaffInkColumns = Vec<Option<(f32, f32)>>;
+    /// Left ink, right ink, right ink with an unbeamed flag, and whether a rest is set there.
+    type StaffInkColumns = Vec<Option<(f32, f32, f32, bool)>>;
     let mut staff_columns: std::collections::BTreeMap<(usize, usize), StaffInkColumns> =
         std::collections::BTreeMap::new();
-    for (beat, left, right, part, staff) in events {
+    for (beat, left, right, part, staff, flag_right, rest) in events {
         if let Some(i) = onsets.iter().position(|onset| (*onset - beat).abs() < 1e-9) {
             lefts[i] = lefts[i].max(left);
             let column = &mut staff_columns
                 .entry((part, staff))
                 .or_insert_with(|| vec![None; onsets.len()])[i];
-            *column = Some(column.map_or((left, right), |(l, r)| (l.max(left), r.max(right))));
+            *column = Some(
+                column.map_or((left, right, flag_right, rest), |(l, r, f, x)| {
+                    (l.max(left), r.max(right), f.max(flag_right), x || rest)
+                }),
+            );
         }
     }
     let mut clef_extra = vec![0.0; onsets.len()];
@@ -7160,12 +7196,15 @@ fn measured_columns(
                 .enumerate()
                 .filter_map(|(i, bounds)| bounds.map(|b| (i, b)))
                 .collect();
-            for (position, &(from, (_, right))) in occupied.iter().enumerate() {
+            for (position, &(from, (_, right, flag_right, _))) in occupied.iter().enumerate() {
                 // Neighbouring ink on one staff keeps a third of a space of white
                 // between it, a common minimum for the shortest notes.
                 let (end, needed) = occupied.get(position + 1).map_or(
                     (total_beats, right + 0.15 + clearance),
-                    |&(to, (left, _))| (onsets[to], right + left + clef_extra[to] + clearance),
+                    |&(to, (left, _, _, rest))| {
+                        let right = if rest { flag_right } else { right };
+                        (onsets[to], right + left + clef_extra[to] + clearance)
+                    },
                 );
                 let span = end - onsets[from];
                 if span <= 0.0 {

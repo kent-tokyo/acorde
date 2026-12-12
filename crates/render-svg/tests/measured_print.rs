@@ -9001,3 +9001,66 @@ fn a_steep_slur_keeps_its_thickness() {
     }
     assert_eq!(count, 3);
 }
+
+#[test]
+fn an_unbeamed_flag_clears_the_rest_after_it() {
+    let pair = r#"<note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem></note><note><rest/><duration>1</duration><voice>1</voice><type>16th</type></note>"#;
+    let bar = |n: usize| {
+        let attributes = if n == 1 {
+            r#"<attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"#
+        } else {
+            ""
+        };
+        format!(
+            r#"<measure number="{n}">{attributes}{}</measure>"#,
+            pair.repeat(8)
+        )
+    };
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1">{}</part></score-partwise>"#,
+        (1..=24).map(bar).collect::<String>()
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let xs = |d: &str| -> Vec<f32> {
+        d.split(|c: char| c == ',' || c.is_whitespace())
+            .filter_map(|v| v.parse().ok())
+            .step_by(2)
+            .collect()
+    };
+    let address = |n: roxmltree::Node| -> Option<(String, usize)> {
+        let owner = n.ancestors().find_map(|a| a.attribute("data-note-addr"))?;
+        let (bar, note) = owner.rsplit_once(':')?;
+        Some((bar.to_owned(), note.parse().ok()?))
+    };
+    let mut flag_right = std::collections::HashMap::new();
+    for n in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-flag"))
+    {
+        let right = xs(n.attribute("d").unwrap())
+            .into_iter()
+            .fold(f32::MIN, f32::max);
+        let entry = flag_right.entry(address(n).unwrap()).or_insert(f32::MIN);
+        *entry = right.max(*entry);
+    }
+    let mut checked = 0;
+    for n in doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-rest-flag"))
+    {
+        let (bar, note) = address(n).unwrap();
+        let left = xs(n.attribute("d").unwrap())
+            .into_iter()
+            .fold(f32::MAX, f32::min);
+        if let Some(&right) = flag_right.get(&(bar.clone(), note - 1)) {
+            checked += 1;
+            assert!(
+                left > right,
+                "bar {bar}: a flag ending at {right} runs into the rest at {left}"
+            );
+        }
+    }
+    assert!(checked > 32, "only {checked} flag and rest pairs found");
+}

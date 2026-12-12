@@ -220,6 +220,10 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v105 holdout cohort (24 inputs) failed gate 3: 79 pages
+  against Verovio's 100 and no input over Verovio's count, but an unbeamed
+  up-stem sixteenth's flag touched the rest after it. A flagged note now keeps
+  its flag clear of a rest in the next column (v105 print holdout).
 - Print parity: the v104 holdout cohort (24 inputs) failed gate 1: 88 pages
   against Verovio's 122 and no input over Verovio's count, but a bar that
   repeats its tempo words beside one metronome mark printed the mark twice.
