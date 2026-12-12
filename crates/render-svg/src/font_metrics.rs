@@ -27,7 +27,6 @@ impl PrintTextScope {
             .display_title()
             .lines()
             .chain(score.metadata.display_subtitle().lines())
-            .chain(std::iter::once(score.metadata.composer.as_str()))
             // The header compares each credit line with the centered title, so the
             // lyricist's lines need widths too (Kinkel, "Wunsch": an unmeasured lyricist
             // let the subtitle share the long composer line's baseline and overprint it).

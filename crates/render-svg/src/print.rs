@@ -817,13 +817,23 @@ fn write_publication(
                 );
             }
         }
-        if !page.publication.composer.is_empty() {
+        // A composer credit written over several lines ("Frédéric François Chopin",
+        // "(1810 - 1849)") stacks upward like the lyricist's, its last line on the baseline.
+        let composer_lines = page
+            .publication
+            .composer
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .collect::<Vec<_>>();
+        for (line_index, line) in composer_lines.iter().enumerate() {
+            let y = credit_y - (composer_lines.len() - 1 - line_index) as f32 * 4.5 * scale;
             let _ = write!(
                 svg,
-                "<text class=\"acorde-print-composer\" x=\"{:.3}\" y=\"{credit_y:.3}\" text-anchor=\"end\" font-family=\"serif\" font-size=\"{:.3}\">{}</text>",
+                "<text class=\"acorde-print-composer\" x=\"{:.3}\" y=\"{y:.3}\" text-anchor=\"end\" font-family=\"serif\" font-size=\"{:.3}\">{}</text>",
                 (page.content_left_mm + page.content_width_mm) * scale,
                 4.0 * scale,
-                escape_xml(&page.publication.composer)
+                escape_xml(line)
             );
         }
         // A lyricist credit written over several lines stacks upward so its last line keeps
