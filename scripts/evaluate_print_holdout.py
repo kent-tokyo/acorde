@@ -8,6 +8,7 @@ automatic visual or source-fidelity pass. No downloads or source modifications.
 import collections
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
@@ -44,6 +45,9 @@ def main():
     printer = artifact("/examples/print_mxl")
     native = artifact("/examples/measured_print")
     font = artifact("/fixtures/Tuffy.ttf")
+    # Freezes from v107 record a fallback face for text Tuffy cannot set.
+    fallback = next((p for p in freeze["artifacts_sha256"] if p.endswith("/ipag.ttf")), None)
+    fonts_env = dict(os.environ, ACORDE_PRINT_FALLBACK_FONTS=fallback) if fallback else None
     audit_cli = freeze["native_cli_audit_tool"]["path"]
     if sha(audit_cli) != freeze["native_cli_audit_tool"]["sha256"]:
         raise ValueError("audit CLI changed")
@@ -77,9 +81,10 @@ def main():
             for engine in ("acorde", "verovio"):
                 try:
                     if engine == "acorde":
-                        log = c.run(printer, source, font, output / f"{name}-acorde.pdf", str(MEASURES_PER_SYSTEM), "measured").stderr
+                        log = c.run(printer, source, font, output / f"{name}-acorde.pdf", str(MEASURES_PER_SYSTEM), "measured",
+                                    env=fonts_env).stderr
                         (output / f"{name}-acorde.log").write_text(log)
-                        c.run(native, source, font, output / f"{name}-native.json")
+                        c.run(native, source, font, output / f"{name}-native.json", env=fonts_env)
                     else:
                         result = c.run("node", c.ROOT / "scripts/export_verovio_pages.mjs", c.VEROVIO_NPM_PREFIX,
                                        source, output / f"{name}-verovio", "6.4.1")

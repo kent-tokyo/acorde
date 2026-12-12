@@ -9064,3 +9064,62 @@ fn an_unbeamed_flag_clears_the_rest_after_it() {
     }
     assert!(checked > 32, "only {checked} flag and rest pairs found");
 }
+
+#[test]
+fn a_long_text_block_runs_on_across_the_system() {
+    let verse = (1..=80)
+        .map(|n| format!("<words>la la la verse {n}\n</words>"))
+        .collect::<String>();
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction><direction-type>{verse}</direction-type></direction><note><rest measure="yes"/><duration>4</duration><voice>1</voice></note></measure><measure number="2"><note><rest measure="yes"/><duration>4</duration><voice>1</voice></note></measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    // Eighty lines stacked over the bar made a system taller than the page.
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert_eq!(output.pages.len(), 1);
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let lines = doc
+        .descendants()
+        .filter(|n| {
+            n.attribute("class")
+                .is_some_and(|c| c.split(' ').any(|c| c == "acorde-measure-text"))
+        })
+        .count();
+    assert!(
+        (1..=20).contains(&lines),
+        "the verse block printed {lines} lines"
+    );
+}
+
+#[test]
+fn fallback_fonts_print_what_the_text_font_lacks() {
+    const BRAVURA: &[u8] = include_bytes!("../../render-svg/fonts/bravura-text/BravuraText.otf");
+    let xml = r#"<score-partwise><work><work-title>Lied &#x2669; Lied</work-title></work><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><rest measure="yes"/><duration>4</duration><voice>1</voice></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let engrave = |fallbacks: &[&[u8]]| {
+        acorde_render_svg::engrave_print_pages_with_fallback_fonts(
+            &score,
+            &PrintConfig::default(),
+            FONT,
+            fallbacks,
+        )
+    };
+    // The text font has no quarter-note sign: a title that needs it cannot be set
+    // from it alone, and is set with a fallback font that has it.
+    assert!(engrave(&[]).is_err());
+    let output = engrave(&[BRAVURA]).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    assert!(
+        doc.descendants()
+            .any(|n| n.attribute("class") == Some("acorde-print-title"))
+    );
+}
+
+#[test]
+fn a_text_moved_to_the_source_page_foot_stays_by_its_staff() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction><direction-type><words relative-y="-2000">Choir of the town</words></direction-type></direction><note><rest measure="yes"/><duration>4</duration><voice>1</voice></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    // Two hundred spaces below the staff made a system taller than the page.
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert_eq!(output.pages.len(), 1);
+}

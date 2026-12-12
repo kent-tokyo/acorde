@@ -68,7 +68,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (layout, pages) = if args.get(5).is_some_and(|value| value == "measured") {
         #[cfg(feature = "measured-print")]
         {
-            let output = acorde_render_svg::engrave_print_pages(&import.score, &config, &font)?;
+            // Fallback text fonts, separated by ':', for characters the main font lacks.
+            let fallbacks = std::env::var_os("ACORDE_PRINT_FALLBACK_FONTS")
+                .map(|paths| {
+                    std::env::split_paths(&paths)
+                        .filter(|path| !path.as_os_str().is_empty())
+                        .map(std::fs::read)
+                        .collect::<Result<Vec<_>, _>>()
+                })
+                .transpose()?
+                .unwrap_or_default();
+            let fallbacks = fallbacks.iter().map(Vec::as_slice).collect::<Vec<_>>();
+            let output = acorde_render_svg::engrave_print_pages_with_fallback_fonts(
+                &import.score,
+                &config,
+                &font,
+                &fallbacks,
+            )?;
             if std::env::var_os("ACORDE_PRINT_DIAGNOSTICS").is_some() {
                 eprintln!("physical measurements: {:?}", output.measurements);
             }

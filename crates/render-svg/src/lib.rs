@@ -65,7 +65,10 @@ use std::ops::Deref;
 #[cfg(feature = "font-metrics")]
 pub use font_metrics::{FontMetricsError, TextFont, TextRunMetrics};
 #[cfg(feature = "font-metrics")]
-pub use measured_print::{MeasuredEngravingError, MeasuredPrintOutput, engrave_print_pages};
+pub use measured_print::{
+    MeasuredEngravingError, MeasuredPrintOutput, engrave_print_pages,
+    engrave_print_pages_with_fallback_fonts,
+};
 #[cfg(feature = "font-metrics")]
 pub use outline_text::OutlineTextError;
 pub use preview::{MAX_PREVIEW_MEASURES, PreviewOptions, preview_score, render_preview_svg};

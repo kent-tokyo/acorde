@@ -56,6 +56,23 @@ pub fn engrave_print_pages(
     config: &PrintConfig,
     font_bytes: &[u8],
 ) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    engrave_print_pages_with_fallback_fonts(score, config, font_bytes, &[])
+}
+
+/// As [`engrave_print_pages`], with fallback font bytes for text the main font cannot
+/// set: each character the main font lacks is measured and outlined from the first
+/// fallback font that has it, such as a Japanese font for Japanese titles, credits
+/// and instrument names under a Latin text font.
+pub fn engrave_print_pages_with_fallback_fonts(
+    score: &Score,
+    config: &PrintConfig,
+    font_bytes: &[u8],
+    fallback_fonts: &[&[u8]],
+) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    let fonts = PrintFonts {
+        text: font_bytes,
+        fallbacks: fallback_fonts,
+    };
     // A score without a title (a chorale exported with only its number and name as
     // directions, as in the v51 Bach chorales) keeps the model's placeholder title;
     // print no heading for it rather than "Untitled Score".
@@ -80,18 +97,18 @@ pub fn engrave_print_pages(
     };
     // Lines relaxed into more systems are kept only when they need no more pages than
     // the fewest systems; the system-count estimate behind them can be wrong.
-    let (relaxed, changed) = engrave_print_pages_with(score, config, font_bytes, true, 1.0)?;
+    let (relaxed, changed) = engrave_print_pages_with(score, config, fonts, true, 1.0)?;
     let chosen = if !changed {
         relaxed
     } else {
-        let (fewest, _) = engrave_print_pages_with(score, config, font_bytes, false, 1.0)?;
+        let (fewest, _) = engrave_print_pages_with(score, config, fonts, false, 1.0)?;
         if relaxed.layout.pages.len() <= fewest.layout.pages.len() {
             relaxed
         } else {
             fewest
         }
     };
-    tighten_to_save_a_page(score, config, font_bytes, chosen)
+    tighten_to_save_a_page(score, config, fonts, chosen)
 }
 
 /// Lines may close up slightly below their measured minimums when that alone saves a
@@ -104,10 +121,17 @@ const TIGHT_LINE_FACTORS: [f32; 2] = [0.98, 0.96];
 /// Staves at which a score leaves out the empty staves of every system after its first.
 const CONDENSE_STAFF_COUNT: usize = 5;
 
+/// The text font and its fallbacks for one engraving.
+#[derive(Clone, Copy)]
+struct PrintFonts<'a> {
+    text: &'a [u8],
+    fallbacks: &'a [&'a [u8]],
+}
+
 fn tighten_to_save_a_page(
     score: &Score,
     config: &PrintConfig,
-    font_bytes: &[u8],
+    fonts: PrintFonts<'_>,
     chosen: MeasuredPrintOutput,
 ) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
     if chosen.layout.pages.len() < 2 {
@@ -128,7 +152,7 @@ fn tighten_to_save_a_page(
         {
             continue;
         }
-        if let Ok((tight, _)) = engrave_print_pages_with(score, config, font_bytes, false, factor)
+        if let Ok((tight, _)) = engrave_print_pages_with(score, config, fonts, false, factor)
             && tight.layout.pages.len() < chosen.layout.pages.len()
         {
             return Ok(tight);
@@ -222,7 +246,7 @@ fn pedal_signs_under_lowest_staff(score: &Score) -> Option<Score> {
 fn engrave_print_pages_with(
     score: &Score,
     config: &PrintConfig,
-    font_bytes: &[u8],
+    fonts: PrintFonts<'_>,
     relax: bool,
     line_factor: f32,
 ) -> Result<(MeasuredPrintOutput, bool), MeasuredEngravingError> {
@@ -242,7 +266,7 @@ fn engrave_print_pages_with(
         }
         _ => score,
     };
-    let font = TextFont::for_print(font_bytes)?;
+    let font = TextFont::for_print_with_fallbacks(fonts.text, fonts.fallbacks)?;
     let printable = drop_unprintable_characters(render_score, &font)?;
     let render_score = printable.as_ref().unwrap_or(render_score);
     let wrapped = wrap_long_measure_texts(render_score, &font)?;
@@ -1025,6 +1049,10 @@ fn drop_unprintable_characters(
 /// Widest line (staff spaces) of a measure direction in measured print. A longer
 /// direction, such as an editorial footnote entered as words, cannot fit a system.
 const MAX_MEASURE_TEXT_LINE_U: f32 = 45.0;
+/// More lines than this in one measure text run on into one paragraph set wider.
+const MAX_MEASURE_TEXT_BLOCK_LINES: usize = 6;
+/// The line length of a text block that would take more lines than that.
+const MAX_MEASURE_TEXT_BLOCK_LINE_U: f32 = 90.0;
 
 /// Break overlong plain measure directions at spaces (and at authored line breaks)
 /// into several directions, so every line fits a system. Above the staff the lines
@@ -1086,24 +1114,48 @@ fn wrap_long_measure_texts(
                 texts.push(text);
                 continue;
             }
-            let mut lines: Vec<String> = Vec::new();
-            for paragraph in text.text.lines().map(str::trim).filter(|l| !l.is_empty()) {
-                let mut line = String::new();
-                for word in paragraph.split_whitespace() {
-                    let candidate = if line.is_empty() {
-                        word.to_owned()
-                    } else {
-                        format!("{line} {word}")
-                    };
-                    if !line.is_empty() && width_u(&candidate)? > MAX_MEASURE_TEXT_LINE_U {
-                        lines.push(std::mem::replace(&mut line, word.to_owned()));
-                    } else {
-                        line = candidate;
+            let source_lines: Vec<&str> = text
+                .text
+                .lines()
+                .map(str::trim)
+                .filter(|l| !l.is_empty())
+                .collect();
+            // A long block of verse set as one direction is run on, its lines kept
+            // apart by slashes, as a printed libretto quotes verse in prose, and is
+            // set across the system rather than in a column over its bar. The PDMX
+            // Verdi "Coro di Zingari" (v106 print holdout) set its seventeen-line
+            // libretto and its translation in one bar; stacked line by line in
+            // columns they made the opening system taller than the page.
+            let paragraphs = if source_lines.len() > MAX_MEASURE_TEXT_BLOCK_LINES {
+                vec![source_lines.join(" / ")]
+            } else {
+                source_lines.iter().map(|&line| line.to_owned()).collect()
+            };
+            let wrap = |limit: f32| -> Result<Vec<String>, MeasuredEngravingError> {
+                let mut lines = Vec::new();
+                for paragraph in &paragraphs {
+                    let mut line = String::new();
+                    for word in paragraph.split_whitespace() {
+                        let candidate = if line.is_empty() {
+                            word.to_owned()
+                        } else {
+                            format!("{line} {word}")
+                        };
+                        if !line.is_empty() && width_u(&candidate)? > limit {
+                            lines.push(std::mem::replace(&mut line, word.to_owned()));
+                        } else {
+                            line = candidate;
+                        }
+                    }
+                    if !line.is_empty() {
+                        lines.push(line);
                     }
                 }
-                if !line.is_empty() {
-                    lines.push(line);
-                }
+                Ok(lines)
+            };
+            let mut lines = wrap(MAX_MEASURE_TEXT_LINE_U)?;
+            if lines.len() > MAX_MEASURE_TEXT_BLOCK_LINES {
+                lines = wrap(MAX_MEASURE_TEXT_BLOCK_LINE_U)?;
             }
             // The legacy single-text fields would otherwise restore the whole text.
             for legacy in [&mut measure.tempo_text, &mut measure.expression_text] {
