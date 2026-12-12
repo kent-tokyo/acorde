@@ -9189,3 +9189,71 @@ fn a_left_out_piano_leaves_no_brace_behind() {
     assert!(systems > 1, "{systems} systems");
     assert_eq!(braces, 1, "{braces} braces in {systems} systems");
 }
+
+#[test]
+fn composer_written_over_lines_prints_each_line() {
+    // Stanford, "The Blue Bird" (v109 print holdout): a composer credit written
+    // over two lines could not be measured as one string and the score did not
+    // print. Each line is measured and drawn on its own.
+    let mut score = Score::new("Song", 120, 4, 4, 0, 1);
+    score.metadata.composer = "C. V. Stanford\nOp. 119, No. 3".into();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert_eq!(output.pages[0].matches("acorde-print-composer").count(), 2);
+    assert!(output.pages[0].contains("Op. 119, No. 3"));
+}
+
+#[test]
+fn a_slur_across_a_condensed_system_stays_over_its_staff() {
+    // Nielsen, wind quintet op. 43 (v109 print holdout): a slur running through a
+    // system that leaves out the other, silent staves was moved by the systems' top
+    // difference, not by its own staff's. It floated in a gap that grew to clear it
+    // on every pass, until the system no longer fit a page.
+    let bar = |notes: bool, slur: &str| {
+        if notes {
+            let note = |n: &str| {
+                format!(
+                    r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type>{n}</note>"#
+                )
+            };
+            format!("{}{}", note(slur), note("").repeat(3))
+        } else {
+            r#"<note><rest measure="yes"/><duration>4</duration><voice>1</voice></note>"#.to_owned()
+        }
+    };
+    let mut part_list = String::new();
+    let mut parts = String::new();
+    for index in 1..=5 {
+        part_list.push_str(&format!(
+            r#"<score-part id="P{index}"><part-name>Wind {index}</part-name></score-part>"#
+        ));
+        parts.push_str(&format!(r#"<part id="P{index}">"#));
+        for measure in 1..=40 {
+            let attributes = if measure == 1 {
+                r#"<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"#
+            } else {
+                ""
+            };
+            let body = match (index, measure) {
+                (5, 4) => bar(
+                    true,
+                    r#"<notations><slurs><slur type="start" number="1"/></slurs></notations>"#,
+                ),
+                (5, 36) => bar(
+                    true,
+                    r#"<notations><slurs><slur type="stop" number="1"/></slurs></notations>"#,
+                ),
+                (5, _) => bar(true, ""),
+                (_, m) => bar(m <= 2 || m >= 38, ""),
+            };
+            parts.push_str(&format!(
+                r#"<measure number="{measure}">{attributes}{body}</measure>"#
+            ));
+        }
+        parts.push_str("</part>");
+    }
+    let xml =
+        format!(r#"<score-partwise><part-list>{part_list}</part-list>{parts}</score-partwise>"#);
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    assert!(output.pages.len() <= 2, "{} pages", output.pages.len());
+}

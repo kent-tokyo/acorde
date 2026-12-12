@@ -10483,10 +10483,23 @@ fn render_all_spans(
                     .unwrap_or_default();
                 let first = row == row1;
                 let last = row == row2;
+                // A continuation keeps the height it had over its own staff. Moving it by
+                // the systems' top difference alone assumes both systems space their
+                // staves alike; a condensed system that leaves out other staves does not,
+                // and the piece then floated in a gap that grew to clear it on every pass
+                // (Nielsen, wind quintet op. 43: a 278 mm system, v109 print holdout).
+                let staff_shift = staff_bottoms
+                    .get(&(start.part, start.staff, row))
+                    .zip(staff_bottoms.get(&(start.part, start.staff, row1)))
+                    .map(|(here, there)| here - there);
                 let (source_y, source_up, address) = if last {
                     (y2, up2, end)
                 } else {
-                    (y1 + row_tops[row] - row_tops[row1], up1, start)
+                    (
+                        y1 + staff_shift.unwrap_or(row_tops[row] - row_tops[row1]),
+                        up1,
+                        start,
+                    )
                 };
                 let mut anchor = source_y + offset + side * 0.65 * space;
                 if first || last {
@@ -10926,7 +10939,11 @@ fn render_all_spans(
             } else if row == row2 {
                 y2
             } else {
-                y1 + row_tops[row] - row_tops[row1]
+                // Over its own staff, which a condensed system may move (see the slurs).
+                y1 + staff_bottoms
+                    .get(&(span.start.part, span.start.staff, row))
+                    .zip(staff_bottoms.get(&(span.start.part, span.start.staff, row1)))
+                    .map_or(row_tops[row] - row_tops[row1], |(here, there)| here - there)
             };
             let y = anchor_y + if above { -3.0 * space } else { 3.0 * space };
             let start_x = if row == row1 {

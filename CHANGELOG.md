@@ -222,6 +222,13 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Measured print draws a composer credit written over several lines line by
+  line; the line break no longer stops the score with a missing glyph.
+- A slur or span continuing through a system that leaves out other staves
+  keeps its own staff's height instead of floating in a gap that grew on
+  every layout pass (v109 print holdout).
+- Print parity: the v109 holdout cohort (24 inputs) failed: four inputs did
+  not render; the other 20 took 63 pages against Verovio's 93, none over.
 - MusicXML import keeps the spaces around an XML reference in creators,
   rights, work and movement titles: "Benj Pasek &amp; Justin Paul" no longer
   reads as "Benj Pasek&Justin Paul".
