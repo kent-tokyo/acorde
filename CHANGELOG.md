@@ -222,6 +222,11 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Measured print accepts text and fallback fonts up to 32 MiB (was 16 MiB),
+  so CJK font collections such as WenQuanYi Zen Hei load (v111 print holdout).
+- Print parity: the v111 holdout cohort (24 inputs) failed: a simplified
+  Chinese song did not render with the frozen fonts; the other 23 took 48
+  pages against Verovio's 64, none over.
 - A dashed line continuing a word ("dim. - - -") follows the word when it is
   set under the next staff of its instrument, on later systems too, instead of
   staying between the staves (v110 print holdout).

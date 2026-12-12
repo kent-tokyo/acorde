@@ -21,11 +21,17 @@ metadata = subprocess.run(["cargo", "metadata", "--format-version", "1", "--no-d
 target = pathlib.Path(json.loads(metadata)["target_directory"])
 artifacts = [target / "release/examples/print_mxl", target / "release/examples/measured_print",
              R / "crates/pdf/tests/fixtures/Tuffy.ttf"]
-# The fallback text face for characters Tuffy lacks (Japanese titles, lyrics and
-# instrument names in PDMX, from v107); the evaluator passes it to both examples.
-FALLBACK_FONT = pathlib.Path("/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf")
-assert FALLBACK_FONT.exists(), "install fonts-ipafont-gothic"
-artifacts.append(FALLBACK_FONT)
+# The fallback text faces for characters Tuffy lacks, in order: Japanese titles,
+# lyrics and instrument names in PDMX (IPAGothic, from v107), then the simplified
+# Chinese ones IPAGothic lacks (WenQuanYi Zen Hei, from v112). The evaluator passes
+# them to both examples.
+FALLBACK_FONTS = [
+    (pathlib.Path("/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf"), "fonts-ipafont-gothic"),
+    (pathlib.Path("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"), "fonts-wqy-zenhei"),
+]
+for fallback_font, package in FALLBACK_FONTS:
+    assert fallback_font.exists(), f"install {package}"
+    artifacts.append(fallback_font)
 version = subprocess.run([str(MSCORE), "--version"], capture_output=True, text=True,
                          env={"QT_QPA_PLATFORM": "offscreen", "PATH": "/usr/bin:/bin"}).stdout.strip().splitlines()[-1]
 freeze = {

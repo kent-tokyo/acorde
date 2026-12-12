@@ -4,7 +4,7 @@ use rustybuzz::{Face, UnicodeBuffer, ttf_parser::GlyphId};
 use std::fmt::Write as _;
 use std::{cell::RefCell, collections::HashMap, sync::Arc};
 
-const MAX_FONT_BYTES: usize = 16 * 1024 * 1024;
+const MAX_FONT_BYTES: usize = 32 * 1024 * 1024;
 const MAX_TEXT_BYTES: usize = 16 * 1024;
 
 // Print is synchronous. A scoped, thread-local profile lets the existing glyph and
@@ -173,7 +173,7 @@ pub(crate) fn text_enclosure_bounds(
 #[derive(Debug, thiserror::Error, PartialEq)]
 #[non_exhaustive]
 pub enum FontMetricsError {
-    #[error("font exceeds the 16 MiB input limit ({bytes} bytes)")]
+    #[error("font exceeds the 32 MiB input limit ({bytes} bytes)")]
     FontTooLarge { bytes: usize },
     #[error("invalid or unsupported font face {face_index}")]
     InvalidFont { face_index: u32 },
@@ -684,6 +684,12 @@ mod tests {
         assert!(matches!(
             TextFont::new(&vec![0; 64 * 1024 * 1024], 0),
             Err(FontMetricsError::FontTooLarge { .. })
+        ));
+        // CJK collections run past 16 MiB (WenQuanYi Zen Hei, a simplified Chinese
+        // fallback for the v111 print holdout's "Yellow River" song, is 16.8 MB).
+        assert!(matches!(
+            TextFont::new(&vec![0; 17 * 1024 * 1024], 0),
+            Err(FontMetricsError::InvalidFont { .. })
         ));
         let font = TextFont::new(FONT, 0).unwrap();
         assert!(matches!(

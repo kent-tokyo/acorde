@@ -45,9 +45,10 @@ def main():
     printer = artifact("/examples/print_mxl")
     native = artifact("/examples/measured_print")
     font = artifact("/fixtures/Tuffy.ttf")
-    # Freezes from v107 record a fallback face for text Tuffy cannot set.
-    fallback = next((p for p in freeze["artifacts_sha256"] if p.endswith("/ipag.ttf")), None)
-    fonts_env = dict(os.environ, ACORDE_PRINT_FALLBACK_FONTS=fallback) if fallback else None
+    # Freezes from v107 record fallback faces for text Tuffy cannot set (from v112
+    # a second one for simplified Chinese), passed in the order they were frozen.
+    fallbacks = [p for p in freeze["artifacts_sha256"] if p.endswith(("/ipag.ttf", "/wqy-zenhei.ttc"))]
+    fonts_env = dict(os.environ, ACORDE_PRINT_FALLBACK_FONTS=os.pathsep.join(fallbacks)) if fallbacks else None
     audit_cli = freeze["native_cli_audit_tool"]["path"]
     if sha(audit_cli) != freeze["native_cli_audit_tool"]["sha256"]:
         raise ValueError("audit CLI changed")
