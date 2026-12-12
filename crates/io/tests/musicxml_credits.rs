@@ -91,3 +91,17 @@ fn composer_and_lyricist_credits_name_people_without_creators() {
     let restored = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
     assert_eq!(restored.metadata.composer, "Song - Composer");
 }
+
+#[test]
+fn creators_and_titles_keep_the_spaces_around_an_ampersand() {
+    // PDMX "Speechless" (v108 print holdout): the lyricist "Benj Pasek &amp; Justin
+    // Paul" printed as "Benj Pasek&Justin Paul", because the text on either side of
+    // the reference arrived trimmed.
+    let xml = r#"<score-partwise version="3.1"><work><work-title>Salt &amp; Pepper</work-title></work><movement-title>One &amp; Two</movement-title><identification><creator type="composer">Rodgers &amp; Hart</creator><creator type="lyricist">Benj Pasek &amp; Justin Paul</creator><rights>Smith &amp; Sons</rights></identification><part-list><score-part id="P1"><part-name>Alto</part-name></score-part></part-list><part id="P1"><measure number="1"><note><rest/><duration>1</duration><type>quarter</type></note></measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    assert_eq!(score.metadata.lyricist, "Benj Pasek & Justin Paul");
+    assert_eq!(score.metadata.composer, "Rodgers & Hart");
+    assert_eq!(score.metadata.copyright, "Smith & Sons");
+    assert_eq!(score.metadata.title, "Salt & Pepper");
+    assert_eq!(score.metadata.movement_title, "One & Two");
+}

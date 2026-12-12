@@ -1127,7 +1127,15 @@ pub(crate) fn parse_musicxml_collecting(
                     "print" => apply_print_breaks(&mut score, part_index, e, tolerated),
                     "creator" if in_identification => {
                         creator_type = attr_str(e, b"type").unwrap_or_default();
+                        // "Benj Pasek &amp; Justin Paul": spaces around an XML reference
+                        // arrive in separate text events, which trimming would drop.
+                        reader.config_mut().trim_text(false);
                     }
+                    "rights" if in_identification => reader.config_mut().trim_text(false),
+                    "work-title" | "work-number" if in_work => {
+                        reader.config_mut().trim_text(false);
+                    }
+                    "movement-title" => reader.config_mut().trim_text(false),
                     // A positioned rest may contain display-step/display-octave children.
                     // Empty rests are handled by the Event::Empty branch below.
                     "rest" if in_note => {
@@ -3350,10 +3358,12 @@ pub(crate) fn parse_musicxml_collecting(
                         }
                     }
                     "work-title" if in_work => {
-                        score.metadata.title = current_text.clone();
+                        reader.config_mut().trim_text(true);
+                        score.metadata.title = current_text.trim().to_owned();
                     }
                     "work-number" if in_work => {
-                        score.metadata.work_number = current_text.clone();
+                        reader.config_mut().trim_text(true);
+                        score.metadata.work_number = current_text.trim().to_owned();
                     }
                     "credit-type" if in_credit => credit_types.push(current_text.trim().to_owned()),
                     "credit-words" if in_credit => {
@@ -3422,14 +3432,17 @@ pub(crate) fn parse_musicxml_collecting(
                         in_credit = false;
                     }
                     "movement-title" => {
-                        score.metadata.movement_title = current_text.clone();
+                        reader.config_mut().trim_text(true);
+                        let text = current_text.trim().to_owned();
+                        score.metadata.movement_title = text.clone();
                         if score.metadata.title.is_empty()
                             || score.metadata.title == "Untitled Score"
                         {
-                            score.metadata.title = current_text.clone();
+                            score.metadata.title = text;
                         }
                     }
                     "creator" if in_identification => {
+                        reader.config_mut().trim_text(true);
                         let text = current_text.trim();
                         let target = match creator_type.as_str() {
                             "composer" => Some(&mut score.metadata.composer),
@@ -3444,8 +3457,11 @@ pub(crate) fn parse_musicxml_collecting(
                         }
                         creator_type.clear();
                     }
-                    "rights" if in_identification && score.metadata.copyright.is_empty() => {
-                        score.metadata.copyright = current_text.trim().to_string();
+                    "rights" if in_identification => {
+                        reader.config_mut().trim_text(true);
+                        if score.metadata.copyright.is_empty() {
+                            score.metadata.copyright = current_text.trim().to_string();
+                        }
                     }
                     "divisions" => {
                         current_divisions = current_text.parse().unwrap_or(480);
