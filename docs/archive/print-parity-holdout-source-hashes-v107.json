@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "selection_sha256": "a39e89fed68efec449769f09adeeec866274d7a7b61daef4e4d5b397ec7f4bf3",
+  "source_contents_inspected": false,
+  "renders_inspected": false,
+  "files": [
+    {
+      "group": "piano",
+      "id": "op54n05",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op54n05.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0c4c463db8d4eeca8d919c047104a043c6008199",
+      "sha256": "eaa79aa15e9133f87db4cedba3267c796e5c40b488499befab49d26b5d41a230",
+      "bytes": 590375,
+      "local_path": "piano/op54n05.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "op43n05",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/grieg_lyric_pieces/91a304563521f3f273b8c0aadec1ce2ede2d1384/MS3/op43n05.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "6196b3523717c896d730326f3090b95851638456",
+      "sha256": "e1c92e5874d4549b6874e269ac8539bca0a4fa6217d72d2e6de4c98f3cb2f6cc",
+      "bytes": 239635,
+      "local_path": "piano/op43n05.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq50n03c",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq50n03c.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "70b2c875bf5888294b3b58e32796f8ca969c89ce",
+      "sha256": "2abfc6751b6a92fa20a30883feb34d0fdc773c8bd54dbfb3faf9cc366e930a84",
+      "bytes": 342196,
+      "local_path": "piano/wq50n03c.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "wq56n02a",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/cpe_bach_keyboard/4b3511eab12b5fbfc7aa5c75819ee02225430da8/MS3/wq56n02a.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "ec23bfb7df03ad2f4440440abdecc339c2172e81",
+      "sha256": "d727ea6add02eb89238169ceb31b1bf75a3cdabde2ee7601a9e0ae9e56c40828",
+      "bytes": 327205,
+      "local_path": "piano/wq56n02a.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "05-3",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/05-3.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "0faae3530b6b4f8fa09aef4e42de6ef5a6795d0d",
+      "sha256": "7385528a426787b84f92c30f049afedc87f2c30e5f4125086a70484a36ada6ca",
+      "bytes": 696382,
+      "local_path": "piano/05-3.mscx"
+    },
+    {
+      "group": "piano",
+      "id": "29-2",
+      "source_url": "https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/ea7181bff88abc8713257234f7ec4033178c57a9/MS3/29-2.mscx",
+      "license": "CC-BY-NC-SA-4.0",
+      "git_blob_sha1": "1b448d2eea71b287015c696dc8e2c8d2f79bb382",
+      "sha256": "4dbf6b78041735bd21a9764ad639c9797c58a3e197d5c1717bfd6d679c93ff59",
+      "bytes": 869371,
+      "local_path": "piano/29-2.mscx"
+    },
+    {
+      "group": "vocal",
+      "id": "pdmx-QmVFu47rYHVYBxhv",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/13/20/QmVFu47rYHVYBxhvWsJfok1kmwjVZJ4KqzKsgk63nShxbb.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "69bcb03e60232acffe6cfba0493744cddfc5db1b",
+      "sha256": "faf8b8feb117cded8bfe7f128906d9e55992cf43fdec492378d607cee522930c",
+      "bytes": 23984,
+      "local_path": "vocal/pdmx-QmVFu47rYHVYBxhv.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "pdmx-QmbacGm6JEAT46yX",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/1/9/QmbacGm6JEAT46yX3vrWfBqN6bfMXWkpDivW3TwoLx3R1f.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "8a8ab3fdfdbd333e75ebfe26d408d2c24df08dd9",
+      "sha256": "dc7b2a024336a7cd0f00e944b0da59900e526ae882b04b3523226e8f2fd6008c",
+      "bytes": 9449,
+      "local_path": "vocal/pdmx-QmbacGm6JEAT46yX.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "pdmx-QmdzE68aL9QdR3rc",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/3/56/QmdzE68aL9QdR3rcqK6WBbKwnpjDY7gTWPH7TMdYhSTRkU.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "d44e1f1d40170f56170d8b01e278846036dc0fc3",
+      "sha256": "ef6f0a0183068dc4f8dea23459d6c6d97930a379817515ece9d05b56abaebc05",
+      "bytes": 40905,
+      "local_path": "vocal/pdmx-QmdzE68aL9QdR3rc.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "pdmx-QmTMnmmjzCvny5Nz",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/11/32/QmTMnmmjzCvny5Nzekh6rwCutZDzVt5qLFZVKv5TyXqq6C.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "40579bfe874ae6b329b10325075d3798be00a3e9",
+      "sha256": "503887ae9c2e9248529b22b972bec077a50d629de10f095f5975ea1a60858b36",
+      "bytes": 4658,
+      "local_path": "vocal/pdmx-QmTMnmmjzCvny5Nz.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "pdmx-QmTL19pxQU1hqjKE",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/11/30/QmTL19pxQU1hqjKEF5nJnRkTWamBidecyRnczjvHm2Aa1r.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "09151de91473ce8144ce0e871c04c68aabd3a241",
+      "sha256": "e70d1888282dbd46e123dc7340a1d8a5dbde718df1ccb5256649f865027259f4",
+      "bytes": 7888,
+      "local_path": "vocal/pdmx-QmTL19pxQU1hqjKE.mxl"
+    },
+    {
+      "group": "vocal",
+      "id": "pdmx-QmNZjVgDvD3pHgTz",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/6/57/QmNZjVgDvD3pHgTz3vKxtLmZoXKxyP1S3fy3KGcV437NFi.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "339117e029f0951bb91cef3d3a2a73e5850c5d6b",
+      "sha256": "96840f0918a11ca00cb4de1cc7ab7fbdd96421d272bd70b386bdf9ecab60992f",
+      "bytes": 11249,
+      "local_path": "vocal/pdmx-QmNZjVgDvD3pHgTz.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "pdmx-QmPjr3Zv8KReuC8S",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/7/26/QmPjr3Zv8KReuC8SkS6XAyqvR7YN1W8reqKCZtw7sFwjZu.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "5a5fc37cb2b477cb99b077982372c6c3e65b47cf",
+      "sha256": "9a4fa1a43863dfe4e666fe713c73d87f321e8cb523616216816d86c780c9845b",
+      "bytes": 14203,
+      "local_path": "chamber/pdmx-QmPjr3Zv8KReuC8S.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "pdmx-Qmbwbsp5TaeQt29X",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/1/50/Qmbwbsp5TaeQt29XACwK45NyDm6cRU2oCjePmNceivr9wD.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "f60a3b4adc0fe49b75391d1f701c5e72dad2d15d",
+      "sha256": "645aa614ffd901c8c9f2368eebdb001d32b19af7a102e0477a6ccccf675ff5f4",
+      "bytes": 23783,
+      "local_path": "chamber/pdmx-Qmbwbsp5TaeQt29X.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "pdmx-QmTeWTFy5bu5jV4u",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/11/17/QmTeWTFy5bu5jV4utu3WX57LYCygVR5isaA2utfzvWiS8n.mxl",
+      "license": "PDM-1.0",
+      "git_blob_sha1": "1b3bba8856629000ef82e2f8a9af51355cd1848f",
+      "sha256": "8b68725e53abbc6c8b2bd56f4c6f174d537ca5cc2d8cd5a3daa317ca6b9493ad",
+      "bytes": 24585,
+      "local_path": "chamber/pdmx-QmTeWTFy5bu5jV4u.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "pdmx-QmbUYJivPnrqYSRY",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/1/47/QmbUYJivPnrqYSRYGS2QZmqXZfnWfTiHBkb5SDWQHbvo5w.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "206de1f453a41d3986955d75a7a23ce7cb36e962",
+      "sha256": "2ab48db58915958b1b838d5081e39937a24896297a88fe4253d686406f5b5dbc",
+      "bytes": 81715,
+      "local_path": "chamber/pdmx-QmbUYJivPnrqYSRY.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "pdmx-QmQF5A7PPyXb2fGU",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/8/20/QmQF5A7PPyXb2fGU5eFSeCL1e3jiobGf4j48HTtnuFkEtf.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "e95428d950c33200a26a4be7ad420f3b1ada5c46",
+      "sha256": "e386d46f198c3264994bc7113b5f7d2bffae5d24f07aa8bc93481237900e8694",
+      "bytes": 33812,
+      "local_path": "chamber/pdmx-QmQF5A7PPyXb2fGU.mxl"
+    },
+    {
+      "group": "chamber",
+      "id": "pdmx-QmTULATh1Tv4D9dn",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/11/47/QmTULATh1Tv4D9dnhdxJgdcPqStX5VUvvzjb3vj68ofKCQ.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "b308bf61a3c36d8e7db781746a72593996eabe6c",
+      "sha256": "35e492e29486885483ba90e0b79e16412d0b467323cd7eca893e9a184f562f9d",
+      "bytes": 31031,
+      "local_path": "chamber/pdmx-QmTULATh1Tv4D9dn.mxl"
+    },
+    {
+      "group": "part",
+      "id": "pdmx-QmRrY5DWBV19QQ5G",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/9/40/QmRrY5DWBV19QQ5GKzLGYSYy7UtJia26p3bk2Uo3BQjJ9B.mxl",
+      "license": "PDM-1.0",
+      "git_blob_sha1": "5c0bf19e200932be9de5e9e727717982a1deff13",
+      "sha256": "a8e6cc53858202e4bbb2b3ed6e19213f20be445380a6423934f9115a9b8383e4",
+      "bytes": 18689,
+      "local_path": "part/pdmx-QmRrY5DWBV19QQ5G.mxl"
+    },
+    {
+      "group": "part",
+      "id": "pdmx-QmSNBntdiz74Tg21",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/10/34/QmSNBntdiz74Tg21KinZjQb5g2QoXFjt6iHwZuu6FAJy1S.mxl",
+      "license": "PDM-1.0",
+      "git_blob_sha1": "abb90fcba56cb3500c13dc6751f5e339241b4bcb",
+      "sha256": "d1cbf7fecdb5beb0680792e80517689ed6e09aa65aa9dee26d5795ceabd6d8a4",
+      "bytes": 20866,
+      "local_path": "part/pdmx-QmSNBntdiz74Tg21.mxl"
+    },
+    {
+      "group": "part",
+      "id": "pdmx-QmPu7o9Q5dtKpZdS",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/7/46/QmPu7o9Q5dtKpZdSFmxkwbdcunDQWnLnkQGMi6tZ1Dgtvq.mxl",
+      "license": "PDM-1.0",
+      "git_blob_sha1": "3823fbf52932c2b3c02d265edee9778150c6a7ac",
+      "sha256": "317c5b03871e5e7723da5c7e0b30f069ba11ee3943971ce8d7b550dc3a8a3ac2",
+      "bytes": 18304,
+      "local_path": "part/pdmx-QmPu7o9Q5dtKpZdS.mxl"
+    },
+    {
+      "group": "part",
+      "id": "pdmx-QmRWfApg7eghwDYF",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/9/51/QmRWfApg7eghwDYFSyPdZ5bE4g8dUAvkSP76BzQSH4GwSM.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "a41965c460dcb36e26e630f7c7ae27bd7dc7c5ae",
+      "sha256": "430260c2bbbaf467306fb4e67fa11a288d4eb9811877102ec1d3d5c3f7150504",
+      "bytes": 20277,
+      "local_path": "part/pdmx-QmRWfApg7eghwDYF.mxl"
+    },
+    {
+      "group": "part",
+      "id": "pdmx-QmZVcegVQrTvpHqe",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/17/49/QmZVcegVQrTvpHqeeX94JmmY4Zx8yA9rYb7dn3ikCmiBin.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "14650127c6fabb68c695b21f06ae9e1f5c70ab0c",
+      "sha256": "6d84baac2e57a2beefc976321e353e0a1ab7bd7cd6f864339443e278a7d87928",
+      "bytes": 5732,
+      "local_path": "part/pdmx-QmZVcegVQrTvpHqe.mxl"
+    },
+    {
+      "group": "part",
+      "id": "pdmx-QmYwucuVejb7iSm7",
+      "source_url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1#mxl/16/50/QmYwucuVejb7iSm7rfYUSab2CdoEWijRYr2pdFMRHwmH2s.mxl",
+      "license": "CC0-1.0",
+      "git_blob_sha1": "81e61b0ce489421fbb6c837f906814b1be1507e4",
+      "sha256": "c362158ecf07ec4525e5e8fe2d96b1c1f8a625a7d13254574c3abafb5783e3e3",
+      "bytes": 14549,
+      "local_path": "part/pdmx-QmYwucuVejb7iSm7.mxl"
+    }
+  ]
+}
