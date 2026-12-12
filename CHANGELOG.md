@@ -222,6 +222,17 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Measured print takes fallback text fonts:
+  `engrave_print_pages_with_fallback_fonts` sets each character the main font
+  lacks from the first fallback font that has it, such as a Japanese font for
+  Japanese titles, credits, lyrics and instrument names. The `print_mxl` and
+  `measured_print` examples read them from `ACORDE_PRINT_FALLBACK_FONTS`.
+- Print parity: the v106 holdout cohort (24 inputs) failed: three inputs did
+  not render. Two needed Japanese glyphs the text font lacks; in the third, a
+  seventeen-line text block over one bar and a text nudged seventy spaces down
+  made a system taller than the page. A text of more than six lines now runs
+  on across the system, and a measure text nudged more than eight spaces down keeps
+  its place by its staff (v106 print holdout).
 - Print parity: the v105 holdout cohort (24 inputs) failed gate 3: 79 pages
   against Verovio's 100 and no input over Verovio's count, but an unbeamed
   up-stem sixteenth's flag touched the rest after it. A flagged note now keeps

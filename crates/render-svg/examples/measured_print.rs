@@ -24,7 +24,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let font = std::fs::read(&args[2])?;
     let start = std::time::Instant::now();
-    let rendered = acorde_render_svg::engrave_print_pages(&score, &config, &font)?;
+    // Fallback text fonts, separated by ':', for characters the main font lacks.
+    let fallbacks = std::env::var_os("ACORDE_PRINT_FALLBACK_FONTS")
+        .map(|paths| {
+            std::env::split_paths(&paths)
+                .filter(|path| !path.as_os_str().is_empty())
+                .map(std::fs::read)
+                .collect::<Result<Vec<_>, _>>()
+        })
+        .transpose()?
+        .unwrap_or_default();
+    let fallbacks = fallbacks.iter().map(Vec::as_slice).collect::<Vec<_>>();
+    let rendered = acorde_render_svg::engrave_print_pages_with_fallback_fonts(
+        &score, &config, &font, &fallbacks,
+    )?;
     let elapsed_ms = start.elapsed().as_secs_f64() * 1000.0;
     let evidence = serde_json::json!({
         "score": score, "config": config, "rendered": rendered, "elapsed_ms": elapsed_ms,

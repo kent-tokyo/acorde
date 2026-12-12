@@ -12,7 +12,9 @@ other scales return a typed error. `measures_per_system` is an upper bound (8 is
 matched-size evaluation setting). Measured breaking/heights replace the legacy break
 selector and nominal system height within this explicit API. The legacy APIs keep
 their existing behavior. Bold and italic text use synthetic weight/slant of the
-provided face. Pass the returned layout and pages to `acorde_pdf::export_print_layout_pdf`
+provided face. `engrave_print_pages_with_fallback_fonts` adds fallback faces for
+characters the main face lacks, such as a Japanese font for Japanese titles, credits,
+lyrics and instrument names. Pass the returned layout and pages to `acorde_pdf::export_print_layout_pdf`
 for matching PDF geometry. See [the qualification protocol](../../docs/engraving-parity.md)
 for evidence and remaining limits; this feature does not yet carry an overall parity claim.
 

@@ -4254,14 +4254,25 @@ fn default_expression_below(score: &Score, part: usize, staff: usize, measure: &
 /// is only a hint of the side (see [`measure_text_below`]), not a distance: applied as a
 /// downward shift it pushed Grieg's "Allegro moderato" (op. 12 no. 2), nudged up
 /// over its staff, under the bass staff.
+///
+/// A downward nudge of more than eight spaces places the text on the source's page, not
+/// by its staff: the PDMX Verdi "Coro di Zingari" (v106 print holdout) moved a choir's name
+/// seventy spaces down from the last bar to the page foot, and measured print set a
+/// last system taller than the page.
 fn measure_text_offset_y_tenths(styled: &StyledText) -> f64 {
+    let nudge = styled.relative_y.unwrap_or(0.0);
     styled.offset_y.unwrap_or(0.0)
-        + if nudged_up_without_placement(styled) {
+        + if nudged_up_without_placement(styled)
+            || (measured_print_active() && nudge < -MEASURED_TEXT_NUDGE_LIMIT_TENTHS)
+        {
             0.0
         } else {
-            styled.relative_y.unwrap_or(0.0)
+            nudge
         }
 }
+
+/// The largest downward `relative-y` nudge measured print keeps for a measure text.
+const MEASURED_TEXT_NUDGE_LIMIT_TENTHS: f64 = 80.0;
 
 /// An unplaced word with no default position that the source engraver moved up:
 /// measured print sets it above its staff, ignoring the nudge's distance.

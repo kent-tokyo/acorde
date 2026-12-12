@@ -219,10 +219,12 @@ impl TextRunMetrics {
 /// A borrowed OpenType/TrueType face. No font bytes are copied or read from disk.
 ///
 /// The same bytes, face index, text and size produce identical measurements on
-/// native and WASM hosts. Font fallback is explicit: missing glyphs return an error.
+/// native and WASM hosts. Font fallback is explicit: missing glyphs return an error
+/// unless the print renderer was given fallback faces that have them.
 pub struct TextFont<'a> {
     face: Face<'a>,
     music_face: Option<Face<'static>>,
+    fallback_faces: Vec<Face<'a>>,
 }
 
 impl<'a> TextFont<'a> {
@@ -236,13 +238,34 @@ impl<'a> TextFont<'a> {
         Ok(Self {
             face,
             music_face: None,
+            fallback_faces: Vec::new(),
         })
     }
 
     /// The print renderer treats SMuFL and Unicode music symbols as notation,
     /// using pinned Bravura Text outlines. Ordinary text keeps the caller's face.
+    #[cfg(test)]
     pub(crate) fn for_print(bytes: &'a [u8]) -> Result<Self, FontMetricsError> {
+        Self::for_print_with_fallbacks(bytes, &[])
+    }
+
+    /// The print face with fallback faces for characters the text face lacks, such as
+    /// Japanese titles and instrument names under a Latin text face. Each character
+    /// the text face cannot set takes the first fallback face that has it.
+    pub(crate) fn for_print_with_fallbacks(
+        bytes: &'a [u8],
+        fallbacks: &[&'a [u8]],
+    ) -> Result<Self, FontMetricsError> {
         let mut font = Self::new(bytes, 0)?;
+        for (index, fallback) in fallbacks.iter().enumerate() {
+            let face = Self::new(fallback, 0).map_err(|error| match error {
+                FontMetricsError::InvalidFont { .. } => FontMetricsError::InvalidFont {
+                    face_index: index as u32 + 1,
+                },
+                other => other,
+            })?;
+            font.fallback_faces.push(face.face);
+        }
         font.music_face = Some(
             Face::from_slice(include_bytes!("../fonts/bravura-text/BravuraText.otf"), 0)
                 .ok_or(FontMetricsError::InvalidFont { face_index: 0 })?,
@@ -250,33 +273,49 @@ impl<'a> TextFont<'a> {
         Ok(font)
     }
 
-    fn print_runs<'t>(&self, text: &'t str) -> Vec<(usize, &'t str, bool)> {
+    /// Split text into runs by face: 0 is the text face, 1 the music face and
+    /// `2 + i` the fallback face `i`. A space after fallback text stays in its run.
+    fn print_runs<'t>(&self, text: &'t str) -> Vec<(usize, &'t str, usize)> {
         let music =
             |c: char| matches!(c as u32, 0xe000..=0xf8ff | 0x1d100..=0x1d1ff | 0x266d..=0x266f);
         let mut runs = Vec::new();
         let mut start = 0;
         let mut previous = None;
         for (offset, c) in text.char_indices() {
-            let kind = music(c);
-            if previous.is_some_and(|old| old != kind) {
-                runs.push((start, &text[start..offset], !kind));
+            let kind = if music(c) {
+                1
+            } else if c.is_whitespace() && previous.is_some_and(|kind| kind >= 2) {
+                previous.unwrap_or(0)
+            } else if self.face.glyph_index(c).is_some() {
+                0
+            } else {
+                self.fallback_faces
+                    .iter()
+                    .position(|face| face.glyph_index(c).is_some())
+                    .map_or(0, |index| index + 2)
+            };
+            if let Some(old) = previous
+                && old != kind
+            {
+                runs.push((start, &text[start..offset], old));
                 start = offset;
             }
             previous = Some(kind);
         }
-        runs.push((start, &text[start..], previous.unwrap_or(false)));
+        runs.push((start, &text[start..], previous.unwrap_or(0)));
         runs
     }
 
-    fn run_font(&self, music: bool) -> Self {
+    fn run_font(&self, kind: usize) -> Self {
         Self {
-            face: if music {
-                self.music_face.as_ref().unwrap_or(&self.face)
-            } else {
-                &self.face
+            face: match kind {
+                1 => self.music_face.as_ref().unwrap_or(&self.face),
+                0 => &self.face,
+                fallback => self.fallback_faces.get(fallback - 2).unwrap_or(&self.face),
             }
             .clone(),
             music_face: None,
+            fallback_faces: Vec::new(),
         }
     }
 
@@ -304,9 +343,9 @@ impl<'a> TextFont<'a> {
                 glyph_count: 0,
                 cluster_count: 0,
             };
-            for (offset, run, music) in self.print_runs(text) {
+            for (offset, run, kind) in self.print_runs(text) {
                 let next = self
-                    .run_font(music)
+                    .run_font(kind)
                     .measure(run, font_size_mm)
                     .map_err(|error| match error {
                         FontMetricsError::MissingGlyph { byte_offset } => {
@@ -418,8 +457,8 @@ impl<'a> TextFont<'a> {
             let mut output = String::new();
             let mut x = 0.0;
             let mut commands = 0;
-            for (_, run, music) in self.print_runs(text) {
-                let face = self.run_font(music);
+            for (_, run, kind) in self.print_runs(text) {
+                let face = self.run_font(kind);
                 let metrics = face.measure(run, font_size_mm)?;
                 let path = face.outline_run_at(run, font_size_mm, tracking_mm, x)?;
                 commands += path.bytes().filter(u8::is_ascii_alphabetic).count();
@@ -535,6 +574,37 @@ mod tests {
     use super::*;
 
     const FONT: &[u8] = include_bytes!("../tests/fixtures/Tuffy.ttf");
+
+    #[test]
+    fn print_fallback_faces_set_what_the_text_face_lacks() {
+        const BRAVURA: &[u8] = include_bytes!("../fonts/bravura-text/BravuraText.otf");
+        let plain = TextFont::for_print(FONT).unwrap();
+        let text = "Andante \u{2669} = 60";
+        assert!(matches!(
+            plain.measure(text, 4.05),
+            Err(FontMetricsError::MissingGlyph { byte_offset: 8 })
+        ));
+        let fallback = TextFont::for_print_with_fallbacks(FONT, &[BRAVURA]).unwrap();
+        let runs = fallback.print_runs(text);
+        assert_eq!(
+            runs.iter()
+                .map(|&(_, run, kind)| (run, kind))
+                .collect::<Vec<_>>(),
+            [("Andante ", 0), ("\u{2669} ", 2), ("= 60", 0)]
+        );
+        let measured = fallback.measure(text, 4.05).unwrap();
+        assert!(
+            measured.has_ink
+                && measured.advance_mm > plain.measure("Andante = 60", 4.05).unwrap().advance_mm
+        );
+        let outline = fallback.outline(text, 4.05).unwrap();
+        assert!(!outline.is_empty() && !outline.contains("NaN"));
+        // Text the main face can set keeps its face.
+        assert_eq!(
+            fallback.measure("Andante", 4.05),
+            plain.measure("Andante", 4.05)
+        );
+    }
 
     #[test]
     fn print_music_runs_keep_text_shaping_and_resolve_notation_explicitly() {
