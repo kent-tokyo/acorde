@@ -222,6 +222,12 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- MusicXML import keeps the spaces around an XML reference in creators,
+  rights, work and movement titles: "Benj Pasek &amp; Justin Paul" no longer
+  reads as "Benj Pasek&Justin Paul".
+- Print parity: the v108 holdout cohort (24 inputs) failed gate 1: 85 pages
+  against Verovio's 110, none over, but a lyricist credit lost the spaces
+  around "&" (v108 print holdout).
 - Print parity: the v107 holdout cohort (24 inputs) failed gate 1: 118 pages
   against Verovio's 149, none over, but a choir-and-organ score drew the brace
   of organ staves its choir-only systems left out. A brace or bracket now joins
