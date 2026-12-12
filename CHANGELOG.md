@@ -222,6 +222,10 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
+- Print parity: the v107 holdout cohort (24 inputs) failed gate 1: 118 pages
+  against Verovio's 149, none over, but a choir-and-organ score drew the brace
+  of organ staves its choir-only systems left out. A brace or bracket now joins
+  only the staves a system keeps (v107 print holdout).
 - Measured print takes fallback text fonts:
   `engrave_print_pages_with_fallback_fonts` sets each character the main font
   lacks from the first fallback font that has it, such as a Japanese font for

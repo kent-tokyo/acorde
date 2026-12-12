@@ -9123,3 +9123,69 @@ fn a_text_moved_to_the_source_page_foot_stays_by_its_staff() {
     let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
     assert_eq!(output.pages.len(), 1);
 }
+
+#[test]
+fn a_left_out_piano_leaves_no_brace_behind() {
+    // Byrd, "Teach me, O Lord" (v107 print holdout): in a system the choir sings
+    // alone, the empty piano staves were left out but their brace was still drawn,
+    // a stray curl under the system. A connector joins only the staves kept.
+    let bar = |notes: bool, staff: Option<u8>| {
+        let staff = staff.map_or(String::new(), |s| format!("<staff>{s}</staff>"));
+        if notes {
+            format!(r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type>{staff}</note>"#).repeat(4)
+        } else {
+            format!(
+                r#"<note><rest measure="yes"/><duration>4</duration><voice>1</voice>{staff}</note>"#
+            )
+        }
+    };
+    let mut part_list = String::new();
+    let mut parts = String::new();
+    for index in 1..=5 {
+        let name = if index == 5 {
+            "Piano".to_owned()
+        } else {
+            format!("Voice {index}")
+        };
+        part_list.push_str(&format!(
+            r#"<score-part id="P{index}"><part-name>{name}</part-name></score-part>"#
+        ));
+        parts.push_str(&format!(r#"<part id="P{index}">"#));
+        for measure in 1..=24 {
+            let notes = index < 5 || measure == 1;
+            let body = if index == 5 {
+                format!(
+                    "{}<backup><duration>4</duration></backup>{}",
+                    bar(notes, Some(1)),
+                    bar(notes, Some(2))
+                )
+            } else {
+                bar(notes, None)
+            };
+            let attributes = match (measure, index) {
+                (1, 5) => {
+                    r#"<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>"#
+                }
+                (1, _) => {
+                    r#"<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>"#
+                }
+                _ => "",
+            };
+            parts.push_str(&format!(
+                r#"<measure number="{measure}">{attributes}{body}</measure>"#
+            ));
+        }
+        parts.push_str("</part>");
+    }
+    let xml =
+        format!(r#"<score-partwise><part-list>{part_list}</part-list>{parts}</score-partwise>"#);
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let (mut braces, mut systems) = (0, 0);
+    for page in &output.pages {
+        braces += page.matches("acorde-staff-brace").count();
+        systems += page.matches("acorde-system-barline").count();
+    }
+    assert!(systems > 1, "{systems} systems");
+    assert_eq!(braces, 1, "{braces} braces in {systems} systems");
+}

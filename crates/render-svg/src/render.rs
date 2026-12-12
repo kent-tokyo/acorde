@@ -1608,6 +1608,7 @@ pub(crate) fn build_svg_with_metadata_placement(
                 &staff_refs,
                 &staff_y,
                 &staff_heights_u,
+                &row_staff_visible,
                 row_idx,
                 left_margin_u,
                 space,
@@ -3217,10 +3218,14 @@ fn render_part_groups(
     staff_refs: &[(usize, usize)],
     staff_y: &[f32],
     staff_heights_u: &[f32],
+    visible: &[bool],
     row_idx: usize,
     left_margin_u: f32,
     space: f32,
 ) {
+    // A condensed system drops empty staves; a connector joins only the staves it keeps,
+    // and a group with none of them kept draws nothing.
+    let shown = |i: usize| visible.get(i).copied().unwrap_or(true);
     for group in &score.part_groups {
         if group.symbol == acorde_core::PartGroupSymbol::None {
             continue;
@@ -3229,7 +3234,7 @@ fn render_part_groups(
             .iter()
             .enumerate()
             .filter_map(|(i, &(part, _))| {
-                (part >= group.first_part && part <= group.last_part).then_some(i)
+                (part >= group.first_part && part <= group.last_part && shown(i)).then_some(i)
             })
             .collect();
         let (Some(&first), Some(&last)) = (indices.first(), indices.last()) else {
@@ -3281,6 +3286,14 @@ fn render_part_groups(
                 continue;
             };
             if first > last {
+                continue;
+            }
+            let kept: Vec<usize> = (first..=last).filter(|&i| shown(i)).collect();
+            let (Some(&first), Some(&last)) = (kept.first(), kept.last()) else {
+                continue;
+            };
+            // A brace or bracket over one kept staff of a staff group would join nothing.
+            if first == last && first_staff != last_staff {
                 continue;
             }
             let top = staff_y[first];
