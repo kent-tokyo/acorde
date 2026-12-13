@@ -11,11 +11,11 @@
 
 面向 Rust 和 WebAssembly 的跨平台乐谱基础库。
 
-**无需编写 Rust 代码即可使用。** 可以通过 `acorde` 命令行工具、面向 AI 助手的本地 MCP 服务器，
-或供 JavaScript 调用的 WASM 绑定来使用 acorde。步骤见
+**无需编写 Rust 代码即可使用。** 可以通过 `acorde` 命令行工具、面向 AI 助手的本地 MCP 服务器、
+Python 包（`pip install acorde-py`），或供 JavaScript 调用的 WASM 绑定来使用 acorde。步骤见
 [无需编写 Rust 的使用方法](docs/without-rust.md)（英文）。命令行工具在
 [GitHub Releases](https://github.com/kent-tokyo/acorde/releases) 提供 macOS、Linux、Windows 的预编译可执行文件，
-无需 Rust 工具链（WASM 尚未发布 npm 包，构建时仍需一次性安装 Rust 工具链）。
+无需 Rust 工具链（WASM 以 npm 包 `acorde-wasm` 发布，Python 以 PyPI 包 `acorde-py` 发布，用法见 [Python 使用说明](docs/python.md)（英文））。
 
 升级时请查阅[迁移说明](docs/migrations.md)，确认 Rust 源码及已保存编曲回放配置的变化。
 过去的 `SvgRenderOptions` 兼容性问题也记录在该页面。
@@ -45,6 +45,7 @@ acorde 提供可序列化的乐谱模型、支持撤销和重做的编辑命令�
 | `acorde-analysis` | 结果可解释、可复现的和声与四声部（SATB）分析 |
 | `acorde-soundfont` | 可选的 SF2/SF3/音源提供方集成，以及使用 SF2 渲染 WAV |
 | `acorde-wasm` | JavaScript 绑定 |
+| `acorde-python` | Python 绑定（PyPI 包名 `acorde-py`） |
 | `acorde-cli` | 基于文件的转换、检查工具和本地 MCP 服务器 |
 | `acorde` | 统一重新导出 core、I/O 和 layout 的入口 crate |
 

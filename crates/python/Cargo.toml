@@ -1,0 +1,34 @@
+[package]
+name = "acorde-python"
+version = "3.3.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+authors = ["kent-tokyo <kent-tokyo@users.noreply.github.com>"]
+repository = "https://github.com/kent-tokyo/acorde"
+homepage = "https://github.com/kent-tokyo/acorde"
+description = "Python bindings for the acorde music score library (published on PyPI as acorde-py)"
+# Distributed on PyPI through maturin, never on crates.io.
+publish = false
+
+# Kept outside the main workspace: PyO3 needs a Python interpreter to build, and its
+# generated code uses `unsafe`, which the workspace lints forbid.
+[workspace]
+
+[lib]
+name = "_acorde"
+crate-type = ["cdylib"]
+
+[dependencies]
+acorde-core = { path = "../core", version = "3.3.0" }
+acorde-io = { path = "../io", version = "3.3.0", default-features = false, features = ["musicxml", "midi", "abc", "mscz", "mei", "gp", "humdrum", "pae"] }
+acorde-render-svg = { path = "../render-svg", version = "3.3.0" }
+acorde-analysis = { path = "../analysis", version = "3.3.0" }
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+serde = "1"
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

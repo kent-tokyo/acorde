@@ -12,10 +12,10 @@
 プラットフォーム非依存の Rust / WebAssembly 楽譜基盤ライブラリです。
 
 **Rust を書かずに使えます。** `acorde` CLI、AI アシスタント向けのローカル MCP サーバー、
-JavaScript から呼べる WASM バインディングを用意しています。手順は
+Python パッケージ（`pip install acorde-py`）、JavaScript から呼べる WASM バインディングを用意しています。手順は
 [Rust を書かずに使う](docs/without-rust.md)（英語）を参照してください。CLI は macOS・Linux・Windows 向けの
 ビルド済み実行ファイルを [GitHub Releases](https://github.com/kent-tokyo/acorde/releases) に添付しているため、
-Rust ツールチェーンなしで使えます（WASM は npm 未公開のため、ビルド時に一度だけ必要です）。
+Rust ツールチェーンなしで使えます（WASM は npm の `acorde-wasm`、Python は PyPI の `acorde-py` で配布しています。Python の使い方は [Python から使う](docs/python.md)（英語））。
 
 更新時は、Rust のソース互換性と保存済み編曲設定の変更を[移行メモ](docs/migrations.md)で確認してください。
 過去の `SvgRenderOptions` の互換性についても同じページに記録しています。
@@ -45,6 +45,7 @@ Rust ツールチェーンなしで使えます（WASM は npm 未公開のた�
 | `acorde-analysis` | 決定的で説明可能な和声・SATB分析 |
 | `acorde-soundfont` | 任意機能のSF2/SF3/プロバイダ連携とSF2 WAV生成 |
 | `acorde-wasm` | JavaScriptバインディング |
+| `acorde-python` | Pythonバインディング（PyPI では `acorde-py`） |
 | `acorde-cli` | ファイル変換・検査CLIとローカルMCPサーバー |
 | `acorde` | core、I/O、layoutのアンブレラクレート |
 

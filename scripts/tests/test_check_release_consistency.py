@@ -85,6 +85,25 @@ class ReleaseConsistencyTests(unittest.TestCase):
             self.assertEqual(main(["--root", str(root), "--expect", "2.1.0"]), 0)
             self.assertEqual(main(["--root", str(root), "--expect", "2.1.1"]), 1)
 
+    def test_stale_python_bindings_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_repo(root)
+            python = root / "crates" / "python"
+            python.mkdir()
+            (python / "Cargo.toml").write_text(
+                '[package]\nname = "acorde-python"\nversion = "2.0.1"\n', encoding="utf-8"
+            )
+            (python / "Cargo.lock").write_text(
+                'version = 4\n\n[[package]]\nname = "acorde-core"\nversion = "2.0.1"\n\n'
+                '[[package]]\nname = "serde"\nversion = "1.0.0"\n',
+                encoding="utf-8",
+            )
+            errors = check(root)
+        self.assertEqual(len(errors), 2, errors)
+        self.assertIn("crates/python/Cargo.toml", errors[0])
+        self.assertIn("acorde-core is 2.0.1", errors[1])
+
 
 if __name__ == "__main__":
     unittest.main()

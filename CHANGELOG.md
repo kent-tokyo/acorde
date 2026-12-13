@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Python bindings: new `crates/python` (PyO3 + maturin), published on PyPI as
+  `acorde-py` (`import acorde`). `acorde.load`/`acorde.save` choose the format
+  from the file extension; `Score.from_*`/`to_*` read and write MusicXML/MXL,
+  MIDI, ABC, MuseScore, MEI, Guitar Pro (read), `**kern` and PAE (read) and
+  the JSON score model; `render_svg`, `render_preview_svg`, `transpose`,
+  `validate`, `statistics`, `analyze`, `analyze_roman_numerals`,
+  `analyze_melody`, `analyze_cadences`, `estimate_keys`, `chordify`,
+  `realize_roman_numeral` and `scale_pitches`. One abi3 wheel per platform
+  (CPython 3.10+) is built and published by `.github/workflows/pypi.yml` when
+  a GitHub Release is published (PyPI trusted publishing). Guide:
+  `docs/python.md`.
+
 ## 3.3.0 - 2026-12-12
 
 - Guitar techniques in playback: `OrnamentArpeggioV2` (performance MIDI,

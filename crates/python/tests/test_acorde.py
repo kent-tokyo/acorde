@@ -1,0 +1,92 @@
+"""Smoke tests for the acorde Python bindings (run with pytest after `maturin develop`)."""
+
+from pathlib import Path
+
+import pytest
+
+import acorde
+
+FIXTURES = Path(__file__).resolve().parents[3] / "tests" / "fixtures"
+
+ABC = "X:1\nT:Scale\nM:4/4\nL:1/4\nK:C\nCDEF|GABc|cBAG|FEDC|]\n"
+
+
+def test_version():
+    assert acorde.__version__.count(".") == 2
+
+
+def test_abc_roundtrip_and_render():
+    score = acorde.Score.from_abc(ABC)
+    assert score.title == "Scale"
+    assert score.is_valid()
+    assert score.statistics()["measure_count"] == 4
+    assert score.render_svg().lstrip().startswith("<svg")
+    assert "<svg" in score.render_svg({"width": 600, "interactive": True})
+    assert "<svg" in score.render_preview_svg({"measures": 2})
+    assert "K:" in score.to_abc()
+    assert score.to_musicxml().startswith("<?xml")
+    assert score.to_midi()[:4] == b"MThd"
+    assert score.to_mscz()[:2] == b"PK"
+    assert "<mei" in score.to_mei()
+
+
+def test_json_and_dict():
+    score = acorde.Score.from_abc(ABC)
+    again = acorde.Score.from_json(score.to_json())
+    assert again.to_abc() == score.to_abc()
+    assert isinstance(score.to_dict(), dict)
+
+
+def test_transpose():
+    score = acorde.Score.from_abc(ABC)
+    up = score.transpose(2)
+    assert up.to_abc() != score.to_abc()
+    assert up.transpose(-2).to_abc() == score.to_abc()
+
+
+def test_analysis():
+    score = acorde.Score.from_abc(ABC)
+    analysis = score.analyze()
+    assert isinstance(analysis, dict)
+    assert isinstance(score.analyze_roman_numerals(key="C major"), list)
+    assert isinstance(score.analyze_melody(), list)
+    assert isinstance(score.estimate_keys(), list)
+    assert isinstance(score.analyze_cadences(), list)
+    assert score.chordify().is_valid()
+    assert acorde.realize_roman_numeral("V7", "C major")["pitches"][0].startswith("G")
+    assert acorde.scale_pitches("major", "D4")[:3] == ["D4", "E4", "F#4"]
+
+
+def test_errors():
+    with pytest.raises(acorde.AcordeError):
+        acorde.Score.from_musicxml("<not-musicxml/>")
+    with pytest.raises(acorde.AcordeError):
+        acorde.Score.from_abc(ABC).analyze_roman_numerals(key="H major")
+    with pytest.raises(ValueError):
+        acorde.load("score.unknown")
+    with pytest.raises(OSError):
+        acorde.load("does-not-exist.abc")
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["freilachs_no_17.mscz", "chorale_excerpt.krn", "incipit_fields.pae", "interchange_subset.mei",
+     "adjacent-tuplets.musicxml", "4_steps_in_31-et_on_c.mid", "alphatab_guitar_techniques.gp"],
+)
+def test_load_fixtures(name):
+    path = FIXTURES / name
+    if not path.exists():
+        pytest.skip(f"fixture {name} not present")
+    score = acorde.load(path)
+    assert score.statistics()["measure_count"] > 0
+    assert "<svg" in score.render_svg()
+
+
+def test_save(tmp_path):
+    score = acorde.Score.from_abc(ABC)
+    for ext in ["svg", "musicxml", "mid", "abc", "mscz", "mscx", "mei", "json"]:
+        out = tmp_path / f"out.{ext}"
+        acorde.save(score, out)
+        assert out.stat().st_size > 0
+    assert acorde.load(tmp_path / "out.musicxml").statistics()["measure_count"] == 4
+    assert acorde.load(tmp_path / "out.mid").statistics()["measure_count"] >= 4

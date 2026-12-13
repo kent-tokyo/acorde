@@ -5,6 +5,10 @@ The workspace `Cargo.toml` is the source of truth. This check fails when any
 of the following disagree with it:
 
 - internal `acorde-*` path dependencies in `crates/*/Cargo.toml`;
+- the `version` of `crates/python/Cargo.toml` (the PyPI wheel version; that crate is
+  outside the workspace, so it cannot inherit it) and the acorde crate versions in its
+  own `crates/python/Cargo.lock` (refresh with
+  `cargo update -w --manifest-path crates/python/Cargo.toml`);
 - `release` in `docs/scorecard.json`, and `base_release` against the previous
   release heading in `CHANGELOG.md`;
 - the newest released heading in `CHANGELOG.md` (`## X.Y.Z - YYYY-MM-DD`);
@@ -31,6 +35,10 @@ INTERNAL_DEP = re.compile(
     r"^(acorde(?:-[a-z0-9-]+)?)\s*=\s*\{[^}\n]*\bpath\s*=[^}\n]*\}",
     re.MULTILINE,
 )
+PACKAGE_VERSION = re.compile(
+    r"^\[package\]\s*$.*?^version\s*=\s*\"([^\"]+)\"", re.MULTILINE | re.DOTALL
+)
+LOCK_PACKAGE = re.compile(r'^name = "([^"]+)"\nversion = "([^"]+)"', re.MULTILINE)
 DEP_VERSION = re.compile(r"\bversion\s*=\s*\"([^\"]+)\"")
 CHANGELOG_RELEASE = re.compile(
     r"^## \[?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]? - \d{4}-\d{2}-\d{2}\s*$",
@@ -62,6 +70,25 @@ def check(root: Path) -> list[str]:
                 errors.append(
                     f"{rel}: {dep.group(1)} requires {dep_version.group(1)}, "
                     f"workspace is {version}"
+                )
+
+    python_manifest = root / "crates/python/Cargo.toml"
+    if python_manifest.exists():
+        match = PACKAGE_VERSION.search(python_manifest.read_text(encoding="utf-8"))
+        if match is None or match.group(1) != version:
+            found = match.group(1) if match else "none"
+            errors.append(
+                f"crates/python/Cargo.toml: package version is {found}, workspace is {version}"
+            )
+
+    python_lock = root / "crates/python/Cargo.lock"
+    if python_lock.exists():
+        locked = LOCK_PACKAGE.findall(python_lock.read_text(encoding="utf-8"))
+        for name, locked_version in locked:
+            if name.startswith("acorde") and locked_version != version:
+                errors.append(
+                    f"crates/python/Cargo.lock: {name} is {locked_version}, workspace is "
+                    f"{version} (run cargo update -w --manifest-path crates/python/Cargo.toml)"
                 )
 
     releases = CHANGELOG_RELEASE.findall(

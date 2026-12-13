@@ -33,3 +33,9 @@ fuzz/artifacts/
 .env
 .env.*
 __pycache__/
+
+# ── Python bindings (maturin) ─────────────────────────────────────────────────
+crates/python/dist/
+crates/python/python/acorde/*.so
+crates/python/python/acorde/*.pyd
+.pytest_cache/

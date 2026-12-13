@@ -1,0 +1,182 @@
+name: PyPI package
+
+# Builds the `acorde-py` Python wheels (crates/python, PyO3 + maturin; one abi3 wheel per
+# platform covers CPython 3.10+) and publishes them when a GitHub Release is published.
+# A manual run builds an existing tag and publishes it unless `publish` is off.
+# Pull requests that change the bindings build and test only the Linux x86_64 wheel (one
+# job), so the regular CI queue is not lengthened.
+#
+# Publishing uses PyPI trusted publishing (OIDC): the PyPI project `acorde-py` trusts
+# kent-tokyo/acorde, workflow pypi.yml, with no environment. No API token is stored.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build (for example v3.4.0)"
+        required: true
+        type: string
+      publish:
+        description: "Publish to PyPI. Leave off to only build and upload the wheels as artifacts."
+        required: false
+        default: true
+        type: boolean
+  pull_request:
+    paths:
+      - ".github/workflows/pypi.yml"
+      - "crates/python/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+permissions:
+  contents: read
+
+jobs:
+  pr-wheel:
+    name: Wheel (linux-x86_64, pull request)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Build the wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: crates/python
+          manylinux: auto
+          args: --release --locked --out dist
+
+      - name: Test the wheel
+        run: |
+          python -m pip install pytest
+          python -m pip install --no-index --find-links crates/python/dist acorde-py
+          python -m pytest -q crates/python/tests
+
+  wheels:
+    name: Wheel (${{ matrix.name }})
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-latest
+            target: x86_64
+            manylinux: auto
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            target: aarch64
+            manylinux: auto
+          - name: musllinux-x86_64
+            os: ubuntu-latest
+            target: x86_64
+            manylinux: musllinux_1_2
+          - name: macos-universal2
+            os: macos-latest
+            target: universal2-apple-darwin
+            manylinux: ""
+          - name: windows-x86_64
+            os: windows-latest
+            target: x64
+            manylinux: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Check the tag matches the package version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/python/Cargo.toml | head -n1)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::crates/python/Cargo.toml is $version but the tag is $TAG"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Build the wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: crates/python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked --out dist
+
+      - name: Test the wheel
+        # musllinux wheels cannot be installed on the glibc runner.
+        if: matrix.name != 'musllinux-x86_64'
+        shell: bash
+        run: |
+          python -m pip install pytest
+          python -m pip install --no-index --find-links crates/python/dist acorde-py
+          python -m pytest -q crates/python/tests
+
+      - name: Upload the wheel
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: wheel-${{ matrix.name }}
+          path: crates/python/dist/*.whl
+          if-no-files-found: error
+
+  sdist:
+    name: Source distribution
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Build the sdist
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: crates/python
+          command: sdist
+          args: --out dist
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sdist
+          path: crates/python/dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: [wheels, sdist]
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List the distributions
+        run: ls -l dist
+
+      - name: Publish with trusted publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist
+          skip-existing: true
