@@ -1,19 +1,22 @@
 # Using acorde without writing Rust
 
-You do not need to write Rust to use acorde. The command-line tool, the local MCP server, and
-the WebAssembly (WASM) bindings for JavaScript all expose the same parser, layout, and SVG
+You do not need to write Rust to use acorde. The command-line tool, the local MCP server, the
+Python package, and the WebAssembly (WASM) bindings for JavaScript all expose the same parser, layout, and SVG
 renderer as the Rust crates.
 
 The `acorde` CLI, which also contains the MCP server, is available as a **prebuilt executable**
 for macOS, Linux, and Windows on [GitHub Releases](https://github.com/kent-tokyo/acorde/releases).
 It needs no Rust toolchain. The WebAssembly bindings are published on npm as
 [`acorde-wasm`](https://www.npmjs.com/package/acorde-wasm), so they need no Rust toolchain
-either. You never write or edit Rust code.
+either. The Python package is published on PyPI as
+[`acorde-py`](https://pypi.org/project/acorde-py/) with prebuilt wheels. You never write or edit
+Rust code.
 
 | I want to… | Use | Rust toolchain needed? | Rust code needed? |
 |---|---|---|---|
 | Convert, validate, render, or analyze files from a shell or script (Python, Node.js, Make, …) | CLI (`acorde`) | No (prebuilt) | No |
 | Let an AI assistant read, check, and edit scores | Local MCP server (`acorde mcp`) | No (prebuilt) | No |
+| Parse, render, convert, or analyze scores inside a Python program | PyPI package (`acorde-py`) | No (prebuilt wheels) | No |
 | Render or play scores in a web page or JavaScript app | npm package (`acorde-wasm`) | No (prebuilt) | No |
 | Use the score model directly inside a Rust program | Rust crates | Yes | Yes |
 
@@ -66,7 +69,8 @@ acorde validate score.musicxml --strict   # fail on anything acorde would not im
 acorde analyze-roman score.musicxml --key "f# minor"
 ```
 
-Other languages can call the CLI as a subprocess. Report commands print JSON to stdout, and the
+Other languages can call the CLI as a subprocess (from Python, the
+[`acorde-py` package](#5-python) is usually simpler). Report commands print JSON to stdout, and the
 `--fail-on-*` flags turn a selected problem into a non-zero exit code. For example, in Python:
 
 ```python
@@ -193,10 +197,31 @@ The output in `crates/wasm/pkg/` is plain JavaScript, a `.wasm` file, and TypeSc
 declarations. Use `--target bundler` for webpack or Vite, and `--target nodejs` for Node.js.
 `node scripts/build-npm-package.mjs` builds the same package that is published to npm.
 
+## 5. Python
+
+Install the package from PyPI. The distribution is `acorde-py`; the module is `acorde`:
+
+```sh
+pip install acorde-py
+```
+
+```python
+import acorde
+
+score = acorde.load("tune.musicxml")           # also .mxl .mid .abc .mscz .mei .gp .krn .pae
+acorde.save(score, "tune.svg", width=900)
+acorde.save(score.transpose(2), "tune-up.mid")
+print(score.analyze_roman_numerals(key="C major")[:3])
+```
+
+Wheels cover Linux (x86_64 and ARM64), macOS (Intel and Apple silicon), and Windows x86_64 for
+CPython 3.10 and later. The full Python API is in [Using acorde from Python](python.md).
+
 ## Not available yet
 
 - npm packages for the smaller viewer-only and playback-only WASM profiles.
 - npm versions for releases before 3.1.0.
-- A Python package.
+- Python packages for 3.3.0 and earlier releases.
+- Score editing, playback, and PDF export from the Python package (use the CLI or WASM).
 - Code-signed or notarized executables.
 - Prebuilt executables for releases before 3.1.0.

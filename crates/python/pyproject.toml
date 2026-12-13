@@ -1,0 +1,35 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "acorde-py"
+dynamic = ["version"]
+description = "Python bindings for acorde: parse, render (SVG), convert and analyze music scores (MusicXML, MIDI, ABC, MuseScore, MEI, Guitar Pro)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "kent-tokyo" }]
+keywords = ["music", "musicxml", "midi", "abc", "notation", "sheet-music", "svg", "music-analysis"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Artistic Software",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/kent-tokyo/acorde"
+Documentation = "https://github.com/kent-tokyo/acorde/blob/main/docs/python.md"
+Repository = "https://github.com/kent-tokyo/acorde"
+Changelog = "https://github.com/kent-tokyo/acorde/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+python-source = "python"
+module-name = "acorde._acorde"
+features = ["pyo3/extension-module"]

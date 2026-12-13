@@ -12,7 +12,8 @@
 Platform-neutral Rust and WebAssembly score infrastructure.
 
 **Not a Rust developer?** You can use acorde without writing Rust: through the `acorde` CLI,
-a local MCP server for AI assistants, or WASM bindings for JavaScript. Prebuilt CLI executables
+a local MCP server for AI assistants, the Python package (`pip install acorde-py`), or WASM
+bindings for JavaScript. Prebuilt CLI executables
 for macOS, Linux, and Windows are attached to [GitHub Releases](https://github.com/kent-tokyo/acorde/releases).
 See [Using acorde without writing Rust](docs/without-rust.md).
 
@@ -44,6 +45,7 @@ input bytes/text → acorde-io → Score → acorde-layout → LayoutResult
 | `acorde-analysis` | Deterministic explainable harmony and SATB analysis |
 | `acorde-soundfont` | Optional bounded SF2/SF3/provider integration and SF2 WAV rendering |
 | `acorde-wasm` | JavaScript bindings |
+| `acorde-python` | Python bindings, published on PyPI as `acorde-py` ([guide](docs/python.md)) |
 | `acorde-cli` | File-based conversion, inspection, and local MCP server |
 | `acorde` | Umbrella re-export of core, I/O, and layout |
 

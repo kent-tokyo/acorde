@@ -10,6 +10,7 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 | Task | Start here |
 |---|---|
 | Use acorde from a shell, an AI assistant, or JavaScript without writing Rust | [Using acorde without writing Rust](without-rust.md) |
+| Use acorde from Python (`pip install acorde-py`) | [Using acorde from Python](python.md) |
 | Check supported notation and format loss | [Notation coverage](notation-coverage.md), [interchange evidence](interchange-evidence.md) |
 | Reject MusicXML that acorde cannot import fully | [Strict MusicXML import](../crates/io/README.md) (`MusicXmlParseOptions::with_strict`), [`acorde validate --strict`](../crates/cli/README.md) |
 | Upgrade an existing integration | [Migration notes](migrations.md), [changelog](../CHANGELOG.md), [3.0 type extensibility plan](api-extensibility.md) |
