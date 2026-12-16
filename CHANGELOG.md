@@ -13,6 +13,12 @@
   (CPython 3.10+) is built and published by `.github/workflows/pypi.yml` when
   a GitHub Release is published (PyPI trusted publishing). Guide:
   `docs/python.md`.
+- ABC import reads a mode in a `K:` field (ABC 2.1 §3.1.14): ionian, aeolian,
+  mixolydian, dorian, phrygian, lydian and locrian, by their first three
+  letters, in any case and with or without a space (`K:E dor`, `K:F#Mix`)
+  (#713). The key signature is the mode's, and the mode is kept in
+  `KeySignature::mode` with MusicXML's names. Before, every such key was read
+  as C major. ABC export writes these modes back with their tonic (`K:EDor`).
 
 ## 3.3.0 - 2026-12-12
 

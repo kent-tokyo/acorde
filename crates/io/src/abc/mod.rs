@@ -1866,58 +1866,73 @@ fn parse_unit_denominator(text: &str, fallback: u32) -> Result<u32, Error> {
     }
 }
 
+/// The modes of an ABC `K:` field (ABC 2.1 §3.1.14): the first three letters that identify the
+/// mode, the name kept in [`KeySignature::mode`] (MusicXML's `<mode>` values), and the number of
+/// fifths between the mode's signature and the tonic's major key.
+const ABC_MODES: [(&str, &str, i8); 9] = [
+    ("Maj", "major", 0),
+    ("Ion", "ionian", 0),
+    ("Min", "minor", -3),
+    ("Aeo", "aeolian", -3),
+    ("Mix", "mixolydian", -1),
+    ("Dor", "dorian", -2),
+    ("Phr", "phrygian", -4),
+    ("Lyd", "lydian", 1),
+    ("Loc", "locrian", -5),
+];
+
+/// Read an ABC key (ABC 2.1 §3.1.14): a tonic `A`-`G` with an optional `#` or `b`, then an
+/// optional mode, of which only the first three letters count, in any case and with or without a
+/// space (`E dor`, `Edorian`, `F#MIX`); `m` stands for minor. The signature is the tonic's major
+/// key moved by the mode's offset. What follows the mode, such as modifying accidentals
+/// (`K:D Phr ^f`), is not read. An unknown tonic or mode, or a signature of more than seven
+/// accidentals, gives no accidentals.
 fn parse_key(k: &str) -> (i8, String) {
     let k = k.trim();
-    let lower = k.to_lowercase();
-    let (note_part, mode): (&str, &str) = if let Some(pos) = lower.find("min") {
-        (k[..pos].trim_end(), "minor")
-    } else if k.len() >= 2 && k.ends_with('m') && k.starts_with(|c: char| c.is_uppercase()) {
-        (&k[..k.len() - 1], "minor")
-    } else if let Some(pos) = lower.find("maj") {
-        (k[..pos].trim_end(), "major")
-    } else {
-        (k, "major")
+    let mut chars = k.chars();
+    // The tonic's major key in fifths: F C G D A E B are -1 to 5; a sharp adds 7, a flat takes 7.
+    let letter_fifths: Option<i8> = match chars.next() {
+        Some('F') => Some(-1),
+        Some('C') => Some(0),
+        Some('G') => Some(1),
+        Some('D') => Some(2),
+        Some('A') => Some(3),
+        Some('E') => Some(4),
+        Some('B') => Some(5),
+        _ => None,
     };
-    let note = note_part.trim();
-    let fifths: i8 = if mode == "minor" {
-        match note {
-            "A" => 0,
-            "E" => 1,
-            "B" => 2,
-            "F#" => 3,
-            "C#" => 4,
-            "G#" => 5,
-            "D#" => 6,
-            "A#" => 7,
-            "D" => -1,
-            "G" => -2,
-            "C" => -3,
-            "F" => -4,
-            "Bb" => -5,
-            "Eb" => -6,
-            "Ab" => -7,
-            _ => 0,
-        }
+    let rest = chars.as_str();
+    let (accidental, rest) = if let Some(rest) = rest.strip_prefix('#') {
+        (7, rest)
+    } else if let Some(rest) = rest.strip_prefix('b') {
+        (-7, rest)
     } else {
-        match note {
-            "Cb" => -7,
-            "Gb" => -6,
-            "Db" => -5,
-            "Ab" => -4,
-            "Eb" => -3,
-            "Bb" => -2,
-            "F" => -1,
-            "C" => 0,
-            "G" => 1,
-            "D" => 2,
-            "A" => 3,
-            "E" => 4,
-            "B" => 5,
-            "F#" => 6,
-            "C#" => 7,
-            _ => 0,
-        }
+        (0, rest)
     };
+    let word = rest
+        .trim_start()
+        .split(|c: char| !c.is_ascii_alphabetic())
+        .next()
+        .unwrap_or_default();
+    let mode = if word.is_empty() {
+        Some(("major", 0))
+    } else if word.eq_ignore_ascii_case("m") {
+        Some(("minor", -3))
+    } else if word.len() >= 3 {
+        ABC_MODES
+            .iter()
+            .find(|(prefix, _, _)| word[..3].eq_ignore_ascii_case(prefix))
+            .map(|&(_, name, offset)| (name, offset))
+    } else {
+        None
+    };
+    let Some((mode, offset)) = mode else {
+        return (0, "major".to_string());
+    };
+    let fifths = letter_fifths
+        .map(|fifths| fifths + accidental + offset)
+        .filter(|fifths| (-7..=7).contains(fifths))
+        .unwrap_or(0);
     (fifths, mode.to_string())
 }
 
@@ -3113,6 +3128,23 @@ pub fn export_loss_diagnostics(score: &Score) -> Vec<Diagnostic> {
 }
 
 fn fifths_to_abc_key(fifths: i8, mode: &str) -> String {
+    // Another mode is written with its own tonic and the first three letters of its name
+    // (`EDor`), so that it reads back as the same mode.
+    if let Some(&(prefix, _, offset)) = ABC_MODES
+        .iter()
+        .find(|(_, name, _)| !matches!(*name, "major" | "minor") && name.eq_ignore_ascii_case(mode))
+        && (-7..=7).contains(&fifths)
+    {
+        // The tonic's major key in fifths, counted from F (-1) so that F C G D A E B are 0 to 6.
+        let from_f = fifths - offset + 1;
+        let letter = ['F', 'C', 'G', 'D', 'A', 'E', 'B'][from_f.rem_euclid(7) as usize];
+        let accidental = match from_f.div_euclid(7) {
+            -1 => "b",
+            1 => "#",
+            _ => "",
+        };
+        return format!("{letter}{accidental}{prefix}");
+    }
     let key = if mode == "minor" {
         match fifths {
             0 => "A",
