@@ -5383,8 +5383,22 @@ pub(crate) fn parse_musicxml_collecting(
             measure.figured_bass = last.figures.clone();
         }
     }
-    score.settings.time_signature = current_time;
-    score.settings.key_signature = current_key;
+    // The score's signatures are the opening ones (as the ABC and MuseScore readers set them);
+    // later changes stay on their measures. `current_time` and `current_key` hold the last
+    // ones read, so they are not used here.
+    if let Some(opening) = score
+        .parts
+        .iter()
+        .filter_map(|part| part.staves.first())
+        .find_map(|staff| staff.measures.first())
+    {
+        if let Some(time) = &opening.time_sig {
+            score.settings.time_signature = time.clone();
+        }
+        if let Some(key) = &opening.key_sig {
+            score.settings.key_signature = key.clone();
+        }
+    }
     for (pi, measure, offset, program) in sound_program_changes {
         let start: f64 = (0..measure).map(|m| score.playback_measure_beats(m)).sum();
         let part = &mut score.parts[pi];

@@ -13,6 +13,10 @@
   (CPython 3.10+) is built and published by `.github/workflows/pypi.yml` when
   a GitHub Release is published (PyPI trusted publishing). Guide:
   `docs/python.md`.
+- MusicXML import sets the score's time and key signatures to the opening ones,
+  from the first bar of the first part (#711). Before, they were the last ones
+  read, so a score that changes meter was exported to ABC with its last meter
+  in the `M:` header from bar 1.
 
 ## 3.3.0 - 2026-12-12
 
