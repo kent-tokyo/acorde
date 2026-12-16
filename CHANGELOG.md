@@ -24,6 +24,62 @@
   `KeySignature::mode` with MusicXML's names. Before, every such key was read
   as C major. ABC export writes these modes back with their tonic (`K:EDor`).
 
+- Print parity: the v114 holdout cohort (24 inputs) passed gates 1-3: 88
+  pages against Verovio's 119, none over, with no clipping, text overlap,
+  wrong or omitted mark; gate 4 is still open.
+- Measured print starts a hairpin that begins on a note with a dynamic on
+  the same side after the dynamic, level with it ("pp <"), instead of under
+  the letters with the dynamic pushed below it (v113 print holdout).
+- Print parity: the v113 holdout cohort (24 inputs) failed gate 3: 95 pages
+  against Verovio's 119, none over, but a "pp" was pushed below its hairpin.
+- Measured print sets a styled mathematical letter or digit (U+1D400-U+1D7FF)
+  in directions and lyrics that no face has as its plain form: "𝒇" typed as a
+  dynamic prints as "f" (v112 print holdout).
+- Print parity: the v112 holdout cohort (24 inputs) failed: one chorus did not
+  render; the other 23 took 101 pages against Verovio's 127, none over.
+- Measured print accepts text and fallback fonts up to 32 MiB (was 16 MiB),
+  so CJK font collections such as WenQuanYi Zen Hei load (v111 print holdout).
+- Print parity: the v111 holdout cohort (24 inputs) failed: a simplified
+  Chinese song did not render with the frozen fonts; the other 23 took 48
+  pages against Verovio's 64, none over.
+- A dashed line continuing a word ("dim. - - -") follows the word when it is
+  set under the next staff of its instrument, on later systems too, instead of
+  staying between the staves (v110 print holdout).
+- Print parity: the v110 holdout cohort (24 inputs) failed gate 3: 73 pages
+  against Verovio's 95, none over, but a dashed "dim." line touched a stem.
+- Measured print draws a composer credit written over several lines line by
+  line; the line break no longer stops the score with a missing glyph.
+- A slur or span continuing through a system that leaves out other staves
+  keeps its own staff's height instead of floating in a gap that grew on
+  every layout pass (v109 print holdout).
+- Print parity: the v109 holdout cohort (24 inputs) failed: four inputs did
+  not render; the other 20 took 63 pages against Verovio's 93, none over.
+- MusicXML import keeps the spaces around an XML reference in creators,
+  rights, work and movement titles: "Benj Pasek &amp; Justin Paul" no longer
+  reads as "Benj Pasek&Justin Paul".
+- Print parity: the v108 holdout cohort (24 inputs) failed gate 1: 85 pages
+  against Verovio's 110, none over, but a lyricist credit lost the spaces
+  around "&" (v108 print holdout).
+- Print parity: the v107 holdout cohort (24 inputs) failed gate 1: 118 pages
+  against Verovio's 149, none over, but a choir-and-organ score drew the brace
+  of organ staves its choir-only systems left out. A brace or bracket now joins
+  only the staves a system keeps (v107 print holdout).
+- Measured print takes fallback text fonts:
+  `engrave_print_pages_with_fallback_fonts` sets each character the main font
+  lacks from the first fallback font that has it, such as a Japanese font for
+  Japanese titles, credits, lyrics and instrument names. The `print_mxl` and
+  `measured_print` examples read them from `ACORDE_PRINT_FALLBACK_FONTS`.
+- Print parity: the v106 holdout cohort (24 inputs) failed: three inputs did
+  not render. Two needed Japanese glyphs the text font lacks; in the third, a
+  seventeen-line text block over one bar and a text nudged seventy spaces down
+  made a system taller than the page. A text of more than six lines now runs
+  on across the system, and a measure text nudged more than eight spaces down keeps
+  its place by its staff (v106 print holdout).
+- Print parity: the v105 holdout cohort (24 inputs) failed gate 3: 79 pages
+  against Verovio's 100 and no input over Verovio's count, but an unbeamed
+  up-stem sixteenth's flag touched the rest after it. A flagged note now keeps
+  its flag clear of a rest in the next column (v105 print holdout).
+
 ## 3.3.0 - 2026-12-12
 
 - Guitar techniques in playback: `OrnamentArpeggioV2` (performance MIDI,
@@ -244,58 +300,6 @@
   written with `sign="no"` were printed with a "Ped.". Such a line now keeps
   its hidden sign through MusicXML import and export and is drawn as a bracket
   with a starting hook (v96 print holdout).
-- Measured print starts a hairpin that begins on a note with a dynamic on
-  the same side after the dynamic, level with it ("pp <"), instead of under
-  the letters with the dynamic pushed below it (v113 print holdout).
-- Print parity: the v113 holdout cohort (24 inputs) failed gate 3: 95 pages
-  against Verovio's 119, none over, but a "pp" was pushed below its hairpin.
-- Measured print sets a styled mathematical letter or digit (U+1D400-U+1D7FF)
-  in directions and lyrics that no face has as its plain form: "𝒇" typed as a
-  dynamic prints as "f" (v112 print holdout).
-- Print parity: the v112 holdout cohort (24 inputs) failed: one chorus did not
-  render; the other 23 took 101 pages against Verovio's 127, none over.
-- Measured print accepts text and fallback fonts up to 32 MiB (was 16 MiB),
-  so CJK font collections such as WenQuanYi Zen Hei load (v111 print holdout).
-- Print parity: the v111 holdout cohort (24 inputs) failed: a simplified
-  Chinese song did not render with the frozen fonts; the other 23 took 48
-  pages against Verovio's 64, none over.
-- A dashed line continuing a word ("dim. - - -") follows the word when it is
-  set under the next staff of its instrument, on later systems too, instead of
-  staying between the staves (v110 print holdout).
-- Print parity: the v110 holdout cohort (24 inputs) failed gate 3: 73 pages
-  against Verovio's 95, none over, but a dashed "dim." line touched a stem.
-- Measured print draws a composer credit written over several lines line by
-  line; the line break no longer stops the score with a missing glyph.
-- A slur or span continuing through a system that leaves out other staves
-  keeps its own staff's height instead of floating in a gap that grew on
-  every layout pass (v109 print holdout).
-- Print parity: the v109 holdout cohort (24 inputs) failed: four inputs did
-  not render; the other 20 took 63 pages against Verovio's 93, none over.
-- MusicXML import keeps the spaces around an XML reference in creators,
-  rights, work and movement titles: "Benj Pasek &amp; Justin Paul" no longer
-  reads as "Benj Pasek&Justin Paul".
-- Print parity: the v108 holdout cohort (24 inputs) failed gate 1: 85 pages
-  against Verovio's 110, none over, but a lyricist credit lost the spaces
-  around "&" (v108 print holdout).
-- Print parity: the v107 holdout cohort (24 inputs) failed gate 1: 118 pages
-  against Verovio's 149, none over, but a choir-and-organ score drew the brace
-  of organ staves its choir-only systems left out. A brace or bracket now joins
-  only the staves a system keeps (v107 print holdout).
-- Measured print takes fallback text fonts:
-  `engrave_print_pages_with_fallback_fonts` sets each character the main font
-  lacks from the first fallback font that has it, such as a Japanese font for
-  Japanese titles, credits, lyrics and instrument names. The `print_mxl` and
-  `measured_print` examples read them from `ACORDE_PRINT_FALLBACK_FONTS`.
-- Print parity: the v106 holdout cohort (24 inputs) failed: three inputs did
-  not render. Two needed Japanese glyphs the text font lacks; in the third, a
-  seventeen-line text block over one bar and a text nudged seventy spaces down
-  made a system taller than the page. A text of more than six lines now runs
-  on across the system, and a measure text nudged more than eight spaces down keeps
-  its place by its staff (v106 print holdout).
-- Print parity: the v105 holdout cohort (24 inputs) failed gate 3: 79 pages
-  against Verovio's 100 and no input over Verovio's count, but an unbeamed
-  up-stem sixteenth's flag touched the rest after it. A flagged note now keeps
-  its flag clear of a rest in the next column (v105 print holdout).
 - Print parity: the v104 holdout cohort (24 inputs) failed gate 1: 88 pages
   against Verovio's 122 and no input over Verovio's count, but a bar that
   repeats its tempo words beside one metronome mark printed the mark twice.

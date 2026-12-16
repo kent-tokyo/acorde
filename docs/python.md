@@ -18,7 +18,7 @@ print(acorde.__version__)
 ```
 
 The package version follows the Rust crates: each `acorde-py` release has the same version
-number as the acorde release it is built from. The first release on PyPI is the one after 3.3.0.
+number as the acorde release it is built from. The first release on PyPI is 3.3.1.
 
 ## Read, render and convert
 
