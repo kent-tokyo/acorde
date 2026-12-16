@@ -445,6 +445,11 @@ enum Commands {
         #[arg(long)]
         key: String,
     },
+    /// Realize a chord symbol (`Cmaj7`, `F#m7b5/E`, `G7add9`) as pitches, as music21's `ChordSymbol` does
+    RealizeChordSymbol {
+        /// Chord-symbol figure; music21 writes flats as `-` (`B-7`)
+        figure: String,
+    },
     /// Pitches of a scale (music21 `getPitches`), e.g. `scale melodic_minor A4 --direction desc`
     Scale {
         /// major, minor, dorian, ..., hypodorian, ..., harmonic_minor, melodic_minor, octatonic,
@@ -989,6 +994,7 @@ fn run(cli: &Cli) -> Result<(), String> {
         Commands::ReadRomantext { input, rntxt } => cmd_read_romantext(input, *rntxt),
         Commands::ReadDcmlHarmonies { input } => cmd_read_dcml_harmonies(input),
         Commands::RealizeRoman { figure, key } => cmd_realize_roman(figure, key),
+        Commands::RealizeChordSymbol { figure } => cmd_realize_chord_symbol(figure),
         Commands::Scale {
             kind,
             tonic,
@@ -1946,6 +1952,23 @@ fn cmd_read_dcml_harmonies(input: &Path) -> Result<(), String> {
         .collect();
     let json = serde_json::to_string_pretty(&rows)
         .map_err(|error| format!("DCML serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn cmd_realize_chord_symbol(figure: &str) -> Result<(), String> {
+    let chord = acorde_analysis::realize_chord_symbol(figure).map_err(|error| error.to_string())?;
+    let name = |p: &acorde_core::Pitch| format!("{}{}", acorde_analysis::pitch_name(p), p.octave);
+    let output = serde_json::json!({
+        "figure": figure,
+        "kind": chord.kind,
+        "root": name(&chord.root),
+        "bass": name(&chord.bass),
+        "pitches": chord.pitch_names(),
+        "modifications": chord.modifications,
+    });
+    let json = serde_json::to_string_pretty(&output)
+        .map_err(|error| format!("chord symbol serialization failed: {error}"))?;
     println!("{json}");
     Ok(())
 }

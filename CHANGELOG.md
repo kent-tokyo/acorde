@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Analysis: chord-symbol figures realize as pitches, as music21's
+  `harmony.ChordSymbol(figure)` realizes them. `realize_chord_symbol` reads
+  `Cmaj7`, `F#m7b5/E`, `B-13#11`, `G7 add 9 omit 3` and gives the pitches in
+  music21's order and octaves, the root, bass, chord kind and step
+  modifications; CLI `acorde realize-chord-symbol FIGURE`. It agrees with
+  music21 10.5.2 on 16,337 figures in the committed test (every root
+  spelling with every abbreviation, slash basses, figured alterations,
+  `add`/`omit`/`alter` steps, and the 3,000 figures music21 refuses), and on
+  a further 70,000 random figures checked once.
+
 - Python bindings: new `crates/python` (PyO3 + maturin), published on PyPI as
   `acorde-py` (`import acorde`). `acorde.load`/`acorde.save` choose the format
   from the file extension; `Score.from_*`/`to_*` read and write MusicXML/MXL,
