@@ -432,6 +432,46 @@ enum Commands {
         #[arg(long)]
         rntxt: bool,
     },
+    /// Search one staff's notes and rests for a run of names and durations, as music21's `search.base` does
+    SearchMelody {
+        input: PathBuf,
+        /// Space-separated items: `C#:1.5` (name and quarter length), `C#:*` (any length), `rest:1`, `*` (anything)
+        #[arg(long, default_value = "")]
+        pattern: String,
+        /// Match durations only (music21 `rhythmicSearch`)
+        #[arg(long, conflicts_with = "names")]
+        rhythm: bool,
+        /// Match names only (music21 `noteNameSearch`)
+        #[arg(long)]
+        names: bool,
+        #[arg(long, default_value_t = 0)]
+        part: usize,
+        #[arg(long, default_value_t = 0)]
+        staff: usize,
+        /// Also print music21's string encodings of the staff (as code points)
+        #[arg(long)]
+        encodings: bool,
+    },
+    /// Group the bars of one staff by rhythm, most common first (music21 `mostCommonMeasureRhythms`)
+    MostCommonRhythms {
+        input: PathBuf,
+        #[arg(long, default_value_t = 0)]
+        part: usize,
+        #[arg(long, default_value_t = 0)]
+        staff: usize,
+    },
+    /// Rank scores by melodic similarity to a query (music21 `approximateNoteSearch`), using one staff of each
+    SimilarMelodies {
+        query: PathBuf,
+        candidates: Vec<PathBuf>,
+        /// notes, no-rhythm, only-rhythm or weighted
+        #[arg(long, default_value = "notes")]
+        method: String,
+        #[arg(long, default_value_t = 0)]
+        part: usize,
+        #[arg(long, default_value_t = 0)]
+        staff: usize,
+    },
     /// Read a DCML harmony table (`harmonies/*.tsv`, standard v2) as Roman numerals, as music21's `TsvHandler` does, and print its rows as JSON
     ReadDcmlHarmonies {
         /// DCML harmony table (tab-separated, with a header row)
@@ -993,6 +1033,25 @@ fn run(cli: &Cli) -> Result<(), String> {
         Commands::AnalyzeMelody { input } => cmd_analyze_melody(input),
         Commands::ReadRomantext { input, rntxt } => cmd_read_romantext(input, *rntxt),
         Commands::ReadDcmlHarmonies { input } => cmd_read_dcml_harmonies(input),
+        Commands::SearchMelody {
+            input,
+            pattern,
+            rhythm,
+            names,
+            part,
+            staff,
+            encodings,
+        } => cmd_search_melody(input, pattern, *rhythm, *names, *part, *staff, *encodings),
+        Commands::MostCommonRhythms { input, part, staff } => {
+            cmd_most_common_rhythms(input, *part, *staff)
+        }
+        Commands::SimilarMelodies {
+            query,
+            candidates,
+            method,
+            part,
+            staff,
+        } => cmd_similar_melodies(query, candidates, method, *part, *staff),
         Commands::RealizeRoman { figure, key } => cmd_realize_roman(figure, key),
         Commands::RealizeChordSymbol { figure } => cmd_realize_chord_symbol(figure),
         Commands::Scale {
@@ -1917,6 +1976,145 @@ fn cmd_read_romantext(input: &Path, rntxt: bool) -> Result<(), String> {
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("RomanText serialization failed: {error}"))?;
     println!("{json}");
+    Ok(())
+}
+
+fn parse_search_pattern(text: &str) -> Result<Vec<acorde_analysis::SearchItem>, String> {
+    text.split_whitespace()
+        .map(|token| {
+            if token == "*" {
+                return Ok(acorde_analysis::SearchItem::new(None, None));
+            }
+            let (name, length) = token.split_once(':').unwrap_or((token, "*"));
+            let length = if length == "*" {
+                None
+            } else {
+                Some(match length.split_once('/') {
+                    Some((n, d)) => {
+                        let n: f64 = n.parse().map_err(|_| format!("invalid length {length}"))?;
+                        let d: f64 = d.parse().map_err(|_| format!("invalid length {length}"))?;
+                        n / d
+                    }
+                    None => length
+                        .parse()
+                        .map_err(|_| format!("invalid length {length}"))?,
+                })
+            };
+            let name = (name != "*").then_some(name);
+            Ok(acorde_analysis::SearchItem::new(name, length))
+        })
+        .collect()
+}
+
+fn code_points(text: &str) -> Vec<u32> {
+    text.chars().map(|c| c as u32).collect()
+}
+
+fn cmd_search_melody(
+    input: &Path,
+    pattern: &str,
+    rhythm: bool,
+    names: bool,
+    part: usize,
+    staff: usize,
+    encodings: bool,
+) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let events = acorde_analysis::staff_search_events(&score, part, staff);
+    let items = parse_search_pattern(pattern)?;
+    let found = if items.is_empty() {
+        Vec::new()
+    } else if rhythm {
+        acorde_analysis::rhythmic_search(&events, &items)
+    } else if names {
+        acorde_analysis::note_name_search(&events, &items)
+    } else {
+        acorde_analysis::note_name_rhythmic_search(&events, &items)
+    };
+    let matches: Vec<serde_json::Value> = found
+        .iter()
+        .map(|&start| {
+            serde_json::json!({
+                "start": start,
+                "measure": events[start].measure,
+                "address": events[start].address,
+            })
+        })
+        .collect();
+    let mut output = serde_json::json!({ "events": events.len(), "matches": matches });
+    if encodings {
+        output["encodings"] = serde_json::json!({
+            "notes": code_points(&acorde_analysis::translate_stream_to_string(&events)),
+            "no_rhythm": code_points(&acorde_analysis::translate_stream_to_string_no_rhythm(&events)),
+            "only_rhythm": code_points(&acorde_analysis::translate_stream_to_string_only_rhythm(&events)),
+            "diatonic": acorde_analysis::translate_diatonic_stream_to_string(&events),
+            "intervals_and_speed": code_points(&acorde_analysis::translate_intervals_and_speed(&events)),
+        });
+    }
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&output).map_err(|e| e.to_string())?
+    );
+    Ok(())
+}
+
+fn cmd_most_common_rhythms(input: &Path, part: usize, staff: usize) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let rhythms = acorde_analysis::most_common_measure_rhythms(&score, part, staff);
+    let rows: Vec<serde_json::Value> = rhythms
+        .iter()
+        .map(|r| {
+            serde_json::json!({
+                "count": r.count,
+                "rhythm": code_points(&r.rhythm_string),
+                "measures": r.measures,
+            })
+        })
+        .collect();
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?
+    );
+    Ok(())
+}
+
+fn cmd_similar_melodies(
+    query: &Path,
+    candidates: &[PathBuf],
+    method: &str,
+    part: usize,
+    staff: usize,
+) -> Result<(), String> {
+    let method = match method {
+        "notes" => acorde_analysis::ApproximateSearch::Notes,
+        "no-rhythm" => acorde_analysis::ApproximateSearch::NoRhythm,
+        "only-rhythm" => acorde_analysis::ApproximateSearch::OnlyRhythm,
+        "weighted" => acorde_analysis::ApproximateSearch::Weighted,
+        other => return Err(format!("unknown method {other}")),
+    };
+    let events = |path: &Path| -> Result<Vec<acorde_analysis::SearchEvent>, String> {
+        Ok(acorde_analysis::staff_search_events(
+            &parse_score(path)?,
+            part,
+            staff,
+        ))
+    };
+    let query_events = events(query)?;
+    let candidate_events = candidates
+        .iter()
+        .map(|path| events(path))
+        .collect::<Result<Vec<_>, _>>()?;
+    let ranked = acorde_analysis::approximate_note_search(&query_events, &candidate_events, method);
+    let rows: Vec<serde_json::Value> = ranked
+        .iter()
+        .map(|&(index, ratio)| {
+            serde_json::json!({ "file": candidates[index].display().to_string(), "match_probability": ratio })
+        })
+        .collect();
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?
+    );
     Ok(())
 }
 

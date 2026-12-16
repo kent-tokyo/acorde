@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- Analysis: melodic and rhythmic search, as music21's `search.base`.
+  `rhythmic_search`, `note_name_search` and `note_name_rhythmic_search` find
+  runs of durations and note names (with wildcards) in a staff's notes and
+  rests (`staff_search_events`); `approximate_note_search` ranks melodies by
+  similarity through a port of Python's `difflib.SequenceMatcher` on
+  music21's encodings (`translate_stream_to_string` and its no-rhythm,
+  only-rhythm, diatonic and interval-and-speed forms);
+  `most_common_measure_rhythms` groups bars by rhythm. CLI `acorde
+  search-melody`, `acorde most-common-rhythms`, `acorde similar-melodies`.
+  On 60 Bach chorales every part's encodings and bar rhythms agree with
+  music21 10.5.2 (266 / 266) and so do all four similarity rankings; the
+  test checks 1,500 generated cases, similarity ratios to the last bit.
+
 - Analysis: chord-symbol figures realize as pitches, as music21's
   `harmony.ChordSymbol(figure)` realizes them. `realize_chord_symbol` reads
   `Cmaj7`, `F#m7b5/E`, `B-13#11`, `G7 add 9 omit 3` and gives the pitches in
