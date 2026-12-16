@@ -14,6 +14,11 @@
   On 60 Bach chorales every part's encodings and bar rhythms agree with
   music21 10.5.2 (266 / 266) and so do all four similarity rankings; the
   test checks 1,500 generated cases, similarity ratios to the last bit.
+  Also music21's counters: `pitch_attribute_count` (`pitchAttributeCount`
+  by name, name with octave, step, octave, pitch class or MIDI) and
+  `quarter_length_count` (`attributeCount(..., 'quarterLength')`); CLI
+  `acorde count-pitches`, `acorde count-lengths`. 626 / 626 counts agree on
+  the same chorales.
 
 - Analysis: chord-symbol figures realize as pitches, as music21's
   `harmony.ChordSymbol(figure)` realizes them. `realize_chord_symbol` reads

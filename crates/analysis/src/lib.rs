@@ -68,6 +68,8 @@ pub use chord_symbol_realize::{
     ChordStepAction, ChordStepModification, ChordSymbolParseError, RealizedChordSymbol,
     realize_chord_symbol,
 };
+mod counts;
+pub use counts::{PitchAttribute, pitch_attribute_count, quarter_length_count};
 mod search;
 pub use search::{
     ApproximateSearch, MeasureRhythm, SearchEvent, SearchEventKind, SearchItem, SearchTie,

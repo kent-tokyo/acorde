@@ -452,6 +452,21 @@ enum Commands {
         #[arg(long)]
         encodings: bool,
     },
+    /// Count the score's pitches by an attribute, most common first (music21 `pitchAttributeCount`)
+    CountPitches {
+        input: PathBuf,
+        /// name, name-with-octave, step, octave, pitch-class or midi
+        #[arg(long, default_value = "name")]
+        attribute: String,
+    },
+    /// Count one staff's notes and rests by quarter length, most common first (music21 `attributeCount`)
+    CountLengths {
+        input: PathBuf,
+        #[arg(long, default_value_t = 0)]
+        part: usize,
+        #[arg(long, default_value_t = 0)]
+        staff: usize,
+    },
     /// Group the bars of one staff by rhythm, most common first (music21 `mostCommonMeasureRhythms`)
     MostCommonRhythms {
         input: PathBuf,
@@ -1042,6 +1057,8 @@ fn run(cli: &Cli) -> Result<(), String> {
             staff,
             encodings,
         } => cmd_search_melody(input, pattern, *rhythm, *names, *part, *staff, *encodings),
+        Commands::CountPitches { input, attribute } => cmd_count_pitches(input, attribute),
+        Commands::CountLengths { input, part, staff } => cmd_count_lengths(input, *part, *staff),
         Commands::MostCommonRhythms { input, part, staff } => {
             cmd_most_common_rhythms(input, *part, *staff)
         }
@@ -2054,6 +2071,36 @@ fn cmd_search_melody(
     println!(
         "{}",
         serde_json::to_string_pretty(&output).map_err(|e| e.to_string())?
+    );
+    Ok(())
+}
+
+fn cmd_count_pitches(input: &Path, attribute: &str) -> Result<(), String> {
+    use acorde_analysis::PitchAttribute;
+    let attribute = match attribute {
+        "name" => PitchAttribute::Name,
+        "name-with-octave" => PitchAttribute::NameWithOctave,
+        "step" => PitchAttribute::Step,
+        "octave" => PitchAttribute::Octave,
+        "pitch-class" => PitchAttribute::PitchClass,
+        "midi" => PitchAttribute::Midi,
+        other => return Err(format!("unknown pitch attribute {other}")),
+    };
+    let score = parse_score(input)?;
+    let counts = acorde_analysis::pitch_attribute_count(&score, attribute);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&counts).map_err(|e| e.to_string())?
+    );
+    Ok(())
+}
+
+fn cmd_count_lengths(input: &Path, part: usize, staff: usize) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let counts = acorde_analysis::quarter_length_count(&score, part, staff);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&counts).map_err(|e| e.to_string())?
     );
     Ok(())
 }
@@ -4563,8 +4610,36 @@ mod tests {
             ],
             vec!["analyze-selection", kern, "--chordify", "--measures", "1"],
             vec!["analyze-local-keys", kern, "--method", "path"],
+            vec!["realize-chord-symbol", "F#m7b5/E"],
+            vec!["search-melody", kern, "--pattern", "* *:1", "--encodings"],
+            vec![
+                "search-melody",
+                kern,
+                "--pattern",
+                "C:1 rest:1/2",
+                "--rhythm",
+            ],
+            vec!["search-melody", kern, "--pattern", "*", "--names"],
+            vec!["most-common-rhythms", kern],
+            vec!["count-lengths", kern],
+            vec!["count-pitches", kern, "--attribute", "name-with-octave"],
+            vec!["count-pitches", kern, "--attribute", "step"],
+            vec!["count-pitches", kern, "--attribute", "octave"],
+            vec!["count-pitches", kern, "--attribute", "pitch-class"],
+            vec!["count-pitches", kern, "--attribute", "midi"],
+            vec!["similar-melodies", kern, kern, pae, "--method", "weighted"],
+            vec!["similar-melodies", kern, pae, "--method", "no-rhythm"],
+            vec!["similar-melodies", kern, pae, "--method", "only-rhythm"],
         ] {
             invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        }
+        for args in [
+            vec!["realize-chord-symbol", "Bb"],
+            vec!["count-pitches", kern, "--attribute", "colour"],
+            vec!["similar-melodies", kern, pae, "--method", "fuzzy"],
+            vec!["search-melody", kern, "--pattern", "C:x"],
+        ] {
+            assert!(invoke(&args).is_err(), "{args:?}");
         }
         assert!(
             invoke(&[
