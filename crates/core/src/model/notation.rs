@@ -174,7 +174,7 @@ impl Clef {
 pub struct KeySignature {
     /// -7 (7 flats) to +7 (7 sharps), 0 = C major / A minor.
     pub fifths: i8,
-    /// "major" or "minor"
+    /// "major", "minor", or another mode as MusicXML names it ("dorian", "mixolydian", ...).
     pub mode: String,
 }
 
