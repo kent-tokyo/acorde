@@ -86,9 +86,10 @@ The active [print parity protocol](docs/engraving-parity.md) records the user's
 print-size source and output review ([#390](https://github.com/kent-tokyo/acorde/issues/390)).
 Record readability, spacing, typography, collisions, paper use and missing/wrong
 marks per score and page. This replaces the earlier two-human-reviewer requirement
-for this task; it is not independent review evidence. All four gates remain pending.
-The first reserved cohort failed and is now development data; a disjoint frozen
-cohort is required before a broader parity claim. Page count alone is not a quality score.
+for this task; it is not independent review evidence. The frozen v114 cohort
+(2026-12-12) passed gates 1-3; every earlier cohort run failed and became development
+data; gate 4 (native/WASM agreement, macOS/Linux/Windows tests, performance and
+memory) remains open before a broader parity claim. Page count alone is not a quality score.
 
 ### 2. Playback and audio: alphaTab 1.9.0
 
