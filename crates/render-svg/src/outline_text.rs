@@ -176,6 +176,8 @@ pub(crate) fn outline_page_text(
     if output.len() > 16 * 1024 * 1024 {
         return Err(OutlineTextError::PageTooLarge);
     }
+    // Outlined pages are kept for the whole engraving and returned; drop the growth slack.
+    output.shrink_to_fit();
     Ok(output)
 }
 

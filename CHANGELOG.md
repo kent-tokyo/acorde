@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Faster measured print with less memory, with the same output: over 27 real
+  scores (OpenScore, DCMLab and PDMX inputs from the print holdouts) the measured
+  print (`engrave_print_pages`) takes 3.7 times less time in total (the longest,
+  76 pages, from 98 s to 16 s) and its extra peak memory falls by about a fifth,
+  and screen SVG renders 1.9 times faster; every page and SVG is byte-identical
+  to 3.3.0. Slur placement looks up only the notes of the measures and system it
+  spans instead of every placed note, row measurement no longer copies the whole
+  score per system, print layout no longer copies the score for a full-score
+  layout, and print pages are cut from the notation without building the render
+  metadata they discard.
 - Analysis: melodic and rhythmic search, as music21's `search.base`.
   `rhythmic_search`, `note_name_search` and `note_name_rhythmic_search` find
   runs of durations and note names (with wildcards) in a staff's notes and
