@@ -3,10 +3,14 @@
 This page summarizes how Acorde's print output is compared with Verovio and which gates remain
 open. The [full protocol and dated evidence](engraving-parity-history.md) keep the exact inputs,
 hashes, commands, and per-score results. The [roadmap](../ROADMAP.md#1-engraving-and-print-verovio-641)
-tracks current priorities. These development observations do not establish general parity with
-Verovio.
+tracks current priorities.
 
 ## Current status
+
+With the v114 cohort the print output met all four gates for the first time, and on 2026-12-17 the
+maintainer recorded the engraving goal (print output beyond Verovio 6.4.1 under these gates) as met. Rendering speed
+and memory, where Verovio still leads (see gate 4 below), are tracked as separate work. The claim rests on one frozen
+cohort of 24 inputs and these gates; it is not a measure of human preference.
 
 The v114 cohort (24 inputs: 6 piano, 6 vocal, 6 chamber, 6 part; 2026-12-12) is the first frozen cohort to pass
 gates 1-3. It was run once: all 24 inputs rendered in 88 pages against Verovio 6.4.1's 119, none took more pages than
