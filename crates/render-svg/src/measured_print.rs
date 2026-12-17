@@ -468,6 +468,7 @@ fn engrave_print_pages_with(
     const MAX_CACHED_ROWS: usize = 4096;
     const MAX_CACHED_BYTES: usize = 2 * 1024 * 1024;
     let mut cached_bytes = 0_usize;
+    let row_source = crate::render::RowGeometrySource::new(render_score);
     for _ in 0..=measurements.measures.len() {
         let mut breaking_measurements = measurements.clone();
         if let Some(first_header) = breaking_measurements.headers_mm.first_mut() {
@@ -498,7 +499,7 @@ fn engrave_print_pages_with(
                 if let Some(cached) = geometry_cache.get(&row.measure_indices) {
                     return Ok(cached.clone());
                 }
-                let measured = crate::render::measured_row_geometry(render_score, row)?;
+                let measured = row_source.geometry(row)?;
                 let bytes = std::mem::size_of::<crate::render::MeasuredRowGeometry>()
                     .saturating_add(
                         row.measure_indices

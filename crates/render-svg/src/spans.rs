@@ -10,7 +10,7 @@ use acorde_layout::{
 
 use crate::SVG_ANNOTATION_COLLISION_GAP_PX;
 use crate::collision::CollisionOwner;
-use crate::render::{NoteKey, NotePoint};
+use crate::render::{NotePointMap, NoteTipMap};
 
 /// Conventional single-voice slurs sit opposite stems. For a lower voice,
 /// keep the slur below the staff to distinguish it from the upper voice;
@@ -19,7 +19,7 @@ use crate::render::{NoteKey, NotePoint};
 pub(crate) fn slur_above(
     score: &Score,
     layout: &LayoutResult,
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePointMap,
     start: &NoteAddr,
     end: &NoteAddr,
     up1: bool,
@@ -244,8 +244,8 @@ pub(crate) fn hairpin_baseline(
     score: &Score,
     layout: &LayoutResult,
     span_index: usize,
-    points: &HashMap<NoteKey, NotePoint>,
-    beam_tips: &HashMap<NoteKey, f32>,
+    points: &NotePointMap,
+    beam_tips: &NoteTipMap,
     staff_bottoms: &HashMap<(usize, usize, usize), f32>,
     start: &NoteAddr,
     row: usize,
@@ -274,8 +274,8 @@ pub(crate) fn hairpin_baseline(
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn ink_clear_baseline(
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
-    beam_tips: &HashMap<NoteKey, f32>,
+    points: &NotePointMap,
+    beam_tips: &NoteTipMap,
     staff_bottoms: &HashMap<(usize, usize, usize), f32>,
     start: &NoteAddr,
     row: usize,
@@ -395,8 +395,8 @@ pub(crate) fn ink_clear_baseline(
 pub(crate) fn resolve_lane_offsets(
     score: &Score,
     layout: &LayoutResult,
-    points: &HashMap<NoteKey, NotePoint>,
-    beam_tips: &HashMap<NoteKey, f32>,
+    points: &NotePointMap,
+    beam_tips: &NoteTipMap,
     staff_bottoms: &HashMap<(usize, usize, usize), f32>,
     measure_lefts: &HashMap<(usize, usize), f32>,
     row_edges: &[(f32, f32)],
@@ -579,8 +579,8 @@ pub(crate) fn is_labelled_span(span: &SpanMark) -> bool {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn labelled_span_anchor(
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
-    beam_tips: &HashMap<NoteKey, f32>,
+    points: &NotePointMap,
+    beam_tips: &NoteTipMap,
     staff_bottoms: &HashMap<(usize, usize, usize), f32>,
     span: &SpanMark,
     row: usize,

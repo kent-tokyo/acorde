@@ -2765,12 +2765,14 @@ fn build_page_layout(
     }
 }
 
+/// The score a print layout is computed from: the score itself, or a copy holding only
+/// the extracted part.
 fn score_for_part_layout(
     score: &Score,
     policy: PartLayoutPolicy,
-) -> Result<Score, PrintLayoutError> {
+) -> Result<std::borrow::Cow<'_, Score>, PrintLayoutError> {
     let PartLayoutPolicy::ExtractedPart { part_index } = policy else {
-        return Ok(score.clone());
+        return Ok(std::borrow::Cow::Borrowed(score));
     };
     let Some(part) = score.parts.get(part_index) else {
         return Err(PrintLayoutError::InvalidPartIndex);
@@ -2778,7 +2780,7 @@ fn score_for_part_layout(
     let mut selected = score.clone();
     selected.parts = vec![part.clone()];
     selected.part_groups.clear();
-    Ok(selected)
+    Ok(std::borrow::Cow::Owned(selected))
 }
 
 fn validate_publication_sections(

@@ -9384,3 +9384,201 @@ fn a_wedge_starting_on_a_dynamic_follows_it_on_its_line() {
         "wedge at {y} is not level with the dynamic {dynamic_top}..{dynamic_bottom}"
     );
 }
+
+#[test]
+fn dashed_word_passes_beyond_the_tuplet_brackets_in_its_gap() {
+    // Villa-Lobos, Bachianas Brasileiras no. 4, Prelude bar 34 (v114 print holdout): a divisi
+    // violin's "cresc. - - -" under its upper staff stood level with that staff's triplet
+    // bracket, so the bracket read as part of the line, and once past it the line met the
+    // lower staff's bracket over its triplet. The word and its line go beyond both.
+    let triplet = |staff: u8, steps: [(&str, u8); 3], stem: &str, placement: &str| {
+        let note = |(step, octave): (&str, u8), kind: &str| {
+            format!(
+                r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>2</duration><voice>{staff}</voice><type>quarter</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><stem>{stem}</stem><staff>{staff}</staff>{kind}</note>"#
+            )
+        };
+        format!(
+            "{}{}{}",
+            note(
+                steps[0],
+                &format!(
+                    r#"<notations><tuplet type="start" bracket="yes" placement="{placement}"/></notations>"#
+                )
+            ),
+            note(steps[1], ""),
+            note(steps[2], r#"<notations><tuplet type="stop"/></notations>"#),
+        )
+    };
+    let half = |staff: u8, step: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>6</duration><voice>{staff}</voice><type>half</type><stem>up</stem><staff>{staff}</staff></note>"#
+        )
+    };
+    let whole = |staff: u8, step: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>18</duration><voice>{staff}</voice><type>whole</type><dot/><staff>{staff}</staff></note>"#
+        )
+    };
+    let bar = |number: u8, start: &str, stop: &str, upper: &str, lower: &str| {
+        format!(
+            r#"<measure number="{number}">{start}{upper}{stop}<backup><duration>18</duration></backup>{lower}</measure>"#
+        )
+    };
+    let attributes = r#"<attributes><divisions>3</divisions><time><beats>6</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>G</sign><line>2</line></clef></attributes>"#;
+    let start = r#"<direction placement="below"><direction-type><words font-style="italic">cresc.</words></direction-type><direction-type><dashes type="start" number="1"/></direction-type><staff>1</staff></direction>"#;
+    let stop = r#"<direction placement="below"><direction-type><dashes type="stop" number="1"/></direction-type><staff>1</staff></direction>"#;
+    let upper = format!(
+        "{start}{}{}{}",
+        half(1, "B"),
+        half(1, "B"),
+        triplet(1, [("B", 4), ("D", 5), ("F", 5)], "down", "below")
+    );
+    let lower = format!(
+        "{}{}{}",
+        half(2, "G"),
+        half(2, "G"),
+        triplet(2, [("G", 4), ("B", 4), ("D", 5)], "down", "above")
+    );
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Violin I</part-name></score-part></part-list><part id="P1">{}{}{}</part></score-partwise>"#,
+        bar(1, attributes, "", &whole(1, "B"), &whole(2, "G")),
+        bar(2, "", "", &upper, &lower),
+        bar(3, "", stop, &whole(1, "B"), &whole(2, "G")),
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let attr = |node: roxmltree::Node<'_, '_>, name: &str| {
+        node.attribute(name).unwrap().parse::<f32>().unwrap()
+    };
+    let lines: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-dashes"))
+        .map(|line| {
+            (
+                attr(line, "x1"),
+                attr(line, "x2"),
+                attr(line, "y1") + translated_y(line),
+            )
+        })
+        .collect();
+    let brackets: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("data-print-tuplet") == Some("true"))
+        .map(|mark| {
+            let dy = translated_y(mark);
+            (
+                attr(mark, "data-print-left"),
+                attr(mark, "data-print-right"),
+                attr(mark, "data-print-top") + dy,
+                attr(mark, "data-print-bottom") + dy,
+            )
+        })
+        .collect();
+    assert!(!lines.is_empty(), "the dashes are not drawn");
+    assert!(
+        brackets.len() >= 2,
+        "tuplet brackets not found: {brackets:?}"
+    );
+    let first_bracket = brackets.iter().map(|b| b.0).fold(f32::INFINITY, f32::min);
+    assert!(
+        lines.iter().any(|&(x1, ..)| x1 < first_bracket),
+        "the line does not run on from its word: {lines:?} {brackets:?}"
+    );
+    for &(x1, x2, y) in &lines {
+        for &(left, right, top, bottom) in &brackets {
+            assert!(
+                !(right > x1 && left < x2 && y > top - 1.0 && y < bottom + 1.0),
+                "a dash line at {y} meets a tuplet bracket {top}..{bottom}: {lines:?} {brackets:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn wedge_over_a_rising_arpeggio_clears_its_slur() {
+    // Grieg, Lyric Pieces op. 38 no. 3, bar 11 (v114 print holdout): a diminuendo over the
+    // bass staff of a piano, above a bass arpeggio rising to a high ledger note under a
+    // slur, was held at the notes' height while the slur's arch rose past them, so the
+    // slur crossed the wedge's end. The wedge clears the slur.
+    let steps = [
+        ("E", 2),
+        ("B", 2),
+        ("E", 3),
+        ("G", 3),
+        ("B", 3),
+        ("E", 4),
+        ("G", 4),
+        ("B", 4),
+    ];
+    let mut bass = String::new();
+    for (index, (step, octave)) in steps.iter().enumerate() {
+        if index == 0 {
+            bass.push_str(r#"<direction placement="above"><direction-type><wedge type="diminuendo" number="1"/></direction-type><staff>2</staff></direction>"#);
+        }
+        let beam = match index % 4 {
+            0 => "begin",
+            3 => "end",
+            _ => "continue",
+        };
+        let slur = match index {
+            0 => r#"<notations><slur type="start" number="1"/></notations>"#,
+            7 => r#"<notations><slur type="stop" number="1"/></notations>"#,
+            _ => "",
+        };
+        bass.push_str(&format!(
+            r#"<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>1</duration><voice>5</voice><type>eighth</type><stem>down</stem><staff>2</staff><beam number="1">{beam}</beam>{slur}</note>"#
+        ));
+        if index == 7 {
+            bass.push_str(r#"<direction placement="above"><direction-type><wedge type="stop" number="1"/></direction-type><staff>2</staff></direction>"#);
+        }
+    }
+    let xml = format!(
+        r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><rest measure="yes"/><duration>8</duration><voice>1</voice><staff>1</staff></note><backup><duration>8</duration></backup>{bass}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let numbers = |node: roxmltree::Node, attribute: &str| -> Vec<f32> {
+        node.attribute(attribute)
+            .unwrap()
+            .split(|c: char| c == ',' || c.is_whitespace())
+            .filter_map(|value| value.parse::<f32>().ok())
+            .collect()
+    };
+    let hairpin = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-hairpin"))
+        .expect("the wedge is drawn");
+    let dy = translated_y(hairpin);
+    let wedge = numbers(hairpin, "d");
+    let (left, right) = (wedge[0].min(wedge[2]), wedge[0].max(wedge[2]));
+    let wedge_bottom = wedge
+        .chunks(2)
+        .map(|p| p[1] + dy)
+        .fold(f32::NEG_INFINITY, f32::max);
+    let slur = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-slur"))
+        .expect("the slur is drawn");
+    let sy = translated_y(slur);
+    let p = numbers(slur, "d");
+    let slur_top_under_wedge = (0..=64)
+        .map(|i| i as f32 / 64.0)
+        .map(|t| {
+            let x = (1.0 - t).powi(2) * p[0] + 2.0 * t * (1.0 - t) * p[2] + t * t * p[4];
+            let y = (1.0 - t).powi(2) * p[1] + 2.0 * t * (1.0 - t) * p[3] + t * t * p[5];
+            (x, y + sy)
+        })
+        .filter(|&(x, _)| x > left && x < right)
+        .map(|(_, y)| y)
+        .fold(f32::INFINITY, f32::min);
+    assert!(
+        slur_top_under_wedge.is_finite(),
+        "the slur passes under the wedge"
+    );
+    assert!(
+        wedge_bottom < slur_top_under_wedge,
+        "the wedge (bottom {wedge_bottom}) crosses the slur (top {slur_top_under_wedge})"
+    );
+}

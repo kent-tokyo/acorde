@@ -1,6 +1,6 @@
 //! Verse-aware lyric hyphens and melisma lines after measured note placement.
 use crate::glyphs::f;
-use crate::render::{NoteKey, NotePoint};
+use crate::render::{NoteKey, NotePoint, NotePointMap};
 use acorde_core::{Lyric, Note, Score};
 use acorde_layout::GlyphPlacement;
 use std::{
@@ -68,7 +68,7 @@ struct Event<'a> {
 pub(crate) fn render(
     body: &mut String,
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePointMap,
     placements: &[GlyphPlacement],
     extents: &[(f32, f32)],
     baselines: &HashMap<(usize, usize, usize), f32>,

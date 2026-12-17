@@ -287,11 +287,12 @@ pub(crate) fn render_print_page_svgs_with_geometry(
         }
         Some(geometry.to_vec())
     } else if render::measured_print_active() {
+        let source = render::RowGeometrySource::new(score);
         Some(
             score_layout
                 .rows
                 .iter()
-                .map(|row| render::measured_row_geometry(score, row))
+                .map(|row| source.geometry(row))
                 .collect::<Result<Vec<_>, _>>()?,
         )
     } else {
@@ -314,7 +315,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
         }
     }
     let mut pass = 0;
-    let (full_svg, staff_offsets, row_tops_px, space_px) = loop {
+    let (body, staff_offsets, row_tops_px, space_px) = loop {
         let (top_u, system_u, bottom_u) =
             render::print_row_metrics(score, &score_layout, &staff_gaps)?;
         let required_u = top_u + system_u + bottom_u;
@@ -420,7 +421,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             row_lyric_baselines_u: row_lyric_baselines.as_deref(),
         };
         let mut needed = staff_gaps.clone();
-        let (full_svg, _) = render::build_svg_with_metadata_placement(
+        let body = render::build_print_svg_body(
             score,
             &score_layout,
             &config,
@@ -436,7 +437,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             .zip(&staff_gaps)
             .all(|(need, gap)| need - gap <= 0.01)
         {
-            break (full_svg, staff_offsets, row_tops_px, space_px);
+            break (body, staff_offsets, row_tops_px, space_px);
         }
         if pass >= 3 {
             return Err(RenderError::InvalidOptions {
@@ -447,19 +448,33 @@ pub(crate) fn render_print_page_svgs_with_geometry(
         staff_gaps = needed;
         pass += 1;
     };
-    const BODY_PREFIX: &str = "<g class=\"acorde-score\">";
-    let body = full_svg
-        .split_once(BODY_PREFIX)
-        .and_then(|(_, remainder)| remainder.strip_suffix("</g></svg>"))
-        .ok_or(PrintRenderError::InternalSvg)?;
+    let body = body.as_str();
+    // A fragment owned by a system row goes to that row's page; any other fragment
+    // goes to each page its vertical extent reaches. Both are read once per fragment.
+    let fragment_row = |fragment: &str| {
+        fragment
+            .split('>')
+            .next()
+            .and_then(|tag| tag.split_once(" data-row=\""))
+            .and_then(|(_, tail)| tail.split('"').next())
+            .and_then(|v| v.parse::<usize>().ok())
+    };
     let fragments = top_level_fragments(body)
         .map(|fragments| {
             fragments
                 .into_iter()
-                .map(|fragment| (fragment, fragment_y_extent(fragment)))
+                .map(|fragment| {
+                    let owned_row = fragment_row(fragment);
+                    let extent = if owned_row.is_none() {
+                        fragment_y_extent(fragment)
+                    } else {
+                        None
+                    };
+                    (fragment, owned_row, extent)
+                })
                 .collect::<Vec<_>>()
         })
-        .unwrap_or_else(|| vec![(body, None)]);
+        .unwrap_or_else(|| vec![(body, fragment_row(body), None)]);
     let mut pages = Vec::with_capacity(layout.pages.len());
     for (page, offset) in layout.pages.iter().zip(offsets) {
         let has_movement_title = !page.publication.movement_title.trim().is_empty()
@@ -514,13 +529,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
         // Each page carries only the notation that reaches it, not every other page's
         // content hidden outside its viewBox.
         let (page_top, page_bottom) = (offset * PX_PER_MM, (offset + page.height_mm) * PX_PER_MM);
-        for (fragment, extent) in &fragments {
-            let owned_row = fragment
-                .split('>')
-                .next()
-                .and_then(|tag| tag.split_once(" data-row=\""))
-                .and_then(|(_, tail)| tail.split('"').next())
-                .and_then(|v| v.parse::<usize>().ok());
+        for (fragment, owned_row, extent) in &fragments {
             if owned_row.map_or_else(
                 || extent.is_none_or(|(top, bottom)| bottom >= page_top && top <= page_bottom),
                 |row| page.systems.iter().any(|system| system.system_index == row),
@@ -1124,28 +1133,31 @@ fn fragment_y_extent(fragment: &str) -> Option<(f32, f32)> {
         if tag.starts_with('/') {
             continue;
         }
-        // Prefixes include the exact space and quote previously built by
-        // `format!`; using static strings avoids allocations for every SVG tag.
-        let attribute = |prefix: &str| {
-            tag.split_once(prefix)
-                .and_then(|(_, rest)| rest.split('"').next())
-        };
-        let number = |name: &str| attribute(name).and_then(|value| value.parse::<f32>().ok());
-        let pad = number(" font-size=\"").unwrap_or(0.0);
-        for name in [" y=\"", " y1=\"", " y2=\""] {
+        // Each value is the text after the first ` name="` in the tag, up to the next
+        // quote, read for every name in one pass over the tag.
+        let values = tag_attribute_values(tag);
+        let attribute = |name: ExtentAttribute| values[name as usize];
+        let number =
+            |name: ExtentAttribute| attribute(name).and_then(|value| value.parse::<f32>().ok());
+        let pad = number(ExtentAttribute::FontSize).unwrap_or(0.0);
+        for name in [ExtentAttribute::Y, ExtentAttribute::Y1, ExtentAttribute::Y2] {
             if let Some(y) = number(name) {
                 add(y - pad, y + pad);
             }
         }
-        if let (Some(y), Some(height)) = (number(" y=\""), number(" height=\"")) {
+        if let (Some(y), Some(height)) =
+            (number(ExtentAttribute::Y), number(ExtentAttribute::Height))
+        {
             add(y, y + height);
         }
-        if let Some(cy) = number(" cy=\"") {
-            let radius = number(" ry=\"").or_else(|| number(" r=\"")).unwrap_or(0.0);
+        if let Some(cy) = number(ExtentAttribute::Cy) {
+            let radius = number(ExtentAttribute::Ry)
+                .or_else(|| number(ExtentAttribute::R))
+                .unwrap_or(0.0);
             add(cy - radius, cy + radius);
         }
         // Absolute path commands: `A` carries seven values with y last, the others x,y pairs.
-        for name in [" d=\"", " points=\""] {
+        for name in [ExtentAttribute::D, ExtentAttribute::Points] {
             let (mut arity, mut y_slot, mut slot) = (2, 1, 0);
             for token in attribute(name)
                 .into_iter()
@@ -1164,6 +1176,61 @@ fn fragment_y_extent(fragment: &str) -> Option<(f32, f32)> {
         }
     }
     extent
+}
+
+/// Attributes [`fragment_y_extent`] reads, in the order of [`EXTENT_ATTRIBUTE_NAMES`].
+#[derive(Clone, Copy)]
+enum ExtentAttribute {
+    FontSize,
+    Y,
+    Y1,
+    Y2,
+    Height,
+    Cy,
+    Ry,
+    R,
+    D,
+    Points,
+}
+
+const EXTENT_ATTRIBUTE_NAMES: [&str; 10] = [
+    "font-size",
+    "y",
+    "y1",
+    "y2",
+    "height",
+    "cy",
+    "ry",
+    "r",
+    "d",
+    "points",
+];
+
+/// For each of [`EXTENT_ATTRIBUTE_NAMES`], the text after the first ` name="` in `tag`
+/// up to the next quote. Every such prefix ends in `="`, so its first occurrence ends at
+/// the first `="` preceded by ` name`; one pass over those positions finds them all.
+fn tag_attribute_values(tag: &str) -> [Option<&str>; 10] {
+    let mut values = [None; 10];
+    let bytes = tag.as_bytes();
+    let mut remaining = values.len();
+    for (equals, _) in tag.match_indices("=\"") {
+        let before = &bytes[..equals];
+        for (value, name) in values.iter_mut().zip(EXTENT_ATTRIBUTE_NAMES) {
+            if value.is_none()
+                && before.ends_with(name.as_bytes())
+                && before.len() > name.len()
+                && before[before.len() - name.len() - 1] == b' '
+            {
+                let rest = &tag[equals + 2..];
+                *value = Some(rest.split('"').next().unwrap_or(rest));
+                remaining -= 1;
+            }
+        }
+        if remaining == 0 {
+            break;
+        }
+    }
+    values
 }
 
 fn escape_xml(text: &str) -> String {

@@ -63,6 +63,28 @@ about 210 ms for Verovio. The VM had uncontrolled neighbours, so this is a relea
 same host, not a speed claim. Compare later releases only with runs from the same host and
 settings.
 
+## Measured print speed and memory (2026-12)
+
+Measured print (`engrave_print_pages`) dominates the cost of every other stage: it renders
+and checks every page again on each collision pass and may engrave a score up to four
+times (relaxed and fewest systems, then two tighter line factors). A change of 2026-12
+removed work that grew with the square of the score's length without changing any
+output. It was checked on 48 scores from the print holdout sources (OpenScore Lieder,
+DCMLab corpora and PDMX), with the Tuffy text font and 64 measures per system at most,
+one process per score and stage on a shared 4-core Xeon @ 2.10GHz VM. Every measured-print
+page set (27 scores that print without MuseScore preparation) and every screen SVG
+(46 scores) was byte-identical to 3.3.0.
+
+| Stage | 3.3.0 total | After | Extra peak memory, mean / max (3.3.0 → after) |
+| --- | ---: | ---: | --- |
+| Measured print, 27 scores | 151.2 s | 40.6 s (3.7×) | 17.3 / 108.5 MiB → 13.7 / 85.5 MiB |
+| Screen SVG, 46 scores | 3.0 s | 1.6 s (1.9×) | 5.6 / 55.0 MiB → 6.0 / 56.0 MiB |
+
+The longest score (a 76-page extracted part) went from 98.6 s to 16.3 s. Extra peak memory
+is the process's peak resident size during the stage minus its size after parsing. The
+remaining cost is spread over the repeated page rendering, the SVG parse of each page in
+the collision review, and number formatting.
+
 ## Current evidence
 
 The old single-run renderer values are intentionally not used for revision comparisons. Regenerate

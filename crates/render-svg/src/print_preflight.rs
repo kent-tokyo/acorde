@@ -184,6 +184,8 @@ struct Curve {
     row: usize,
     first_staff: usize,
     last_staff: usize,
+    /// The staff range the slur is written on, before its drawn ends widen it.
+    written: (usize, usize),
     p: [f32; 6],
 }
 
@@ -1477,6 +1479,7 @@ pub(crate) fn resolve(
                         })
                         .unwrap_or(first)
                 };
+                let written = (first, last);
                 let (mut first, mut last) = (
                     first.min(nearest(values[1])).min(nearest(values[5])),
                     last.max(nearest(values[1])).max(nearest(values[5])),
@@ -1485,6 +1488,7 @@ pub(crate) fn resolve(
                     row,
                     first_staff: first,
                     last_staff: last,
+                    written,
                     p: [
                         values[0], values[1], values[2], values[3], values[4], values[5],
                     ],
@@ -2116,6 +2120,27 @@ pub(crate) fn resolve(
                     })
                     .unwrap_or(staff)
             };
+            // A slur written on the staff is its own when both its ends rest on the staff's notes,
+            // even when its arch reaches nearer the other staff (a bass arpeggio's
+            // slur rising to a high ledger note under the treble, crossed by the wedge
+            // over it in Grieg's Lyric Pieces op. 38 no. 3, bar 11, v114 print
+            // holdout): it moves with those notes, not with the gap.
+            let anchored = |x: f32, y: f32| {
+                note_bounds.iter().any(|&(r, s, l, h, t, b)| {
+                    r == row
+                        && s == staff
+                        && x > l - SPACE
+                        && x < h + SPACE
+                        && y > t - 1.5 * SPACE
+                        && y < b + 1.5 * SPACE
+                })
+            };
+            let own_curve = |c: &Curve| {
+                (c.first_staff == staff && c.last_staff == staff)
+                    || (c.written == (staff, staff)
+                        && anchored(c.p[0], c.p[1])
+                        && anchored(c.p[4], c.p[5]))
+            };
             for _ in
                 0..=(curves.len() + note_bounds.len() + placed.len() + ink_obstacles.len()).min(256)
             {
@@ -2125,7 +2150,7 @@ pub(crate) fn resolve(
                     // Cross-staff slurs connect opposite sides of this gap. Pushing
                     // a horizontal wedge beyond both endpoints makes staff spacing
                     // diverge. Keep its authored lane; crossings remain reviewable.
-                    .filter(|c| c.row == row && c.first_staff == staff && c.last_staff == staff)
+                    .filter(|c| c.row == row && own_curve(c))
                 {
                     if let Some((t, b)) = curve.range(left - CLEARANCE, right + CLEARANCE)
                         && top + shift - CLEARANCE < b
@@ -2217,6 +2242,16 @@ pub(crate) fn resolve(
                                 && right > l - CLEARANCE
                         })
                         .map(|&(.., t, b)| (t, b)),
+                )
+                // Its own slurs too, which stay with the staff as the gap grows: a
+                // bass arpeggio's slur rising past its notes was crossed by the wedge
+                // over it, held at the notes' bound (Grieg, Lyric Pieces op. 38
+                // no. 3, bar 11, v114 print holdout).
+                .chain(
+                    curves
+                        .iter()
+                        .filter(|c| c.row == row && c.first_staff != c.last_staff && own_curve(c))
+                        .filter_map(|c| c.range(left - CLEARANCE, right + CLEARANCE)),
                 );
             let (own_top, own_bottom) = own_ink.fold(
                 (tops[row][staff], bottoms[row][staff]),
@@ -2266,6 +2301,33 @@ pub(crate) fn resolve(
                 replacements.push((hairpin.range(), element));
             }
         }
+        // A dashed line's own height, reserved where it passes a neighbouring staff's
+        // tuplet bracket in the gap, which otherwise stood level with it.
+        let mut dash_ink: Vec<(usize, usize, f32, f32, f32, f32)> = Vec::new();
+        // Dashed lines continuing words ("cresc. - - -"), by the written part and staff
+        // of their start note, their side and their drawn extent on one system.
+        let dash_lines: Vec<(usize, usize, bool, usize, f32, f32, f32)> = doc
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-dashes"))
+            .filter_map(|line| {
+                let index = |name: &str| line.attribute(name)?.parse::<usize>().ok();
+                let value = |name: &str| {
+                    line.attribute(name)?
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|v| v.is_finite())
+                };
+                Some((
+                    index("data-part")?,
+                    index("data-staff")?,
+                    line.attribute("data-print-above") == Some("true"),
+                    index("data-row")?,
+                    value("x1")?,
+                    value("x2")?,
+                    value("y1")?,
+                ))
+            })
+            .collect();
         for text in doc.descendants().filter(|n| {
             (n.has_tag_name("text") || n.attribute("class") == Some("acorde-dynamic"))
                 && n.attribute("class").is_some_and(|c| {
@@ -2558,6 +2620,26 @@ pub(crate) fn resolve(
             // Set once a neighbouring staff's slur leaves a chord symbol no free
             // height: it then looks for a lane beside the slur as well.
             let mut beside_neighbour_slur = false;
+            // The end of the dashed line this word starts, if any.
+            let dash_end = text
+                .attribute("class")
+                .is_some_and(|c| c.contains("acorde-measure-text-expression"))
+                .then(|| {
+                    dash_lines
+                        .iter()
+                        .filter(|&&(part, source_staff, above, line_row, x1, _, y1)| {
+                            part == p
+                                && source_staff == s
+                                && above != under
+                                && line_row == row
+                                && left < x1 + 12.0 * SPACE
+                                && right > x1 - 4.0 * SPACE
+                                && (y1 - original_y).abs() < 6.0 * SPACE
+                        })
+                        .map(|&(.., x2, _)| x2)
+                        .reduce(f32::max)
+                })
+                .flatten();
             for _ in 0..=(curves.len() + placed.len() + note_bounds.len() + rolls.len()).min(256) {
                 let previous = y;
                 let previous_staff = staff;
@@ -2941,6 +3023,31 @@ pub(crate) fn resolve(
                         };
                     }
                 }
+                // A word whose dashed line runs on past a tuplet bracket of its staff
+                // on its side stands beyond the bracket, so the line passes it rather
+                // than running into it and reading as part of it ("cresc." level with
+                // a violin triplet's bracket in Villa-Lobos's Bachianas Brasileiras
+                // no. 4, v114 print holdout).
+                if let Some(line_end) = dash_end {
+                    for &(r, s, l, h, top, bottom) in &tuplet_bounds {
+                        let bracket_under =
+                            (top + bottom) / 2.0 > (tops[row][s] + bottoms[row][s]) / 2.0;
+                        if r == row
+                            && s == staff
+                            && bracket_under == under
+                            && l < line_end
+                            && h > right
+                            && y + metrics.bottom_mm + CLEARANCE > top
+                            && y + metrics.top_mm - CLEARANCE < bottom
+                        {
+                            y = if under {
+                                bottom + CLEARANCE - metrics.top_mm
+                            } else {
+                                top - CLEARANCE - metrics.bottom_mm
+                            };
+                        }
+                    }
+                }
                 for &(r, s, x, top, bottom) in &stems {
                     if r == row
                         && s == staff
@@ -3148,6 +3255,28 @@ pub(crate) fn resolve(
                     .fold(0.0_f32, f32::max);
                 if lift > 0.0 && lift <= CLEARANCE {
                     y -= lift;
+                }
+            }
+            if let Some(line_end) = dash_end {
+                let middle = y + (metrics.top_mm + metrics.bottom_mm) / 2.0;
+                let neighbour = if under {
+                    staff + 1
+                } else {
+                    staff.wrapping_sub(1)
+                };
+                if neighbour < refs.len() {
+                    for &(r, s, l, h, ..) in &tuplet_bounds {
+                        if r == row && s == neighbour && l < line_end && h > right {
+                            dash_ink.push((
+                                row,
+                                staff,
+                                l.max(right),
+                                h.min(line_end),
+                                middle - 0.3 * SPACE,
+                                middle + 0.3 * SPACE,
+                            ));
+                        }
+                    }
                 }
             }
             if text.attribute("class") == Some("acorde-chord-symbol") {
@@ -3538,6 +3667,9 @@ pub(crate) fn resolve(
             } else {
                 reserve_ink(&mut upper_ink, &mut lower_ink, &tops, &bottoms, ink);
             }
+        }
+        for &ink in &dash_ink {
+            reserve_ink(&mut upper_ink, &mut lower_ink, &tops, &bottoms, ink);
         }
         replacements.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
         for (range, replacement) in replacements {
