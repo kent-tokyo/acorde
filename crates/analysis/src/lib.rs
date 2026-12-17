@@ -69,7 +69,12 @@ pub use chord_symbol_realize::{
     realize_chord_symbol,
 };
 mod counts;
+mod figured_bass;
 pub use counts::{PitchAttribute, pitch_attribute_count, quarter_length_count};
+pub use figured_bass::{
+    FiguredBassError, FiguredBassNote, FiguredBassRealization, FiguredBassRules,
+    figured_bass_pitch_names, realize_figured_bass,
+};
 mod search;
 pub use search::{
     ApproximateSearch, MeasureRhythm, SearchEvent, SearchEventKind, SearchItem, SearchTie,
