@@ -1,0 +1,17 @@
+{
+ "comparison": "acorde search-melody --encodings / most-common-rhythms / similar-melodies vs music21 10.5.2 search.base",
+ "script": "scripts/compare_music21_search_scores.py",
+ "date": "2026-12-16",
+ "input": "the first 60 Bach chorales (.mxl, sorted) of the music21 corpus, read directly",
+ "files": 60,
+ "parts": 266,
+ "encodings_agree": 266,
+ "most_common_rhythms_agree": 266,
+ "rankings_of_all_60_against_the_first_agree": {
+  "notes": true,
+  "no-rhythm": true,
+  "only-rhythm": true,
+  "weighted": true
+ },
+ "note": "Written back out by music21, these files carry the filler rest of an incomplete last bar as a hidden rest note (print-object=no); music21 then reads it as a rest, Acorde leaves it out as it does a <forward> filler, so 50 of 266 parts differ by that one final rest."
+}
