@@ -1,0 +1,1159 @@
+{
+ "classification": "v114 gate 4: same-host performance and memory, not a quality comparison",
+ "candidate_commit": "e3be6527815098bc2d1156e0a1b5779508da0ada",
+ "harness": "scripts/bench_print_parity.mjs, one isolated Node process per engine and input, engine order alternating by input, 2 warmups + 9 rounds",
+ "operation": "parse MusicXML and render all page SVGs; Acorde also serializes canonical JSON and outlines text",
+ "acorde_module_wasm_sha256": "a0196aaec51deaabe2f0da7152f6d1acfd55876acb4c137ed97f8e5793397bcc",
+ "acorde_config": "same as the WASM agreement run (measures_per_system 64, NotationDensity)",
+ "verovio": "npm verovio 6.4.1, A4 page with the same margins (bench_print_parity.mjs settings)",
+ "host": {
+  "os": "Linux x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 vCPU",
+  "node": "v22.23.5",
+  "platform": "linux",
+  "arch": "x64"
+ },
+ "summary": {
+  "inputs": 24,
+  "acorde_median_ms_sum": 40128.501774000026,
+  "verovio_median_ms_sum": 6652.6963369999985,
+  "median_time_ratio_acorde_over_verovio": 2.8029941795978086,
+  "inputs_where_acorde_faster": 1,
+  "acorde_max_rss_mib_median": 624.607421875,
+  "verovio_max_rss_mib_median": 212.771484375,
+  "acorde_max_rss_mib_max": 655.10546875,
+  "verovio_max_rss_mib_max": 298.015625,
+  "acorde_pages": 88,
+  "verovio_pages": 119
+ },
+ "inputs": [
+  {
+   "input": "chamber-pdmx-QmRaHNfoT8qAbLig",
+   "acorde": {
+    "input_sha256": "4f038e8e4d92dce166feef6c8afe9dd4a18b1774b18cf53a36929bc101cd147a",
+    "initialization_ms": 43.94251,
+    "median_ms": 3397.431804,
+    "p95_ms": 6133.841732999994,
+    "samples_ms": [
+     4223.481465000001,
+     2999.3028250000007,
+     3397.431804,
+     3203.142286000002,
+     3634.533689,
+     3040.234281000001,
+     3802.0589279999986,
+     3110.1341419999953,
+     6133.841732999994
+    ],
+    "rss_after_initialization_bytes": 82915328,
+    "rss_after_iterations_bytes": 502263808,
+    "process_max_rss_kib": 598692,
+    "pages": 5,
+    "svg_bytes": 1304946
+   },
+   "verovio": {
+    "input_sha256": "4f038e8e4d92dce166feef6c8afe9dd4a18b1774b18cf53a36929bc101cd147a",
+    "initialization_ms": 835.407142,
+    "median_ms": 406.48371599999973,
+    "p95_ms": 656.672407,
+    "samples_ms": [
+     514.6969880000001,
+     468.90009199999986,
+     406.48371599999973,
+     360.5467010000002,
+     389.8113910000002,
+     380.7480309999992,
+     390.59321400000044,
+     656.672407,
+     539.1241620000001
+    ],
+    "rss_after_initialization_bytes": 125521920,
+    "rss_after_iterations_bytes": 208470016,
+    "process_max_rss_kib": 203584,
+    "pages": 8,
+    "svg_bytes": 1378152
+   }
+  },
+  {
+   "input": "chamber-pdmx-QmWvDGJczgFAVGCz",
+   "acorde": {
+    "input_sha256": "c32e3419f6f80518f19677b0b370467d51acf0d4647a0ef84492eb8326df76ad",
+    "initialization_ms": 46.061710000000005,
+    "median_ms": 170.32126900000003,
+    "p95_ms": 237.74451099999987,
+    "samples_ms": [
+     180.94420300000002,
+     196.72070200000007,
+     175.1459490000002,
+     156.7236949999999,
+     170.32126900000003,
+     136.88992400000006,
+     135.5504659999997,
+     133.93394099999978,
+     237.74451099999987
+    ],
+    "rss_after_initialization_bytes": 81735680,
+    "rss_after_iterations_bytes": 547262464,
+    "process_max_rss_kib": 658384,
+    "pages": 1,
+    "svg_bytes": 263001
+   },
+   "verovio": {
+    "input_sha256": "c32e3419f6f80518f19677b0b370467d51acf0d4647a0ef84492eb8326df76ad",
+    "initialization_ms": 255.287297,
+    "median_ms": 124.49941899999999,
+    "p95_ms": 129.26506699999993,
+    "samples_ms": [
+     129.26506699999993,
+     127.52866300000005,
+     125.547373,
+     122.99541799999986,
+     124.49941899999999,
+     125.22931399999993,
+     112.691282,
+     74.886483,
+     92.2380270000001
+    ],
+    "rss_after_initialization_bytes": 124014592,
+    "rss_after_iterations_bytes": 199688192,
+    "process_max_rss_kib": 222632,
+    "pages": 2,
+    "svg_bytes": 308424
+   }
+  },
+  {
+   "input": "chamber-pdmx-QmXAYagk2vmZtYvB",
+   "acorde": {
+    "input_sha256": "663750e6dd2dfb135f64e87f38969d154253bdd6de937c8fba72e2a5a246517e",
+    "initialization_ms": 55.184557999999996,
+    "median_ms": 24327.790247000026,
+    "p95_ms": 27529.822652000003,
+    "samples_ms": [
+     27529.822652000003,
+     23487.710886999994,
+     25114.424962999998,
+     26158.83480900002,
+     24278.428217000008,
+     24028.432122,
+     23981.339187000005,
+     25878.690931999998,
+     24327.790247000026
+    ],
+    "rss_after_initialization_bytes": 90275840,
+    "rss_after_iterations_bytes": 458919936,
+    "process_max_rss_kib": 548856,
+    "pages": 27,
+    "svg_bytes": 6508125
+   },
+   "verovio": {
+    "input_sha256": "663750e6dd2dfb135f64e87f38969d154253bdd6de937c8fba72e2a5a246517e",
+    "initialization_ms": 241.064752,
+    "median_ms": 2295.2532819999997,
+    "p95_ms": 2449.390186999999,
+    "samples_ms": [
+     2181.47826,
+     2029.678586000001,
+     2370.2531519999993,
+     2449.390186999999,
+     2295.2532819999997,
+     2299.225176,
+     2363.9314459999987,
+     2154.2204010000023,
+     2207.382862999999
+    ],
+    "rss_after_initialization_bytes": 133390336,
+    "rss_after_iterations_bytes": 283058176,
+    "process_max_rss_kib": 305168,
+    "pages": 34,
+    "svg_bytes": 7457559
+   }
+  },
+  {
+   "input": "chamber-pdmx-QmXZNZ1bTFg9Bua2",
+   "acorde": {
+    "input_sha256": "568c87d7a80727a227ae16666e335adf00a122d37bf2bc807acd3f5187ee23f9",
+    "initialization_ms": 39.195481,
+    "median_ms": 405.38700900000003,
+    "p95_ms": 506.4537089999999,
+    "samples_ms": [
+     449.1599409999999,
+     403.73531000000025,
+     506.4537089999999,
+     410.845425,
+     405.1518130000004,
+     393.82992699999977,
+     405.38700900000003,
+     407.36754500000006,
+     389.45879500000046
+    ],
+    "rss_after_initialization_bytes": 82558976,
+    "rss_after_iterations_bytes": 647352320,
+    "process_max_rss_kib": 656556,
+    "pages": 3,
+    "svg_bytes": 868572
+   },
+   "verovio": {
+    "input_sha256": "568c87d7a80727a227ae16666e335adf00a122d37bf2bc807acd3f5187ee23f9",
+    "initialization_ms": 226.186213,
+    "median_ms": 216.45631600000002,
+    "p95_ms": 220.5867330000001,
+    "samples_ms": [
+     216.59653600000001,
+     216.45631600000002,
+     209.71788300000003,
+     213.95565899999997,
+     217.81798000000003,
+     212.6173580000002,
+     211.39100700000017,
+     220.5867330000001,
+     216.89938600000005
+    ],
+    "rss_after_initialization_bytes": 120795136,
+    "rss_after_iterations_bytes": 214159360,
+    "process_max_rss_kib": 219120,
+    "pages": 4,
+    "svg_bytes": 908522
+   }
+  },
+  {
+   "input": "chamber-pdmx-QmbUtnt4dNE5siMi",
+   "acorde": {
+    "input_sha256": "29353cf0f50498201a298e21b3ce7eaa184e06e5a4b77d47f347577492babf97",
+    "initialization_ms": 42.083881,
+    "median_ms": 2842.9045399999995,
+    "p95_ms": 3310.753104000003,
+    "samples_ms": [
+     3009.2252560000006,
+     2560.9114279999994,
+     2827.066662000001,
+     3223.8535439999996,
+     2842.9045399999995,
+     2938.1534250000004,
+     2818.7669870000027,
+     3310.753104000003,
+     2706.211588000002
+    ],
+    "rss_after_initialization_bytes": 82690048,
+    "rss_after_iterations_bytes": 639508480,
+    "process_max_rss_kib": 642184,
+    "pages": 8,
+    "svg_bytes": 1398171
+   },
+   "verovio": {
+    "input_sha256": "29353cf0f50498201a298e21b3ce7eaa184e06e5a4b77d47f347577492babf97",
+    "initialization_ms": 310.274833,
+    "median_ms": 450.8639039999998,
+    "p95_ms": 642.7959030000002,
+    "samples_ms": [
+     498.42409399999997,
+     440.10964399999966,
+     450.8639039999998,
+     510.29661099999976,
+     429.0689629999997,
+     642.7959030000002,
+     549.1768249999996,
+     423.8946480000004,
+     441.7583000000004
+    ],
+    "rss_after_initialization_bytes": 124780544,
+    "rss_after_iterations_bytes": 217190400,
+    "process_max_rss_kib": 212100,
+    "pages": 11,
+    "svg_bytes": 1541169
+   }
+  },
+  {
+   "input": "chamber-pdmx-QmdAh6sLnZrUd3Hz",
+   "acorde": {
+    "input_sha256": "e029d6b32b9d21230cfd145cf62b08583c0e9c8e4b61b612359b3fca9f7a40cb",
+    "initialization_ms": 45.878533000000004,
+    "median_ms": 290.4681810000002,
+    "p95_ms": 500.5869960000002,
+    "samples_ms": [
+     434.135708,
+     500.5869960000002,
+     283.3414379999999,
+     403.89802099999997,
+     266.44877700000006,
+     258.9508609999998,
+     290.4681810000002,
+     299.3078959999998,
+     273.4834480000004
+    ],
+    "rss_after_initialization_bytes": 82128896,
+    "rss_after_iterations_bytes": 398397440,
+    "process_max_rss_kib": 668684,
+    "pages": 3,
+    "svg_bytes": 1936598
+   },
+   "verovio": {
+    "input_sha256": "e029d6b32b9d21230cfd145cf62b08583c0e9c8e4b61b612359b3fca9f7a40cb",
+    "initialization_ms": 255.935695,
+    "median_ms": 200.1125689999999,
+    "p95_ms": 221.0609559999998,
+    "samples_ms": [
+     203.20054900000002,
+     203.47596999999996,
+     193.08477500000004,
+     200.1125689999999,
+     197.42636100000004,
+     189.652462,
+     197.0399289999998,
+     206.30336399999987,
+     221.0609559999998
+    ],
+    "rss_after_initialization_bytes": 121208832,
+    "rss_after_iterations_bytes": 203685888,
+    "process_max_rss_kib": 215540,
+    "pages": 4,
+    "svg_bytes": 810555
+   }
+  },
+  {
+   "input": "part-pdmx-QmQWiRQ4rJBCM9xT",
+   "acorde": {
+    "input_sha256": "2c97a02986ef2bf7916e73e684f96330288554bdfceae2f7359681159de6d3f9",
+    "initialization_ms": 47.719002999999994,
+    "median_ms": 47.17791399999999,
+    "p95_ms": 98.0277450000001,
+    "samples_ms": [
+     73.879098,
+     47.089397000000076,
+     47.17791399999999,
+     49.84028799999999,
+     84.93297500000006,
+     98.0277450000001,
+     40.287487000000056,
+     33.446451000000025,
+     33.00682200000006
+    ],
+    "rss_after_initialization_bytes": 81661952,
+    "rss_after_iterations_bytes": 448663552,
+    "process_max_rss_kib": 439368,
+    "pages": 1,
+    "svg_bytes": 109010
+   },
+   "verovio": {
+    "input_sha256": "2c97a02986ef2bf7916e73e684f96330288554bdfceae2f7359681159de6d3f9",
+    "initialization_ms": 230.396686,
+    "median_ms": 16.704930999999988,
+    "p95_ms": 17.762500000000045,
+    "samples_ms": [
+     17.762500000000045,
+     16.704930999999988,
+     16.69086199999998,
+     16.92964699999999,
+     16.99636799999996,
+     16.16193499999997,
+     15.998643000000015,
+     16.508569999999963,
+     17.05586900000003
+    ],
+    "rss_after_initialization_bytes": 121188352,
+    "rss_after_iterations_bytes": 174383104,
+    "process_max_rss_kib": 191624,
+    "pages": 1,
+    "svg_bytes": 51818
+   }
+  },
+  {
+   "input": "part-pdmx-QmQZCAKS4GQxGAYY",
+   "acorde": {
+    "input_sha256": "e08bca5e32bc41e998844bfe12e0a54063b97061bca732975589b23925e10342",
+    "initialization_ms": 46.26545,
+    "median_ms": 228.21017400000028,
+    "p95_ms": 438.866675,
+    "samples_ms": [
+     438.866675,
+     309.91317200000003,
+     235.5885049999997,
+     229.30902100000003,
+     228.21017400000028,
+     219.22695599999997,
+     217.58301100000017,
+     221.74533100000008,
+     226.25382600000012
+    ],
+    "rss_after_initialization_bytes": 81780736,
+    "rss_after_iterations_bytes": 531865600,
+    "process_max_rss_kib": 640060,
+    "pages": 1,
+    "svg_bytes": 478325
+   },
+   "verovio": {
+    "input_sha256": "e08bca5e32bc41e998844bfe12e0a54063b97061bca732975589b23925e10342",
+    "initialization_ms": 277.777284,
+    "median_ms": 73.79504199999997,
+    "p95_ms": 85.1200409999999,
+    "samples_ms": [
+     85.1200409999999,
+     76.75993300000005,
+     73.752119,
+     73.641256,
+     72.381258,
+     73.81352200000003,
+     73.30438600000014,
+     73.79504199999997,
+     73.82550300000003
+    ],
+    "rss_after_initialization_bytes": 124633088,
+    "rss_after_iterations_bytes": 177352704,
+    "process_max_rss_kib": 218400,
+    "pages": 2,
+    "svg_bytes": 372137
+   }
+  },
+  {
+   "input": "part-pdmx-QmShmJ2LrjFkX2Vi",
+   "acorde": {
+    "input_sha256": "ee054ee450219a5f291581907ccdb84db49ae398befee57bafae3955854be955",
+    "initialization_ms": 40.886595,
+    "median_ms": 212.78071899999986,
+    "p95_ms": 397.45469,
+    "samples_ms": [
+     397.45469,
+     249.70367299999998,
+     230.69075900000007,
+     205.50126899999987,
+     212.78071899999986,
+     218.37478499999997,
+     200.85588400000006,
+     209.17986799999971,
+     198.72694
+    ],
+    "rss_after_initialization_bytes": 82108416,
+    "rss_after_iterations_bytes": 464674816,
+    "process_max_rss_kib": 630372,
+    "pages": 1,
+    "svg_bytes": 394540
+   },
+   "verovio": {
+    "input_sha256": "ee054ee450219a5f291581907ccdb84db49ae398befee57bafae3955854be955",
+    "initialization_ms": 241.24215800000002,
+    "median_ms": 133.90978699999982,
+    "p95_ms": 173.93459300000006,
+    "samples_ms": [
+     173.93459300000006,
+     169.15703499999995,
+     164.0087440000001,
+     137.43846900000017,
+     100.87821599999984,
+     99.16303700000003,
+     99.32089699999983,
+     133.90978699999982,
+     102.98704399999997
+    ],
+    "rss_after_initialization_bytes": 122740736,
+    "rss_after_iterations_bytes": 204308480,
+    "process_max_rss_kib": 211308,
+    "pages": 2,
+    "svg_bytes": 469309
+   }
+  },
+  {
+   "input": "part-pdmx-QmUMogShody6MkNp",
+   "acorde": {
+    "input_sha256": "f5f3272369a5c2bf20ca6aea7cd14a428237b52fa0b7cf71028bd34102362be1",
+    "initialization_ms": 45.334967,
+    "median_ms": 168.88479899999993,
+    "p95_ms": 246.77436999999986,
+    "samples_ms": [
+     168.88479899999993,
+     155.871802,
+     246.77436999999986,
+     244.31274200000007,
+     224.70136700000012,
+     217.99747200000002,
+     122.47035600000004,
+     119.34777600000007,
+     140.6088520000003
+    ],
+    "rss_after_initialization_bytes": 81780736,
+    "rss_after_iterations_bytes": 459014144,
+    "process_max_rss_kib": 605424,
+    "pages": 1,
+    "svg_bytes": 476982
+   },
+   "verovio": {
+    "input_sha256": "f5f3272369a5c2bf20ca6aea7cd14a428237b52fa0b7cf71028bd34102362be1",
+    "initialization_ms": 234.34564799999998,
+    "median_ms": 35.642304999999965,
+    "p95_ms": 43.65926699999994,
+    "samples_ms": [
+     40.38251600000001,
+     43.65926699999994,
+     37.21259799999996,
+     33.08872199999996,
+     34.074438999999984,
+     32.76726499999995,
+     36.197670000000016,
+     31.745067000000063,
+     35.642304999999965
+    ],
+    "rss_after_initialization_bytes": 121499648,
+    "rss_after_iterations_bytes": 193970176,
+    "process_max_rss_kib": 215160,
+    "pages": 1,
+    "svg_bytes": 145211
+   }
+  },
+  {
+   "input": "part-pdmx-QmXMzpvdPmRCcUL9",
+   "acorde": {
+    "input_sha256": "13915c6eda252c3d067ec6f2715308e528c5a2c3afbff9dcb0e353fba3f1926e",
+    "initialization_ms": 41.509192999999996,
+    "median_ms": 296.16155000000003,
+    "p95_ms": 473.2232210000002,
+    "samples_ms": [
+     341.1186540000001,
+     296.16155000000003,
+     257.27688100000023,
+     268.11900300000025,
+     262.0472709999999,
+     261.9033959999997,
+     332.79562799999985,
+     466.92764999999963,
+     473.2232210000002
+    ],
+    "rss_after_initialization_bytes": 82051072,
+    "rss_after_iterations_bytes": 628101120,
+    "process_max_rss_kib": 668688,
+    "pages": 1,
+    "svg_bytes": 396482
+   },
+   "verovio": {
+    "input_sha256": "13915c6eda252c3d067ec6f2715308e528c5a2c3afbff9dcb0e353fba3f1926e",
+    "initialization_ms": 230.95597499999997,
+    "median_ms": 115.81735299999991,
+    "p95_ms": 128.20095400000002,
+    "samples_ms": [
+     125.79193099999998,
+     128.20095400000002,
+     116.33415100000002,
+     110.21979599999997,
+     111.23371799999995,
+     114.55838799999992,
+     118.37823099999991,
+     112.11421000000018,
+     115.81735299999991
+    ],
+    "rss_after_initialization_bytes": 121896960,
+    "rss_after_iterations_bytes": 194711552,
+    "process_max_rss_kib": 207380,
+    "pages": 2,
+    "svg_bytes": 549459
+   }
+  },
+  {
+   "input": "part-pdmx-QmeRh46u3Fxn4Tki",
+   "acorde": {
+    "input_sha256": "368e17192b9c56021a5a11037e0778e728420155ad7d361ca27788fb11f72274",
+    "initialization_ms": 45.83220899999999,
+    "median_ms": 90.63219099999992,
+    "p95_ms": 175.010306,
+    "samples_ms": [
+     175.010306,
+     120.1161790000001,
+     100.28591800000004,
+     96.84849699999995,
+     84.33388300000013,
+     90.63219099999992,
+     88.37953399999992,
+     70.3990560000002,
+     70.78600600000004
+    ],
+    "rss_after_initialization_bytes": 81539072,
+    "rss_after_iterations_bytes": 650330112,
+    "process_max_rss_kib": 635088,
+    "pages": 1,
+    "svg_bytes": 166225
+   },
+   "verovio": {
+    "input_sha256": "368e17192b9c56021a5a11037e0778e728420155ad7d361ca27788fb11f72274",
+    "initialization_ms": 286.200672,
+    "median_ms": 32.58044200000006,
+    "p95_ms": 50.24874199999999,
+    "samples_ms": [
+     50.24874199999999,
+     46.99497300000007,
+     35.89486199999999,
+     30.17088000000001,
+     30.153305000000046,
+     29.69193199999995,
+     43.468245000000024,
+     32.58044200000006,
+     31.28951399999994
+    ],
+    "rss_after_initialization_bytes": 124215296,
+    "rss_after_iterations_bytes": 167165952,
+    "process_max_rss_kib": 220524,
+    "pages": 1,
+    "svg_bytes": 145329
+   }
+  },
+  {
+   "input": "piano-12.04_Christe__Tema_B",
+   "acorde": {
+    "input_sha256": "a70a648a45443c2f98eedf005e1a820a49b8d011b6b8c92b22af478c5087c425",
+    "initialization_ms": 39.32887099999999,
+    "median_ms": 76.79368199999999,
+    "p95_ms": 126.45910500000002,
+    "samples_ms": [
+     97.63082800000001,
+     102.19055900000001,
+     126.45910500000002,
+     102.44086600000003,
+     76.171112,
+     76.79368199999999,
+     72.05306800000005,
+     70.44302999999991,
+     70.7051100000001
+    ],
+    "rss_after_initialization_bytes": 82046976,
+    "rss_after_iterations_bytes": 513699840,
+    "process_max_rss_kib": 501660,
+    "pages": 1,
+    "svg_bytes": 266155
+   },
+   "verovio": {
+    "input_sha256": "a70a648a45443c2f98eedf005e1a820a49b8d011b6b8c92b22af478c5087c425",
+    "initialization_ms": 227.106441,
+    "median_ms": 53.50404600000002,
+    "p95_ms": 67.27117199999998,
+    "samples_ms": [
+     67.27117199999998,
+     59.231690000000015,
+     53.50404600000002,
+     50.52069199999994,
+     49.46940100000006,
+     59.76597600000002,
+     58.93652799999995,
+     52.11650099999997,
+     46.858569999999986
+    ],
+    "rss_after_initialization_bytes": 121573376,
+    "rss_after_iterations_bytes": 208900096,
+    "process_max_rss_kib": 220120,
+    "pages": 2,
+    "svg_bytes": 163447
+   }
+  },
+  {
+   "input": "piano-12.39_Kyrie__Tema_N",
+   "acorde": {
+    "input_sha256": "cec7b7a370295b4e6149678689a9ecb28c3828182a5a1d932b075f04c9568b44",
+    "initialization_ms": 43.78673099999999,
+    "median_ms": 119.49887899999999,
+    "p95_ms": 254.685209,
+    "samples_ms": [
+     254.685209,
+     158.06640100000004,
+     130.3996340000001,
+     106.68338600000016,
+     102.75191900000004,
+     107.85098700000003,
+     120.14674300000001,
+     119.49887899999999,
+     96.65348700000004
+    ],
+    "rss_after_initialization_bytes": 81952768,
+    "rss_after_iterations_bytes": 615165952,
+    "process_max_rss_kib": 639136,
+    "pages": 1,
+    "svg_bytes": 204776
+   },
+   "verovio": {
+    "input_sha256": "cec7b7a370295b4e6149678689a9ecb28c3828182a5a1d932b075f04c9568b44",
+    "initialization_ms": 228.61463,
+    "median_ms": 36.040081999999984,
+    "p95_ms": 50.11718300000001,
+    "samples_ms": [
+     50.11718300000001,
+     43.70415300000002,
+     42.16773499999994,
+     36.95134699999994,
+     35.80962899999997,
+     36.040081999999984,
+     35.85618599999998,
+     34.825499000000036,
+     35.92021
+    ],
+    "rss_after_initialization_bytes": 121724928,
+    "rss_after_iterations_bytes": 211267584,
+    "process_max_rss_kib": 221800,
+    "pages": 1,
+    "svg_bytes": 179219
+   }
+  },
+  {
+   "input": "piano-K033",
+   "acorde": {
+    "input_sha256": "43807a39df4c51d5921dfb82881912ad36abae79f42a6931f11332b38921a5a4",
+    "initialization_ms": 61.162737,
+    "median_ms": 1529.5697580000005,
+    "p95_ms": 2215.0890669999994,
+    "samples_ms": [
+     2215.0890669999994,
+     1529.5697580000005,
+     1439.0354339999994,
+     1423.5153689999988,
+     1869.9121720000003,
+     1481.5968510000002,
+     1492.710556,
+     1604.8507739999986,
+     2103.497857000002
+    ],
+    "rss_after_initialization_bytes": 82538496,
+    "rss_after_iterations_bytes": 513339392,
+    "process_max_rss_kib": 638104,
+    "pages": 3,
+    "svg_bytes": 1172928
+   },
+   "verovio": {
+    "input_sha256": "43807a39df4c51d5921dfb82881912ad36abae79f42a6931f11332b38921a5a4",
+    "initialization_ms": 299.651836,
+    "median_ms": 446.353298,
+    "p95_ms": 471.114227,
+    "samples_ms": [
+     343.3110059999999,
+     410.053547,
+     466.36801500000024,
+     403.6348759999996,
+     337.86336800000026,
+     449.0656130000002,
+     446.353298,
+     471.114227,
+     452.7810650000001
+    ],
+    "rss_after_initialization_bytes": 123375616,
+    "rss_after_iterations_bytes": 180441088,
+    "process_max_rss_kib": 220600,
+    "pages": 4,
+    "svg_bytes": 1158873
+   }
+  },
+  {
+   "input": "piano-K074",
+   "acorde": {
+    "input_sha256": "8a1322071bc1787b15c7e2da11bfcb1f9a20a748ef8006b7c853fa4af44f26e5",
+    "initialization_ms": 51.720679,
+    "median_ms": 285.79320700000017,
+    "p95_ms": 344.135667,
+    "samples_ms": [
+     336.80063300000006,
+     287.9452919999999,
+     317.28531999999996,
+     285.79320700000017,
+     344.135667,
+     268.0806940000002,
+     261.8235169999998,
+     263.06090300000005,
+     265.1592909999995
+    ],
+    "rss_after_initialization_bytes": 82014208,
+    "rss_after_iterations_bytes": 467357696,
+    "process_max_rss_kib": 670828,
+    "pages": 1,
+    "svg_bytes": 387819
+   },
+   "verovio": {
+    "input_sha256": "8a1322071bc1787b15c7e2da11bfcb1f9a20a748ef8006b7c853fa4af44f26e5",
+    "initialization_ms": 260.992053,
+    "median_ms": 91.36443699999995,
+    "p95_ms": 138.0200850000001,
+    "samples_ms": [
+     101.09151199999997,
+     91.36443699999995,
+     93.34637600000008,
+     93.83265500000005,
+     88.71936499999993,
+     86.80233500000008,
+     85.19291399999997,
+     87.64170100000001,
+     138.0200850000001
+    ],
+    "rss_after_initialization_bytes": 118550528,
+    "rss_after_iterations_bytes": 190005248,
+    "process_max_rss_kib": 220496,
+    "pages": 2,
+    "svg_bytes": 360684
+   }
+  },
+  {
+   "input": "piano-op12n05",
+   "acorde": {
+    "input_sha256": "66aab9c295e2893e930eab2d79cb3446d746dbb47ff072f0588017da720f8000",
+    "initialization_ms": 44.21353500000001,
+    "median_ms": 359.0676510000003,
+    "p95_ms": 492.23794599999997,
+    "samples_ms": [
+     492.23794599999997,
+     359.0676510000003,
+     344.48483699999997,
+     363.098336,
+     358.6889420000002,
+     481.86360399999967,
+     362.57774100000006,
+     335.2849780000006,
+     328.6040499999999
+    ],
+    "rss_after_initialization_bytes": 81928192,
+    "rss_after_iterations_bytes": 643026944,
+    "process_max_rss_kib": 642644,
+    "pages": 2,
+    "svg_bytes": 729899
+   },
+   "verovio": {
+    "input_sha256": "66aab9c295e2893e930eab2d79cb3446d746dbb47ff072f0588017da720f8000",
+    "initialization_ms": 219.41597800000002,
+    "median_ms": 142.59098200000017,
+    "p95_ms": 166.6321539999999,
+    "samples_ms": [
+     149.56896699999993,
+     155.03432099999998,
+     140.02348000000006,
+     139.73326099999986,
+     140.10193100000015,
+     142.59098200000017,
+     144.8999920000001,
+     166.6321539999999,
+     139.33857799999987
+    ],
+    "rss_after_initialization_bytes": 121524224,
+    "rss_after_iterations_bytes": 189730816,
+    "process_max_rss_kib": 217044,
+    "pages": 3,
+    "svg_bytes": 549143
+   }
+  },
+  {
+   "input": "piano-op38n03",
+   "acorde": {
+    "input_sha256": "c2804d48d7bd0e555d0b0e753cf3bb40ebf856d1848cb5e04fb20a5c916c50f0",
+    "initialization_ms": 47.742303,
+    "median_ms": 1548.1169689999988,
+    "p95_ms": 2261.224704999997,
+    "samples_ms": [
+     1540.940235,
+     1350.7096270000002,
+     1409.6351560000003,
+     1555.3057820000004,
+     1414.009537,
+     1548.1169689999988,
+     1652.4518449999996,
+     2254.827136,
+     2261.224704999997
+    ],
+    "rss_after_initialization_bytes": 82362368,
+    "rss_after_iterations_bytes": 522518528,
+    "process_max_rss_kib": 664852,
+    "pages": 3,
+    "svg_bytes": 890702
+   },
+   "verovio": {
+    "input_sha256": "c2804d48d7bd0e555d0b0e753cf3bb40ebf856d1848cb5e04fb20a5c916c50f0",
+    "initialization_ms": 220.94928399999998,
+    "median_ms": 189.2522610000001,
+    "p95_ms": 231.64158499999985,
+    "samples_ms": [
+     192.777698,
+     193.05446699999993,
+     189.0940680000001,
+     181.08092699999997,
+     189.2522610000001,
+     175.1354839999999,
+     203.73111399999993,
+     231.64158499999985,
+     182.3659929999999
+    ],
+    "rss_after_initialization_bytes": 123027456,
+    "rss_after_iterations_bytes": 207585280,
+    "process_max_rss_kib": 217356,
+    "pages": 4,
+    "svg_bytes": 636033
+   }
+  },
+  {
+   "input": "vocal-pdmx-QmPFkQ7dfSKZzvxV",
+   "acorde": {
+    "input_sha256": "43d575216b059f4ad06e337c00597e2a6b54a4597ebaefc191ff3ca7ce291467",
+    "initialization_ms": 53.145695,
+    "median_ms": 1098.3977809999997,
+    "p95_ms": 1826.7317119999998,
+    "samples_ms": [
+     1315.007356,
+     1070.640319,
+     1071.3896159999995,
+     1826.7317119999998,
+     1267.587767000001,
+     1125.4133820000006,
+     1089.7326629999989,
+     1098.3977809999997,
+     1086.4642449999992
+    ],
+    "rss_after_initialization_bytes": 82911232,
+    "rss_after_iterations_bytes": 554688512,
+    "process_max_rss_kib": 633968,
+    "pages": 7,
+    "svg_bytes": 1827986
+   },
+   "verovio": {
+    "input_sha256": "43d575216b059f4ad06e337c00597e2a6b54a4597ebaefc191ff3ca7ce291467",
+    "initialization_ms": 209.945916,
+    "median_ms": 364.8542419999999,
+    "p95_ms": 412.1214500000001,
+    "samples_ms": [
+     292.5432330000001,
+     293.13831000000005,
+     320.009546,
+     298.96868399999994,
+     372.7819449999997,
+     383.9403550000002,
+     412.1214500000001,
+     370.53369599999996,
+     364.8542419999999
+    ],
+    "rss_after_initialization_bytes": 126099456,
+    "rss_after_iterations_bytes": 200294400,
+    "process_max_rss_kib": 210844,
+    "pages": 9,
+    "svg_bytes": 1100050
+   }
+  },
+  {
+   "input": "vocal-pdmx-QmQT1kBAP5GRw3us",
+   "acorde": {
+    "input_sha256": "8eb1cf2169190b694e15b32902c4dc01bb5b6ae69be97c84c1d4a5b3bc7a8259",
+    "initialization_ms": 58.222639,
+    "median_ms": 607.6563610000003,
+    "p95_ms": 962.9855990000001,
+    "samples_ms": [
+     858.0908050000003,
+     962.9855990000001,
+     801.3704969999999,
+     534.777615,
+     607.6563610000003,
+     639.8985270000003,
+     549.964054,
+     539.4281959999998,
+     542.9769829999996
+    ],
+    "rss_after_initialization_bytes": 81793024,
+    "rss_after_iterations_bytes": 445284352,
+    "process_max_rss_kib": 607204,
+    "pages": 2,
+    "svg_bytes": 1195741
+   },
+   "verovio": {
+    "input_sha256": "8eb1cf2169190b694e15b32902c4dc01bb5b6ae69be97c84c1d4a5b3bc7a8259",
+    "initialization_ms": 335.08051,
+    "median_ms": 128.3038979999999,
+    "p95_ms": 184.00556600000004,
+    "samples_ms": [
+     179.38299200000006,
+     125.97913400000016,
+     116.22656500000016,
+     128.3038979999999,
+     108.39251000000013,
+     107.2212219999999,
+     151.95852100000002,
+     184.00556600000004,
+     182.13824500000032
+    ],
+    "rss_after_initialization_bytes": 125526016,
+    "rss_after_iterations_bytes": 190357504,
+    "process_max_rss_kib": 202568,
+    "pages": 2,
+    "svg_bytes": 520179
+   }
+  },
+  {
+   "input": "vocal-pdmx-QmWVqTHH9yUbJV4J",
+   "acorde": {
+    "input_sha256": "f884ced309f5423d5d1b0ae8c527dcb2a7c5f69e8ace4fd2f91b2f4d9aabee58",
+    "initialization_ms": 42.129834,
+    "median_ms": 502.79632199999924,
+    "p95_ms": 977.4728790000004,
+    "samples_ms": [
+     944.6147959999998,
+     977.4728790000004,
+     946.7227910000001,
+     926.7549920000001,
+     460.8687310000005,
+     459.39216399999987,
+     490.8014120000007,
+     502.64615199999935,
+     502.79632199999924
+    ],
+    "rss_after_initialization_bytes": 82755584,
+    "rss_after_iterations_bytes": 546078720,
+    "process_max_rss_kib": 648316,
+    "pages": 6,
+    "svg_bytes": 2275115
+   },
+   "verovio": {
+    "input_sha256": "f884ced309f5423d5d1b0ae8c527dcb2a7c5f69e8ace4fd2f91b2f4d9aabee58",
+    "initialization_ms": 267.782637,
+    "median_ms": 503.95094199999994,
+    "p95_ms": 531.736496,
+    "samples_ms": [
+     531.736496,
+     528.301807,
+     527.1206499999998,
+     503.95094199999994,
+     329.2362499999999,
+     354.4789740000001,
+     518.1943200000005,
+     451.0388979999998,
+     385.2334520000004
+    ],
+    "rss_after_initialization_bytes": 124977152,
+    "rss_after_iterations_bytes": 223027200,
+    "process_max_rss_kib": 219564,
+    "pages": 7,
+    "svg_bytes": 1653286
+   }
+  },
+  {
+   "input": "vocal-pdmx-QmYb81kMsdABSgzd",
+   "acorde": {
+    "input_sha256": "c01eacfa55b85f2864715f0ed392b996a33b53ca7187db7dd9593186bb346e08",
+    "initialization_ms": 46.02450499999999,
+    "median_ms": 214.20084699999984,
+    "p95_ms": 325.411112,
+    "samples_ms": [
+     248.20662000000004,
+     325.411112,
+     298.1676030000001,
+     239.55404099999987,
+     214.20084699999984,
+     179.90641000000005,
+     206.9057130000001,
+     152.0321439999998,
+     133.91719699999976
+    ],
+    "rss_after_initialization_bytes": 82112512,
+    "rss_after_iterations_bytes": 459309056,
+    "process_max_rss_kib": 659092,
+    "pages": 2,
+    "svg_bytes": 898984
+   },
+   "verovio": {
+    "input_sha256": "c01eacfa55b85f2864715f0ed392b996a33b53ca7187db7dd9593186bb346e08",
+    "initialization_ms": 237.16652,
+    "median_ms": 93.0684970000001,
+    "p95_ms": 126.30622699999992,
+    "samples_ms": [
+     93.0684970000001,
+     83.55438400000003,
+     89.30618199999992,
+     100.890262,
+     110.09592499999997,
+     126.30622699999992,
+     76.28125599999998,
+     82.05880700000012,
+     100.10368100000005
+    ],
+    "rss_after_initialization_bytes": 125100032,
+    "rss_after_iterations_bytes": 181743616,
+    "process_max_rss_kib": 223868,
+    "pages": 2,
+    "svg_bytes": 337087
+   }
+  },
+  {
+   "input": "vocal-pdmx-QmYp6CmV4PnNiX3b",
+   "acorde": {
+    "input_sha256": "8493aa2198d3e9b53f4c9175340187cd03e5b130f6e1e43df6e5d07d4d50fb46",
+    "initialization_ms": 52.497547,
+    "median_ms": 1153.7105539999993,
+    "p95_ms": 2107.0597530000005,
+    "samples_ms": [
+     1096.0883469999999,
+     1061.6666790000008,
+     1065.0089550000002,
+     1089.407795,
+     2107.0597530000005,
+     1825.0536100000008,
+     1727.0366680000006,
+     1153.7105539999993,
+     1429.7193499999994
+    ],
+    "rss_after_initialization_bytes": 82989056,
+    "rss_after_iterations_bytes": 489304064,
+    "process_max_rss_kib": 629532,
+    "pages": 6,
+    "svg_bytes": 1529901
+   },
+   "verovio": {
+    "input_sha256": "8493aa2198d3e9b53f4c9175340187cd03e5b130f6e1e43df6e5d07d4d50fb46",
+    "initialization_ms": 256.787149,
+    "median_ms": 439.0221329999995,
+    "p95_ms": 741.2258630000001,
+    "samples_ms": [
+     642.946439,
+     736.3644460000003,
+     741.2258630000001,
+     730.2209279999997,
+     439.0221329999995,
+     430.0797849999999,
+     430.41257099999984,
+     431.61871900000006,
+     424.2256950000001
+    ],
+    "rss_after_initialization_bytes": 121597952,
+    "rss_after_iterations_bytes": 214937600,
+    "process_max_rss_kib": 213488,
+    "pages": 9,
+    "svg_bytes": 1854554
+   }
+  },
+  {
+   "input": "vocal-pdmx-QmfWxswzxxzNEFCH",
+   "acorde": {
+    "input_sha256": "c81e73356c9f5c267c6215f12443d4ec66812755628b977d46cfa1c39dc4f61c",
+    "initialization_ms": 41.63879000000001,
+    "median_ms": 154.749366,
+    "p95_ms": 195.018143,
+    "samples_ms": [
+     154.749366,
+     133.664488,
+     133.276609,
+     115.50746299999992,
+     177.11535000000003,
+     193.0910040000001,
+     195.018143,
+     169.22738100000015,
+     153.30081100000007
+    ],
+    "rss_after_initialization_bytes": 81870848,
+    "rss_after_iterations_bytes": 619130880,
+    "process_max_rss_kib": 649548,
+    "pages": 1,
+    "svg_bytes": 514349
+   },
+   "verovio": {
+    "input_sha256": "c81e73356c9f5c267c6215f12443d4ec66812755628b977d46cfa1c39dc4f61c",
+    "initialization_ms": 238.240297,
+    "median_ms": 62.27245299999993,
+    "p95_ms": 76.09039499999994,
+    "samples_ms": [
+     76.09039499999994,
+     66.44473500000004,
+     62.27245299999993,
+     62.55411600000002,
+     65.20839000000001,
+     61.89196000000004,
+     60.71476300000006,
+     59.94597599999997,
+     60.268342000000075
+    ],
+    "rss_after_initialization_bytes": 124882944,
+    "rss_after_iterations_bytes": 183324672,
+    "process_max_rss_kib": 223352,
+    "pages": 2,
+    "svg_bytes": 274856
+   }
+  }
+ ]
+}

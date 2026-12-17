@@ -1,0 +1,274 @@
+{
+ "classification": "v114 gate 4: native/WASM placement agreement on the 24 frozen reserved inputs",
+ "candidate_commit": "e3be6527815098bc2d1156e0a1b5779508da0ada",
+ "freeze": "docs/archive/print-parity-holdout-v114-freeze.json",
+ "native": "crates/render-svg/examples/measured_print (release, font-metrics) with the evaluated print config: measures_per_system 64, NotationDensity breaks; ACORDE_PRINT_FALLBACK_FONTS=ipag.ttf:wqy-zenhei.ttc as in the evaluation",
+ "native_matches_evaluated_svgs": "all 88 native pages are byte-identical to the evaluated *-acorde-page-N.svg files",
+ "wasm": "wasm-pack 0.15.0 build crates/wasm --target nodejs --release --features viewer,musicxml,measured-print, then binaryen 117 wasm-opt -Oz (npm binaryen@117)",
+ "wasm_sha256": "a0196aaec51deaabe2f0da7152f6d1acfd55876acb4c137ed97f8e5793397bcc",
+ "config": {
+  "bleed_bottom_mm": 0.0,
+  "bleed_left_mm": 0.0,
+  "bleed_right_mm": 0.0,
+  "bleed_top_mm": 0.0,
+  "color_policy": "Monochrome",
+  "crop_mark_policy": "None",
+  "final_page_policy": "Balance",
+  "first_system_measures": null,
+  "glyph_resources": "BuiltInVector",
+  "keep_together": [],
+  "margin_bottom_mm": 16.0,
+  "margin_left_mm": 14.0,
+  "margin_right_mm": 14.0,
+  "margin_top_mm": 16.0,
+  "measures_per_system": 64,
+  "notation_break_policy": "Preserve",
+  "orientation": "Portrait",
+  "page_numbering": "OneBased",
+  "paper_size": "A4",
+  "part_layout": "FullScore",
+  "pickup_policy": "Auto",
+  "publication": {
+   "footer_alignment": "Left",
+   "footer_template": {
+    "even": null,
+    "odd": null
+   },
+   "footer_text": null,
+   "frames": [],
+   "header_alignment": "Left",
+   "header_template": {
+    "even": null,
+    "odd": null
+   },
+   "header_text": null,
+   "image_resources": [],
+   "line_height_mm": 4.0,
+   "page_number_in_footer": false,
+   "running_title": null,
+   "sections": [],
+   "show_measure_numbers": true,
+   "show_part_names": true,
+   "spacers": [],
+   "title_alignment": "Center",
+   "title_page": false
+  },
+  "safe_bottom_mm": 0.0,
+  "safe_left_mm": 0.0,
+  "safe_right_mm": 0.0,
+  "safe_top_mm": 0.0,
+  "scale": 1.0,
+  "system_break_strategy": "NotationDensity",
+  "system_height_mm": 24.0,
+  "system_height_policy": "StaffAware",
+  "system_spacing": "Justified",
+  "systems_per_page": null
+ },
+ "check": "scripts/check-measured-print-wasm.mjs",
+ "unoptimized_wasm_result": "pass, maximum_delta 6.103515630684342e-06 (same as optimized)",
+ "host": {
+  "os": "Linux x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 vCPU",
+  "node": "v22.23.5"
+ },
+ "result": {
+  "status": "pass",
+  "tolerance": 0.0001,
+  "maximum_delta": 6.103515630684342e-06,
+  "font_sha256": "b97cd5005278b24aabb69b8b6ead98860955599558f6e8119483b575a5fdce98",
+  "cases": [
+   {
+    "path": "chamber-pdmx-QmRaHNfoT8qAbLig-native.json",
+    "sha256": "a0a9a68eb66ee781b288419df9a0ba470cc142e43943d21eeb84699239957742",
+    "stored_sha256": "a0a9a68eb66ee781b288419df9a0ba470cc142e43943d21eeb84699239957742",
+    "compressed": false,
+    "pages": 5,
+    "elapsed_ms": 3425.9283370000003
+   },
+   {
+    "path": "chamber-pdmx-QmWvDGJczgFAVGCz-native.json",
+    "sha256": "eec41c01d3576c077e99f8620ebdec43e8d349db2a4e9b72ed303661c31c9d8a",
+    "stored_sha256": "eec41c01d3576c077e99f8620ebdec43e8d349db2a4e9b72ed303661c31c9d8a",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 134.89087100000006
+   },
+   {
+    "path": "chamber-pdmx-QmXAYagk2vmZtYvB-native.json",
+    "sha256": "aa01a9b2c8f2acef587de5150745c8e0cc21de3447c2a9433b56ffcdcc25d35e",
+    "stored_sha256": "aa01a9b2c8f2acef587de5150745c8e0cc21de3447c2a9433b56ffcdcc25d35e",
+    "compressed": false,
+    "pages": 27,
+    "elapsed_ms": 23361.831515
+   },
+   {
+    "path": "chamber-pdmx-QmXZNZ1bTFg9Bua2-native.json",
+    "sha256": "0720562e48cdf4687e58558ef6842842bce5511378e3fc0cba5aeb2893ede199",
+    "stored_sha256": "0720562e48cdf4687e58558ef6842842bce5511378e3fc0cba5aeb2893ede199",
+    "compressed": false,
+    "pages": 3,
+    "elapsed_ms": 393.3325100000002
+   },
+   {
+    "path": "chamber-pdmx-QmbUtnt4dNE5siMi-native.json",
+    "sha256": "160d4de48671fb4df554a8f71fb613997948c3ba89a3ec7ff7f755308185e611",
+    "stored_sha256": "160d4de48671fb4df554a8f71fb613997948c3ba89a3ec7ff7f755308185e611",
+    "compressed": false,
+    "pages": 8,
+    "elapsed_ms": 2835.5153089999985
+   },
+   {
+    "path": "chamber-pdmx-QmdAh6sLnZrUd3Hz-native.json",
+    "sha256": "4345f2b5797e7a1dadb6dd830b5606ac5cd5ce320b34c420e0134b892a282eb6",
+    "stored_sha256": "4345f2b5797e7a1dadb6dd830b5606ac5cd5ce320b34c420e0134b892a282eb6",
+    "compressed": false,
+    "pages": 3,
+    "elapsed_ms": 292.42826199999763
+   },
+   {
+    "path": "part-pdmx-QmQWiRQ4rJBCM9xT-native.json",
+    "sha256": "e58067c61e060dd0c80aa7a077a204acb1cf322e5be1da41385d37a3daefe80d",
+    "stored_sha256": "e58067c61e060dd0c80aa7a077a204acb1cf322e5be1da41385d37a3daefe80d",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 22.287348999998358
+   },
+   {
+    "path": "part-pdmx-QmQZCAKS4GQxGAYY-native.json",
+    "sha256": "2ac75604bf2f8bdded060022e443829093fe595d5178bb8a87648338850f6604",
+    "stored_sha256": "2ac75604bf2f8bdded060022e443829093fe595d5178bb8a87648338850f6604",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 290.4088679999986
+   },
+   {
+    "path": "part-pdmx-QmShmJ2LrjFkX2Vi-native.json",
+    "sha256": "0c9c1f4e4fb9c393c270aa47cd3e10a699490731cb7cd39cb37ece842273e0e0",
+    "stored_sha256": "0c9c1f4e4fb9c393c270aa47cd3e10a699490731cb7cd39cb37ece842273e0e0",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 196.17922899999758
+   },
+   {
+    "path": "part-pdmx-QmUMogShody6MkNp-native.json",
+    "sha256": "d2881d716f2d2cf08e04f9b2005dae04c71783351db150c218a3545b9ea11daa",
+    "stored_sha256": "d2881d716f2d2cf08e04f9b2005dae04c71783351db150c218a3545b9ea11daa",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 119.40009799999825
+   },
+   {
+    "path": "part-pdmx-QmXMzpvdPmRCcUL9-native.json",
+    "sha256": "26a3b8f5384c92f2b9a9b0c70034531761d8258a3473e31a87543431e32ba5d6",
+    "stored_sha256": "26a3b8f5384c92f2b9a9b0c70034531761d8258a3473e31a87543431e32ba5d6",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 253.2939609999994
+   },
+   {
+    "path": "part-pdmx-QmeRh46u3Fxn4Tki-native.json",
+    "sha256": "39760ed4d88bd04d0476a0af00e35b89e4d9afed920a1af2eee4774f7325ca78",
+    "stored_sha256": "39760ed4d88bd04d0476a0af00e35b89e4d9afed920a1af2eee4774f7325ca78",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 61.205690000002505
+   },
+   {
+    "path": "piano-12.04_Christe__Tema_B-native.json",
+    "sha256": "5bde2c79f39585d4e71f7dd3ef7a667968c662b0d2f26fa4934a9e3cf4622aa5",
+    "stored_sha256": "5bde2c79f39585d4e71f7dd3ef7a667968c662b0d2f26fa4934a9e3cf4622aa5",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 49.39050000000134
+   },
+   {
+    "path": "piano-12.39_Kyrie__Tema_N-native.json",
+    "sha256": "f354f10d14af226bbeafe1a9b971cd2c276b20f9d0709c7b81de40a2123bb030",
+    "stored_sha256": "f354f10d14af226bbeafe1a9b971cd2c276b20f9d0709c7b81de40a2123bb030",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 70.55023800000345
+   },
+   {
+    "path": "piano-K033-native.json",
+    "sha256": "1b742b785b05f4db208e742f60e40c6bdd337dcb3e6957c9bce8b70ced848969",
+    "stored_sha256": "1b742b785b05f4db208e742f60e40c6bdd337dcb3e6957c9bce8b70ced848969",
+    "compressed": false,
+    "pages": 3,
+    "elapsed_ms": 1391.2187429999976
+   },
+   {
+    "path": "piano-K074-native.json",
+    "sha256": "60f8c340be24a71e3fb7c7adbb7102af0c84eaeb08a70ff5fa56678a7be51c2f",
+    "stored_sha256": "60f8c340be24a71e3fb7c7adbb7102af0c84eaeb08a70ff5fa56678a7be51c2f",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 278.54539300000033
+   },
+   {
+    "path": "piano-op12n05-native.json",
+    "sha256": "aad136cc7a3dbf113d62377f9093827cd1483ad6d29e283b7733e9152bbd6f16",
+    "stored_sha256": "aad136cc7a3dbf113d62377f9093827cd1483ad6d29e283b7733e9152bbd6f16",
+    "compressed": false,
+    "pages": 2,
+    "elapsed_ms": 412.6625930000009
+   },
+   {
+    "path": "piano-op38n03-native.json",
+    "sha256": "69e2838e67641749d4fbed53ba3188cfcffa49594277fd546c91556c56f7831b",
+    "stored_sha256": "69e2838e67641749d4fbed53ba3188cfcffa49594277fd546c91556c56f7831b",
+    "compressed": false,
+    "pages": 3,
+    "elapsed_ms": 1385.6298709999974
+   },
+   {
+    "path": "vocal-pdmx-QmPFkQ7dfSKZzvxV-native.json",
+    "sha256": "ca3f154ddf3e900acc2615859c8e243bf5f0005d69a1d55b3907caca8c6d5653",
+    "stored_sha256": "ca3f154ddf3e900acc2615859c8e243bf5f0005d69a1d55b3907caca8c6d5653",
+    "compressed": false,
+    "pages": 7,
+    "elapsed_ms": 1035.5151420000038
+   },
+   {
+    "path": "vocal-pdmx-QmQT1kBAP5GRw3us-native.json",
+    "sha256": "fc043bf29275e858918658cae29fa7ac7d0158578ccf7a7db6cdb9247d1b5a7b",
+    "stored_sha256": "fc043bf29275e858918658cae29fa7ac7d0158578ccf7a7db6cdb9247d1b5a7b",
+    "compressed": false,
+    "pages": 2,
+    "elapsed_ms": 529.447162000004
+   },
+   {
+    "path": "vocal-pdmx-QmWVqTHH9yUbJV4J-native.json",
+    "sha256": "0feaabde8f788ebd83240195c05c8140e49e31395c512f99fe93fa0f53d98ed8",
+    "stored_sha256": "0feaabde8f788ebd83240195c05c8140e49e31395c512f99fe93fa0f53d98ed8",
+    "compressed": false,
+    "pages": 6,
+    "elapsed_ms": 472.85402800000156
+   },
+   {
+    "path": "vocal-pdmx-QmYb81kMsdABSgzd-native.json",
+    "sha256": "b72cc73caa9f3bf639d91a17bfc8da823bb60646b17d3b2e7dc5eea490718b99",
+    "stored_sha256": "b72cc73caa9f3bf639d91a17bfc8da823bb60646b17d3b2e7dc5eea490718b99",
+    "compressed": false,
+    "pages": 2,
+    "elapsed_ms": 161.123222000002
+   },
+   {
+    "path": "vocal-pdmx-QmYp6CmV4PnNiX3b-native.json",
+    "sha256": "ab7387a2deffa9c5a6c66330cf52266572ae0ed7fe24fdb46bfb7606daae5bc4",
+    "stored_sha256": "ab7387a2deffa9c5a6c66330cf52266572ae0ed7fe24fdb46bfb7606daae5bc4",
+    "compressed": false,
+    "pages": 6,
+    "elapsed_ms": 1026.6020990000034
+   },
+   {
+    "path": "vocal-pdmx-QmfWxswzxxzNEFCH-native.json",
+    "sha256": "28e1c125f544c4c6c374657b34a788b7bebeb2f4ba85c9c8c07a7434fac65de4",
+    "stored_sha256": "28e1c125f544c4c6c374657b34a788b7bebeb2f4ba85c9c8c07a7434fac65de4",
+    "compressed": false,
+    "pages": 1,
+    "elapsed_ms": 71.9690980000014
+   }
+  ]
+ }
+}
