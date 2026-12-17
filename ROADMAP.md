@@ -90,7 +90,8 @@ for this task; it is not independent review evidence. The frozen v114 cohort
 (2026-12-12) passed gates 1-3; every earlier cohort run failed and became development
 data. Its gate 4 evidence (2026-12-17) shows native/WASM agreement and passing
 macOS/Linux/Windows tests; on one host Acorde was a median 2.8 times slower than
-Verovio and used about three times its peak memory. Page count alone is not a quality score.
+Verovio and used about three times its peak memory. The maintainer recorded the
+engraving goal as met on 2026-12-17; speed and memory are separate work. Page count alone is not a quality score.
 
 ### 2. Playback and audio: alphaTab 1.9.0
 
