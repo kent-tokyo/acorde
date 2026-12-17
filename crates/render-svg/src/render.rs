@@ -303,6 +303,130 @@ type AccKey = (usize, usize, usize, usize, usize, usize);
 pub(crate) type NoteKey = (usize, usize, usize, usize, usize);
 pub(crate) type NotePoint = (f32, f32, bool, usize);
 
+/// Hashes the small integer tuples that address notes. Their maps are internal to one
+/// rendering, so they need no protection against chosen keys, and the default SipHash
+/// cost a tenth of a long score's engraving time.
+#[derive(Default, Clone, Copy)]
+pub(crate) struct NoteKeyHasher(u64);
+
+impl std::hash::Hasher for NoteKeyHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for &byte in bytes {
+            self.write_u64(u64::from(byte));
+        }
+    }
+
+    fn write_u64(&mut self, value: u64) {
+        self.0 = (self.0.rotate_left(5) ^ value).wrapping_mul(0x51_7c_c1_b7_27_22_0a_95);
+    }
+
+    fn write_usize(&mut self, value: usize) {
+        self.write_u64(value as u64);
+    }
+}
+
+pub(crate) type NoteKeyBuildHasher = std::hash::BuildHasherDefault<NoteKeyHasher>;
+/// Placed note centres by note address.
+pub(crate) type NotePointMap = HashMap<NoteKey, NotePoint, NoteKeyBuildHasher>;
+/// Stem or beam tip heights by note address.
+pub(crate) type NoteTipMap = HashMap<NoteKey, f32, NoteKeyBuildHasher>;
+
+/// Placed note points with lookups by part and measure and by part and system row.
+///
+/// Span geometry asks, for every slur, which notes of one part lie in a measure range
+/// or on one system. Scanning every placed note for each slur made long scores
+/// quadratic; these indexes visit only the candidates. Lookups by key go through the
+/// map, whose iteration order is unspecified, so no caller depends on visiting order.
+#[derive(Default)]
+pub(crate) struct NotePoints {
+    map: NotePointMap,
+    by_measure: HashMap<(usize, usize), Vec<NoteKey>, NoteKeyBuildHasher>,
+    by_row: HashMap<(usize, usize), Vec<NoteKey>, NoteKeyBuildHasher>,
+}
+
+impl NotePoints {
+    pub(crate) fn insert(&mut self, key: NoteKey, point: NotePoint) {
+        let (part, _, measure, _, _) = key;
+        match self.map.insert(key, point) {
+            None => {
+                self.by_measure
+                    .entry((part, measure))
+                    .or_default()
+                    .push(key);
+                self.by_row.entry((part, point.3)).or_default().push(key);
+            }
+            Some(old) if old.3 != point.3 => {
+                if let Some(keys) = self.by_row.get_mut(&(part, old.3)) {
+                    keys.retain(|k| *k != key);
+                }
+                self.by_row.entry((part, point.3)).or_default().push(key);
+            }
+            Some(_) => {}
+        }
+    }
+
+    /// Forget every point placed in `measure`, as a measure is drawn again.
+    pub(crate) fn remove_measure(&mut self, measure: usize) {
+        self.map.retain(|&(_, _, m, _, _), _| m != measure);
+        self.by_measure.retain(|&(_, m), _| m != measure);
+        for keys in self.by_row.values_mut() {
+            keys.retain(|&(_, _, m, _, _)| m != measure);
+        }
+    }
+
+    /// Points of `part` placed in `measure`.
+    pub(crate) fn in_measure(
+        &self,
+        part: usize,
+        measure: usize,
+    ) -> impl Iterator<Item = (&NoteKey, &NotePoint)> {
+        self.by_measure
+            .get(&(part, measure))
+            .into_iter()
+            .flatten()
+            .filter_map(|key| self.map.get_key_value(key))
+    }
+
+    /// Points of `part` placed on system row `row`.
+    pub(crate) fn in_row(
+        &self,
+        part: usize,
+        row: usize,
+    ) -> impl Iterator<Item = (&NoteKey, &NotePoint)> {
+        self.by_row
+            .get(&(part, row))
+            .into_iter()
+            .flatten()
+            .filter_map(|key| self.map.get_key_value(key))
+    }
+
+    pub(crate) fn into_map(self) -> NotePointMap {
+        self.map
+    }
+}
+
+impl std::ops::Deref for NotePoints {
+    type Target = NotePointMap;
+
+    fn deref(&self) -> &Self::Target {
+        &self.map
+    }
+}
+
+impl From<NotePointMap> for NotePoints {
+    fn from(map: NotePointMap) -> Self {
+        let mut points = Self::default();
+        for (key, point) in map {
+            points.insert(key, point);
+        }
+        points
+    }
+}
+
 struct DeferredMeasureText {
     part: usize,
     staff: usize,
@@ -340,23 +464,58 @@ pub(crate) struct MeasuredRowGeometry {
     pub hidden: Vec<bool>,
 }
 
-pub(crate) fn measured_row_geometry(
+/// Measures system rows of one score. Each row is measured on a copy of the score
+/// holding only that row's measures; the copy's other fields come from one skeleton
+/// built for the score, rather than from cloning every measure of the score per row.
+pub(crate) struct RowGeometrySource<'a> {
+    score: &'a Score,
+    flagged: std::borrow::Cow<'a, Score>,
+    skeleton: std::cell::OnceCell<Score>,
+}
+
+impl<'a> RowGeometrySource<'a> {
+    pub(crate) fn new(score: &'a Score) -> Self {
+        Self {
+            score,
+            flagged: score.with_legacy_spanner_flags(),
+            skeleton: std::cell::OnceCell::new(),
+        }
+    }
+
+    pub(crate) fn geometry(
+        &self,
+        row: &acorde_layout::RowLayout,
+    ) -> Result<MeasuredRowGeometry, RenderError> {
+        let skeleton = self.skeleton.get_or_init(|| {
+            let mut skeleton = self.flagged.as_ref().clone();
+            skeleton.spanners.clear();
+            for staff in skeleton.parts.iter_mut().flat_map(|part| &mut part.staves) {
+                staff.measures = Vec::new();
+            }
+            skeleton
+        });
+        measured_row_geometry_with(self.score, &self.flagged, skeleton.clone(), row)
+    }
+}
+
+fn measured_row_geometry_with(
     score: &Score,
+    flagged: &Score,
+    mut selected: Score,
     row: &acorde_layout::RowLayout,
 ) -> Result<MeasuredRowGeometry, RenderError> {
     let Some(&first) = row.measure_indices.first() else {
         return Err(RenderError::EmptyScore);
     };
-    let mut selected = score.with_legacy_spanner_flags().into_owned();
-    selected.spanners.clear();
     for (p, part) in selected.parts.iter_mut().enumerate() {
         for (s, staff) in part.staves.iter_mut().enumerate() {
             let state = effective_state(score, p, s, first)?;
             staff.clef = state.clef;
+            let source = &flagged.parts[p].staves[s].measures;
             staff.measures = row
                 .measure_indices
                 .iter()
-                .filter_map(|&m| staff.measures.get(m).cloned())
+                .filter_map(|&m| source.get(m).cloned())
                 .collect();
         }
     }
@@ -898,8 +1057,50 @@ pub(crate) fn build_svg_with_metadata_placement(
     layout: &LayoutResult,
     config: &SvgRenderConfig,
     print_placement: Option<&PrintRowPlacement<'_>>,
-    mut lyric_space_after: Option<&mut [f32]>,
+    lyric_space_after: Option<&mut [f32]>,
 ) -> Result<(String, RenderMetadata), RenderError> {
+    let (svg, metadata) = build_svg_inner(
+        score,
+        layout,
+        config,
+        print_placement,
+        lyric_space_after,
+        true,
+    )?;
+    Ok((svg, metadata.ok_or(RenderError::EmptyScore)?))
+}
+
+/// The notation of `score` as the inside of the score group, without the enclosing
+/// `<svg>` and `<g class="acorde-score">` elements and without the render metadata,
+/// which print pages, cut from this body, do not use.
+pub(crate) fn build_print_svg_body(
+    score: &Score,
+    layout: &LayoutResult,
+    config: &SvgRenderConfig,
+    print_placement: Option<&PrintRowPlacement<'_>>,
+    lyric_space_after: Option<&mut [f32]>,
+) -> Result<String, RenderError> {
+    Ok(build_svg_inner(
+        score,
+        layout,
+        config,
+        print_placement,
+        lyric_space_after,
+        false,
+    )?
+    .0)
+}
+
+/// With `document`, the whole SVG document and its render metadata; otherwise only the
+/// body of the score group.
+fn build_svg_inner(
+    score: &Score,
+    layout: &LayoutResult,
+    config: &SvgRenderConfig,
+    print_placement: Option<&PrintRowPlacement<'_>>,
+    mut lyric_space_after: Option<&mut [f32]>,
+    document: bool,
+) -> Result<(String, Option<RenderMetadata>), RenderError> {
     let options: &SvgRenderOptions = config;
     // Spans authored only as typed spanners are drawn from their endpoint notes' flags.
     let materialized = score.with_legacy_spanner_flags();
@@ -1085,8 +1286,8 @@ pub(crate) fn build_svg_with_metadata_placement(
     };
 
     let mut body = String::new();
-    let mut note_points: HashMap<NoteKey, NotePoint> = HashMap::new();
-    let mut beam_tip_points: HashMap<NoteKey, f32> = HashMap::new();
+    let mut note_points = NotePoints::default();
+    let mut beam_tip_points: NoteTipMap = NoteTipMap::default();
     let mut staff_bottoms: HashMap<(usize, usize, usize), f32> = HashMap::new();
     // A staff's lyric baseline is a whole-staff measurement, so compute it once rather
     // than once per row; per-row recomputation made rendering quadratic in measures.
@@ -1967,7 +2168,7 @@ pub(crate) fn build_svg_with_metadata_placement(
                 body.truncate(body_checkpoint);
                 resolved_annotation_obstacles.truncate(obstacle_checkpoint);
                 row_clefs.clone_from(&saved_clefs);
-                note_points.retain(|&(_, _, measure, _, _), _| measure != measure_idx);
+                note_points.remove_measure(measure_idx);
                 beam_tip_points.retain(|&(_, _, measure, _, _), _| measure != measure_idx);
                 shared_alignment = false;
             }
@@ -2186,16 +2387,19 @@ pub(crate) fn build_svg_with_metadata_placement(
         &resolved_annotation_obstacles,
     );
 
+    if !document {
+        return Ok((body, None));
+    }
     let svg = format_svg(score, layout, &body, options.width, total_height);
     let metadata = build_render_metadata(
         score,
         &staff_refs,
-        note_points,
+        note_points.into_map(),
         space,
         options.width,
         total_height,
     );
-    Ok((svg, metadata))
+    Ok((svg, Some(metadata)))
 }
 
 fn format_svg(score: &Score, layout: &LayoutResult, body: &str, width: f32, height: f32) -> String {
@@ -2217,7 +2421,7 @@ fn format_svg(score: &Score, layout: &LayoutResult, body: &str, width: f32, heig
 fn build_render_metadata(
     score: &Score,
     staff_refs: &[(usize, usize)],
-    note_points: HashMap<NoteKey, NotePoint>,
+    note_points: NotePointMap,
     space: f32,
     width: f32,
     total_height: f32,
@@ -5473,8 +5677,8 @@ fn render_measure(
     interactive: bool,
     mandatory: &HashMap<AccKey, i8>,
     courtesy: &HashMap<AccKey, i8>,
-    note_points: &mut HashMap<NoteKey, NotePoint>,
-    beam_tip_points: &mut HashMap<NoteKey, f32>,
+    note_points: &mut NotePoints,
+    beam_tip_points: &mut NoteTipMap,
     resolved_annotation_obstacles: &mut Vec<acorde_layout::GlyphPlacement>,
     deferred_texts: &mut Vec<DeferredMeasureText>,
     allow_shared_alignment: bool,
@@ -5943,7 +6147,7 @@ fn render_measure_semantic_annotations(
     part: usize,
     staff: usize,
     measure_idx: usize,
-    note_points: &HashMap<NoteKey, NotePoint>,
+    note_points: &NotePointMap,
     space: f32,
     kinds: MeasureSemanticAnnotationKinds,
 ) -> Result<Vec<acorde_layout::GlyphPlacement>, RenderError> {
@@ -6253,8 +6457,8 @@ fn render_measure_voice<'a>(
     allow_shared_alignment: bool,
     opening_accidental_offset: f32,
     prior_voice_events: &mut Vec<(f32, &'a Note, f64)>,
-    note_points: &mut HashMap<NoteKey, NotePoint>,
-    beam_tip_points: &mut HashMap<NoteKey, f32>,
+    note_points: &mut NotePoints,
+    beam_tip_points: &mut NoteTipMap,
 ) -> Result<(), RenderError> {
     if notes.is_empty() {
         return Ok(());
@@ -6536,7 +6740,7 @@ struct VoiceNotesRenderContext<'a> {
     tablature: Option<&'a acorde_core::TablatureConfig>,
     tablature_rhythm_display: TablatureRhythmDisplay,
     tablature_fret_mark_style: acorde_core::TablatureFretMarkStyle,
-    note_points: &'a mut HashMap<NoteKey, NotePoint>,
+    note_points: &'a mut NotePoints,
 }
 
 fn render_measure_voice_notes(
@@ -7986,7 +8190,7 @@ fn render_lyric_hyphen(body: &mut String, context: &LyricHyphenContext) {
 fn render_cross_measure_lyric_hyphens(
     body: &mut String,
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePointMap,
     placements: &[acorde_layout::GlyphPlacement],
     space: f32,
 ) {
@@ -8096,7 +8300,7 @@ fn render_cross_measure_lyric_hyphens(
 fn render_lyric_extenders(
     body: &mut String,
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePointMap,
     placements: &[acorde_layout::GlyphPlacement],
     space: f32,
     lyric_char_width_u: f32,
@@ -8584,7 +8788,7 @@ fn render_measure_text(
     space: f32,
     interactive: bool,
     text_scale: f32,
-    note_points: &HashMap<NoteKey, NotePoint>,
+    note_points: &NotePointMap,
     resolved_annotations: &[acorde_layout::GlyphPlacement],
     neighbor_heads: &[(f32, f32)],
     above_escape: Option<(f32, f32)>,
@@ -9506,7 +9710,7 @@ pub(crate) fn measure_text_beat_x(
     staff: usize,
     measure_idx: usize,
     beat: f64,
-    note_points: &HashMap<NoteKey, NotePoint>,
+    note_points: &NotePointMap,
     end_anchor: Option<(f64, f32)>,
 ) -> Option<f32> {
     let mut anchors = Vec::new();
@@ -9549,7 +9753,7 @@ struct MeasureTextCollisionContext<'a> {
     part: usize,
     staff: usize,
     measure_idx: usize,
-    note_points: &'a HashMap<NoteKey, NotePoint>,
+    note_points: &'a NotePointMap,
     default_y: f32,
     space: f32,
     below: bool,
@@ -10284,7 +10488,7 @@ fn voice_onset(score: &Score, (part, staff, measure, voice, note): NoteKey) -> O
 /// that staff row or to the end of the end note's measure instead of as a zero-length tick.
 pub(crate) fn hairpin_note_end_x(
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePointMap,
     measure_lefts: &HashMap<(usize, usize), f32>,
     end: &acorde_core::NoteAddr,
     (x1, x2, row): (f32, f32, usize),
@@ -10336,8 +10540,8 @@ fn render_all_spans(
     body: &mut String,
     score: &Score,
     layout: &LayoutResult,
-    points: &HashMap<NoteKey, NotePoint>,
-    beam_tip_points: &HashMap<NoteKey, f32>,
+    points: &NotePoints,
+    beam_tip_points: &NoteTipMap,
     row_tops: &[f32],
     staff_bottoms: &HashMap<(usize, usize, usize), f32>,
     measure_lefts: &HashMap<(usize, usize), f32>,
@@ -10368,6 +10572,8 @@ fn render_all_spans(
         });
     }
     render_ties(body, score, points, measure_lefts, row_edges, space);
+    // Articulation addresses are read once here, not once per slur.
+    let articulation_obstacles = articulation_obstacles(resolved_annotation_obstacles);
     for (span_index, span) in layout.spans.iter().enumerate() {
         let (start, end) = span.endpoints();
         PEDAL_LINE_UNSIGNED.set(
@@ -10548,7 +10754,7 @@ fn render_all_spans(
                 let baseline_control = anchor + side * 1.8 * space;
                 let mut control = baseline_control;
                 for (key @ (part, staff, measure, voice, index), (x, y, stem_up, point_row)) in
-                    points
+                    points.in_row(start.part, row)
                 {
                     if *part != start.part
                         || *staff < start.staff.min(end.staff)
@@ -10782,12 +10988,8 @@ fn render_all_spans(
             };
             let curve = geometry(offset);
             if measured_print_active() && matches!(span, SpanMark::Slur { .. }) {
-                let shift = slur_articulation_shift(
-                    &curve,
-                    (start, end),
-                    resolved_annotation_obstacles,
-                    space,
-                );
+                let shift =
+                    slur_articulation_shift(&curve, (start, end), &articulation_obstacles, space);
                 if shift != 0.0 {
                     return geometry(offset + shift);
                 }
@@ -11020,7 +11222,7 @@ fn render_all_spans(
 #[cfg(test)]
 fn resolve_span_lane_offsets(
     layout: &LayoutResult,
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePointMap,
     width: f32,
     left_margin_u: f32,
     right_margin_u: f32,
@@ -11179,7 +11381,7 @@ pub(crate) type SlurCurve = ((f32, f32), (f32, f32), (f32, f32), bool);
 fn write_measured_slur_owner(
     body: &mut String,
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePoints,
     start: &acorde_layout::NoteAddr,
     end: &acorde_layout::NoteAddr,
     row: usize,
@@ -11204,7 +11406,7 @@ fn write_measured_slur_owner(
 
 fn slur_physical_staves(
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePoints,
     start: &acorde_layout::NoteAddr,
     end: &acorde_layout::NoteAddr,
     row: usize,
@@ -11223,7 +11425,9 @@ fn slur_physical_staves(
     let a = physical_staff(start);
     let b = physical_staff(end);
     let (mut first, mut last) = (a.min(b), a.max(b));
-    for (&(part, staff, measure, voice, note), &(_, _, _, point_row)) in points {
+    for (&(part, staff, measure, voice, note), &(_, _, _, point_row)) in
+        (start.measure..=end.measure).flat_map(|measure| points.in_measure(start.part, measure))
+    {
         if part != start.part
             || point_row != row
             || staff < start.staff.min(end.staff)
@@ -11249,13 +11453,39 @@ fn slur_physical_staves(
     (first, last)
 }
 
+/// An articulation placement with the six numbers of its `articulation:` resource key
+/// (part, staff, measure, voice, note and mark index).
+type ArticulationObstacle<'a> = ([usize; 6], &'a acorde_layout::GlyphPlacement);
+
+/// The articulation placements among `obstacles`, with their addresses read from their
+/// resource keys. A key whose fields do not hold exactly six numbers is left out.
+fn articulation_obstacles(
+    obstacles: &[acorde_layout::GlyphPlacement],
+) -> Vec<ArticulationObstacle<'_>> {
+    obstacles
+        .iter()
+        .filter_map(|placement| {
+            let rest = placement.resource_key.strip_prefix("articulation:")?;
+            let mut fields = [0_usize; 6];
+            let mut count = 0;
+            for value in rest.split(':').filter_map(|v| v.parse::<usize>().ok()) {
+                if count < fields.len() {
+                    fields[count] = value;
+                }
+                count += 1;
+            }
+            (count == fields.len()).then_some((fields, placement))
+        })
+        .collect()
+}
+
 /// How far a measured-print slur must move outward so that its curve clears the
 /// articulations of the notes it joins (staccato dots under a slurred run): the slur
 /// is drawn outside them, as engravers set it, rather than through them.
 fn slur_articulation_shift(
     curve: &SlurCurve,
     (start, end): (&acorde_layout::NoteAddr, &acorde_layout::NoteAddr),
-    obstacles: &[acorde_layout::GlyphPlacement],
+    obstacles: &[ArticulationObstacle<'_>],
     space: f32,
 ) -> f32 {
     let ((x0, y0), (_, cy), (x2, y2), above) = *curve;
@@ -11270,14 +11500,7 @@ fn slur_articulation_shift(
     let first = (start.measure, start.note).min((end.measure, end.note));
     let last = (start.measure, start.note).max((end.measure, end.note));
     let mut shift = 0.0_f32;
-    for placement in obstacles {
-        let Some(rest) = placement.resource_key.strip_prefix("articulation:") else {
-            continue;
-        };
-        let fields: Vec<usize> = rest.split(':').filter_map(|v| v.parse().ok()).collect();
-        let [part, staff, measure, voice, note, _] = fields[..] else {
-            continue;
-        };
+    for &([part, staff, measure, voice, note, _], placement) in obstacles {
         let owned = [start, end]
             .iter()
             .any(|a| (a.part, a.staff, a.voice) == (part, staff, voice));
@@ -11321,8 +11544,8 @@ fn slur_articulation_shift(
 fn placed_slur_curves(
     score: &Score,
     layout: &LayoutResult,
-    points: &HashMap<NoteKey, NotePoint>,
-    beam_tip_points: &HashMap<NoteKey, f32>,
+    points: &NotePoints,
+    beam_tip_points: &NoteTipMap,
     measure: usize,
     measure_right: f32,
     space: f32,
@@ -11487,7 +11710,7 @@ const MAX_SLUR_APEX_U: f32 = 6.0;
 /// [`same_row_slur_geometry`]) to that note's height, and bows from there.
 #[allow(clippy::too_many_arguments)]
 fn raise_slur_end_beside_high_note(
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePointMap,
     part: usize,
     row: usize,
     above: bool,
@@ -11549,8 +11772,8 @@ fn raise_slur_end_beside_high_note(
 #[allow(clippy::too_many_arguments)]
 fn same_row_slur_geometry(
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
-    beam_tip_points: &HashMap<NoteKey, f32>,
+    points: &NotePoints,
+    beam_tip_points: &NoteTipMap,
     ends: (&acorde_layout::NoteAddr, &acorde_layout::NoteAddr),
     first: (f32, f32, bool),
     last: (f32, f32, bool),
@@ -11626,8 +11849,8 @@ fn same_row_slur_geometry(
 #[allow(clippy::too_many_arguments)]
 fn same_row_slur_geometry_with(
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
-    beam_tip_points: &HashMap<NoteKey, f32>,
+    points: &NotePoints,
+    beam_tip_points: &NoteTipMap,
     (start, end): (&acorde_layout::NoteAddr, &acorde_layout::NoteAddr),
     (x1, y1, up1): (f32, f32, bool),
     (x2, y2, up2): (f32, f32, bool),
@@ -11833,7 +12056,7 @@ fn same_row_slur_geometry_with(
             // own slur does.
             let other_voice_tip = |addr: &acorde_layout::NoteAddr, x: f32, y: f32, strict: bool| {
                 let mut found: Option<f32> = None;
-                for (key, &(px, py, stem_up, _)) in points {
+                for (key, &(px, py, stem_up, _)) in points.in_measure(addr.part, addr.measure) {
                     let &(p, s, m, v, _) = key;
                     if (p, s, m) != (addr.part, addr.staff, addr.measure)
                         || v == addr.voice
@@ -11958,7 +12181,9 @@ fn same_row_slur_geometry_with(
                 8.0 * space,
                 space,
             );
-            for (key @ (part, staff, measure, voice, index), (x, y, stem_up, row)) in points {
+            for (key @ (part, staff, measure, voice, index), (x, y, stem_up, row)) in
+                points.in_row(start.part, row1)
+            {
                 if *part != start.part
                     || *staff < start.staff.min(end.staff)
                     || *staff > start.staff.max(end.staff)
@@ -12586,7 +12811,7 @@ fn render_outgoing_partial_ties(
 fn render_ties(
     body: &mut String,
     score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
+    points: &NotePointMap,
     measure_lefts: &HashMap<(usize, usize), f32>,
     row_edges: &[(f32, f32)],
     space: f32,
@@ -13407,12 +13632,7 @@ fn write_arpeggio_span(
 /// MusicXML numbers join simultaneous rolled chords, including endpoints on
 /// different staves. Use final note geometry so clefs and cross-staff placement
 /// cannot shorten a group to the first chord member.
-fn render_grouped_arpeggios(
-    body: &mut String,
-    score: &Score,
-    points: &HashMap<NoteKey, NotePoint>,
-    space: f32,
-) {
+fn render_grouped_arpeggios(body: &mut String, score: &Score, points: &NotePointMap, space: f32) {
     struct Member {
         left: f32,
         top: f32,
@@ -13983,7 +14203,7 @@ fn render_measure_tab_technique_connections(
     staff: usize,
     measure_idx: usize,
     space: f32,
-    note_points: &HashMap<NoteKey, NotePoint>,
+    note_points: &NotePointMap,
     annotation_obstacles: &[acorde_layout::GlyphPlacement],
 ) -> Result<(), RenderError> {
     let mut segments = Vec::new();
@@ -14172,7 +14392,7 @@ fn resolve_tab_technique_lane_offsets(
 fn render_cross_measure_tab_technique_connections(
     body: &mut String,
     score: &Score,
-    note_points: &HashMap<NoteKey, NotePoint>,
+    note_points: &NotePointMap,
     row_edges: &[(f32, f32)],
     space: f32,
     obstacles: &[acorde_layout::GlyphPlacement],
@@ -15756,7 +15976,6 @@ mod tests {
     #[test]
     fn cross_system_ties_use_each_system_edges() {
         use acorde_core::{Duration, Note, Pitch, Score, Step};
-        use std::collections::HashMap;
         let mut score = Score::new("Tie", 120, 4, 4, 0, 2);
         let mut first = Note::new(Pitch::new(Step::C, 4), Duration::Whole);
         first.tie_start = true;
@@ -15764,7 +15983,7 @@ mod tests {
         second.tie_end = true;
         score.parts[0].staves[0].measures[0].voices[0] = vec![first];
         score.parts[0].staves[0].measures[1].voices[0] = vec![second];
-        let points = HashMap::from([
+        let points = FromIterator::from_iter([
             ((0, 0, 0, 0, 0), (50.0, 40.0, true, 0)),
             ((0, 0, 1, 0, 0), (110.0, 100.0, true, 1)),
         ]);
@@ -15773,7 +15992,7 @@ mod tests {
             &mut svg,
             &score,
             &points,
-            &HashMap::new(),
+            &Default::default(),
             &[(10.0, 180.0), (73.0, 200.0)],
             10.0,
         );
@@ -15934,7 +16153,7 @@ mod tests {
             10.0,
             false,
             1.0,
-            &std::collections::HashMap::new(),
+            &Default::default(),
             &[],
             &[(10.0, 138.0)],
             None,
@@ -16017,7 +16236,7 @@ mod tests {
         ];
         let empty = HashMap::new();
         let plain = super::measured_columns(&score, 0, 4.0, &empty, &empty);
-        let accidental = HashMap::from([((0, 0, 0, 0, 0, 0), 1)]);
+        let accidental = FromIterator::from_iter([((0, 0, 0, 0, 0, 0), 1)]);
         let marked = super::measured_columns(&score, 0, 4.0, &accidental, &empty);
         // An accidental on the first note increases the opening clearance,
         // while the distance to the following unaltered note stays identical.
@@ -16135,7 +16354,7 @@ mod tests {
         measure.voices[0] = (0..4)
             .map(|_| Note::new(Pitch::new(Step::C, 4), Duration::Quarter))
             .collect();
-        let note_points = HashMap::from([
+        let note_points = FromIterator::from_iter([
             ((0, 0, 0, 0, 0), (100.0, 200.0, true, 0)),
             ((0, 0, 0, 0, 1), (142.0, 200.0, true, 0)),
             ((0, 0, 0, 0, 2), (187.0, 200.0, true, 0)),
@@ -16163,7 +16382,7 @@ mod tests {
             value.placement = Some("above".into());
             value
         });
-        let note_points = HashMap::from([
+        let note_points = FromIterator::from_iter([
             ((0, 0, 0, 0, 0), (100.0, 200.0, true, 0)),
             ((0, 0, 0, 0, 1), (160.0, 200.0, true, 0)),
         ]);
@@ -16325,7 +16544,7 @@ mod tests {
             });
             *voice = vec![note];
         }
-        let mut note_points = HashMap::new();
+        let mut note_points = super::NotePointMap::default();
         note_points.insert((0, 0, 0, 0, 0), (100.0, 200.0, true, 0));
         note_points.insert((0, 0, 0, 1, 0), (100.0, 200.0, false, 0));
         assert_eq!(measure.voices[1].len(), 1);
@@ -16376,7 +16595,7 @@ mod tests {
             });
             *voice = vec![note];
         }
-        let mut note_points = HashMap::new();
+        let mut note_points = super::NotePointMap::default();
         note_points.insert((0, 0, 0, 0, 0), (100.0, 200.0, true, 0));
         note_points.insert((0, 0, 0, 1, 0), (100.0, 200.0, true, 0));
         let mut body = String::new();
@@ -16422,7 +16641,7 @@ mod tests {
         articulation.articulations.push(Articulation::Staccato);
         measure.voices[1] = vec![articulation];
 
-        let note_points = HashMap::from([
+        let note_points = FromIterator::from_iter([
             ((0, 0, 0, 0, 0), (100.0, 200.0, true, 0)),
             ((0, 0, 0, 1, 0), (100.0, 132.8, true, 0)),
         ]);
@@ -16494,7 +16713,7 @@ mod tests {
             24.0,
             false,
             1.0,
-            &HashMap::new(),
+            &Default::default(),
             &[obstacle],
             &[],
             None,
@@ -16520,7 +16739,7 @@ mod tests {
             note.articulations.push(Articulation::Staccato);
             *voice = vec![note];
         }
-        let mut note_points = HashMap::new();
+        let mut note_points = super::NotePointMap::default();
         note_points.insert((0, 0, 0, 0, 0), (100.0, 200.0, true, 0));
         note_points.insert((0, 0, 0, 1, 0), (100.0, 200.0, true, 0));
         let mut body = String::new();
@@ -16810,7 +17029,7 @@ mod tests {
         let layout = compute_layout(&score, &LayoutConfig::default());
         assert_eq!(layout.spans.len(), 2);
 
-        let points = HashMap::from([
+        let points = FromIterator::from_iter([
             ((0, 0, 0, 0, 0), (30.0, 100.0, true, 0)),
             ((0, 0, 0, 0, 1), (90.0, 100.0, true, 0)),
         ]);
@@ -16828,7 +17047,7 @@ mod tests {
         end.hairpin_end = true;
         score.parts[0].staves[0].measures[0].voices[0] = vec![start, end];
         let layout = compute_layout(&score, &LayoutConfig::default());
-        let points = HashMap::from([
+        let points = FromIterator::from_iter([
             ((0, 0, 0, 0, 0), (30.0, 100.0, true, 0)),
             ((0, 0, 0, 0, 1), (90.0, 100.0, true, 0)),
         ]);

@@ -9,7 +9,7 @@ use acorde_layout::{GlyphCollisionClass, GlyphCollisionDirection, GlyphMetrics, 
 use crate::RenderError;
 use crate::SVG_ANNOTATION_COLLISION_GAP_PX;
 use crate::collision::CollisionOwner;
-use crate::render::{NoteKey, NotePoint, render_articulation, write_annotation_text_sized};
+use crate::render::{NotePointMap, NoteTipMap, render_articulation, write_annotation_text_sized};
 
 #[derive(Clone, Copy)]
 pub(crate) struct Kinds {
@@ -78,8 +78,8 @@ fn tuplet_number_top_over(
     voice_idx: usize,
     note_idx: usize,
     x: f32,
-    note_points: &HashMap<NoteKey, NotePoint>,
-    stem_tips: &HashMap<NoteKey, f32>,
+    note_points: &NotePointMap,
+    stem_tips: &NoteTipMap,
     staff_top_y: f32,
     space: f32,
 ) -> Option<f32> {
@@ -166,12 +166,12 @@ pub(crate) fn render_measure_semantic_annotations(
     part: usize,
     staff: usize,
     measure_idx: usize,
-    note_points: &HashMap<NoteKey, NotePoint>,
+    note_points: &NotePointMap,
     space: f32,
     lyric_font_size_u: f32,
     lyric_char_width_u: f32,
     chord_size_u: f32,
-    stem_tips: &HashMap<NoteKey, f32>,
+    stem_tips: &NoteTipMap,
     kinds: Kinds,
     band: StaffBand,
     cross_bands: &HashMap<usize, StaffBand>,
