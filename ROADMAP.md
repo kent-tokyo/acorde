@@ -88,8 +88,9 @@ Record readability, spacing, typography, collisions, paper use and missing/wrong
 marks per score and page. This replaces the earlier two-human-reviewer requirement
 for this task; it is not independent review evidence. The frozen v114 cohort
 (2026-12-12) passed gates 1-3; every earlier cohort run failed and became development
-data; gate 4 (native/WASM agreement, macOS/Linux/Windows tests, performance and
-memory) remains open before a broader parity claim. Page count alone is not a quality score.
+data. Its gate 4 evidence (2026-12-17) shows native/WASM agreement and passing
+macOS/Linux/Windows tests; on one host Acorde was a median 2.8 times slower than
+Verovio and used about three times its peak memory. Page count alone is not a quality score.
 
 ### 2. Playback and audio: alphaTab 1.9.0
 
