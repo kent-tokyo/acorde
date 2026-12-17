@@ -505,6 +505,30 @@ enum Commands {
         /// Chord-symbol figure; music21 writes flats as `-` (`B-7`)
         figure: String,
     },
+    /// Realize a figured bass in four parts as music21's figuredBass realizer does, e.g. `realize-figured-bass "C3 F3:6,4 G2:7 C3" --key C`
+    RealizeFiguredBass {
+        /// Bass notes with optional figures after `:`, separated by spaces (`C3 A2:6 G2:7 C3`)
+        line: String,
+        /// Key tonic such as `C`, `E-` or `f#`
+        #[arg(long, default_value = "C")]
+        key: String,
+        /// major, minor, dorian or phrygian
+        #[arg(long, default_value = "major")]
+        mode: String,
+        /// Number of parts including the bass
+        #[arg(long, default_value_t = 4)]
+        parts: usize,
+        /// Highest pitch an upper part may reach
+        #[arg(long, default_value = "B5")]
+        max_pitch: String,
+        /// Number of realizations to list, in music21's order (0 lists all)
+        #[arg(long, default_value_t = 10)]
+        limit: usize,
+        /// Rule setting with music21's name, repeatable: `forbidParallelFifths=false`,
+        /// `upperPartsMaxSemitoneSeparation=none`, `partMovementLimits=1:4,2:5`
+        #[arg(long = "rule")]
+        rules: Vec<String>,
+    },
     /// Pitches of a scale (music21 `getPitches`), e.g. `scale melodic_minor A4 --direction desc`
     Scale {
         /// major, minor, dorian, ..., hypodorian, ..., harmonic_minor, melodic_minor, octatonic,
@@ -1071,6 +1095,15 @@ fn run(cli: &Cli) -> Result<(), String> {
         } => cmd_similar_melodies(query, candidates, method, *part, *staff),
         Commands::RealizeRoman { figure, key } => cmd_realize_roman(figure, key),
         Commands::RealizeChordSymbol { figure } => cmd_realize_chord_symbol(figure),
+        Commands::RealizeFiguredBass {
+            line,
+            key,
+            mode,
+            parts,
+            max_pitch,
+            limit,
+            rules,
+        } => cmd_realize_figured_bass(line, key, mode, *parts, max_pitch, *limit, rules),
         Commands::Scale {
             kind,
             tonic,
@@ -2214,6 +2247,115 @@ fn cmd_realize_chord_symbol(figure: &str) -> Result<(), String> {
     });
     let json = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("chord symbol serialization failed: {error}"))?;
+    println!("{json}");
+    Ok(())
+}
+
+fn figured_bass_rules(settings: &[String]) -> Result<acorde_analysis::FiguredBassRules, String> {
+    let mut rules = acorde_analysis::FiguredBassRules::default();
+    for setting in settings {
+        let (name, value) = setting
+            .split_once('=')
+            .ok_or_else(|| format!("rule must be name=value: {setting}"))?;
+        let flag = || match value {
+            "true" | "1" => Ok(true),
+            "false" | "0" => Ok(false),
+            _ => Err(format!("rule {name} needs true or false, not {value}")),
+        };
+        match name {
+            "forbidIncompletePossibilities" => rules.forbid_incomplete_possibilities = flag()?,
+            "forbidVoiceCrossing" => rules.forbid_voice_crossing = flag()?,
+            "forbidParallelFifths" => rules.forbid_parallel_fifths = flag()?,
+            "forbidParallelOctaves" => rules.forbid_parallel_octaves = flag()?,
+            "forbidHiddenFifths" => rules.forbid_hidden_fifths = flag()?,
+            "forbidHiddenOctaves" => rules.forbid_hidden_octaves = flag()?,
+            "forbidVoiceOverlap" => rules.forbid_voice_overlap = flag()?,
+            "upperPartsRemainSame" => rules.upper_parts_remain_same = flag()?,
+            "resolveDominantSeventhProperly" => rules.resolve_dominant_seventh_properly = flag()?,
+            "resolveDiminishedSeventhProperly" => {
+                rules.resolve_diminished_seventh_properly = flag()?
+            }
+            "resolveAugmentedSixthProperly" => rules.resolve_augmented_sixth_properly = flag()?,
+            "doubledRootInDim7" => rules.doubled_root_in_dim7 = flag()?,
+            "applySinglePossibRulesToResolution" => {
+                rules.apply_single_possib_rules_to_resolution = flag()?
+            }
+            "restrictDoublingsInItalianA6Resolution" => {
+                rules.restrict_doublings_in_italian_a6_resolution = flag()?
+            }
+            "upperPartsMaxSemitoneSeparation" => {
+                rules.upper_parts_max_semitone_separation = match value {
+                    "none" => None,
+                    number => Some(
+                        number
+                            .parse()
+                            .map_err(|_| format!("{name} needs a number or none"))?,
+                    ),
+                }
+            }
+            "partMovementLimits" => {
+                rules.part_movement_limits = value
+                    .split(',')
+                    .map(|pair| {
+                        let (part, limit) = pair.split_once(':')?;
+                        Some((part.trim().parse().ok()?, limit.trim().parse().ok()?))
+                    })
+                    .collect::<Option<Vec<_>>>()
+                    .ok_or_else(|| format!("{name} needs part:semitones pairs, not {value}"))?
+            }
+            other => return Err(format!("unknown figured-bass rule: {other}")),
+        }
+    }
+    Ok(rules)
+}
+
+fn cmd_realize_figured_bass(
+    line: &str,
+    key: &str,
+    mode: &str,
+    parts: usize,
+    max_pitch: &str,
+    limit: usize,
+    rules: &[String],
+) -> Result<(), String> {
+    let tonic = scale_pitch(key)?;
+    let mode = scale_kind(mode)?;
+    let max = scale_pitch(max_pitch)?;
+    let notes = line
+        .split_whitespace()
+        .map(|item| {
+            let (bass, figures) = item.split_once(':').unwrap_or((item, ""));
+            Ok(acorde_analysis::FiguredBassNote::new(
+                scale_pitch(bass)?,
+                figures,
+            ))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let rules = figured_bass_rules(rules)?;
+    let realization =
+        acorde_analysis::realize_figured_bass(&tonic, mode, &notes, &rules, parts, &max)
+            .map_err(|error| format!("cannot realize the figured bass: {error}"))?;
+    let count = realization.solution_count();
+    let progressions = realization.progressions((limit > 0).then_some(limit));
+    let output = serde_json::json!({
+        "key": acorde_analysis::pitch_name(&tonic),
+        "mode": mode.name(),
+        "pitch_names": realization.pitch_names(),
+        "solutions": u64::try_from(count)
+            .map(serde_json::Value::from)
+            .unwrap_or_else(|_| serde_json::Value::from(count.to_string())),
+        "realizations": progressions
+            .iter()
+            .map(|progression| {
+                progression
+                    .iter()
+                    .map(|possib| possib.iter().map(spelled).collect::<Vec<_>>())
+                    .collect::<Vec<_>>()
+            })
+            .collect::<Vec<_>>(),
+    });
+    let json = serde_json::to_string_pretty(&output)
+        .map_err(|error| format!("figured bass serialization failed: {error}"))?;
     println!("{json}");
     Ok(())
 }
@@ -4611,6 +4753,27 @@ mod tests {
             vec!["analyze-selection", kern, "--chordify", "--measures", "1"],
             vec!["analyze-local-keys", kern, "--method", "path"],
             vec!["realize-chord-symbol", "F#m7b5/E"],
+            vec!["realize-figured-bass", "C3 A2:6 G2:7 C3", "--limit", "2"],
+            vec![
+                "realize-figured-bass",
+                "A2 E2:7 A2",
+                "--key",
+                "a",
+                "--mode",
+                "minor",
+                "--parts",
+                "3",
+                "--max-pitch",
+                "G5",
+                "--limit",
+                "0",
+                "--rule",
+                "forbidParallelFifths=false",
+                "--rule",
+                "upperPartsMaxSemitoneSeparation=none",
+                "--rule",
+                "partMovementLimits=1:4,2:5",
+            ],
             vec!["search-melody", kern, "--pattern", "* *:1", "--encodings"],
             vec![
                 "search-melody",
@@ -4635,6 +4798,21 @@ mod tests {
         }
         for args in [
             vec!["realize-chord-symbol", "Bb"],
+            vec!["realize-figured-bass", "C3:x"],
+            vec![
+                "realize-figured-bass",
+                "C3",
+                "--rule",
+                "forbidParallelFifths=maybe",
+            ],
+            vec![
+                "realize-figured-bass",
+                "C3",
+                "--rule",
+                "partMovementLimits=1",
+            ],
+            vec!["realize-figured-bass", "C3", "--rule", "colour=1"],
+            vec!["realize-figured-bass", "C3", "--mode", "lydian"],
             vec!["count-pitches", kern, "--attribute", "colour"],
             vec!["similar-melodies", kern, pae, "--method", "fuzzy"],
             vec!["search-melody", kern, "--pattern", "C:x"],

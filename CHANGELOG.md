@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Analysis: figured-bass realization, as music21's `figuredBass` realizer.
+  `realize_figured_bass` takes a key (major, minor, dorian or phrygian), bass
+  notes with figures (`6`, `6,4`, `#6,5`, `b7`), the number of parts, the
+  highest pitch and `FiguredBassRules` (complete chords, spacing, voice
+  crossing and overlap, parallel and hidden fifths and octaves, part
+  movement limits, resolution of dominant sevenths, diminished sevenths and
+  augmented sixths), and gives each segment's pitch names, the number of
+  solutions and every realization in music21's order; CLI `acorde
+  realize-figured-bass "C3 A2:6 G2:7 C3" --key C`. It agrees with music21
+  10.5.2 on 1,500 / 1,500 generated lines in the committed test, refusals
+  included, and on 6,000 more checked once.
+
 ## 3.3.1 - 2026-12-17
 
 - Faster measured print with less memory, with the same output: over 27 real
