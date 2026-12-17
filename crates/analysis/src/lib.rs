@@ -63,6 +63,21 @@ pub fn cadence_candidate_features(score: &Score) -> Vec<(usize, f64, f64, Vec<f6
         })
         .collect()
 }
+mod chord_symbol_realize;
+pub use chord_symbol_realize::{
+    ChordStepAction, ChordStepModification, ChordSymbolParseError, RealizedChordSymbol,
+    realize_chord_symbol,
+};
+mod counts;
+pub use counts::{PitchAttribute, pitch_attribute_count, quarter_length_count};
+mod search;
+pub use search::{
+    ApproximateSearch, MeasureRhythm, SearchEvent, SearchEventKind, SearchItem, SearchTie,
+    approximate_note_search, most_common_measure_rhythms, note_name_rhythmic_search,
+    note_name_search, rhythmic_search, sequence_matcher_ratio, staff_search_events,
+    translate_diatonic_stream_to_string, translate_intervals_and_speed, translate_stream_to_string,
+    translate_stream_to_string_no_rhythm, translate_stream_to_string_only_rhythm,
+};
 mod dcml_tsv;
 pub use dcml_tsv::{DcmlHarmony, DcmlReading, DcmlTsvError, read_dcml_harmonies};
 mod romantext;
