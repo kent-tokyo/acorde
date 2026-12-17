@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 3.3.1 - 2026-12-17
+
 - Analysis: melodic and rhythmic search, as music21's `search.base`.
   `rhythmic_search`, `note_name_search` and `note_name_rhythmic_search` find
   runs of durations and note names (with wildcards) in a staff's notes and
