@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 3.3.1 - 2026-12-17
+
 - Faster measured print with less memory, with the same output: over 27 real
   scores (OpenScore, DCMLab and PDMX inputs from the print holdouts) the measured
   print (`engrave_print_pages`) takes 3.7 times less time in total (the longest,
