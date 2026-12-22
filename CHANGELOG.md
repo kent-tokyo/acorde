@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Faster measured print with the same output: the preflight parses each page
+  once, and print rendering computes the logical layout once. Over 30 repository
+  scores the total native time fell from 5.9 s to 4.9 s with identical pages.
 - Analysis: figured-bass realization, as music21's `figuredBass` realizer.
   `realize_figured_bass` takes a key (major, minor, dorian or phrygian), bass
   notes with figures (`6`, `6,4`, `#6,5`, `b7`), the number of parts, the

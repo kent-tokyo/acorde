@@ -73,7 +73,7 @@ def extract_musicxml(source: Path, destination: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tag", required=True, help="git tag to build, e.g. v2.0.1")
-    parser.add_argument("--verovio", default="6.4.1", help="pinned Verovio npm version")
+    parser.add_argument("--verovio", default="6.5.0", help="pinned Verovio npm version")
     parser.add_argument("--cpu-label", required=True, help="CPU model recorded in the report")
     parser.add_argument("--rounds", type=int, default=9)
     parser.add_argument("--input", action="append", metavar="ID=PATH",
