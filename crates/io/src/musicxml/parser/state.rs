@@ -11,16 +11,24 @@ pub(super) struct AttrsState {
     pub(super) current_key: KeySignature,
     pub(super) current_clef: Clef,
     pub(super) current_clef_staff_number: usize,
+    /// The <clef> being read (sign, line), and clef changes for staves after the first:
+    /// (part, staff index, measure index, at the start of the measure, clef).
     pub(super) in_clef: bool,
     pub(super) clef_sign: String,
     pub(super) clef_line: Option<u8>,
     pub(super) clef_octave_change: i8,
+    /// Clef changes as (part, staff, bar, beats into the bar, clef); 0 beats = at its start.
     pub(super) staff_clef_events: Vec<(usize, usize, usize, f64, Clef)>,
+    /// Set when the current `<attributes>` changes the first staff's clef at its bar's start;
+    /// other attributes (a key or time change, a mid-bar clef) leave the bar's clef alone.
     pub(super) first_staff_bar_clef_read: bool,
+    /// Beats/beat-type pairs of the open `<time>`; more than one is a multiple signature.
     pub(super) pending_time_parts: Vec<(u32, u32)>,
     pub(super) pending_time_beats: Option<(u32, bool)>,
     pub(super) pending_time_composite: bool,
     pub(super) in_measure_style: bool,
+    /// `<measure-repeat type="start">n</measure-repeat>` repeats the previous n measures until a
+    /// `type="stop"` marker; the start element's text is read at its end tag.
     pub(super) measure_repeat_active: Option<u8>,
     pub(super) measure_repeat_start_pending: bool,
     pub(super) in_staff_details: bool,
@@ -123,6 +131,7 @@ pub(super) struct NoteState {
     pub(super) in_unpitched: bool,
     pub(super) note_is_unpitched: bool,
     pub(super) note_instrument_id: Option<String>,
+    /// (part, kit instrument id, display position) of unpitched notes, first one per id wins.
     pub(super) kit_display_positions: Vec<(usize, String, i8)>,
     pub(super) note_offset_x: Option<f64>,
     pub(super) note_offset_y: Option<f64>,
@@ -135,14 +144,18 @@ pub(super) struct NoteState {
     pub(super) note_grace_slash: bool,
     pub(super) note_is_cue: bool,
     pub(super) note_hidden: bool,
+    /// `<notehead>none</notehead>` with `<stem>none</stem>`: a note that sounds (a sustained
+    /// tone written as a tied tuplet, say) but is not drawn, which the model calls hidden.
     pub(super) note_head_none: bool,
     pub(super) note_stem_none: bool,
     pub(super) note_tuplet_actual: Option<u8>,
     pub(super) note_tuplet_normal: Option<u8>,
     pub(super) note_tuplet_boundary: Option<TupletBoundary>,
+    /// Tuplet brackets open at the current note, and the stops the current note gives.
     pub(super) open_tuplets: u8,
     pub(super) note_tuplet_stops: u8,
     pub(super) note_tuplet_display: Option<TupletDisplay>,
+    /// `<tuplet-actual><tuplet-number>` of a tuplet start: the number to print.
     pub(super) in_tuplet_actual: bool,
     pub(super) note_tuplet_number: Option<u8>,
     pub(super) in_time_modification: bool,
@@ -243,18 +256,33 @@ pub(super) struct SpansState {
     pub(super) note_spanner_events: Vec<ParsedSpannerEvent>,
     pub(super) pending_direction_spanner_events: Vec<ParsedSpannerEvent>,
     pub(super) open_spanners: HashMap<(NotationSpannerKind, u16), Vec<OpenSpanner>>,
+    /// MusicXML can serialize an upper staff before an earlier event on a lower staff.
+    /// Resolve note slurs after parsing, ordered by their musical position within each part.
     pub(super) slur_events: Vec<(NoteAddr, f64, ParsedSpannerEvent)>,
     pub(super) open_ottava_types: HashMap<u16, String>,
+    /// A `<wedge>` in the current direction: Some(Some(kind)) starts a hairpin, Some(None)
+    /// stops one. Settled at the direction's end, when its `<staff>` is known.
     pub(super) pending_direction_wedge: Option<Option<HairpinKind>>,
     pub(super) pending_direction_wedge_number: u16,
+    /// Hairpins waiting for the next note of their staff, keyed by (staff, wedge number).
     pub(super) staff_hairpin_starts: HashMap<(usize, u16), (HairpinKind, Option<bool>)>,
+    /// Started hairpins by (staff, wedge number): the voice they began in and their record.
     pub(super) open_hairpin_voices: HashMap<(usize, u16), (usize, usize)>,
+    /// Started hairpins whose stop is placed by time once the whole part is known.
     pub(super) hairpin_records: Vec<HairpinRecord>,
+    /// Pedal number -> `resume`/`change` of its open start.
     pub(super) pedal_start_types: HashMap<u16, &'static str>,
+    /// Stops read before their start (written later in the file, but later in time).
     pub(super) early_hairpin_stops: Vec<(usize, u16, (usize, f64))>,
+    /// Where each waiting start was written: (measure index, quarter-note offset).
     pub(super) staff_hairpin_start_positions: HashMap<(usize, u16), (usize, f64)>,
+    /// For a waiting start, the first later note on another staff of the part. When a
+    /// stop arrives before any note of the start's own staff (a wedge written for the
+    /// lower staff of a piano voice that stays on the upper staff), the start falls back
+    /// to this note instead of attaching after its own stop and being lost.
     pub(super) staff_hairpin_fallbacks: HashMap<(usize, u16), NoteAddr>,
     pub(super) pending_ottava_start: Option<OttavaKind>,
+    /// Independent score-time directions: document order need not match playback order.
     pub(super) pending_timed_pedals: Vec<(bool, u16, bool)>,
     pub(super) timed_pedal_events: Vec<(usize, usize, usize, acorde_core::TimedPedalDirection)>,
 }
@@ -318,6 +346,7 @@ pub(super) struct HarmonyState {
     pub(super) figured_bass_duration: Option<f64>,
     pub(super) figured_bass_offset_beats: f64,
     pub(super) figured_bass_figures: Vec<FiguredBassFigure>,
+    /// Figure groups belong to the next regular note, whose staff is not known yet.
     pub(super) pending_figured_groups: Vec<FiguredBassGroup>,
     pub(super) pending_figured_texts: Vec<StyledText>,
 }
@@ -368,10 +397,13 @@ impl Default for HarmonyState {
 #[derive(Default)]
 pub(super) struct LyricState {
     pub(super) in_lyric: bool,
+    /// `<extend>` (start, or untyped) under the current lyric: a melisma line follows it.
     pub(super) lyric_extend: bool,
+    /// An `<elision>` read since the last `<text>`: its connector joins the next syllable on.
     pub(super) lyric_elision: Option<String>,
     pub(super) lyric_text: String,
     pub(super) lyric_syllabic: String,
+    /// Source `<lyric number>` of the lyric being read, and the note's completed lyrics.
     pub(super) lyric_number: Option<u8>,
     pub(super) lyric_placement_above: Option<bool>,
     pub(super) note_lyrics: Vec<(Option<u8>, Lyric)>,
@@ -381,6 +413,8 @@ pub(super) struct LyricState {
 pub(super) struct DirectionState {
     pub(super) in_direction: bool,
     pub(super) in_direction_type: bool,
+    /// Direction dynamics are resolved by written time after parsing all voices; inline
+    /// notations belong to their note.
     pub(super) in_dynamics: bool,
     pub(super) pending_direction_dynamic: Option<Dynamic>,
     pub(super) pending_dynamic_components: Vec<DynamicDirectionComponent>,
@@ -390,6 +424,7 @@ pub(super) struct DirectionState {
     pub(super) pending_expression_text: Option<String>,
     pub(super) pending_rehearsal: Option<String>,
     pub(super) pending_navigation: Option<String>,
+    /// The words that named the pending navigation ("D.S."), kept for a bar's second jump.
     pub(super) pending_navigation_words: Option<String>,
     pub(super) pending_section_break: bool,
     pub(super) pending_sound_tempo: Option<f64>,
@@ -468,8 +503,10 @@ impl Default for DirectionState {
 
 /// `<part-list>`: names, instruments and part groups.
 pub(super) struct PartListState {
+    /// Acorde currently stores a part's connector globally; later changes are diagnosed.
     pub(super) part_symbols: Vec<Option<ParsedPartSymbol>>,
     pub(super) part_symbol_bounds: Option<(Option<usize>, Option<usize>)>,
+    /// Collect <midi-instrument> data from <score-part> declarations.
     pub(super) part_midi: HashMap<String, (u8, u8, Option<u8>, Option<u8>)>,
     pub(super) part_names: HashMap<String, (String, String, bool, bool)>,
     pub(super) part_percussion: HashMap<String, Vec<PercussionInstrument>>,
@@ -486,13 +523,18 @@ pub(super) struct PartListState {
     pub(super) in_midi_instrument: bool,
     pub(super) midi_instrument_id: String,
     pub(super) midi_program_by_id: HashMap<String, u8>,
+    /// A `<sound><midi-instrument>` inside a measure changes the part's program there:
+    /// (part, measure, quarter-note offset, program), resolved to ticks after parsing.
     pub(super) in_sound_midi_instrument: bool,
     pub(super) sound_program_changes: Vec<(usize, usize, f64, u8)>,
+    /// Standard MusicXML puts <midi-unpitched> in <midi-instrument id="..."> matching a
+    /// <score-instrument>; collected per id and applied when the <score-part> closes.
     pub(super) midi_unpitched_by_id: HashMap<String, u8>,
     pub(super) in_score_instrument: bool,
     pub(super) score_instrument_id: String,
     pub(super) score_instrument_name: Option<String>,
     pub(super) score_instrument_key: Option<u8>,
+    /// <part-group> tracking: map group number → (start_part_index, symbol, barlines_connect)
     pub(super) open_groups: HashMap<String, (usize, PartGroupSymbol, bool)>,
     pub(super) in_part_group: bool,
     pub(super) part_group_number: String,
@@ -550,6 +592,7 @@ pub(super) struct HeaderState {
     pub(super) credit_text: String,
     pub(super) credit_formatting_lost: bool,
     pub(super) credit_word_count: usize,
+    /// First-page credits without a <credit-type>, centered above the music: (font size, text).
     pub(super) credit_centered_top: bool,
     pub(super) credit_font_size: f32,
     pub(super) credit_default_y: Option<f32>,
@@ -583,7 +626,9 @@ pub(super) struct CursorState {
     pub(super) measure_ordinal: usize,
     pub(super) current_measure_number: u32,
     pub(super) current_divisions: u32,
+    /// `<voice>` is a string in MusicXML; names that are not numbers get synthetic numbers.
     pub(super) named_voices: HashMap<(usize, String), u32>,
+    /// The latest note of each (staff, voice), where a wedge stop lands.
     pub(super) last_voice_notes: HashMap<(usize, usize), NoteAddr>,
     pub(super) last_staff_voice: HashMap<usize, usize>,
     pub(super) in_barline: bool,
@@ -591,12 +636,19 @@ pub(super) struct CursorState {
     pub(super) in_backup: bool,
     pub(super) in_forward: bool,
     pub(super) measure_cursor_ticks: u32,
+    /// How far a clamped `<backup>` reached before the measure start; a later
+    /// `<forward>` first moves back up through it, as the exporter intended.
     pub(super) backup_deficit_ticks: u32,
+    /// Furthest cursor position reached in the current measure (notes and `<forward>`).
     pub(super) measure_content_ticks: u32,
     pub(super) voice_cursor_ticks: HashMap<(usize, usize), u32>,
+    /// Current-measure occupancy and part-wide slot preference are separate: source voice
+    /// numbers may exceed four across a score while each measure still fits four editing slots.
     pub(super) source_voice_slots: HashMap<(usize, u32), usize>,
     pub(super) preferred_source_voice_slots: HashMap<(usize, u32), usize>,
     pub(super) last_note_start: Option<(usize, usize, u32)>,
+    /// Owning staff of the previous note when it was a cross-staff placement, so chord members
+    /// follow their chord head.
     pub(super) last_note_cross_home: Option<usize>,
     pub(super) last_note_address: Option<NoteAddr>,
     pub(super) previous_measure_last_note_address: Option<NoteAddr>,
