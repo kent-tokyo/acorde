@@ -85,6 +85,19 @@ pauseButton.onclick = () => player.pause();
 player.seek(12.5);
 ```
 
+Practice controls:
+
+```js
+player.playbackRate = 0.75;                  // slower, same pitch (0.25 to 4)
+player.playbackRange = { start: 8, end: 16 }; // seconds of the score at speed 1
+player.loop = true;
+player.countIn = true;                       // one measure of clicks before the start
+player.setPartMuted(1, true);                // or setPartSolo, setPartVolume
+player.metronomeVolume = 0.5;                // with options: { metronome: {} }
+```
+
+Part volume scales note velocity, so it applies from the next note.
+
 `create` also accepts `options` (partial `PlaybackOptions`, for example
 `{ bpm_override: 90, metronome: {} }`), an existing `audioContext`, and a `destination` node.
 For lower-level control, the `ScoreSynth` class renders the same audio block by block into

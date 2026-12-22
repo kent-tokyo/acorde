@@ -2893,3 +2893,41 @@ fn tablature_performance_uses_measure_local_tuning_change() {
         TablaturePerformanceDiagnostic::PitchMismatch { .. }
     )));
 }
+
+#[test]
+fn trill_unit_sets_the_written_value_of_each_alternation() {
+    let mut score = Score::new("trill unit", 60, 4, 4, 0, 1);
+    score.parts[0].staves[0].measures[0].voices[0] =
+        vec![ornamented(Step::C, 4, 0, Articulation::Trill)];
+    let count = |unit| {
+        to_playback_events(
+            &score,
+            &PlaybackOptions {
+                realization_profile: PlaybackRealizationProfile::OrnamentArpeggioV2,
+                trill_unit: unit,
+                ..Default::default()
+            },
+        )
+        .len()
+    };
+    assert_eq!(count(Some(Duration::Sixteenth)), 4);
+    assert_eq!(count(Some(Duration::ThirtySecond)), 8);
+    assert_eq!(count(None), 14);
+}
+
+#[test]
+fn tone_midi_json_keeps_seconds_at_a_fixed_tempo() {
+    let mut score = Score::new("tone", 60, 4, 4, 0, 1);
+    score.parts[0].staves[0].measures[0].voices[0] = vec![
+        Note::rest(Duration::Quarter),
+        Note::new(Pitch::new(Step::C, 4), Duration::Quarter),
+    ];
+    let events = to_playback_events(&score, &PlaybackOptions::default());
+    let json = to_tone_midi_json(&events);
+    assert_eq!(json["header"]["ppq"], 480);
+    let note = &json["tracks"][0]["notes"][0];
+    assert_eq!(note["midi"], 60);
+    assert_eq!(note["time"], 1.0);
+    assert_eq!(note["ticks"], 960);
+    assert_eq!(note["durationTicks"], 960);
+}

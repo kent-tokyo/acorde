@@ -10,6 +10,19 @@
   (`Note::arpeggio_undirected`) (#734). A chord marked through the API now gets
   the mark on all its notes.
 - Fix: MusicXML import keeps a no-break space at the end of lyric text (#735).
+- WASM builds use much less memory and print faster: `wasm-opt` no longer inlines
+  whole functions into their single callers. On four lieder, measured print in
+  Node went from 450–760 MiB to 215–255 MiB peak and about halved its time, with
+  identical pages; the module grew by 0.2%.
+- Playback: `PlaybackOptions::trill_unit` plays trills in a written note value
+  (alphaTab plays sixteenths); `to_tone_midi_json` (core and WASM) gives playback
+  as the JSON `@tonejs/midi` reads.
+- Browser player controls: `AcordePlayer` gains `playbackRate`, `playbackRange`,
+  `loop`, `countIn`, `setPartVolume`, `setPartMuted`, `setPartSolo` and
+  `metronomeVolume`; `ScoreSynth` and `ScheduledSynth` gain the matching methods.
+- Faster measured print with the same output: the preflight parses each page
+  once, and print rendering computes the logical layout once. Over 30 repository
+  scores the total native time fell from 5.9 s to 4.9 s with identical pages.
 - Analysis: figured-bass realization, as music21's `figuredBass` realizer.
   `realize_figured_bass` takes a key (major, minor, dorian or phrygian), bass
   notes with figures (`6`, `6,4`, `#6,5`, `b7`), the number of parts, the

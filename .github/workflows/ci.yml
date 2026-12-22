@@ -222,9 +222,12 @@ jobs:
           # 11,458,433 bytes on Linux CI, +224,035 over main's 11,234,398;
           # with the synthesizer about 11.69 MB.
           # main measured 11,748,412 bytes on Linux CI after the dependency
-          # bumps. Keeping sub-beams and per-note arpeggio marks (PR #736)
-          # measures 11,759,703 (+11,291).
-          test "$size" -le 11770000
+          # bumps. PR #732 measures 11,889,459 (+141,047): player practice
+          # controls, trill/Tone.js export, and wasm-opt without one-caller
+          # inlining, which cuts peak RSS from 450-760 MiB to 215-255 MiB.
+          # Keeping sub-beams and per-note arpeggio marks (PR #736) adds
+          # about 11 KB.
+          test "$size" -le 11950000
 
       - name: Check WASM artifact budget
         shell: bash
