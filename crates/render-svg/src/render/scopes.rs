@@ -28,8 +28,10 @@ pub(super) fn part_beat_grid(part: usize, measure_idx: usize) -> Vec<(f64, f32)>
 
 /// While alive, measured print compresses a single measure wider than `limit_u` staff
 /// spaces (the narrowest system's room for notes) so that it fits a system alone.
+#[cfg_attr(not(feature = "font-metrics"), allow(dead_code))]
 pub(crate) struct MeasuredMeasureLimitScope(pub(super) Option<f32>);
 
+#[cfg_attr(not(feature = "font-metrics"), allow(dead_code))]
 impl MeasuredMeasureLimitScope {
     pub(crate) fn new(limit_u: f32) -> Self {
         Self(MEASURED_MEASURE_LIMIT_U.with(|cell| cell.replace(Some(limit_u))))
@@ -44,8 +46,10 @@ impl Drop for MeasuredMeasureLimitScope {
 
 /// While alive, measured print sets the white between neighbouring columns at
 /// `factor` of its measured minimum (see `tighten_to_save_a_page`).
+#[cfg_attr(not(feature = "font-metrics"), allow(dead_code))]
 pub(crate) struct MeasuredLineFactorScope(pub(super) f32);
 
+#[cfg_attr(not(feature = "font-metrics"), allow(dead_code))]
 impl MeasuredLineFactorScope {
     pub(crate) fn new(factor: f32) -> Self {
         Self(MEASURED_LINE_FACTOR.with(|cell| cell.replace(factor)))
@@ -83,8 +87,10 @@ impl Drop for RowTextEndScope {
     }
 }
 
+#[cfg_attr(not(feature = "font-metrics"), allow(dead_code))]
 pub(crate) struct CondenseEmptyStavesScope(pub(super) bool, bool);
 
+#[cfg_attr(not(feature = "font-metrics"), allow(dead_code))]
 impl CondenseEmptyStavesScope {
     pub(crate) fn new() -> Self {
         Self::with_opening(false)
@@ -403,6 +409,7 @@ pub(crate) struct MeasuredRowGeometry {
     pub system_u: f32,
     pub bottom_u: f32,
     pub gaps_u: Vec<f32>,
+    #[cfg_attr(not(feature = "font-metrics"), allow(dead_code))]
     pub minimum_gaps_u: Vec<f32>,
     pub lyric_baselines_u: Vec<f32>,
     /// Staves a condensed system leaves out (see `CondenseEmptyStavesScope`).
