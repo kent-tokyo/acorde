@@ -384,6 +384,24 @@ fn end_hairpin_by_time(
     }
 }
 
+/// Distance from the end of the `end` note to a written stop in the same measure, in the
+/// serializer's 1/480 quarter notes. `None` when they coincide or the measures differ.
+fn hairpin_end_offset(part: &acorde_core::Part, end: &NoteAddr, stop: (usize, f64)) -> Option<i32> {
+    if end.measure != stop.0 {
+        return None;
+    }
+    let voice = part
+        .staves
+        .get(end.staff)?
+        .measures
+        .get(end.measure)?
+        .voices
+        .get(end.voice)?;
+    let end_beat: f64 = voice.get(..=end.note)?.iter().map(Note::beats).sum();
+    let ticks = ((stop.1 - end_beat) * 480.0).round() as i32;
+    (ticks != 0).then_some(ticks)
+}
+
 fn parse_spanner_number(value: Option<String>) -> Result<u16, Error> {
     match value {
         None => Ok(1),
@@ -2400,6 +2418,9 @@ pub(crate) fn parse_musicxml_collecting(
                                     })
                                 });
                                 if let Some(end) = end {
+                                    let end_offset = record.stop.and_then(|stop| {
+                                        hairpin_end_offset(&score.parts[pi], &end, stop)
+                                    });
                                     score.spanners.push({
                                         let mut value = NotationSpanner::new(
                                             format!("musicxml-hairpin-{}", score.spanners.len()),
@@ -2415,6 +2436,7 @@ pub(crate) fn parse_musicxml_collecting(
                                             end,
                                         );
                                         value.number = Some(record.number);
+                                        value.end_offset = end_offset;
                                         value.placement = record.above.map(|above| {
                                             if above { "above" } else { "below" }.to_string()
                                         });
@@ -3237,7 +3259,7 @@ pub(crate) fn parse_musicxml_collecting(
                                             note.hairpin_end = true;
                                         }
                                         hairpin_records.push(HairpinRecord {
-                                            stop: latest.is_none().then_some(position),
+                                            stop: Some(position),
                                             start,
                                             end: latest,
                                             kind,
@@ -3270,8 +3292,9 @@ pub(crate) fn parse_musicxml_collecting(
                                                         note.hairpin_end = true;
                                                     }
                                                 }
-                                                _ => hairpin_records[record].stop = Some(position),
+                                                _ => {}
                                             }
+                                            hairpin_records[record].stop = Some(position);
                                         }
                                         None => early_hairpin_stops.push((key.0, key.1, position)),
                                     }

@@ -521,3 +521,20 @@ fn harp_pedals_serialize_and_reparse() {
     assert_eq!(diagram.positions[0], acorde_core::HarpPedalPosition::Flat);
     assert_eq!(diagram.positions[6], acorde_core::HarpPedalPosition::Sharp);
 }
+
+#[test]
+fn three_beat_hidden_gap_keeps_its_length() {
+    // A cross-staff voice leaves a three-beat gap on its home staff, held as a 4:3 whole rest.
+    let mut score = Score::new("Gap", 120, 4, 4, 0, 1);
+    let mut gap = Note::rest(Duration::Whole);
+    gap.hidden = true;
+    gap.tuplet = Some(TupletInfo {
+        actual_notes: 4,
+        normal_notes: 3,
+    });
+    score.parts[0].staves[0].measures[0].voices[0] =
+        vec![gap, Note::new(Pitch::new(Step::A, 3), Duration::Quarter)];
+    let xml = serialize_musicxml(&score).unwrap();
+    assert!(xml.contains("<duration>1440</duration>"), "{xml}");
+    assert!(!xml.contains("<duration>1920</duration>"), "{xml}");
+}

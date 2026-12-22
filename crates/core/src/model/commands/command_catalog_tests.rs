@@ -583,6 +583,7 @@ fn nested_commands(score: &Score) -> Vec<(Command, &'static str, &'static str)> 
         placement: None,
         ottava_size: None,
         ottava_type: None,
+        end_offset: None,
     };
     let fragment = crate::extract_score_fragment(
         score,

@@ -350,6 +350,7 @@ fn extract_and_merge_remap_typed_spanner_part_addresses() {
         placement: None,
         ottava_size: None,
         ottava_type: None,
+        end_offset: None,
     });
     let extracted = left.extract_part_checked(1).expect("valid extracted part");
     assert_eq!(extracted.spanners[0].start.part, 0);
@@ -374,6 +375,7 @@ fn extract_and_merge_remap_typed_spanner_part_addresses() {
         placement: None,
         ottava_size: None,
         ottava_type: None,
+        end_offset: None,
     });
     let merged = left.merge_checked(&right).expect("valid merged score");
     let right_span = merged

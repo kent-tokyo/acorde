@@ -25,6 +25,7 @@ fn spanned(kind: NotationSpannerKind, size: Option<u8>, direction: Option<&str>)
         placement: None,
         ottava_size: size,
         ottava_type: direction.map(str::to_string),
+        end_offset: None,
     });
     score
 }

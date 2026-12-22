@@ -77,6 +77,8 @@ pub(super) fn serialized_note_timing(
     if note.is_rest
         && matches!(note.duration, Duration::Whole)
         && note.dot_count == 0
+        // A whole-based tuplet rest (e.g. a 4:3 hidden gap of three beats) keeps its own length.
+        && note.tuplet.is_none()
         && ticks != measure_ticks
         && let Some((duration_type, dot_count)) = duration_notation_for_ticks(measure_ticks)
     {
@@ -314,6 +316,11 @@ pub(super) fn serialize_typed_direction_spanners(
                     "          <wedge type=\"{wedge_type}\" number=\"{number}\"/>\n"
                 ));
                 xml.push_str("        </direction-type>\n");
+                if endpoint == "stop"
+                    && let Some(offset) = spanner.end_offset
+                {
+                    xml.push_str(&format!("        <offset>{offset}</offset>\n"));
+                }
                 xml.push_str(&format!("        <staff>{}</staff>\n", address.staff + 1));
                 xml.push_str("      </direction>\n");
             }
