@@ -596,6 +596,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
 /// score is also a final line: stretching a short pickup across A4 greatly changes
 /// note and slur proportions. Earlier full rows remain justified, and a final row
 /// with the same number of columns as those rows keeps their full width.
+#[cfg_attr(not(feature = "font-metrics"), allow(unused_variables))]
 fn print_row_width_factors(
     score: &Score,
     logical: &LayoutResult,
