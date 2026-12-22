@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Python: `Score.notes()` gives a note table ready for pandas, scores draw themselves
+  in Jupyter, and `docs/python.md` adds a guide for music21 users.
 - MusicXML round trips keep more of the source: a hidden gap left by a
   cross-staff voice no longer stretches to a whole bar (which shifted the
   following note by a beat), a hairpin that stops between notes keeps its stop

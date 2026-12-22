@@ -304,6 +304,22 @@ impl Score {
         )
     }
 
+    /// One row (dict) per sounding pitch, ready for ``pandas.DataFrame``.
+    ///
+    /// Keys: ``part``, ``part_name``, ``staff``, ``measure`` (printed number),
+    /// ``measure_index``, ``voice``, ``onset`` (quarter notes from the start of the
+    /// written score, repeats not expanded), ``beat`` (quarter notes from the bar
+    /// line), ``duration`` (quarter notes; 0 for grace and cue notes), ``pitch``
+    /// (written, e.g. ``"F#4"``), ``midi``, ``tie_start``, ``tie_end``, ``grace``.
+    fn notes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        to_py(py, &note_rows(self.validated()?))
+    }
+
+    /// SVG shown by Jupyter when a score is the last value of a cell.
+    fn _repr_svg_(&self) -> Option<String> {
+        render_svg_with(&self.inner, "{}").ok()
+    }
+
     // ── Analysis ──────────────────────────────────────────────────────────────
 
     /// Chord labels, melodic intervals and key candidates, with note-address evidence.
@@ -367,6 +383,67 @@ impl Score {
         let score = self.validated()?;
         Ok(Self::wrap(acorde_analysis::chordify_score(score)))
     }
+}
+
+#[derive(Serialize)]
+struct NoteRow<'a> {
+    part: usize,
+    part_name: &'a str,
+    staff: usize,
+    measure: u32,
+    measure_index: usize,
+    voice: usize,
+    onset: f64,
+    beat: f64,
+    duration: f64,
+    pitch: String,
+    midi: i16,
+    tie_start: bool,
+    tie_end: bool,
+    grace: bool,
+}
+
+fn note_rows(score: &CoreScore) -> Vec<NoteRow<'_>> {
+    let mut bar_starts = vec![0.0];
+    for index in 0..score.measure_count() {
+        bar_starts.push(bar_starts[index] + score.playback_measure_beats(index));
+    }
+    let mut rows = Vec::new();
+    for (part_index, part) in score.parts.iter().enumerate() {
+        for (staff_index, staff) in part.staves.iter().enumerate() {
+            for (measure_index, measure) in staff.measures.iter().enumerate() {
+                let start = bar_starts.get(measure_index).copied().unwrap_or(0.0);
+                for (voice_index, voice) in measure.voices.iter().enumerate() {
+                    let mut beat = 0.0;
+                    for note in voice {
+                        for (index, pitch) in note.pitches.iter().enumerate() {
+                            if note.is_rest {
+                                break;
+                            }
+                            rows.push(NoteRow {
+                                part: part_index,
+                                part_name: &part.name,
+                                staff: staff_index,
+                                measure: measure.number,
+                                measure_index,
+                                voice: voice_index,
+                                onset: start + beat,
+                                beat,
+                                duration: note.beats(),
+                                pitch: pitch_name(pitch),
+                                midi: pitch.to_midi(),
+                                tie_start: note.pitch_tie_start(index),
+                                tie_end: note.tie_end,
+                                grace: note.is_grace,
+                            });
+                        }
+                        beat += note.beats();
+                    }
+                }
+            }
+        }
+    }
+    rows
 }
 
 fn pitch_name(p: &acorde_core::Pitch) -> String {
