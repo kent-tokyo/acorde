@@ -384,6 +384,24 @@ fn end_hairpin_by_time(
     }
 }
 
+/// Distance from the end of the `end` note to a written stop in the same measure, in the
+/// serializer's 1/480 quarter notes. `None` when they coincide or the measures differ.
+fn hairpin_end_offset(part: &acorde_core::Part, end: &NoteAddr, stop: (usize, f64)) -> Option<i32> {
+    if end.measure != stop.0 {
+        return None;
+    }
+    let voice = part
+        .staves
+        .get(end.staff)?
+        .measures
+        .get(end.measure)?
+        .voices
+        .get(end.voice)?;
+    let end_beat: f64 = voice.get(..=end.note)?.iter().map(Note::beats).sum();
+    let ticks = ((stop.1 - end_beat) * 480.0).round() as i32;
+    (ticks != 0).then_some(ticks)
+}
+
 fn parse_spanner_number(value: Option<String>) -> Result<u16, Error> {
     match value {
         None => Ok(1),
@@ -896,6 +914,8 @@ pub(crate) fn parse_musicxml_collecting(
     let mut open_hairpin_voices: HashMap<(usize, u16), (usize, usize)> = HashMap::new();
     // Started hairpins whose stop is placed by time once the whole part is known.
     let mut hairpin_records: Vec<HairpinRecord> = Vec::new();
+    // Pedal number -> `resume`/`change` of its open start.
+    let mut pedal_start_types: HashMap<u16, &str> = HashMap::new();
     // Stops read before their start (written later in the file, but later in time).
     let mut early_hairpin_stops: Vec<(usize, u16, (usize, f64))> = Vec::new();
     // Where each waiting start was written: (measure index, quarter-note offset).
@@ -2267,6 +2287,12 @@ pub(crate) fn parse_musicxml_collecting(
                     }
                     "pedal" => match attr_str(e, b"type").as_deref() {
                         Some("start" | "resume") => {
+                            if attr_str(e, b"type").as_deref() == Some("resume") {
+                                pedal_start_types.insert(
+                                    parse_spanner_number(attr_str(e, b"number"))?,
+                                    "resume",
+                                );
+                            }
                             pending_timed_pedals.push((
                                 true,
                                 parse_spanner_number(attr_str(e, b"number"))?,
@@ -2292,6 +2318,7 @@ pub(crate) fn parse_musicxml_collecting(
                                 .clone()
                                 .or_else(|| previous_measure_last_note_address.clone())
                             {
+                                let spanner_count = score.spanners.len();
                                 apply_spanner_event(
                                     &mut score,
                                     &mut open_spanners,
@@ -2307,6 +2334,16 @@ pub(crate) fn parse_musicxml_collecting(
                                     address,
                                     tolerated,
                                 )?;
+                                let start_type = pedal_start_types.remove(&number);
+                                if score.spanners.len() > spanner_count
+                                    && let Some(spanner) = score.spanners.last_mut()
+                                {
+                                    spanner.start_type = start_type.map(str::to_string);
+                                    spanner.end_type = change.then(|| "change".to_string());
+                                }
+                                if change {
+                                    pedal_start_types.insert(number, "change");
+                                }
                             } else {
                                 return Err(Error::Xml(
                                     "MusicXML pedal stop has no preceding note".into(),
@@ -2430,6 +2467,9 @@ pub(crate) fn parse_musicxml_collecting(
                                     })
                                 });
                                 if let Some(end) = end {
+                                    let end_offset = record.stop.and_then(|stop| {
+                                        hairpin_end_offset(&score.parts[pi], &end, stop)
+                                    });
                                     score.spanners.push({
                                         let mut value = NotationSpanner::new(
                                             format!("musicxml-hairpin-{}", score.spanners.len()),
@@ -2445,6 +2485,7 @@ pub(crate) fn parse_musicxml_collecting(
                                             end,
                                         );
                                         value.number = Some(record.number);
+                                        value.end_offset = end_offset;
                                         value.placement = record.above.map(|above| {
                                             if above { "above" } else { "below" }.to_string()
                                         });
@@ -3299,7 +3340,7 @@ pub(crate) fn parse_musicxml_collecting(
                                             note.hairpin_end = true;
                                         }
                                         hairpin_records.push(HairpinRecord {
-                                            stop: latest.is_none().then_some(position),
+                                            stop: Some(position),
                                             start,
                                             end: latest,
                                             kind,
@@ -3332,8 +3373,9 @@ pub(crate) fn parse_musicxml_collecting(
                                                         note.hairpin_end = true;
                                                     }
                                                 }
-                                                _ => hairpin_records[record].stop = Some(position),
+                                                _ => {}
                                             }
+                                            hairpin_records[record].stop = Some(position);
                                         }
                                         None => early_hairpin_stops.push((key.0, key.1, position)),
                                     }

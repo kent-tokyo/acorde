@@ -1833,6 +1833,9 @@ mod tests {
                 placement: None,
                 ottava_size: None,
                 ottava_type: None,
+                end_offset: None,
+                start_type: None,
+                end_type: None,
             },
             super::super::score::NotationSpanner {
                 id: "duplicate".to_string(),
@@ -1845,6 +1848,9 @@ mod tests {
                 placement: None,
                 ottava_size: None,
                 ottava_type: None,
+                end_offset: None,
+                start_type: None,
+                end_type: None,
             },
             super::super::score::NotationSpanner {
                 id: "duplicate".to_string(),
@@ -1869,6 +1875,9 @@ mod tests {
                 placement: None,
                 ottava_size: Some(8),
                 ottava_type: None,
+                end_offset: None,
+                start_type: None,
+                end_type: None,
             },
         ];
 

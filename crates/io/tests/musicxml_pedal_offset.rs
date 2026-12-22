@@ -187,7 +187,9 @@ fn musicxml_change_releases_then_represses_the_lined_pedal() {
     let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1"/></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><direction><direction-type><pedal type="start" number="2" line="yes"/></direction-type></direction><note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note><direction><direction-type><pedal type="change" number="2" line="yes"/></direction-type></direction><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration></note><direction><direction-type><pedal type="stop" number="2" line="yes"/></direction-type></direction><note><rest/><duration>2</duration></note></measure></part></score-partwise>"#;
     let score = parse_musicxml(xml).unwrap();
     let out = acorde_io::serialize_musicxml(&score).unwrap();
-    assert_eq!(out.matches("<pedal type=").count(), 4, "{out}");
+    // start, change, stop: the change is written back as one element.
+    assert_eq!(out.matches("<pedal type=").count(), 3, "{out}");
+    assert_eq!(out.matches("<pedal type=\"change\"").count(), 1, "{out}");
     let restored = parse_musicxml(&out).unwrap();
     let events = &restored.parts[0].staves[0].measures[0].timed_pedals;
     assert_eq!(

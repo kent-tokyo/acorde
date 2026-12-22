@@ -413,6 +413,17 @@ pub struct NotationSpanner {
     /// MusicXML octave-shift direction (`up` or `down`) when this is an ottava span.
     #[serde(default)]
     pub ottava_type: Option<String>,
+    /// Where the span really stops, relative to the end of the `end` note, in 1/480 quarter
+    /// notes (negative: before the note ends). Kept for MusicXML hairpins written between
+    /// note boundaries; `None` stops with the note.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_offset: Option<i32>,
+    /// MusicXML pedal `type` of the start when it is not plain `start`: `resume` or `change`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_type: Option<String>,
+    /// MusicXML pedal `type` of the stop when it is not plain `stop`: `change`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_type: Option<String>,
 }
 
 impl NotationSpanner {
@@ -434,6 +445,9 @@ impl NotationSpanner {
             placement: None,
             ottava_size: None,
             ottava_type: None,
+            end_offset: None,
+            start_type: None,
+            end_type: None,
         }
     }
 }

@@ -483,6 +483,9 @@ mod tests {
                 line_type: None,
                 ottava_size: None,
                 ottava_type: None,
+                end_offset: None,
+                start_type: None,
+                end_type: None,
                 text: None,
             },
             NotationSpanner {
@@ -495,6 +498,9 @@ mod tests {
                 line_type: None,
                 ottava_size: None,
                 ottava_type: None,
+                end_offset: None,
+                start_type: None,
+                end_type: None,
                 text: None,
             },
         ];

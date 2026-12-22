@@ -8,6 +8,12 @@
   right closes, both ways changes). MusicXML keeps `<accordion-registration>`;
   bellows marks are written as `<other-direction smufl="accdnPull|accdnPush">`, and
   a change as the words "bellows change" (#737).
+- MusicXML round trips keep more of the source: a hidden gap left by a
+  cross-staff voice no longer stretches to a whole bar (which shifted the
+  following note by a beat), a hairpin that stops between notes keeps its stop
+  time (`NotationSpanner::end_offset`), and pedal `resume` and `change` are no
+  longer written back as `start` and a stop/start pair
+  (`NotationSpanner::start_type` / `end_type`).
 - Fix: MusicXML round-trips keep secondary beams and hooks (`<beam number="2">`
   and up), in the new `Note::secondary_beams`; editing a note's beam or duration
   clears it (#733). Engraving still derives sub-beams from the durations.
