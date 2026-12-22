@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "release": "3.3.1",
-  "base_release": "3.3.0",
+  "release": "3.4.0",
+  "base_release": "3.3.1",
   "contracts": {
     "svg_render_metadata": 22,
     "analysis_result": 14,
