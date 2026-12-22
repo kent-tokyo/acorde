@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 3.4.0 - 2026-12-22
+
 - Accordion: `Measure::accordion_registrations` and `Measure::bellows_marks`, set by
   the `set_accordion_registrations` and `set_bellows_marks` commands and drawn in
   SVG and print (register circles above the staff, bellows arrows below: left opens,
