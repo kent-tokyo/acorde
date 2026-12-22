@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- MusicXML round trips keep more of the source: a hidden gap left by a
+  cross-staff voice no longer stretches to a whole bar (which shifted the
+  following note by a beat), a hairpin that stops between notes keeps its stop
+  time (`NotationSpanner::end_offset`), and pedal `resume` and `change` are no
+  longer written back as `start` and a stop/start pair
+  (`NotationSpanner::start_type` / `end_type`).
 - WASM builds use much less memory and print faster: `wasm-opt` no longer inlines
   whole functions into their single callers. On four lieder, measured print in
   Node went from 450–760 MiB to 215–255 MiB peak and about halved its time, with
