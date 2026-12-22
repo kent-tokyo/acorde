@@ -15,6 +15,25 @@ devices, fonts, PDF generation, and print dialogs in hosts such as Composer.
 - State capability boundaries precisely. A deterministic local test is not an external-tool,
   browser, audio-quality, or publication-quality comparison.
 
+## Source layout
+
+Large modules are a parent file plus private submodules in a directory of the same name, re-exported
+from the parent so public paths do not change (`render.rs` and `render/`, `commands.rs` and
+`commands/`). Unit tests sit beside them in `tests.rs`.
+
+| Area | Where to look |
+| --- | --- |
+| SVG rendering | `crates/render-svg/src/render/` (one file per notation topic) |
+| Measured-print clearance pass | `crates/render-svg/src/print_preflight/` (`collect.rs` gathers ink, `place.rs` places marks) |
+| Commands and undo | `crates/core/src/model/commands/` |
+| Score model | `crates/core/src/model/score/` |
+| Playback | `crates/core/src/model/playback/` |
+| Print layout | `crates/layout/src/print/` |
+| CLI subcommands | `crates/cli/src/*_commands.rs` |
+
+Add new code to the matching submodule, or a new one, rather than to the parent file. Items used
+across sibling submodules are `pub(super)`.
+
 ## Required checks
 
 ```bash
