@@ -44,8 +44,13 @@ enum Action {
         program: u8,
         key: u8,
         velocity: u8,
+        /// Score part the note belongs to; `METRONOME` for click events.
+        part: usize,
     },
 }
+
+/// The part index playback gives metronome clicks.
+const METRONOME: usize = usize::MAX;
 
 impl Action {
     fn priority(self) -> u8 {
@@ -142,9 +147,18 @@ pub struct ScheduledSynth {
     /// Actions by frame, each list already in application order.
     actions: Vec<(usize, Vec<Action>)>,
     next_action: usize,
-    frame: usize,
+    /// Position in schedule frames; fractional when the playback rate is not 1.
+    position: f64,
     frames: usize,
     sample_rate: u32,
+    rate: f64,
+    /// Played part of the schedule in frames, end exclusive.
+    range: (usize, usize),
+    looping: bool,
+    /// Velocity gain per part (`METRONOME` for clicks); parts not listed play at 1.
+    gains: BTreeMap<usize, f32>,
+    /// (channel, key, part) of the notes held down.
+    held: Vec<(u8, u8, usize)>,
 }
 
 impl ScheduledSynth {
@@ -160,9 +174,14 @@ impl ScheduledSynth {
             synth,
             actions,
             next_action: 0,
-            frame: 0,
+            position: 0.0,
             frames,
             sample_rate: manifest.sample_rate_hz,
+            rate: 1.0,
+            range: (0, frames),
+            looping: false,
+            gains: BTreeMap::new(),
+            held: Vec::new(),
         })
     }
 
@@ -176,37 +195,125 @@ impl ScheduledSynth {
         self.sample_rate
     }
 
-    /// The next frame [`Self::render`] produces.
+    /// The next schedule frame [`Self::render`] produces.
     pub fn position(&self) -> usize {
-        self.frame
+        self.position as usize
+    }
+
+    /// Set the playback speed, 0.25–4 (1.0 is the written tempo). Pitch does not change.
+    pub fn set_rate(&mut self, rate: f64) {
+        if rate.is_finite() {
+            self.rate = rate.clamp(0.25, 4.0);
+        }
+    }
+
+    /// Play only the schedule frames in `start..end`; `None` restores the whole schedule.
+    /// A position outside the range moves to its start.
+    pub fn set_range(&mut self, range: Option<(usize, usize)>) {
+        let (start, end) = range.unwrap_or((0, self.frames));
+        let start = start.min(self.frames);
+        self.range = (start, end.clamp(start, self.frames));
+        if self.position() < self.range.0 || self.position() >= self.range.1 {
+            self.seek(self.range.0);
+        }
+    }
+
+    /// Start the range again when it ends.
+    pub fn set_looping(&mut self, looping: bool) {
+        self.looping = looping;
+    }
+
+    /// Set the velocity gain of one part (0 mutes it). Sounding notes stop when muted;
+    /// other changes apply from the next note.
+    pub fn set_part_gain(&mut self, part: usize, gain: f32) {
+        if !gain.is_finite() {
+            return;
+        }
+        let gain = gain.clamp(0.0, 4.0);
+        self.gains.insert(part, gain);
+        if gain == 0.0 {
+            let synth = &mut self.synth;
+            self.held.retain(|&(channel, key, held)| {
+                if held == part {
+                    synth.note_off(i32::from(channel), i32::from(key));
+                }
+                held != part
+            });
+        }
+    }
+
+    /// Set the gain of metronome clicks (0 mutes them).
+    pub fn set_metronome_gain(&mut self, gain: f32) {
+        self.set_part_gain(METRONOME, gain);
+    }
+
+    fn perform(&mut self, mut action: Action, sounding: bool) {
+        match action {
+            Action::NoteOn {
+                channel,
+                key,
+                ref mut velocity,
+                part,
+                ..
+            } => {
+                let gain = self.gains.get(&part).copied().unwrap_or(1.0);
+                if gain == 0.0 {
+                    return;
+                }
+                if gain != 1.0 {
+                    *velocity = (f32::from(*velocity) * gain).round().clamp(1.0, 127.0) as u8;
+                }
+                if sounding {
+                    self.held.push((channel, key, part));
+                }
+            }
+            Action::NoteOff { channel, key } => {
+                if let Some(index) = self
+                    .held
+                    .iter()
+                    .position(|&(c, k, _)| c == channel && k == key)
+                {
+                    self.held.swap_remove(index);
+                }
+            }
+            _ => {}
+        }
+        apply(&mut self.synth, action, sounding);
     }
 
     /// Render up to `left.len().min(right.len())` frames and return how many were written;
-    /// `0` once the schedule has ended.
+    /// `0` once the schedule or range has ended. A looping range starts again on the next
+    /// call after its end, so one call never crosses the loop point.
     pub fn render(&mut self, left: &mut [f32], right: &mut [f32]) -> usize {
-        let wanted = left.len().min(right.len()).min(self.frames - self.frame);
+        if self.looping && self.position >= self.range.1 as f64 {
+            self.seek(self.range.0);
+        }
+        let end = self.range.1 as f64;
+        let wanted = left.len().min(right.len());
         let mut written = 0;
-        while written < wanted {
-            while let Some((frame, list)) = self.actions.get(self.next_action) {
-                if *frame > self.frame {
+        while written < wanted && self.position < end {
+            while let Some(&(frame, _)) = self.actions.get(self.next_action) {
+                if frame as f64 > self.position {
                     break;
                 }
-                for action in list.clone() {
-                    apply(&mut self.synth, action, true);
+                for index in 0..self.actions[self.next_action].1.len() {
+                    let action = self.actions[self.next_action].1[index];
+                    self.perform(action, true);
                 }
                 self.next_action += 1;
             }
             let until = self
                 .actions
                 .get(self.next_action)
-                .map_or(self.frames, |(frame, _)| *frame);
-            let count = (until - self.frame).min(wanted - written);
+                .map_or(end, |(frame, _)| (*frame as f64).min(end));
+            let count =
+                (((until - self.position) / self.rate).ceil() as usize).clamp(1, wanted - written);
             self.synth.render(
                 &mut left[written..written + count],
                 &mut right[written..written + count],
             );
             written += count;
-            self.frame += count;
+            self.position += count as f64 * self.rate;
         }
         written
     }
@@ -216,17 +323,19 @@ impl ScheduledSynth {
     pub fn seek(&mut self, frame: usize) {
         let frame = frame.min(self.frames);
         self.synth.reset();
+        self.held.clear();
         self.next_action = 0;
-        while let Some((at, list)) = self.actions.get(self.next_action) {
-            if *at >= frame {
+        while let Some(&(at, _)) = self.actions.get(self.next_action) {
+            if at >= frame {
                 break;
             }
-            for action in list.clone() {
-                apply(&mut self.synth, action, false);
+            for index in 0..self.actions[self.next_action].1.len() {
+                let action = self.actions[self.next_action].1[index];
+                self.perform(action, false);
             }
             self.next_action += 1;
         }
-        self.frame = frame;
+        self.position = frame as f64;
     }
 
     /// Set the synthesizer's master volume (1.0 is the default).
@@ -267,6 +376,7 @@ fn apply(synth: &mut Synthesizer, action: Action, sounding: bool) {
             program,
             key,
             velocity,
+            ..
         } => {
             synth.process_midi_message(i32::from(channel), 0xC0, i32::from(program), 0);
             if sounding {
@@ -586,6 +696,7 @@ fn prepare(manifest: &OfflineRenderManifest, soundfont_bytes: &[u8]) -> Result<P
             program,
             key: event.pitch_midi,
             velocity: event.velocity,
+            part: event.part_index,
         });
         actions.entry(end).or_default().push(Action::NoteOff {
             channel,
@@ -721,6 +832,56 @@ mod tests {
             value
         })
         .expect("frame schedule")
+    }
+
+    fn live(notes: usize) -> ScheduledSynth {
+        let mut score = Score::new("Live", 120, 4, 4, 0, 1);
+        score.parts[0].staves[0].measures[0].voices[0] = (0..notes)
+            .map(|_| Note::new(Pitch::new(Step::C, 4), Duration::Quarter))
+            .collect();
+        ScheduledSynth::new(&manifest(&score), PIANO).expect("synth")
+    }
+
+    fn peak(synth: &mut ScheduledSynth) -> (usize, f32) {
+        let (mut left, mut right) = (vec![0.0; 1 << 20], vec![0.0; 1 << 20]);
+        let frames = synth.render(&mut left, &mut right);
+        let peak = left[..frames].iter().fold(0.0_f32, |p, s| p.max(s.abs()));
+        (frames, peak)
+    }
+
+    #[test]
+    fn live_rate_scales_the_rendered_length_and_muting_silences_the_part() {
+        let mut synth = live(4);
+        let total = synth.frames();
+        synth.set_rate(2.0);
+        let (frames, loud) = peak(&mut synth);
+        assert!(frames.abs_diff(total / 2) <= 16, "{frames} of {total}");
+        assert_eq!(synth.position(), total);
+        assert!(loud > 1e-3);
+        synth.seek(0);
+        synth.set_rate(1.0);
+        synth.set_part_gain(0, 0.0);
+        assert_eq!(peak(&mut synth), (total, 0.0));
+        synth.seek(0);
+        synth.set_part_gain(0, 0.25);
+        assert!(peak(&mut synth).1 < loud);
+    }
+
+    #[test]
+    fn live_range_stops_at_its_end_and_loops_from_its_start() {
+        let mut synth = live(4);
+        synth.set_range(Some((8_000, 16_000)));
+        assert_eq!(synth.position(), 8_000);
+        assert_eq!(peak(&mut synth).0, 8_000);
+        assert_eq!(peak(&mut synth).0, 0);
+        synth.set_looping(true);
+        let (frames, loud) = peak(&mut synth);
+        assert_eq!((frames, synth.position()), (8_000, 16_000));
+        assert!(loud > 1e-3);
+        synth.set_range(None);
+        synth.set_looping(false);
+        synth.seek(0);
+        assert_eq!(peak(&mut synth).0, synth.frames());
     }
 
     #[test]

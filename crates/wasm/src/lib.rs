@@ -646,6 +646,15 @@ pub struct ScoreSynth {
     player: acorde_soundfont::ScheduledSynth,
     /// (start seconds, end seconds, note address) of every sounding event.
     notes: Vec<(f64, f64, acorde_core::NoteAddr)>,
+    /// Beats per measure and seconds per beat at the start, for a count-in.
+    count_in: (u8, f64),
+}
+
+#[cfg(feature = "soundfont")]
+impl ScoreSynth {
+    fn frame_at(&self, seconds: f64) -> usize {
+        (seconds.max(0.0) * f64::from(self.player.sample_rate())).round() as usize
+    }
 }
 
 #[cfg(feature = "soundfont")]
@@ -703,7 +712,22 @@ impl ScoreSynth {
                 })
             })
             .collect();
-        Ok(ScoreSynth { player, notes })
+        let beat = f64::from(score.settings.time_signature.denominator.max(1));
+        let bpm = f64::from(
+            options
+                .bpm_override
+                .unwrap_or(score.settings.tempo_bpm)
+                .max(1),
+        ) * options.tempo_multiplier.max(0.01);
+        let count_in = (
+            score.settings.time_signature.numerator,
+            60.0 / bpm * 4.0 / beat,
+        );
+        Ok(ScoreSynth {
+            player,
+            notes,
+            count_in,
+        })
     }
 
     /// Render the next frames into two `Float32Array` channel buffers of equal length and
@@ -714,13 +738,50 @@ impl ScoreSynth {
 
     /// Jump to `seconds` from the start.
     pub fn seek_secs(&mut self, seconds: f64) {
-        let frame = (seconds.max(0.0) * f64::from(self.player.sample_rate())).round() as usize;
+        let frame = self.frame_at(seconds);
         self.player.seek(frame);
+    }
+
+    /// Set the playback speed, 0.25–4 (1.0 is the written tempo). Pitch does not change.
+    pub fn set_rate(&mut self, rate: f64) {
+        self.player.set_rate(rate);
+    }
+
+    /// Play only `start_secs..end_secs`; `end_secs <= start_secs` restores the whole score.
+    pub fn set_range_secs(&mut self, start_secs: f64, end_secs: f64) {
+        let range = (end_secs > start_secs)
+            .then(|| (self.frame_at(start_secs), self.frame_at(end_secs)));
+        self.player.set_range(range);
+    }
+
+    /// Start the range (or the whole score) again when it ends.
+    pub fn set_looping(&mut self, looping: bool) {
+        self.player.set_looping(looping);
+    }
+
+    /// Set the velocity gain of one part, by part index; 0 mutes it.
+    pub fn set_part_gain(&mut self, part: usize, gain: f32) {
+        self.player.set_part_gain(part, gain);
+    }
+
+    /// Set the gain of metronome clicks (enabled with the `metronome` option).
+    pub fn set_metronome_gain(&mut self, gain: f32) {
+        self.player.set_metronome_gain(gain);
     }
 
     /// Seconds from the start of the next frame `render` produces.
     pub fn position_secs(&self) -> f64 {
         self.player.position() as f64 / f64::from(self.player.sample_rate())
+    }
+
+    /// Beats in the first measure, for a count-in.
+    pub fn count_in_beats(&self) -> u8 {
+        self.count_in.0
+    }
+
+    /// Seconds per beat of the first measure at playback rate 1.
+    pub fn count_in_beat_secs(&self) -> f64 {
+        self.count_in.1
     }
 
     /// Total length in seconds, including a one-second release tail.

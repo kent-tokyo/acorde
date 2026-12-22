@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Browser player controls: `AcordePlayer` gains `playbackRate`, `playbackRange`,
+  `loop`, `countIn`, `setPartVolume`, `setPartMuted`, `setPartSolo` and
+  `metronomeVolume`; `ScoreSynth` and `ScheduledSynth` gain the matching methods.
 - Faster measured print with the same output: the preflight parses each page
   once, and print rendering computes the logical layout once. Over 30 repository
   scores the total native time fell from 5.9 s to 4.9 s with identical pages.
