@@ -1,13 +1,13 @@
 use crate::Error;
 use crate::gap::append_gap_rests;
 use acorde_core::{
-    AccidentalDisplay, Articulation, Barline, ChordDegree, ChordSymbol, Clef, Duration, Dynamic,
-    FiguredBassFigure, FiguredBassGroup, GuitarTechnique, HairpinKind, HarpPedalDiagram,
-    HarpPedalPosition, KeySignature, Lyric, Measure, MeasureLength, MetronomeMark,
-    MidiControlChange, MidiProgramChange, NotationSpanner, NotationSpannerKind, Note, NoteAddr,
-    NoteHead, OttavaKind, Part, PartGroup, PartGroupSymbol, PercussionInstrument, Pitch, Score,
-    Staff, StaffGroup, StaffKind, Step, StyledText, TextStyle, TimeSignature, TimeSymbol,
-    TupletBoundary, TupletInfo, VerseLyric, VoltaBracket,
+    AccidentalDisplay, AccordionRegistration, Articulation, Barline, BellowsDirection, BellowsMark,
+    ChordDegree, ChordSymbol, Clef, Duration, Dynamic, FiguredBassFigure, FiguredBassGroup,
+    GuitarTechnique, HairpinKind, HarpPedalDiagram, HarpPedalPosition, KeySignature, Lyric,
+    Measure, MeasureLength, MetronomeMark, MidiControlChange, MidiProgramChange, NotationSpanner,
+    NotationSpannerKind, Note, NoteAddr, NoteHead, OttavaKind, Part, PartGroup, PartGroupSymbol,
+    PercussionInstrument, Pitch, Score, Staff, StaffGroup, StaffKind, Step, StyledText, TextStyle,
+    TimeSignature, TimeSymbol, TupletBoundary, TupletInfo, VerseLyric, VoltaBracket,
 };
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::reader::Reader;
@@ -1038,6 +1038,9 @@ pub(crate) fn parse_musicxml_collecting(
     let mut pending_direction_position_beats: Option<f64> = None;
     let mut pending_harp_pedal_diagrams: Vec<HarpPedalDiagram> = Vec::new();
     let mut pending_harp_pedal_diagram: Option<HarpPedalDiagram> = None;
+    let mut pending_accordion_registration: Option<AccordionRegistration> = None;
+    let mut pending_accordion_registrations: Vec<AccordionRegistration> = Vec::new();
+    let mut pending_bellows: Vec<BellowsDirection> = Vec::new();
     let mut in_harp_pedals = false;
     let mut in_harp_pedal_tuning = false;
     let mut harp_pedal_step = Step::C;
@@ -1477,6 +1480,14 @@ pub(crate) fn parse_musicxml_collecting(
                             }
                         }
                     }
+                    "accordion-registration" if in_direction_type => {
+                        pending_accordion_registration = Some(AccordionRegistration::default());
+                    }
+                    "other-direction" if in_direction_type => {
+                        if let Some(direction) = musicxml_bellows_glyph(e) {
+                            pending_bellows.push(direction);
+                        }
+                    }
                     "harp-pedals" if in_direction_type => {
                         in_harp_pedals = true;
                         pending_harp_pedal_diagram = Some(HarpPedalDiagram::default());
@@ -1860,6 +1871,21 @@ pub(crate) fn parse_musicxml_collecting(
                     }
                 }
                 match tag.as_str() {
+                    "accordion-high" if pending_accordion_registration.is_some() => {
+                        if let Some(registration) = pending_accordion_registration.as_mut() {
+                            registration.high = true;
+                        }
+                    }
+                    "accordion-low" if pending_accordion_registration.is_some() => {
+                        if let Some(registration) = pending_accordion_registration.as_mut() {
+                            registration.low = true;
+                        }
+                    }
+                    "other-direction" if in_direction_type => {
+                        if let Some(direction) = musicxml_bellows_glyph(e) {
+                            pending_bellows.push(direction);
+                        }
+                    }
                     "part-symbol" => return Err(Error::Xml("empty part-symbol".into())),
                     "voice" if in_note => {
                         return Err(Error::Xml("MusicXML voice must not be empty".into()));
@@ -2940,6 +2966,19 @@ pub(crate) fn parse_musicxml_collecting(
                             pending_harp_pedal_diagrams.push(diagram);
                         }
                     }
+                    "accordion-middle" => {
+                        if let Some(registration) = pending_accordion_registration.as_mut() {
+                            registration.middle =
+                                current_text.trim().parse::<u8>().unwrap_or(1).clamp(1, 3);
+                        }
+                    }
+                    "accordion-registration" => {
+                        if let Some(registration) = pending_accordion_registration.take()
+                            && (registration.high || registration.low || registration.middle > 0)
+                        {
+                            pending_accordion_registrations.push(registration);
+                        }
+                    }
                     "direction-type" => in_direction_type = false,
                     "beat-unit" if in_metronome => {
                         metronome_beat_unit = match current_text.trim() {
@@ -3074,6 +3113,25 @@ pub(crate) fn parse_musicxml_collecting(
                             }
                             if let Some(m) = score.parts[pi].staves[staff_index].measures.last_mut()
                             {
+                                let position_beats =
+                                    pending_direction_position_beats.unwrap_or(0.0).max(0.0);
+                                let above = match pending_direction_placement.as_deref() {
+                                    Some("above") => Some(true),
+                                    Some("below") => Some(false),
+                                    _ => None,
+                                };
+                                for mut registration in pending_accordion_registrations.drain(..) {
+                                    registration.position_beats = position_beats;
+                                    registration.above = above;
+                                    m.accordion_registrations.push(registration);
+                                }
+                                for direction in pending_bellows.drain(..) {
+                                    m.bellows_marks.push(BellowsMark {
+                                        position_beats,
+                                        direction,
+                                        above,
+                                    });
+                                }
                                 if !has_navigation && has_tempo {
                                     let text = pending_tempo_text
                                         .take()
@@ -3383,7 +3441,11 @@ pub(crate) fn parse_musicxml_collecting(
                         }
                     }
                     "other-direction" if in_direction_type => {
-                        pending_section_break = current_text.trim() == "acorde:section-break";
+                        if current_text.trim() == BELLOWS_CHANGE_TEXT {
+                            pending_bellows.push(BellowsDirection::Change);
+                        } else {
+                            pending_section_break = current_text.trim() == "acorde:section-break";
+                        }
                     }
                     "rehearsal" if in_direction_type => {
                         reader.config_mut().trim_text(true);
@@ -5861,6 +5923,17 @@ struct MusicXmlChordNoteDetails {
 
 /// Record a chord member's arpeggio mark (or its lack of one). Called before the member's
 /// pitch is added to `last`.
+/// The words written for a bellows change, which SMuFL has no glyph for.
+pub(super) const BELLOWS_CHANGE_TEXT: &str = "bellows change";
+
+fn musicxml_bellows_glyph(e: &quick_xml::events::BytesStart<'_>) -> Option<BellowsDirection> {
+    match attr_str(e, b"smufl").as_deref() {
+        Some("accdnPull") => Some(BellowsDirection::Open),
+        Some("accdnPush") => Some(BellowsDirection::Close),
+        _ => None,
+    }
+}
+
 fn merge_musicxml_chord_arpeggio(
     last: &mut Note,
     direction: Option<bool>,

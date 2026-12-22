@@ -6916,3 +6916,43 @@ fn a_system_of_ungrouped_parts_opens_with_one_joining_line() {
     let svg = render_svg(&single, &opts()).unwrap();
     assert!(!svg.contains("acorde-system-barline"));
 }
+
+#[test]
+fn accordion_registration_and_bellows_marks_are_drawn() {
+    let mut engine = acorde_core::ScoreEngine::new();
+    let mut score = acorde_core::Score::new("accordion", 120, 4, 4, 0, 1);
+    score.parts[0].staves[0].measures[0].voices[0] =
+        vec![acorde_core::Note::rest(acorde_core::Duration::Whole)];
+    engine.replace_score(score);
+    let registrations = |middle| {
+        acorde_core::Command::SetAccordionRegistrations(acorde_core::SetAccordionRegistrationsCmd {
+            part_index: 0,
+            staff_index: 0,
+            measure_index: 0,
+            registrations: vec![acorde_core::AccordionRegistration {
+                middle,
+                ..Default::default()
+            }],
+        })
+    };
+    assert!(engine.apply(registrations(4)).is_err());
+    assert!(engine.apply(registrations(0)).is_err());
+    engine.apply(registrations(3)).unwrap();
+    engine
+        .apply(acorde_core::Command::SetBellowsMarks(
+            acorde_core::SetBellowsMarksCmd {
+                part_index: 0,
+                staff_index: 0,
+                measure_index: 0,
+                marks: vec![acorde_core::BellowsMark {
+                    position_beats: 2.0,
+                    ..Default::default()
+                }],
+            },
+        ))
+        .unwrap();
+    let svg = render_svg(&engine.score, &opts()).unwrap();
+    assert!(svg.contains(r#"data-sign="accordion-registration""#));
+    assert!(svg.contains(r#"data-sign="bellows-open""#));
+    assert!(!svg.contains('\u{E8CC}'));
+}

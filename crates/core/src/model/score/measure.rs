@@ -31,6 +31,54 @@ impl Default for HarpPedalDiagram {
     }
 }
 
+/// An accordion register symbol (MusicXML `<accordion-registration>`): a circle in three
+/// sections for the 4' (high), 8' (middle) and 16' (low) reeds, with dots for those sounding.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct AccordionRegistration {
+    /// Position in quarter-note beats from the start of the measure.
+    #[serde(default)]
+    pub position_beats: f64,
+    /// A dot in the high (4') section.
+    #[serde(default)]
+    pub high: bool,
+    /// Dots in the middle (8') section, 0 to 3.
+    #[serde(default)]
+    pub middle: u8,
+    /// A dot in the low (16') section.
+    #[serde(default)]
+    pub low: bool,
+    /// Explicit above/below placement; `None` prints above the staff.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub above: Option<bool>,
+}
+
+/// What the bellows do from a [`BellowsMark`] on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
+pub enum BellowsDirection {
+    /// Pull: the bellows open.
+    #[default]
+    Open,
+    /// Push: the bellows close.
+    Close,
+    /// The bellows reverse.
+    Change,
+}
+
+/// A bellows mark at a score-time position within a staff's measure.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct BellowsMark {
+    /// Position in quarter-note beats from the start of the measure.
+    #[serde(default)]
+    pub position_beats: f64,
+    #[serde(default)]
+    pub direction: BellowsDirection,
+    /// Explicit above/below placement; `None` prints below the staff.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub above: Option<bool>,
+}
+
 /// Authored length of a measure that differs from its time signature: a pickup (anacrusis), an
 /// incomplete final bar, or any irregular bar, as MuseScore's measure `len="1/4"`. The value is a
 /// fraction of a whole note, so `1/4` lasts one quarter-note beat.
@@ -265,6 +313,12 @@ pub struct Measure {
     /// Concert-harp pedal diagrams declared by MusicXML `<harp-pedals>` directions.
     #[serde(default)]
     pub harp_pedal_diagrams: Vec<HarpPedalDiagram>,
+    /// Accordion register symbols.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub accordion_registrations: Vec<AccordionRegistration>,
+    /// Accordion bellows open, close and change marks.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bellows_marks: Vec<BellowsMark>,
     /// Voice-specific named channel changes at written score positions.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub channel_switches: Vec<VoiceChannelSwitch>,
@@ -368,6 +422,8 @@ impl Measure {
             figured_bass: Vec::new(),
             figured_bass_groups: Vec::new(),
             harp_pedal_diagrams: Vec::new(),
+            accordion_registrations: Vec::new(),
+            bellows_marks: Vec::new(),
             channel_switches: Vec::new(),
             timed_pedals: Vec::new(),
             timed_dynamics: Vec::new(),

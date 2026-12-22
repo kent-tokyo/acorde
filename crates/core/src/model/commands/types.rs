@@ -112,6 +112,8 @@ pub enum Command {
     UpdateSpanner(UpdateSpannerCmd),
     RemoveSpanner(RemoveSpannerCmd),
     Batch(BatchCmd),
+    SetAccordionRegistrations(SetAccordionRegistrationsCmd),
+    SetBellowsMarks(SetBellowsMarksCmd),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -383,6 +385,24 @@ pub struct SetHarmonyRangeCmd {
 pub struct SetFiguredBassCmd {
     pub measure_index: usize,
     pub figures: Vec<FiguredBassFigure>,
+}
+
+/// Replace the accordion register symbols on one staff-local measure.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SetAccordionRegistrationsCmd {
+    pub part_index: usize,
+    pub staff_index: usize,
+    pub measure_index: usize,
+    pub registrations: Vec<AccordionRegistration>,
+}
+
+/// Replace the accordion bellows marks on one staff-local measure.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SetBellowsMarksCmd {
+    pub part_index: usize,
+    pub staff_index: usize,
+    pub measure_index: usize,
+    pub marks: Vec<BellowsMark>,
 }
 
 /// Replace the MusicXML-compatible harp pedal diagrams on one staff-local measure.

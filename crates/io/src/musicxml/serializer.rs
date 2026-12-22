@@ -1,9 +1,9 @@
 use super::initial_mix_controller;
 use crate::Error;
 use acorde_core::{
-    AccidentalDisplay, Articulation, Barline, BeamState, Duration, GuitarTechnique, HairpinKind,
-    HarpPedalPosition, NotationSpanner, NotationSpannerKind, Note, NoteAddr, NoteHead, PartGroup,
-    PartGroupSymbol, Score, TextStyle, TimeSignature, compute_beams,
+    AccidentalDisplay, Articulation, Barline, BeamState, BellowsDirection, Duration,
+    GuitarTechnique, HairpinKind, HarpPedalPosition, NotationSpanner, NotationSpannerKind, Note,
+    NoteAddr, NoteHead, PartGroup, PartGroupSymbol, Score, TextStyle, TimeSignature, compute_beams,
 };
 
 mod notes;
@@ -675,6 +675,12 @@ fn serialize_musicxml_inner(
                 xml.push_str("      </direction>\n");
             }
 
+            for (staff_index, staff) in part.staves.iter().enumerate() {
+                if let Some(measure) = staff.measures.get(i) {
+                    serialize_accordion_directions(&mut xml, measure, staff_index + 1);
+                }
+            }
+
             for diagram in &measure.harp_pedal_diagrams {
                 let placement = diagram
                     .placement
@@ -1171,3 +1177,50 @@ fn serialize_musicxml_inner(
 
 #[cfg(test)]
 mod tests;
+
+/// Register symbols and bellows marks, each as a direction offset to its beat.
+fn serialize_accordion_directions(xml: &mut String, measure: &acorde_core::Measure, staff: usize) {
+    let direction = |xml: &mut String, beats: f64, above: Option<bool>, body: &str| {
+        if !beats.is_finite() || beats < 0.0 {
+            return;
+        }
+        let placement = match above {
+            Some(true) => " placement=\"above\"",
+            Some(false) => " placement=\"below\"",
+            None => "",
+        };
+        let offset = (beats * f64::from(DIVISIONS)).round() as u64;
+        xml.push_str(&format!(
+            "      <direction{placement}><direction-type>{body}</direction-type><offset>{offset}</offset><staff>{staff}</staff></direction>\n"
+        ));
+    };
+    for registration in &measure.accordion_registrations {
+        let mut body = String::from("<accordion-registration>");
+        if registration.high {
+            body.push_str("<accordion-high/>");
+        }
+        if registration.middle > 0 {
+            let dots = registration.middle.min(3);
+            body.push_str(&format!("<accordion-middle>{dots}</accordion-middle>"));
+        }
+        if registration.low {
+            body.push_str("<accordion-low/>");
+        }
+        body.push_str("</accordion-registration>");
+        // The schema needs at least one section.
+        if registration.high || registration.middle > 0 || registration.low {
+            direction(xml, registration.position_beats, registration.above, &body);
+        }
+    }
+    for mark in &measure.bellows_marks {
+        let body = match mark.direction {
+            BellowsDirection::Open => "<other-direction smufl=\"accdnPull\"/>".to_string(),
+            BellowsDirection::Close => "<other-direction smufl=\"accdnPush\"/>".to_string(),
+            _ => format!(
+                "<other-direction>{}</other-direction>",
+                crate::musicxml::parser::BELLOWS_CHANGE_TEXT
+            ),
+        };
+        direction(xml, mark.position_beats, mark.above, &body);
+    }
+}

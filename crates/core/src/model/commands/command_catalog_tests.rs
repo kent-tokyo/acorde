@@ -273,6 +273,16 @@ const COMMANDS: &[(&str, &str, &str)] = &[
         "Set Harp Pedal Diagrams",
     ),
     (
+        r#"{"measure_index":0,"part_index":0,"registrations":[],"staff_index":0,"type":"set_accordion_registrations"}"#,
+        "SetAccordionRegistrations",
+        "Set Accordion Registrations",
+    ),
+    (
+        r#"{"marks":[],"measure_index":0,"part_index":0,"staff_index":0,"type":"set_bellows_marks"}"#,
+        "SetBellowsMarks",
+        "Set Bellows Marks",
+    ),
+    (
         r#"{"hidden":false,"measure_index":0,"note_index":0,"part_index":0,"staff_index":0,"type":"set_hidden","voice":0}"#,
         "SetHidden",
         "Show Note",

@@ -48,6 +48,10 @@ impl MusicXmlParseOptions {
 const SUPPORTED_ELEMENTS: &[&str] = &[
     "accent",
     "accidental",
+    "accordion-high",
+    "accordion-low",
+    "accordion-middle",
+    "accordion-registration",
     "actual-notes",
     "alter",
     "arpeggiate",

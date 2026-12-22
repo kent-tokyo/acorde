@@ -316,6 +316,8 @@ pub fn command_hint(cmd: &Command) -> ChangeHint {
         Command::SetHarmonyRange(c) => hint!(meas!(c), false, true),
         Command::SetFiguredBass(_) => hint!(Global, false, true),
         Command::SetHarpPedalDiagrams(c) => hint!(meas!(c), false, false),
+        Command::SetAccordionRegistrations(c) => hint!(meas!(c), false, false),
+        Command::SetBellowsMarks(c) => hint!(meas!(c), false, false),
         Command::SetTimedDynamics(c) => hint!(meas!(c), false, true),
 
         Command::SetSystemBreak(_) | Command::SetPageBreak(_) | Command::SetSectionBreak(_) => {
@@ -411,6 +413,8 @@ pub fn command_label(cmd: &Command) -> String {
         Command::SetChordSymbol(_) => "Set Chord Symbol".to_string(),
         Command::SetHarmonyRange(_) => "Set Harmony Range".to_string(),
         Command::SetHarpPedalDiagrams(_) => "Set Harp Pedal Diagrams".to_string(),
+        Command::SetAccordionRegistrations(_) => "Set Accordion Registrations".to_string(),
+        Command::SetBellowsMarks(_) => "Set Bellows Marks".to_string(),
         Command::SetTimedDynamics(_) => "Set Timed Dynamics".to_string(),
         Command::SetFiguredBass(_) => "Set Figured Bass".to_string(),
         Command::SetGrace(_) => "Set Grace Note".to_string(),
@@ -581,6 +585,8 @@ pub fn command_key(cmd: &Command) -> String {
         Command::SetHarmonyRange(_) => "SetHarmonyRange".to_string(),
         Command::SetFiguredBass(_) => "SetFiguredBass".to_string(),
         Command::SetHarpPedalDiagrams(_) => "SetHarpPedalDiagrams".to_string(),
+        Command::SetAccordionRegistrations(_) => "SetAccordionRegistrations".to_string(),
+        Command::SetBellowsMarks(_) => "SetBellowsMarks".to_string(),
         Command::SetTimedDynamics(_) => "SetTimedDynamics".to_string(),
         Command::SetGrace(_) => "SetGrace".to_string(),
         Command::SetOttava(_) => "SetOttava".to_string(),

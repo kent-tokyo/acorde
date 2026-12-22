@@ -46,6 +46,8 @@ pub(super) fn simple_above_text_escape(score: &Score, measure: &Measure) -> bool
     if !score.spanners.is_empty()
         || !score.texts.is_empty()
         || !measure.harp_pedal_diagrams.is_empty()
+        || !measure.accordion_registrations.is_empty()
+        || !measure.bellows_marks.is_empty()
         || !measure.timed_pedals.is_empty()
         || !measure.mid_clefs.is_empty()
         || measure.measure_repeat.is_some()
@@ -226,18 +228,29 @@ pub(super) fn render_measure_text(
                     .position(|other| other.style == TextStyle::FiguredBass)
             })
             .flatten();
-        let stack_index =
-            if let Some(previous) = previous_pedal.or(previous_same).or(previous_figure) {
-                text_lanes[previous]
-            } else if placement_below {
-                let lane = below_texts;
-                below_texts += 1;
-                lane
-            } else {
-                let lane = above_texts;
-                above_texts += 1;
-                lane
-            };
+        // Accordion signs on one side of the staff read along one line.
+        let previous_sign = is_accordion_sign(&styled.text)
+            .then(|| {
+                entries[..text_index].iter().position(|other| {
+                    other.placement == styled.placement && is_accordion_sign(&other.text)
+                })
+            })
+            .flatten();
+        let stack_index = if let Some(previous) = previous_pedal
+            .or(previous_same)
+            .or(previous_figure)
+            .or(previous_sign)
+        {
+            text_lanes[previous]
+        } else if placement_below {
+            let lane = below_texts;
+            below_texts += 1;
+            lane
+        } else {
+            let lane = above_texts;
+            above_texts += 1;
+            lane
+        };
         text_lanes.push(stack_index);
         let default_y = if placement_below {
             bottom_y + (2.8 + stack_index as f32 * 0.95 * text_scale) * space
@@ -267,6 +280,7 @@ pub(super) fn render_measure_text(
         let end_anchor =
             (is_timed_pedal && measure_beats > 0.0).then_some((measure_beats, x + width - space));
         let beat_x = (is_timed_pedal
+            || is_accordion_sign(&styled.text)
             || styled.style == TextStyle::FiguredBass
             || (!placement_below && text_scale > 1.0)
             || measured_print_active())
@@ -653,7 +667,7 @@ pub(super) fn render_measure_text(
         };
         let style = if italic { " font-style=\"italic\"" } else { "" };
         let mark = text_metronome_mark(measure, &styled, tempo_owner == Some(text_index));
-        let sign = is_navigation_sign(&styled.text);
+        let sign = is_navigation_sign(&styled.text) || is_accordion_sign(&styled.text);
         let displayed = if sign {
             ""
         } else {
@@ -706,7 +720,11 @@ pub(super) fn render_measure_text(
             text = escape_xml(displayed),
         );
         if sign {
-            render_navigation_sign(body, &styled.text, text_x, y, 0.78 * space * text_scale);
+            if is_accordion_sign(&styled.text) {
+                render_accordion_sign(body, &styled.text, text_x, y, 0.78 * space * text_scale);
+            } else {
+                render_navigation_sign(body, &styled.text, text_x, y, 0.78 * space * text_scale);
+            }
         }
         if let Some(mark) = mark {
             let size = 0.78 * space * text_scale;
