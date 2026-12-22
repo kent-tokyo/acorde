@@ -221,7 +221,10 @@ jobs:
           # selections/chordify and the DCML table reader (PR #684) measured
           # 11,458,433 bytes on Linux CI, +224,035 over main's 11,234,398;
           # with the synthesizer about 11.69 MB.
-          test "$size" -le 11750000
+          # main measured 11,748,412 bytes on Linux CI after the dependency
+          # bumps. Keeping sub-beams and per-note arpeggio marks (PR #736)
+          # measures 11,759,703 (+11,291).
+          test "$size" -le 11770000
 
       - name: Check WASM artifact budget
         shell: bash
