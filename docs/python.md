@@ -89,6 +89,55 @@ acorde.scale_pitches("harmonic minor", "A4")
 
 Analysis needs a structurally valid score; `score.validate()` returns the errors and warnings.
 
+## Tables and notebooks
+
+`score.notes()` returns one dict per sounding pitch (rests are left out), so it feeds
+pandas directly. `onset` counts quarter notes from the start of the written score
+(repeats are not expanded) and `pitch` is the written pitch.
+
+```python
+import pandas as pd
+
+notes = pd.DataFrame(score.notes())
+notes.groupby("part_name")["midi"].agg(["min", "max", "count"])
+```
+
+In Jupyter, a score shown as the last value of a cell is drawn as SVG.
+
+Many files at once:
+
+```python
+from pathlib import Path
+
+rows = []
+for path in Path("corpus").glob("**/*.mxl"):
+    try:
+        score = acorde.load(path)
+    except (acorde.AcordeError, ValueError) as error:
+        print(path, error)
+        continue
+    rows.append({"file": path.name, "key": score.estimate_keys()[0]["key"], **score.statistics()})
+pd.DataFrame(rows)
+```
+
+## Coming from music21
+
+| music21 | acorde |
+|---|---|
+| `converter.parse(path)` | `acorde.load(path)` |
+| `score.write("musicxml", path)` / `"midi"` | `acorde.save(score, path)` |
+| `score.show()` in a notebook | `score` (last value of a cell) |
+| `score.flatten().notes` | `score.notes()` |
+| `score.transpose("M2")` | `score.transpose(2)` (semitones) |
+| `score.analyze("key")` | `score.estimate_keys()[0]["key"]` |
+| `score.chordify()` | `score.chordify()` |
+| `roman.romanNumeralFromChord` over a score | `score.analyze_roman_numerals()` |
+| `roman.RomanNumeral("V65/V", "C").pitches` | `acorde.realize_roman_numeral("V65/V", "C major")["pitches"]` |
+| `scale.MajorScale("D").getPitches()` | `acorde.scale_pitches("major", "D4")` |
+
+Scores are immutable: there is no stream to edit in place. Transposition is by semitones,
+so enharmonic spelling follows acorde's rules, not a named interval.
+
 ## Errors
 
 Parse, render and analysis failures raise `acorde.AcordeError` (a subclass of `ValueError`).
