@@ -110,7 +110,8 @@ is not a music21 comparison or held-out accuracy result.
 opt-in local key per physical measure using duration-weighted pitch classes
 from a centered measure window. The first staff's written key signature only
 breaks ties between enharmonic spellings. Each result gives the source window,
-correlation and rule ID. The CLI exposes `analyze-local-keys --radius 4`.
+correlation and rule ID. The CLI exposes `analyze-local-keys --radius 4`; without
+`--radius` or `--method` it uses `estimate_local_key_regions`.
 This cannot distinguish changes within a measure, may lack an estimate for a
 silent or uniform window, and uses written pitches. On 24 inspected When in
 Rome development works, a radius of four matched 2,325 of 3,405 annotated

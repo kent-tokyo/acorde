@@ -479,10 +479,15 @@ pub(super) enum LocalKeyMethod {
 
 pub(super) fn cmd_analyze_local_keys(
     input: &Path,
-    radius: usize,
-    method: LocalKeyMethod,
+    radius: Option<usize>,
+    method: Option<LocalKeyMethod>,
 ) -> Result<(), String> {
-    let report = local_keys_report(input, radius, method)?;
+    // An explicit radius only means something to the window method.
+    let method = method.unwrap_or(match radius {
+        Some(_) => LocalKeyMethod::Window,
+        None => LocalKeyMethod::Regions,
+    });
+    let report = local_keys_report(input, radius.unwrap_or(4), method)?;
     let json = serde_json::to_string_pretty(&report)
         .map_err(|e| format!("local key analysis serialization failed: {e}"))?;
     println!("{json}");

@@ -198,6 +198,19 @@ music21's 2,576 exact labels on 3,495 paired positions. Acorde leads on the
 Beethoven quartets but trails on Bach, Mozart and the songs. The window
 method stays the default.
 
+### Local-key methods compared (2026-12-22)
+
+`analyze-local-keys` now defaults to `--method regions`. On the 64 inspected
+When in Rome works above (12,168 labelled positions), the exact local key is
+given at 9,253 positions (76.0%) by `regions`, 9,021 (74.1%) by `path`, 8,378
+(68.9%) by the old default `window` (radius 4) and 8,310 (68.3%) by music21
+10.5.2's window-2 floating key. By work, `regions` beats music21 on 36, loses
+on 17 and ties 11. The `regions` profile and costs were chosen on DCML corpora,
+not on these works. This is not a holdout: all works were scored before. On the
+second holdout alone the margin is small (2,593 versus 2,576 of 3,500).
+[Data](archive/analysis-wir-local-key-methods-v1.json), produced by
+`scripts/compare_wir_local_key_methods.py`.
+
 ## Mozart cadence inputs awaiting a scoring contract
 
 The [Batik cadence selection](archive/analysis-mozart-cadence-selection-v1.json)
