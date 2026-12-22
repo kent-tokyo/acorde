@@ -62,6 +62,8 @@ wasm-bindgen-test = "0.3"
 workspace = true
 
 # Optimize the distributed web binary for size; the default -Os no longer
-# meets the CI artifact budget on the current Linux toolchain.
+# meets the CI artifact budget on the current Linux toolchain. Without the inlining
+# limit, functions merged into single callers grow so large that V8's optimizing
+# compiler needs hundreds of MiB and measured print runs about twice as slowly.
 [package.metadata.wasm-pack.profile.release]
-wasm-opt = ["-Oz"]
+wasm-opt = ["-Oz", "--one-caller-inline-max-function-size=0"]

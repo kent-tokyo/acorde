@@ -5,9 +5,9 @@ use std::fmt::{self, Write as _};
 
 use acorde_core::Score;
 use acorde_layout::{
-    CropMarkPolicy, GlyphResourcePolicy, LayoutConfig, PrintColorPolicy, PrintLayoutError,
-    PrintLayoutResult, PublicationTextAlignment, PublicationTextRole, RowLayout, compute_layout,
-    notation_density_units,
+    CropMarkPolicy, GlyphResourcePolicy, LayoutConfig, LayoutResult, PrintColorPolicy,
+    PrintLayoutError, PrintLayoutResult, PublicationTextAlignment, PublicationTextRole, RowLayout,
+    compute_layout, notation_density_units,
 };
 
 use crate::render::{self, PrintRowPlacement};
@@ -268,7 +268,8 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             count: layout.pages.len(),
         });
     }
-    let mut score_layout = compute_layout(score, &LayoutConfig::default());
+    let logical = compute_layout(score, &LayoutConfig::default());
+    let mut score_layout = logical.clone();
     let mut physical_indices = score_layout.vis_slots.clone();
     physical_indices.dedup();
     if rows
@@ -385,8 +386,13 @@ pub(crate) fn render_print_page_svgs_with_geometry(
                         * space_px
             })
             .collect::<Vec<_>>();
-        let mut row_width_factors =
-            print_row_width_factors(score, &score_layout.rows, first.content_width_mm, space_mm)?;
+        let mut row_width_factors = print_row_width_factors(
+            score,
+            &logical,
+            &score_layout.rows,
+            first.content_width_mm,
+            space_mm,
+        )?;
         let mut row_left_offsets_px = vec![-side_left_u * space_px; score_layout.rows.len()];
         if let Some(insets) = system_insets_mm {
             if insets.len() != score_layout.rows.len() {
@@ -592,14 +598,14 @@ pub(crate) fn render_print_page_svgs_with_geometry(
 /// with the same number of columns as those rows keeps their full width.
 fn print_row_width_factors(
     score: &Score,
+    logical: &LayoutResult,
     rows: &[RowLayout],
     content_width_mm: f32,
     space_mm: f32,
 ) -> Result<Vec<f32>, RenderError> {
     #[cfg(feature = "font-metrics")]
     if render::measured_print_active() {
-        let logical = compute_layout(score, &LayoutConfig::default());
-        let (measures, headers) = render::measured_print_widths(score, &logical, space_mm)?;
+        let (measures, headers) = render::measured_print_widths(score, logical, space_mm)?;
         let mut factors = vec![1.0; rows.len()];
         if let Some(last) = rows.last()
             && let Some(&first) = last.measure_indices.first()

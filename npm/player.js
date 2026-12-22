@@ -48,6 +48,16 @@ export class AcordePlayer {
     this._queuedUntil = 0;
     this._position = 0;
     this._playing = false;
+    this._rate = 1;
+    this._range = null;
+    this._loop = false;
+    this._blocks = [];
+    this._gains = new Map();
+    this._muted = new Set();
+    this._soloed = new Set();
+    this._parts = new Set();
+    /** Play one measure of clicks before `play()` starts the score. */
+    this.countIn = false;
   }
 
   /** Length in seconds, including a one-second release tail. */
@@ -59,11 +69,99 @@ export class AcordePlayer {
     return this._playing;
   }
 
-  /** Playback position in seconds. */
+  /** Playback position in seconds of the score at speed 1. */
   get currentTime() {
     if (!this._playing) return this._position;
-    const elapsed = this.context.currentTime - this._startContextTime;
-    return Math.min(this._startPosition + Math.max(0, elapsed), this.duration);
+    const now = this.context.currentTime;
+    // The queued block now sounding tells where in the score the audio is, loops included.
+    let block = null;
+    for (const item of this._blocks) {
+      if (item.time <= now) block = item;
+      else break;
+    }
+    if (!block) return this._startPosition;
+    return Math.min(block.position + (now - block.time) * block.rate, block.end);
+  }
+
+  /** Speed, 0.25 to 4; 1 is the written tempo. Pitch does not change. */
+  get playbackRate() {
+    return this._rate;
+  }
+
+  set playbackRate(value) {
+    const rate = Math.min(4, Math.max(0.25, Number(value)));
+    if (!Number.isFinite(rate) || rate === this._rate) return;
+    this._restart(() => {
+      this._rate = rate;
+      this.synth.set_rate(rate);
+    });
+  }
+
+  /** The `{ start, end }` seconds being played, or `null` for the whole score. */
+  get playbackRange() {
+    return this._range;
+  }
+
+  set playbackRange(range) {
+    this._restart(() => {
+      const start = range ? Math.max(0, Math.min(range.start, this.duration)) : 0;
+      const end = range ? Math.max(0, Math.min(range.end, this.duration)) : 0;
+      this._range = range && end > start ? { start, end } : null;
+      this.synth.set_range_secs(this._range ? start : 0, this._range ? end : 0);
+      if (this._range && (this._position < start || this._position >= end)) this._position = start;
+    });
+  }
+
+  /** Start the range (or the whole score) again when it ends. */
+  get loop() {
+    return this._loop;
+  }
+
+  set loop(value) {
+    this._loop = Boolean(value);
+    this.synth.set_looping(this._loop);
+  }
+
+  /** Set the volume of one part (0 to 4, 1 by default), from the next note. */
+  setPartVolume(part, volume) {
+    this._gains.set(part, volume);
+    this._applyPart(part);
+  }
+
+  setPartMuted(part, muted) {
+    if (muted) this._muted.add(part);
+    else this._muted.delete(part);
+    this._applyPart(part);
+  }
+
+  /** While any part is soloed, only soloed parts sound. */
+  setPartSolo(part, solo) {
+    if (solo) this._soloed.add(part);
+    else this._soloed.delete(part);
+    for (const other of this._parts) this._applyPart(other);
+    this._applyPart(part);
+  }
+
+  /** Volume of the metronome clicks enabled by the `metronome` option. */
+  set metronomeVolume(volume) {
+    this.synth.set_metronome_gain(volume);
+  }
+
+  _applyPart(part) {
+    this._parts.add(part);
+    const silent = this._muted.has(part) || (this._soloed.size > 0 && !this._soloed.has(part));
+    this.synth.set_part_gain(part, silent ? 0 : (this._gains.get(part) ?? 1));
+  }
+
+  /** Apply a change that affects queued audio: stop, change, and resume. */
+  _restart(change) {
+    const wasPlaying = this._playing;
+    if (wasPlaying) {
+      this._position = this.currentTime;
+      this._halt();
+    }
+    change();
+    if (wasPlaying) this._start(false);
   }
 
   /** Output gain, 1 by default. */
@@ -78,14 +176,43 @@ export class AcordePlayer {
   async play() {
     if (this._playing) return;
     if (this.context.state === "suspended") await this.context.resume();
-    if (this._position >= this.duration) this._position = 0;
+    if (this._playing) return;
+    this._start(this.countIn);
+  }
+
+  _start(countIn) {
+    const first = this._range ? this._range.start : 0;
+    const last = this._range ? this._range.end : this.duration;
+    if (this._position >= last || this._position < first) this._position = first;
     this.synth.seek_secs(this._position);
     this._playing = true;
     this._startPosition = this._position;
-    this._startContextTime = this.context.currentTime + 0.05;
-    this._queuedUntil = this._startContextTime;
+    let start = this.context.currentTime + 0.05;
+    if (countIn) start = this._clickCountIn(start);
+    this._startContextTime = start;
+    this._queuedUntil = start;
     this._tick();
     this._timer = setInterval(() => this._tick(), TICK_MS);
+  }
+
+  /** Schedule one measure of clicks and return the time the score starts. */
+  _clickCountIn(time) {
+    const beats = this.synth.count_in_beats();
+    const step = this.synth.count_in_beat_secs() / this._rate;
+    for (let beat = 0; beat < beats; beat += 1) {
+      const at = time + beat * step;
+      const click = this.context.createOscillator();
+      const level = this.context.createGain();
+      click.frequency.value = beat === 0 ? 1600 : 1000;
+      level.gain.setValueAtTime(0.3, at);
+      level.gain.exponentialRampToValueAtTime(0.001, at + 0.05);
+      click.connect(level);
+      level.connect(this.output);
+      click.start(at);
+      click.stop(at + 0.05);
+      this._sources.push(click);
+    }
+    return time + beats * step;
   }
 
   pause() {
@@ -96,8 +223,8 @@ export class AcordePlayer {
 
   stop() {
     this._halt();
-    this._position = 0;
-    this._emit(0);
+    this._position = this._range ? this._range.start : 0;
+    this._emit(this._position);
   }
 
   /** Jump to `seconds`; playback continues from there if it was playing. */
@@ -134,6 +261,7 @@ export class AcordePlayer {
       source.disconnect();
     }
     this._sources = [];
+    this._blocks = [];
   }
 
   _emit(seconds) {
@@ -144,6 +272,12 @@ export class AcordePlayer {
     if (!this._playing) return;
     const now = this.context.currentTime;
     while (this._queuedUntil < now + LOOKAHEAD_SECS) {
+      let from = this.synth.position_secs();
+      const last = this._range ? this._range.end : this.duration;
+      // A looping synthesizer starts the range again inside the next call.
+      if (this._loop && from >= last - 1 / this.context.sampleRate) {
+        from = this._range ? this._range.start : 0;
+      }
       const left = new Float32Array(BLOCK_FRAMES);
       const right = new Float32Array(BLOCK_FRAMES);
       const frames = this.synth.render(left, right);
@@ -159,13 +293,16 @@ export class AcordePlayer {
         this._sources = this._sources.filter((item) => item !== source);
       };
       this._sources.push(source);
+      this._blocks.push({ time: this._queuedUntil, position: from, rate: this._rate, end: last });
       this._queuedUntil += frames / this.context.sampleRate;
     }
+    while (this._blocks.length > 1 && this._blocks[1].time <= now) this._blocks.shift();
     const position = this.currentTime;
     this._emit(position);
-    if (position >= this.duration) {
+    const last = this._range ? this._range.end : this.duration;
+    if (!this._loop && now >= this._queuedUntil && this.synth.position_secs() >= last - 0.001) {
       this._halt();
-      this._position = this.duration;
+      this._position = last;
       if (this.onend) this.onend();
     }
   }

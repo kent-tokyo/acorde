@@ -23,6 +23,8 @@ mod dynamics;
 pub use dynamics::*;
 mod events;
 pub use events::*;
+mod tone;
+pub use tone::*;
 mod realize;
 use realize::*;
 mod ties_clock;
@@ -202,6 +204,10 @@ pub struct PlaybackOptions {
     /// without synthesizing extra events.
     #[serde(default)]
     pub realization_profile: PlaybackRealizationProfile,
+    /// Written value of each note of a played-out trill, for example `sixteenth` as
+    /// alphaTab plays it. `None` alternates at [`ORNAMENT_NOTES_PER_SEC`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trill_unit: Option<Duration>,
 }
 
 impl Default for PlaybackOptions {
@@ -219,6 +225,7 @@ impl Default for PlaybackOptions {
             swing_unit: Duration::Eighth,
             metronome: None,
             realization_profile: PlaybackRealizationProfile::Authored,
+            trill_unit: None,
         }
     }
 }

@@ -331,23 +331,27 @@ pub(crate) fn resolve(
         signature_ink: Vec::new(),
         tuplet_bounds: Vec::new(),
     };
-    for (page_index, svg) in pages.iter().enumerate() {
-        let doc = roxmltree::Document::parse(svg).map_err(|_| Error::InvalidGeneratedGeometry)?;
-        collect::barlines(&doc, &rows, &mut acc)?;
-        collect::key_and_clef_ink(&doc, &rows, &mut acc);
-        collect::volta_brackets(&doc, &rows, &mut acc)?;
-        collect::measure_marks(&doc, &rows, geometry, &mut acc)?;
-        collect::beams(&doc, &rows, &mut acc)?;
-        collect::lyric_text(&doc, &rows, &mut acc)?;
-        collect::tuplet_marks(&doc, &rows, &mut acc);
-        collect::pedal_and_ottava_marks(&doc, &rows, page_index, &mut acc)?;
-        collect::ties(&doc, &rows, &mut acc)?;
-        collect::slur_curves_lines(&doc, &rows, &mut acc)?;
-        collect::arpeggios(&doc, &rows, &mut acc)?;
-        collect::note_ink(&doc, &rows, &mut acc)?;
-        collect::rests(&doc, &rows, &mut acc);
-        collect::stems(&doc, &rows, &mut acc)?;
-        collect::note_groups(&doc, &rows, geometry, &mut acc)?;
+    // Both passes below read the same unchanged pages, so each is parsed once.
+    let docs = pages
+        .iter()
+        .map(|svg| roxmltree::Document::parse(svg).map_err(|_| Error::InvalidGeneratedGeometry))
+        .collect::<Result<Vec<_>, _>>()?;
+    for (page_index, doc) in docs.iter().enumerate() {
+        collect::barlines(doc, &rows, &mut acc)?;
+        collect::key_and_clef_ink(doc, &rows, &mut acc);
+        collect::volta_brackets(doc, &rows, &mut acc)?;
+        collect::measure_marks(doc, &rows, geometry, &mut acc)?;
+        collect::beams(doc, &rows, &mut acc)?;
+        collect::lyric_text(doc, &rows, &mut acc)?;
+        collect::tuplet_marks(doc, &rows, &mut acc);
+        collect::pedal_and_ottava_marks(doc, &rows, page_index, &mut acc)?;
+        collect::ties(doc, &rows, &mut acc)?;
+        collect::slur_curves_lines(doc, &rows, &mut acc)?;
+        collect::arpeggios(doc, &rows, &mut acc)?;
+        collect::note_ink(doc, &rows, &mut acc)?;
+        collect::rests(doc, &rows, &mut acc);
+        collect::stems(doc, &rows, &mut acc)?;
+        collect::note_groups(doc, &rows, geometry, &mut acc)?;
     }
     for &ink in &acc.note_bounds {
         reserve_ink(&mut acc.upper_ink, &mut acc.lower_ink, &tops, &bottoms, ink);
@@ -534,8 +538,8 @@ pub(crate) fn resolve(
             ottava_shifts.push((page_index, range, dy));
         }
     }
-    for (page_index, svg) in pages.iter_mut().enumerate() {
-        let doc = roxmltree::Document::parse(svg).map_err(|_| Error::InvalidGeneratedGeometry)?;
+    let mut page_replacements = Vec::with_capacity(docs.len());
+    for (page_index, (svg, doc)) in pages.iter().zip(&docs).enumerate() {
         let mut replacements = Vec::new();
         for (_, range, dy) in ottava_shifts
             .iter()
@@ -560,9 +564,9 @@ pub(crate) fn resolve(
             dash_ink: Vec::new(),
             dash_lines: Vec::new(),
         };
-        place::fermata_ink(&doc, &rows, &mut marks);
-        place::tuplet_digits(&doc, svg, &rows, geometry, &mut acc, &mut marks)?;
-        place::hairpins(&doc, svg, &rows, geometry, &mut acc, &mut marks)?;
+        place::fermata_ink(doc, &rows, &mut marks);
+        place::tuplet_digits(doc, svg, &rows, geometry, &mut acc, &mut marks)?;
+        place::hairpins(doc, svg, &rows, geometry, &mut acc, &mut marks)?;
         // Dashed lines continuing words ("cresc. - - -"), by the written part and staff
         // of their start note, their side and their drawn extent on one system.
         marks.dash_lines = doc
@@ -587,13 +591,15 @@ pub(crate) fn resolve(
                 ))
             })
             .collect();
-        place::page_text(&doc, svg, &rows, geometry, &mut acc, &mut marks)?;
-        place::dashed_continuations(&doc, &rows, &mut acc, &mut marks)?;
+        place::page_text(doc, svg, &rows, geometry, &mut acc, &mut marks)?;
+        place::dashed_continuations(doc, &rows, &mut acc, &mut marks)?;
         place::reserve_placed_ink(&rows, &mut acc, &mut marks);
-        marks
-            .replacements
-            .sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
-        for (range, replacement) in marks.replacements {
+        page_replacements.push(marks.replacements);
+    }
+    drop(docs);
+    for (svg, mut replacements) in pages.iter_mut().zip(page_replacements) {
+        replacements.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
+        for (range, replacement) in replacements {
             svg.replace_range(range, &replacement);
         }
     }

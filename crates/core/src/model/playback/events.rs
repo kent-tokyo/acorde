@@ -567,7 +567,7 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
     events = merge_tied_events(score, options, events);
     events = realize_single_tremolos(score, options, events);
     apply_fermata_holds(&mut events, &score_fermata_holds(score, options));
-    events = apply_realization_profile(score, events, options.realization_profile);
+    events = apply_realization_profile(score, events, options);
     events.sort_by(|a, b| {
         a.time_beats
             .partial_cmp(&b.time_beats)

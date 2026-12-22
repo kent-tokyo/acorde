@@ -26,6 +26,21 @@ export declare class AcordePlayer {
   readonly currentTime: number;
   /** Output gain, 1 by default. */
   volume: number;
+  /** Speed, 0.25 to 4; 1 is the written tempo. Pitch does not change. */
+  playbackRate: number;
+  /** Seconds of the score (at speed 1) to play, or `null` for all of it. */
+  playbackRange: { start: number; end: number } | null;
+  /** Start the range (or the whole score) again when it ends. */
+  loop: boolean;
+  /** Play one measure of clicks before `play()` starts the score. */
+  countIn: boolean;
+  /** Volume of one part, by part index (0 to 4), from the next note. */
+  setPartVolume(part: number, volume: number): void;
+  setPartMuted(part: number, muted: boolean): void;
+  /** While any part is soloed, only soloed parts sound. */
+  setPartSolo(part: number, solo: boolean): void;
+  /** Volume of the metronome clicks enabled by the `metronome` option. */
+  set metronomeVolume(volume: number);
   play(): Promise<void>;
   pause(): void;
   stop(): void;

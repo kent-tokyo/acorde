@@ -56,6 +56,16 @@ if (typeof web.ScoreSynth === "function") {
   const right = new Float32Array(4096);
   assert.equal(synth.render(left, right), 4096);
   assert.ok(left.some((sample) => Math.abs(sample) > 1e-3));
+  if (typeof synth.set_rate === "function") {
+    synth.seek_secs(0);
+    synth.set_part_gain(0, 0);
+    assert.equal(synth.render(left, right), 4096);
+    assert.ok(left.every((sample) => Math.abs(sample) < 1e-6));
+    synth.set_rate(2);
+    synth.set_range_secs(1, 1.5);
+    assert.equal(synth.render(left, right), 4000);
+    assert.equal(synth.render(left, right), 0);
+  }
   synth.free();
 }
 console.log("acorde-wasm npm package: web and node entry points work");

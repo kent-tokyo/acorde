@@ -221,7 +221,11 @@ jobs:
           # selections/chordify and the DCML table reader (PR #684) measured
           # 11,458,433 bytes on Linux CI, +224,035 over main's 11,234,398;
           # with the synthesizer about 11.69 MB.
-          test "$size" -le 11750000
+          # main measured 11,748,412 bytes on Linux CI after the dependency
+          # bumps. PR #732 measures 11,889,459 (+141,047): player practice
+          # controls, trill/Tone.js export, and wasm-opt without one-caller
+          # inlining, which cuts peak RSS from 450-760 MiB to 215-255 MiB.
+          test "$size" -le 11950000
 
       - name: Check WASM artifact budget
         shell: bash
