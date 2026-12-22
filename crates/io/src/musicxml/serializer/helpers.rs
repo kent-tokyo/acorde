@@ -445,7 +445,7 @@ pub(super) fn serialize_visible_notations(
     let has_trill_line =
         note.trill_line_start || note.trill_line_end || typed_has(NotationSpannerKind::TrillLine);
     let has_artic = !note.articulations.is_empty();
-    let has_arp = note.arpeggiate.is_some();
+    let has_arp = note.pitch_arpeggiated(0);
     let has_technical = note
         .articulations
         .iter()
@@ -671,15 +671,8 @@ pub(super) fn serialize_visible_notations(
             xml.push_str("          <fermata/>\n");
         }
     }
-    if let Some(dir) = note.arpeggiate {
-        let dir_str = if dir { "up" } else { "down" };
-        let number = note
-            .arpeggio_number
-            .map_or_else(String::new, |n| format!(" number=\"{n}\""));
-        xml.push_str(&format!(
-            "          <arpeggiate direction=\"{}\"{number}/>\n",
-            dir_str
-        ));
+    if note.pitch_arpeggiated(0) {
+        write_arpeggiate(xml, note);
     }
     if has_technical {
         if note.guitar_technique == Some(GuitarTechnique::Slide) {
@@ -1377,4 +1370,18 @@ pub(super) fn push_accidental(
             "        <accidental {attribute}=\"yes\">{name}</accidental>\n"
         ));
     }
+}
+
+/// The `<arpeggiate/>` notation, written on each chord member that carries it.
+pub(super) fn write_arpeggiate(xml: &mut String, note: &Note) {
+    let Some(up) = note.arpeggiate else { return };
+    let direction = match (note.arpeggio_undirected, up) {
+        (true, true) => "",
+        (_, true) => " direction=\"up\"",
+        (_, false) => " direction=\"down\"",
+    };
+    let number = note
+        .arpeggio_number
+        .map_or_else(String::new, |n| format!(" number=\"{n}\""));
+    xml.push_str(&format!("          <arpeggiate{direction}{number}/>\n"));
 }

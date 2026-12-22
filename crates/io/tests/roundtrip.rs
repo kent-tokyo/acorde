@@ -8891,3 +8891,78 @@ fn an_unprinted_ending_stays_unprinted_through_musicxml() {
     let again = parse_musicxml(&written).unwrap();
     assert!(again.parts[0].staves[0].measures[1].volta_hidden);
 }
+
+fn single_measure(notes: &str) -> String {
+    format!(
+        r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>{notes}</measure></part></score-partwise>"#
+    )
+}
+
+#[test]
+fn secondary_beams_and_hooks_survive_musicxml_roundtrip() {
+    let sixteenth = |step: &str, one: &str, two: &str| {
+        format!(
+            r#"<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>1</duration><type>16th</type><beam number="1">{one}</beam><beam number="2">{two}</beam></note>"#
+        )
+    };
+    let notes = [
+        sixteenth("C", "begin", "begin"),
+        sixteenth("D", "continue", "end"),
+        sixteenth("E", "continue", "forward hook"),
+        sixteenth("F", "end", "backward hook"),
+    ]
+    .concat();
+    let out = serialize_musicxml(&parse_musicxml(&single_measure(&notes)).unwrap()).unwrap();
+    for value in ["begin", "end", "forward hook", "backward hook"] {
+        assert!(
+            out.contains(&format!(r#"<beam number="2">{value}</beam>"#)),
+            "{value}"
+        );
+    }
+    assert_eq!(out.matches(r#"<beam number="2">"#).count(), 4);
+}
+
+#[test]
+fn chord_arpeggiate_marks_and_missing_direction_survive_musicxml_roundtrip() {
+    let chord = |marks: [&str; 3]| {
+        ["C", "E", "G"]
+            .iter()
+            .zip(marks)
+            .enumerate()
+            .map(|(index, (step, mark))| {
+                let chord = if index == 0 { "" } else { "<chord/>" };
+                format!(
+                    r#"<note>{chord}<pitch><step>{step}</step><octave>4</octave></pitch><duration>4</duration><type>quarter</type><notations>{mark}</notations></note>"#
+                )
+            })
+            .collect::<String>()
+    };
+    let export = |marks| {
+        serialize_musicxml(&parse_musicxml(&single_measure(&chord(marks))).unwrap()).unwrap()
+    };
+    let plain = "<arpeggiate/>";
+    let out = export([plain, plain, plain]);
+    assert_eq!(out.matches("<arpeggiate/>").count(), 3);
+    assert!(!out.contains("direction=\"up\""));
+    assert_eq!(export(["", plain, plain]).matches("<arpeggiate").count(), 2);
+    assert_eq!(export([plain, "", ""]).matches("<arpeggiate").count(), 1);
+    let down = r#"<arpeggiate direction="down"/>"#;
+    assert_eq!(export([down, down, down]).matches(down).count(), 3);
+}
+
+#[test]
+fn trailing_no_break_space_in_lyric_text_survives_musicxml_roundtrip() {
+    let note = r#"<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>in&#160;</text></lyric></note>"#;
+    let score = parse_musicxml(&single_measure(note)).unwrap();
+    let text = |score: &acorde_core::Score| {
+        score.parts[0].staves[0].measures[0].voices[0][0]
+            .lyric
+            .as_ref()
+            .unwrap()
+            .text
+            .clone()
+    };
+    assert_eq!(text(&score), "in\u{a0}");
+    let restored = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
+    assert_eq!(text(&restored), "in\u{a0}");
+}

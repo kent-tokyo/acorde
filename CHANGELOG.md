@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Fix: MusicXML round-trips keep secondary beams and hooks (`<beam number="2">`
+  and up), in the new `Note::secondary_beams`; editing a note's beam or duration
+  clears it (#733). Engraving still derives sub-beams from the durations.
+- Fix: MusicXML export writes `<arpeggiate>` on every chord note that had it
+  (`Note::pitch_arpeggios`) and no `direction` when the source had none
+  (`Note::arpeggio_undirected`) (#734). A chord marked through the API now gets
+  the mark on all its notes.
+- Fix: MusicXML import keeps a no-break space at the end of lyric text (#735).
 - Analysis: figured-bass realization, as music21's `figuredBass` realizer.
   `realize_figured_bass` takes a key (major, minor, dorian or phrygian), bass
   notes with figures (`6`, `6,4`, `#6,5`, `b7`), the number of parts, the
