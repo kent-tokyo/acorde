@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- WASM builds use much less memory and print faster: `wasm-opt` no longer inlines
+  whole functions into their single callers. On four lieder, measured print in
+  Node went from 450–760 MiB to 215–255 MiB peak and about halved its time, with
+  identical pages; the module grew by 0.2%.
 - Playback: `PlaybackOptions::trill_unit` plays trills in a written note value
   (alphaTab plays sixteenths); `to_tone_midi_json` (core and WASM) gives playback
   as the JSON `@tonejs/midi` reads.
