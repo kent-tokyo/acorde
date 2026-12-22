@@ -844,6 +844,7 @@ pub(crate) fn parse_musicxml_collecting(
     let mut pending_tremolo_pair: Option<String> = None;
     let mut note_arpeggiate: Option<bool> = None;
     let mut note_arpeggio_number: Option<u16> = None;
+    let mut note_arpeggio_undirected = false;
     let mut pending_note_head: Option<NoteHead> = None;
     let mut in_pitch = false;
     let mut note_step = Step::C;
@@ -899,6 +900,7 @@ pub(crate) fn parse_musicxml_collecting(
     let mut note_stem_up: Option<bool> = None;
     let mut note_beam = acorde_core::BeamState::None;
     let mut note_beam_level: u8 = 1;
+    let mut note_secondary_beams: Vec<acorde_core::BeamState> = Vec::new();
     let mut pending_guitar_technique: Option<GuitarTechnique> = None;
     let mut pending_guitar_bend_alter_cents: Option<i16> = None;
     // A `<wedge>` in the current direction: Some(Some(kind)) starts a hairpin, Some(None)
@@ -1666,6 +1668,7 @@ pub(crate) fn parse_musicxml_collecting(
                         pending_guitar_bend_alter_cents = None;
                         note_stem_up = None;
                         note_beam = acorde_core::BeamState::None;
+                        note_secondary_beams.clear();
                         pending_note_head = None;
                     }
                     "tie" | "tied" if in_note => match attr_str(e, b"type").as_deref() {
@@ -2016,6 +2019,7 @@ pub(crate) fn parse_musicxml_collecting(
                     "arpeggiate" if in_notations => {
                         let dir = attr_str(e, b"direction");
                         note_arpeggiate = Some(!matches!(dir.as_deref(), Some("down")));
+                        note_arpeggio_undirected = dir.is_none();
                         note_arpeggio_number = attr_str(e, b"number")
                             .and_then(|n| n.parse().ok())
                             .filter(|n| *n > 0);
@@ -3806,7 +3810,8 @@ pub(crate) fn parse_musicxml_collecting(
                     "syllabic" if in_lyric => lyric_syllabic = current_text.trim().to_string(),
                     "text" if in_lyric => {
                         // Syllables elided onto one note keep their connector (‿) in the text.
-                        let text = current_text.trim();
+                        // Only XML whitespace is padding; a no-break space is part of the words.
+                        let text = current_text.trim_matches([' ', '\t', '\r', '\n']);
                         match lyric_elision.take() {
                             Some(connector) if !lyric_text.is_empty() && !text.is_empty() => {
                                 lyric_text.push_str(&connector);
@@ -4094,9 +4099,9 @@ pub(crate) fn parse_musicxml_collecting(
                     "pull-off" if in_technical_block => {
                         pending_guitar_technique = Some(GuitarTechnique::PullOff);
                     }
-                    // Only the primary beam level defines the group; deeper levels are sub-beams.
-                    "beam" if in_note && note_beam_level == 1 => {
-                        note_beam = match current_text.trim() {
+                    // The primary level defines the group; deeper levels are sub-beams.
+                    "beam" if in_note => {
+                        let state = match current_text.trim() {
                             "begin" => acorde_core::BeamState::Begin,
                             "continue" => acorde_core::BeamState::Continue,
                             "end" => acorde_core::BeamState::End,
@@ -4104,6 +4109,16 @@ pub(crate) fn parse_musicxml_collecting(
                             "backward hook" => acorde_core::BeamState::BackwardHook,
                             _ => acorde_core::BeamState::None,
                         };
+                        if note_beam_level == 1 {
+                            note_beam = state;
+                        } else if (2..=8).contains(&note_beam_level) {
+                            let index = usize::from(note_beam_level - 2);
+                            if note_secondary_beams.len() <= index {
+                                note_secondary_beams
+                                    .resize(index + 1, acorde_core::BeamState::None);
+                            }
+                            note_secondary_beams[index] = state;
+                        }
                     }
                     "stem" if in_note => {
                         note_stem_none = current_text.trim() == "none";
@@ -4771,10 +4786,12 @@ pub(crate) fn parse_musicxml_collecting(
                                     if pending_tremolo_pair.is_some() {
                                         last.tremolo_pair = pending_tremolo_pair.take();
                                     }
-                                    if let Some(direction) = note_arpeggiate.take() {
-                                        last.arpeggiate = Some(direction);
-                                        last.arpeggio_number = note_arpeggio_number.take();
-                                    }
+                                    merge_musicxml_chord_arpeggio(
+                                        last,
+                                        note_arpeggiate.take(),
+                                        note_arpeggio_undirected,
+                                        note_arpeggio_number.take(),
+                                    );
                                     merge_musicxml_chord_note(
                                         last,
                                         &note,
@@ -4905,6 +4922,7 @@ pub(crate) fn parse_musicxml_collecting(
                                     if let Some(arp) = note_arpeggiate.take() {
                                         note.arpeggiate = Some(arp);
                                         note.arpeggio_number = note_arpeggio_number.take();
+                                        note.arpeggio_undirected = note_arpeggio_undirected;
                                     }
                                     if !pending_fingerings.is_empty() {
                                         note.fingerings = std::mem::take(&mut pending_fingerings);
@@ -4938,6 +4956,8 @@ pub(crate) fn parse_musicxml_collecting(
                                         note.stem_up = Some(up);
                                     }
                                     note.beam = note_beam;
+                                    note.secondary_beams =
+                                        std::mem::take(&mut note_secondary_beams);
                                     if note_trill_line_start {
                                         note.trill_line_start = true;
                                     }
@@ -5837,6 +5857,35 @@ struct MusicXmlChordNoteDetails {
     guitar_technique: Option<GuitarTechnique>,
     guitar_bend_alter_cents: Option<i16>,
     stem_up: Option<bool>,
+}
+
+/// Record a chord member's arpeggio mark (or its lack of one). Called before the member's
+/// pitch is added to `last`.
+fn merge_musicxml_chord_arpeggio(
+    last: &mut Note,
+    direction: Option<bool>,
+    undirected: bool,
+    number: Option<u16>,
+) {
+    let mut members: Vec<bool> = (0..last.pitches.len())
+        .map(|index| last.pitch_arpeggiated(index))
+        .collect();
+    members.push(direction.is_some());
+    if let Some(up) = direction {
+        // A direction written on any member stands for the whole chord.
+        if last.arpeggiate.is_none() || !undirected {
+            last.arpeggiate = Some(up);
+            last.arpeggio_undirected = undirected;
+        }
+        if number.is_some() {
+            last.arpeggio_number = number;
+        }
+    }
+    last.pitch_arpeggios = if last.arpeggiate.is_none() || members.iter().all(|m| *m) {
+        Vec::new()
+    } else {
+        members
+    };
 }
 
 fn merge_musicxml_chord_note(last: &mut Note, note: &Note, details: MusicXmlChordNoteDetails) {

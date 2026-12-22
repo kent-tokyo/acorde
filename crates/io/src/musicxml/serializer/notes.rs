@@ -282,16 +282,28 @@ pub(super) fn serialize_note(
         } else {
             voice.get(address.note)?.beam
         };
-        match state {
-            BeamState::Begin => Some("begin"),
-            BeamState::Continue => Some("continue"),
-            BeamState::End => Some("end"),
-            BeamState::ForwardHook => Some("forward hook"),
-            BeamState::BackwardHook => Some("backward hook"),
-            BeamState::None | BeamState::BeginEnd => None,
-            _ => None,
-        }
+        beam_value(state)
     });
+    // Authored sub-beams go out only with the primary beam they belong to, and no deeper
+    // than the written value has flags.
+    let beam_levels = match note.duration {
+        Duration::Sixteenth => 2,
+        Duration::ThirtySecond => 3,
+        Duration::SixtyFourth => 4,
+        Duration::HundredTwentyEighth => 5,
+        _ => 1,
+    };
+    let push_beams = |xml: &mut String| {
+        let Some(primary) = beam else { return };
+        xml.push_str(&format!("        <beam number=\"1\">{primary}</beam>\n"));
+        for (number, state) in (2..=beam_levels).zip(&note.secondary_beams) {
+            if let Some(value) = beam_value(*state) {
+                xml.push_str(&format!(
+                    "        <beam number=\"{number}\">{value}</beam>\n"
+                ));
+            }
+        }
+    };
     let tuplet_marks =
         voice_notes
             .as_ref()
@@ -350,9 +362,7 @@ pub(super) fn serialize_note(
         }
         push_time_modification(xml);
         xml.push_str(&staff_element);
-        if let Some(beam) = beam {
-            xml.push_str(&format!("        <beam number=\"1\">{beam}</beam>\n"));
-        }
+        push_beams(xml);
         serialize_notations(xml, note, &typed_spanners, address, tab_lines, tuplet_marks);
         xml.push_str("      </note>\n");
         if note.is_cue {
@@ -469,9 +479,7 @@ pub(super) fn serialize_note(
             xml.push_str(&staff_element);
         };
         push_head(xml, pitch, 0, false);
-        if let Some(beam) = beam {
-            xml.push_str(&format!("        <beam number=\"1\">{beam}</beam>\n"));
-        }
+        push_beams(xml);
         serialize_notations(xml, note, &typed_spanners, address, tab_lines, tuplet_marks);
         let verses = note.lyric.iter().map(|lyric| (1, lyric)).chain(
             note.additional_lyrics
@@ -515,13 +523,17 @@ pub(super) fn serialize_note(
                 note.pitch_tie_end(pitch_idx + 1),
             );
             let fingering = note.pitch_fingering(pitch_idx + 1);
-            if tie_start || tie_end || tab.is_some() || fingering.is_some() {
+            let arpeggiated = note.pitch_arpeggiated(pitch_idx + 1);
+            if tie_start || tie_end || tab.is_some() || fingering.is_some() || arpeggiated {
                 xml.push_str("        <notations>\n");
                 if tie_end {
                     xml.push_str("          <tied type=\"stop\"/>\n");
                 }
                 if tie_start {
                     xml.push_str("          <tied type=\"start\"/>\n");
+                }
+                if arpeggiated {
+                    write_arpeggiate(xml, note);
                 }
                 if tab.is_some() || fingering.is_some() {
                     xml.push_str("          <technical>\n");
@@ -581,5 +593,16 @@ pub(super) fn serialize_note(
         xml.push_str("        </direction-type>\n");
         xml.push_str(&direction_staff);
         xml.push_str("      </direction>\n");
+    }
+}
+
+fn beam_value(state: BeamState) -> Option<&'static str> {
+    match state {
+        BeamState::Begin => Some("begin"),
+        BeamState::Continue => Some("continue"),
+        BeamState::End => Some("end"),
+        BeamState::ForwardHook => Some("forward hook"),
+        BeamState::BackwardHook => Some("backward hook"),
+        _ => None,
     }
 }

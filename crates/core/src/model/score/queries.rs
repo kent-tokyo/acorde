@@ -549,6 +549,7 @@ impl Score {
                         for group in auto_beam_groups(voice, &meter) {
                             let last = group.len() - 1;
                             for (position, index) in group.into_iter().enumerate() {
+                                voice[index].secondary_beams.clear();
                                 voice[index].beam = match position {
                                     0 => BeamState::Begin,
                                     p if p == last => BeamState::End,
@@ -581,6 +582,7 @@ pub(super) fn note_content_eq(a: &Note, b: &Note) -> bool {
         && a.pitch_incoming_partial_ties == b.pitch_incoming_partial_ties
         && a.pitch_tie_sources == b.pitch_tie_sources
         && a.beam == b.beam
+        && a.secondary_beams == b.secondary_beams
         && a.explicit_unbeamed == b.explicit_unbeamed
         && a.articulations == b.articulations
         && a.hidden_articulations == b.hidden_articulations
@@ -605,6 +607,8 @@ pub(super) fn note_content_eq(a: &Note, b: &Note) -> bool {
         && a.slur_end == b.slur_end
         && a.arpeggiate == b.arpeggiate
         && a.arpeggio_number == b.arpeggio_number
+        && a.arpeggio_undirected == b.arpeggio_undirected
+        && a.pitch_arpeggios == b.pitch_arpeggios
         && a.tab_position == b.tab_position
         && a.tab_positions == b.tab_positions
         && a.guitar_technique == b.guitar_technique

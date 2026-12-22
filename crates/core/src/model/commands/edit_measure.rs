@@ -317,6 +317,7 @@ pub(super) fn apply_set_duration(cmd: &SetDurationCmd, score: &mut Score) -> Res
             .get_mut(cmd.note_index)
             .ok_or(Error::NoteNotFound(cmd.note_index))?;
         note.duration = cmd.duration.clone();
+        note.secondary_beams.clear();
         note.dot_count = cmd.dot_count;
         trim_voice_to_measure(voice, ts_beats);
     }
