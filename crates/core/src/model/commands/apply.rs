@@ -176,6 +176,52 @@ pub fn apply_command(cmd: &Command, score: &mut Score) -> Result<(), Error> {
             measure.harp_pedal_diagrams = c.diagrams.clone();
             Ok(())
         }
+        Command::SetAccordionRegistrations(c) => {
+            if c.registrations.iter().any(|r| {
+                !(r.position_beats.is_finite() && r.position_beats >= 0.0)
+                    || r.middle > 3
+                    || !(r.high || r.low || r.middle > 0)
+            }) {
+                return Err(Error::InvalidCommand(
+                    "a registration needs a position, 0 to 3 middle dots and at least one dot"
+                        .into(),
+                ));
+            }
+            let measure = score
+                .parts
+                .get_mut(c.part_index)
+                .ok_or(Error::PartNotFound(c.part_index))?
+                .staves
+                .get_mut(c.staff_index)
+                .ok_or(Error::StaffNotFound(c.staff_index))?
+                .measures
+                .get_mut(c.measure_index)
+                .ok_or(Error::MeasureNotFound(c.measure_index))?;
+            measure.accordion_registrations = c.registrations.clone();
+            Ok(())
+        }
+        Command::SetBellowsMarks(c) => {
+            if c.marks
+                .iter()
+                .any(|m| !(m.position_beats.is_finite() && m.position_beats >= 0.0))
+            {
+                return Err(Error::InvalidCommand(
+                    "bellows mark position must be finite and not negative".into(),
+                ));
+            }
+            let measure = score
+                .parts
+                .get_mut(c.part_index)
+                .ok_or(Error::PartNotFound(c.part_index))?
+                .staves
+                .get_mut(c.staff_index)
+                .ok_or(Error::StaffNotFound(c.staff_index))?
+                .measures
+                .get_mut(c.measure_index)
+                .ok_or(Error::MeasureNotFound(c.measure_index))?;
+            measure.bellows_marks = c.marks.clone();
+            Ok(())
+        }
         Command::SetTimedDynamics(c) => {
             let measure = score
                 .parts

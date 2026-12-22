@@ -10,9 +10,9 @@ use super::notation::{
     TimeSignature,
 };
 use super::score::{
-    HarpPedalDiagram, InstrumentDefinition, Measure, MidMeasureClef, NotationSpanner, Note,
-    NoteAddr, Score, TempoChange, TimedDynamicDirection, TimedPedalDirection, VoiceChannelSwitch,
-    VoltaBracket,
+    AccordionRegistration, BellowsMark, HarpPedalDiagram, InstrumentDefinition, Measure,
+    MidMeasureClef, NotationSpanner, Note, NoteAddr, Score, TempoChange, TimedDynamicDirection,
+    TimedPedalDirection, VoiceChannelSwitch, VoltaBracket,
 };
 use crate::Error;
 use serde::{Deserialize, Serialize};
@@ -134,6 +134,10 @@ pub struct ScoreFragmentMeasureAttributes {
     #[serde(default)]
     pub harp_pedal_diagrams: Vec<HarpPedalDiagram>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub accordion_registrations: Vec<AccordionRegistration>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bellows_marks: Vec<BellowsMark>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub channel_switches: Vec<VoiceChannelSwitch>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub timed_pedals: Vec<TimedPedalDirection>,
@@ -173,6 +177,8 @@ impl ScoreFragmentMeasureAttributes {
             figured_bass: measure.figured_bass.clone(),
             figured_bass_groups: measure.figured_bass_groups.clone(),
             harp_pedal_diagrams: measure.harp_pedal_diagrams.clone(),
+            accordion_registrations: measure.accordion_registrations.clone(),
+            bellows_marks: measure.bellows_marks.clone(),
             channel_switches: measure.channel_switches.clone(),
             timed_pedals: measure.timed_pedals.clone(),
             timed_dynamics: measure.timed_dynamics.clone(),
@@ -213,6 +219,8 @@ impl ScoreFragmentMeasureAttributes {
         measure.figured_bass = self.figured_bass.clone();
         measure.figured_bass_groups = self.figured_bass_groups.clone();
         measure.harp_pedal_diagrams = self.harp_pedal_diagrams.clone();
+        measure.accordion_registrations = self.accordion_registrations.clone();
+        measure.bellows_marks = self.bellows_marks.clone();
         measure.channel_switches = self.channel_switches.clone();
         measure.timed_pedals = self.timed_pedals.clone();
         measure.timed_dynamics = self.timed_dynamics.clone();

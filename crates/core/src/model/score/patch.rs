@@ -39,6 +39,18 @@ pub enum ScorePatch {
         measure: usize,
         value: Vec<HarpPedalDiagram>,
     },
+    SetAccordionRegistrations {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        value: Vec<AccordionRegistration>,
+    },
+    SetBellowsMarks {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        value: Vec<BellowsMark>,
+    },
     SetTimedPedals {
         part: usize,
         staff: usize,
@@ -552,6 +564,22 @@ pub fn score_patch(a: &Score, b: &Score) -> Vec<ScorePatch> {
                         value: bm.figured_bass_groups.clone(),
                     });
                 }
+                if am.accordion_registrations != bm.accordion_registrations {
+                    patches.push(ScorePatch::SetAccordionRegistrations {
+                        part: pi,
+                        staff: si,
+                        measure: mi,
+                        value: bm.accordion_registrations.clone(),
+                    });
+                }
+                if am.bellows_marks != bm.bellows_marks {
+                    patches.push(ScorePatch::SetBellowsMarks {
+                        part: pi,
+                        staff: si,
+                        measure: mi,
+                        value: bm.bellows_marks.clone(),
+                    });
+                }
                 if am.harp_pedal_diagrams != bm.harp_pedal_diagrams {
                     patches.push(ScorePatch::SetHarpPedalDiagrams {
                         part: pi,
@@ -690,6 +718,40 @@ pub fn apply_patch(score: &Score, patches: &[ScorePatch]) -> Result<Score, Error
                     .get_mut(*measure)
                     .ok_or_else(|| Error::InvalidPatch(format!("measure {measure} out of range")))?
                     .figured_bass_groups = value.clone();
+            }
+            ScorePatch::SetAccordionRegistrations {
+                part,
+                staff,
+                measure,
+                value,
+            } => {
+                s.parts
+                    .get_mut(*part)
+                    .ok_or_else(|| Error::InvalidPatch(format!("part {part} out of range")))?
+                    .staves
+                    .get_mut(*staff)
+                    .ok_or_else(|| Error::InvalidPatch(format!("staff {staff} out of range")))?
+                    .measures
+                    .get_mut(*measure)
+                    .ok_or_else(|| Error::InvalidPatch(format!("measure {measure} out of range")))?
+                    .accordion_registrations = value.clone();
+            }
+            ScorePatch::SetBellowsMarks {
+                part,
+                staff,
+                measure,
+                value,
+            } => {
+                s.parts
+                    .get_mut(*part)
+                    .ok_or_else(|| Error::InvalidPatch(format!("part {part} out of range")))?
+                    .staves
+                    .get_mut(*staff)
+                    .ok_or_else(|| Error::InvalidPatch(format!("staff {staff} out of range")))?
+                    .measures
+                    .get_mut(*measure)
+                    .ok_or_else(|| Error::InvalidPatch(format!("measure {measure} out of range")))?
+                    .bellows_marks = value.clone();
             }
             ScorePatch::SetHarpPedalDiagrams {
                 part,

@@ -8966,3 +8966,39 @@ fn trailing_no_break_space_in_lyric_text_survives_musicxml_roundtrip() {
     let restored = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
     assert_eq!(text(&restored), "in\u{a0}");
 }
+
+#[test]
+fn accordion_registrations_and_bellows_marks_survive_musicxml_roundtrip() {
+    let registration = r#"<direction placement="above"><direction-type><accordion-registration><accordion-high/><accordion-middle>2</accordion-middle><accordion-low/></accordion-registration></direction-type></direction>"#;
+    let bellows = [
+        r#"<direction><direction-type><other-direction smufl="accdnPull"/></direction-type></direction>"#,
+        r#"<direction><direction-type><other-direction smufl="accdnPush"></other-direction></direction-type><offset>1</offset></direction>"#,
+        r#"<direction><direction-type><other-direction>bellows change</other-direction></direction-type><offset>2</offset></direction>"#,
+    ]
+    .concat();
+    let note = r#"<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>quarter</type></note>"#;
+    let score = parse_musicxml(&single_measure(&format!("{registration}{bellows}{note}"))).unwrap();
+    let measure = &score.parts[0].staves[0].measures[0];
+    let symbol = &measure.accordion_registrations[0];
+    assert!(symbol.high && symbol.low);
+    assert_eq!((symbol.middle, symbol.above), (2, Some(true)));
+    let marks = |measure: &acorde_core::Measure| {
+        measure
+            .bellows_marks
+            .iter()
+            .map(|mark| (mark.position_beats, mark.direction))
+            .collect::<Vec<_>>()
+    };
+    use acorde_core::BellowsDirection::{Change, Close, Open};
+    assert_eq!(
+        marks(measure),
+        vec![(0.0, Open), (0.25, Close), (0.5, Change)]
+    );
+    let restored = parse_musicxml(&serialize_musicxml(&score).unwrap()).unwrap();
+    let again = &restored.parts[0].staves[0].measures[0];
+    assert_eq!(
+        again.accordion_registrations,
+        measure.accordion_registrations
+    );
+    assert_eq!(marks(again), marks(measure));
+}

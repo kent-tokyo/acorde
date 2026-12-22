@@ -28,6 +28,8 @@ pub(super) fn staff_has_visible_content(
             || !measure.texts.is_empty()
             || !measure.figured_bass.is_empty()
             || !measure.harp_pedal_diagrams.is_empty()
+            || !measure.accordion_registrations.is_empty()
+            || !measure.bellows_marks.is_empty()
             || measure.tempo_text.is_some()
             || measure.rehearsal.is_some()
             || measure.navigation.is_some()

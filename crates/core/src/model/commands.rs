@@ -11,11 +11,12 @@ use super::notation::{
 };
 use super::pitch::Pitch;
 use super::score::{
-    HarpPedalDiagram, InstrumentDefinition, InstrumentRange, Measure, MidMeasureClef,
-    NotationSpanner, NotationSpannerKind, Note, NoteAddr, ObjectStyleOverride, Part, PartGroup,
-    PercussionInstrument, RegionalTranspositionTarget, RespellPolicy, Score, ScoreTemplate,
-    ScoreView, Staff, StaffKind, StaffPresentation, TimedDynamicDirection, ViewStyleOverride,
-    respell_score, respell_score_to_key, respell_staff_region, transpose_staff_region_checked,
+    AccordionRegistration, BellowsMark, HarpPedalDiagram, InstrumentDefinition, InstrumentRange,
+    Measure, MidMeasureClef, NotationSpanner, NotationSpannerKind, Note, NoteAddr,
+    ObjectStyleOverride, Part, PartGroup, PercussionInstrument, RegionalTranspositionTarget,
+    RespellPolicy, Score, ScoreTemplate, ScoreView, Staff, StaffKind, StaffPresentation,
+    TimedDynamicDirection, ViewStyleOverride, respell_score, respell_score_to_key,
+    respell_staff_region, transpose_staff_region_checked,
 };
 use super::validate::validate;
 use crate::Error;

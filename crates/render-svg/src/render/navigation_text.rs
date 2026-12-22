@@ -7,6 +7,9 @@ pub(super) fn measure_text_width_u(text: &str) -> f32 {
     if is_navigation_sign(text) {
         return NAVIGATION_SIGN_WIDTH * 0.78 + 0.7;
     }
+    if let Some(width) = accordion_sign_width(text) {
+        return width * 0.78 + 0.7;
+    }
     #[cfg(feature = "font-metrics")]
     if let Some(width) = crate::font_metrics::print_text_width(text, 0.78) {
         return width + 0.7;
@@ -297,6 +300,7 @@ pub(crate) fn measure_text_entries(measure: &Measure) -> Vec<StyledText> {
         }
         index += 1;
     }
+    entries.extend(accordion_sign_entries(measure));
     entries.extend(pedal_sign_entries(measure));
     entries
 }
@@ -381,4 +385,170 @@ pub(super) fn figured_bass_figures_display_text(
         .collect::<Vec<_>>()
         .join(" ");
     (!text.is_empty()).then_some(text)
+}
+
+// Accordion signs travel through the measure-text lanes as one private code point each.
+const BELLOWS_OPEN: char = '\u{E8CC}';
+const BELLOWS_CLOSE: char = '\u{E8CB}';
+const BELLOWS_CHANGE: char = '\u{F8CA}';
+/// Base of the 16 registration symbols: bit 0 high, bit 1 low, bits 2-3 the middle dots.
+const REGISTRATION: u32 = 0xF600;
+
+fn accordion_sign(text: &str) -> Option<char> {
+    let mut chars = text.chars();
+    let sign = chars.next()?;
+    let known = matches!(sign, BELLOWS_OPEN | BELLOWS_CLOSE | BELLOWS_CHANGE)
+        || (REGISTRATION..REGISTRATION + 16).contains(&u32::from(sign));
+    (known && chars.next().is_none()).then_some(sign)
+}
+
+pub(super) fn is_accordion_sign(text: &str) -> bool {
+    accordion_sign(text).is_some()
+}
+
+/// A sign's advance as a multiple of the measure-text font size.
+pub(super) fn accordion_sign_width(text: &str) -> Option<f32> {
+    accordion_sign(text).map(|sign| {
+        if u32::from(sign) >= REGISTRATION && u32::from(sign) < REGISTRATION + 16 {
+            1.5
+        } else {
+            1.3
+        }
+    })
+}
+
+fn accordion_sign_entries(measure: &Measure) -> Vec<StyledText> {
+    let entry = |sign: char, beats: f64, above: bool| {
+        let mut value = StyledText::new(TextStyle::Technique, sign.to_string());
+        value.position_beats = Some(beats);
+        value.placement = Some(if above { "above" } else { "below" }.to_owned());
+        value
+    };
+    let registrations = measure.accordion_registrations.iter().filter_map(|r| {
+        let code = REGISTRATION
+            + u32::from(r.high)
+            + 2 * u32::from(r.low)
+            + 4 * u32::from(r.middle.min(3));
+        char::from_u32(code).map(|sign| entry(sign, r.position_beats, r.above.unwrap_or(true)))
+    });
+    let bellows = measure.bellows_marks.iter().map(|mark| {
+        let sign = match mark.direction {
+            acorde_core::BellowsDirection::Open => BELLOWS_OPEN,
+            acorde_core::BellowsDirection::Close => BELLOWS_CLOSE,
+            _ => BELLOWS_CHANGE,
+        };
+        entry(sign, mark.position_beats, mark.above.unwrap_or(false))
+    });
+    registrations.chain(bellows).collect()
+}
+
+/// Draws a register symbol or bellows arrow standing on `baseline` from `x`, sized for
+/// measure text of font size `size`. Open points left, close right, a change both ways.
+pub(super) fn render_accordion_sign(
+    body: &mut String,
+    text: &str,
+    x: f32,
+    baseline: f32,
+    size: f32,
+) {
+    let (Some(sign), Some(advance)) = (accordion_sign(text), accordion_sign_width(text)) else {
+        return;
+    };
+    let width = advance * size;
+    let code = u32::from(sign);
+    let registration = (REGISTRATION..REGISTRATION + 16).contains(&code);
+    let height = if registration { width } else { 0.7 * size };
+    let (top, stroke) = (baseline - height, 0.08 * size);
+    let name = match sign {
+        BELLOWS_OPEN => "bellows-open",
+        BELLOWS_CLOSE => "bellows-close",
+        BELLOWS_CHANGE => "bellows-change",
+        _ => "accordion-registration",
+    };
+    let _ = write!(
+        body,
+        r#"<g class="acorde-navigation-sign" data-sign="{name}" data-print-left="{}" data-print-right="{}" data-print-top="{}" data-print-bottom="{}">"#,
+        f(x),
+        f(x + width),
+        f(top),
+        f(baseline)
+    );
+    let (cx, cy) = (x + width / 2.0, baseline - height / 2.0);
+    if registration {
+        let r = width / 2.0 - stroke / 2.0;
+        let _ = write!(
+            body,
+            r#"<circle cx="{}" cy="{}" r="{}" fill="none" stroke="black" stroke-width="{}"/>"#,
+            f(cx),
+            f(cy),
+            f(r),
+            f(stroke)
+        );
+        // Two chords a third of the diameter apart split the circle into the sections.
+        let (third, half) = (r / 3.0, r * (8.0_f32).sqrt() / 3.0);
+        for y in [cy - third, cy + third] {
+            let _ = write!(
+                body,
+                r#"<line x1="{}" y1="{y}" x2="{}" y2="{y}" stroke="black" stroke-width="{}"/>"#,
+                f(cx - half),
+                f(cx + half),
+                f(stroke),
+                y = f(y)
+            );
+        }
+        let bits = code - REGISTRATION;
+        let mut dot = |dx: f32, dy: f32| {
+            let _ = write!(
+                body,
+                r#"<circle cx="{}" cy="{}" r="{}"/>"#,
+                f(cx + dx),
+                f(cy + dy),
+                f(r * 0.17)
+            );
+        };
+        let row = 2.0 * r / 3.0;
+        if bits & 1 != 0 {
+            dot(0.0, -row);
+        }
+        let middle = bits >> 2;
+        for index in 0..middle {
+            dot((index as f32 - (middle - 1) as f32 / 2.0) * 0.45 * r, 0.0);
+        }
+        if bits & 2 != 0 {
+            dot(0.0, row);
+        }
+    } else {
+        let head = height * 0.45;
+        let mut d = format!("M {} {} L {} {}", f(x), f(cy), f(x + width), f(cy));
+        if sign != BELLOWS_CLOSE {
+            let _ = write!(
+                d,
+                " M {} {} L {} {} L {} {}",
+                f(x + head),
+                f(top),
+                f(x),
+                f(cy),
+                f(x + head),
+                f(baseline)
+            );
+        }
+        if sign != BELLOWS_OPEN {
+            let _ = write!(
+                d,
+                " M {} {} L {} {} L {} {}",
+                f(x + width - head),
+                f(top),
+                f(x + width),
+                f(cy),
+                f(x + width - head),
+                f(baseline)
+            );
+        }
+        let _ = write!(
+            body,
+            r#"<path d="{d}" fill="none" stroke="black" stroke-width="{}"/>"#,
+            f(stroke * 1.3)
+        );
+    }
+    body.push_str("</g>");
 }

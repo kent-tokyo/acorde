@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Accordion: `Measure::accordion_registrations` and `Measure::bellows_marks`, set by
+  the `set_accordion_registrations` and `set_bellows_marks` commands and drawn in
+  SVG and print (register circles above the staff, bellows arrows below: left opens,
+  right closes, both ways changes). MusicXML keeps `<accordion-registration>`;
+  bellows marks are written as `<other-direction smufl="accdnPull|accdnPush">`, and
+  a change as the words "bellows change" (#737).
 - Fix: MusicXML round-trips keep secondary beams and hooks (`<beam number="2">`
   and up), in the new `Note::secondary_beams`; editing a note's beam or duration
   clears it (#733). Engraving still derives sub-beams from the durations.

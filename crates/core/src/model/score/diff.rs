@@ -42,6 +42,20 @@ pub enum ScoreChange {
         old: Vec<HarpPedalDiagram>,
         new: Vec<HarpPedalDiagram>,
     },
+    AccordionRegistrationsChanged {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        old: Vec<AccordionRegistration>,
+        new: Vec<AccordionRegistration>,
+    },
+    BellowsMarksChanged {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        old: Vec<BellowsMark>,
+        new: Vec<BellowsMark>,
+    },
     TimedPedalsChanged {
         part: usize,
         staff: usize,
@@ -627,6 +641,24 @@ pub fn diff(a: &Score, b: &Score) -> Vec<ScoreChange> {
                         measure: mi,
                         old: am.harp_pedal_diagrams.clone(),
                         new: bm.harp_pedal_diagrams.clone(),
+                    });
+                }
+                if am.accordion_registrations != bm.accordion_registrations {
+                    changes.push(ScoreChange::AccordionRegistrationsChanged {
+                        part: pi,
+                        staff: si,
+                        measure: mi,
+                        old: am.accordion_registrations.clone(),
+                        new: bm.accordion_registrations.clone(),
+                    });
+                }
+                if am.bellows_marks != bm.bellows_marks {
+                    changes.push(ScoreChange::BellowsMarksChanged {
+                        part: pi,
+                        staff: si,
+                        measure: mi,
+                        old: am.bellows_marks.clone(),
+                        new: bm.bellows_marks.clone(),
                     });
                 }
                 if am.timed_pedals != bm.timed_pedals {
