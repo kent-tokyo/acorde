@@ -546,6 +546,18 @@ pub fn to_playback_events_ex(score_json: &str, options_json: &str) -> Result<Str
         .map_err(|e| js_err(format!("playback serialization failed: {e}")))
 }
 
+/// Playback as the JSON `@tonejs/midi` reads with `Midi.fromJSON`, one track per part,
+/// channel and program. `options_json` is partial `PlaybackOptions` JSON.
+#[wasm_bindgen]
+pub fn to_tone_midi_json(score_json: &str, options_json: &str) -> Result<String, JsValue> {
+    let score = score_from_json(score_json)?;
+    let options: acorde_core::PlaybackOptions =
+        parse_json(options_json, "options", MAX_OPTIONS_JSON_BYTES)?;
+    let events = acorde_core::to_playback_events_bounded(&score, &options).map_err(js_err)?;
+    serde_json::to_string(&acorde_core::to_tone_midi_json(&events))
+        .map_err(|e| js_err(format!("playback serialization failed: {e}")))
+}
+
 /// Opt-in shared-unison playback. Each result contains one event and its source note addresses.
 #[wasm_bindgen]
 pub fn to_playback_events_shared_unisons(score_json: &str, options_json: &str) -> Result<String, JsValue> {

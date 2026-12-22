@@ -90,8 +90,9 @@ pub(super) const ARPEGGIO_MAX_SPREAD_BEATS: f64 = 0.18;
 pub(super) fn apply_realization_profile(
     score: &Score,
     mut events: Vec<PlaybackEvent>,
-    profile: PlaybackRealizationProfile,
+    options: &PlaybackOptions,
 ) -> Vec<PlaybackEvent> {
+    let profile = options.realization_profile;
     if profile == PlaybackRealizationProfile::Authored {
         return events;
     }
@@ -143,7 +144,7 @@ pub(super) fn apply_realization_profile(
 
     if profile == PlaybackRealizationProfile::OrnamentArpeggioV2 {
         let events = realize_guitar_techniques(score, events);
-        return realize_diatonic_ornaments(score, events);
+        return realize_diatonic_ornaments(score, events, options.trill_unit.as_ref());
     }
     let mut realized = Vec::with_capacity(events.len());
     for event in events {
@@ -522,6 +523,7 @@ pub(super) fn diatonic_neighbor_semitones(score: &Score, event: &PlaybackEvent, 
 pub(super) fn realize_diatonic_ornaments(
     score: &Score,
     events: Vec<PlaybackEvent>,
+    trill_unit: Option<&Duration>,
 ) -> Vec<PlaybackEvent> {
     let mut realized = Vec::with_capacity(events.len());
     for event in events {
@@ -551,7 +553,10 @@ pub(super) fn realize_diatonic_ornaments(
                     .and_then(|note| note.trill_interval_semitones)
                     .filter(|interval| *interval != 0)
                     .map_or_else(upper, i32::from);
-                let mut count = (event.duration_secs * ORNAMENT_NOTES_PER_SEC).round() as usize;
+                let mut count = match trill_unit {
+                    Some(unit) => (event.duration_beats / unit.beats(0)).round() as usize,
+                    None => (event.duration_secs * ORNAMENT_NOTES_PER_SEC).round() as usize,
+                };
                 count = count.clamp(4, MAX_TRILL_ATTACKS);
                 count += count % 2;
                 let each = event.duration_secs / count as f64;

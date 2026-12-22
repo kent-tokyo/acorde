@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Playback: `PlaybackOptions::trill_unit` plays trills in a written note value
+  (alphaTab plays sixteenths); `to_tone_midi_json` (core and WASM) gives playback
+  as the JSON `@tonejs/midi` reads.
 - Browser player controls: `AcordePlayer` gains `playbackRate`, `playbackRange`,
   `loop`, `countIn`, `setPartVolume`, `setPartMuted`, `setPartSolo` and
   `metronomeVolume`; `ScoreSynth` and `ScheduledSynth` gain the matching methods.
