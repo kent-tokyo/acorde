@@ -39,18 +39,6 @@ pub enum ScorePatch {
         measure: usize,
         value: Vec<HarpPedalDiagram>,
     },
-    SetAccordionRegistrations {
-        part: usize,
-        staff: usize,
-        measure: usize,
-        value: Vec<AccordionRegistration>,
-    },
-    SetBellowsMarks {
-        part: usize,
-        staff: usize,
-        measure: usize,
-        value: Vec<BellowsMark>,
-    },
     SetTimedPedals {
         part: usize,
         staff: usize,
@@ -235,6 +223,18 @@ pub enum ScorePatch {
         staff: usize,
         measure: usize,
         value: Vec<TempoChange>,
+    },
+    SetAccordionRegistrations {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        value: Vec<AccordionRegistration>,
+    },
+    SetBellowsMarks {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        value: Vec<BellowsMark>,
     },
 }
 

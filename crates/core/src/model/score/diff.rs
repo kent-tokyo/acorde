@@ -42,20 +42,6 @@ pub enum ScoreChange {
         old: Vec<HarpPedalDiagram>,
         new: Vec<HarpPedalDiagram>,
     },
-    AccordionRegistrationsChanged {
-        part: usize,
-        staff: usize,
-        measure: usize,
-        old: Vec<AccordionRegistration>,
-        new: Vec<AccordionRegistration>,
-    },
-    BellowsMarksChanged {
-        part: usize,
-        staff: usize,
-        measure: usize,
-        old: Vec<BellowsMark>,
-        new: Vec<BellowsMark>,
-    },
     TimedPedalsChanged {
         part: usize,
         staff: usize,
@@ -276,6 +262,20 @@ pub enum ScoreChange {
         measure: usize,
         old: Vec<TempoChange>,
         new: Vec<TempoChange>,
+    },
+    AccordionRegistrationsChanged {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        old: Vec<AccordionRegistration>,
+        new: Vec<AccordionRegistration>,
+    },
+    BellowsMarksChanged {
+        part: usize,
+        staff: usize,
+        measure: usize,
+        old: Vec<BellowsMark>,
+        new: Vec<BellowsMark>,
     },
 }
 

@@ -31,8 +31,6 @@ pub enum Command {
     SetHarmonyRange(SetHarmonyRangeCmd),
     SetFiguredBass(SetFiguredBassCmd),
     SetHarpPedalDiagrams(SetHarpPedalDiagramsCmd),
-    SetAccordionRegistrations(SetAccordionRegistrationsCmd),
-    SetBellowsMarks(SetBellowsMarksCmd),
     SetTimedDynamics(SetTimedDynamicsCmd),
     SetGrace(SetGraceCmd),
     SetOttava(SetOttavaCmd),
@@ -114,6 +112,8 @@ pub enum Command {
     UpdateSpanner(UpdateSpannerCmd),
     RemoveSpanner(RemoveSpannerCmd),
     Batch(BatchCmd),
+    SetAccordionRegistrations(SetAccordionRegistrationsCmd),
+    SetBellowsMarks(SetBellowsMarksCmd),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
