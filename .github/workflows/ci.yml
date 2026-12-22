@@ -226,8 +226,10 @@ jobs:
           # controls, trill/Tone.js export, and wasm-opt without one-caller
           # inlining, which cuts peak RSS from 450-760 MiB to 215-255 MiB.
           # Keeping sub-beams and per-note arpeggio marks (PR #736) adds
-          # about 11 KB.
-          test "$size" -le 11950000
+          # about 11 KB. main measured 11,903,913 after PR #738; accordion
+          # registrations and bellows marks (PR #739) measure 11,955,385
+          # (+51,472).
+          test "$size" -le 11990000
 
       - name: Check WASM artifact budget
         shell: bash

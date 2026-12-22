@@ -90,3 +90,13 @@ def test_save(tmp_path):
         assert out.stat().st_size > 0
     assert acorde.load(tmp_path / "out.musicxml").statistics()["measure_count"] == 4
     assert acorde.load(tmp_path / "out.mid").statistics()["measure_count"] >= 4
+
+
+def test_notes_table_and_jupyter_svg():
+    score = acorde.Score.from_abc(ABC)
+    rows = score.notes()
+    assert [r["pitch"] for r in rows[:4]] == ["C4", "D4", "E4", "F4"]
+    assert [r["onset"] for r in rows[:6]] == [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
+    assert rows[4]["measure_index"] == 1 and rows[4]["beat"] == 0.0
+    assert rows[0]["midi"] == 60 and rows[0]["duration"] == 1.0
+    assert score._repr_svg_().lstrip().startswith("<svg")
