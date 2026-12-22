@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Fix: MusicXML round-trips keep secondary beams and hooks (`<beam number="2">`
+  and up), in the new `Note::secondary_beams`; editing a note's beam or duration
+  clears it (#733). Engraving still derives sub-beams from the durations.
+- Fix: MusicXML export writes `<arpeggiate>` on every chord note that had it
+  (`Note::pitch_arpeggios`) and no `direction` when the source had none
+  (`Note::arpeggio_undirected`) (#734). A chord marked through the API now gets
+  the mark on all its notes.
+- Fix: MusicXML import keeps a no-break space at the end of lyric text (#735).
 - WASM builds use much less memory and print faster: `wasm-opt` no longer inlines
   whole functions into their single callers. On four lieder, measured print in
   Node went from 450–760 MiB to 215–255 MiB peak and about halved its time, with

@@ -59,6 +59,9 @@ fn split_at(note: &mut Note, left: f64) -> Option<Note> {
 
 fn beam_run(run: &mut [Note]) {
     if run.len() >= 2 {
+        for note in run.iter_mut() {
+            note.secondary_beams.clear();
+        }
         let last = run.len() - 1;
         run[0].beam = BeamState::Begin;
         for note in &mut run[1..last] {

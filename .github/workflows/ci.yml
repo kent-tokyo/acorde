@@ -225,6 +225,8 @@ jobs:
           # bumps. PR #732 measures 11,889,459 (+141,047): player practice
           # controls, trill/Tone.js export, and wasm-opt without one-caller
           # inlining, which cuts peak RSS from 450-760 MiB to 215-255 MiB.
+          # Keeping sub-beams and per-note arpeggio marks (PR #736) adds
+          # about 11 KB.
           test "$size" -le 11950000
 
       - name: Check WASM artifact budget

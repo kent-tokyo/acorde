@@ -432,6 +432,8 @@ pub(super) fn clear_derived_chord_note_notation(note: &mut Note) {
     note.slur_end = false;
     note.arpeggiate = None;
     note.arpeggio_number = None;
+    note.arpeggio_undirected = false;
+    note.pitch_arpeggios.clear();
     note.technique_text = None;
     note.glissando_start = false;
     note.glissando_end = false;
@@ -742,6 +744,7 @@ pub(super) fn apply_scale_voice_range(
             TupletScalePolicy::PreserveRatio => uniform_tuplet_ratio(voice)?,
         };
         for note in voice.iter_mut() {
+            note.secondary_beams.clear();
             note.duration = scaled_duration(&note.duration, cmd.scale).ok_or_else(|| {
                 Error::InvalidCommand("duration scaling exceeds the portable duration range".into())
             })?;

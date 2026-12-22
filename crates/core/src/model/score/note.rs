@@ -70,6 +70,11 @@ pub struct Note {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pitch_fingerings: Vec<Option<u8>>,
     pub beam: BeamState,
+    /// Authored beam levels 2 and up (MusicXML `<beam number="2">` onwards), the first entry
+    /// being level 2; `BeamState::None` fills a level that carries no mark. Empty leaves the
+    /// secondary beams to the note's duration. Editing the beam or duration clears it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub secondary_beams: Vec<BeamState>,
     /// An authored instruction to leave this short note unbeamed. An absent beam mark is
     /// unspecified and may be grouped by an opt-in display policy.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -131,6 +136,14 @@ pub struct Note {
     /// MusicXML group joining simultaneous arpeggiated chords across voices/staves.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arpeggio_number: Option<u16>,
+    /// The source marked the arpeggio without a direction, so none is written on export.
+    /// [`arpeggiate`](Self::arpeggiate) is then `Some(true)`, the direction it is played in.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub arpeggio_undirected: bool,
+    /// Which chord members carry the arpeggio mark, parallel to `pitches`. Empty (the usual
+    /// case) means every member; a vector longer than `pitches` is ignored.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pitch_arpeggios: Vec<bool>,
     /// Technique/style instruction attached to this note ("pizz.", "arco", "con sord.", etc.).
     #[serde(default)]
     pub technique_text: Option<String>,
@@ -247,6 +260,7 @@ impl Note {
             pitch_parentheses: Vec::new(),
             pitch_fingerings: Vec::new(),
             beam: BeamState::None,
+            secondary_beams: Vec::new(),
             explicit_unbeamed: false,
             articulations: Vec::new(),
             hidden_articulations: Vec::new(),
@@ -273,6 +287,8 @@ impl Note {
             slur_end: false,
             arpeggiate: None,
             arpeggio_number: None,
+            arpeggio_undirected: false,
+            pitch_arpeggios: Vec::new(),
             technique_text: None,
             trill_interval_semitones: None,
             glissando_start: false,
@@ -317,6 +333,7 @@ impl Note {
             pitch_parentheses: Vec::new(),
             pitch_fingerings: Vec::new(),
             beam: BeamState::None,
+            secondary_beams: Vec::new(),
             explicit_unbeamed: false,
             articulations: Vec::new(),
             hidden_articulations: Vec::new(),
@@ -343,6 +360,8 @@ impl Note {
             slur_end: false,
             arpeggiate: None,
             arpeggio_number: None,
+            arpeggio_undirected: false,
+            pitch_arpeggios: Vec::new(),
             technique_text: None,
             trill_interval_semitones: None,
             glissando_start: false,
@@ -493,6 +512,13 @@ impl Note {
             self.fingering = Some(fingering);
         }
         self.fingerings.push(fingering);
+    }
+
+    /// Whether the pitch at `index` carries the note's arpeggio mark.
+    pub fn pitch_arpeggiated(&self, index: usize) -> bool {
+        self.arpeggiate.is_some()
+            && (self.pitch_arpeggios.len() > self.pitches.len()
+                || self.pitch_arpeggios.get(index).copied().unwrap_or(true))
     }
 
     /// Whether the notehead of the pitch at `index` is in parentheses (a ghost note).

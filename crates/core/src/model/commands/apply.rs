@@ -414,6 +414,8 @@ pub fn apply_command(cmd: &Command, score: &mut Score) -> Result<(), Error> {
                 c.note_index,
             )?;
             note.arpeggiate = c.direction;
+            note.arpeggio_undirected = false;
+            note.pitch_arpeggios.clear();
             if c.direction.is_none() {
                 note.arpeggio_number = None;
             }
