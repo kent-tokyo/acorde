@@ -10,6 +10,8 @@ pub(super) struct Rows<'a> {
     pub(super) row_for_measure: &'a std::collections::HashMap<usize, usize>,
     pub(super) old: &'a [MeasuredRowGeometry],
     pub(super) font: &'a TextFont<'a>,
+    pub(super) system_insets_mm: &'a [f32],
+    pub(super) row_widths: &'a [f32],
 }
 
 /// An ottava waiting for the slurs: (page, source range, placed above, owned boxes).
