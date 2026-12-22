@@ -538,3 +538,36 @@ fn three_beat_hidden_gap_keeps_its_length() {
     assert!(xml.contains("<duration>1440</duration>"), "{xml}");
     assert!(!xml.contains("<duration>1920</duration>"), "{xml}");
 }
+
+#[test]
+fn pedal_change_and_resume_keep_their_types() {
+    let note = |step: &str| {
+        format!(
+            "<note><pitch><step>{step}</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
+        )
+    };
+    let pedal = |kind: &str| {
+        format!(
+            "<direction><direction-type><pedal type=\"{kind}\" line=\"yes\"/></direction-type></direction>"
+        )
+    };
+    let xml = format!(
+        "<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>P</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>{}{}{}{}{}{}{}{}</measure></part></score-partwise>",
+        pedal("resume"),
+        note("C"),
+        note("D"),
+        pedal("change"),
+        note("E"),
+        note("F"),
+        pedal("stop"),
+        "",
+    );
+    let score = super::super::parser::parse_musicxml(&xml).unwrap();
+    let out = serialize_musicxml(&score).unwrap();
+    let types: Vec<&str> = out
+        .split("<pedal type=\"")
+        .skip(1)
+        .filter_map(|rest| rest.split('"').next())
+        .collect();
+    assert_eq!(types, ["resume", "change", "stop"], "{out}");
+}

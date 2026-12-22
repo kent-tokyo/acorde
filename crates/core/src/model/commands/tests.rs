@@ -57,6 +57,8 @@ fn score_with_typed_spanner() -> Score {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_type: None,
+        end_type: None,
     });
     score
 }
@@ -326,6 +328,8 @@ fn typed_spanners_remap_only_the_edited_endpoint_across_staff_and_voice() {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_type: None,
+        end_type: None,
     });
 
     let mut stack = CommandStack::new(8);
@@ -2686,6 +2690,8 @@ fn typed_spanner_commands_are_atomic_and_undoable() {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_type: None,
+        end_type: None,
     };
     let mut stack = CommandStack::new(8);
     stack

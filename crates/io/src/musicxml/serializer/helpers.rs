@@ -325,6 +325,23 @@ pub(super) fn serialize_typed_direction_spanners(
                 xml.push_str("      </direction>\n");
             }
             NotationSpannerKind::Pedal => {
+                // The following pedal's `change` start stands for this stop.
+                if endpoint == "stop"
+                    && spanner.end_type.as_deref() == Some("change")
+                    && score.spanners.iter().any(|next| {
+                        next.start_type.as_deref() == Some("change")
+                            && next.number == spanner.number
+                            && next.start.part == spanner.end.part
+                            && (next.start.measure, next.start.note)
+                                >= (spanner.end.measure, spanner.end.note)
+                    })
+                {
+                    continue;
+                }
+                let pedal_type = match spanner.start_type.as_deref() {
+                    Some(value) if endpoint == "start" => value,
+                    _ => endpoint,
+                };
                 let paired = paired_timed_pedal(score, spanner, endpoint == "start");
                 let placement = spanner.placement.as_deref().map_or_else(
                     || {
@@ -345,7 +362,8 @@ pub(super) fn serialize_typed_direction_spanners(
                 xml.push_str(&format!("      <direction{placement}>\n"));
                 xml.push_str("        <direction-type>\n");
                 xml.push_str(&format!(
-                    "          <pedal type=\"{endpoint}\" number=\"{number}\" line=\"{}\"{sign}/>\n",
+                    "          <pedal type=\"{}\" number=\"{number}\" line=\"{}\"{sign}/>\n",
+                    escape_xml(pedal_type),
                     escape_xml(line)
                 ));
                 xml.push_str("        </direction-type>\n");

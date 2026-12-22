@@ -468,6 +468,8 @@ fn score_fragment_paste_is_undoable_and_assigns_fresh_spanner_ids() {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_type: None,
+        end_type: None,
     });
     let selection = ScoreFragmentSelection {
         start: NoteAddr {
@@ -740,6 +742,8 @@ fn exchange_voices_preserves_source_numbers_spans_and_undo() {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_type: None,
+        end_type: None,
     });
 
     engine.exchange_voices(0, 0, 0, 0, 0, 1).unwrap();
@@ -866,6 +870,8 @@ fn split_measure_remaps_spanners_and_is_undoable() {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_type: None,
+        end_type: None,
     });
     engine
         .apply(Command::SplitMeasure(SplitMeasureCmd {
@@ -962,6 +968,8 @@ fn split_and_join_preserve_tuplet_tie_lyric_span_and_source_voice() {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_type: None,
+        end_type: None,
     });
 
     engine
@@ -1042,6 +1050,8 @@ fn implode_then_explode_preserves_voices_spans_and_source_numbers() {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_type: None,
+        end_type: None,
     });
     let before = serde_json::to_value(&engine.score).unwrap();
 

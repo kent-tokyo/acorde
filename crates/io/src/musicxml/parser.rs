@@ -912,6 +912,8 @@ pub(crate) fn parse_musicxml_collecting(
     let mut open_hairpin_voices: HashMap<(usize, u16), (usize, usize)> = HashMap::new();
     // Started hairpins whose stop is placed by time once the whole part is known.
     let mut hairpin_records: Vec<HairpinRecord> = Vec::new();
+    // Pedal number -> `resume`/`change` of its open start.
+    let mut pedal_start_types: HashMap<u16, &str> = HashMap::new();
     // Stops read before their start (written later in the file, but later in time).
     let mut early_hairpin_stops: Vec<(usize, u16, (usize, f64))> = Vec::new();
     // Where each waiting start was written: (measure index, quarter-note offset).
@@ -2255,6 +2257,12 @@ pub(crate) fn parse_musicxml_collecting(
                     }
                     "pedal" => match attr_str(e, b"type").as_deref() {
                         Some("start" | "resume") => {
+                            if attr_str(e, b"type").as_deref() == Some("resume") {
+                                pedal_start_types.insert(
+                                    parse_spanner_number(attr_str(e, b"number"))?,
+                                    "resume",
+                                );
+                            }
                             pending_timed_pedals.push((
                                 true,
                                 parse_spanner_number(attr_str(e, b"number"))?,
@@ -2280,6 +2288,7 @@ pub(crate) fn parse_musicxml_collecting(
                                 .clone()
                                 .or_else(|| previous_measure_last_note_address.clone())
                             {
+                                let spanner_count = score.spanners.len();
                                 apply_spanner_event(
                                     &mut score,
                                     &mut open_spanners,
@@ -2295,6 +2304,16 @@ pub(crate) fn parse_musicxml_collecting(
                                     address,
                                     tolerated,
                                 )?;
+                                let start_type = pedal_start_types.remove(&number);
+                                if score.spanners.len() > spanner_count
+                                    && let Some(spanner) = score.spanners.last_mut()
+                                {
+                                    spanner.start_type = start_type.map(str::to_string);
+                                    spanner.end_type = change.then(|| "change".to_string());
+                                }
+                                if change {
+                                    pedal_start_types.insert(number, "change");
+                                }
                             } else {
                                 return Err(Error::Xml(
                                     "MusicXML pedal stop has no preceding note".into(),

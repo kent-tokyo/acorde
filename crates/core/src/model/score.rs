@@ -418,6 +418,12 @@ pub struct NotationSpanner {
     /// note boundaries; `None` stops with the note.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub end_offset: Option<i32>,
+    /// MusicXML pedal `type` of the start when it is not plain `start`: `resume` or `change`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_type: Option<String>,
+    /// MusicXML pedal `type` of the stop when it is not plain `stop`: `change`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_type: Option<String>,
 }
 
 impl NotationSpanner {
@@ -440,6 +446,8 @@ impl NotationSpanner {
             ottava_size: None,
             ottava_type: None,
             end_offset: None,
+            start_type: None,
+            end_type: None,
         }
     }
 }
