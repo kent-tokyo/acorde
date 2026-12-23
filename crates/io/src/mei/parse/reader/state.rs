@@ -82,6 +82,8 @@ pub(super) struct ControlState {
     pub(super) pending_pedals: Vec<(String, String)>,
     pub(super) direction_style: Option<(TextStyle, Option<String>, usize)>,
     pub(super) direction_untyped: Option<(Option<String>, usize)>,
+    pub(super) direction_position: Option<f64>,
+    pub(super) timed_dynamic: Option<(usize, f64, Option<bool>)>,
     pub(super) dynam_anchor: Option<PendingMeiAnchor>,
     pub(super) pending_dynams: Vec<(PendingMeiAnchor, Dynamic)>,
     pub(super) pending_hairpins: Vec<(PendingMeiAnchor, HairpinKind, Option<bool>)>,
@@ -112,6 +114,7 @@ pub(crate) struct MeiReader {
     pub(super) in_section: bool,
     pub(super) pending_time_change: Option<TimeSignature>,
     pub(super) pending_key_change: Option<KeySignature>,
+    pub(super) pending_time_symbol: Option<acorde_core::TimeSymbol>,
     /// Keys a `<staffDef>` gives one staff (from its next measure on), and the bars where one
     /// staff's key differs from the others' (not copied from the first staff).
     pub(super) pending_staff_keys: HashMap<usize, KeySignature>,
@@ -214,9 +217,12 @@ impl MeiReader {
         let score_ppq: Option<u32> = None;
         let direction_style: Option<(TextStyle, Option<String>, usize)> = None;
         let direction_untyped: Option<(Option<String>, usize)> = None;
+        let direction_position = None;
+        let timed_dynamic = None;
         let in_section = false;
         let pending_time_change: Option<TimeSignature> = None;
         let pending_key_change: Option<KeySignature> = None;
+        let pending_time_symbol = None;
         // Keys a `<staffDef>` gives one staff (from its next measure on), and the bars where one
         // staff's key differs from the others' (not copied from the first staff).
         let pending_staff_keys: HashMap<usize, KeySignature> = HashMap::new();
@@ -256,6 +262,7 @@ impl MeiReader {
             in_section,
             pending_time_change,
             pending_key_change,
+            pending_time_symbol,
             pending_staff_keys,
             staff_key_measures,
             pending_staff_times,
@@ -334,6 +341,8 @@ impl MeiReader {
                 pending_pedals,
                 direction_style,
                 direction_untyped,
+                direction_position,
+                timed_dynamic,
                 dynam_anchor,
                 pending_dynams,
                 pending_hairpins,

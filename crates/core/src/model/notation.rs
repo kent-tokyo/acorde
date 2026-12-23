@@ -777,6 +777,12 @@ pub struct StyledText {
     /// the same bar (an accelerando written as successive marks) rides on its own direction.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub metronome: Option<super::score::MetronomeMark>,
+    /// The separate `<words>` of one direction, when `text` joins several of them with spaces.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub runs: Vec<String>,
+    /// The source wrote this text as a dynamic (MusicXML `<other-dynamics>`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub other_dynamics: bool,
 }
 
 impl StyledText {

@@ -66,7 +66,10 @@ impl MscxReader {
             note.dot_count = self.chord.chord_dots;
             if std::mem::take(&mut self.chord.pending_fermata) {
                 note.articulations.push(Articulation::Fermata);
+                note.fermata_inverted = self.chord.fermata_inverted;
             }
+            note.marcato_down = std::mem::take(&mut self.chord.marcato_down);
+            note.detached_legato = std::mem::take(&mut self.chord.detached_legato);
             note.tie_start = self.chord.chord_tie_start;
             (note.glissando_start, note.glissando_end) = self.spanner.chord_glissando;
             note.tie_end = self.chord.chord_tie_end;
@@ -209,6 +212,7 @@ impl MscxReader {
         rest.tuplet = self.chord.current_tuplet.clone();
         if std::mem::take(&mut self.chord.pending_fermata) {
             rest.articulations.push(Articulation::Fermata);
+            rest.fermata_inverted = self.chord.fermata_inverted;
         }
         rest.hidden = self.chord.rest_hidden;
         let v = self.chord.chord_voice.min(3);

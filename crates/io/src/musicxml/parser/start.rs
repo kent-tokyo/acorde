@@ -64,6 +64,12 @@ impl MusicXmlReader<'_> {
                     Articulation::Tap
                 },
             ),
+            "hammer-on" | "pull-off" if self.note.in_technical_block => {
+                self.note.note_technique_stop |= attr_str(e, b"type").as_deref() == Some("stop");
+            }
+            "non-arpeggiate" if self.note.in_notations => {
+                self.note.note_non_arpeggiate = attr_str(e, b"type");
+            }
             "notehead" if self.note.in_note => {
                 self.note.note_parenthesized =
                     attr_str(e, b"parentheses").as_deref() == Some("yes");
@@ -289,6 +295,8 @@ impl MusicXmlReader<'_> {
             "direction" => {
                 self.direction.in_direction = true;
                 self.direction.pending_words_enclosure = None;
+                self.direction.pending_word_runs.clear();
+                self.direction.pending_other_dynamics = false;
                 self.direction.pending_rehearsal_enclosure = None;
                 self.direction.pending_direction_position_beats =
                     (self.cursor.measure_cursor_ticks != 0).then(|| {
@@ -420,6 +428,9 @@ impl MusicXmlReader<'_> {
             // `<harmonic>` may carry `<natural/>` or `<artificial/>` children.
             "harmonic" if self.note.in_technical_block => {
                 self.note.pending_articulations.push(Articulation::Harmonic)
+            }
+            "slide" => {
+                self.note.slide_is_stop = attr_str(e, b"type").as_deref() == Some("stop");
             }
             "glissando" if self.note.in_notations => match attr_str(e, b"type").as_deref() {
                 Some("start") => {
@@ -625,6 +636,12 @@ impl MusicXmlReader<'_> {
         self.note.pending_fret = None;
         self.note.pending_technique_text = None;
         self.note.pending_guitar_technique = None;
+        self.note.note_slide_stop = false;
+        self.note.note_technique_stop = false;
+        self.note.note_head_name = None;
+        self.note.note_non_arpeggiate = None;
+        self.note.note_detached_legato = false;
+        self.note.note_marcato_down = false;
         self.note.pending_guitar_bend_alter_cents = None;
         self.note.note_stem_up = None;
         self.note.note_beam = acorde_core::BeamState::None;
@@ -685,6 +702,7 @@ impl MusicXmlReader<'_> {
         self.attrs.current_time_hidden = true;
         self.attrs.current_key = KeySignature::default();
         self.attrs.current_clef = Clef::Treble;
+        self.attrs.current_clef_display = None;
         self.cursor.current_measure_number = 0;
         self.cursor.measure_ordinal = 0;
         self.cursor.source_voice_slots.clear();
@@ -752,6 +770,7 @@ impl MusicXmlReader<'_> {
                 m.time_sig_hidden = self.attrs.current_time_hidden;
                 m.key_sig = Some(self.attrs.current_key.clone());
                 m.clef = Some(self.attrs.current_clef.clone());
+                m.clef_display = self.attrs.current_clef_display.clone();
             }
             self.score.parts[pi].staves[0].measures.push(m);
         }

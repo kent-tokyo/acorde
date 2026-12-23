@@ -12,6 +12,25 @@
   scores). Off by default, and without effect on wasm32. Measured print also derives
   the score-wide measure widths once per engraving instead of once per reflow pass.
 
+- MusicXML round trips also keep French violin, baritone and other clefs as written, notehead
+  shapes (`Note::notehead_name`), `non-arpeggiate` (`Note::non_arpeggiate`), the stop of a
+  hammer-on or pull-off (`Note::technique_stop`), empty accordion registrations, and slurs and
+  lyrics written on `<chord/>` members.
+
+- MSCX round trips keep the position of a tempo mark, text, navigation mark or timed dynamic
+  inside a bar, the metronome equation a tempo prints, separate words, inverted fermatas,
+  downward marcato and `detached-legato`.
+
+- MEI round trips keep common and cut time signs, the key's mode, a rest's staff position,
+  the position of words, navigation and dynamics, printed metronome equations and later tempos
+  inside a bar, and clefs that repeat the one in effect.
+
+- MusicXML round trips also keep a slide's stop, `detached-legato`, a downward marcato, a trill
+  line on a single note, separate `<words>` in one direction, `<other-dynamics>` as dynamics,
+  TAB clefs, a percussion clef's line and clefs that repeat the one in effect
+  (`Measure::repeated_clefs`, written back but not drawn). A slide's stop note is no longer
+  read as starting another slide, and `detached-legato` is now drawn as staccato and tenuto.
+
 - Measured print accepts `PrintConfig::scale` from 0.25 to 1.0 (before, only 1.0), so a
   score of 22 or more staves that does not fit A4 at full size can be engraved reduced.
 

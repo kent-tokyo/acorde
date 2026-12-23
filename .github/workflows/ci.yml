@@ -240,7 +240,10 @@ jobs:
           # (measured 12,205,392 in CI). The one-pass score fingerprint
           # (PR #770, about 3x faster analysis) adds its own serializer code:
           # 12,350,351 against main's 12,232,061 (+25 KB gzipped).
-          test "$size" -le 12420000
+          # Keeping more marks across MusicXML, MSCX and MEI round trips (PR
+          # #777) adds reader and writer code: 12,448,480 against main's
+          # 12,381,452 (+67 KB).
+          test "$size" -le 12480000
 
       - name: Check WASM artifact budget
         shell: bash

@@ -389,13 +389,20 @@ impl MscxReader {
             // Tempo: MuseScore stores quarter-notes-per-second
             "tempo" if self.signature.in_tempo_elem => {
                 let qps: f64 = t.parse().unwrap_or(2.0);
-                self.measure.cur_tempo = Some((qps * 60.0).round() as u16);
+                self.measure.tempo_qpm = Some(qps * 60.0);
+            }
+            "sym" if self.signature.in_tempo_elem => {
+                self.measure.tempo_symbols.push(t.to_string());
+            }
+            "text" if self.signature.in_tempo_elem => {
+                self.measure.tempo_tail = t.to_string();
             }
             "visible" if self.signature.in_tempo_elem => {
                 self.measure.cur_tempo_hidden = t.trim() == "0";
             }
             "Tempo" if self.signature.in_tempo_elem => {
                 self.signature.in_tempo_elem = false;
+                self.end_tempo();
             }
             "text" if self.marks.in_rehearsal => {
                 self.marks.mark_text = t.trim().to_string();
@@ -566,6 +573,8 @@ impl MscxReader {
                             self.marks.mscx_text_value.trim().to_string(),
                         );
                         value.offset_x = self.marks.mscx_text_offset_x;
+                        value.position_beats = (self.marks.mscx_text_position > 1e-9)
+                            .then_some(self.marks.mscx_text_position);
                         value.offset_y = self.marks.mscx_text_offset_y;
                         value
                     };
@@ -980,8 +989,20 @@ impl MscxReader {
                     self.measure.cur_voices[self.chord.last_voice_index.min(3)].len();
                 self.chord.in_beam = false;
             }
+            "subtype" if self.chord.in_fermata => {
+                self.chord.fermata_inverted = t.ends_with("Below");
+            }
+            "Fermata" if self.chord.in_fermata => self.chord.in_fermata = false,
             "Articulation" | "Ornament" if self.chord.in_articulation => {
-                if let Some(articulation) = mscx_articulation(&self.chord.articulation_subtype) {
+                let subtype = self.chord.articulation_subtype.as_str();
+                if subtype.starts_with("articTenutoStaccato") {
+                    self.chord.detached_legato = true;
+                    self.chord
+                        .chord_articulations
+                        .extend([Articulation::Staccato, Articulation::Tenuto]);
+                } else if let Some(articulation) = mscx_articulation(subtype) {
+                    self.chord.marcato_down |=
+                        articulation == Articulation::Marcato && subtype.ends_with("Below");
                     self.chord.chord_articulations.push(articulation);
                 }
                 self.chord.in_articulation = false;
@@ -1023,5 +1044,54 @@ impl MscxReader {
             _ => {}
         }
         Ok(())
+    }
+
+    /// A closed `<Tempo>`: the bar's opening tempo, or a later change inside the bar, with the
+    /// metronome equation it prints.
+    fn end_tempo(&mut self) {
+        let Some(qpm) = self.measure.tempo_qpm.take() else {
+            return;
+        };
+        let position = self.measure.tempo_position;
+        let later = position > 1e-9;
+        let symbols = &self.measure.tempo_symbols;
+        let beat_unit = symbols.iter().find_map(|sym| match sym.as_str() {
+            "metNoteWhole" => Some(Duration::Whole),
+            "metNoteHalfUp" => Some(Duration::Half),
+            "metNoteQuarterUp" => Some(Duration::Quarter),
+            "metNote8thUp" => Some(Duration::Eighth),
+            "metNote16thUp" => Some(Duration::Sixteenth),
+            _ => None,
+        });
+        let per_minute = self
+            .measure
+            .tempo_tail
+            .trim()
+            .strip_prefix('=')
+            .and_then(|value| value.trim().parse::<u16>().ok());
+        if let (Some(beat_unit), Some(per_minute)) = (beat_unit, per_minute) {
+            let mut mark = acorde_core::MetronomeMark::new(beat_unit, per_minute);
+            mark.beat_unit_dots = symbols
+                .iter()
+                .filter(|sym| *sym == "metAugmentationDot")
+                .count()
+                .min(4) as u8;
+            mark.position_beats = later.then_some(position);
+            if self.measure.cur_metronome.is_none() {
+                self.measure.cur_metronome = Some(mark);
+            } else {
+                let mut text = StyledText::new(TextStyle::Generic, "");
+                text.position_beats = Some(position);
+                text.metronome = Some(mark);
+                self.measure.cur_texts.push(text);
+            }
+        }
+        if later {
+            self.measure
+                .cur_tempo_changes
+                .push(acorde_core::TempoChange::new(position, qpm));
+        } else {
+            self.measure.cur_tempo = Some(qpm.round() as u16);
+        }
     }
 }

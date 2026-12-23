@@ -11,6 +11,17 @@ impl MeiReader {
         if self.element_count > MAX_MEI_ELEMENTS {
             return Err(Error::Xml("MEI document has too many elements".into()));
         }
+        if let Some(symbol) = attr(&event, b"meter.sym").or_else(|| {
+            (event.name().as_ref() == b"meterSig")
+                .then(|| attr(&event, b"sym"))
+                .flatten()
+        }) {
+            self.pending_time_symbol = match symbol.as_str() {
+                "common" => Some(acorde_core::TimeSymbol::Common),
+                "cut" => Some(acorde_core::TimeSymbol::Cut),
+                _ => None,
+            };
+        }
         match event.name().as_ref() {
             b"title" if !is_empty_event => self.in_title = true,
             b"instrDef" if self.layout.layout_root.is_none() => {
@@ -82,6 +93,7 @@ impl MeiReader {
                 if let Some(key_signature) = attr(&event, b"keysig")
                     .or_else(|| attr(&event, b"key.sig"))
                     .and_then(|value| parse_key_signature(&value))
+                    .map(|key| with_mode(key, &event))
                 {
                     self.pending_key_change = Some(key_signature);
                 }
@@ -100,6 +112,7 @@ impl MeiReader {
                 if let Some(key_signature) = attr(&event, b"keysig")
                     .or_else(|| attr(&event, b"key.sig"))
                     .and_then(|value| parse_key_signature(&value))
+                    .map(|key| with_mode(key, &event))
                 {
                     self.score.settings.key_signature = key_signature;
                 }
@@ -176,6 +189,7 @@ impl MeiReader {
                 if let Some(key_signature) = attr(&event, b"sig")
                     .or_else(|| attr(&event, b"keysig"))
                     .and_then(|value| parse_key_signature(&value))
+                    .map(|key| with_mode(key, &event))
                 {
                     if let Some(staff_index) = self.layout.open_staff_def {
                         note_mei_staff_key(
@@ -279,6 +293,19 @@ impl MeiReader {
             b"dynam" if self.current_measure.is_some() && !is_empty_event => {
                 self.control.in_dynamic = true;
                 self.control.dynamic_text.clear();
+                self.control.timed_dynamic = (attr(&event, b"type").as_deref()
+                    == Some("acorde-timed"))
+                .then(|| {
+                    let at = attr(&event, b"tstamp")
+                        .and_then(|value| parse_mei_timestamp(&value))
+                        .map_or(0.0, |tstamp| {
+                            (tstamp - 1.0) * 4.0
+                                / f64::from(self.default_time_signature.denominator)
+                        });
+                    let staff = PendingMeiAnchor::from_event(&event, self.current_staff, 0).staff;
+                    let above = attr(&event, b"place").map(|place| place == "above");
+                    (staff, at.max(0.0), above)
+                });
                 self.control.dynam_text_target = Some((
                     attr(&event, b"place"),
                     PendingMeiAnchor::from_event(&event, self.current_staff, 0).staff,
@@ -354,6 +381,12 @@ impl MeiReader {
             }
             b"dir" if self.current_measure.is_some() && !is_empty_event => {
                 self.control.in_direction = true;
+                self.control.direction_position = attr(&event, b"tstamp")
+                    .and_then(|value| parse_mei_timestamp(&value))
+                    .map(|tstamp| {
+                        (tstamp - 1.0) * 4.0 / f64::from(self.default_time_signature.denominator)
+                    })
+                    .filter(|beats| *beats > 1e-9);
                 self.control.direction_text.clear();
                 self.control.direction_style = attr(&event, b"type")
                     .as_deref()

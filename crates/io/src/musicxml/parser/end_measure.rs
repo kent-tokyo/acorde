@@ -86,6 +86,20 @@ impl MusicXmlReader<'_> {
         .or_else(|| Clef::from_sign(&self.attrs.clef_sign, None, self.attrs.clef_octave_change))
         .or_else(|| Clef::from_sign(&self.attrs.clef_sign, None, 0))
         .unwrap_or(Clef::Treble);
+        // `Clef` has no TAB, French violin or "none", and no line for percussion.
+        let sign = self.attrs.clef_sign.as_str();
+        let differs = match sign {
+            "" => false,
+            "percussion" => self.attrs.clef_line.is_some(),
+            _ => {
+                sign != clef.to_musicxml_sign()
+                    || self
+                        .attrs
+                        .clef_line
+                        .is_some_and(|line| line != clef.musicxml_line())
+            }
+        };
+        let display = differs.then(|| acorde_core::ClefDisplay::new(sign, self.attrs.clef_line));
         if let Some(pi) = self.part_index {
             let staff_index = self.attrs.current_clef_staff_number.max(1) - 1;
             let measure_index = self.score.parts[pi].staves[0]
@@ -112,15 +126,22 @@ impl MusicXmlReader<'_> {
             };
             if staff_index == 0 && offset == 0.0 {
                 self.attrs.current_clef = clef;
+                self.attrs.current_clef_display = display;
                 self.attrs.first_staff_bar_clef_read = true;
             } else {
                 // Applied once every staff's bars exist; see below.
                 if staff_index == 0 {
                     self.attrs.current_clef = clef.clone();
+                    self.attrs.current_clef_display = display.clone();
                 }
-                self.attrs
-                    .staff_clef_events
-                    .push((pi, staff_index, measure_index, offset, clef));
+                self.attrs.staff_clef_events.push((
+                    pi,
+                    staff_index,
+                    measure_index,
+                    offset,
+                    clef,
+                    display,
+                ));
             }
         }
         Ok(())

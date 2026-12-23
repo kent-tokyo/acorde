@@ -63,6 +63,11 @@ impl MeiReader {
 
     /// `b"dynam"`
     pub(super) fn end_dynam(&mut self) -> Result<(), Error> {
+        if let Some((staff, at, above)) = self.control.timed_dynamic.take() {
+            self.push_timed_dynamic(staff, at, above);
+            self.control.in_dynamic = false;
+            return Ok(());
+        }
         let dynamic = parse_dynamic(&self.control.dynamic_text);
         let text = self.control.dynamic_text.trim();
         if dynamic.is_none()
@@ -87,6 +92,45 @@ impl MeiReader {
         }
         self.control.in_dynamic = false;
         Ok(())
+    }
+
+    fn push_timed_dynamic(&mut self, staff: usize, at: f64, above: Option<bool>) {
+        use acorde_core::DynamicDirectionComponent as Component;
+        let components: Vec<Component> = self
+            .control
+            .dynamic_text
+            .split_whitespace()
+            .map(|word| match parse_dynamic(word) {
+                Some(dynamic) => Component::Dynamic(dynamic),
+                None => Component::Text(word.to_string()),
+            })
+            .collect();
+        let Some(dynamic) = components.iter().find_map(|component| match component {
+            Component::Dynamic(dynamic) => Some(*dynamic),
+            _ => None,
+        }) else {
+            return;
+        };
+        let Some(measure) = self.current_measure.and_then(|index| {
+            self.score.parts[0]
+                .staves
+                .get_mut(staff)
+                .and_then(|staff| staff.measures.get_mut(index))
+        }) else {
+            return;
+        };
+        measure
+            .timed_dynamics
+            .push(acorde_core::TimedDynamicDirection {
+                position_beats: at,
+                dynamic,
+                above,
+                components: if components.len() > 1 {
+                    components
+                } else {
+                    Vec::new()
+                },
+            });
     }
 
     /// `b"syl"`
@@ -214,6 +258,7 @@ impl MeiReader {
                 measure.texts.push({
                     let mut value = StyledText::new(style, text.to_string());
                     value.placement = placement;
+                    value.position_beats = self.control.direction_position;
                     value
                 });
             }
@@ -226,8 +271,10 @@ impl MeiReader {
                 .unwrap_or((None, self.current_staff));
             if !text.is_empty() {
                 if let Some(navigation) = navigation_mark(text) {
-                    self.score.parts[0].staves[self.current_staff].measures[measure_index]
-                        .navigation = Some(navigation.to_string());
+                    let measure =
+                        &mut self.score.parts[0].staves[self.current_staff].measures[measure_index];
+                    measure.navigation = Some(navigation.to_string());
+                    measure.navigation_position_beats = self.control.direction_position;
                 } else if let Some(measure) = self.score.parts[0]
                     .staves
                     .get_mut(staff)

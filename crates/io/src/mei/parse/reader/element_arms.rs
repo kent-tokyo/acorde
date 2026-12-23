@@ -60,6 +60,7 @@ impl MeiReader {
         if let Some(key_signature) = attr(event, b"keysig")
             .or_else(|| attr(event, b"key.sig"))
             .and_then(|value| parse_key_signature(&value))
+            .map(|key| with_mode(key, event))
         {
             note_mei_staff_key(
                 &mut self.score.settings.key_signature,
@@ -171,6 +172,7 @@ impl MeiReader {
             measure.time_sig = Some(measure_time);
         }
         measure.key_sig = self.pending_key_change.take();
+        measure.time_symbol = self.pending_time_symbol.take();
         if let Some(key) = self.pending_staff_keys.remove(&self.current_staff) {
             measure.key_sig = Some(key);
             self.staff_key_measures.insert(
@@ -244,7 +246,38 @@ impl MeiReader {
                 .get_mut(staff)
                 .and_then(|staff| staff.measures.get_mut(measure_index))
             {
-                measure.tempo = Some(bpm as u16);
+                let position = attr(event, b"tstamp")
+                    .and_then(|value| parse_mei_timestamp(&value))
+                    .map(|tstamp| {
+                        (tstamp - 1.0) * 4.0 / f64::from(self.default_time_signature.denominator)
+                    })
+                    .filter(|beats| *beats > 1e-9);
+                let mark = mei_metronome(event).map(|mut mark| {
+                    mark.position_beats = position;
+                    mark
+                });
+                match position {
+                    Some(position) => {
+                        measure.tempo_changes.push(acorde_core::TempoChange::new(
+                            position,
+                            f64::from(bpm as u16),
+                        ));
+                        if measure.metronome_mark.is_none() {
+                            measure.metronome_mark = mark;
+                        } else if let Some(mark) = mark {
+                            let mut text = StyledText::new(TextStyle::Generic, "");
+                            text.position_beats = Some(position);
+                            text.metronome = Some(mark);
+                            measure.texts.push(text);
+                        }
+                    }
+                    None => {
+                        measure.tempo = Some(bpm as u16);
+                        if mark.is_some() {
+                            measure.metronome_mark = mark;
+                        }
+                    }
+                }
             }
         }
         Ok(())
@@ -332,4 +365,25 @@ impl MeiReader {
         )?;
         Ok(())
     }
+}
+
+/// The metronome equation of a `<tempo type="metronome">`.
+fn mei_metronome(event: &BytesStart<'_>) -> Option<acorde_core::MetronomeMark> {
+    if attr(event, b"type").as_deref() != Some("metronome") {
+        return None;
+    }
+    let unit = match attr(event, b"mm.unit")?.as_str() {
+        "1" => Duration::Whole,
+        "2" => Duration::Half,
+        "4" => Duration::Quarter,
+        "8" => Duration::Eighth,
+        "16" => Duration::Sixteenth,
+        _ => return None,
+    };
+    let mut mark = acorde_core::MetronomeMark::new(unit, attr(event, b"mm")?.parse().ok()?);
+    mark.beat_unit_dots = attr(event, b"mm.dots")
+        .and_then(|value| value.parse::<u8>().ok())
+        .unwrap_or(0)
+        .min(4);
+    Some(mark)
 }

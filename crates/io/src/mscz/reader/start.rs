@@ -131,16 +131,22 @@ impl MscxReader {
             }
             "Tempo" if self.measure.in_measure => {
                 self.signature.in_tempo_elem = true;
+                self.measure.tempo_position = self.voice_position_beats();
+                self.measure.tempo_qpm = None;
+                self.measure.tempo_symbols.clear();
+                self.measure.tempo_tail.clear();
             }
             "RehearsalMark" if self.measure.in_measure => {
                 self.marks.in_rehearsal = true;
                 self.marks.mark_text.clear();
             }
             "Marker" if self.measure.in_measure => {
+                self.marks.navigation_position = self.voice_position_beats();
                 self.marks.in_marker = true;
                 self.marks.marker_label.clear();
             }
             "Jump" if self.measure.in_measure => {
+                self.marks.navigation_position = self.voice_position_beats();
                 self.marks.in_jump = true;
                 self.marks.jump_fields = Default::default();
             }
@@ -182,6 +188,7 @@ impl MscxReader {
                 };
                 self.marks.mscx_text_value.clear();
                 self.marks.mscx_text_offset_x = None;
+                self.marks.mscx_text_position = self.voice_position_beats();
                 self.marks.mscx_text_offset_y = None;
             }
             "channelSwitch" if self.measure.in_measure && self.marks.in_text_element => {
@@ -298,6 +305,8 @@ impl MscxReader {
                 if self.measure.in_measure && !self.chord.in_chord && !self.chord.in_rest_elem =>
             {
                 self.chord.pending_fermata = true;
+                self.chord.in_fermata = true;
+                self.chord.fermata_inverted = false;
             }
             "Tuplet"
                 if self.measure.in_measure && !self.chord.in_chord && !self.chord.in_rest_elem =>
@@ -554,5 +563,15 @@ impl MscxReader {
             _ => {}
         }
         Ok(())
+    }
+
+    /// Beats from the start of the bar to the voice cursor.
+    fn voice_position_beats(&self) -> f64 {
+        self.measure.cur_voices[self.measure.measure_voice_index.min(3)]
+            .iter()
+            .filter(|note| !note.is_grace)
+            .map(Note::beats)
+            .sum::<f64>()
+            + self.measure.voice_backward_beats
     }
 }

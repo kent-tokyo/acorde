@@ -156,11 +156,16 @@ impl MscxReader {
             value.clef = cur_clef_in_measure.clone();
             value.mid_clefs = mid_clefs;
             value.tempo = self.measure.cur_tempo;
+            value.metronome_mark = self.measure.cur_metronome.take();
+            value.tempo_changes = std::mem::take(&mut self.measure.cur_tempo_changes);
             value.barline_left = self.measure.cur_barline_left.clone();
             value.barline_right = self.measure.cur_barline_right.clone();
             value.volta = self.measure.cur_volta.clone();
             value.rehearsal = self.measure.cur_rehearsal.take();
             value.navigation = self.measure.cur_navigation.take();
+            value.navigation_position_beats = (value.navigation.is_some()
+                && self.marks.navigation_position > 1e-9)
+                .then_some(self.marks.navigation_position);
             value.texts = std::mem::take(&mut self.measure.cur_texts);
             value.figured_bass = std::mem::take(&mut self.measure.cur_figured_bass);
             value.channel_switches = std::mem::take(&mut self.measure.cur_channel_switches);

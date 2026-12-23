@@ -634,3 +634,11 @@ pub(super) fn push_unresolved_chord_reference(
         push_truncation_diagnostic(diagnostics, path, truncated);
     }
 }
+
+/// `@key.mode` names the mode a `@keysig` leaves open.
+pub(super) fn with_mode(mut key: KeySignature, event: &BytesStart<'_>) -> KeySignature {
+    if let Some(mode) = attr(event, b"key.mode").or_else(|| attr(event, b"mode")) {
+        key.mode = mode;
+    }
+    key
+}

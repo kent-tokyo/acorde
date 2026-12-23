@@ -16,7 +16,7 @@ pub(super) fn push_due_mid_clefs<'a>(
             .is_some_and(|beats| (beats * f64::from(DIVISIONS)).round() <= f64::from(tick))
     }) {
         xml.push_str("      <attributes>\n");
-        xml.push_str(&musicxml_clef(Some(staff_number), &change.clef));
+        xml.push_str(&musicxml_clef(Some(staff_number), &change.clef, None));
         xml.push_str("      </attributes>\n");
     }
 }
@@ -74,7 +74,7 @@ pub(super) fn push_unhosted_mid_clefs(
         }
         *cursor_ticks = tick;
         xml.push_str("      <attributes>\n");
-        xml.push_str(&musicxml_clef(Some(staff_number), &change.clef));
+        xml.push_str(&musicxml_clef(Some(staff_number), &change.clef, None));
         xml.push_str("      </attributes>\n");
     }
 }
@@ -529,6 +529,8 @@ pub(super) fn serialize_visible_notations(
         || !note.fingerings.is_empty()
         || note.string_number.is_some()
         || note.tab_position.is_some()
+        || note.slide_stop
+        || note.non_arpeggiate.is_some()
         || note.technique_text.is_some()
         || note.guitar_technique.is_some();
     let has_tuplet = tuplet_marks.0 || tuplet_marks.1;
@@ -590,17 +592,16 @@ pub(super) fn serialize_visible_notations(
     if tuplet_marks.1 {
         xml.push_str("          <tuplet type=\"stop\"/>\n");
     }
-    for spanner in typed_spanners {
-        let endpoint = if spanner.start == *address {
-            Some("start")
-        } else if spanner.end == *address {
-            Some("stop")
-        } else {
-            None
-        };
-        let Some(endpoint) = endpoint else {
-            continue;
-        };
+    // A span that begins and ends on one note (a trill line under a single note) writes both.
+    for (spanner, endpoint) in typed_spanners.iter().flat_map(|spanner| {
+        [
+            (spanner.start == *address).then_some("start"),
+            (spanner.end == *address).then_some("stop"),
+        ]
+        .into_iter()
+        .flatten()
+        .map(move |endpoint| (spanner, endpoint))
+    }) {
         let number = spanner.number.unwrap_or(1);
         let line_type = spanner
             .line_type
@@ -698,9 +699,17 @@ pub(super) fn serialize_visible_notations(
                 _ => {}
             }
         }
+        if note.detached_legato && tags.contains(&"staccato") && tags.contains(&"tenuto") {
+            tags.retain(|tag| !matches!(*tag, "staccato" | "tenuto"));
+            tags.push("detached-legato");
+        }
         if !tags.is_empty() {
             xml.push_str("          <articulations>\n");
             for t in tags {
+                let t = match t {
+                    "strong-accent" if note.marcato_down => "strong-accent type=\"down\"",
+                    other => other,
+                };
                 xml.push_str(&format!("            <{}/>\n", t));
             }
             xml.push_str("          </articulations>\n");
@@ -753,10 +762,20 @@ pub(super) fn serialize_visible_notations(
     if note.pitch_arpeggiated(0) {
         write_arpeggiate(xml, note);
     }
+    for kind in note.non_arpeggiate.iter().flat_map(|ends| ends.split(' ')) {
+        xml.push_str(&format!(
+            "          <non-arpeggiate type=\"{}\"/>\n",
+            escape_xml(kind)
+        ));
+    }
     if has_technical {
+        if note.slide_stop {
+            xml.push_str("          <slide type=\"stop\" number=\"1\"/>\n");
+        }
         if note.guitar_technique == Some(GuitarTechnique::Slide) {
             xml.push_str("          <slide type=\"start\" number=\"1\"/>\n");
         }
+        let technical_start = xml.len();
         xml.push_str("          <technical>\n");
         for articulation in &note.articulations {
             let tag = match articulation {
@@ -825,15 +844,26 @@ pub(super) fn serialize_visible_notations(
                 }
                 // <slide> is a <notations> child, written before <technical>.
                 GuitarTechnique::Slide => {}
-                GuitarTechnique::HammerOn => xml
-                    .push_str("            <hammer-on type=\"start\" number=\"1\">H</hammer-on>\n"),
+                GuitarTechnique::HammerOn => {
+                    let (kind, text) = technique_end(note, "H");
+                    xml.push_str(&format!(
+                        "            <hammer-on type=\"{kind}\" number=\"1\">{text}</hammer-on>\n"
+                    ));
+                }
                 GuitarTechnique::PullOff => {
-                    xml.push_str("            <pull-off type=\"start\" number=\"1\">P</pull-off>\n")
+                    let (kind, text) = technique_end(note, "P");
+                    xml.push_str(&format!(
+                        "            <pull-off type=\"{kind}\" number=\"1\">{text}</pull-off>\n"
+                    ));
                 }
                 _ => {}
             }
         }
-        xml.push_str("          </technical>\n");
+        if xml.len() == technical_start + "          <technical>\n".len() {
+            xml.truncate(technical_start);
+        } else {
+            xml.push_str("          </technical>\n");
+        }
     }
     xml.push_str("        </notations>\n");
 }
@@ -1441,11 +1471,40 @@ pub(super) fn musicxml_ending_number(volta: &acorde_core::VoltaBracket) -> Strin
 
 /// A `<clef>` element (numbered for a staff after the first), with `<clef-octave-change>` for
 /// octave clefs.
-pub(super) fn musicxml_clef(number: Option<usize>, clef: &acorde_core::Clef) -> String {
+pub(super) fn musicxml_clef(
+    number: Option<usize>,
+    clef: &acorde_core::Clef,
+    display: Option<&acorde_core::ClefDisplay>,
+) -> String {
     let mut xml = match number {
         Some(number) => format!("        <clef number=\"{number}\">\n"),
         None => "        <clef>\n".to_string(),
     };
+    // A written sign and line hold only while the clef is the one they were read as.
+    let display = display.filter(|display| {
+        let octave = clef.octave_change();
+        let read_as = acorde_core::Clef::from_sign(&display.sign, display.line, octave)
+            .or_else(|| acorde_core::Clef::from_sign(&display.sign, None, octave))
+            .unwrap_or(acorde_core::Clef::Treble);
+        &read_as == clef
+    });
+    if let Some(display) = display {
+        xml.push_str(&format!(
+            "          <sign>{}</sign>\n",
+            escape_xml(&display.sign)
+        ));
+        if let Some(line) = display.line {
+            xml.push_str(&format!("          <line>{line}</line>\n"));
+        }
+        if clef.octave_change() != 0 {
+            xml.push_str(&format!(
+                "          <clef-octave-change>{}</clef-octave-change>\n",
+                clef.octave_change()
+            ));
+        }
+        xml.push_str("        </clef>\n");
+        return xml;
+    }
     xml.push_str(&format!(
         "          <sign>{}</sign>\n",
         clef.to_musicxml_sign()
@@ -1498,6 +1557,15 @@ pub(super) fn push_accidental(
     }
 }
 
+/// The `type` and printed text of a hammer-on or pull-off end; a stop carries no text.
+fn technique_end(note: &Note, text: &'static str) -> (&'static str, &'static str) {
+    if note.technique_stop {
+        ("stop", "")
+    } else {
+        ("start", text)
+    }
+}
+
 /// The `<arpeggiate/>` notation, written on each chord member that carries it.
 pub(super) fn write_arpeggiate(xml: &mut String, note: &Note) {
     let Some(up) = note.arpeggiate else { return };
@@ -1537,4 +1605,56 @@ pub(super) fn push_time_display(
         }
     }
     xml.push_str("        </time>\n");
+}
+
+/// The direction-type content of a text: its `<words>`, one per authored run, or the
+/// `<other-dynamics>` it was written as.
+pub(super) fn text_element(styled: Option<&acorde_core::StyledText>, text: &str) -> String {
+    if styled.is_some_and(|styled| styled.other_dynamics) {
+        return format!(
+            "<dynamics{}><other-dynamics>{}</other-dynamics></dynamics>",
+            styled_text_position_attrs(styled),
+            escape_xml(text)
+        );
+    }
+    let attrs = styled_text_position_attrs(styled);
+    match styled.filter(|styled| styled.runs.join(" ") == text && !styled.runs.is_empty()) {
+        Some(styled) => styled
+            .runs
+            .iter()
+            .map(|run| format!("<words{attrs}>{}</words>", escape_xml(run)))
+            .collect(),
+        None => format!("<words{attrs}>{}</words>", escape_xml(text)),
+    }
+}
+
+/// The clefs to write inside the bar: its changes, and those that only repeat the clef in effect.
+pub(super) fn clef_changes(measure: &acorde_core::Measure) -> Vec<acorde_core::MidMeasureClef> {
+    let mut changes = measure.mid_clefs.clone();
+    changes.extend(measure.repeated_clefs.iter().filter_map(|repeat| {
+        Some(acorde_core::MidMeasureClef {
+            offset: acorde_core::MeasureLength::from_beats(repeat.position_beats)?,
+            clef: repeat.clef.clone(),
+        })
+    }));
+    changes.sort_by(|a, b| {
+        let beats = |change: &acorde_core::MidMeasureClef| change.offset.beats().unwrap_or(0.0);
+        beats(a).total_cmp(&beats(b))
+    });
+    changes
+}
+
+/// Write the repeated clefs that stand at the bar's start.
+pub(super) fn push_repeated_opening_clefs(
+    xml: &mut String,
+    measure: &acorde_core::Measure,
+    staff_number: usize,
+) {
+    for repeat in &measure.repeated_clefs {
+        if repeat.position_beats == 0.0 {
+            xml.push_str("      <attributes>\n");
+            xml.push_str(&musicxml_clef(Some(staff_number), &repeat.clef, None));
+            xml.push_str("      </attributes>\n");
+        }
+    }
 }

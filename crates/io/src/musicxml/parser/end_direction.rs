@@ -170,6 +170,8 @@ impl MusicXmlReader<'_> {
                         m.texts.push({
                             let mut value = StyledText::new(TextStyle::Generic, text);
                             value.metronome = extra_metronome.take();
+                            value.runs =
+                                joined_runs(&self.direction.pending_word_runs, &value.text);
                             value.enclosure = self.direction.pending_words_enclosure.clone();
                             value.position_beats = self.direction.pending_direction_position_beats;
                             value.placement = self.direction.pending_direction_placement.clone();
@@ -188,6 +190,9 @@ impl MusicXmlReader<'_> {
                     }
                     m.texts.push({
                         let mut value = StyledText::new(TextStyle::Expression, text);
+                        value.runs = joined_runs(&self.direction.pending_word_runs, &value.text);
+                        value.other_dynamics = self.direction.pending_other_dynamics
+                            && self.direction.pending_word_runs.is_empty();
                         value.enclosure = self.direction.pending_words_enclosure.clone();
                         value.position_beats = self.direction.pending_direction_position_beats;
                         value.placement = self.direction.pending_direction_placement.clone();
@@ -459,6 +464,7 @@ impl MusicXmlReader<'_> {
                     }
                     written.after.push_str(&text);
                 }
+                self.direction.pending_word_runs.push(text.clone());
                 // Several <words> in one direction (often split around a
                 // <metronome>) form one text, not last-wins.
                 let text = match self.direction.pending_expression_text.take() {
@@ -471,5 +477,14 @@ impl MusicXmlReader<'_> {
             }
         }
         Ok(())
+    }
+}
+
+/// The separate `<words>` behind `text`, when it is exactly several of them joined by spaces.
+fn joined_runs(runs: &[String], text: &str) -> Vec<String> {
+    if runs.len() > 1 && runs.join(" ") == text {
+        runs.to_vec()
+    } else {
+        Vec::new()
     }
 }

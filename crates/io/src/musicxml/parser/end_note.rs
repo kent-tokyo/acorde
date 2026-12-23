@@ -462,6 +462,30 @@ impl MusicXmlReader<'_> {
                     self.cursor.current_divisions,
                 );
                 if note_chord {
+                    if let Some(last) = voice.last_mut() {
+                        last.slur_start |= self.note.note_slur_start;
+                        last.slur_end |= self.note.note_slur_end;
+                        merge_chord_lyrics(last, &mut self.lyric);
+                        if let Some(end) = self.note.note_non_arpeggiate.take() {
+                            match &mut last.non_arpeggiate {
+                                Some(ends) if !ends.split(' ').any(|known| known == end) => {
+                                    ends.push(' ');
+                                    ends.push_str(&end);
+                                }
+                                Some(_) => {}
+                                None => last.non_arpeggiate = Some(end),
+                            }
+                        }
+                    }
+                    if !self.spans.note_spanner_events.is_empty() && !voice.is_empty() {
+                        completed_note_address = Some(NoteAddr {
+                            part: pi,
+                            staff: target_staff_index,
+                            measure: measure_count - 1,
+                            voice: voice_index,
+                            note: voice.len() - 1,
+                        });
+                    }
                     merge_chord_member(
                         voice,
                         note,
@@ -704,6 +728,28 @@ fn merge_chord_member(
     Ok(())
 }
 
+/// A lyric written on a `<chord/>` member belongs to the chord: verses it does not carry yet.
+fn merge_chord_lyrics(last: &mut Note, lyric: &mut LyricState) {
+    if lyric.note_lyrics.is_empty() {
+        return;
+    }
+    let mut verses: Vec<(Option<u8>, acorde_core::Lyric)> = Vec::new();
+    if let Some(first) = last.lyric.take() {
+        verses.push((Some(1), first));
+    }
+    verses.extend(
+        last.additional_lyrics
+            .drain(..)
+            .map(|extra| (Some(extra.verse), extra.lyric)),
+    );
+    let added: Vec<_> = std::mem::take(&mut lyric.note_lyrics)
+        .into_iter()
+        .filter(|(_, new)| !verses.iter().any(|(_, old)| old.text == new.text))
+        .collect();
+    verses.extend(added);
+    crate::assign_note_verses(last, verses);
+}
+
 /// How long the note lasts, as needed to read its tuplet ratio.
 struct NoteTiming {
     tuplet_nested: bool,
@@ -837,6 +883,12 @@ fn apply_note_state(
     if let Some(up) = state.note_stem_up {
         note.stem_up = Some(up);
     }
+    note.slide_stop = state.note_slide_stop;
+    note.technique_stop = state.note_technique_stop;
+    note.notehead_name = state.note_head_name.take();
+    note.non_arpeggiate = state.note_non_arpeggiate.take();
+    note.detached_legato = state.note_detached_legato;
+    note.marcato_down = state.note_marcato_down;
     note.beam = state.note_beam;
     note.secondary_beams = std::mem::take(&mut state.note_secondary_beams);
     if state.note_trill_line_start {

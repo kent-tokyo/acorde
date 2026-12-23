@@ -1044,6 +1044,8 @@ fn score_patch_covers_measure_semantics_and_note_insert_index() {
         relative_x: None,
         relative_y: None,
         metronome: None,
+        runs: Vec::new(),
+        other_dynamics: false,
     });
     measure.figured_bass.push(FiguredBassFigure {
         number: "6".to_string(),
@@ -1430,6 +1432,8 @@ fn diff_and_patch_preserve_score_level_texts() {
         relative_x: None,
         relative_y: None,
         metronome: None,
+        runs: Vec::new(),
+        other_dynamics: false,
     });
 
     let changes = diff(&a, &b);
@@ -1917,6 +1921,8 @@ fn diff_reports_measure_text_and_figured_bass_changes() {
         relative_x: None,
         relative_y: None,
         metronome: None,
+        runs: Vec::new(),
+        other_dynamics: false,
     });
     measure.figured_bass.push(FiguredBassFigure {
         number: "6".to_string(),

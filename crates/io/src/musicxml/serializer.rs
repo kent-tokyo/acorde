@@ -428,20 +428,31 @@ fn serialize_musicxml_inner(
                 }
                 if i == 0 || measure.clef.is_some() {
                     let clef = measure.clef.as_ref().unwrap_or(&staff.clef);
-                    xml.push_str(&musicxml_clef(None, clef));
+                    xml.push_str(&musicxml_clef(None, clef, measure.clef_display.as_ref()));
                 }
                 if i > 0 {
                     for (staff_number, extra_staff) in part.staves.iter().enumerate().skip(1) {
                         if let Some(clef) =
                             extra_staff.measures.get(i).and_then(|m| m.clef.as_ref())
                         {
-                            xml.push_str(&musicxml_clef(Some(staff_number + 1), clef));
+                            xml.push_str(&musicxml_clef(
+                                Some(staff_number + 1),
+                                clef,
+                                extra_staff.measures[i].clef_display.as_ref(),
+                            ));
                         }
                     }
                 }
                 if i == 0 {
                     for (staff_number, extra_staff) in part.staves.iter().enumerate().skip(1) {
-                        xml.push_str(&musicxml_clef(Some(staff_number + 1), &extra_staff.clef));
+                        xml.push_str(&musicxml_clef(
+                            Some(staff_number + 1),
+                            &extra_staff.clef,
+                            extra_staff
+                                .measures
+                                .first()
+                                .and_then(|m| m.clef_display.as_ref()),
+                        ));
                         if extra_staff.tablature.is_some() || extra_staff.presentation.lines != 5 {
                             xml.push_str(&format!(
                                 "        <staff-details number=\"{}\">\n          <staff-lines>{}</staff-lines>\n",
@@ -658,13 +669,8 @@ fn serialize_musicxml_inner(
                 xml.push_str(&format!("      <direction{}>\n", attrs));
                 xml.push_str("        <direction-type>\n");
                 xml.push_str(&format!(
-                    "          <words{}>{}</words>\n",
-                    styled_text_position_attrs(measure_styled_text(
-                        measure,
-                        TextStyle::Generic,
-                        text
-                    )),
-                    escape_xml(text)
+                    "          {}\n",
+                    text_element(measure_styled_text(measure, TextStyle::Generic, text), text)
                 ));
                 xml.push_str("        </direction-type>\n");
                 let styled = measure_styled_text(measure, TextStyle::Generic, text);
@@ -679,13 +685,11 @@ fn serialize_musicxml_inner(
                 xml.push_str(&format!("      <direction{}>\n", attrs));
                 xml.push_str("        <direction-type>\n");
                 xml.push_str(&format!(
-                    "          <words{}>{}</words>\n",
-                    styled_text_position_attrs(measure_styled_text(
-                        measure,
-                        TextStyle::Expression,
+                    "          {}\n",
+                    text_element(
+                        measure_styled_text(measure, TextStyle::Expression, text),
                         text
-                    )),
-                    escape_xml(text)
+                    )
                 ));
                 xml.push_str("        </direction-type>\n");
                 xml.push_str(&styled_text_offset_xml(measure_styled_text(
@@ -943,12 +947,10 @@ fn serialize_musicxml_inner(
                 }
                 let attrs = styled_direction_attrs(styled);
                 xml.push_str(&format!(
-                    "      <direction{}><direction-type><words{}>",
+                    "      <direction{}><direction-type>{}</direction-type>",
                     attrs,
-                    styled_text_position_attrs(Some(styled))
+                    text_element(Some(styled), &styled.text)
                 ));
-                xml.push_str(&escape_xml(&styled.text));
-                xml.push_str("</words></direction-type>");
                 xml.push_str(&styled_text_offset_xml(Some(styled)));
                 if styled.style == TextStyle::Generic {
                     push_later_tempo_sound(&mut xml, &mut later_tempi, Some(styled));
@@ -977,8 +979,9 @@ fn serialize_musicxml_inner(
             validate_figured_group_order(measure)?;
             let mut emitted_figured_groups = 0usize;
             let mut cursor_ticks = 0u32;
-            let mut staff_clefs: Vec<&acorde_core::MidMeasureClef> =
-                measure.mid_clefs.iter().collect();
+            let changes = clef_changes(measure);
+            let mut staff_clefs: Vec<&acorde_core::MidMeasureClef> = changes.iter().collect();
+            push_repeated_opening_clefs(&mut xml, measure, 1);
             for (voice_index, voice) in measure.voices.iter().enumerate() {
                 if voice.is_empty() {
                     continue;
@@ -1072,8 +1075,9 @@ fn serialize_musicxml_inner(
                 validate_figured_group_order(extra_measure)?;
                 let mut emitted_extra_figured_groups = 0usize;
                 let mut extra_legacy_emitted = false;
-                let mut staff_clefs: Vec<&acorde_core::MidMeasureClef> =
-                    extra_measure.mid_clefs.iter().collect();
+                let changes = clef_changes(extra_measure);
+                let mut staff_clefs: Vec<&acorde_core::MidMeasureClef> = changes.iter().collect();
+                push_repeated_opening_clefs(&mut xml, extra_measure, staff_index + 1);
                 for (voice_index, voice) in extra_measure.voices.iter().enumerate() {
                     if voice.is_empty() {
                         continue;
@@ -1253,10 +1257,7 @@ fn serialize_accordion_directions(xml: &mut String, measure: &acorde_core::Measu
             body.push_str("<accordion-low/>");
         }
         body.push_str("</accordion-registration>");
-        // The schema needs at least one section.
-        if registration.high || registration.middle > 0 || registration.low {
-            direction(xml, registration.position_beats, registration.above, &body);
-        }
+        direction(xml, registration.position_beats, registration.above, &body);
     }
     for mark in &measure.bellows_marks {
         let body = match mark.direction {

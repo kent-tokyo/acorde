@@ -110,6 +110,8 @@ pub(super) struct MarksState {
     pub(super) mscx_text_value: String,
     pub(super) mscx_text_offset_x: Option<f64>,
     pub(super) mscx_text_offset_y: Option<f64>,
+    pub(super) mscx_text_position: f64,
+    pub(super) navigation_position: f64,
     pub(super) in_figured_bass: bool,
     pub(super) in_figured_bass_item: bool,
     pub(super) figured_bass_number: String,
@@ -238,6 +240,10 @@ pub(super) struct ChordState {
     pub(super) current_tuplet: Option<TupletInfo>,
     /// A `<Fermata>` written before the chord or rest it sits over.
     pub(super) pending_fermata: bool,
+    pub(super) in_fermata: bool,
+    pub(super) fermata_inverted: bool,
+    pub(super) marcato_down: bool,
+    pub(super) detached_legato: bool,
 }
 
 /// Reader state for measure elements.
@@ -259,6 +265,13 @@ pub(super) struct MeasureState {
     pub(super) pending_next_clefs: HashMap<usize, Clef>,
     pub(super) cur_tempo: Option<u16>,
     pub(super) cur_tempo_hidden: bool,
+    /// Where the open `<Tempo>` stands, and the note symbols and text it prints.
+    pub(super) tempo_position: f64,
+    pub(super) tempo_qpm: Option<f64>,
+    pub(super) tempo_symbols: Vec<String>,
+    pub(super) tempo_tail: String,
+    pub(super) cur_metronome: Option<acorde_core::MetronomeMark>,
+    pub(super) cur_tempo_changes: Vec<acorde_core::TempoChange>,
     /// A hidden first-bar tempo is the score's playback tempo, not a written change.
     pub(super) hidden_opening_tempos: HashMap<usize, u16>,
     pub(super) cur_voices: [Vec<Note>; 4],
@@ -389,6 +402,12 @@ impl MscxReader {
         let pending_next_clefs: HashMap<usize, Clef> = HashMap::new();
         let cur_tempo: Option<u16> = None;
         let cur_tempo_hidden = false;
+        let tempo_position = 0.0;
+        let tempo_qpm = None;
+        let tempo_symbols = Vec::new();
+        let tempo_tail = String::new();
+        let cur_metronome = None;
+        let cur_tempo_changes = Vec::new();
         // A hidden first-bar tempo is the score's playback tempo, not a written change.
         let hidden_opening_tempos: HashMap<usize, u16> = HashMap::new();
         let cur_voices: [Vec<Note>; 4] = [vec![], vec![], vec![], vec![]];
@@ -536,6 +555,8 @@ impl MscxReader {
         let mscx_text_value = String::new();
         let mscx_text_offset_x: Option<f64> = None;
         let mscx_text_offset_y: Option<f64> = None;
+        let mscx_text_position = 0.0;
+        let navigation_position = 0.0;
         let in_figured_bass = false;
         let in_figured_bass_item = false;
         let figured_bass_number = String::new();
@@ -608,6 +629,10 @@ impl MscxReader {
         let open_volta_number: Option<u8> = None;
         // A `<Fermata>` written before the chord or rest it sits over.
         let pending_fermata = false;
+        let in_fermata = false;
+        let fermata_inverted = false;
+        let marcato_down = false;
+        let detached_legato = false;
         // Feature K: Dynamic state
         let in_dynamic_elem = false;
         let pending_dynamic: Option<Dynamic> = None;
@@ -727,6 +752,8 @@ impl MscxReader {
                 mscx_text_value,
                 mscx_text_offset_x,
                 mscx_text_offset_y,
+                mscx_text_position,
+                navigation_position,
                 in_figured_bass,
                 in_figured_bass_item,
                 figured_bass_number,
@@ -833,6 +860,10 @@ impl MscxReader {
                 tuplet_normal_notes,
                 current_tuplet,
                 pending_fermata,
+                in_fermata,
+                fermata_inverted,
+                marcato_down,
+                detached_legato,
             },
             measure: MeasureState {
                 current_staff_id,
@@ -846,6 +877,12 @@ impl MscxReader {
                 pending_next_clefs,
                 cur_tempo,
                 cur_tempo_hidden,
+                tempo_position,
+                tempo_qpm,
+                tempo_symbols,
+                tempo_tail,
+                cur_metronome,
+                cur_tempo_changes,
                 hidden_opening_tempos,
                 cur_voices,
                 cur_channel_switches,

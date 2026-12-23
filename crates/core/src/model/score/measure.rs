@@ -238,6 +238,42 @@ pub enum DynamicDirectionComponent {
     Text(String),
 }
 
+/// A clef written again although it was already in effect.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct RepeatedClef {
+    /// Quarter-note beats from the start of the measure.
+    pub position_beats: f64,
+    pub clef: Clef,
+}
+
+impl RepeatedClef {
+    pub fn new(position_beats: f64, clef: Clef) -> Self {
+        Self {
+            position_beats,
+            clef,
+        }
+    }
+}
+
+/// The `<clef>` sign and line a source wrote.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[non_exhaustive]
+pub struct ClefDisplay {
+    pub sign: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<u8>,
+}
+
+impl ClefDisplay {
+    pub fn new(sign: impl Into<String>, line: Option<u8>) -> Self {
+        Self {
+            sign: sign.into(),
+            line,
+        }
+    }
+}
+
 /// A dynamic at a score-time position within a staff's measure.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TimedDynamicDirection {
@@ -275,10 +311,18 @@ pub struct Measure {
     pub barline_right_style: Option<String>,
     pub key_sig: Option<KeySignature>,
     pub clef: Option<Clef>,
+    /// The sign and line written for [`Measure::clef`] where `Clef` loses them (a percussion
+    /// clef with a line, a TAB clef).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clef_display: Option<ClefDisplay>,
     /// Clef changes inside the bar, in increasing `offset` order, each strictly after the
     /// bar's start and before its end. Notes from an offset on are read in that clef.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mid_clefs: Vec<MidMeasureClef>,
+    /// Clefs the source wrote that repeat the one already in effect, at `offset` beats into the
+    /// bar (0 at its start). They are written back but neither drawn nor otherwise used.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub repeated_clefs: Vec<RepeatedClef>,
     pub tempo: Option<u16>,
     /// Explicitly printed tempo equation; a bare playback `<sound tempo>` leaves this empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -425,7 +469,9 @@ impl Measure {
             barline_right_style: None,
             key_sig: None,
             clef: None,
+            clef_display: None,
             mid_clefs: Vec::new(),
+            repeated_clefs: Vec::new(),
             tempo: None,
             metronome_mark: None,
             tempo_ramp_to: None,
