@@ -6,6 +6,10 @@ use std::collections::HashSet;
 pub(super) struct AttrsState {
     pub(super) current_time: TimeSignature,
     pub(super) current_time_symbol: Option<TimeSymbol>,
+    pub(super) current_time_display: Option<acorde_core::TimeDisplay>,
+    pub(super) pending_time_text: Vec<(String, String)>,
+    pub(super) pending_beats_text: String,
+    pub(super) pending_senza_misura: bool,
     pub(super) pending_time_symbol: Option<String>,
     pub(super) current_time_hidden: bool,
     pub(super) current_key: KeySignature,
@@ -53,6 +57,10 @@ impl Default for AttrsState {
         Self {
             current_time: TimeSignature::default(),
             current_time_symbol: None,
+            current_time_display: None,
+            pending_time_text: Vec::new(),
+            pending_beats_text: String::new(),
+            pending_senza_misura: false,
             pending_time_symbol: None,
             current_time_hidden: false,
             current_key: KeySignature::default(),
@@ -128,6 +136,8 @@ pub(super) struct NoteState {
     pub(super) note_dots: u8,
     pub(super) note_rest: bool,
     pub(super) note_is_measure_rest: bool,
+    pub(super) note_rest_display: bool,
+    pub(super) note_fermata_inverted: bool,
     pub(super) in_unpitched: bool,
     pub(super) note_is_unpitched: bool,
     pub(super) note_instrument_id: Option<String>,
@@ -211,6 +221,8 @@ impl Default for NoteState {
             note_dots: 0,
             note_rest: false,
             note_is_measure_rest: false,
+            note_rest_display: false,
+            note_fermata_inverted: false,
             in_unpitched: false,
             note_is_unpitched: false,
             note_instrument_id: None,
@@ -626,6 +638,8 @@ pub(super) struct CursorState {
     pub(super) measure_ordinal: usize,
     pub(super) current_measure_number: u32,
     pub(super) current_divisions: u32,
+    /// Whether this part has stated `<divisions>`, or one was inferred from a typed note.
+    pub(super) divisions_authored: bool,
     /// `<voice>` is a string in MusicXML; names that are not numbers get synthetic numbers.
     pub(super) named_voices: HashMap<(usize, String), u32>,
     /// The latest note of each (staff, voice), where a wedge stop lands.
@@ -641,6 +655,8 @@ pub(super) struct CursorState {
     pub(super) backup_deficit_ticks: u32,
     /// Furthest cursor position reached in the current measure (notes and `<forward>`).
     pub(super) measure_content_ticks: u32,
+    /// Voice slots of the first staff holding a full-measure rest, which needs no padding.
+    pub(super) measure_rest_slots: Vec<usize>,
     pub(super) voice_cursor_ticks: HashMap<(usize, usize), u32>,
     /// Current-measure occupancy and part-wide slot preference are separate: source voice
     /// numbers may exceed four across a score while each measure still fits four editing slots.
@@ -660,6 +676,7 @@ impl Default for CursorState {
             measure_ordinal: 0usize,
             current_measure_number: 0u32,
             current_divisions: 480u32,
+            divisions_authored: false,
             named_voices: HashMap::new(),
             last_voice_notes: HashMap::new(),
             last_staff_voice: HashMap::new(),
@@ -670,6 +687,7 @@ impl Default for CursorState {
             measure_cursor_ticks: 0u32,
             backup_deficit_ticks: 0u32,
             measure_content_ticks: 0u32,
+            measure_rest_slots: Vec::new(),
             voice_cursor_ticks: HashMap::new(),
             source_voice_slots: HashMap::new(),
             preferred_source_voice_slots: HashMap::new(),

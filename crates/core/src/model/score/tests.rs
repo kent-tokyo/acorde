@@ -2032,6 +2032,7 @@ fn legacy_metronome_json_has_no_written_override() {
         per_minute: 120,
         parentheses: false,
         written: None,
+        position_beats: None,
     };
     let mut json = serde_json::to_value(&original).unwrap();
     json.as_object_mut().unwrap().remove("written");
@@ -2053,6 +2054,7 @@ fn diff_and_patch_preserve_written_metronome_marks() {
             before: "Moderato".into(),
             after: String::new(),
         }),
+        position_beats: None,
     });
     let changes = diff(&a, &b);
     assert!(changes.iter().any(|change| matches!(

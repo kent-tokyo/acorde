@@ -51,7 +51,26 @@ impl MusicXmlReader<'_> {
     }
 
     /// `<note>` closed.
+    /// Without `<divisions>`, the first typed note says how long a duration unit is.
+    fn infer_divisions(&mut self) {
+        if self.cursor.divisions_authored
+            || self.note.note_type.is_empty()
+            || self.note.note_tuplet_actual.is_some()
+        {
+            return;
+        }
+        let beats = parse_duration_type(&self.note.note_type).beats(self.note.note_dots);
+        if let Some(ticks) = self.note.note_duration_ticks {
+            let divisions = f64::from(ticks) / beats;
+            if divisions >= 1.0 && divisions.fract() == 0.0 && divisions <= f64::from(u32::MAX) {
+                self.cursor.current_divisions = divisions as u32;
+                self.cursor.divisions_authored = true;
+            }
+        }
+    }
+
     pub(super) fn end_note(&mut self) -> Result<(), Error> {
+        self.infer_divisions();
         if !self.note.note_is_grace && !self.note.note_chord {
             self.harmony.figured_bass_offset_beats = 0.0;
         }
@@ -474,6 +493,9 @@ impl MusicXmlReader<'_> {
                     );
                     let can_fallback_start = !note.is_rest && !note.is_grace;
                     voice.push(note);
+                    if self.note.note_is_measure_rest && target_staff_index == 0 {
+                        self.cursor.measure_rest_slots.push(voice_index);
+                    }
                     let address = NoteAddr {
                         part: pi,
                         staff: target_staff_index,
@@ -549,6 +571,9 @@ fn build_note(
     };
     let mut note = if state.note_rest {
         let mut n = Note::rest(dur);
+        n.rest_display = state
+            .note_rest_display
+            .then(|| Pitch::new(state.note_step.clone(), state.note_octave));
         n.dot_count = dot_count;
         n
     } else {
@@ -829,6 +854,7 @@ fn apply_note_state(
     note.tremolo_pair = state.pending_tremolo_pair.take();
     if !state.pending_articulations.is_empty() {
         note.articulations = std::mem::take(&mut state.pending_articulations);
+        note.fermata_inverted = state.note_fermata_inverted;
         note.hidden_articulations = std::mem::take(&mut state.pending_hidden_articulations);
     }
     crate::assign_note_verses(note, std::mem::take(&mut lyric.note_lyrics));

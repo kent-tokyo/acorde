@@ -252,8 +252,15 @@ pub(super) fn serialize_note(
         xml.push_str("      </direction>\n");
     }
 
+    let lone = score
+        .parts
+        .get(address.part)
+        .and_then(|part| part.staves.get(address.staff))
+        .and_then(|staff| staff.measures.get(address.measure))
+        .and_then(|measure| measure.voices.get(address.voice))
+        .is_some_and(|voice| voice.len() == 1);
     let (dur_ticks, duration_type, dot_count, is_measure_rest) =
-        serialized_note_timing(note, measure_ticks);
+        serialized_note_timing(note, measure_ticks, lone);
 
     let voice_notes = score
         .parts
@@ -347,10 +354,19 @@ pub(super) fn serialize_note(
         if note.is_cue {
             xml.push_str("        <cue/>\n");
         }
-        if is_measure_rest {
-            xml.push_str("        <rest measure=\"yes\"/>\n");
+        let measure_attribute = if is_measure_rest {
+            " measure=\"yes\""
         } else {
-            xml.push_str("        <rest/>\n");
+            ""
+        };
+        if let Some(display) = &note.rest_display {
+            xml.push_str(&format!(
+                "        <rest{measure_attribute}><display-step>{}</display-step><display-octave>{}</display-octave></rest>\n",
+                display.step.to_char(),
+                display.octave
+            ));
+        } else {
+            xml.push_str(&format!("        <rest{measure_attribute}/>\n"));
         }
         let rest_ticks = if note.is_cue {
             cue_written_ticks(note).max(1)

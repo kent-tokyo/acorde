@@ -224,7 +224,103 @@ pub fn export_svg_pages_pdf(
     for (index, page) in rest.iter().enumerate() {
         document.merge_from(harumi::Document::from_bytes(&convert(index + 1, page)?)?)?;
     }
+    add_outlined_text_layer(&mut document, pages, font_bytes)?;
     document.save_to_bytes().map_err(PdfPagesError::from)
+}
+
+/// A string drawn as font outlines, with its baseline start in page points (origin bottom left).
+struct OutlinedText {
+    text: String,
+    position: [f32; 2],
+    size: f32,
+}
+
+/// Lay invisible text over the outlined titles and lyrics, so the PDF can be searched and copied.
+///
+/// A font Harumi cannot embed leaves the pages as they are.
+fn add_outlined_text_layer(
+    document: &mut harumi::Document,
+    pages: &[SvgPdfPage<'_>],
+    font_bytes: &[u8],
+) -> Result<(), PdfPagesError> {
+    let layers: Vec<_> = pages.iter().map(outlined_text).collect();
+    if layers.iter().all(Vec::is_empty) {
+        return Ok(());
+    }
+    let Ok(font) = document.embed_font(font_bytes) else {
+        return Ok(());
+    };
+    for (number, layer) in (1u32..).zip(layers) {
+        let mut page = document.page(number)?;
+        for item in layer {
+            page.add_invisible_text(&item.text, font, item.position, item.size)?;
+        }
+    }
+    Ok(())
+}
+
+/// Read back the strings `acorde-render-svg` recorded on its outlined text groups. Their place is
+/// the outline's `matrix(sx 0 slant 1 x y)` within any enclosing `translate(x y)` groups.
+fn outlined_text(page: &SvgPdfPage<'_>) -> Vec<OutlinedText> {
+    if !page.svg.contains("data-acorde-outlined-text") {
+        return Vec::new();
+    }
+    let Ok(document) = roxmltree::Document::parse(page.svg) else {
+        return Vec::new();
+    };
+    let numbers = |text: &str| -> Vec<f32> {
+        text.split([' ', ','])
+            .filter_map(|part| part.parse::<f32>().ok())
+            .filter(|value| value.is_finite())
+            .collect()
+    };
+    let view_box = document
+        .root_element()
+        .attribute("viewBox")
+        .map(numbers)
+        .unwrap_or_default();
+    let &[left, top, width, height] = view_box.as_slice() else {
+        return Vec::new();
+    };
+    if width <= 0.0 || height <= 0.0 {
+        return Vec::new();
+    }
+    let [page_width, page_height] = page.page_size_pt;
+    let scale = (page_width / width).min(page_height / height);
+    document
+        .descendants()
+        .filter(|node| node.attribute("data-acorde-outlined-text").is_some())
+        .filter_map(|node| {
+            let text = node.attribute("data-text")?;
+            let size = node.attribute("data-font-size")?.parse::<f32>().ok()?;
+            let path = node.children().find(|child| child.has_tag_name("path"))?;
+            let matrix = numbers(
+                path.attribute("transform")?
+                    .strip_prefix("matrix(")?
+                    .strip_suffix(')')?,
+            );
+            let &[.., mut x, mut y] = matrix.as_slice() else {
+                return None;
+            };
+            for ancestor in node.ancestors() {
+                let Some(transform) = ancestor.attribute("transform") else {
+                    continue;
+                };
+                let offset = numbers(transform.strip_prefix("translate(")?.strip_suffix(')')?);
+                x += offset.first().copied().unwrap_or(0.0);
+                y += offset.get(1).copied().unwrap_or(0.0);
+            }
+            let position = [(x - left) * scale, page_height - (y - top) * scale];
+            // Pages repeat notation that reaches them; keep only what the page shows.
+            let visible = (0.0..=page_width).contains(&position[0])
+                && (0.0..=page_height).contains(&position[1]);
+            (visible && !text.trim().is_empty() && size > 0.0).then(|| OutlinedText {
+                text: text.to_owned(),
+                position,
+                size: size * scale,
+            })
+        })
+        .collect()
 }
 
 /// Assemble one PDF page per page of a validated [`PrintLayoutResult`].
@@ -1051,6 +1147,23 @@ mod tests {
         SvgPdfPage, export_print_layout_pdf, export_score_pdf, export_score_print_pdf,
         export_svg_pages_pdf, normalize_svg_for_harumi,
     };
+
+    #[test]
+    fn outlined_titles_and_lyrics_can_be_searched() {
+        let font = include_bytes!("../tests/fixtures/Tuffy.ttf");
+        let page = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><g transform="translate(10 5)"><g data-acorde-outlined-text="true" data-text="Allegro moderato" data-font-size="12"><title>Allegro moderato</title><path d="M0 0L1 0L1 1Z" transform="matrix(1 0 0 1 20 40)"/></g></g></svg>"#;
+        let bytes = super::export_svg_pages_pdf(
+            &[super::SvgPdfPage {
+                svg: page,
+                page_size_pt: [200.0, 100.0],
+            }],
+            font,
+        )
+        .expect("exports");
+        let pdf = harumi::Document::from_bytes(&bytes).expect("valid PDF");
+        let text = pdf.extract_text(1).expect("text");
+        assert!(text.contains("Allegro moderato"), "{text}");
+    }
 
     #[test]
     fn smufl_text_is_rejected_instead_of_printing_missing_glyphs() {

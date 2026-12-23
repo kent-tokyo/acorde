@@ -4,7 +4,7 @@ use wasm_bindgen::prelude::*;
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-pub(super) const MAX_SCORE_JSON_BYTES: usize = 16 * 1024 * 1024;
+pub(super) const MAX_SCORE_JSON_BYTES: usize = 64 * 1024 * 1024;
 pub(super) const MAX_LAYOUT_JSON_BYTES: usize = 32 * 1024 * 1024;
 pub(super) const MAX_OPTIONS_JSON_BYTES: usize = 64 * 1024;
 #[cfg(feature = "unstable-arrangement")]

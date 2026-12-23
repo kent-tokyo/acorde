@@ -180,6 +180,10 @@ pub struct MetronomeMark {
     /// runs replace the corresponding merged `Measure::tempo_text` on the page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub written: Option<MetronomeText>,
+    /// Quarter-note beats from the start of the bar where the source wrote the mark;
+    /// `None` at the bar's start. Screen and print layout draw it at the start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position_beats: Option<f64>,
 }
 
 impl MetronomeMark {
@@ -191,6 +195,7 @@ impl MetronomeMark {
             per_minute,
             parentheses: false,
             written: None,
+            position_beats: None,
         }
     }
 }
@@ -258,6 +263,16 @@ pub struct Measure {
     /// Common or cut meter glyph selected by the source; `None` prints numerals.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time_symbol: Option<TimeSymbol>,
+    /// The authored time signature where the fields above lose part of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_display: Option<TimeDisplay>,
+    /// The ending that closes here has no downward jog (MusicXML `discontinue`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub volta_discontinue: bool,
+    /// Right barline style [`Barline`] has no variant for, such as `heavy`; kept for interchange
+    /// and used only while `barline_right` is normal or final.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barline_right_style: Option<String>,
     pub key_sig: Option<KeySignature>,
     pub clef: Option<Clef>,
     /// Clef changes inside the bar, in increasing `offset` order, each strictly after the
@@ -299,6 +314,10 @@ pub struct Measure {
     /// "DaCapoAlCoda" | "DalSegno" | "DalSegnoAlFine" | "DalSegnoAlCoda" | "ToCoda"
     #[serde(default)]
     pub navigation: Option<String>,
+    /// Quarter-note beats from the start of the bar where the source wrote the
+    /// navigation mark (a "Fine" or "D.C." at a bar's end); `None` at its start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub navigation_position_beats: Option<f64>,
     /// Expression / performance text ("dolce", "espressivo", "con fuoco", etc.).
     #[serde(default)]
     pub expression_text: Option<String>,
@@ -401,6 +420,9 @@ impl Measure {
             time_sig: None,
             time_sig_hidden: false,
             time_symbol: None,
+            time_display: None,
+            volta_discontinue: false,
+            barline_right_style: None,
             key_sig: None,
             clef: None,
             mid_clefs: Vec::new(),
@@ -417,6 +439,7 @@ impl Measure {
             tempo_text: None,
             rehearsal: None,
             navigation: None,
+            navigation_position_beats: None,
             expression_text: None,
             texts: Vec::new(),
             figured_bass: Vec::new(),

@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+- WASM accepts score JSON up to 64 MiB (16 MiB before), so a 10,000-measure score that
+  loads can also be exported and rendered (#745).
+
+- PDF export of measured pages lays invisible text over outlined titles and lyrics, so they can
+  be searched and copied (#747). Characters the supplied font has no glyph for are not in the
+  text layer.
+
+- MusicXML round trips keep more of the source: the position of a metronome mark, D.C. or
+  D.S. written inside a bar; the line of a pedal release on the downbeat; clef changes where
+  no voice has a note onset; a hidden full-measure rest in a bar longer than four beats; the
+  staff position of a rest (`Note::rest_display`) and inverted fermatas
+  (`Note::fermata_inverted`). Export numbers generated part ids `P1`, `P2`, …, so converting
+  one file twice writes the same bytes. Also kept: authored time signatures
+  (`Measure::time_display`: `3+2`, several beat pairs, senza misura, symbols on any meter),
+  discontinued endings, heavy/tick/short barlines, percussion clefs without a line, and a
+  `<key>` without `<mode>` no longer inherits the previous one. A part without
+  `<divisions>` takes them from its first typed note. `scripts/compare_musicxml_roundtrip.py` counts what
+  survives: 276 of 300 PDMX scores now keep every compared element (238 before), and 125 of the 167 LilyPond MusicXML test files (97 before).
+
 - Faster, with identical output (checked byte for byte on 103 music21 corpus scores):
   analysis score fingerprints (`analyze_score` about 3x), performance MIDI export (about
   3x), `chordify` and phrase cadences (4-7x), `ScoreEngine` edit and undo (about 1.8x),

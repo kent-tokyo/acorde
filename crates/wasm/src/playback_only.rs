@@ -3,7 +3,7 @@
 use acorde_core::{PlaybackOptions, Score};
 use wasm_bindgen::prelude::*;
 
-const MAX_SCORE_JSON_BYTES: usize = 16 * 1024 * 1024;
+const MAX_SCORE_JSON_BYTES: usize = 64 * 1024 * 1024;
 const MAX_OPTIONS_JSON_BYTES: usize = 64 * 1024;
 
 fn js_err(message: impl std::fmt::Display) -> JsValue {

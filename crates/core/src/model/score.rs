@@ -4,7 +4,7 @@ use super::{
         AccidentalDisplay, Articulation, Barline, BeamState, ChordDefinition, ChordSymbol, Clef,
         CrossStaff, Dynamic, FiguredBassFigure, FiguredBassGroup, GuitarTechnique, HairpinKind,
         KeySignature, Lyric, NoteHead, OttavaKind, StyledText, TabPosition, TablatureConfig,
-        TimeSignature, TimeSymbol, TupletBoundary, TupletInfo, VerseLyric,
+        TimeDisplay, TimeSignature, TimeSymbol, TupletBoundary, TupletInfo, VerseLyric,
     },
     pitch::Pitch,
 };

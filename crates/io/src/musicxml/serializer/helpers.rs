@@ -21,29 +21,67 @@ pub(super) fn push_due_mid_clefs<'a>(
     }
 }
 
-/// Remove from `pending` the mid-bar clefs this voice can carry — those at or before the start
-/// of its last note — so each is written once, in the first voice reaching it.
+/// Remove from `pending` the mid-bar clefs this voice can carry — those falling exactly on one of
+/// its note onsets — so each is written once, in the first voice reaching it.
 pub(super) fn take_hostable_mid_clefs<'a>(
     pending: &mut Vec<&'a acorde_core::MidMeasureClef>,
     voice: &[Note],
     measure_ticks: u32,
 ) -> Vec<&'a acorde_core::MidMeasureClef> {
-    let last_start = voice.iter().rev().skip(1).fold(0u32, |ticks, note| {
-        ticks.saturating_add(serialized_note_timing(note, measure_ticks).0)
-    });
-    let (hosted, rest): (Vec<_>, Vec<_>) = pending.drain(..).partition(|change| {
-        change
-            .offset
-            .beats()
-            .is_some_and(|beats| (beats * f64::from(DIVISIONS)).round() <= f64::from(last_start))
-    });
+    let onsets: Vec<u32> = voice
+        .iter()
+        .scan(0u32, |ticks, note| {
+            let onset = *ticks;
+            *ticks = ticks
+                .saturating_add(serialized_note_timing(note, measure_ticks, voice.len() == 1).0);
+            Some(onset)
+        })
+        .collect();
+    let (hosted, rest): (Vec<_>, Vec<_>) = pending
+        .drain(..)
+        .partition(|change| mid_clef_tick(change).is_some_and(|tick| onsets.contains(&tick)));
     *pending = rest;
     hosted
 }
 
+fn mid_clef_tick(change: &acorde_core::MidMeasureClef) -> Option<u32> {
+    change
+        .offset
+        .beats()
+        .map(|beats| (beats * f64::from(DIVISIONS)).round() as u32)
+}
+
+/// Write the clef changes no voice has an onset for, moving the measure cursor to each one.
+pub(super) fn push_unhosted_mid_clefs(
+    xml: &mut String,
+    pending: &mut Vec<&acorde_core::MidMeasureClef>,
+    cursor_ticks: &mut u32,
+    staff_number: usize,
+) {
+    for change in pending.drain(..) {
+        let Some(tick) = mid_clef_tick(change) else {
+            continue;
+        };
+        let (element, duration) = if tick < *cursor_ticks {
+            ("backup", *cursor_ticks - tick)
+        } else {
+            ("forward", tick - *cursor_ticks)
+        };
+        if duration > 0 {
+            xml.push_str(&format!(
+                "      <{element}>\n        <duration>{duration}</duration>\n      </{element}>\n"
+            ));
+        }
+        *cursor_ticks = tick;
+        xml.push_str("      <attributes>\n");
+        xml.push_str(&musicxml_clef(Some(staff_number), &change.clef));
+        xml.push_str("      </attributes>\n");
+    }
+}
+
 pub(super) fn serialized_voice_ticks(voice: &[Note], measure_ticks: u32) -> u32 {
     voice.iter().fold(0u32, |ticks, note| {
-        ticks.saturating_add(serialized_note_timing(note, measure_ticks).0)
+        ticks.saturating_add(serialized_note_timing(note, measure_ticks, voice.len() == 1).0)
     })
 }
 
@@ -72,13 +110,20 @@ pub(super) fn musicxml_staff_voice_number(
 pub(super) fn serialized_note_timing(
     note: &Note,
     measure_ticks: u32,
+    lone: bool,
 ) -> (u32, &'static str, u8, bool) {
     let ticks = serialized_note_ticks(note);
-    if note.is_rest
+    let whole_rest = note.is_rest
         && matches!(note.duration, Duration::Whole)
         && note.dot_count == 0
         // A whole-based tuplet rest (e.g. a 4:3 hidden gap of three beats) keeps its own length.
-        && note.tuplet.is_none()
+        && note.tuplet.is_none();
+    // A whole rest alone in a longer bar is a full-measure rest: shorter ones are padded to fill
+    // the bar when read, so they are never alone.
+    if whole_rest && lone && ticks < measure_ticks {
+        return (measure_ticks, "whole", 0, true);
+    }
+    if whole_rest
         && ticks != measure_ticks
         // A whole rest longer than its bar can only be a full-measure rest, even
         // when no single note value has the bar's length (7/8, say).
@@ -201,6 +246,8 @@ pub(super) fn paired_timed_pedal(
         .iter()
         .enumerate()
         .filter(|(_, event)| event.number == number && event.down == down && event.hide_sign)
+        // A release on the downbeat ends the previous bar's line.
+        .filter(|(_, event)| down || event.position_beats > 1e-9)
         .map(|(index, event)| (index, event.position_beats))
         .collect();
     let mut endpoints: Vec<_> = score
@@ -696,7 +743,11 @@ pub(super) fn serialize_visible_notations(
             xml.push_str("          </ornaments>\n");
         }
         if fermata {
-            xml.push_str("          <fermata/>\n");
+            xml.push_str(if note.fermata_inverted {
+                "          <fermata type=\"inverted\"/>\n"
+            } else {
+                "          <fermata/>\n"
+            });
         }
     }
     if note.pitch_arpeggiated(0) {
@@ -899,6 +950,39 @@ pub(super) fn musicxml_harmony_kind(kind: &str) -> String {
 
 /// MusicXML part ids are `xs:ID` (an XML name). Generated UUID ids can start with a digit, so
 /// those get a letter prefix; ids that are already valid names are written unchanged.
+/// The XML id of each part. A part without a source id has a random UUID, which
+/// would change the file on every read; such parts are numbered `P1`, `P2`, ….
+pub(super) fn musicxml_part_ids(parts: &[acorde_core::Part]) -> Vec<String> {
+    let is_uuid = |id: &str| {
+        id.len() == 36
+            && id.char_indices().all(|(index, c)| match index {
+                8 | 13 | 18 | 23 => c == '-',
+                _ => c.is_ascii_hexdigit(),
+            })
+    };
+    let kept: std::collections::HashSet<String> = parts
+        .iter()
+        .filter(|part| !is_uuid(&part.id))
+        .map(|part| musicxml_part_id(&part.id))
+        .collect();
+    let mut next = 0;
+    parts
+        .iter()
+        .map(|part| {
+            if !is_uuid(&part.id) {
+                return musicxml_part_id(&part.id);
+            }
+            loop {
+                next += 1;
+                let id = format!("P{next}");
+                if !kept.contains(&id) {
+                    break id;
+                }
+            }
+        })
+        .collect()
+}
+
 pub(super) fn musicxml_part_id(id: &str) -> String {
     let mut chars = id.chars();
     let valid = chars
@@ -984,6 +1068,14 @@ pub(super) fn push_tempo_direction(
             TextStyle::Generic,
             text,
         )));
+    } else if let Some(beats) = measure
+        .and_then(|measure| measure.metronome_mark.as_ref())
+        .and_then(|mark| mark.position_beats)
+    {
+        xml.push_str(&format!(
+            "        <offset>{}</offset>\n",
+            (beats * f64::from(DIVISIONS)).round() as i64
+        ));
     }
     if let Some(bpm) = bpm {
         // The source decimal (46.7) while it still matches the bar's rounded tempo.
@@ -1355,10 +1447,16 @@ pub(super) fn musicxml_clef(number: Option<usize>, clef: &acorde_core::Clef) -> 
         None => "        <clef>\n".to_string(),
     };
     xml.push_str(&format!(
-        "          <sign>{}</sign>\n          <line>{}</line>\n",
-        clef.to_musicxml_sign(),
-        clef.musicxml_line()
+        "          <sign>{}</sign>\n",
+        clef.to_musicxml_sign()
     ));
+    // A percussion clef has no line to sit on.
+    if !matches!(clef, acorde_core::Clef::Percussion) {
+        xml.push_str(&format!(
+            "          <line>{}</line>\n",
+            clef.musicxml_line()
+        ));
+    }
     if clef.octave_change() != 0 {
         xml.push_str(&format!(
             "          <clef-octave-change>{}</clef-octave-change>\n",
@@ -1412,4 +1510,31 @@ pub(super) fn write_arpeggiate(xml: &mut String, note: &Note) {
         .arpeggio_number
         .map_or_else(String::new, |n| format!(" number=\"{n}\""));
     xml.push_str(&format!("          <arpeggiate{direction}{number}/>\n"));
+}
+
+/// Write an authored `<time>` the meter fields cannot express.
+pub(super) fn push_time_display(
+    xml: &mut String,
+    display: &acorde_core::TimeDisplay,
+    hidden: &str,
+) {
+    let symbol = display
+        .symbol
+        .as_deref()
+        .map_or_else(String::new, |symbol| {
+            format!(" symbol=\"{}\"", escape_xml(symbol))
+        });
+    xml.push_str(&format!("        <time{symbol}{hidden}>\n"));
+    if display.senza_misura {
+        xml.push_str("          <senza-misura/>\n");
+    } else {
+        for (beats, beat_type) in &display.parts {
+            xml.push_str(&format!(
+                "          <beats>{}</beats>\n          <beat-type>{}</beat-type>\n",
+                escape_xml(beats),
+                escape_xml(beat_type)
+            ));
+        }
+    }
+    xml.push_str("        </time>\n");
 }
