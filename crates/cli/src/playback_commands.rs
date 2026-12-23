@@ -297,6 +297,42 @@ pub(super) fn cmd_performer_edition(
     write_score(&edition.score, output)
 }
 
+pub(super) fn cmd_accordion_edition(
+    input: &Path,
+    request: &Path,
+    output: &Path,
+) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let config =
+        std::fs::read(request).map_err(|e| format!("cannot read {}: {e}", request.display()))?;
+    let options = serde_json::from_slice(&config)
+        .map_err(|e| format!("invalid accordion edition request: {e}"))?;
+    let result = acorde_core::arrange_accordion_edition(&score, &options);
+    let Some(edition) = result.score else {
+        return Err(result
+            .diagnostics
+            .iter()
+            .map(|d| {
+                let location = d
+                    .measure_index
+                    .map(|m| format!(" at measure {}", m.saturating_add(1)))
+                    .unwrap_or_default();
+                format!("{}{location}: {}", d.code, d.message)
+            })
+            .collect::<Vec<_>>()
+            .join("; "));
+    };
+    if let Some(bellows) = result.bellows {
+        for measure in bellows.overlong_measures {
+            eprintln!(
+                "warning: no bellows reversal fits at measure {}",
+                measure.saturating_add(1)
+            );
+        }
+    }
+    write_score(&edition, output)
+}
+
 pub(super) fn cmd_extract(input: &Path, output: &Path, part_index: usize) -> Result<(), String> {
     let score = parse_score(input)?;
     let extracted = score.extract_part(part_index).ok_or_else(|| {

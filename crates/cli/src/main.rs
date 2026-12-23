@@ -470,6 +470,11 @@ fn run(cli: &Cli) -> Result<(), String> {
             request,
             output,
         } => cmd_performer_edition(input, request, output),
+        Commands::AccordionEdition {
+            input,
+            request,
+            output,
+        } => cmd_accordion_edition(input, request, output),
         Commands::Extract {
             input,
             output,

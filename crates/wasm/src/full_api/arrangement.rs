@@ -761,6 +761,22 @@ pub fn standard_bass_double_chord_candidates(
 }
 
 #[cfg(feature = "unstable-arrangement")]
+/// A standard-bass accordion edition of a melody with button notation, fingering, register
+/// and bellows marks. Results are proposals that need performer review.
+#[wasm_bindgen]
+pub fn arrange_accordion_edition(score_json: &str, options_json: &str) -> Result<String, JsValue> {
+    let score = score_from_json(score_json)?;
+    let options: acorde_core::AccordionEditionOptions = parse_json(
+        options_json,
+        "accordion edition options",
+        MAX_OPTIONS_JSON_BYTES,
+    )?;
+    let result = acorde_core::arrange_accordion_edition(&score, &options);
+    serde_json::to_string(&result)
+        .map_err(|error| js_err(format!("accordion edition serialization failed: {error}")))
+}
+
+#[cfg(feature = "unstable-arrangement")]
 /// Compose typed accompaniment, explicit harmony and melodic-voice layers.
 #[wasm_bindgen]
 pub fn arrange_with_layers(score_json: &str, options_json: &str) -> Result<String, JsValue> {

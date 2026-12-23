@@ -15,6 +15,10 @@ pub use model::accordion_dynamics::{
     arrange_sections_with_dynamics,
 };
 #[cfg(feature = "unstable-arrangement")]
+pub use model::accordion_edition::{
+    AccordionEditionOptions, AccordionEditionResult, arrange_accordion_edition,
+};
+#[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_register::{
     AccordionRegisterName, accordion_register, accordion_register_name, apply_accordion_registers,
 };

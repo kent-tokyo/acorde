@@ -1032,6 +1032,58 @@ fn cli_runs_each_analysis_report_with_its_options() {
 }
 
 #[test]
+fn cli_arranges_an_accordion_edition() {
+    let directory =
+        std::env::temp_dir().join(format!("acorde-cli-accordion-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let source = directory.join("melody.musicxml");
+    let mut melody = acorde_core::Score::new("melody", 120, 4, 4, 0, 4);
+    for measure in &mut melody.parts[0].staves[0].measures {
+        measure.voices[0] = vec![acorde_core::Note::new(
+            acorde_core::Pitch::new(acorde_core::Step::E, 5),
+            acorde_core::Duration::Whole,
+        )];
+    }
+    std::fs::write(&source, acorde_io::serialize_musicxml(&melody).unwrap()).unwrap();
+    let request = directory.join("request.json");
+    std::fs::write(
+        &request,
+        r#"{"pattern":"alternating-bass","bass_buttons":72,"register":"master",
+            "selection":{"bass_mode":"standard-bass","chords":[
+              {"measure_index":0,"offset_beats":0,"chord":{"root":"C","kind":"major"}}]}}"#,
+    )
+    .unwrap();
+    let output = directory.join("edition.musicxml");
+    let args = [
+        "accordion-edition",
+        source.to_str().unwrap(),
+        request.to_str().unwrap(),
+        output.to_str().unwrap(),
+    ];
+    invoke(&args).unwrap();
+    let edition = parse_score(&output).unwrap();
+    assert_eq!(edition.parts[0].staves.len(), 2);
+    std::fs::write(&request, "{").unwrap();
+    assert!(
+        invoke(&args)
+            .unwrap_err()
+            .contains("invalid accordion edition request")
+    );
+    std::fs::write(
+        &request,
+        r#"{"pattern":"alternating-bass","bass_buttons":100,
+            "selection":{"bass_mode":"standard-bass","chords":[]}}"#,
+    )
+    .unwrap();
+    assert!(
+        invoke(&args)
+            .unwrap_err()
+            .contains("unknown-instrument-size")
+    );
+    std::fs::remove_dir_all(&directory).ok();
+}
+
+#[test]
 fn cli_engraves_rhythm_and_arranges_performer_editions() {
     let directory =
         std::env::temp_dir().join(format!("acorde-cli-editions-{}", std::process::id()));
