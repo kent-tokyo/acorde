@@ -11,9 +11,10 @@ use super::{
         StradellaFingeringSystem, annotate_stradella_notation, apply_stradella_fingering,
         propose_stradella_fingering, stradella_profile,
     },
-    arrange::GuidedArrangeDiagnostic,
+    arrange::{GuidedArrangeDiagnostic, accordion_pitch_class},
     arrange_presets::AccordionPresetSelection,
     score::Score,
+    standard_bass_button_layout::LocatedStandardBassProfile,
     standard_bass_patterns::{
         ProfiledAccompanimentAction, ProfiledAccompanimentAttack, ProfiledAccompanimentOptions,
         arrange_profiled_accompaniment,
@@ -28,7 +29,8 @@ pub struct AccordionEditionOptions {
     pub selection: AccordionPresetSelection,
     /// Bass button count of the instrument (see `STRADELLA_SIZES`).
     pub bass_buttons: u16,
-    /// Allow chord buttons to leave out chord tones, such as the fifth of a seventh chord.
+    /// Allow buttons to leave out chord tones other than the fifth, such as the ninth.
+    /// Leaving out the fifth is always allowed: the seventh and diminished buttons do.
     #[serde(default)]
     pub allow_chord_omissions: bool,
     #[serde(default)]
@@ -42,6 +44,19 @@ pub struct AccordionEditionOptions {
     pub bellows: BellowsProposalOptions,
 }
 
+/// A chord that is not simply its own root's buttons, so a host can tell the player.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AccordionVoicingNote {
+    pub measure_index: usize,
+    pub chord: String,
+    pub bass_button_id: String,
+    pub chord_button_id: String,
+    /// Chord tones (0 = C) that neither button sounds.
+    pub omitted_pitch_classes: Vec<u8>,
+    /// Root of the chord (0 = C).
+    pub root_pitch_class: u8,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AccordionEditionResult {
     /// None on failure: no partial edition is returned.
@@ -51,6 +66,8 @@ pub struct AccordionEditionResult {
     /// The finger (2 to 5) for each entry of `actions`.
     pub fingering: Vec<u8>,
     pub bellows: Option<BellowsProposal>,
+    /// Chords played from another root's button or with tones left out.
+    pub voicings: Vec<AccordionVoicingNote>,
     pub diagnostics: Vec<GuidedArrangeDiagnostic>,
     pub requires_performer_review: bool,
 }
@@ -62,6 +79,7 @@ fn failed(diagnostics: Vec<GuidedArrangeDiagnostic>) -> AccordionEditionResult {
         attacks: vec![],
         fingering: vec![],
         bellows: None,
+        voicings: vec![],
         diagnostics,
         requires_performer_review: true,
     }
@@ -73,6 +91,68 @@ fn issue(code: &str, message: String) -> AccordionEditionResult {
         message,
         measure_index: None,
     }])
+}
+
+fn loses_more_than_the_fifth(voicing: &AccordionVoicingNote) -> bool {
+    voicing
+        .omitted_pitch_classes
+        .iter()
+        .any(|pc| !matches!((pc + 12 - voicing.root_pitch_class) % 12, 6..=8))
+}
+
+/// One entry for each chord change that needs another root's button or leaves tones out.
+fn voicing_notes(
+    score: &Score,
+    actions: &[ProfiledAccompanimentAction],
+    instrument: &LocatedStandardBassProfile,
+) -> Result<Vec<AccordionVoicingNote>, String> {
+    let mut notes: Vec<AccordionVoicingNote> = Vec::new();
+    let mut chord = None;
+    for action in actions {
+        let a = &action.target;
+        // The chord in force is written on the latest accompaniment note or rest.
+        let voice = score
+            .parts
+            .get(a.part)
+            .and_then(|p| p.staves.get(a.staff))
+            .and_then(|s| s.measures.get(a.measure))
+            .and_then(|m| m.voices.get(a.voice))
+            .ok_or("an action does not address a voice")?;
+        if let Some(symbol) = voice
+            .iter()
+            .take(a.note + 1)
+            .rev()
+            .find_map(|n| n.chord_symbol.as_ref())
+        {
+            chord = Some(symbol);
+        }
+        let symbol = chord.ok_or("an action has no chord")?;
+        let root = accordion_pitch_class(&symbol.root).ok_or("unsupported chord root")?;
+        let column = instrument
+            .locations
+            .iter()
+            .find(|l| l.id == action.candidate.chord_button_id)
+            .ok_or("an action uses an unknown button")?
+            .column;
+        let own_button = (i32::from(column) * 7).rem_euclid(12) == i32::from(root);
+        if own_button && action.candidate.omitted_pitch_classes.is_empty() {
+            continue;
+        }
+        let note = AccordionVoicingNote {
+            measure_index: a.measure,
+            chord: symbol.display_text(),
+            bass_button_id: action.candidate.bass_button_id.clone(),
+            chord_button_id: action.candidate.chord_button_id.clone(),
+            omitted_pitch_classes: action.candidate.omitted_pitch_classes.clone(),
+            root_pitch_class: root,
+        };
+        if notes.last().is_none_or(|last| {
+            (&last.chord, &last.chord_button_id) != (&note.chord, &note.chord_button_id)
+        }) {
+            notes.push(note);
+        }
+    }
+    Ok(notes)
 }
 
 /// Arrange a monophonic melody with explicit chords into a marked standard-bass edition.
@@ -91,7 +171,7 @@ pub fn arrange_accordion_edition(
             pattern: options.pattern.clone(),
             selection: options.selection.clone(),
             profile: instrument.profile.clone(),
-            allow_chord_omissions: options.allow_chord_omissions,
+            allow_chord_omissions: true,
             allow_chord_additions: options.allow_chord_additions,
             transition_policy: None,
         },
@@ -100,6 +180,23 @@ pub fn arrange_accordion_edition(
         return failed(accompaniment.diagnostics);
     };
     let actions = accompaniment.actions;
+    let voicings = match voicing_notes(&output, &actions, &instrument) {
+        Ok(voicings) => voicings,
+        Err(error) => return issue("voicing-failed", error),
+    };
+    if !options.allow_chord_omissions
+        && let Some(lost) = voicings.iter().find(|v| loses_more_than_the_fifth(v))
+    {
+        return failed(vec![GuidedArrangeDiagnostic {
+            code: "chord-tones-omitted".into(),
+            message: format!(
+                "{} cannot be played without leaving out more than the fifth; \
+                 set allow_chord_omissions",
+                lost.chord
+            ),
+            measure_index: Some(lost.measure_index),
+        }]);
+    }
     let fingering = match propose_stradella_fingering(&actions, &instrument, options.fingering) {
         Ok(fingering) => fingering,
         Err(error) => return issue("fingering-failed", error),
@@ -141,6 +238,7 @@ pub fn arrange_accordion_edition(
         attacks: accompaniment.attacks,
         fingering,
         bellows: Some(bellows),
+        voicings,
         diagnostics: vec![],
         requires_performer_review: true,
     }

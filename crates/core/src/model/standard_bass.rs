@@ -119,6 +119,15 @@ pub fn standard_bass_request_for_chord(
         "dominant" => &[0, 4, 7, 10],
         "major-seventh" => &[0, 4, 7, 11],
         "minor-seventh" => &[0, 3, 7, 10],
+        "half-diminished" => &[0, 3, 6, 10],
+        "diminished-seventh" => &[0, 3, 6, 9],
+        "major-sixth" => &[0, 4, 7, 9],
+        "minor-sixth" => &[0, 3, 7, 9],
+        "major-add9" => &[0, 4, 7, 2],
+        "minor-add9" => &[0, 3, 7, 2],
+        "dominant-ninth" => &[0, 4, 7, 10, 2],
+        "major-ninth" => &[0, 4, 7, 11, 2],
+        "minor-ninth" => &[0, 3, 7, 10, 2],
         _ => return Err("unsupported chord kind for this candidate search".into()),
     };
     let pitch_classes = intervals
