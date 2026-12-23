@@ -252,9 +252,14 @@ pub(super) enum Commands {
         /// Rank tied key candidates by a duration-weighted tonal profile
         #[arg(long, conflicts_with = "aarden_essen_keys")]
         rank_tied_keys: bool,
-        /// Rank all major/minor key candidates by the Aarden-Essen tonal profile
+        /// List every major/minor key ranked by the Aarden-Essen tonal profile
+        /// (the default lists the best three of that ranking)
         #[arg(long)]
         aarden_essen_keys: bool,
+        /// List the keys whose scale covers the most sounding duration
+        /// (the default before 3.5)
+        #[arg(long, conflicts_with_all = ["rank_tied_keys", "aarden_essen_keys"])]
+        coverage_keys: bool,
     },
     /// Infer chords from notes sounding together across parts and voices as JSON
     AnalyzeVertical {

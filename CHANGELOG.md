@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- CLI `analyze`, `analyze-selection` summaries and the MCP `analyze_score`
+  summary now list the best three keys of the Aarden-Essen tonal profile. On
+  64 When-in-Rome scores the first key matches the annotated opening key in 62,
+  up from 44 with diatonic coverage (music21: 60). `analyze --coverage-keys`
+  keeps the old list. Library functions are unchanged.
+
 - WASM builds are optimized for speed (`wasm-opt -O3` instead of `-Oz`). Over
   24 print inputs in Node, measured print peaked at a median 143 MiB instead of
   240 MiB and was faster, with identical pages. The download grows by under 1%
