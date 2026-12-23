@@ -229,8 +229,9 @@ jobs:
           # about 11 KB. main measured 11,903,913 after PR #738; accordion
           # registrations and bellows marks (PR #739) measure 11,955,385
           # (+51,472). wasm-opt moved from -Oz to -O3: about 40% less peak
-          # memory and faster printing for +12% raw bytes, under 1% gzipped.
-          test "$size" -le 13600000
+          # memory and faster printing for +12% raw bytes, under 1% gzipped
+          # (measured 12,205,392 in CI).
+          test "$size" -le 12350000
 
       - name: Check WASM artifact budget
         shell: bash
@@ -386,8 +387,9 @@ jobs:
           # docs/arrangement-stage7-wasm-size.json.
           # Provisional combined bound: 8,706,630 measured arrangement bytes
           # plus 139,848 measured print increment, with 53,522 bytes of margin.
-          # -O3 instead of -Oz adds about 14% raw, under 1% gzipped.
-          test "$size" -le 9700000
+          # -O3 instead of -Oz adds raw bytes, under 1% gzipped; CI measured
+          # 8,136,679, so the earlier bound still holds.
+          test "$size" -le 8900000
 
   browser:
     # One job builds once and runs the wasm-bindgen browser tests for all three

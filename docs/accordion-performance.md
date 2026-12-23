@@ -1,0 +1,50 @@
+# Accordion performance marks
+
+These `unstable-arrangement` helpers add the information a player reads or hears to an
+accordion score. They are Rust APIs. Every result is a proposal: instruments and schools
+differ, so a performer should review it.
+
+## Stradella layouts
+
+`stradella_profile(buttons)` builds the usual left-hand layout for 8, 12, 24, 32, 48, 60,
+72, 80, 96 or 120 bass buttons. It returns the `LocatedStandardBassProfile` that the
+standard-bass screening and accompaniment APIs already accept. Button IDs are
+`<row>:<column>`, such as `bass:C`, `counter:C`, `major:C`, `minor:C`, `seventh:C` and
+`dim:C`, and a button position is its column on the line of fifths.
+
+Bass buttons sound in C2–B2 and chord buttons in C3–B3. The seventh and diminished chord
+buttons sound three notes, without the fifth. The reach between a bass and a chord button
+defaults to five columns. Instruments with the same button count can differ, so use
+`build_stradella_profile(first_column, columns, rows)` to describe yours.
+
+## Button notation and fingering
+
+For the actions returned by `arrange_profiled_accompaniment`:
+
+- `annotate_stradella_notation` writes `M`, `m`, `7` or `d` on the first chord button and
+  on each change, and a tenuto on counter-bass notes.
+- `propose_stradella_fingering` gives each action a finger from 2 to 5, and
+  `apply_stradella_fingering` writes them. `FourThree` uses the ring finger on the bass
+  and the middle finger on the major chord; `ThreeTwo` uses the middle and index fingers.
+
+With `FourThree` the usual figures are `4 3` for bass and major chord, `4 3 2 3` for an
+alternating bass with a major chord and `4 2 3 2` with other chords. The order is the
+written order, not the repeated playback order.
+
+## Bellows
+
+`propose_bellows_marks(score, part, options)` estimates air use from duration, dynamic and
+the number of reeds in the written register. A stroke lasts eight seconds at mezzo-forte
+with one reed by default. It reverses at a rest, barline or slur end where it can, never
+inside a slur or tie, and reports bars where no reversal fits. It reads repeats and endings
+once. `apply_bellows_proposal` writes the marks on the first staff of the part.
+
+## Registers
+
+`accordion_register(name, beat)` and `accordion_register_name(mark)` convert between the
+twelve common switch names and the written register symbol. `Musette` is three 8' reeds and
+`ImitationMusette` is two 8' reeds with the 4' reed.
+
+`apply_accordion_registers(score, events)` is opt-in. It adds the 16' and 4' octaves to the
+playback events of a staff with register marks and detunes extra 8' reeds by 12 cents.
+Events on staves without marks do not change.

@@ -5,9 +5,18 @@
 pub mod model;
 
 #[cfg(feature = "unstable-arrangement")]
+pub use model::accordion_bellows::{
+    BellowsPlacement, BellowsProposal, BellowsProposalOptions, apply_bellows_proposal,
+    propose_bellows_marks,
+};
+#[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_dynamics::{
     AccordionDynamicSchedule, AccordionDynamicSection, DynamicSectionedAccordionResult,
     arrange_sections_with_dynamics,
+};
+#[cfg(feature = "unstable-arrangement")]
+pub use model::accordion_register::{
+    AccordionRegisterName, accordion_register, accordion_register_name, apply_accordion_registers,
 };
 #[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_response::{
@@ -20,6 +29,12 @@ pub use model::accordion_sections::{
     MelodicSectionedAccordionResult, SectionedAccordionOptions, SectionedAccordionResult,
     arrange_sections_with_melodic_voices, arrange_with_sections,
     arrange_with_sections_readable_standard_bass,
+};
+#[cfg(feature = "unstable-arrangement")]
+pub use model::accordion_stradella::{
+    STRADELLA_SIZES, StradellaFingeringSystem, annotate_stradella_notation,
+    apply_stradella_fingering, build_stradella_profile, propose_stradella_fingering,
+    stradella_column_name, stradella_profile,
 };
 #[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_voicing::{

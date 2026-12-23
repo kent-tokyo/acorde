@@ -13,6 +13,11 @@
   240 MiB and was faster, with identical pages. The download grows by under 1%
   gzipped (12-19% raw).
 
+- Accordion (`unstable-arrangement`): built-in Stradella layouts for 8 to 120 bass
+  buttons (`stradella_profile`), conventional `M` / `m` / `7` / `d` and counter-bass
+  notation, left-hand fingering proposals, bellows-reversal proposals and named treble
+  registers with opt-in playback. See `docs/accordion-performance.md`.
+
 - Fix: a short bar holding only a full-measure rest keeps its length through
   MusicXML import and export. In a 4/4 pickup-completion bar of three beats the
   rest stretched to a whole bar and shifted everything after it.

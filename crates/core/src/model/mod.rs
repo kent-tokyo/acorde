@@ -1,9 +1,15 @@
 #[cfg(feature = "unstable-arrangement")]
+pub mod accordion_bellows;
+#[cfg(feature = "unstable-arrangement")]
 pub mod accordion_dynamics;
+#[cfg(feature = "unstable-arrangement")]
+pub mod accordion_register;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_response;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_sections;
+#[cfg(feature = "unstable-arrangement")]
+pub mod accordion_stradella;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_voicing;
 #[cfg(feature = "unstable-arrangement")]
