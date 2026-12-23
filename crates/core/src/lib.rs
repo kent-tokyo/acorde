@@ -16,7 +16,7 @@ pub use model::accordion_dynamics::{
 };
 #[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_edition::{
-    AccordionEditionOptions, AccordionEditionResult, AccordionVoicingNote,
+    AccordionChordSource, AccordionEditionOptions, AccordionEditionResult, AccordionVoicingNote,
     arrange_accordion_edition,
 };
 #[cfg(feature = "unstable-arrangement")]

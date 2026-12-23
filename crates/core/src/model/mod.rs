@@ -9,6 +9,8 @@ pub mod accordion_register;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_response;
 #[cfg(feature = "unstable-arrangement")]
+mod accordion_right_hand;
+#[cfg(feature = "unstable-arrangement")]
 pub mod accordion_sections;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_stradella;

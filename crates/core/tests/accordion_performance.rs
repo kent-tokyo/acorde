@@ -240,6 +240,8 @@ fn one_call_edition_marks_both_hands() {
         fingering: Default::default(),
         register: Some(AccordionRegisterName::Master),
         bellows: Default::default(),
+        right_hand_chords: false,
+        right_hand_fingering: false,
     };
     let source = melody(8);
     let result = arrange_accordion_edition(&source, &options);
@@ -286,6 +288,8 @@ fn edition(root: &str, kind: &str, bass: Option<&str>) -> AccordionEditionResult
             fingering: Default::default(),
             register: None,
             bellows: Default::default(),
+            right_hand_chords: false,
+            right_hand_fingering: false,
         },
     )
 }
@@ -348,4 +352,31 @@ fn richer_chords_are_combined_and_reported() {
         assert_eq!(result.voicings.len(), 1, "{kind}");
     }
     assert!(edition("C", "augmented", None).score.is_none());
+}
+
+#[test]
+fn chords_can_come_from_the_score_and_the_right_hand_can_be_filled() {
+    let mut score = melody(2);
+    score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol = Some(chord("C", "major"));
+    let options: AccordionEditionOptions = serde_json::from_value(serde_json::json!({
+        "pattern": "bass-pulse",
+        "bass_buttons": 120,
+        "selection": {"chords": [], "bass_mode": "standard-bass"},
+        "right_hand_chords": true,
+        "right_hand_fingering": true
+    }))
+    .unwrap();
+    let result = arrange_accordion_edition(&score, &options);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    assert_eq!(result.chord_source, Some(AccordionChordSource::Written));
+    let voice = &result.score.unwrap().parts[0].staves[0].measures[0].voices[0];
+    assert!(voice.iter().all(|note| note.fingering.is_some()));
+
+    let proposed = arrange_accordion_edition(&melody(2), &options);
+    assert!(
+        proposed.diagnostics.is_empty(),
+        "{:?}",
+        proposed.diagnostics
+    );
+    assert_eq!(proposed.chord_source, Some(AccordionChordSource::Proposed));
 }

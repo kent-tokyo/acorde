@@ -7,12 +7,17 @@ use super::{
         BellowsProposal, BellowsProposalOptions, apply_bellows_proposal, propose_bellows_marks,
     },
     accordion_register::{AccordionRegisterName, accordion_register},
+    accordion_right_hand::{fill_right_hand_chords, write_right_hand_fingering},
     accordion_stradella::{
         StradellaFingeringSystem, annotate_stradella_notation, apply_stradella_fingering,
         propose_stradella_fingering, stradella_profile,
     },
-    arrange::{GuidedArrangeDiagnostic, accordion_pitch_class},
+    arrange::{
+        AccordionBassMode, GuidedArrangeDiagnostic, PositionedAccordionChord, accordion_pitch_class,
+    },
     arrange_presets::AccordionPresetSelection,
+    chord_plan::{ChordPlanExtractionMode, ChordPlanExtractionOptions, extract_chord_plan},
+    chord_proposals::{ChordProposalRequest, suggest_chord_plans},
     score::Score,
     standard_bass_button_layout::LocatedStandardBassProfile,
     standard_bass_patterns::{
@@ -25,7 +30,8 @@ use super::{
 pub struct AccordionEditionOptions {
     /// A pattern id from `profiled_accompaniment_capabilities`, such as `alternating-bass`.
     pub pattern: String,
-    /// Positioned chords; `bass_mode` must be `standard-bass`.
+    /// Positioned chords; `bass_mode` must be `standard-bass`. With no chords, the melody's
+    /// written chord symbols are used, and without those a proposed progression.
     pub selection: AccordionPresetSelection,
     /// Bass button count of the instrument (see `STRADELLA_SIZES`).
     pub bass_buttons: u16,
@@ -42,6 +48,24 @@ pub struct AccordionEditionOptions {
     pub register: Option<AccordionRegisterName>,
     #[serde(default)]
     pub bellows: BellowsProposalOptions,
+    /// Add chord tones under right-hand notes of a half note or longer.
+    #[serde(default)]
+    pub right_hand_chords: bool,
+    /// Write a piano-keyboard fingering on the right hand.
+    #[serde(default)]
+    pub right_hand_fingering: bool,
+}
+
+/// Where the edition's chords came from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AccordionChordSource {
+    /// `selection.chords`.
+    Given,
+    /// Chord symbols written in the melody.
+    Written,
+    /// Proposed from the melody; a performer should check them.
+    Proposed,
 }
 
 /// A chord that is not simply its own root's buttons, so a host can tell the player.
@@ -66,6 +90,8 @@ pub struct AccordionEditionResult {
     /// The finger (2 to 5) for each entry of `actions`.
     pub fingering: Vec<u8>,
     pub bellows: Option<BellowsProposal>,
+    /// Where the chords came from; `None` on failure.
+    pub chord_source: Option<AccordionChordSource>,
     /// Chords played from another root's button or with tones left out.
     pub voicings: Vec<AccordionVoicingNote>,
     pub diagnostics: Vec<GuidedArrangeDiagnostic>,
@@ -79,6 +105,7 @@ fn failed(diagnostics: Vec<GuidedArrangeDiagnostic>) -> AccordionEditionResult {
         attacks: vec![],
         fingering: vec![],
         bellows: None,
+        chord_source: None,
         voicings: vec![],
         diagnostics,
         requires_performer_review: true,
@@ -155,6 +182,41 @@ fn voicing_notes(
     Ok(notes)
 }
 
+/// The chords to arrange with when the caller gave none.
+fn find_chords(score: &Score) -> Option<(Vec<PositionedAccordionChord>, AccordionChordSource)> {
+    let written = extract_chord_plan(
+        score,
+        &ChordPlanExtractionOptions {
+            mode: ChordPlanExtractionMode::WrittenSymbols,
+            bass_mode: AccordionBassMode::StandardBass,
+            ..Default::default()
+        },
+    );
+    if let Some(plan) = written.plan.filter(|plan| !plan.entries.is_empty()) {
+        let chords = plan
+            .entries
+            .into_iter()
+            .map(|entry| PositionedAccordionChord {
+                measure_index: entry.position.measure_index,
+                offset_beats: entry.offset_beats,
+                chord: entry.chord,
+            });
+        return Some((chords.collect(), AccordionChordSource::Written));
+    }
+    let proposed = suggest_chord_plans(
+        score,
+        &ChordProposalRequest {
+            bass_mode: AccordionBassMode::StandardBass,
+            ..Default::default()
+        },
+    );
+    let first = proposed.candidates.into_iter().next()?;
+    Some((
+        first.preset_selection.chords,
+        AccordionChordSource::Proposed,
+    ))
+}
+
 /// Arrange a monophonic melody with explicit chords into a marked standard-bass edition.
 /// The source score is not changed.
 pub fn arrange_accordion_edition(
@@ -165,11 +227,23 @@ pub fn arrange_accordion_edition(
         Ok(instrument) => instrument,
         Err(error) => return issue("unknown-instrument-size", error),
     };
+    let mut selection = options.selection.clone();
+    let mut chord_source = AccordionChordSource::Given;
+    if selection.chords.is_empty() {
+        let Some((chords, source)) = find_chords(score) else {
+            return issue(
+                "chords-unavailable",
+                "no chords were given, written or proposable; set selection.chords".into(),
+            );
+        };
+        selection.chords = chords;
+        chord_source = source;
+    }
     let accompaniment = arrange_profiled_accompaniment(
         score,
         &ProfiledAccompanimentOptions {
             pattern: options.pattern.clone(),
-            selection: options.selection.clone(),
+            selection: selection.clone(),
             profile: instrument.profile.clone(),
             allow_chord_omissions: true,
             allow_chord_additions: options.allow_chord_additions,
@@ -179,6 +253,12 @@ pub fn arrange_accordion_edition(
     let Some(mut output) = accompaniment.score else {
         return failed(accompaniment.diagnostics);
     };
+    if options.right_hand_chords {
+        fill_right_hand_chords(&mut output, &selection.chords);
+    }
+    if options.right_hand_fingering {
+        write_right_hand_fingering(&mut output);
+    }
     let actions = accompaniment.actions;
     let voicings = match voicing_notes(&output, &actions, &instrument) {
         Ok(voicings) => voicings,
@@ -238,6 +318,7 @@ pub fn arrange_accordion_edition(
         attacks: accompaniment.attacks,
         fingering,
         bellows: Some(bellows),
+        chord_source: Some(chord_source),
         voicings,
         diagnostics: vec![],
         requires_performer_review: true,
