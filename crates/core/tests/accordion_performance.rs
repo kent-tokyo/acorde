@@ -262,3 +262,90 @@ fn one_call_edition_marks_both_hands() {
     assert!(failed.score.is_none());
     assert_eq!(failed.diagnostics[0].code, "unknown-instrument-size");
 }
+
+fn edition(root: &str, kind: &str, bass: Option<&str>) -> AccordionEditionResult {
+    let mut symbol = chord(root, kind);
+    symbol.bass = bass.map(Into::into);
+    arrange_accordion_edition(
+        &melody(2),
+        &AccordionEditionOptions {
+            pattern: "alternating-bass".into(),
+            selection: AccordionPresetSelection {
+                chords: vec![PositionedAccordionChord {
+                    measure_index: 0,
+                    offset_beats: 0.0,
+                    chord: symbol,
+                }],
+                alternative_chords: None,
+                inversion: None,
+                bass_mode: AccordionBassMode::StandardBass,
+            },
+            bass_buttons: 120,
+            allow_chord_omissions: false,
+            allow_chord_additions: false,
+            fingering: Default::default(),
+            register: None,
+            bellows: Default::default(),
+        },
+    )
+}
+
+/// Scientific names of the left hand in the first bar: bass, chord, other bass.
+fn left_hand(result: &AccordionEditionResult) -> [String; 3] {
+    let voice = &result.score.as_ref().unwrap().parts[0].staves[1].measures[0].voices[0];
+    let names = |note: &Note| {
+        note.pitches
+            .iter()
+            .map(Pitch::to_scientific_name)
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    [names(&voice[0]), names(&voice[1]), names(&voice[2])]
+}
+
+#[test]
+fn chords_are_voiced_and_spelled_as_players_read_them() {
+    // A dominant seventh uses its own seventh button, without the fifth.
+    let a7 = edition("A", "dominant", None);
+    assert_eq!(a7.actions[1].button_id, "seventh:A");
+    assert_eq!(a7.voicings[0].omitted_pitch_classes, [4]);
+    assert_eq!(left_hand(&a7), ["A2", "C#3 G3 A3", "E2"]);
+    // B flat, not A sharp.
+    let gm = edition("G", "minor", None);
+    assert!(gm.voicings.is_empty());
+    assert_eq!(left_hand(&gm), ["G2", "D3 G3 Bb3", "D2"]);
+    // The alternate bass is the chord's fifth, not the fifth above a slash bass.
+    let slash = edition("D", "major", Some("F#"));
+    assert_eq!(left_hand(&slash), ["F#2", "D3 F#3 A3", "A2"]);
+    let dim = edition("B", "diminished", None);
+    assert_eq!(left_hand(&dim)[2], "F2");
+}
+
+#[test]
+fn richer_chords_are_combined_and_reported() {
+    for (kind, chord_button) in [
+        ("minor-seventh", "major:Eb"),
+        ("major-seventh", "minor:E"),
+        ("half-diminished", "minor:Eb"),
+        ("diminished-seventh", "dim:C"),
+        ("major-sixth", "minor:A"),
+        ("minor-sixth", "dim:C"),
+        ("minor-ninth", "major:Eb"),
+        ("major-ninth", "minor:E"),
+    ] {
+        let result = edition("C", kind, None);
+        // A ninth chord built from another root's button leaves the ninth out.
+        if kind.ends_with("ninth") {
+            assert_eq!(result.diagnostics[0].code, "chord-tones-omitted", "{kind}");
+            continue;
+        }
+        assert!(
+            result.diagnostics.is_empty(),
+            "{kind}: {:?}",
+            result.diagnostics
+        );
+        assert_eq!(result.actions[1].button_id, chord_button, "{kind}");
+        assert_eq!(result.voicings.len(), 1, "{kind}");
+    }
+    assert!(edition("C", "augmented", None).score.is_none());
+}
