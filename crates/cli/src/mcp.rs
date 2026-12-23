@@ -372,7 +372,7 @@ impl AcordeMcp {
             selected
         };
         match request.kind.as_deref().unwrap_or("summary") {
-            "summary" => to_value(&acorde_analysis::analyze_score(&score)),
+            "summary" => to_value(&crate::analyze_commands::analyze_summary(&score)),
             "roman_numerals" => {
                 let source = match &request.key {
                     Some(name) => RomanKeySource::Fixed(

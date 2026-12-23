@@ -4,9 +4,14 @@ pub(super) fn cmd_analyze(
     input: &Path,
     rank_tied_keys: bool,
     aarden_essen_keys: bool,
+    coverage_keys: bool,
 ) -> Result<(), String> {
     let score = parse_score(input)?;
-    let mut analysis = acorde_analysis::analyze_score(&score);
+    let mut analysis = if coverage_keys {
+        acorde_analysis::analyze_score(&score)
+    } else {
+        analyze_summary(&score)
+    };
     if aarden_essen_keys {
         analysis.key_estimates = acorde_analysis::estimate_keys_with_aarden_essen_profile(&score);
     } else if rank_tied_keys {
@@ -16,6 +21,16 @@ pub(super) fn cmd_analyze(
         .map_err(|e| format!("analysis serialization failed: {e}"))?;
     println!("{json}");
     Ok(())
+}
+
+/// [`acorde_analysis::analyze_score`] with its key candidates replaced by the
+/// best three of the Aarden-Essen tonal profile, which names the global key far
+/// more often than diatonic coverage does.
+pub(super) fn analyze_summary(score: &Score) -> acorde_analysis::AnalysisResult {
+    let mut analysis = acorde_analysis::analyze_score(score);
+    analysis.key_estimates = acorde_analysis::estimate_keys_with_aarden_essen_profile(score);
+    analysis.key_estimates.truncate(3);
+    analysis
 }
 
 pub(super) fn cmd_analyze_vertical(
@@ -260,7 +275,7 @@ pub(super) fn selection_report(
         let (name, value) = match analysis {
             SelectionAnalysis::Summary => (
                 "summary",
-                json(serde_json::to_value(a::analyze_score(&target)))?,
+                json(serde_json::to_value(analyze_summary(&target)))?,
             ),
             SelectionAnalysis::Slices => {
                 ("slices", json(serde_json::to_value(a::chordify(&target)))?)

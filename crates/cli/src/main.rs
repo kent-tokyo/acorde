@@ -308,7 +308,8 @@ fn run(cli: &Cli) -> Result<(), String> {
             input,
             rank_tied_keys,
             aarden_essen_keys,
-        } => cmd_analyze(input, *rank_tied_keys, *aarden_essen_keys),
+            coverage_keys,
+        } => cmd_analyze(input, *rank_tied_keys, *aarden_essen_keys, *coverage_keys),
         Commands::AnalyzeVertical {
             input,
             infer_key,
