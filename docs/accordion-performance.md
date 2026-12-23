@@ -54,7 +54,17 @@ Events on staves without marks do not change.
 `arrange_accordion_edition(score, options)` takes a monophonic melody and positioned
 chords and returns a marked standard-bass score: accompaniment on the built-in layout for
 `bass_buttons`, button notation, fingering, an optional register and bellows marks. It
-returns no score when any step fails. The same JSON is accepted by the WASM export
+returns no score when any step fails.
+
+Chords are voiced as players usually play them: no added notes, the third and seventh kept,
+and a chord button on the chord's own root where one will do, so a dominant seventh uses the
+seventh button and drops the fifth. Sixth, minor and major seventh, half-diminished and
+diminished seventh chords combine a bass with a chord button of another root. Every chord
+that is not simply its own root's buttons is listed in `voicings`. Leaving out the fifth is
+always allowed; leaving out another tone, such as the ninth of a minor ninth, needs
+`allow_chord_omissions`. Augmented and suspended chords have no Stradella voicing and are
+reported as errors. An alternating bass moves to the chord's own fifth, or to the root when
+the fifth is the bass. The same JSON is accepted by the WASM export
 `arrange_accordion_edition(scoreJson, optionsJson)` and by the CLI:
 
 ```bash

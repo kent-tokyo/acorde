@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Fix: generated standard-bass accompaniment voices a dominant seventh with the seventh
+  button instead of a diminished one, alternates to the chord's own fifth instead of a fifth
+  above a slash or diminished bass, and spells notes from the chord (B flat in G minor, not
+  A sharp).
+- Accordion: the profiled accompaniment and `arrange_accordion_edition` accept
+  diminished-seventh, half-diminished, sixth, add9 and ninth chords, and the edition lists
+  combined or incomplete voicings in `voicings`.
+
 - Security: hand-written or crafted input no longer panics on key signatures beyond
   seven accidentals (layout and rendering), non-ASCII MEI key signatures, oversized
   MIDI time-signature denominators, extreme measure numbers, ABC octaves, or

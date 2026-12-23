@@ -7,9 +7,12 @@ use std::collections::{BTreeSet, HashMap};
 use serde::{Deserialize, Serialize};
 
 use super::{
-    arrange::{AccordionBassMode, GuidedArrangeDiagnostic},
+    arrange::{
+        AccordionBassMode, GuidedArrangeDiagnostic, PositionedAccordionChord, accordion_pitch_class,
+    },
     arrange_presets::{AccordionPresetSelection, arrange_accordion_preset},
-    pitch::Pitch,
+    notation::ChordSymbol,
+    pitch::{Pitch, Step},
     playback::to_playback_events_bounded,
     score::{NoteAddr, Score},
     standard_bass::{
@@ -163,6 +166,14 @@ fn fail(
     }
 }
 
+/// The buttons and harmony in effect at a point of the accompaniment.
+struct CurrentHarmony {
+    candidate: StandardBassCandidate,
+    requested: BTreeSet<u8>,
+    bass_class: u8,
+    chord: ChordSymbol,
+}
+
 type AddrKey = (usize, usize, usize, usize, usize);
 
 fn key(addr: &NoteAddr) -> AddrKey {
@@ -171,6 +182,105 @@ fn key(addr: &NoteAddr) -> AddrKey {
 
 fn pitch_classes(midi: &[u8]) -> BTreeSet<u8> {
     midi.iter().map(|pitch| pitch % 12).collect()
+}
+
+/// How far a button pair is from the way players voice the chord. Lower is better:
+/// no added notes, then keeping the tones that name the chord (leaving out the fifth costs
+/// nothing), then a chord button that holds the root, such as the seventh button for a
+/// dominant seventh.
+fn idiom_rank(root: u8, candidate: &StandardBassCandidate) -> (usize, u32, bool) {
+    let lost = candidate
+        .omitted_pitch_classes
+        .iter()
+        .map(|pc| match (pc + 12 - root) % 12 {
+            6..=8 => 0,
+            2 => 1,
+            9..=11 => 2,
+            3 | 4 => 3,
+            _ => 4,
+        })
+        .sum();
+    let rootless = !candidate.chord_midi.iter().any(|pitch| pitch % 12 == root);
+    (candidate.added_pitch_classes.len(), lost, rootless)
+}
+
+/// The pitch class an alternating bass moves to: the chord's own fifth, or its root when
+/// the fifth is already the bass.
+fn alternate_bass_class(chord: &ChordSymbol, bass_class: u8) -> Option<u8> {
+    let root = accordion_pitch_class(&chord.root)?;
+    let fifth = match chord.kind.as_str() {
+        "diminished" | "diminished-seventh" | "half-diminished" => 6,
+        "augmented" => 8,
+        _ => 7,
+    };
+    let other = (root + fifth) % 12;
+    Some(if other == bass_class { root } else { other })
+}
+
+/// Spell a sounding pitch as a tone of the chord, so a G minor button reads B flat.
+fn spell(midi: u8, chord: &ChordSymbol) -> Pitch {
+    let fallback = Pitch::from_midi(midi, chord.root.ends_with('b'));
+    let (Some(root), Some(letter)) = (
+        accordion_pitch_class(&chord.root),
+        chord.root.chars().next().and_then(Step::from_char),
+    ) else {
+        return fallback;
+    };
+    let written_bass = chord
+        .bass
+        .as_deref()
+        .filter(|name| accordion_pitch_class(name) == Some(midi % 12))
+        .and_then(|name| name.chars().next())
+        .and_then(Step::from_char);
+    let step = written_bass.or_else(|| {
+        let degree = match (midi % 12 + 12 - root) % 12 {
+            0 => 0,
+            1 | 2 => 1,
+            3 | 4 => 2,
+            5 => 3,
+            6..=8 => 4,
+            9 if chord.kind == "diminished-seventh" => 6,
+            9 => 5,
+            _ => 6,
+        };
+        const LETTERS: &[u8; 7] = b"CDEFGAB";
+        let start = LETTERS.iter().position(|&c| c == letter.to_char() as u8)?;
+        Step::from_char(char::from(LETTERS[(start + degree) % 7]))
+    });
+    let Some(step) = step else {
+        return fallback;
+    };
+    let alter = (i16::from(midi % 12) - i16::from(step.to_semitone()) + 18) % 12 - 6;
+    if alter.abs() > 2 {
+        return fallback;
+    }
+    let octave = (i16::from(midi) - i16::from(step.to_semitone()) - alter) / 12 - 1;
+    Pitch::with_alter(step, octave as i8, alter as i8)
+}
+
+/// Give every chord symbol of the accompaniment the written chord in force at its time.
+fn restore_chord_symbols(score: &mut Score, chords: &[PositionedAccordionChord]) {
+    let Some(staff) = score.parts.first_mut().and_then(|p| p.staves.get_mut(1)) else {
+        return;
+    };
+    for (index, measure) in staff.measures.iter_mut().enumerate() {
+        let mut beats = 0.0;
+        for note in measure.voices.first_mut().into_iter().flatten() {
+            if let Some(symbol) = &mut note.chord_symbol
+                && let Some(written) = chords
+                    .iter()
+                    .filter(|c| (c.measure_index, c.offset_beats) <= (index, beats + 1e-9))
+                    .max_by(|a, b| {
+                        (a.measure_index, a.offset_beats)
+                            .partial_cmp(&(b.measure_index, b.offset_beats))
+                            .unwrap_or(std::cmp::Ordering::Equal)
+                    })
+            {
+                *symbol = written.chord.clone();
+            }
+            beats += note.beats();
+        }
+    }
 }
 
 /// Generate a supported pattern from explicit button pitches. The melody is unchanged;
@@ -221,6 +331,13 @@ pub fn arrange_profiled_accompaniment(
     }
     let mut template_selection = options.selection.clone();
     template_selection.bass_mode = AccordionBassMode::FreeBass;
+    // The template only supplies timing, so chords it cannot realize stand in as triads;
+    // the written symbols are put back before the buttons are chosen.
+    for placed in &mut template_selection.chords {
+        if standard_bass_request_for_chord(&placed.chord, true, false).is_ok() {
+            placed.chord.kind = "major".into();
+        }
+    }
     let template = arrange_accordion_preset(score, template_selection, &options.pattern);
     let Some(mut output) = template.score else {
         let d = template.diagnostics.first();
@@ -231,7 +348,8 @@ pub fn arrange_profiled_accompaniment(
             d.and_then(|d| d.measure_index),
         );
     };
-    let mut current: Option<(StandardBassCandidate, BTreeSet<u8>, u8)> = None;
+    restore_chord_symbols(&mut output, &options.selection.chords);
+    let mut current: Option<CurrentHarmony> = None;
     let mut actions = Vec::new();
     let Some(left) = output
         .parts
@@ -261,26 +379,33 @@ pub fn arrange_profiled_accompaniment(
                         return fail(options, "unsupported-chord", error, Some(measure_index));
                     }
                 };
-                let candidates = match standard_bass_candidates(&options.profile, &request) {
+                let mut candidates = match standard_bass_candidates(&options.profile, &request) {
                     Ok(candidates) => candidates,
                     Err(error) => {
                         return fail(options, "invalid-profile", error, Some(measure_index));
                     }
                 };
+                if let Some(root) = accordion_pitch_class(&chord.root) {
+                    candidates.sort_by_key(|candidate| idiom_rank(root, candidate));
+                }
                 let Some(candidate) = candidates.into_iter().find(candidate_fits_generated_range)
                 else {
                     return fail(
                         options,
                         "no-standard-bass-candidate",
-                        "no permitted buttons for this chord in the supplied profile",
+                        format!(
+                            "no permitted buttons for {} in the supplied profile",
+                            chord.display_text()
+                        ),
                         Some(measure_index),
                     );
                 };
-                current = Some((
+                current = Some(CurrentHarmony {
                     candidate,
-                    request.pitch_classes.iter().copied().collect(),
-                    request.bass_pitch_class,
-                ));
+                    requested: request.pitch_classes.iter().copied().collect(),
+                    bass_class: request.bass_pitch_class,
+                    chord: chord.clone(),
+                });
             }
             if note.is_rest {
                 continue;
@@ -294,7 +419,13 @@ pub fn arrange_profiled_accompaniment(
                     Some(measure_index),
                 );
             }
-            let Some((candidate, requested, bass_class)) = current.as_ref() else {
+            let Some(CurrentHarmony {
+                candidate,
+                requested,
+                bass_class,
+                chord,
+            }) = current.as_ref()
+            else {
                 return fail(
                     options,
                     "missing-harmony",
@@ -312,6 +443,7 @@ pub fn arrange_profiled_accompaniment(
                         false,
                     )
                 } else {
+                    let wanted = alternate_bass_class(chord, *bass_class).unwrap_or(wanted);
                     let from = options
                         .profile
                         .bass_buttons
@@ -377,10 +509,7 @@ pub fn arrange_profiled_accompaniment(
                 );
             };
             let sounding = pitch_classes(&midi);
-            note.pitches = midi
-                .iter()
-                .map(|pitch| Pitch::from_midi(*pitch, false))
-                .collect();
+            note.pitches = midi.iter().map(|pitch| spell(*pitch, chord)).collect();
             actions.push(ProfiledAccompanimentAction {
                 target: NoteAddr {
                     part: 0,
