@@ -183,6 +183,7 @@ fn reserve_ink(
     }
 }
 
+#[derive(Clone)]
 struct Curve {
     row: usize,
     first_staff: usize,
