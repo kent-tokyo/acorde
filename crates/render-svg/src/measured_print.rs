@@ -20,7 +20,7 @@ pub enum MeasuredEngravingError {
     Render(#[from] RenderError),
     #[error("page rendering failed: {0}")]
     Page(#[from] PrintRenderError),
-    #[error("measured engraving currently requires scale 1.0 (1.8 mm staff space)")]
+    #[error("measured engraving requires a scale from 0.25 to 1.0 (1.0 is a 1.8 mm staff space)")]
     UnsupportedScale,
     #[error("the requested part does not exist")]
     InvalidPart,
@@ -69,6 +69,19 @@ pub fn engrave_print_pages_with_fallback_fonts(
     font_bytes: &[u8],
     fallback_fonts: &[&[u8]],
 ) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    if config.scale != 1.0 {
+        if !(crate::print_scale::MIN_SCALE..1.0).contains(&config.scale) {
+            return Err(MeasuredEngravingError::UnsupportedScale);
+        }
+        let mut output = engrave_print_pages_with_fallback_fonts(
+            score,
+            &crate::print_scale::enlarged_sheet(config),
+            font_bytes,
+            fallback_fonts,
+        )?;
+        crate::print_scale::shrink_to_paper(&mut output, config.scale);
+        return Ok(output);
+    }
     let fonts = PrintFonts {
         text: font_bytes,
         fallbacks: fallback_fonts,

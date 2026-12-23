@@ -8,7 +8,9 @@ With the opt-in `font-metrics` feature, `engrave_print_pages(&score, &config, fo
 measures text from a caller-supplied TrueType/OpenType face, chooses measured system
 breaks, resolves per-system height, and returns outlined page SVGs plus their exact
 `PrintLayoutResult`. It uses 1.8 mm staff space and 4.05 mm lyrics at scale 1.0;
-other scales return a typed error. `measures_per_system` is an upper bound (8 is the
+A smaller `config.scale`, down to 0.25, engraves a proportionally larger
+sheet and shrinks it to the paper, for scores too tall at full size; other scales return a
+typed error. `measures_per_system` is an upper bound (8 is the
 matched-size evaluation setting). Measured breaking/heights replace the legacy break
 selector and nominal system height within this explicit API. The legacy APIs keep
 their existing behavior. Bold and italic text use synthetic weight/slant of the

@@ -42,6 +42,8 @@ mod preview;
 mod print;
 #[cfg(feature = "font-metrics")]
 mod print_preflight;
+#[cfg(feature = "font-metrics")]
+mod print_scale;
 mod render;
 mod smufl;
 mod spans;
