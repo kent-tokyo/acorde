@@ -359,6 +359,25 @@ pub(super) enum Commands {
         #[arg(long)]
         encodings: bool,
     },
+    /// Compare every staff's note segments across scores (music21 `search.segment`)
+    SegmentSimilarity {
+        /// Two or more score files
+        #[arg(required = true, num_args = 2..)]
+        inputs: Vec<PathBuf>,
+        /// Encode step names and longer/shorter instead of MIDI numbers
+        #[arg(long)]
+        diatonic: bool,
+        #[arg(long, default_value_t = 30)]
+        length: usize,
+        #[arg(long, default_value_t = 12)]
+        overlap: usize,
+        /// Skip segments shorter than this
+        #[arg(long, default_value_t = 20)]
+        minimum_length: usize,
+        /// Print only pairs at least this similar (0 to 1)
+        #[arg(long, default_value_t = 0.0)]
+        threshold: f64,
+    },
     /// Count the score's pitches by an attribute, most common first (music21 `pitchAttributeCount`)
     CountPitches {
         input: PathBuf,
