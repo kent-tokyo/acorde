@@ -20,17 +20,45 @@ use super::{
         standard_bass_request_for_chord,
     },
     standard_bass_preset::{ProfiledBassPulseActionKind, candidate_fits_generated_range},
+    standard_bass_templates::{Template, TemplateError, meter_template},
     standard_bass_transition::StandardBassTransitionPolicy,
 };
 
 /// (preset id, supported meters). Other presets are reported as unsupported.
 const PATTERNS: &[(&str, &[(u8, u8)])] = &[
-    ("bass-pulse", &[(2, 4), (3, 4), (4, 4), (9, 8)]),
-    ("alternating-bass", &[(2, 4), (3, 4), (4, 4), (9, 8)]),
-    ("offbeat-chords", &[(2, 4), (3, 4), (4, 4), (9, 8)]),
+    ("bass-pulse", PULSE_METERS),
+    ("alternating-bass", PULSE_METERS),
+    ("offbeat-chords", PULSE_METERS),
     ("waltz-bass", &[(3, 4)]),
     ("waltz-alternating-bass", &[(3, 4)]),
+    ("march", &[(2, 4), (4, 4), (2, 2), (6, 8)]),
+    ("tango", &[(2, 4), (4, 4)]),
+    ("habanera", &[(2, 4), (4, 4)]),
 ];
+const PULSE_METERS: &[(u8, u8)] = &[
+    (2, 4),
+    (3, 4),
+    (4, 4),
+    (5, 4),
+    (6, 4),
+    (2, 2),
+    (3, 2),
+    (3, 8),
+    (6, 8),
+    (9, 8),
+    (12, 8),
+];
+/// Patterns and meters whose timing comes from the built-in presets.
+const PRESET_PATTERNS: &[&str] = &[
+    "bass-pulse",
+    "alternating-bass",
+    "offbeat-chords",
+    "waltz-bass",
+    "waltz-alternating-bass",
+];
+const PRESET_METERS: &[(u8, u8)] = &[(2, 4), (3, 4), (4, 4), (9, 8)];
+/// Chords the Stradella system has no chord button for: only their bass is played.
+const BASS_ONLY_KINDS: &[&str] = &["augmented", "suspended-fourth", "suspended-second"];
 const MAX_ATTACKS: usize = 131_072;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -172,6 +200,8 @@ struct CurrentHarmony {
     requested: BTreeSet<u8>,
     bass_class: u8,
     chord: ChordSymbol,
+    /// Whether this harmony's bass has been played yet.
+    bass_sounded: bool,
 }
 
 type AddrKey = (usize, usize, usize, usize, usize);
@@ -283,6 +313,101 @@ fn restore_chord_symbols(score: &mut Score, chords: &[PositionedAccordionChord])
     }
 }
 
+/// The melody and a left-hand staff with the pattern's timing, before buttons are chosen.
+fn template_score(
+    score: &Score,
+    options: &ProfiledAccompanimentOptions,
+    meters: &[(u8, u8)],
+) -> Result<Template, TemplateError> {
+    let mut meter = (
+        score.settings.time_signature.numerator,
+        score.settings.time_signature.denominator,
+    );
+    let mut preset_meters = true;
+    for (index, measure) in score
+        .parts
+        .first()
+        .and_then(|part| part.staves.first())
+        .map_or(&[][..], |staff| &staff.measures)
+        .iter()
+        .enumerate()
+    {
+        if let Some(time) = &measure.time_sig {
+            meter = (time.numerator, time.denominator);
+        }
+        if !meters.contains(&meter) {
+            return Err((
+                "unsupported-meter".into(),
+                format!("{} does not support this meter", options.pattern),
+                Some(index),
+            ));
+        }
+        preset_meters &= PRESET_METERS.contains(&meter);
+    }
+    if !preset_meters || !PRESET_PATTERNS.contains(&options.pattern.as_str()) {
+        return meter_template(score, &options.selection.chords, &options.pattern);
+    }
+    // The presets want a single melody line; the written chords are put back afterwards.
+    let mut melody = score.clone();
+    for measure in melody
+        .parts
+        .iter_mut()
+        .take(1)
+        .flat_map(|part| part.staves.iter_mut().take(1))
+        .flat_map(|staff| &mut staff.measures)
+    {
+        for (index, voice) in measure.voices.iter_mut().enumerate() {
+            if index > 0 {
+                voice.clear();
+            }
+            for note in voice {
+                if note.pitches.len() > 1
+                    && let Some(top) = note
+                        .pitches
+                        .iter()
+                        .max_by_key(|pitch| pitch.to_midi())
+                        .cloned()
+                {
+                    note.pitches = vec![top];
+                }
+            }
+        }
+    }
+    let mut selection = options.selection.clone();
+    selection.bass_mode = AccordionBassMode::FreeBass;
+    // The template only supplies timing, so chords it cannot realize stand in as triads;
+    // the written symbols are put back before the buttons are chosen.
+    for placed in &mut selection.chords {
+        if standard_bass_request_for_chord(&placed.chord, true, false).is_ok() {
+            placed.chord.kind = "major".into();
+        }
+    }
+    let template = arrange_accordion_preset(&melody, selection, &options.pattern);
+    let Some(mut output) = template.score else {
+        if let Some(d) = template.diagnostics.first()
+            && d.code != "unsupported-rhythm"
+        {
+            return Err((d.code.clone().into(), d.message.clone(), d.measure_index));
+        }
+        // Chord changes the presets cannot split, such as one off the beat.
+        return meter_template(score, &options.selection.chords, &options.pattern);
+    };
+    if let (Some(written), Some(staff)) = (
+        score.parts.first().and_then(|part| part.staves.first()),
+        output
+            .parts
+            .first_mut()
+            .and_then(|part| part.staves.first_mut()),
+    ) {
+        *staff = written.clone();
+    }
+    Ok(Template {
+        score: output,
+        source_notes: template.source_notes,
+        generated_notes: template.generated_notes,
+    })
+}
+
 /// Generate a supported pattern from explicit button pitches. The melody is unchanged;
 /// a missing button is diagnosed instead of being supplied by the default model.
 pub fn arrange_profiled_accompaniment(
@@ -305,50 +430,16 @@ pub fn arrange_profiled_accompaniment(
             None,
         );
     }
-    let mut meter = (
-        score.settings.time_signature.numerator,
-        score.settings.time_signature.denominator,
-    );
-    for (index, measure) in score
-        .parts
-        .first()
-        .and_then(|part| part.staves.first())
-        .map_or(&[][..], |staff| &staff.measures)
-        .iter()
-        .enumerate()
-    {
-        if let Some(time) = &measure.time_sig {
-            meter = (time.numerator, time.denominator);
-        }
-        if !meters.iter().any(|&(n, d)| (n, d) == meter) {
-            return fail(
-                options,
-                "unsupported-meter",
-                format!("{} does not support this meter", options.pattern),
-                Some(index),
-            );
-        }
-    }
-    let mut template_selection = options.selection.clone();
-    template_selection.bass_mode = AccordionBassMode::FreeBass;
-    // The template only supplies timing, so chords it cannot realize stand in as triads;
-    // the written symbols are put back before the buttons are chosen.
-    for placed in &mut template_selection.chords {
-        if standard_bass_request_for_chord(&placed.chord, true, false).is_ok() {
-            placed.chord.kind = "major".into();
-        }
-    }
-    let template = arrange_accordion_preset(score, template_selection, &options.pattern);
-    let Some(mut output) = template.score else {
-        let d = template.diagnostics.first();
-        return fail(
-            options,
-            d.map_or("preset-failed", |d| d.code.as_str()),
-            d.map_or("cannot generate the pattern", |d| d.message.as_str()),
-            d.and_then(|d| d.measure_index),
-        );
+    let Template {
+        score: mut output,
+        source_notes,
+        mut generated_notes,
+    } = match template_score(score, options, meters) {
+        Ok(template) => template,
+        Err((code, message, measure)) => return fail(options, &code, message, measure),
     };
     restore_chord_symbols(&mut output, &options.selection.chords);
+    let mut silenced = BTreeSet::new();
     let mut current: Option<CurrentHarmony> = None;
     let mut actions = Vec::new();
     let Some(left) = output
@@ -369,10 +460,17 @@ pub fn arrange_profiled_accompaniment(
         };
         for (note_index, note) in voice.iter_mut().enumerate() {
             if let Some(chord) = &note.chord_symbol {
+                let bass_only =
+                    options.allow_chord_omissions && BASS_ONLY_KINDS.contains(&chord.kind.as_str());
+                // A chordless chord borrows the major triad on its root to find the bass.
+                let mut playable = chord.clone();
+                if bass_only {
+                    playable.kind = "major".into();
+                }
                 let request = match standard_bass_request_for_chord(
-                    chord,
+                    &playable,
                     options.allow_chord_omissions,
-                    options.allow_chord_additions,
+                    options.allow_chord_additions || bass_only,
                 ) {
                     Ok(request) => request,
                     Err(error) => {
@@ -400,11 +498,33 @@ pub fn arrange_profiled_accompaniment(
                         Some(measure_index),
                     );
                 };
+                let mut candidate = candidate;
+                let mut requested: BTreeSet<u8> = request.pitch_classes.iter().copied().collect();
+                if bass_only {
+                    let Some(tones) = super::arrange::preset_chord_pitch_classes(chord) else {
+                        return fail(
+                            options,
+                            "unsupported-chord",
+                            "unsupported chord root or bass",
+                            Some(measure_index),
+                        );
+                    };
+                    requested = tones.into_iter().collect();
+                    candidate.chord_button_id.clear();
+                    candidate.chord_midi.clear();
+                    candidate.added_pitch_classes.clear();
+                    candidate.omitted_pitch_classes = requested
+                        .iter()
+                        .copied()
+                        .filter(|pc| *pc != candidate.bass_midi % 12)
+                        .collect();
+                }
                 current = Some(CurrentHarmony {
                     candidate,
-                    requested: request.pitch_classes.iter().copied().collect(),
+                    requested,
                     bass_class: request.bass_pitch_class,
                     chord: chord.clone(),
+                    bass_sounded: false,
                 });
             }
             if note.is_rest {
@@ -424,7 +544,8 @@ pub fn arrange_profiled_accompaniment(
                 requested,
                 bass_class,
                 chord,
-            }) = current.as_ref()
+                bass_sounded,
+            }) = current.as_mut()
             else {
                 return fail(
                     options,
@@ -433,6 +554,13 @@ pub fn arrange_profiled_accompaniment(
                     Some(measure_index),
                 );
             };
+            // A chord without a chord button still has to be heard once, on its bass.
+            let chordless = candidate.chord_button_id.is_empty() && note.pitches.len() > 1;
+            let stand_in = chordless && !*bass_sounded;
+            if stand_in {
+                note.pitches = vec![Pitch::from_midi(36 + *bass_class, false)];
+                note.articulations.clear();
+            }
             let (kind, button_id, midi, alternate_bass) = if note.pitches.len() == 1 {
                 let wanted = note.pitches[0].to_midi().rem_euclid(12) as u8;
                 if wanted == *bass_class {
@@ -478,6 +606,12 @@ pub fn arrange_profiled_accompaniment(
                         true,
                     )
                 }
+            } else if chordless {
+                silenced.insert((measure_index, note_index));
+                note.is_rest = true;
+                note.pitches.clear();
+                note.articulations.clear();
+                continue;
             } else {
                 (
                     ProfiledBassPulseActionKind::Chord,
@@ -486,6 +620,7 @@ pub fn arrange_profiled_accompaniment(
                     false,
                 )
             };
+            *bass_sounded |= kind == ProfiledBassPulseActionKind::Bass;
             let position = match kind {
                 ProfiledBassPulseActionKind::Bass => options
                     .profile
@@ -554,12 +689,13 @@ pub fn arrange_profiled_accompaniment(
         Ok(attacks) => attacks,
         Err((code, message, measure)) => return fail(options, code, message, measure),
     };
+    generated_notes.retain(|a| !silenced.contains(&(a.measure, a.note)));
     ProfiledAccompanimentResult {
         score: Some(output),
         actions,
         attacks,
-        source_notes: template.source_notes,
-        generated_notes: template.generated_notes,
+        source_notes,
+        generated_notes,
         diagnostics: vec![],
         resolved_options: options.clone(),
         requires_performer_review: true,

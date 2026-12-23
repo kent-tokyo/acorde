@@ -6,7 +6,9 @@ use acorde_core::model::standard_bass_button_layout::{
 };
 use acorde_core::model::standard_bass_patterns::{
     ProfiledAccompanimentOptions, ProfiledAccompanimentResult, arrange_profiled_accompaniment,
+    profiled_accompaniment_capabilities,
 };
+use acorde_core::model::standard_bass_preset::ProfiledBassPulseActionKind;
 use acorde_core::*;
 
 fn chord(root: &str, kind: &str) -> ChordSymbol {
@@ -379,4 +381,87 @@ fn chords_can_come_from_the_score_and_the_right_hand_can_be_filled() {
         proposed.diagnostics
     );
     assert_eq!(proposed.chord_source, Some(AccordionChordSource::Proposed));
+}
+
+fn run(meter: (u8, u8), pattern: &str, kind: &str, offset: f64) -> ProfiledAccompanimentResult {
+    let mut score = Score::new("meter", 100, meter.0, meter.1, 0, 2);
+    for measure in &mut score.parts[0].staves[0].measures {
+        let beats = f64::from(meter.0) * 4.0 / f64::from(meter.1);
+        let count = (beats * 2.0) as usize;
+        measure.voices[0] = vec![Note::new(Pitch::new(Step::E, 5), Duration::Eighth); count];
+    }
+    let mut chords = vec![PositionedAccordionChord {
+        measure_index: 0,
+        offset_beats: 0.0,
+        chord: chord("C", "major"),
+    }];
+    chords.push(PositionedAccordionChord {
+        measure_index: 1,
+        offset_beats: offset,
+        chord: chord("G", kind),
+    });
+    let instrument = stradella_profile(120).unwrap();
+    arrange_profiled_accompaniment(
+        &score,
+        &ProfiledAccompanimentOptions {
+            pattern: pattern.into(),
+            selection: AccordionPresetSelection {
+                chords,
+                alternative_chords: None,
+                inversion: None,
+                bass_mode: AccordionBassMode::StandardBass,
+            },
+            profile: instrument.profile,
+            allow_chord_omissions: true,
+            allow_chord_additions: false,
+            transition_policy: None,
+        },
+    )
+}
+
+#[test]
+fn every_listed_meter_of_every_pattern_is_arranged() {
+    for pattern in profiled_accompaniment_capabilities().patterns {
+        for [numerator, denominator] in &pattern.meters {
+            let result = run((*numerator, *denominator), &pattern.id, "major", 0.0);
+            assert!(
+                result.diagnostics.is_empty(),
+                "{} {numerator}/{denominator}: {:?}",
+                pattern.id,
+                result.diagnostics
+            );
+        }
+    }
+}
+
+#[test]
+fn chords_may_change_off_the_beat() {
+    let result = run((4, 4), "bass-pulse", "major", 1.5);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    let voice = &result.score.unwrap().parts[0].staves[1].measures[1].voices[0];
+    assert_eq!(voice.iter().map(Note::beats).sum::<f64>(), 4.0);
+    // Bass of G as soon as the harmony changes.
+    assert_eq!(voice[2].pitches[0].to_scientific_name(), "G2");
+    assert_eq!(voice[2].chord_symbol.as_ref().unwrap().root, "G");
+}
+
+#[test]
+fn chords_without_a_button_are_played_on_the_bass() {
+    for (pattern, kind) in [
+        ("bass-pulse", "suspended-fourth"),
+        ("offbeat-chords", "augmented"),
+    ] {
+        let result = run((4, 4), pattern, kind, 0.0);
+        assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+        let bar: Vec<_> = result
+            .actions
+            .iter()
+            .filter(|action| action.target.measure == 1)
+            .collect();
+        assert!(!bar.is_empty());
+        assert!(
+            bar.iter()
+                .all(|a| a.kind == ProfiledBassPulseActionKind::Bass)
+        );
+    }
 }

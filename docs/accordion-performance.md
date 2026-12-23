@@ -62,8 +62,8 @@ seventh button and drops the fifth. Sixth, minor and major seventh, half-diminis
 diminished seventh chords combine a bass with a chord button of another root. Every chord
 that is not simply its own root's buttons is listed in `voicings`. Leaving out the fifth is
 always allowed; leaving out another tone, such as the ninth of a minor ninth, needs
-`allow_chord_omissions`. Augmented and suspended chords have no Stradella voicing and are
-reported as errors. An alternating bass moves to the chord's own fifth, or to the root when
+`allow_chord_omissions`. Augmented and suspended chords have no Stradella voicing; see
+below. An alternating bass moves to the chord's own fifth, or to the root when
 the fifth is the bass. The same JSON is accepted by the WASM export
 `arrange_accordion_edition(scoreJson, optionsJson)` and by the CLI:
 
@@ -84,6 +84,16 @@ acorde accordion-edition melody.musicxml request.json edition.musicxml
   }
 }
 ```
+
+Patterns are `bass-pulse`, `alternating-bass`, `offbeat-chords`, `waltz-bass`,
+`waltz-alternating-bass`, `march`, `tango` and `habanera`;
+`profiled_accompaniment_capabilities` lists the meters of each. The first three cover 2/4,
+3/4, 4/4, 5/4, 6/4, 2/2, 3/2, 3/8, 6/8, 9/8 and 12/8. Chords may change between beats. A
+pickup bar takes the end of a full bar. The right hand may hold chords.
+
+Augmented and suspended chords have no Stradella chord button. With
+`allow_chord_omissions` they are played on the bass alone and listed in `voicings` with an
+empty `chord_button_id`.
 
 With `"chords": []` the edition uses the chord symbols written in the melody, or proposes
 a progression from the melody when there are none; `chord_source` in the result says

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Accordion: generated standard-bass accompaniment covers 5/4, 6/4, 2/2, 3/2, 3/8, 6/8 and
+  12/8, chord changes off the beat and right-hand chords, adds `march`, `tango` and
+  `habanera` patterns, and can play augmented and suspended chords on the bass alone.
+
 - Optional `parallel` feature of `acorde-render-svg`: measured print tries its closer
   line settings on separate threads. Output is unchanged; some long scores print up to
   about 1.5x faster, at the cost of more peak memory (245 to 356 MiB over 103 corpus

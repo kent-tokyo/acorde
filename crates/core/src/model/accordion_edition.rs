@@ -155,13 +155,16 @@ fn voicing_notes(
         }
         let symbol = chord.ok_or("an action has no chord")?;
         let root = accordion_pitch_class(&symbol.root).ok_or("unsupported chord root")?;
-        let column = instrument
-            .locations
-            .iter()
-            .find(|l| l.id == action.candidate.chord_button_id)
-            .ok_or("an action uses an unknown button")?
-            .column;
-        let own_button = (i32::from(column) * 7).rem_euclid(12) == i32::from(root);
+        // An empty chord button id means the chord has no Stradella button.
+        let own_button = !action.candidate.chord_button_id.is_empty() && {
+            let column = instrument
+                .locations
+                .iter()
+                .find(|l| l.id == action.candidate.chord_button_id)
+                .ok_or("an action uses an unknown button")?
+                .column;
+            (i32::from(column) * 7).rem_euclid(12) == i32::from(root)
+        };
         if own_button && action.candidate.omitted_pitch_classes.is_empty() {
             continue;
         }

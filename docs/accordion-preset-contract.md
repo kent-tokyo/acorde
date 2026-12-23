@@ -128,8 +128,8 @@ The returned action's `candidate.omitted_pitch_classes` includes D (pitch class
 `model::standard_bass_patterns::arrange_profiled_accompaniment` (WASM:
 `arrange_profiled_accompaniment(scoreJson, optionsJson)`) extends this to the
 patterns listed by `profiled_accompaniment_capabilities()`: `bass-pulse`,
-`alternating-bass`, `offbeat-chords`, `waltz-bass` and `waltz-alternating-bass`,
-with their supported meters and melody layers (currently `unchanged` only).
+`alternating-bass`, `offbeat-chords`, `waltz-bass`, `waltz-alternating-bass`, `march`,
+`tango` and `habanera`, with their supported meters and melody layers (currently `unchanged` only).
 Options add `pattern` and an optional `transition_policy` to the bass-pulse
 options. Each action names the one button pressed (`button_id`,
 `button_position`), its `sounding_midi`, and the chord pitch classes omitted or
