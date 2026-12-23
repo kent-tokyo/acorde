@@ -218,7 +218,7 @@ fn alternate_bass_class(chord: &ChordSymbol, bass_class: u8) -> Option<u8> {
 }
 
 /// Spell a sounding pitch as a tone of the chord, so a G minor button reads B flat.
-fn spell(midi: u8, chord: &ChordSymbol) -> Pitch {
+pub(super) fn spell(midi: u8, chord: &ChordSymbol) -> Pitch {
     let fallback = Pitch::from_midi(midi, chord.root.ends_with('b'));
     let (Some(root), Some(letter)) = (
         accordion_pitch_class(&chord.root),

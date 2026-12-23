@@ -85,5 +85,13 @@ acorde accordion-edition melody.musicxml request.json edition.musicxml
 }
 ```
 
+With `"chords": []` the edition uses the chord symbols written in the melody, or proposes
+a progression from the melody when there are none; `chord_source` in the result says
+`given`, `written` or `proposed`.
+
+`right_hand_chords` adds up to two chord tones under untied right-hand notes of a half note
+or longer. `right_hand_fingering` writes a piano-keyboard fingering (1 is the thumb) on the
+top line. It does not apply to chromatic button keyboards.
+
 `fingering` may be `four-three` (default) or `three-two`, and `bellows` may set
 `max_seconds_per_stroke` and `first_direction`.
