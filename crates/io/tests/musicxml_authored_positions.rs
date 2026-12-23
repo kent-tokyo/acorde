@@ -38,5 +38,45 @@ fn keeps_a_clef_change_no_voice_has_an_onset_for() {
         FOUR_FOUR,
     );
     assert!(out.contains("<sign>F</sign>"), "{out}");
-    assert!(out.contains("<duration>1440</duration>\n      </backup>"), "{out}");
+    assert!(
+        out.contains("<duration>1440</duration>\n      </backup>"),
+        "{out}"
+    );
+}
+
+#[test]
+fn keeps_authored_time_signatures() {
+    for time in [
+        "<time><beats>3+2</beats><beat-type>8</beat-type></time>",
+        r#"<time symbol="single-number"><beats>3</beats><beat-type>8</beat-type></time>"#,
+        "<time><senza-misura/></time>",
+    ] {
+        let out = round_trip("", time);
+        let squeezed: String = out.split_whitespace().collect::<Vec<_>>().join("");
+        let expected: String = time.split_whitespace().collect::<Vec<_>>().join("");
+        assert!(squeezed.contains(&expected), "{out}");
+    }
+}
+
+#[test]
+fn keeps_barline_styles_and_a_discontinued_ending() {
+    let out = round_trip(
+        r#"<barline location="left"><ending number="2" type="start"/></barline><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note><barline location="right"><bar-style>heavy</bar-style><ending number="2" type="discontinue"/></barline>"#,
+        FOUR_FOUR,
+    );
+    assert!(out.contains("<bar-style>heavy</bar-style>"), "{out}");
+    assert!(out.contains(r#"type="discontinue""#), "{out}");
+}
+
+#[test]
+fn a_part_without_divisions_takes_them_from_its_note_types() {
+    let out = round_trip(
+        r#"<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>"#,
+        FOUR_FOUR,
+    )
+    .replace("<divisions>1</divisions>", "");
+    let xml = out.replace("<divisions>480</divisions>", "");
+    let xml = xml.replace("<duration>1920</duration>", "<duration>4</duration>");
+    let again = serialize_musicxml(&parse_musicxml(&xml).unwrap()).unwrap();
+    assert!(again.contains("<duration>1920</duration>"), "{again}");
 }

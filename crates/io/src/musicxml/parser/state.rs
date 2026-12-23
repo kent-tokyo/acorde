@@ -6,6 +6,10 @@ use std::collections::HashSet;
 pub(super) struct AttrsState {
     pub(super) current_time: TimeSignature,
     pub(super) current_time_symbol: Option<TimeSymbol>,
+    pub(super) current_time_display: Option<acorde_core::TimeDisplay>,
+    pub(super) pending_time_text: Vec<(String, String)>,
+    pub(super) pending_beats_text: String,
+    pub(super) pending_senza_misura: bool,
     pub(super) pending_time_symbol: Option<String>,
     pub(super) current_time_hidden: bool,
     pub(super) current_key: KeySignature,
@@ -53,6 +57,10 @@ impl Default for AttrsState {
         Self {
             current_time: TimeSignature::default(),
             current_time_symbol: None,
+            current_time_display: None,
+            pending_time_text: Vec::new(),
+            pending_beats_text: String::new(),
+            pending_senza_misura: false,
             pending_time_symbol: None,
             current_time_hidden: false,
             current_key: KeySignature::default(),
@@ -630,6 +638,8 @@ pub(super) struct CursorState {
     pub(super) measure_ordinal: usize,
     pub(super) current_measure_number: u32,
     pub(super) current_divisions: u32,
+    /// Whether this part has stated `<divisions>`, or one was inferred from a typed note.
+    pub(super) divisions_authored: bool,
     /// `<voice>` is a string in MusicXML; names that are not numbers get synthetic numbers.
     pub(super) named_voices: HashMap<(usize, String), u32>,
     /// The latest note of each (staff, voice), where a wedge stop lands.
@@ -666,6 +676,7 @@ impl Default for CursorState {
             measure_ordinal: 0usize,
             current_measure_number: 0u32,
             current_divisions: 480u32,
+            divisions_authored: false,
             named_voices: HashMap::new(),
             last_voice_notes: HashMap::new(),
             last_staff_voice: HashMap::new(),

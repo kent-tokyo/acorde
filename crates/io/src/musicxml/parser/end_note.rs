@@ -51,7 +51,26 @@ impl MusicXmlReader<'_> {
     }
 
     /// `<note>` closed.
+    /// Without `<divisions>`, the first typed note says how long a duration unit is.
+    fn infer_divisions(&mut self) {
+        if self.cursor.divisions_authored
+            || self.note.note_type.is_empty()
+            || self.note.note_tuplet_actual.is_some()
+        {
+            return;
+        }
+        let beats = parse_duration_type(&self.note.note_type).beats(self.note.note_dots);
+        if let Some(ticks) = self.note.note_duration_ticks {
+            let divisions = f64::from(ticks) / beats;
+            if divisions >= 1.0 && divisions.fract() == 0.0 && divisions <= f64::from(u32::MAX) {
+                self.cursor.current_divisions = divisions as u32;
+                self.cursor.divisions_authored = true;
+            }
+        }
+    }
+
     pub(super) fn end_note(&mut self) -> Result<(), Error> {
+        self.infer_divisions();
         if !self.note.note_is_grace && !self.note.note_chord {
             self.harmony.figured_bass_offset_beats = 0.0;
         }

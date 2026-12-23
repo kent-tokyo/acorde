@@ -7,8 +7,12 @@
   no voice has a note onset; a hidden full-measure rest in a bar longer than four beats; the
   staff position of a rest (`Note::rest_display`) and inverted fermatas
   (`Note::fermata_inverted`). Export numbers generated part ids `P1`, `P2`, …, so converting
-  one file twice writes the same bytes. `scripts/compare_musicxml_roundtrip.py` counts what
-  survives: 276 of 300 PDMX scores now keep every compared element (238 before).
+  one file twice writes the same bytes. Also kept: authored time signatures
+  (`Measure::time_display`: `3+2`, several beat pairs, senza misura, symbols on any meter),
+  discontinued endings, heavy/tick/short barlines, percussion clefs without a line, and a
+  `<key>` without `<mode>` no longer inherits the previous one. A part without
+  `<divisions>` takes them from its first typed note. `scripts/compare_musicxml_roundtrip.py` counts what
+  survives: 276 of 300 PDMX scores now keep every compared element (238 before), and 125 of the 167 LilyPond MusicXML test files (97 before).
 
 - Security: hand-written or crafted input no longer panics on key signatures beyond
   seven accidentals (layout and rendering), non-ASCII MEI key signatures, oversized

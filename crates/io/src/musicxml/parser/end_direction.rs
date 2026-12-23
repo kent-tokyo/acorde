@@ -127,6 +127,7 @@ impl MusicXmlReader<'_> {
                     measure.time_sig = source.time_sig.clone();
                     measure.time_sig_hidden = source.time_sig_hidden;
                     measure.time_symbol = source.time_symbol;
+                    measure.time_display = source.time_display.clone();
                     measure.voices[0].clear();
                     part.staves[staff_index].measures.push(measure);
                 } else if staff_len < primary_len {

@@ -118,8 +118,13 @@ impl MusicXmlReader<'_> {
                     }
                 }
             }
+            "senza-misura" => self.attrs.pending_senza_misura = true,
+            // A key without `<mode>` does not inherit the previous key's.
+            "key" => self.attrs.current_key.mode = KeySignature::default().mode,
             "time" => {
                 self.attrs.pending_time_symbol = attr_str(e, b"symbol");
+                self.attrs.pending_time_text.clear();
+                self.attrs.pending_senza_misura = false;
                 self.attrs.current_time_hidden =
                     attr_str(e, b"print-object").as_deref() == Some("no");
             }
@@ -669,8 +674,10 @@ impl MusicXmlReader<'_> {
         self.part_list.part_symbols.push(None);
         self.part_index = Some(self.score.parts.len() - 1);
         self.cursor.current_divisions = 480;
+        self.cursor.divisions_authored = false;
         self.attrs.current_time = TimeSignature::default();
         self.attrs.current_time_symbol = None;
+        self.attrs.current_time_display = None;
         self.attrs.pending_time_symbol = None;
         // Until the part writes a <time>, its assumed 4/4 is not printed
         // (Peri's Euridice opens with an incipit bar of the original clef
@@ -741,6 +748,7 @@ impl MusicXmlReader<'_> {
             if self.score.parts[pi].staves[0].measures.is_empty() {
                 m.time_sig = Some(self.attrs.current_time.clone());
                 m.time_symbol = self.attrs.current_time_symbol;
+                m.time_display = self.attrs.current_time_display.clone();
                 m.time_sig_hidden = self.attrs.current_time_hidden;
                 m.key_sig = Some(self.attrs.current_key.clone());
                 m.clef = Some(self.attrs.current_clef.clone());

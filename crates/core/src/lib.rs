@@ -346,8 +346,8 @@ pub use model::notation::{
     ChordDefinitionMember, ChordDegree, ChordSymbol, Clef, CrossStaff, Dynamic, FiguredBassFigure,
     FiguredBassGroup, FingeringSelectionPolicy, GuitarTechnique, HairpinKind, HarmonyNumeral,
     KeySignature, Lyric, NoteHead, OttavaKind, StyledText, TabPosition, TablatureConfig, TextStyle,
-    TimeSignature, TimeSymbol, TupletBoundary, TupletDisplay, TupletInfo, TupletNumberDisplay,
-    VerseLyric, WrittenHarmony,
+    TimeDisplay, TimeSignature, TimeSymbol, TupletBoundary, TupletDisplay, TupletInfo,
+    TupletNumberDisplay, VerseLyric, WrittenHarmony,
 };
 pub use model::omr::{
     MAX_OMR_ANNOTATIONS, MAX_OMR_EVENTS_PER_MEASURE, MAX_OMR_MEASURES, MAX_OMR_PAGES,

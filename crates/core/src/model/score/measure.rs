@@ -263,6 +263,16 @@ pub struct Measure {
     /// Common or cut meter glyph selected by the source; `None` prints numerals.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time_symbol: Option<TimeSymbol>,
+    /// The authored time signature where the fields above lose part of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_display: Option<TimeDisplay>,
+    /// The ending that closes here has no downward jog (MusicXML `discontinue`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub volta_discontinue: bool,
+    /// Right barline style [`Barline`] has no variant for, such as `heavy`; kept for interchange
+    /// and used only while `barline_right` is normal or final.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub barline_right_style: Option<String>,
     pub key_sig: Option<KeySignature>,
     pub clef: Option<Clef>,
     /// Clef changes inside the bar, in increasing `offset` order, each strictly after the
@@ -410,6 +420,9 @@ impl Measure {
             time_sig: None,
             time_sig_hidden: false,
             time_symbol: None,
+            time_display: None,
+            volta_discontinue: false,
+            barline_right_style: None,
             key_sig: None,
             clef: None,
             mid_clefs: Vec::new(),

@@ -1447,10 +1447,16 @@ pub(super) fn musicxml_clef(number: Option<usize>, clef: &acorde_core::Clef) -> 
         None => "        <clef>\n".to_string(),
     };
     xml.push_str(&format!(
-        "          <sign>{}</sign>\n          <line>{}</line>\n",
-        clef.to_musicxml_sign(),
-        clef.musicxml_line()
+        "          <sign>{}</sign>\n",
+        clef.to_musicxml_sign()
     ));
+    // A percussion clef has no line to sit on.
+    if !matches!(clef, acorde_core::Clef::Percussion) {
+        xml.push_str(&format!(
+            "          <line>{}</line>\n",
+            clef.musicxml_line()
+        ));
+    }
     if clef.octave_change() != 0 {
         xml.push_str(&format!(
             "          <clef-octave-change>{}</clef-octave-change>\n",
@@ -1504,4 +1510,31 @@ pub(super) fn write_arpeggiate(xml: &mut String, note: &Note) {
         .arpeggio_number
         .map_or_else(String::new, |n| format!(" number=\"{n}\""));
     xml.push_str(&format!("          <arpeggiate{direction}{number}/>\n"));
+}
+
+/// Write an authored `<time>` the meter fields cannot express.
+pub(super) fn push_time_display(
+    xml: &mut String,
+    display: &acorde_core::TimeDisplay,
+    hidden: &str,
+) {
+    let symbol = display
+        .symbol
+        .as_deref()
+        .map_or_else(String::new, |symbol| {
+            format!(" symbol=\"{}\"", escape_xml(symbol))
+        });
+    xml.push_str(&format!("        <time{symbol}{hidden}>\n"));
+    if display.senza_misura {
+        xml.push_str("          <senza-misura/>\n");
+    } else {
+        for (beats, beat_type) in &display.parts {
+            xml.push_str(&format!(
+                "          <beats>{}</beats>\n          <beat-type>{}</beat-type>\n",
+                escape_xml(beats),
+                escape_xml(beat_type)
+            ));
+        }
+    }
+    xml.push_str("        </time>\n");
 }

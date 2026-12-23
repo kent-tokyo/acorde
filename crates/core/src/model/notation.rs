@@ -293,6 +293,21 @@ pub struct TimeSignature {
     pub denominator: u8,
 }
 
+/// A `<time>` as MusicXML authored it, kept for interchange when [`TimeSignature`] and
+/// [`TimeSymbol`] cannot say it: composite beats (`3+2`), several beat pairs, senza misura, or
+/// a symbol on another meter.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct TimeDisplay {
+    /// The `symbol` attribute, such as `common` or `single-number`.
+    pub symbol: Option<String>,
+    /// `(beats, beat-type)` text pairs.
+    pub parts: Vec<(String, String)>,
+    pub senza_misura: bool,
+    /// The meter these stand for; a changed `time_sig` makes them stale.
+    pub time: TimeSignature,
+}
+
 /// Written display of a 4/4 or 2/2 meter, separate from its rhythmic value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]

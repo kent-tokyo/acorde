@@ -387,6 +387,7 @@ impl MusicXmlReader<'_> {
                 }
                 _ => {}
             },
+            "senza-misura" => self.attrs.pending_senza_misura = true,
             "pedal" if attr_str(e, b"line").as_deref() == Some("no") => {
                 let number = parse_spanner_number(attr_str(e, b"number"))?;
                 let hidden = attr_str(e, b"sign").as_deref() == Some("no");

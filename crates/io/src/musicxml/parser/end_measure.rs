@@ -33,7 +33,8 @@ impl MusicXmlReader<'_> {
         self.attrs.pending_time_parts.clear();
         self.attrs.pending_time_beats = None;
         self.attrs.pending_time_composite = false;
-        self.attrs.current_time_symbol = match self.attrs.pending_time_symbol.take().as_deref() {
+        let symbol = self.attrs.pending_time_symbol.take();
+        self.attrs.current_time_symbol = match symbol.as_deref() {
             Some("common")
                 if self.attrs.current_time.numerator == 4
                     && self.attrs.current_time.denominator == 4 =>
@@ -55,6 +56,21 @@ impl MusicXmlReader<'_> {
                 None
             }
         };
+        let parts = std::mem::take(&mut self.attrs.pending_time_text);
+        let senza_misura = std::mem::take(&mut self.attrs.pending_senza_misura);
+        let unsaid = senza_misura
+            || parts.len() > 1
+            || parts.iter().any(|(beats, _)| beats.contains('+'))
+            || (symbol.as_deref().is_some_and(|symbol| symbol != "normal")
+                && self.attrs.current_time_symbol.is_none());
+        self.attrs.current_time_display = unsaid.then(|| {
+            let mut display = acorde_core::TimeDisplay::default();
+            display.symbol = symbol;
+            display.parts = parts;
+            display.senza_misura = senza_misura;
+            display.time = self.attrs.current_time.clone();
+            display
+        });
         Ok(())
     }
 

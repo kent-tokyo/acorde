@@ -268,7 +268,19 @@ impl MusicXmlReader<'_> {
             "work" => self.header.in_work = false,
             "identification" => self.header.in_identification = false,
             "bar-style" if self.cursor.in_barline && self.cursor.barline_location == "right" => {
-                let style = match self.current_text.trim() {
+                let authored = self.current_text.trim();
+                if matches!(
+                    authored,
+                    "heavy" | "heavy-heavy" | "heavy-light" | "tick" | "short"
+                ) && let Some(pi) = self.part_index
+                {
+                    for staff in &mut self.score.parts[pi].staves {
+                        if let Some(m) = staff.measures.last_mut() {
+                            m.barline_right_style = Some(authored.to_owned());
+                        }
+                    }
+                }
+                let style = match authored {
                     "light-heavy" | "heavy-heavy" => Some(Barline::Final),
                     "light-light" => Some(Barline::Double),
                     "dashed" => Some(Barline::Dashed),
@@ -361,6 +373,7 @@ impl MusicXmlReader<'_> {
                 {
                     m.time_sig = Some(self.attrs.current_time.clone());
                     m.time_symbol = self.attrs.current_time_symbol;
+                    m.time_display = self.attrs.current_time_display.clone();
                     m.time_sig_hidden = self.attrs.current_time_hidden;
                     m.key_sig = Some(self.attrs.current_key.clone());
                     if std::mem::take(&mut self.attrs.first_staff_bar_clef_read) {
@@ -452,9 +465,11 @@ impl MusicXmlReader<'_> {
                 }
             }
             "divisions" => {
+                self.cursor.divisions_authored = true;
                 self.cursor.current_divisions = self.current_text.parse().unwrap_or(480);
             }
             "beats" => {
+                self.attrs.pending_beats_text = self.current_text.trim().to_owned();
                 // Composite beats (`3+2`) are summed.
                 let text = self.current_text.trim();
                 let sum = text
@@ -465,6 +480,12 @@ impl MusicXmlReader<'_> {
                 self.attrs.current_time.numerator = self.current_text.parse().unwrap_or(4);
             }
             "beat-type" => {
+                if self.attrs.pending_time_text.len() < 16 {
+                    self.attrs.pending_time_text.push((
+                        std::mem::take(&mut self.attrs.pending_beats_text),
+                        self.current_text.trim().to_owned(),
+                    ));
+                }
                 self.attrs.current_time.denominator = self.current_text.parse().unwrap_or(4);
                 if let (Some((beats, composite)), Ok(beat_type)) = (
                     self.attrs.pending_time_beats.take(),

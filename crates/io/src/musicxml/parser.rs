@@ -1468,6 +1468,9 @@ fn apply_musicxml_ending(
             (Some(open), "end") if open.kind == "begin" && open.number == ending_num => "begin_end",
             _ => kind,
         };
+        if matches!(kind, "end" | "begin_end") {
+            m.volta_discontinue = ending_type.as_deref() == Some("discontinue");
+        }
         if matches!(kind, "begin" | "begin_end") {
             m.volta_hidden = hidden;
         }

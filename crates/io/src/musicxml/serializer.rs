@@ -395,13 +395,18 @@ fn serialize_musicxml_inner(
                     } else {
                         ""
                     };
-                    xml.push_str(&format!("        <time{symbol}{hidden}>\n"));
-                    xml.push_str(&format!("          <beats>{}</beats>\n", ts.numerator));
-                    xml.push_str(&format!(
-                        "          <beat-type>{}</beat-type>\n",
-                        ts.denominator
-                    ));
-                    xml.push_str("        </time>\n");
+                    match measure.time_display.as_ref().filter(|d| d.time == *ts) {
+                        Some(display) => push_time_display(&mut xml, display, hidden),
+                        None => {
+                            xml.push_str(&format!("        <time{symbol}{hidden}>\n"));
+                            xml.push_str(&format!("          <beats>{}</beats>\n", ts.numerator));
+                            xml.push_str(&format!(
+                                "          <beat-type>{}</beat-type>\n",
+                                ts.denominator
+                            ));
+                            xml.push_str("        </time>\n");
+                        }
+                    }
                 }
                 if i == 0 && part.staves.len() > 1 {
                     // Declare every canonical staff, including an empty one, so the staff
@@ -1157,7 +1162,14 @@ fn serialize_musicxml_inner(
             }
 
             // Right barline
+            let authored_style = measure.barline_right_style.as_deref().filter(|_| {
+                matches!(
+                    measure.barline_right,
+                    Barline::Normal | Barline::Final | Barline::RepeatEnd | Barline::RepeatBoth
+                )
+            });
             let has_right = !matches!(measure.barline_right, Barline::Normal)
+                || authored_style.is_some()
                 || measure
                     .volta
                     .as_ref()
@@ -1166,6 +1178,10 @@ fn serialize_musicxml_inner(
             if has_right {
                 xml.push_str("      <barline location=\"right\">\n");
                 match measure.barline_right {
+                    _ if authored_style.is_some() => xml.push_str(&format!(
+                        "        <bar-style>{}</bar-style>\n",
+                        escape_xml(authored_style.unwrap_or_default())
+                    )),
                     Barline::RepeatEnd | Barline::RepeatBoth | Barline::Final => {
                         xml.push_str("        <bar-style>light-heavy</bar-style>\n")
                     }
@@ -1179,8 +1195,13 @@ fn serialize_musicxml_inner(
                     && (v.kind == "end" || v.kind == "begin_end")
                 {
                     xml.push_str(&format!(
-                        "        <ending number=\"{}\" type=\"stop\"/>\n",
-                        musicxml_ending_number(v)
+                        "        <ending number=\"{}\" type=\"{}\"/>\n",
+                        musicxml_ending_number(v),
+                        if measure.volta_discontinue {
+                            "discontinue"
+                        } else {
+                            "stop"
+                        }
                     ));
                 }
                 if matches!(
