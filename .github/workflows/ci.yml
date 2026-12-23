@@ -228,8 +228,9 @@ jobs:
           # Keeping sub-beams and per-note arpeggio marks (PR #736) adds
           # about 11 KB. main measured 11,903,913 after PR #738; accordion
           # registrations and bellows marks (PR #739) measure 11,955,385
-          # (+51,472).
-          test "$size" -le 11990000
+          # (+51,472). main measured 11,974,160 after PR #753; the one-call
+          # accordion edition export (PR #755) measures 12,001,457 (+27,297).
+          test "$size" -le 12040000
 
       - name: Check WASM artifact budget
         shell: bash
