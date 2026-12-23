@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- WASM builds are optimized for speed (`wasm-opt -O3` instead of `-Oz`). Over
+  24 print inputs in Node, measured print peaked at a median 143 MiB instead of
+  240 MiB and was faster, with identical pages. The download grows by under 1%
+  gzipped (12-19% raw).
+
 - Fix: a short bar holding only a full-measure rest keeps its length through
   MusicXML import and export. In a 4/4 pickup-completion bar of three beats the
   rest stretched to a whole bar and shifted everything after it.

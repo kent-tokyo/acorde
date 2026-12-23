@@ -66,4 +66,4 @@ workspace = true
 # limit, functions merged into single callers grow so large that V8's optimizing
 # compiler needs hundreds of MiB and measured print runs about twice as slowly.
 [package.metadata.wasm-pack.profile.release]
-wasm-opt = ["-Oz", "--one-caller-inline-max-function-size=0"]
+wasm-opt = ["-O3", "--one-caller-inline-max-function-size=0"]
