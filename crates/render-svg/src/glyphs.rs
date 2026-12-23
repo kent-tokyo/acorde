@@ -17,8 +17,32 @@ use crate::smufl;
 
 /// Format a coordinate/length with fixed precision — keeps `sin`/`cos`-derived glyph
 /// geometry stable across platforms (ULP-level differences vanish at 2 decimals).
+/// A coordinate with two decimals: the text of `format!("{v:.2}")`, written without the
+/// general float formatter, which was a tenth of engraving a long score.
 pub(crate) fn f(v: f32) -> String {
-    format!("{v:.2}")
+    if !v.is_finite() || v.abs() >= 1e9 {
+        return format!("{v:.2}");
+    }
+    // `f32 * 100` is exact in `f64`, so this rounds the exact value, ties to even, as `{:.2}` does.
+    let mut rest = (f64::from(v) * 100.0).round_ties_even().abs() as u64;
+    let mut buf = [0u8; 24];
+    let mut at = buf.len();
+    let mut digits = 0;
+    while rest > 0 || digits < 3 {
+        if digits == 2 {
+            at -= 1;
+            buf[at] = b'.';
+        }
+        at -= 1;
+        buf[at] = b'0' + (rest % 10) as u8;
+        rest /= 10;
+        digits += 1;
+    }
+    if v.is_sign_negative() {
+        at -= 1;
+        buf[at] = b'-';
+    }
+    String::from_utf8_lossy(&buf[at..]).into_owned()
 }
 
 // ── clefs ─────────────────────────────────────────────────────────────────────
@@ -1149,6 +1173,22 @@ mod tests {
             assert!(svg.contains("<path"), "{name}");
             assert!(svg.ends_with("</g>"), "{name}");
             assert!(!svg.contains("NaN"), "{name}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod coordinate_tests {
+    #[test]
+    fn coordinates_read_as_two_decimal_formatting() {
+        let edges = [
+            0.0, -0.0, 0.004, -0.004, 0.005, -0.005, 0.125, 0.375, -2.675, 1e-30, 1e9, -1e9,
+        ];
+        let special = [f32::MAX, f32::MIN_POSITIVE, f32::INFINITY, f32::NAN];
+        // A spread of bit patterns; all of them were compared once when this was written.
+        let spread = (0..200_000_u32).map(|i| f32::from_bits(i.wrapping_mul(21_401)));
+        for v in edges.into_iter().chain(special).chain(spread) {
+            assert_eq!(super::f(v), format!("{v:.2}"), "{v:?}");
         }
     }
 }

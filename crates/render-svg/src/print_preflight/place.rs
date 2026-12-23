@@ -1,4 +1,5 @@
 //! Places marks against the final curves of one page, after the ink is collected.
+use super::Curve;
 use super::collect::{PageInk, Rows};
 use super::*;
 
@@ -574,6 +575,37 @@ pub(super) fn hairpins(
     Ok(())
 }
 
+/// The fixed ink of one system, in the order it was collected.
+#[derive(Default, Clone)]
+struct RowInk {
+    barlines: Vec<(usize, f32, f32, f32, f32)>,
+    stems: Vec<(usize, usize, f32, f32, f32)>,
+    note_bounds: Vec<(usize, usize, f32, f32, f32, f32)>,
+    rolls: Vec<(usize, f32, f32, f32, f32)>,
+    ink_obstacles: Vec<(usize, f32, f32, f32, f32)>,
+    floating_obstacles: Vec<(usize, f32, f32, f32, f32)>,
+    curves: Vec<Curve>,
+}
+
+impl RowInk {
+    fn gather(acc: &PageInk, rows: usize) -> Vec<Self> {
+        let mut by_row = vec![Self::default(); rows];
+        macro_rules! gather {
+            ($($field:ident: |$ink:ident| $row:expr),*) => {
+                $(for $ink in &acc.$field {
+                    if let Some(target) = by_row.get_mut($row) {
+                        target.$field.push($ink.clone());
+                    }
+                })*
+            };
+        }
+        gather!(barlines: |ink| ink.0, stems: |ink| ink.0, note_bounds: |ink| ink.0,
+            rolls: |ink| ink.0, ink_obstacles: |ink| ink.0, floating_obstacles: |ink| ink.0,
+            curves: |ink| ink.row);
+        by_row
+    }
+}
+
 pub(super) fn page_text(
     doc: &roxmltree::Document<'_>,
     svg: &str,
@@ -582,6 +614,9 @@ pub(super) fn page_text(
     acc: &mut PageInk,
     marks: &mut PageMarks,
 ) -> Result<(), Error> {
+    // Each word is checked against its own system's ink only; gathering that once
+    // spares every word a pass over the whole score's.
+    let by_row = RowInk::gather(acc, rows.tops.len());
     for text in doc.descendants().filter(|n| {
         (n.has_tag_name("text") || n.attribute("class") == Some("acorde-dynamic"))
             && n.attribute("class").is_some_and(|c| {
@@ -646,6 +681,7 @@ pub(super) fn page_text(
             .row_for_measure
             .get(&m)
             .ok_or(Error::InvalidGeneratedGeometry)?;
+        let row_ink = by_row.get(row).ok_or(Error::InvalidGeneratedGeometry)?;
         let number = |name: &str| {
             text.attribute(name)
                 .and_then(|v| v.parse::<f32>().ok())
@@ -909,10 +945,10 @@ pub(super) fn page_text(
             let width = right - left;
             // Key signatures and other fixed ink also close a lane: a word moved to a
             // system's start must not land on its signature.
-            let mut blocked: Vec<_> = acc
+            let mut blocked: Vec<_> = row_ink
                 .rolls
                 .iter()
-                .chain(&acc.ink_obstacles)
+                .chain(&row_ink.ink_obstacles)
                 .filter(|&&(r, _, _, t, b)| {
                     r == row
                         && y + metrics.bottom_mm + CLEARANCE > t
@@ -942,7 +978,7 @@ pub(super) fn page_text(
             // vertically.
             if between_own_staves
                 && let Some(bar_left) = own_bar_left
-                && let Some(next_bar) = acc
+                && let Some(next_bar) = row_ink
                     .barlines
                     .iter()
                     .filter(|&&(r, l, ..)| r == row && l > bar_left + CLEARANCE)
@@ -953,7 +989,7 @@ pub(super) fn page_text(
                 blocked.push((next_bar - width - CLEARANCE, f32::INFINITY));
             }
             let mut unbarred_blocked = blocked.clone();
-            for &(bar_row, bar_left, bar_right, bar_top, bar_bottom) in &acc.barlines {
+            for &(bar_row, bar_left, bar_right, bar_top, bar_bottom) in &row_ink.barlines {
                 if bar_row == row
                     && y + metrics.bottom_mm + CLEARANCE > bar_top
                     && y + metrics.top_mm - CLEARANCE < bar_bottom
@@ -961,7 +997,7 @@ pub(super) fn page_text(
                     blocked.push((bar_left - width - CLEARANCE, bar_right + CLEARANCE));
                 }
             }
-            for curve in acc.curves.iter().filter(|c| {
+            for curve in row_ink.curves.iter().filter(|c| {
                 c.row == row
                     && ((c.first_staff != c.last_staff
                         && c.first_staff <= staff
@@ -1004,7 +1040,7 @@ pub(super) fn page_text(
                         blocked.push((l - width - SPACE, h + SPACE));
                     }
                 }
-                for &(r, s, x, top, bottom) in &acc.stems {
+                for &(r, s, x, top, bottom) in &row_ink.stems {
                     if r == row
                         && s == staff
                         && y + metrics.bottom_mm + CLEARANCE > top
@@ -1054,7 +1090,7 @@ pub(super) fn page_text(
                 // that ink vertically at the authored position instead of
                 // failing the score.
                 let before = y;
-                let mut obstacles: Vec<(f32, f32)> = acc
+                let mut obstacles: Vec<(f32, f32)> = row_ink
                     .rolls
                     .iter()
                     .filter(|&&(r, l, h, _, _)| {
@@ -1063,7 +1099,8 @@ pub(super) fn page_text(
                     .map(|&(_, _, _, t, b)| (t, b))
                     .collect();
                 obstacles.extend(
-                    acc.curves
+                    row_ink
+                        .curves
                         .iter()
                         .filter(|c| {
                             c.row == row
@@ -1111,7 +1148,7 @@ pub(super) fn page_text(
             // A slur of the neighbouring staff of the same instrument that sags
             // into the lane between them (an upper-staff slur under its notes)
             // is cleared on the nearer side that meets no other slur there.
-            let lane_curves: Vec<(f32, f32, bool)> = acc
+            let lane_curves: Vec<(f32, f32, bool)> = row_ink
                 .curves
                 .iter()
                 .filter(|c| {
@@ -1157,21 +1194,23 @@ pub(super) fn page_text(
                 // Nor may it land on its own staff's notes, stems, marks placed there
                 // or other fixed ink, which would push it straight back.
                 let across = |l: f32, h: f32| left < h + CLEARANCE && right > l - CLEARANCE;
-                let notes: Vec<(f32, f32)> = acc
+                let notes: Vec<(f32, f32)> = row_ink
                     .note_bounds
                     .iter()
                     .chain(&marks.placed)
                     .filter(|&&(r, s, l, h, _, _)| r == row && s == staff && across(l, h))
                     .map(|&(.., t, b)| (t, b))
                     .chain(
-                        acc.ink_obstacles
+                        row_ink
+                            .ink_obstacles
                             .iter()
-                            .chain(&acc.floating_obstacles)
+                            .chain(&row_ink.floating_obstacles)
                             .filter(|&&(r, l, h, _, _)| r == row && across(l, h))
                             .map(|&(.., t, b)| (t, b)),
                     )
                     .chain(
-                        acc.stems
+                        row_ink
+                            .stems
                             .iter()
                             .filter(|&&(r, s, x, _, _)| r == row && s == staff && across(x, x))
                             .map(|&(.., t, b)| (t, b)),
@@ -1206,7 +1245,7 @@ pub(super) fn page_text(
                     continue;
                 }
             }
-            for curve in acc
+            for curve in row_ink
                 .curves
                 .iter()
                 .filter(|c| c.row == row && c.first_staff == staff && c.last_staff == staff)
@@ -1264,7 +1303,7 @@ pub(super) fn page_text(
             for &(r, s, l, h, t, b) in marks
                 .placed
                 .iter()
-                .chain(&acc.note_bounds)
+                .chain(&row_ink.note_bounds)
                 .chain(&acc.rest_bounds)
             {
                 if r == row
@@ -1281,7 +1320,11 @@ pub(super) fn page_text(
                     };
                 }
             }
-            for &(r, l, h, top, bottom) in acc.ink_obstacles.iter().chain(&acc.floating_obstacles) {
+            for &(r, l, h, top, bottom) in row_ink
+                .ink_obstacles
+                .iter()
+                .chain(&row_ink.floating_obstacles)
+            {
                 if r == row
                     && left < h + CLEARANCE
                     && right > l - CLEARANCE
@@ -1320,7 +1363,7 @@ pub(super) fn page_text(
                     }
                 }
             }
-            for &(r, s, x, top, bottom) in &acc.stems {
+            for &(r, s, x, top, bottom) in &row_ink.stems {
                 if r == row
                     && s == staff
                     && left - CLEARANCE < x
@@ -1385,7 +1428,7 @@ pub(super) fn page_text(
                 // line; the reservation below then opens the gap above for
                 // this text. (A slur rising over the top line otherwise
                 // touched the text, as in a v18 print holdout song.)
-                let ink_top = acc
+                let ink_top = row_ink
                     .note_bounds
                     .iter()
                     .filter(|&&(r, s, l, h, ..)| {
@@ -1393,7 +1436,8 @@ pub(super) fn page_text(
                     })
                     .map(|&(.., t, _)| t)
                     .chain(
-                        acc.curves
+                        row_ink
+                            .curves
                             .iter()
                             .filter(|c| {
                                 c.row == row && c.first_staff == staff && c.last_staff == staff
@@ -1464,7 +1508,7 @@ pub(super) fn page_text(
                     rows.tops[row][staff],
                 )
             };
-            let spanned = acc.stems.iter().any(|&(r, _, x, t, b)| {
+            let spanned = row_ink.stems.iter().any(|&(r, _, x, t, b)| {
                 r == row
                     && left - CLEARANCE < x
                     && x < right + CLEARANCE
@@ -1482,7 +1526,7 @@ pub(super) fn page_text(
                     lane_y + metrics.bottom_mm + CLEARANCE > t
                         && lane_y + metrics.top_mm - CLEARANCE < b
                 };
-                let mut blocked: Vec<(f32, f32)> = acc
+                let mut blocked: Vec<(f32, f32)> = row_ink
                     .note_bounds
                     .iter()
                     .chain(&acc.rest_bounds)
@@ -1491,16 +1535,18 @@ pub(super) fn page_text(
                     .map(|&(_, _, l, h, _, _)| (l - width - CLEARANCE, h + CLEARANCE))
                     .collect();
                 blocked.extend(
-                    acc.stems
+                    row_ink
+                        .stems
                         .iter()
                         .filter(|&&(r, _, _, t, b)| r == row && overlaps(t, b))
                         .map(|&(_, _, x, _, _)| (x - width - CLEARANCE, x + CLEARANCE)),
                 );
                 blocked.extend(
-                    acc.rolls
+                    row_ink
+                        .rolls
                         .iter()
-                        .chain(&acc.ink_obstacles)
-                        .chain(&acc.floating_obstacles)
+                        .chain(&row_ink.ink_obstacles)
+                        .chain(&row_ink.floating_obstacles)
                         .filter(|&&(r, _, _, t, b)| r == row && overlaps(t, b))
                         .map(|&(_, l, h, _, _)| (l - width - CLEARANCE, h + CLEARANCE)),
                 );
@@ -1521,7 +1567,7 @@ pub(super) fn page_text(
         // not touch that staff's notes. Lift it, by no more than the
         // clearance it keeps from its own staff's ink.
         if under && staff + 1 < rows.refs.len() && rows.refs[staff + 1].0 == p {
-            let lift = acc
+            let lift = row_ink
                 .note_bounds
                 .iter()
                 .filter(|&&(r, s, l, h, t, b)| {

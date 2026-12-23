@@ -26,6 +26,9 @@
   3x), `chordify` and phrase cadences (4-7x), `ScoreEngine` edit and undo (about 1.8x),
   which copy the score once instead of twice, and slur and hairpin placement, which make
   screen SVG and measured print about 1.4x faster on large scores.
+- A further 1.3x for measured print and 1.5x for screen SVG, output unchanged: coordinates
+  are written without the general float formatter, and measured print's text placement
+  looks only at the ink of the word's own system.
 
 - Fix: generated standard-bass accompaniment voices a dominant seventh with the seventh
   button instead of a diminished one, alternates to the chord's own fifth instead of a fifth
