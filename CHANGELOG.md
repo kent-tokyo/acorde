@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Faster, with identical output (checked byte for byte on 103 music21 corpus scores):
+  analysis score fingerprints (`analyze_score` about 3x), performance MIDI export (about
+  3x), `chordify` and phrase cadences (4-7x), `ScoreEngine` edit and undo (about 1.8x),
+  which copy the score once instead of twice, and slur and hairpin placement, which make
+  screen SVG and measured print about 1.4x faster on large scores.
+
 - Fix: generated standard-bass accompaniment voices a dominant seventh with the seventh
   button instead of a diminished one, alternates to the chord's own fifth instead of a fifth
   above a slash or diminished bass, and spells notes from the chord (B flat in G minor, not

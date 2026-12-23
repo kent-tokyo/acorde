@@ -10,7 +10,7 @@ use acorde_layout::{
 
 use crate::SVG_ANNOTATION_COLLISION_GAP_PX;
 use crate::collision::CollisionOwner;
-use crate::render::{NotePointMap, NoteTipMap};
+use crate::render::{NotePoints, NoteTipMap};
 
 /// Conventional single-voice slurs sit opposite stems. For a lower voice,
 /// keep the slur below the staff to distinguish it from the upper voice;
@@ -19,7 +19,7 @@ use crate::render::{NotePointMap, NoteTipMap};
 pub(crate) fn slur_above(
     score: &Score,
     layout: &LayoutResult,
-    points: &NotePointMap,
+    points: &NotePoints,
     start: &NoteAddr,
     end: &NoteAddr,
     up1: bool,
@@ -82,8 +82,8 @@ pub(crate) fn slur_above(
     }
     let lower = (start.measure, start.note).min((end.measure, end.note));
     let upper = (start.measure, start.note).max((end.measure, end.note));
-    points
-        .iter()
+    (lower.0..=upper.0)
+        .flat_map(|measure| points.in_measure(start.part, measure))
         .any(|(&(part, staff, measure, voice, index), &(_, _, up, _))| {
             if up
                 || part != start.part
@@ -244,7 +244,7 @@ pub(crate) fn hairpin_baseline(
     score: &Score,
     layout: &LayoutResult,
     span_index: usize,
-    points: &NotePointMap,
+    points: &NotePoints,
     beam_tips: &NoteTipMap,
     staff_bottoms: &HashMap<(usize, usize, usize), f32>,
     start: &NoteAddr,
@@ -274,7 +274,7 @@ pub(crate) fn hairpin_baseline(
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn ink_clear_baseline(
     score: &Score,
-    points: &NotePointMap,
+    points: &NotePoints,
     beam_tips: &NoteTipMap,
     staff_bottoms: &HashMap<(usize, usize, usize), f32>,
     start: &NoteAddr,
@@ -302,7 +302,9 @@ pub(crate) fn ink_clear_baseline(
     };
     let mut extreme: Option<f32> = None;
     let mut beam_extreme: Option<f32> = None;
-    for (&key @ (part, staff, measure, voice, note_index), &(x, y, stem_up, point_row)) in points {
+    for (&key @ (part, staff, measure, voice, note_index), &(x, y, stem_up, point_row)) in
+        points.in_row(start.part, row)
+    {
         if part != start.part
             || (!crate::render::measured_print_active() && staff != start.staff)
             || point_row != row
@@ -395,7 +397,7 @@ pub(crate) fn ink_clear_baseline(
 pub(crate) fn resolve_lane_offsets(
     score: &Score,
     layout: &LayoutResult,
-    points: &NotePointMap,
+    points: &NotePoints,
     beam_tips: &NoteTipMap,
     staff_bottoms: &HashMap<(usize, usize, usize), f32>,
     measure_lefts: &HashMap<(usize, usize), f32>,
@@ -579,7 +581,7 @@ pub(crate) fn is_labelled_span(span: &SpanMark) -> bool {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn labelled_span_anchor(
     score: &Score,
-    points: &NotePointMap,
+    points: &NotePoints,
     beam_tips: &NoteTipMap,
     staff_bottoms: &HashMap<(usize, usize, usize), f32>,
     span: &SpanMark,

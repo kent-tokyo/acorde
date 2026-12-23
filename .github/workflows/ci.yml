@@ -237,8 +237,10 @@ jobs:
           # registrations and bellows marks (PR #739) measure 11,955,385
           # (+51,472). wasm-opt moved from -Oz to -O3: about 40% less peak
           # memory and faster printing for +12% raw bytes, under 1% gzipped
-          # (measured 12,205,392 in CI).
-          test "$size" -le 12350000
+          # (measured 12,205,392 in CI). The one-pass score fingerprint
+          # (PR #770, about 3x faster analysis) adds its own serializer code:
+          # 12,350,351 against main's 12,232,061 (+25 KB gzipped).
+          test "$size" -le 12420000
 
       - name: Check WASM artifact budget
         shell: bash
