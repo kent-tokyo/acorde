@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Accordion: generated standard-bass accompaniment covers 5/4, 6/4, 2/2, 3/2, 3/8, 6/8 and
+  12/8, chord changes off the beat and right-hand chords, adds `march`, `tango` and
+  `habanera` patterns, and can play augmented and suspended chords on the bass alone.
+
 - Measured print accepts `PrintConfig::scale` from 0.25 to 1.0 (before, only 1.0), so a
   score of 22 or more staves that does not fit A4 at full size can be engraved reduced.
 

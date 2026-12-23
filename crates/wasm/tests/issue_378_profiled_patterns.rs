@@ -295,17 +295,10 @@ fn every_listed_pattern_and_meter_generates() {
         acorde_core::model::standard_bass_patterns::profiled_accompaniment_capabilities();
     for pattern in capabilities.patterns {
         for [numerator, denominator] in pattern.meters {
-            let bar = match (numerator, denominator) {
-                (9, 8) => "c3 d3 e3",
-                (n, 4) => &"c d e f"[..2 * usize::from(n) - 1],
-                _ => unreachable!(),
-            };
-            let abc = format!("X:1\nM:{numerator}/{denominator}\nL:1/4\nK:C\n{bar}|]");
-            let abc = if denominator == 8 {
-                abc.replace("L:1/4", "L:1/8")
-            } else {
-                abc
-            };
+            // One bar of eighth notes, whatever the meter.
+            let eighths = usize::from(numerator) * 8 / usize::from(denominator);
+            let bar: String = "cdef".chars().cycle().take(eighths).collect();
+            let abc = format!("X:1\nM:{numerator}/{denominator}\nL:1/8\nK:C\n{bar}|]");
             let (source, result) = arrange(
                 &abc,
                 &options(

@@ -138,6 +138,8 @@ pub mod standard_bass_preset;
 #[cfg(feature = "unstable-arrangement")]
 pub mod standard_bass_proposed;
 #[cfg(feature = "unstable-arrangement")]
+mod standard_bass_templates;
+#[cfg(feature = "unstable-arrangement")]
 pub mod standard_bass_transition;
 #[cfg(feature = "unstable-arrangement")]
 pub mod standard_bass_transposition;
