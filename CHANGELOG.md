@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- WASM accepts score JSON up to 64 MiB (16 MiB before), so a 10,000-measure score that
+  loads can also be exported and rendered (#745).
+
+- PDF export of measured pages lays invisible text over outlined titles and lyrics, so they can
+  be searched and copied (#747). Characters the supplied font has no glyph for are not in the
+  text layer.
+
 - MusicXML round trips keep more of the source: the position of a metronome mark, D.C. or
   D.S. written inside a bar; the line of a pedal release on the downbeat; clef changes where
   no voice has a note onset; a hidden full-measure rest in a bar longer than four beats; the

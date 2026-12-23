@@ -11,7 +11,7 @@ MSCZ. It uses the same parser and renderer as the expanded pipeline. Use a match
 `parse_*_report` or `serialize_*_report` whenever import diagnostics, archive limits, or output
 loss matter.
 
-The WASM boundary accepts bounded JSON: score JSON is limited to 16 MiB, precomputed layout JSON
+The WASM boundary accepts bounded JSON: score JSON is limited to 64 MiB, precomputed layout JSON
 to 32 MiB, render/layout/playback options to 64 KiB, and other small JSON arguments to 256 KiB.
 Invalid input returns `Result`/`JsValue`; it does not access the filesystem or run an async runtime.
 
