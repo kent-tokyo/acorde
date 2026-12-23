@@ -525,6 +525,13 @@ pub(super) enum Commands {
         request: PathBuf,
         output: PathBuf,
     },
+    /// Arrange a melody for standard-bass accordion with fingering, register and bellows
+    /// marks, using a JSON request
+    AccordionEdition {
+        input: PathBuf,
+        request: PathBuf,
+        output: PathBuf,
+    },
     /// Extract a single part from a score
     Extract {
         /// Input file (.musicxml, .mxl, .mid, .midi)

@@ -219,3 +219,46 @@ fn a_held_note_longer_than_a_stroke_is_reported() {
     assert_eq!(proposal.marks.len(), 1);
     assert_eq!(proposal.overlong_measures, [0]);
 }
+
+#[test]
+fn one_call_edition_marks_both_hands() {
+    let options = AccordionEditionOptions {
+        pattern: "alternating-bass".into(),
+        selection: AccordionPresetSelection {
+            chords: vec![PositionedAccordionChord {
+                measure_index: 0,
+                offset_beats: 0.0,
+                chord: chord("C", "major"),
+            }],
+            alternative_chords: None,
+            inversion: None,
+            bass_mode: AccordionBassMode::StandardBass,
+        },
+        bass_buttons: 72,
+        allow_chord_omissions: false,
+        allow_chord_additions: false,
+        fingering: Default::default(),
+        register: Some(AccordionRegisterName::Master),
+        bellows: Default::default(),
+    };
+    let source = melody(8);
+    let result = arrange_accordion_edition(&source, &options);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    let score = result.score.unwrap();
+    assert_eq!(result.fingering.len(), result.actions.len());
+    let treble = &score.parts[0].staves[0].measures;
+    assert_eq!(
+        accordion_register_name(&treble[0].accordion_registrations[0]),
+        Some(AccordionRegisterName::Master)
+    );
+    assert!(!treble[0].bellows_marks.is_empty());
+    let left = &score.parts[0].staves[1].measures[0].voices[0];
+    assert_eq!(left[0].fingering, Some(4));
+    assert_eq!(left[1].technique_text.as_deref(), Some("M"));
+
+    let mut bad = options.clone();
+    bad.bass_buttons = 100;
+    let failed = arrange_accordion_edition(&source, &bad);
+    assert!(failed.score.is_none());
+    assert_eq!(failed.diagnostics[0].code, "unknown-instrument-size");
+}

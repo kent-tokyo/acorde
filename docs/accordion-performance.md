@@ -1,7 +1,7 @@
 # Accordion performance marks
 
 These `unstable-arrangement` helpers add the information a player reads or hears to an
-accordion score. They are Rust APIs. Every result is a proposal: instruments and schools
+accordion score. They are Rust APIs; the one-call edition is also in WASM and the CLI. Every result is a proposal: instruments and schools
 differ, so a performer should review it.
 
 ## Stradella layouts
@@ -48,3 +48,32 @@ twelve common switch names and the written register symbol. `Musette` is three 8
 `apply_accordion_registers(score, events)` is opt-in. It adds the 16' and 4' octaves to the
 playback events of a staff with register marks and detunes extra 8' reeds by 12 cents.
 Events on staves without marks do not change.
+
+## One call
+
+`arrange_accordion_edition(score, options)` takes a monophonic melody and positioned
+chords and returns a marked standard-bass score: accompaniment on the built-in layout for
+`bass_buttons`, button notation, fingering, an optional register and bellows marks. It
+returns no score when any step fails. The same JSON is accepted by the WASM export
+`arrange_accordion_edition(scoreJson, optionsJson)` and by the CLI:
+
+```bash
+acorde accordion-edition melody.musicxml request.json edition.musicxml
+```
+
+```json
+{
+  "pattern": "alternating-bass",
+  "bass_buttons": 72,
+  "register": "master",
+  "selection": {
+    "bass_mode": "standard-bass",
+    "chords": [
+      {"measure_index": 0, "offset_beats": 0, "chord": {"root": "C", "kind": "major"}}
+    ]
+  }
+}
+```
+
+`fingering` may be `four-three` (default) or `three-two`, and `bellows` may set
+`max_seconds_per_stroke` and `first_direction`.

@@ -3,6 +3,8 @@ pub mod accordion_bellows;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_dynamics;
 #[cfg(feature = "unstable-arrangement")]
+pub mod accordion_edition;
+#[cfg(feature = "unstable-arrangement")]
 pub mod accordion_register;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_response;
