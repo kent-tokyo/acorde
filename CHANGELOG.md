@@ -10,6 +10,10 @@
 - Release workflows give publishing tokens only to the publishing step or job, and the
   fuzz smoke covers Guitar Pro, Humdrum, PAE, SoundFont and parse-then-render.
 
+- Measured print engraves a one-page score once instead of twice. The PDFs of
+  500 PDMX scores are byte-identical; 117 of the 484 that print became more
+  than 15% faster.
+
 - Analysis: music21's `search.segment` as `search_segments` and
   `segment_similarity`, and CLI `segment-similarity` to compare the melodies
   of two or more scores. All 17,262 pair ratios on seven music21 corpus scores
