@@ -110,14 +110,14 @@ pub(super) fn parse_key_signature(value: &str) -> Option<KeySignature> {
     if value == "C" || value == "0" {
         return Some(KeySignature::default());
     }
-    let (number, mode) = value.split_at(value.len().saturating_sub(1));
-    let fifths = number.parse::<i8>().ok()?;
+    let mode = value.chars().next_back()?;
+    let fifths = value[..value.len() - mode.len_utf8()].parse::<i8>().ok()?;
     match mode {
-        "s" if (0..=7).contains(&fifths) => Some(KeySignature {
+        's' if (0..=7).contains(&fifths) => Some(KeySignature {
             fifths,
             mode: "major".to_string(),
         }),
-        "f" if (0..=7).contains(&fifths) => Some(KeySignature {
+        'f' if (0..=7).contains(&fifths) => Some(KeySignature {
             fifths: -fifths,
             mode: "major".to_string(),
         }),

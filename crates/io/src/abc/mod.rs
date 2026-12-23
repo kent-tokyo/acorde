@@ -1796,7 +1796,7 @@ fn abc_key_alter(key: &KeySignature, step: &Step) -> i8 {
     let name = step.to_char();
     if key.fifths > 0 && SHARPS[..key.fifths.min(7) as usize].contains(&name) {
         1
-    } else if key.fifths < 0 && FLATS[..(-key.fifths).min(7) as usize].contains(&name) {
+    } else if key.fifths < 0 && FLATS[..key.fifths.unsigned_abs().min(7) as usize].contains(&name) {
         -1
     } else {
         0

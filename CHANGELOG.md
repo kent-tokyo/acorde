@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Security: hand-written or crafted input no longer panics on key signatures beyond
+  seven accidentals (layout and rendering), non-ASCII MEI key signatures, oversized
+  MIDI time-signature denominators, extreme measure numbers, ABC octaves, or
+  out-of-range part channel, program and staff values on export. MusicXML export now
+  escapes the key `<mode>`. `NewScore` is limited to 10,000 measures.
+- Release workflows give publishing tokens only to the publishing step or job, and the
+  fuzz smoke covers Guitar Pro, Humdrum, PAE, SoundFont and parse-then-render.
+
 - Analysis: music21's `search.segment` as `search_segments` and
   `segment_similarity`, and CLI `segment-similarity` to compare the melodies
   of two or more scores. All 17,262 pair ratios on seven music21 corpus scores

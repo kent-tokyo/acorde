@@ -217,7 +217,7 @@ pub(super) fn serialize_note(
         let staff = note
             .cross_staff
             .as_ref()
-            .map_or(staff_number, |cross| cross.target_staff + 1);
+            .map_or(staff_number, |cross| cross.target_staff.saturating_add(1));
         xml.push_str(&format!("        <staff>{staff}</staff>\n"));
         xml.push_str("      </direction>\n");
     }
@@ -227,7 +227,7 @@ pub(super) fn serialize_note(
         "        <staff>{}</staff>\n",
         note.cross_staff
             .as_ref()
-            .map_or(staff_number, |cross| cross.target_staff + 1)
+            .map_or(staff_number, |cross| cross.target_staff.saturating_add(1))
     );
 
     // Hairpin start
@@ -335,7 +335,10 @@ pub(super) fn serialize_note(
         }
     };
     let staff_element = match &note.cross_staff {
-        Some(cross) => format!("        <staff>{}</staff>\n", cross.target_staff + 1),
+        Some(cross) => format!(
+            "        <staff>{}</staff>\n",
+            cross.target_staff.saturating_add(1)
+        ),
         None => format!("        <staff>{staff_number}</staff>\n"),
     };
 

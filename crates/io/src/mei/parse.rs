@@ -979,7 +979,7 @@ pub(super) fn mei_key_signature(key: &KeySignature) -> String {
     match key.fifths.cmp(&0) {
         std::cmp::Ordering::Equal => "0".to_string(),
         std::cmp::Ordering::Greater => format!("{}s", key.fifths),
-        std::cmp::Ordering::Less => format!("{}f", -key.fifths),
+        std::cmp::Ordering::Less => format!("{}f", key.fifths.unsigned_abs()),
     }
 }
 

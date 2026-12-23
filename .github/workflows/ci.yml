@@ -16,6 +16,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
@@ -62,7 +65,11 @@ jobs:
           cargo install cargo-fuzz --version 0.13.1 --locked
 
       - name: Audit advisories
-        run: cargo audit
+        run: |
+          cargo audit
+          # The Python bindings and the fuzz targets keep their own lockfiles.
+          cargo audit -f crates/python/Cargo.lock
+          cargo audit -f fuzz/Cargo.lock
       - name: Check advisories, licenses, sources, and dependency bans
         run: cargo deny check advisories licenses sources bans
 
@@ -103,7 +110,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for target in musicxml midi abc mei mscz score_json; do
+          for target in musicxml midi abc mei mscz score_json gp humdrum pae soundfont pipeline; do
             cargo +nightly-2026-05-22 fuzz run --sanitizer address "$target" -- \
               -runs=100 -max_len=4096 -timeout=5 -rss_limit_mb=512
           done

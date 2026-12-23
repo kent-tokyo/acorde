@@ -219,7 +219,7 @@ impl KeySignature {
                 0
             }
         } else if self.fifths < 0 {
-            let count = (-self.fifths).min(7) as usize;
+            let count = usize::from(self.fifths.unsigned_abs().min(7));
             if Self::FLAT_ORDER[..count].contains(step) {
                 -1
             } else {

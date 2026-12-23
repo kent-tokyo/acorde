@@ -107,7 +107,10 @@ pub(super) fn append_mei_note(
         out.push_str(&format!(" tie=\"{tie}\""));
     }
     if let Some(cross) = &note.cross_staff {
-        out.push_str(&format!(" staff=\"{}\"", cross.target_staff + 1));
+        out.push_str(&format!(
+            " staff=\"{}\"",
+            cross.target_staff.saturating_add(1)
+        ));
     }
     if !note.is_rest {
         let artic = mei_artic_values(note);

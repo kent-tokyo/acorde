@@ -22,7 +22,8 @@ Do not include private scores or secrets in a report.
 
 Current parser guards include 64 MiB MusicXML/MEI/MSCX inputs, 32 MiB compressed and expanded
 MXL content, 64 MiB compressed MSCZ content, 1,024 archive entries, bounded XML element/depth
-counts where supported, and score part/measure/voice/note limits. These are denial-of-service
+counts where supported, score part/measure/voice/note limits, and a 10,000-measure limit on
+`NewScore`. These are denial-of-service
 guards, not a promise that arbitrary files are safe to process within every host's memory or CPU
 budget. Hosts should add request timeouts, worker isolation, and concurrency limits.
 

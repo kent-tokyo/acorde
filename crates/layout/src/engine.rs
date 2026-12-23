@@ -15,7 +15,7 @@ use std::collections::{HashMap, HashSet};
 fn transpose_key_fifths(fifths: i8, semitones: i8) -> i8 {
     let raw = (semitones as i16 * 7).rem_euclid(12) as i8;
     let delta = if raw > 6 { raw - 12 } else { raw };
-    (fifths + delta).clamp(-7, 7)
+    fifths.saturating_add(delta).clamp(-7, 7)
 }
 
 /// Compute a `LayoutResult` for the given score and configuration.
@@ -614,9 +614,11 @@ fn key_alter(fifths: i8, step: &Step) -> i8 {
         Step::C,
         Step::F,
     ];
-    if fifths > 0 && SHARPS[..fifths as usize].contains(step) {
+    // A hand-written or imported signature can exceed the seven letters.
+    let count = usize::from(fifths.unsigned_abs()).min(7);
+    if fifths > 0 && SHARPS[..count].contains(step) {
         1
-    } else if fifths < 0 && FLATS[..(-fifths) as usize].contains(step) {
+    } else if fifths < 0 && FLATS[..count].contains(step) {
         -1
     } else {
         0
