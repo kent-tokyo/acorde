@@ -4,6 +4,9 @@ Pure Rust/WASM SVG rendering driven by `acorde-core` and `acorde-layout`. The re
 deterministic, has no browser or DOM dependency, and never reads font files. It exposes full-score,
 layout-aware, per-row, physical print-page, metadata, preflight, and annotation rendering APIs.
 
+The opt-in `parallel` feature makes measured print try its closer line settings on separate
+threads: the same output, sooner for some long scores, with more peak memory.
+
 With the opt-in `font-metrics` feature, `engrave_print_pages(&score, &config, font_bytes)`
 measures text from a caller-supplied TrueType/OpenType face, chooses measured system
 breaks, resolves per-system height, and returns outlined page SVGs plus their exact

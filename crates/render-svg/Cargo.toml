@@ -17,6 +17,9 @@ categories = ["multimedia::audio", "rendering"]
 default = []
 # Caller-supplied font bytes; no filesystem, installed fonts, or browser measurement.
 font-metrics = ["dep:rustybuzz", "dep:thiserror", "dep:roxmltree"]
+# Measured print tries its closer line settings on several threads: faster, at the cost
+# of more peak memory. No effect on wasm32. Output is the same with or without it.
+parallel = []
 
 [dependencies]
 acorde-core = { path = "../core", version = "3.4.0" }

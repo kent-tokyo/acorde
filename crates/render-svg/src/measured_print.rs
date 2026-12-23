@@ -156,24 +156,72 @@ fn tighten_to_save_a_page(
     // whole measures overstates the saving (lead and padding keep their size), so
     // this never rules out a line the engraving would close up.
     let systems: usize = chosen.layout.pages.iter().map(|p| p.systems.len()).sum();
-    for factor in TIGHT_LINE_FACTORS {
+    let pages = chosen.layout.pages.len();
+    let worth_engraving = TIGHT_LINE_FACTORS.into_iter().filter(|&factor| {
         let mut closer = chosen.measurements.clone();
         for measure in &mut closer.measures {
             measure.minimum_mm *= factor;
             measure.preferred_mm *= factor;
         }
-        if break_measured_print_systems(score, config, &closer)
-            .map_or(true, |rows| rows.len() >= systems)
-        {
-            continue;
+        break_measured_print_systems(score, config, &closer).is_ok_and(|rows| rows.len() < systems)
+    });
+    let engrave = |factor| {
+        engrave_print_pages_with(score, config, fonts, false, factor)
+            .ok()
+            .map(|(tight, _)| tight)
+            .filter(|tight| tight.layout.pages.len() < pages)
+    };
+    Ok(first_that_saves(worth_engraving, engrave).unwrap_or(chosen))
+}
+
+/// The result for the first factor, in order, for which `engrave` returns one.
+#[cfg(not(all(feature = "parallel", not(target_arch = "wasm32"))))]
+fn first_that_saves<T>(
+    factors: impl Iterator<Item = f32>,
+    engrave: impl FnMut(f32) -> Option<T>,
+) -> Option<T> {
+    factors.filter_map(engrave).next()
+}
+
+/// As the sequential form, but every factor is engraved at once, so a score that needs a
+/// later factor does not wait for the earlier ones first. An engraving keeps its settings
+/// in thread locals that it installs itself, so each thread is independent.
+#[cfg(all(feature = "parallel", not(target_arch = "wasm32")))]
+fn first_that_saves<T: Send>(
+    factors: impl Iterator<Item = f32>,
+    engrave: impl Fn(f32) -> Option<T> + Sync,
+) -> Option<T> {
+    let factors: Vec<f32> = factors.collect();
+    let (&first, rest) = factors.split_first()?;
+    let engrave = &engrave;
+    std::thread::scope(|scope| {
+        let later: Vec<_> = rest
+            .iter()
+            .map(|&factor| {
+                // Without a thread to spare, the factor is engraved here when its turn comes.
+                let handle = std::thread::Builder::new()
+                    .spawn_scoped(scope, move || engrave(factor))
+                    .ok();
+                (factor, handle)
+            })
+            .collect();
+        if let Some(found) = engrave(first) {
+            // The scope joins the other threads. Their results, and any panic in work
+            // the sequential form would not have done, are dropped.
+            for (_, handle) in later {
+                if let Some(handle) = handle {
+                    drop(handle.join());
+                }
+            }
+            return Some(found);
         }
-        if let Ok((tight, _)) = engrave_print_pages_with(score, config, fonts, false, factor)
-            && tight.layout.pages.len() < chosen.layout.pages.len()
-        {
-            return Ok(tight);
-        }
-    }
-    Ok(chosen)
+        later.into_iter().find_map(|(factor, handle)| match handle {
+            Some(handle) => handle
+                .join()
+                .unwrap_or_else(|panic| std::panic::resume_unwind(panic)),
+            None => engrave(factor),
+        })
+    })
 }
 
 /// Pedal signs belong under an instrument's lowest staff. An export that writes them
@@ -484,6 +532,7 @@ fn engrave_print_pages_with(
     const MAX_CACHED_BYTES: usize = 2 * 1024 * 1024;
     let mut cached_bytes = 0_usize;
     let row_source = crate::render::RowGeometrySource::new(render_score);
+    let print_cache = crate::print::PrintScoreCache::default();
     for _ in 0..=measurements.measures.len() {
         let mut breaking_measurements = measurements.clone();
         if let Some(first_header) = breaking_measurements.headers_mm.first_mut() {
@@ -645,6 +694,7 @@ fn engrave_print_pages_with(
                 Some(&render_geometry),
                 label_width,
                 Some(&system_insets_mm),
+                &print_cache,
             )?;
             let before = geometry.clone();
             let (mut changed, observed_gaps) = crate::print_preflight::resolve(
@@ -1231,4 +1281,17 @@ fn wrap_long_measure_texts(
         measure.texts = texts;
     }
     Ok(Some(wrapped))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_first_factor_in_order_that_saves_wins() {
+        let factors = || [0.98_f32, 0.96, 0.94].into_iter();
+        let below = |limit: f32| move |factor: f32| (factor < limit).then_some(factor);
+        assert_eq!(super::first_that_saves(factors(), below(0.99)), Some(0.98));
+        assert_eq!(super::first_that_saves(factors(), below(0.97)), Some(0.96));
+        assert_eq!(super::first_that_saves(factors(), below(0.9)), None);
+        assert_eq!(super::first_that_saves([].into_iter(), below(1.0)), None);
+    }
 }
