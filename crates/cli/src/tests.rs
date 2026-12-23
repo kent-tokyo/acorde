@@ -756,6 +756,8 @@ fn cli_reads_kern_and_pae_and_runs_remaining_analyses() {
         ],
         vec!["analyze-selection", kern, "--chordify", "--measures", "1"],
         vec!["analyze-local-keys", kern, "--method", "path"],
+        vec!["analyze-local-keys", kern],
+        vec!["analyze-local-keys", kern, "--radius", "2"],
         vec!["realize-chord-symbol", "F#m7b5/E"],
         vec!["realize-figured-bass", "C3 A2:6 G2:7 C3", "--limit", "2"],
         vec![

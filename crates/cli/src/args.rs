@@ -483,16 +483,16 @@ pub(super) enum Commands {
         #[arg(long)]
         floating_radius: Option<usize>,
     },
-    /// Estimate a local key for each physical measure from a centered window
+    /// Estimate a local key for each physical measure
     AnalyzeLocalKeys {
         /// Input score file
         input: PathBuf,
-        /// Number of measures on each side of the estimated measure (window method only)
-        #[arg(long, default_value_t = 4)]
-        radius: usize,
-        /// `window` scores each measure alone; `path` picks the best key path across measures; `regions` is a key path with Bellman-Budge profiles and costs chosen on DCML corpora
-        #[arg(long, value_enum, default_value_t = LocalKeyMethod::Window)]
-        method: LocalKeyMethod,
+        /// Number of measures on each side of the estimated measure; selects the window method, 4 if unset
+        #[arg(long)]
+        radius: Option<usize>,
+        /// `regions` (default) is a key path with Bellman-Budge profiles; `path` is a key path with Aarden-Essen profiles; `window` scores each measure's window alone
+        #[arg(long, value_enum)]
+        method: Option<LocalKeyMethod>,
     },
     /// Run a local analysis benchmark manifest and print its JSON report
     Benchmark {

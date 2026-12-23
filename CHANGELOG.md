@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Analysis: `acorde analyze-local-keys` now uses the `regions` method by
+  default; pass `--method window` (or `--radius N`) for the earlier behaviour.
+  On 64 When in Rome works it gives the labelled local key at 76.0% of
+  positions, against 68.9% for `window` and 68.3% for music21 10.5.2.
+
 ## 3.4.0 - 2026-12-22
 
 - Accordion: `Measure::accordion_registrations` and `Measure::bellows_marks`, set by
