@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Accordion: right-hand fingering also covers C-system and B-system chromatic button
+  keyboards (`right_hand_keyboard`), and an edition that needs a missing bass button lists
+  playable `transpositions`.
+
 - Accordion: generated standard-bass accompaniment covers 5/4, 6/4, 2/2, 3/2, 3/8, 6/8 and
   12/8, chord changes off the beat and right-hand chords, adds `march`, `tango` and
   `habanera` patterns, and can play augmented and suspended chords on the bass alone.

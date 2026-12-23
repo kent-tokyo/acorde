@@ -18,7 +18,7 @@ use super::{
     arrange_presets::AccordionPresetSelection,
     chord_plan::{ChordPlanExtractionMode, ChordPlanExtractionOptions, extract_chord_plan},
     chord_proposals::{ChordProposalRequest, suggest_chord_plans},
-    score::Score,
+    score::{Score, transpose_checked, transpose_chord_symbol_at},
     standard_bass_button_layout::LocatedStandardBassProfile,
     standard_bass_patterns::{
         ProfiledAccompanimentAction, ProfiledAccompanimentAttack, ProfiledAccompanimentOptions,
@@ -51,9 +51,24 @@ pub struct AccordionEditionOptions {
     /// Add chord tones under right-hand notes of a half note or longer.
     #[serde(default)]
     pub right_hand_chords: bool,
-    /// Write a piano-keyboard fingering on the right hand.
+    /// Write a fingering on the right hand, for `right_hand_keyboard`.
     #[serde(default)]
     pub right_hand_fingering: bool,
+    /// The right-hand keyboard that `right_hand_fingering` is written for.
+    #[serde(default)]
+    pub right_hand_keyboard: AccordionRightHandKeyboard,
+}
+
+/// The keyboard of the accordion's right hand.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AccordionRightHandKeyboard {
+    #[default]
+    Piano,
+    /// Chromatic buttons with C on the outside row (C-griff).
+    ButtonC,
+    /// Chromatic buttons with B on the outside row (B-griff, bayan).
+    ButtonB,
 }
 
 /// Where the edition's chords came from.
@@ -95,6 +110,11 @@ pub struct AccordionEditionResult {
     /// Chords played from another root's button or with tones left out.
     pub voicings: Vec<AccordionVoicingNote>,
     pub diagnostics: Vec<GuidedArrangeDiagnostic>,
+    /// When the instrument lacks a button the piece needs: semitone shifts, nearest
+    /// first, at which the accompaniment can be played. Transpose the melody and the
+    /// chords by one of them and arrange again.
+    #[serde(default)]
+    pub transpositions: Vec<i8>,
     pub requires_performer_review: bool,
 }
 
@@ -108,6 +128,7 @@ fn failed(diagnostics: Vec<GuidedArrangeDiagnostic>) -> AccordionEditionResult {
         chord_source: None,
         voicings: vec![],
         diagnostics,
+        transpositions: vec![],
         requires_performer_review: true,
     }
 }
@@ -220,11 +241,67 @@ fn find_chords(score: &Score) -> Option<(Vec<PositionedAccordionChord>, Accordio
     ))
 }
 
+/// Up to three semitone shifts at which the instrument has every button needed.
+fn playable_transpositions(
+    score: &Score,
+    options: &AccordionEditionOptions,
+    selection: &AccordionPresetSelection,
+) -> Vec<i8> {
+    let Some(staff) = score.parts.first().and_then(|part| part.staves.first()) else {
+        return vec![];
+    };
+    let mut found = Vec::new();
+    for semitones in [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6] {
+        let Ok(shifted) = transpose_checked(score, semitones) else {
+            continue;
+        };
+        let mut chords = Vec::with_capacity(selection.chords.len());
+        for placed in &selection.chords {
+            let Some(chord) = transpose_chord_symbol_at(
+                score,
+                staff,
+                placed.measure_index,
+                &placed.chord,
+                semitones,
+            ) else {
+                return vec![];
+            };
+            chords.push(PositionedAccordionChord {
+                chord,
+                ..placed.clone()
+            });
+        }
+        let trial = AccordionEditionOptions {
+            selection: AccordionPresetSelection {
+                chords,
+                alternative_chords: None,
+                ..selection.clone()
+            },
+            ..options.clone()
+        };
+        if arrange(&shifted, &trial, false).score.is_some() {
+            found.push(semitones);
+            if found.len() == 3 {
+                break;
+            }
+        }
+    }
+    found
+}
+
 /// Arrange a monophonic melody with explicit chords into a marked standard-bass edition.
 /// The source score is not changed.
 pub fn arrange_accordion_edition(
     score: &Score,
     options: &AccordionEditionOptions,
+) -> AccordionEditionResult {
+    arrange(score, options, true)
+}
+
+fn arrange(
+    score: &Score,
+    options: &AccordionEditionOptions,
+    suggest_transpositions: bool,
 ) -> AccordionEditionResult {
     let instrument = match stradella_profile(options.bass_buttons) {
         Ok(instrument) => instrument,
@@ -254,13 +331,23 @@ pub fn arrange_accordion_edition(
         },
     );
     let Some(mut output) = accompaniment.score else {
-        return failed(accompaniment.diagnostics);
+        let missing_button = accompaniment.diagnostics.iter().any(|d| {
+            matches!(
+                d.code.as_str(),
+                "no-standard-bass-candidate" | "missing-alternate-bass-button"
+            )
+        });
+        let mut result = failed(accompaniment.diagnostics);
+        if missing_button && suggest_transpositions {
+            result.transpositions = playable_transpositions(score, options, &selection);
+        }
+        return result;
     };
     if options.right_hand_chords {
         fill_right_hand_chords(&mut output, &selection.chords);
     }
     if options.right_hand_fingering {
-        write_right_hand_fingering(&mut output);
+        write_right_hand_fingering(&mut output, options.right_hand_keyboard);
     }
     let actions = accompaniment.actions;
     let voicings = match voicing_notes(&output, &actions, &instrument) {
@@ -324,6 +411,7 @@ pub fn arrange_accordion_edition(
         chord_source: Some(chord_source),
         voicings,
         diagnostics: vec![],
+        transpositions: vec![],
         requires_performer_review: true,
     }
 }

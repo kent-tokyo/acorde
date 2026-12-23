@@ -100,8 +100,22 @@ a progression from the melody when there are none; `chord_source` in the result 
 `given`, `written` or `proposed`.
 
 `right_hand_chords` adds up to two chord tones under untied right-hand notes of a half note
-or longer. `right_hand_fingering` writes a piano-keyboard fingering (1 is the thumb) on the
-top line. It does not apply to chromatic button keyboards.
+or longer. `right_hand_fingering` writes a fingering (1 is the thumb) on the top line for
+`right_hand_keyboard`:
+
+| Value | Keyboard | Outside row | Second row | Third row |
+| --- | --- | --- | --- | --- |
+| `piano` (default) | Piano keys | | | |
+| `button-c` | Chromatic buttons, C system | C Eb F# A | C# E G A# | D F G# B |
+| `button-b` | Chromatic buttons, B system | B D F G# | C Eb F# A | C# E G A# |
+
+The button rows are [the layouts described here](https://www.accordionwise.com/playing_chromatic_accordion.html);
+some B-system charts number the inner rows differently. Button fingering mostly leaves the
+thumb free and does not use a fourth or fifth row. Schools differ widely, so treat it as a
+starting point.
+
+When the instrument lacks a button the piece needs, `transpositions` lists up to three
+semitone shifts, nearest first, at which the accompaniment can be played.
 
 `fingering` may be `four-three` (default) or `three-two`, and `bellows` may set
 `max_seconds_per_stroke` and `first_direction`.

@@ -244,6 +244,7 @@ fn one_call_edition_marks_both_hands() {
         bellows: Default::default(),
         right_hand_chords: false,
         right_hand_fingering: false,
+        right_hand_keyboard: Default::default(),
     };
     let source = melody(8);
     let result = arrange_accordion_edition(&source, &options);
@@ -292,6 +293,7 @@ fn edition(root: &str, kind: &str, bass: Option<&str>) -> AccordionEditionResult
             bellows: Default::default(),
             right_hand_chords: false,
             right_hand_fingering: false,
+            right_hand_keyboard: Default::default(),
         },
     )
 }
@@ -464,4 +466,30 @@ fn chords_without_a_button_are_played_on_the_bass() {
                 .all(|a| a.kind == ProfiledBassPulseActionKind::Bass)
         );
     }
+}
+
+#[test]
+fn a_small_instrument_is_told_which_keys_it_can_play() {
+    let options: AccordionEditionOptions = serde_json::from_value(serde_json::json!({
+        "pattern": "bass-pulse",
+        "bass_buttons": 8,
+        "selection": {
+            "bass_mode": "standard-bass",
+            "chords": [
+                {"measure_index": 0, "offset_beats": 0, "chord": {"root": "E", "kind": "major"}}
+            ]
+        }
+    }))
+    .unwrap();
+    let result = arrange_accordion_edition(&melody(1), &options);
+    assert_eq!(result.diagnostics[0].code, "no-standard-bass-candidate");
+    assert!(!result.transpositions.is_empty());
+    let shift = result.transpositions[0];
+    let mut shifted = options.clone();
+    shifted.selection.chords[0].chord.root = Pitch::from_midi((64 + i16::from(shift)) as u8, true)
+        .to_scientific_name()
+        .trim_end_matches(char::is_numeric)
+        .to_string();
+    let played = arrange_accordion_edition(&transpose(&melody(1), shift), &shifted);
+    assert!(played.diagnostics.is_empty(), "{:?}", played.diagnostics);
 }

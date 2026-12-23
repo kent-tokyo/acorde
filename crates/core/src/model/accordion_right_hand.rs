@@ -1,6 +1,7 @@
 //! Right-hand additions to an accordion melody: chord tones under long notes and a
 //! piano-keyboard fingering proposal.
 use super::{
+    accordion_edition::AccordionRightHandKeyboard as Keyboard,
     arrange::{PositionedAccordionChord, accordion_pitch_class},
     notation::ChordSymbol,
     pitch::Pitch,
@@ -141,20 +142,76 @@ fn step_cost(from: u8, a: u8, to: u8, b: u8) -> u32 {
     }
 }
 
+/// The row (0 is the outside one) of a pitch on a three-row chromatic button keyboard.
+/// Each row climbs in minor thirds and the next row is a semitone higher.
+fn button_row(keyboard: Keyboard, midi: u8) -> u8 {
+    match keyboard {
+        // Outside row: C on the C system, B on the B system.
+        Keyboard::ButtonB => (midi + 1) % 3,
+        _ => midi % 3,
+    }
+}
+
+/// [`step_cost`] for buttons: the distance along the keyboard is the pitch interval, the
+/// hand is compact, and the thumb is mostly left for the inner rows.
+fn button_step_cost(keyboard: Keyboard, from: u8, a: u8, to: u8, b: u8) -> u32 {
+    let interval = i32::from(to) - i32::from(from);
+    let thumb = if b == 1 {
+        if button_row(keyboard, to) == 0 { 6 } else { 3 }
+    } else {
+        0
+    };
+    let across = button_row(keyboard, from).abs_diff(button_row(keyboard, to));
+    thumb
+        + u32::from(b == 5)
+        + if interval == 0 {
+            if a == b { 0 } else { 3 }
+        } else if a == b {
+            10
+        } else if interval.signum() != (i32::from(b) - i32::from(a)).signum() {
+            // The hand moves along the keyboard: fingers cross.
+            (4 + interval.unsigned_abs()).min(9)
+        } else {
+            let fingers = i32::from(b) - i32::from(a);
+            let reach = interval * fingers.signum();
+            let span = fingers.abs();
+            // Neighbouring fingers sit one to three semitones apart along the keyboard.
+            let excess = (span - reach).max(reach - span * 4).max(0);
+            (3 * excess + (reach - span * 2).abs()).unsigned_abs()
+                + u32::from(span == 1 && across == 2)
+        }
+}
+
+fn cost_of(keyboard: Keyboard, from: u8, a: u8, to: u8, b: u8) -> u32 {
+    match keyboard {
+        Keyboard::Piano => step_cost(from, a, to, b),
+        _ => button_step_cost(keyboard, from, a, to, b),
+    }
+}
+
 /// The cheapest fingers (1 = thumb) for a run of pitches.
-fn finger_run(pitches: &[u8]) -> Vec<u8> {
+fn finger_run(keyboard: Keyboard, pitches: &[u8]) -> Vec<u8> {
     let mut cost = [0u32; 5];
     for (finger, value) in cost.iter_mut().enumerate() {
-        let black_edge = is_black(pitches[0]) && (finger == 0 || finger == 4);
-        *value = if black_edge { 3 } else { 0 };
+        *value = match keyboard {
+            Keyboard::Piano if is_black(pitches[0]) && (finger == 0 || finger == 4) => 3,
+            Keyboard::Piano => 0,
+            _ if finger == 0 => 6,
+            _ => 0,
+        };
     }
     let mut back = vec![[0usize; 5]; pitches.len()];
     for (index, pair) in pitches.windows(2).enumerate() {
         let mut next = [u32::MAX; 5];
         for (b, value) in next.iter_mut().enumerate() {
             for (a, previous) in cost.iter().enumerate() {
-                let total =
-                    previous.saturating_add(step_cost(pair[0], a as u8 + 1, pair[1], b as u8 + 1));
+                let total = previous.saturating_add(cost_of(
+                    keyboard,
+                    pair[0],
+                    a as u8 + 1,
+                    pair[1],
+                    b as u8 + 1,
+                ));
                 if total < *value {
                     *value = total;
                     back[index + 1][b] = a;
@@ -172,9 +229,9 @@ fn finger_run(pitches: &[u8]) -> Vec<u8> {
     fingers
 }
 
-/// Write a piano-keyboard fingering on the top note line of the melody staff. A rest of a
+/// Write a fingering on the top note line of the melody staff. A rest of a
 /// beat or more lets the hand move freely. Tied continuations get no number.
-pub(super) fn write_right_hand_fingering(score: &mut Score) {
+pub(super) fn write_right_hand_fingering(score: &mut Score, keyboard: Keyboard) {
     let Some(staff) = score.parts.first_mut().and_then(|p| p.staves.first_mut()) else {
         return;
     };
@@ -203,7 +260,7 @@ pub(super) fn write_right_hand_fingering(score: &mut Score) {
     }
     for run in runs.iter().filter(|run| !run.is_empty()) {
         let pitches: Vec<u8> = run.iter().map(|&(_, _, midi)| midi).collect();
-        for (&(measure, note, _), finger) in run.iter().zip(finger_run(&pitches)) {
+        for (&(measure, note, _), finger) in run.iter().zip(finger_run(keyboard, &pitches)) {
             if let Some(note) = staff
                 .measures
                 .get_mut(measure)
@@ -218,15 +275,36 @@ pub(super) fn write_right_hand_fingering(score: &mut Score) {
 
 #[cfg(test)]
 mod tests {
-    use super::finger_run;
+    use super::{Keyboard, button_row, finger_run};
 
     #[test]
     fn scales_and_arpeggios_use_the_usual_fingers() {
+        let piano = Keyboard::Piano;
         // C major, one octave up: thumb passes under after the third finger.
         assert_eq!(
-            finger_run(&[60, 62, 64, 65, 67, 69, 71, 72]),
+            finger_run(piano, &[60, 62, 64, 65, 67, 69, 71, 72]),
             [1, 2, 3, 1, 2, 3, 4, 5]
         );
-        assert_eq!(finger_run(&[60, 64, 67, 72]), [1, 2, 3, 5]);
+        assert_eq!(finger_run(piano, &[60, 64, 67, 72]), [1, 2, 3, 5]);
+    }
+
+    #[test]
+    fn button_rows_follow_the_system() {
+        // C is on the outside row of the C system, B on the outside row of the B system.
+        let rows = |keyboard| [59, 60, 61].map(|midi| button_row(keyboard, midi));
+        assert_eq!(rows(Keyboard::ButtonC), [2, 0, 1]);
+        assert_eq!(rows(Keyboard::ButtonB), [0, 1, 2]);
+    }
+
+    #[test]
+    fn button_fingering_moves_with_the_shape() {
+        // Up a minor third is the same shape one button along, so the same fingers.
+        let scale = [60, 62, 64, 65, 67, 69, 71, 72];
+        let up: Vec<u8> = scale.iter().map(|midi| midi + 3).collect();
+        for keyboard in [Keyboard::ButtonC, Keyboard::ButtonB] {
+            let fingers = finger_run(keyboard, &scale);
+            assert_eq!(fingers, finger_run(keyboard, &up));
+            assert!(fingers.windows(2).all(|pair| pair[0] != pair[1]));
+        }
     }
 }
