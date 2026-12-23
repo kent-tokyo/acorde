@@ -2,7 +2,12 @@
 
 ## [Unreleased]
 
-<<<<<<< HEAD
+- Optional `parallel` feature of `acorde-render-svg`: measured print tries its closer
+  line settings on separate threads. Output is unchanged; some long scores print up to
+  about 1.5x faster, at the cost of more peak memory (245 to 356 MiB over 103 corpus
+  scores). Off by default, and without effect on wasm32. Measured print also derives
+  the score-wide measure widths once per engraving instead of once per reflow pass.
+
 - MusicXML round trips also keep French violin, baritone and other clefs as written, notehead
   shapes (`Note::notehead_name`), `non-arpeggiate` (`Note::non_arpeggiate`), the stop of a
   hammer-on or pull-off (`Note::technique_stop`), empty accordion registrations, and slurs and
@@ -21,13 +26,6 @@
   TAB clefs, a percussion clef's line and clefs that repeat the one in effect
   (`Measure::repeated_clefs`, written back but not drawn). A slide's stop note is no longer
   read as starting another slide, and `detached-legato` is now drawn as staccato and tenuto.
-=======
-- Optional `parallel` feature of `acorde-render-svg`: measured print tries its closer
-  line settings on separate threads. Output is unchanged; some long scores print up to
-  about 1.5x faster, at the cost of more peak memory (245 to 356 MiB over 103 corpus
-  scores). Off by default, and without effect on wasm32. Measured print also derives
-  the score-wide measure widths once per engraving instead of once per reflow pass.
->>>>>>> origin/main
 
 - Measured print accepts `PrintConfig::scale` from 0.25 to 1.0 (before, only 1.0), so a
   score of 22 or more staves that does not fit A4 at full size can be engraved reduced.
