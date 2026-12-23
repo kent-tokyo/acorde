@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Measured print accepts `PrintConfig::scale` from 0.25 to 1.0 (before, only 1.0), so a
+  score of 22 or more staves that does not fit A4 at full size can be engraved reduced.
+
 - WASM accepts score JSON up to 64 MiB (16 MiB before), so a 10,000-measure score that
   loads can also be exported and rendered (#745).
 
