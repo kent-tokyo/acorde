@@ -54,6 +54,11 @@ impl MusicXmlReader<'_> {
             }
         }
         match tag.as_str() {
+            "accordion-registration" if self.direction.in_direction_type => {
+                self.direction
+                    .pending_accordion_registrations
+                    .push(Default::default());
+            }
             "accordion-high" if self.direction.pending_accordion_registration.is_some() => {
                 if let Some(registration) = self.direction.pending_accordion_registration.as_mut() {
                     registration.high = true;
@@ -216,10 +221,15 @@ impl MusicXmlReader<'_> {
                     self.note.pending_guitar_technique = Some(GuitarTechnique::Slide);
                 }
             }
+            "non-arpeggiate" if self.note.in_notations => {
+                self.note.note_non_arpeggiate = attr_str(e, b"type");
+            }
             "hammer-on" if self.note.in_technical_block => {
+                self.note.note_technique_stop |= attr_str(e, b"type").as_deref() == Some("stop");
                 self.note.pending_guitar_technique = Some(GuitarTechnique::HammerOn);
             }
             "pull-off" if self.note.in_technical_block => {
+                self.note.note_technique_stop |= attr_str(e, b"type").as_deref() == Some("stop");
                 self.note.pending_guitar_technique = Some(GuitarTechnique::PullOff);
             }
             "up-bow" if self.note.in_technical_block => {

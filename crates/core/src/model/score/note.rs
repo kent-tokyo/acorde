@@ -193,6 +193,16 @@ pub struct Note {
     /// A slide ends at this note (MusicXML `<slide type="stop">`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub slide_stop: bool,
+    /// The note ends a hammer-on or pull-off (`type="stop"`) rather than starting one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub technique_stop: bool,
+    /// A notehead shape [`NoteHead`](crate::NoteHead) has no variant for, by its MusicXML
+    /// name (`square`, `circle-x`, …); printed as a normal head.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notehead_name: Option<String>,
+    /// A bracket saying the chord is not arpeggiated: `top` or `bottom` of its span.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub non_arpeggiate: Option<String>,
     /// The staccato and tenuto in [`Note::articulations`] were written as one
     /// MusicXML `<detached-legato/>`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -321,6 +331,9 @@ impl Note {
             hidden: false,
             trill_line_start: false,
             slide_stop: false,
+            technique_stop: false,
+            notehead_name: None,
+            non_arpeggiate: None,
             detached_legato: false,
             marcato_down: false,
             trill_line_end: false,
@@ -399,6 +412,9 @@ impl Note {
             hidden: false,
             trill_line_start: false,
             slide_stop: false,
+            technique_stop: false,
+            notehead_name: None,
+            non_arpeggiate: None,
             detached_legato: false,
             marcato_down: false,
             trill_line_end: false,

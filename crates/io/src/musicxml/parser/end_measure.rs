@@ -86,15 +86,20 @@ impl MusicXmlReader<'_> {
         .or_else(|| Clef::from_sign(&self.attrs.clef_sign, None, self.attrs.clef_octave_change))
         .or_else(|| Clef::from_sign(&self.attrs.clef_sign, None, 0))
         .unwrap_or(Clef::Treble);
-        // `Clef` has no TAB, and no line for percussion.
-        let display = match self.attrs.clef_sign.as_str() {
-            "TAB" => Some(acorde_core::ClefDisplay::new("TAB", self.attrs.clef_line)),
-            "percussion" if self.attrs.clef_line.is_some() => Some(acorde_core::ClefDisplay::new(
-                "percussion",
-                self.attrs.clef_line,
-            )),
-            _ => None,
+        // `Clef` has no TAB, French violin or "none", and no line for percussion.
+        let sign = self.attrs.clef_sign.as_str();
+        let differs = match sign {
+            "" => false,
+            "percussion" => self.attrs.clef_line.is_some(),
+            _ => {
+                sign != clef.to_musicxml_sign()
+                    || self
+                        .attrs
+                        .clef_line
+                        .is_some_and(|line| line != clef.musicxml_line())
+            }
         };
+        let display = differs.then(|| acorde_core::ClefDisplay::new(sign, self.attrs.clef_line));
         if let Some(pi) = self.part_index {
             let staff_index = self.attrs.current_clef_staff_number.max(1) - 1;
             let measure_index = self.score.parts[pi].staves[0]

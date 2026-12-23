@@ -591,6 +591,7 @@ const EMPTY_FORM_ELEMENTS: &[&[u8]] = &[
     b"staccato",
     b"stop",
     b"stopped",
+    b"non-arpeggiate",
     b"detached-legato",
     b"strong-accent",
     b"tap",

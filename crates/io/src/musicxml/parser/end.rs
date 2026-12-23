@@ -336,9 +336,7 @@ impl MusicXmlReader<'_> {
                 }
             }
             "accordion-registration" => {
-                if let Some(registration) = self.direction.pending_accordion_registration.take()
-                    && (registration.high || registration.low || registration.middle > 0)
-                {
+                if let Some(registration) = self.direction.pending_accordion_registration.take() {
                     self.direction
                         .pending_accordion_registrations
                         .push(registration);
@@ -965,7 +963,12 @@ impl MusicXmlReader<'_> {
                     "slash" => NoteHead::Slash,
                     "cross" => NoteHead::Cross,
                     "triangle" => NoteHead::Triangle,
-                    _ => NoteHead::Normal,
+                    "normal" | "" => NoteHead::Normal,
+                    // Shapes the model has no variant for are kept by name.
+                    other => {
+                        self.note.note_head_name = Some(other.to_string());
+                        NoteHead::Normal
+                    }
                 });
             }
             "measure" => {

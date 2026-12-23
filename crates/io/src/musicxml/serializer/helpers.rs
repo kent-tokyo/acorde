@@ -530,6 +530,7 @@ pub(super) fn serialize_visible_notations(
         || note.string_number.is_some()
         || note.tab_position.is_some()
         || note.slide_stop
+        || note.non_arpeggiate.is_some()
         || note.technique_text.is_some()
         || note.guitar_technique.is_some();
     let has_tuplet = tuplet_marks.0 || tuplet_marks.1;
@@ -761,6 +762,12 @@ pub(super) fn serialize_visible_notations(
     if note.pitch_arpeggiated(0) {
         write_arpeggiate(xml, note);
     }
+    for kind in note.non_arpeggiate.iter().flat_map(|ends| ends.split(' ')) {
+        xml.push_str(&format!(
+            "          <non-arpeggiate type=\"{}\"/>\n",
+            escape_xml(kind)
+        ));
+    }
     if has_technical {
         if note.slide_stop {
             xml.push_str("          <slide type=\"stop\" number=\"1\"/>\n");
@@ -837,10 +844,17 @@ pub(super) fn serialize_visible_notations(
                 }
                 // <slide> is a <notations> child, written before <technical>.
                 GuitarTechnique::Slide => {}
-                GuitarTechnique::HammerOn => xml
-                    .push_str("            <hammer-on type=\"start\" number=\"1\">H</hammer-on>\n"),
+                GuitarTechnique::HammerOn => {
+                    let (kind, text) = technique_end(note, "H");
+                    xml.push_str(&format!(
+                        "            <hammer-on type=\"{kind}\" number=\"1\">{text}</hammer-on>\n"
+                    ));
+                }
                 GuitarTechnique::PullOff => {
-                    xml.push_str("            <pull-off type=\"start\" number=\"1\">P</pull-off>\n")
+                    let (kind, text) = technique_end(note, "P");
+                    xml.push_str(&format!(
+                        "            <pull-off type=\"{kind}\" number=\"1\">{text}</pull-off>\n"
+                    ));
                 }
                 _ => {}
             }
@@ -1466,11 +1480,13 @@ pub(super) fn musicxml_clef(
         Some(number) => format!("        <clef number=\"{number}\">\n"),
         None => "        <clef>\n".to_string(),
     };
-    // A written TAB or percussion line holds only while the clef is the one it was read as.
-    let display = display.filter(|display| match display.sign.as_str() {
-        "TAB" => matches!(clef, acorde_core::Clef::Treble),
-        "percussion" => matches!(clef, acorde_core::Clef::Percussion),
-        _ => false,
+    // A written sign and line hold only while the clef is the one they were read as.
+    let display = display.filter(|display| {
+        let octave = clef.octave_change();
+        let read_as = acorde_core::Clef::from_sign(&display.sign, display.line, octave)
+            .or_else(|| acorde_core::Clef::from_sign(&display.sign, None, octave))
+            .unwrap_or(acorde_core::Clef::Treble);
+        &read_as == clef
     });
     if let Some(display) = display {
         xml.push_str(&format!(
@@ -1479,6 +1495,12 @@ pub(super) fn musicxml_clef(
         ));
         if let Some(line) = display.line {
             xml.push_str(&format!("          <line>{line}</line>\n"));
+        }
+        if clef.octave_change() != 0 {
+            xml.push_str(&format!(
+                "          <clef-octave-change>{}</clef-octave-change>\n",
+                clef.octave_change()
+            ));
         }
         xml.push_str("        </clef>\n");
         return xml;
@@ -1532,6 +1554,15 @@ pub(super) fn push_accidental(
         xml.push_str(&format!(
             "        <accidental {attribute}=\"yes\">{name}</accidental>\n"
         ));
+    }
+}
+
+/// The `type` and printed text of a hammer-on or pull-off end; a stop carries no text.
+fn technique_end(note: &Note, text: &'static str) -> (&'static str, &'static str) {
+    if note.technique_stop {
+        ("stop", "")
+    } else {
+        ("start", text)
     }
 }
 

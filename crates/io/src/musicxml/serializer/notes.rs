@@ -478,7 +478,7 @@ pub(super) fn serialize_note(
                 ));
             }
             let parenthesized = note.is_parenthesized(pitch_index);
-            if note.note_head != NoteHead::Normal || parenthesized {
+            if note.note_head != NoteHead::Normal || parenthesized || note.notehead_name.is_some() {
                 let nh_str = match note.note_head {
                     NoteHead::Diamond => "diamond",
                     NoteHead::X => "x",
@@ -487,6 +487,10 @@ pub(super) fn serialize_note(
                     NoteHead::Triangle => "triangle",
                     NoteHead::Normal => "normal",
                     _ => "normal",
+                };
+                let nh_str = match &note.notehead_name {
+                    Some(name) if note.note_head == NoteHead::Normal => escape_xml(name),
+                    _ => nh_str.into(),
                 };
                 let attrs = if parenthesized {
                     " parentheses=\"yes\""

@@ -64,6 +64,12 @@ impl MusicXmlReader<'_> {
                     Articulation::Tap
                 },
             ),
+            "hammer-on" | "pull-off" if self.note.in_technical_block => {
+                self.note.note_technique_stop |= attr_str(e, b"type").as_deref() == Some("stop");
+            }
+            "non-arpeggiate" if self.note.in_notations => {
+                self.note.note_non_arpeggiate = attr_str(e, b"type");
+            }
             "notehead" if self.note.in_note => {
                 self.note.note_parenthesized =
                     attr_str(e, b"parentheses").as_deref() == Some("yes");
@@ -631,6 +637,9 @@ impl MusicXmlReader<'_> {
         self.note.pending_technique_text = None;
         self.note.pending_guitar_technique = None;
         self.note.note_slide_stop = false;
+        self.note.note_technique_stop = false;
+        self.note.note_head_name = None;
+        self.note.note_non_arpeggiate = None;
         self.note.note_detached_legato = false;
         self.note.note_marcato_down = false;
         self.note.pending_guitar_bend_alter_cents = None;

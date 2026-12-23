@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- MusicXML round trips also keep French violin, baritone and other clefs as written, notehead
+  shapes (`Note::notehead_name`), `non-arpeggiate` (`Note::non_arpeggiate`), the stop of a
+  hammer-on or pull-off (`Note::technique_stop`), empty accordion registrations, and slurs and
+  lyrics written on `<chord/>` members.
+
 - MSCX round trips keep the position of a tempo mark, text, navigation mark or timed dynamic
   inside a bar, the metronome equation a tempo prints, separate words, inverted fermatas,
   downward marcato and `detached-legato`.

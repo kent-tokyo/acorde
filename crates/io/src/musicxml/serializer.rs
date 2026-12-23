@@ -1257,10 +1257,7 @@ fn serialize_accordion_directions(xml: &mut String, measure: &acorde_core::Measu
             body.push_str("<accordion-low/>");
         }
         body.push_str("</accordion-registration>");
-        // The schema needs at least one section.
-        if registration.high || registration.middle > 0 || registration.low {
-            direction(xml, registration.position_beats, registration.above, &body);
-        }
+        direction(xml, registration.position_beats, registration.above, &body);
     }
     for mark in &measure.bellows_marks {
         let body = match mark.direction {
