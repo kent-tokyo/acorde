@@ -28,7 +28,7 @@ pub(super) fn invisible_color(color: &str) -> bool {
     let hex = color.trim().trim_start_matches('#').to_ascii_uppercase();
     match hex.len() {
         6 => hex == "FFFFFF",
-        8 => hex.starts_with("00") || &hex[2..] == "FFFFFF",
+        8 => hex.starts_with("00") || hex.get(2..) == Some("FFFFFF"),
         _ => false,
     }
 }

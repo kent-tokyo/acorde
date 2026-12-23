@@ -722,7 +722,8 @@ fn collect_meta_changes(track: &[midly::TrackEvent]) -> MidiMetaChanges {
                     tempo_changes.push((tick, bpm));
                 }
             }
-            TrackEventKind::Meta(MetaMessage::TimeSignature(n, d, _, _)) => {
+            // The denominator is stored as a power of two; skip one that does not fit.
+            TrackEventKind::Meta(MetaMessage::TimeSignature(n, d, _, _)) if *d < 8 => {
                 time_signature_changes.push((
                     tick,
                     TimeSignature {

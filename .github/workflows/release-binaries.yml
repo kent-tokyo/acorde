@@ -32,8 +32,6 @@ jobs:
     name: Build (${{ matrix.target }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
-    permissions:
-      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -108,13 +106,33 @@ jobs:
           echo "archive=dist/$archive" >> "$GITHUB_OUTPUT"
           ls -l "$archive" "$archive.sha256"
 
-      - name: Attach to the GitHub Release
-        if: github.event_name != 'pull_request'
-        shell: bash
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cli-${{ matrix.target }}
+          path: |
+            ${{ steps.package.outputs.archive }}
+            ${{ steps.package.outputs.archive }}.sha256
+          if-no-files-found: error
+
+  # The only job that can write to the repository; it runs no project or dependency code.
+  attach:
+    name: Attach to the GitHub Release
+    needs: build
+    # Attach whatever was built even if one target failed.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: cli-*
+          path: dist
+          merge-multiple: true
+
+      - name: Upload the archives
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release upload "$TAG" \
-            "${{ steps.package.outputs.archive }}" \
-            "${{ steps.package.outputs.archive }}.sha256" \
-            --clobber --repo "$GITHUB_REPOSITORY"
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"

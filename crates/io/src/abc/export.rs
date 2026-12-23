@@ -917,10 +917,10 @@ pub(super) fn pitch_to_abc(pitch: &Pitch) -> String {
     };
     if pitch.octave >= 5 {
         let lower = base.to_ascii_lowercase();
-        let ticks = "'".repeat((pitch.octave - 5).max(0) as usize);
+        let ticks = "'".repeat(pitch.octave.saturating_sub(5).max(0) as usize);
         format!("{}{}{}", acc, lower, ticks)
     } else {
-        let commas = ",".repeat((4i8 - pitch.octave).max(0) as usize);
+        let commas = ",".repeat(4i8.saturating_sub(pitch.octave).max(0) as usize);
         format!("{}{}{}", acc, base, commas)
     }
 }

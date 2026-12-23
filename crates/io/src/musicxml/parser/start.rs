@@ -725,7 +725,7 @@ impl MusicXmlReader<'_> {
     pub(super) fn start_measure(&mut self, e: &BytesStart<'_>) -> Result<(), Error> {
         self.cursor.current_measure_number = attr_str(e, b"number")
             .and_then(|s| s.parse().ok())
-            .unwrap_or(self.cursor.current_measure_number + 1);
+            .unwrap_or_else(|| self.cursor.current_measure_number.saturating_add(1));
         if let Some(pi) = self.part_index {
             if self.score.parts[pi].staves[0].measures.len() >= MAX_MEASURES {
                 return Err(Error::Xml("too many measures".into()));

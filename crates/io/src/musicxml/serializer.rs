@@ -199,11 +199,11 @@ fn serialize_musicxml_inner(
         ));
         xml.push_str(&format!(
             "        <midi-channel>{}</midi-channel>\n",
-            part.midi_channel + 1
+            part.midi_channel.min(15) + 1
         ));
         xml.push_str(&format!(
             "        <midi-program>{}</midi-program>\n",
-            part.midi_program + 1
+            part.midi_program.min(127) + 1
         ));
         if let Some((_, value)) = initial_mix_controller(part, 7) {
             xml.push_str(&format!(
@@ -379,7 +379,10 @@ fn serialize_musicxml_inner(
                         .unwrap_or(&score.settings.key_signature);
                     xml.push_str("        <key>\n");
                     xml.push_str(&format!("          <fifths>{}</fifths>\n", key.fifths));
-                    xml.push_str(&format!("          <mode>{}</mode>\n", key.mode));
+                    xml.push_str(&format!(
+                        "          <mode>{}</mode>\n",
+                        escape_xml(&key.mode)
+                    ));
                     xml.push_str("        </key>\n");
                 }
                 if i == 0 || measure.time_sig.is_some() || measure.time_symbol.is_some() {

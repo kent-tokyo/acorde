@@ -44,12 +44,9 @@ permissions:
 
 jobs:
   package:
-    name: Build${{ github.event_name != 'pull_request' && ' and publish' || '' }}
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      id-token: write
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
@@ -106,13 +103,34 @@ jobs:
           name: acorde-wasm-npm
           path: target/npm/dist/*.tgz
 
+  # Separate from the build, so that tool installs and dependency build scripts never run
+  # with the publishing identity.
+  publish:
+    name: Publish to npm
+    needs: package
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: acorde-wasm-npm
+          path: dist
+
       - name: Publish to npm
-        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
-        working-directory: target/npm/acorde-wasm
+        working-directory: dist
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          version=$(node -p 'require("./package.json").version')
+          tarball=$(ls ./*.tgz)
+          version=$(tar -xOzf "$tarball" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
           if npm view "acorde-wasm@$version" version >/dev/null 2>&1; then
             echo "acorde-wasm@$version is already on npm; nothing to publish."
             exit 0
@@ -122,8 +140,8 @@ jobs:
           npm --version
           # The trusted publisher may allow only staging. Then the version waits on
           # npmjs.com (Settings > Staged Packages) until a maintainer approves it with 2FA.
-          if npm publish --access public --provenance; then
+          if npm publish "$tarball" --access public --provenance; then
             exit 0
           fi
           echo "::warning::Direct publish was refused; staging acorde-wasm@$version for approval on npmjs.com instead."
-          npm stage publish --access public
+          npm stage publish "$tarball" --access public

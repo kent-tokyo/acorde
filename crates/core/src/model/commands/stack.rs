@@ -188,7 +188,7 @@ pub fn command_hint(cmd: &Command) -> ChangeHint {
                 part: $c.part_index,
                 staff: $c.staff_index,
                 start: $c.measure_index,
-                end: $c.measure_index + 1,
+                end: $c.measure_index.saturating_add(1),
             }
         };
     }
@@ -219,7 +219,7 @@ pub fn command_hint(cmd: &Command) -> ChangeHint {
                 part: c.part_index,
                 staff: c.staff_index,
                 start: c.measure_index,
-                end: c.measure_index + 1
+                end: c.measure_index.saturating_add(1)
             },
             false,
             false
@@ -282,7 +282,7 @@ pub fn command_hint(cmd: &Command) -> ChangeHint {
                 part: c.part_index,
                 staff: c.staff_index,
                 start: c.start_measure.min(c.end_measure),
-                end: c.start_measure.max(c.end_measure) + 1,
+                end: c.start_measure.max(c.end_measure).saturating_add(1),
             },
             true,
             true
@@ -297,7 +297,7 @@ pub fn command_hint(cmd: &Command) -> ChangeHint {
                 part: c.part_index,
                 staff: c.staff_index,
                 start: c.start_measure.min(c.end_measure),
-                end: c.start_measure.max(c.end_measure) + 1,
+                end: c.start_measure.max(c.end_measure).saturating_add(1),
             },
             true,
             true

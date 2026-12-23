@@ -458,7 +458,7 @@ pub fn extract_features(score: &Score) -> Vec<FeatureValue> {
         all_programs.then(|| {
             let mut vector = vec![0.0; 128];
             for group in &sounding {
-                vector[usize::from(group.program.unwrap_or(0))] = 1.0;
+                vector[usize::from(group.program.unwrap_or(0).min(127))] = 1.0;
             }
             vector
         }),

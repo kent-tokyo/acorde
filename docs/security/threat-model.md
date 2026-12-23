@@ -35,6 +35,7 @@ silently raise limits based on input data.
 | Score parts/staves/measures/voices | caller budget | model/layout validation boundary |
 | OMR proposal pages / voice measures / events per measure | 1,000 / 100,000 / 4,096 | enforced by `OmrProposal::command_plan` |
 | Command history | 200 entries by default | enforced by `CommandStack` |
+| Measures from one `NewScore` command | 10,000 | enforced by `acorde-core` |
 | SVG dimensions/options | finite positive values | enforced by renderer |
 | SVG annotations | 10,000 marks; 16 KiB UTF-8 text per mark | enforced by renderer |
 | SVG output size and analysis/render CPU | host budget | host-owned measurement and cancellation |

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Security: hand-written or crafted input no longer panics on key signatures beyond
+  seven accidentals (layout and rendering), non-ASCII MEI key signatures, oversized
+  MIDI time-signature denominators, extreme measure numbers, ABC octaves, or
+  out-of-range part channel, program and staff values on export. MusicXML export now
+  escapes the key `<mode>`. `NewScore` is limited to 10,000 measures.
+- Release workflows give publishing tokens only to the publishing step or job, and the
+  fuzz smoke covers Guitar Pro, Humdrum, PAE, SoundFont and parse-then-render.
+
 - Measured print engraves a one-page score once instead of twice. The PDFs of
   500 PDMX scores are byte-identical; 117 of the 484 that print became more
   than 15% faster.

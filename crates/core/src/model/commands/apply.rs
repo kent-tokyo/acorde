@@ -1,5 +1,9 @@
 use super::*;
 
+/// Upper bound for `NewScore`, matching the importers' measure limit, so that one command
+/// cannot exhaust host memory.
+const MAX_NEW_SCORE_MEASURES: u32 = 10_000;
+
 pub fn apply_command(cmd: &Command, score: &mut Score) -> Result<(), Error> {
     match cmd {
         Command::AddNote(c) => apply_add_note(c, score),
@@ -13,6 +17,11 @@ pub fn apply_command(cmd: &Command, score: &mut Score) -> Result<(), Error> {
             Ok(())
         }
         Command::NewScore(c) => {
+            if c.measure_count > MAX_NEW_SCORE_MEASURES {
+                return Err(Error::InvalidCommand(format!(
+                    "a new score holds at most {MAX_NEW_SCORE_MEASURES} measures"
+                )));
+            }
             let mut s = match c.template {
                 Some(kind) => Score::template(kind),
                 None => Score::new(
