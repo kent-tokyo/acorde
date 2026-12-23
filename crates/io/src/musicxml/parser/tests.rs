@@ -1025,3 +1025,17 @@ fn white_words_are_an_invisible_spacer_and_not_printed() {
     assert_eq!(texts, ["dolce"]);
     assert!(measure.texts[0].enclosure.is_none());
 }
+
+#[test]
+fn zero_duration_figured_bass_still_exports() {
+    let xml = r#"<?xml version="1.0"?><score-partwise version="4.0">
+<part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list>
+<part id="P1"><measure number="1">
+<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+<figured-bass><figure><figure-number>6</figure-number></figure><duration>0</duration></figured-bass>
+<note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><type>whole</type></note>
+</measure></part></score-partwise>"#;
+    let score = parse_musicxml(xml).expect("parses");
+    let written = crate::serialize_musicxml(&score).expect("serializes");
+    assert!(written.contains("<figure-number>6</figure-number>"));
+}

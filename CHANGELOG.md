@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Fix: a MusicXML file whose figured bass has `<duration>0</duration>` (as
+  MuseScore writes) could be read but not written back.
+
 - CLI `analyze`, `analyze-selection` summaries and the MCP `analyze_score`
   summary now list the best three keys of the Aarden-Essen tonal profile. On
   64 When-in-Rome scores the first key matches the annotated opening key in 62,
