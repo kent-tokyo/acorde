@@ -1,6 +1,7 @@
 //! Physical page SVGs from a validated print layout. The notation pass keeps the exact
 //! system breaks in `PrintLayoutResult`; page placement never asks the renderer to reflow.
 
+use std::cell::OnceCell;
 use std::fmt::{self, Write as _};
 
 use acorde_core::Score;
@@ -120,7 +121,25 @@ pub fn render_print_page_svgs_with_glyphs(
     layout: &PrintLayoutResult,
     glyphs: &SvgGlyphSource,
 ) -> Result<Vec<String>, PrintRenderError> {
-    render_print_page_svgs_with_geometry(score, layout, glyphs, None, None, None)
+    render_print_page_svgs_with_geometry(
+        score,
+        layout,
+        glyphs,
+        None,
+        None,
+        None,
+        &PrintScoreCache::default(),
+    )
+}
+
+/// What page rendering derives from the score alone, so that a caller rendering the same
+/// score again and again (measured print's reflow) derives it once. A cache serves one
+/// score under one set of measured-print settings.
+#[derive(Default)]
+pub(crate) struct PrintScoreCache {
+    logical: OnceCell<LayoutResult>,
+    #[cfg(feature = "font-metrics")]
+    widths: OnceCell<(Vec<acorde_layout::MeasuredSpacing>, Vec<f32>)>,
 }
 
 pub(crate) fn render_print_page_svgs_with_geometry(
@@ -130,6 +149,7 @@ pub(crate) fn render_print_page_svgs_with_geometry(
     supplied_geometry: Option<&[render::MeasuredRowGeometry]>,
     measured_label_width_mm: Option<f32>,
     system_insets_mm: Option<&[f32]>,
+    cache: &PrintScoreCache,
 ) -> Result<Vec<String>, PrintRenderError> {
     layout.validate()?;
     let grand_staff_has_below_text = score.parts.len() == 1
@@ -268,7 +288,9 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             count: layout.pages.len(),
         });
     }
-    let logical = compute_layout(score, &LayoutConfig::default());
+    let logical = cache
+        .logical
+        .get_or_init(|| compute_layout(score, &LayoutConfig::default()));
     let mut score_layout = logical.clone();
     let mut physical_indices = score_layout.vis_slots.clone();
     physical_indices.dedup();
@@ -388,7 +410,8 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             .collect::<Vec<_>>();
         let mut row_width_factors = print_row_width_factors(
             score,
-            &logical,
+            logical,
+            cache,
             &score_layout.rows,
             first.content_width_mm,
             space_mm,
@@ -600,13 +623,21 @@ pub(crate) fn render_print_page_svgs_with_geometry(
 fn print_row_width_factors(
     score: &Score,
     logical: &LayoutResult,
+    cache: &PrintScoreCache,
     rows: &[RowLayout],
     content_width_mm: f32,
     space_mm: f32,
 ) -> Result<Vec<f32>, RenderError> {
     #[cfg(feature = "font-metrics")]
     if render::measured_print_active() {
-        let (measures, headers) = render::measured_print_widths(score, logical, space_mm)?;
+        // Measured print always draws at its preferred staff space.
+        if cache.widths.get().is_none() {
+            let widths = render::measured_print_widths(score, logical, space_mm)?;
+            let _ = cache.widths.set(widths);
+        }
+        let Some((measures, headers)) = cache.widths.get() else {
+            return Ok(vec![1.0; rows.len()]);
+        };
         let mut factors = vec![1.0; rows.len()];
         if let Some(last) = rows.last()
             && let Some(&first) = last.measure_indices.first()

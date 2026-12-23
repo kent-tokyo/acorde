@@ -6,6 +6,12 @@
   12/8, chord changes off the beat and right-hand chords, adds `march`, `tango` and
   `habanera` patterns, and can play augmented and suspended chords on the bass alone.
 
+- Optional `parallel` feature of `acorde-render-svg`: measured print tries its closer
+  line settings on separate threads. Output is unchanged; some long scores print up to
+  about 1.5x faster, at the cost of more peak memory (245 to 356 MiB over 103 corpus
+  scores). Off by default, and without effect on wasm32. Measured print also derives
+  the score-wide measure widths once per engraving instead of once per reflow pass.
+
 - Measured print accepts `PrintConfig::scale` from 0.25 to 1.0 (before, only 1.0), so a
   score of 22 or more staves that does not fit A4 at full size can be engraved reduced.
 
