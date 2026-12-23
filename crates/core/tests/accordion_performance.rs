@@ -1,0 +1,221 @@
+#![cfg(feature = "unstable-arrangement")]
+use acorde_core::model::arrange::{AccordionBassMode, PositionedAccordionChord};
+use acorde_core::model::arrange_presets::AccordionPresetSelection;
+use acorde_core::model::standard_bass_button_layout::{
+    StandardBassButtonRow, located_standard_bass_candidates,
+};
+use acorde_core::model::standard_bass_patterns::{
+    ProfiledAccompanimentOptions, ProfiledAccompanimentResult, arrange_profiled_accompaniment,
+};
+use acorde_core::*;
+
+fn chord(root: &str, kind: &str) -> ChordSymbol {
+    serde_json::from_str(&format!(r#"{{"root":"{root}","kind":"{kind}"}}"#)).unwrap()
+}
+
+fn melody(bars: u32) -> Score {
+    let mut score = Score::new("melody", 120, 4, 4, 0, bars);
+    for measure in &mut score.parts[0].staves[0].measures {
+        measure.voices[0] = vec![Note::new(Pitch::new(Step::E, 5), Duration::Whole)];
+    }
+    score
+}
+
+fn arranged(pattern: &str, kind: &str, size: u16) -> ProfiledAccompanimentResult {
+    let instrument = stradella_profile(size).unwrap();
+    let options = ProfiledAccompanimentOptions {
+        pattern: pattern.into(),
+        selection: AccordionPresetSelection {
+            chords: vec![PositionedAccordionChord {
+                measure_index: 0,
+                offset_beats: 0.0,
+                chord: chord("C", kind),
+            }],
+            alternative_chords: None,
+            inversion: None,
+            bass_mode: AccordionBassMode::StandardBass,
+        },
+        profile: instrument.profile,
+        allow_chord_omissions: true,
+        allow_chord_additions: false,
+        transition_policy: None,
+    };
+    let result = arrange_profiled_accompaniment(&melody(2), &options);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    result
+}
+
+#[test]
+fn every_built_in_size_has_that_many_buttons() {
+    for size in STRADELLA_SIZES {
+        let instrument = stradella_profile(size).unwrap();
+        assert_eq!(instrument.locations.len(), usize::from(size));
+        // The layout passes the existing button validation.
+        located_standard_bass_candidates(&instrument, &chord("C", "major"), false, false, None)
+            .unwrap();
+    }
+    assert!(stradella_profile(100).is_err());
+}
+
+#[test]
+fn layouts_name_the_line_of_fifths_and_counter_basses() {
+    assert_eq!(stradella_column_name(-9), "Bbb");
+    assert_eq!(stradella_column_name(10), "A#");
+    let full = stradella_profile(120).unwrap();
+    let counter = full
+        .profile
+        .bass_buttons
+        .iter()
+        .find(|b| b.id == "counter:C")
+        .unwrap();
+    assert_eq!(counter.midi % 12, 4);
+    let seventh = full
+        .profile
+        .chord_buttons
+        .iter()
+        .find(|b| b.id == "seventh:C")
+        .unwrap();
+    assert_eq!(seventh.midi, vec![48, 52, 58]);
+    assert!(build_stradella_profile(0, 0, &[StandardBassButtonRow::Fundamental]).is_err());
+    assert!(build_stradella_profile(0, 4, &[StandardBassButtonRow::Major]).is_err());
+}
+
+fn fingers(pattern: &str, kind: &str) -> Vec<u8> {
+    let result = arranged(pattern, kind, 120);
+    propose_stradella_fingering(
+        &result.actions,
+        &stradella_profile(120).unwrap(),
+        StradellaFingeringSystem::FourThree,
+    )
+    .unwrap()
+}
+
+#[test]
+fn documented_fingering_figures_are_reproduced() {
+    assert_eq!(&fingers("bass-pulse", "major")[..2], [4, 3]);
+    assert_eq!(&fingers("alternating-bass", "major")[..4], [4, 3, 2, 3]);
+    assert_eq!(&fingers("alternating-bass", "minor")[..4], [4, 2, 3, 2]);
+}
+
+#[test]
+fn notation_and_fingering_leave_sound_unchanged() {
+    let result = arranged("alternating-bass", "major", 120);
+    let instrument = stradella_profile(120).unwrap();
+    let before = result.score.clone().unwrap();
+    let mut score = before.clone();
+    let fingering = propose_stradella_fingering(
+        &result.actions,
+        &instrument,
+        StradellaFingeringSystem::ThreeTwo,
+    )
+    .unwrap();
+    annotate_stradella_notation(&mut score, &result.actions, &instrument).unwrap();
+    apply_stradella_fingering(&mut score, &result.actions, &fingering).unwrap();
+    let signs: Vec<_> = score.parts[0].staves[1]
+        .measures
+        .iter()
+        .flat_map(|m| &m.voices[0])
+        .filter_map(|n| n.technique_text.clone())
+        .collect();
+    assert_eq!(signs, ["M"]);
+    let sounds = |s: &Score| {
+        to_playback_events(s, &PlaybackOptions::default())
+            .into_iter()
+            .map(|e| {
+                (
+                    e.time_secs.to_bits(),
+                    e.pitch_midi,
+                    e.duration_secs.to_bits(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(sounds(&before), sounds(&score));
+    assert!(apply_stradella_fingering(&mut score, &result.actions, &fingering).is_err());
+}
+
+#[test]
+fn counter_bass_notes_get_a_tenuto() {
+    let instrument = stradella_profile(120).unwrap();
+    let mut result = arranged("bass-pulse", "major", 120);
+    result.actions[0].button_id = "counter:Ab".into();
+    let mut score = result.score.unwrap();
+    annotate_stradella_notation(&mut score, &result.actions, &instrument).unwrap();
+    let note = &score.parts[0].staves[1].measures[0].voices[0][0];
+    assert!(note.articulations.contains(&Articulation::Tenuto));
+}
+
+#[test]
+fn registers_round_trip_and_sound_their_reeds() {
+    use AccordionRegisterName as Name;
+    for name in [
+        Name::Piccolo,
+        Name::Clarinet,
+        Name::Musette,
+        Name::Bandoneon,
+        Name::Master,
+    ] {
+        assert_eq!(
+            accordion_register_name(&accordion_register(name, 0.0)),
+            Some(name)
+        );
+    }
+    let mut score = melody(2);
+    score.parts[0].staves[0].measures[1]
+        .accordion_registrations
+        .push(accordion_register(Name::Bandoneon, 0.0));
+    let events = to_playback_events(&score, &PlaybackOptions::default());
+    let pitches: Vec<_> = apply_accordion_registers(&score, &events)
+        .iter()
+        .map(|e| e.pitch_midi)
+        .collect();
+    assert_eq!(pitches, [76, 76, 64]);
+    score.parts[0].staves[0].measures[0]
+        .accordion_registrations
+        .push(accordion_register(Name::Piccolo, 0.0));
+    let pitches: Vec<_> = apply_accordion_registers(&score, &events)
+        .iter()
+        .map(|e| e.pitch_midi)
+        .collect();
+    assert_eq!(pitches, [88, 76, 64]);
+}
+
+#[test]
+fn bellows_reverse_within_the_limit_and_prefer_rests() {
+    // Whole notes at 120 bpm last 2 s, so an 8 s stroke holds four bars.
+    let score = melody(10);
+    let proposal = propose_bellows_marks(&score, 0, &BellowsProposalOptions::default()).unwrap();
+    let measures: Vec<_> = proposal.marks.iter().map(|m| m.measure_index).collect();
+    assert_eq!(measures, [0, 4, 8]);
+    assert!(proposal.overlong_measures.is_empty());
+
+    let mut phrased = melody(8);
+    phrased.parts[0].staves[0].measures[2].voices[0] = vec![
+        Note::new(Pitch::new(Step::E, 5), Duration::Half),
+        Note::rest(Duration::Quarter),
+        Note::new(Pitch::new(Step::E, 5), Duration::Quarter),
+    ];
+    let proposal = propose_bellows_marks(&phrased, 0, &BellowsProposalOptions::default()).unwrap();
+    assert_eq!(proposal.marks[1].measure_index, 2);
+    assert_eq!(proposal.marks[1].mark.position_beats, 3.0);
+
+    let mut applied = phrased.clone();
+    apply_bellows_proposal(&mut applied, 0, &proposal).unwrap();
+    assert!(apply_bellows_proposal(&mut applied, 0, &proposal).is_err());
+}
+
+#[test]
+fn a_held_note_longer_than_a_stroke_is_reported() {
+    let mut score = melody(3);
+    for (index, measure) in score.parts[0].staves[0].measures.iter_mut().enumerate() {
+        measure.voices[0][0].tie_start = index < 2;
+        measure.voices[0][0].tie_end = index > 0;
+    }
+    let options = BellowsProposalOptions {
+        max_seconds_per_stroke: 3.0,
+        ..Default::default()
+    };
+    let proposal = propose_bellows_marks(&score, 0, &options).unwrap();
+    assert_eq!(proposal.marks.len(), 1);
+    assert_eq!(proposal.overlong_measures, [0]);
+}
