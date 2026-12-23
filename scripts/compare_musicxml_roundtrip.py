@@ -131,7 +131,7 @@ def items(root):
                     for l in e.findall("lyric"):
                         if t(l, "text"):
                             add("lyric", on, t(l, "text"))
-                    if e.find("notehead") is not None:
+                    if e.find("notehead") is not None and t(e, "notehead") != "normal":
                         add("notehead", on, t(e, "notehead"))
                     if e.find("accidental") is not None:
                         add("accidental", on, k, t(e, "accidental"))
@@ -147,7 +147,8 @@ def items(root):
                                         }[x.tag],
                                         on,
                                         y.tag,
-                                        y.get("type") or "",
+                                        y.get("type")
+                                        or {"strong-accent": "up", "tremolo": "single"}.get(y.tag, ""),
                                     )
                             elif x.tag == "dynamics":
                                 for y in x:
@@ -255,6 +256,10 @@ def items(root):
                             e.find("ending").get("number"),
                             e.find("ending").get("type"),
                         )
+    # identical tempo marks at one place print on top of each other: count them once
+    for k in c:
+        if k[0] == "tempo":
+            c[k] = 1
     return c
 
 

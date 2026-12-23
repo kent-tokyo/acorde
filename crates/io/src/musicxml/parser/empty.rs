@@ -171,10 +171,16 @@ impl MusicXmlReader<'_> {
             "accent" if self.note.in_artic_block => {
                 self.note.pending_articulations.push(Articulation::Accent)
             }
+            "detached-legato" if self.note.in_artic_block => {
+                self.note.note_detached_legato = true;
+                self.note.pending_articulations.push(Articulation::Staccato);
+                self.note.pending_articulations.push(Articulation::Tenuto);
+            }
             "tenuto" if self.note.in_artic_block => {
                 self.note.pending_articulations.push(Articulation::Tenuto)
             }
             "strong-accent" if self.note.in_artic_block => {
+                self.note.note_marcato_down = attr_str(e, b"type").as_deref() == Some("down");
                 self.note.pending_articulations.push(Articulation::Marcato)
             }
             "trill-mark" if self.note.in_ornament_block => {
@@ -204,7 +210,11 @@ impl MusicXmlReader<'_> {
             // Standard MusicXML puts <slide> in <notations>; older acorde output put it
             // in <technical>.
             "slide" if self.note.in_technical_block || self.note.in_notations => {
-                self.note.pending_guitar_technique = Some(GuitarTechnique::Slide);
+                if attr_str(e, b"type").as_deref() == Some("stop") {
+                    self.note.note_slide_stop = true;
+                } else {
+                    self.note.pending_guitar_technique = Some(GuitarTechnique::Slide);
+                }
             }
             "hammer-on" if self.note.in_technical_block => {
                 self.note.pending_guitar_technique = Some(GuitarTechnique::HammerOn);

@@ -14,6 +14,7 @@ pub(super) struct AttrsState {
     pub(super) current_time_hidden: bool,
     pub(super) current_key: KeySignature,
     pub(super) current_clef: Clef,
+    pub(super) current_clef_display: Option<acorde_core::ClefDisplay>,
     pub(super) current_clef_staff_number: usize,
     /// The <clef> being read (sign, line), and clef changes for staves after the first:
     /// (part, staff index, measure index, at the start of the measure, clef).
@@ -22,7 +23,14 @@ pub(super) struct AttrsState {
     pub(super) clef_line: Option<u8>,
     pub(super) clef_octave_change: i8,
     /// Clef changes as (part, staff, bar, beats into the bar, clef); 0 beats = at its start.
-    pub(super) staff_clef_events: Vec<(usize, usize, usize, f64, Clef)>,
+    pub(super) staff_clef_events: Vec<(
+        usize,
+        usize,
+        usize,
+        f64,
+        Clef,
+        Option<acorde_core::ClefDisplay>,
+    )>,
     /// Set when the current `<attributes>` changes the first staff's clef at its bar's start;
     /// other attributes (a key or time change, a mid-bar clef) leave the bar's clef alone.
     pub(super) first_staff_bar_clef_read: bool,
@@ -65,6 +73,7 @@ impl Default for AttrsState {
             current_time_hidden: false,
             current_key: KeySignature::default(),
             current_clef: Clef::Treble,
+            current_clef_display: None,
             current_clef_staff_number: 1usize,
             in_clef: false,
             clef_sign: String::new(),
@@ -176,6 +185,11 @@ pub(super) struct NoteState {
     pub(super) note_beam_level: u8,
     pub(super) note_secondary_beams: Vec<BeamState>,
     pub(super) pending_guitar_technique: Option<GuitarTechnique>,
+    pub(super) note_slide_stop: bool,
+    /// The open `<slide>` element is a `type="stop"`.
+    pub(super) slide_is_stop: bool,
+    pub(super) note_detached_legato: bool,
+    pub(super) note_marcato_down: bool,
     pub(super) pending_guitar_bend_alter_cents: Option<i16>,
     pub(super) note_inline_dynamic: Option<Dynamic>,
     pub(super) note_inline_dynamic_above: Option<bool>,
@@ -256,6 +270,10 @@ impl Default for NoteState {
             note_beam_level: 1,
             note_secondary_beams: Vec::new(),
             pending_guitar_technique: None,
+            note_slide_stop: false,
+            slide_is_stop: false,
+            note_detached_legato: false,
+            note_marcato_down: false,
             pending_guitar_bend_alter_cents: None,
             note_inline_dynamic: None,
             note_inline_dynamic_above: None,
@@ -453,6 +471,10 @@ pub(super) struct DirectionState {
     pub(super) pending_direction_relative_x: Option<f64>,
     pub(super) pending_direction_relative_y: Option<f64>,
     pub(super) pending_words_enclosure: Option<String>,
+    /// The separate `<words>` of the open direction.
+    pub(super) pending_word_runs: Vec<String>,
+    /// The open direction's text came from `<other-dynamics>`.
+    pub(super) pending_other_dynamics: bool,
     pub(super) words_unprinted: bool,
     pub(super) pending_rehearsal_enclosure: Option<String>,
     pub(super) pending_direction_position_beats: Option<f64>,
@@ -497,6 +519,8 @@ impl Default for DirectionState {
             pending_direction_relative_x: None,
             pending_direction_relative_y: None,
             pending_words_enclosure: None,
+            pending_word_runs: Vec::new(),
+            pending_other_dynamics: false,
             words_unprinted: false,
             pending_rehearsal_enclosure: None,
             pending_direction_position_beats: None,

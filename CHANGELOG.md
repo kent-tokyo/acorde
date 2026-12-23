@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- MusicXML round trips also keep a slide's stop, `detached-legato`, a downward marcato, a trill
+  line on a single note, separate `<words>` in one direction, `<other-dynamics>` as dynamics,
+  TAB clefs, a percussion clef's line and clefs that repeat the one in effect
+  (`Measure::repeated_clefs`, written back but not drawn). A slide's stop note is no longer
+  read as starting another slide, and `detached-legato` is now drawn as staccato and tenuto.
+
 - Measured print accepts `PrintConfig::scale` from 0.25 to 1.0 (before, only 1.0), so a
   score of 22 or more staves that does not fit A4 at full size can be engraved reduced.
 

@@ -190,6 +190,16 @@ pub struct Note {
     /// End of a multi-note trill line span.
     #[serde(default)]
     pub trill_line_end: bool,
+    /// A slide ends at this note (MusicXML `<slide type="stop">`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub slide_stop: bool,
+    /// The staccato and tenuto in [`Note::articulations`] were written as one
+    /// MusicXML `<detached-legato/>`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub detached_legato: bool,
+    /// The marcato in [`Note::articulations`] points down (MusicXML `<strong-accent type="down">`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub marcato_down: bool,
     /// Guitar-specific playing technique (bend, slide, hammer-on, pull-off).
     #[serde(default)]
     pub guitar_technique: Option<GuitarTechnique>,
@@ -310,6 +320,9 @@ impl Note {
             is_cue: false,
             hidden: false,
             trill_line_start: false,
+            slide_stop: false,
+            detached_legato: false,
+            marcato_down: false,
             trill_line_end: false,
             guitar_technique: None,
             guitar_bend_alter_cents: None,
@@ -385,6 +398,9 @@ impl Note {
             is_cue: false,
             hidden: false,
             trill_line_start: false,
+            slide_stop: false,
+            detached_legato: false,
+            marcato_down: false,
             trill_line_end: false,
             guitar_technique: None,
             guitar_bend_alter_cents: None,

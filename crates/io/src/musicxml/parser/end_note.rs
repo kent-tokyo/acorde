@@ -837,6 +837,9 @@ fn apply_note_state(
     if let Some(up) = state.note_stem_up {
         note.stem_up = Some(up);
     }
+    note.slide_stop = state.note_slide_stop;
+    note.detached_legato = state.note_detached_legato;
+    note.marcato_down = state.note_marcato_down;
     note.beam = state.note_beam;
     note.secondary_beams = std::mem::take(&mut state.note_secondary_beams);
     if state.note_trill_line_start {

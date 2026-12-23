@@ -267,7 +267,9 @@ impl MusicXmlReader<'_> {
         // A clef read before a staff's notes in a bar changes that bar. One read partway through
         // is a mid-bar change at that point, and one read after the bar's content (a cue for the
         // next system) takes effect at the next barline. A pitch never depends on its clef.
-        for (part_index, staff_index, measure_index, offset, clef) in self.attrs.staff_clef_events {
+        for (part_index, staff_index, measure_index, offset, clef, display) in
+            self.attrs.staff_clef_events
+        {
             let Some(part) = self.score.parts.get_mut(part_index) else {
                 continue;
             };
@@ -290,6 +292,13 @@ impl MusicXmlReader<'_> {
             };
             let previous = clef_in_effect(staff, measure_index, offset);
             if offset > 0.0 && offset < bar_beats - 1e-9 {
+                if clef == previous
+                    && let Some(measure) = staff.measures.get_mut(measure_index)
+                {
+                    measure
+                        .repeated_clefs
+                        .push(acorde_core::RepeatedClef::new(offset, clef.clone()));
+                }
                 if let Some(measure) = staff.measures.get_mut(measure_index)
                     && let Some(offset) = acorde_core::MeasureLength::from_beats(offset)
                     && clef != previous
@@ -315,8 +324,17 @@ impl MusicXmlReader<'_> {
             };
             if target == 0 {
                 staff.clef = clef.clone();
+                if let Some(measure) = staff.measures.first_mut() {
+                    measure.clef_display = display;
+                }
             } else if let Some(measure) = staff.measures.get_mut(target) {
+                if clef == previous && measure.clef.is_none() {
+                    measure
+                        .repeated_clefs
+                        .push(acorde_core::RepeatedClef::new(0.0, clef.clone()));
+                }
                 measure.clef = (clef != previous || measure.clef.is_some()).then(|| clef.clone());
+                measure.clef_display = measure.clef.as_ref().and(display);
             }
         }
         for measure in self

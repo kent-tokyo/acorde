@@ -417,6 +417,8 @@ fn set_measure_text_supports_append_replace_remove_and_undo_redo() {
             relative_x: None,
             relative_y: None,
             metronome: None,
+            runs: Vec::new(),
+            other_dynamics: false,
         }),
     };
     engine.apply(Command::SetMeasureText(address)).unwrap();
@@ -433,6 +435,8 @@ fn set_measure_text_supports_append_replace_remove_and_undo_redo() {
             relative_x: None,
             relative_y: None,
             metronome: None,
+            runs: Vec::new(),
+            other_dynamics: false,
         }
     );
 
@@ -450,6 +454,8 @@ fn set_measure_text_supports_append_replace_remove_and_undo_redo() {
                 relative_x: None,
                 relative_y: None,
                 metronome: None,
+                runs: Vec::new(),
+                other_dynamics: false,
             }),
             ..SetMeasureTextCmd {
                 part_index: 0,
@@ -511,6 +517,8 @@ fn set_measure_text_rejects_invalid_index_atomically_and_round_trips_json() {
             relative_x: None,
             relative_y: None,
             metronome: None,
+            runs: Vec::new(),
+            other_dynamics: false,
         }),
     });
     let json = serde_json::to_string(&command).unwrap();
@@ -540,6 +548,8 @@ fn set_score_text_supports_append_replace_remove_and_undo_redo() {
         relative_x: None,
         relative_y: None,
         metronome: None,
+        runs: Vec::new(),
+        other_dynamics: false,
     };
     engine
         .apply(Command::SetScoreText(SetScoreTextCmd {
@@ -621,6 +631,8 @@ fn set_object_style_overrides_is_undoable_and_requires_existing_target() {
         relative_x: None,
         relative_y: None,
         metronome: None,
+        runs: Vec::new(),
+        other_dynamics: false,
     });
     let overrides = vec![ObjectStyleOverride {
         target: super::super::score::ObjectStyleTarget::ScoreText { text_index: 0 },

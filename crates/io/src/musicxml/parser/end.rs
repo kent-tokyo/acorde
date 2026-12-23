@@ -378,6 +378,7 @@ impl MusicXmlReader<'_> {
                     m.key_sig = Some(self.attrs.current_key.clone());
                     if std::mem::take(&mut self.attrs.first_staff_bar_clef_read) {
                         m.clef = Some(self.attrs.current_clef.clone());
+                        m.clef_display = self.attrs.current_clef_display.clone();
                     }
                 }
             }
@@ -825,6 +826,8 @@ impl MusicXmlReader<'_> {
                 {
                     for component in self.direction.pending_dynamic_components.drain(..) {
                         if let acorde_core::DynamicDirectionComponent::Text(text) = component {
+                            self.direction.pending_other_dynamics |=
+                                self.direction.pending_word_runs.is_empty();
                             self.direction.pending_expression_text =
                                 Some(match self.direction.pending_expression_text.take() {
                                     Some(previous) => format!("{previous} {text}"),
@@ -910,7 +913,11 @@ impl MusicXmlReader<'_> {
             // Standard MusicXML puts <slide> in <notations>; older acorde output put it
             // in <technical>.
             "slide" if self.note.in_technical_block || self.note.in_notations => {
-                self.note.pending_guitar_technique = Some(GuitarTechnique::Slide);
+                if std::mem::take(&mut self.note.slide_is_stop) {
+                    self.note.note_slide_stop = true;
+                } else {
+                    self.note.pending_guitar_technique = Some(GuitarTechnique::Slide);
+                }
             }
             "hammer-on" if self.note.in_technical_block => {
                 self.note.pending_guitar_technique = Some(GuitarTechnique::HammerOn);
