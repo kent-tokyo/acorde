@@ -812,6 +812,24 @@ fn overfull_measure_keeps_its_content_as_an_irregular_length() {
 }
 
 #[test]
+fn short_bar_holding_only_a_measure_rest_keeps_its_length() {
+    for (duration, beats) in [(12, 3.0), (14, 3.5)] {
+        let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><rest measure="yes"/><duration>{duration}</duration></note></measure></part></score-partwise>"#.replace("{duration}", &duration.to_string());
+        let check = |score: &Score| {
+            let measure = &score.parts[0].staves[0].measures[0];
+            assert_eq!(
+                measure.duration_beats(&score.settings.time_signature),
+                beats
+            );
+        };
+        let score = parse_musicxml(&xml).expect("imports");
+        check(&score);
+        let written = crate::serialize_musicxml(&score).expect("serializes");
+        check(&parse_musicxml(&written).expect("reparses"));
+    }
+}
+
+#[test]
 fn requested_accidentals_round_trip_per_chord_member() {
     let xml = r#"<score-partwise><part-list><score-part id="P1"/></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><accidental cautionary="yes">natural</accidental></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><accidental>natural</accidental></note><note><chord/><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><type>quarter</type><accidental parentheses="yes">sharp</accidental></note></measure></part></score-partwise>"#;
     let check = |score: &Score| {
