@@ -738,6 +738,124 @@ fn mscx_offset_is_exact(delta: f64) -> bool {
             .is_some_and(|beats| (beats - delta).abs() < 1e-7)
 }
 
+fn is_later(position_beats: Option<f64>) -> bool {
+    position_beats.is_some_and(|at| at.is_finite() && at > 1e-9)
+}
+
+fn metronome_qpm(mark: &acorde_core::MetronomeMark) -> f64 {
+    f64::from(mark.per_minute) * mark.beat_unit.beats(mark.beat_unit_dots)
+}
+
+fn write_tempo(
+    xml: &mut String,
+    qpm: f64,
+    mark: Option<&acorde_core::MetronomeMark>,
+) -> Result<(), Error> {
+    write!(xml, "<Tempo><tempo>{:.6}</tempo>", qpm / 60.0).map_err(fmt_error)?;
+    let symbol = mark
+        .filter(|mark| mark.per_minute > 0)
+        .and_then(|mark| match mark.beat_unit {
+            acorde_core::Duration::Whole => Some("metNoteWhole"),
+            acorde_core::Duration::Half => Some("metNoteHalfUp"),
+            acorde_core::Duration::Quarter => Some("metNoteQuarterUp"),
+            acorde_core::Duration::Eighth => Some("metNote8thUp"),
+            acorde_core::Duration::Sixteenth => Some("metNote16thUp"),
+            _ => None,
+        });
+    if let (Some(mark), Some(symbol)) = (mark, symbol) {
+        write!(xml, "<text><sym>{symbol}</sym>").map_err(fmt_error)?;
+        for _ in 0..mark.beat_unit_dots {
+            xml.push_str("<sym>metAugmentationDot</sym>");
+        }
+        write!(xml, " = {}</text>", mark.per_minute).map_err(fmt_error)?;
+    }
+    xml.push_str("</Tempo>");
+    Ok(())
+}
+
+/// The marks of a bar that stand at a position of their own, in order: later tempos, texts and
+/// dynamics.
+fn placed_marks(measure: &acorde_core::Measure) -> Result<Vec<(f64, String)>, Error> {
+    let mut placed: Vec<(f64, String)> = Vec::new();
+    let later_marks: Vec<_> = measure
+        .metronome_mark
+        .iter()
+        .chain(
+            measure
+                .texts
+                .iter()
+                .filter_map(|text| text.metronome.as_ref()),
+        )
+        .filter(|mark| is_later(mark.position_beats))
+        .collect();
+    for change in &measure.tempo_changes {
+        if !is_later(Some(change.position_beats)) {
+            continue;
+        }
+        let mark = later_marks.iter().copied().find(|mark| {
+            mark.position_beats
+                .is_some_and(|at| (at - change.position_beats).abs() < 1e-6)
+        });
+        let mut xml = String::new();
+        write_tempo(&mut xml, change.bpm, mark)?;
+        placed.push((change.position_beats, xml));
+    }
+    for mark in later_marks {
+        let at = mark.position_beats.unwrap_or(0.0);
+        if !measure
+            .tempo_changes
+            .iter()
+            .any(|change| (change.position_beats - at).abs() < 1e-6)
+        {
+            let mut xml = String::new();
+            write_tempo(&mut xml, metronome_qpm(mark), Some(mark))?;
+            placed.push((at, xml));
+        }
+    }
+    for styled in &measure.texts {
+        if styled.metronome.is_none() && is_later(styled.position_beats) {
+            let mut xml = String::new();
+            write_styled_text(&mut xml, styled)?;
+            placed.push((styled.position_beats.unwrap_or(0.0), xml));
+        }
+    }
+    if let Some(mark) = measure.navigation.as_deref()
+        && is_later(measure.navigation_position_beats)
+    {
+        placed.push((
+            measure.navigation_position_beats.unwrap_or(0.0),
+            mscx_navigation(mark),
+        ));
+    }
+    for direction in &measure.timed_dynamics {
+        if direction.position_beats.is_finite() && direction.position_beats >= 0.0 {
+            placed.push((
+                direction.position_beats,
+                format!(
+                    "<Dynamic><subtype>{}</subtype><velocity>{}</velocity></Dynamic>",
+                    direction.dynamic.to_musicxml_str(),
+                    direction.dynamic.to_velocity()
+                ),
+            ));
+        }
+    }
+    placed.sort_by(|a, b| a.0.total_cmp(&b.0));
+    Ok(placed)
+}
+
+/// Write `markup` at `position` beats, moving the voice cursor there and back.
+fn write_at(xml: &mut String, markup: &str, position: f64, cursor: f64) {
+    let elsewhere =
+        (cursor - position).abs() > 1e-9 && mscx_offset_is_exact((cursor - position).abs());
+    if elsewhere {
+        xml.push_str(&mscx_location((0, cursor), (0, position)));
+    }
+    xml.push_str(markup);
+    if elsewhere {
+        xml.push_str(&mscx_location((0, position), (0, cursor)));
+    }
+}
+
 fn write_channel_switch(
     xml: &mut String,
     switch: &acorde_core::VoiceChannelSwitch,
@@ -978,13 +1096,16 @@ fn write_staff(
             )
             .map_err(fmt_error)?;
         }
-        if let Some(bpm) = measure.tempo {
-            write!(
-                xml,
-                "<Tempo><tempo>{:.6}</tempo></Tempo>",
-                bpm as f64 / 60.0
-            )
-            .map_err(fmt_error)?;
+        let opening_mark = measure
+            .metronome_mark
+            .as_ref()
+            .filter(|mark| mark.position_beats.is_none_or(|at| at <= 1e-9));
+        if let Some(bpm) = measure
+            .tempo
+            .map(f64::from)
+            .or_else(|| opening_mark.map(metronome_qpm))
+        {
+            write_tempo(xml, bpm, opening_mark)?;
         }
         // Without a first-bar tempo, the score tempo opens the first staff hidden, as
         // MusicXML's bare `<sound tempo>`; the parser restores it to the settings only.
@@ -1004,11 +1125,15 @@ fn write_staff(
             )
             .map_err(fmt_error)?;
         }
-        if let Some(mark) = measure.navigation.as_deref() {
+        if let Some(mark) = measure.navigation.as_deref()
+            && !is_later(measure.navigation_position_beats)
+        {
             xml.push_str(&mscx_navigation(mark));
         }
         for styled in &measure.texts {
-            write_styled_text(xml, styled)?;
+            if styled.metronome.is_none() && !is_later(styled.position_beats) {
+                write_styled_text(xml, styled)?;
+            }
         }
         // MusicXML import keeps the first words both as the bar's expression text and as a
         // styled text; write them once.
@@ -1072,6 +1197,7 @@ fn write_staff(
             }
             if let [only] = voice.as_slice()
                 && only.is_plain_whole_rest()
+                && (voice_index != 0 || placed_marks(measure)?.is_empty())
                 && !measure
                     .channel_switches
                     .iter()
@@ -1103,7 +1229,18 @@ fn write_staff(
                 // MuseScore brackets a tuplet's chords and rests between `<Tuplet>` and
                 // `<endTuplet/>`.
                 let tuplets = crate::tuplet_groups(voice);
+                let placed = if voice_index == 0 {
+                    placed_marks(measure)?
+                } else {
+                    Vec::new()
+                };
+                let mut placed = placed.iter().peekable();
                 for (note_index, note) in voice.iter().enumerate() {
+                    while let Some((at, markup)) = placed
+                        .next_if(|(at, _)| *at < beats + note.beats() - 1e-9 && !note.is_grace)
+                    {
+                        write_at(xml, markup, *at, beats);
+                    }
                     while let Some(switch) = switches
                         .get(next_switch)
                         .filter(|switch| switch.position_beats <= beats + 1e-9)
@@ -1189,6 +1326,9 @@ fn write_staff(
                     if !note.is_grace {
                         beats += note.beats();
                     }
+                }
+                for (at, markup) in placed {
+                    write_at(xml, markup, *at, beats);
                 }
                 for switch in switches
                     .iter()
@@ -1514,6 +1654,15 @@ fn staff_span_marks(
 }
 
 fn write_styled_text(xml: &mut String, styled: &acorde_core::StyledText) -> Result<(), Error> {
+    if !styled.runs.is_empty() && styled.runs.join(" ") == styled.text {
+        for run in &styled.runs {
+            let mut one = styled.clone();
+            one.text = run.clone();
+            one.runs.clear();
+            write_styled_text(xml, &one)?;
+        }
+        return Ok(());
+    }
     let has_offset = styled.offset_x.is_some() || styled.offset_y.is_some();
     // MuseScore reads text in a bar's voice as `<StaffText>`; `<Text>` belongs to frames.
     let element = "StaffText";
@@ -1551,7 +1700,11 @@ fn write_note(
         .iter()
         .any(|articulation| matches!(articulation, Articulation::Fermata))
     {
-        xml.push_str("<Fermata><subtype>fermataAbove</subtype></Fermata>");
+        xml.push_str(if note.fermata_inverted {
+            "<Fermata><subtype>fermataBelow</subtype></Fermata>"
+        } else {
+            "<Fermata><subtype>fermataAbove</subtype></Fermata>"
+        });
     }
     let visible = if note.hidden {
         "<visible>0</visible>"
@@ -1824,8 +1977,18 @@ fn write_note(
     if note.hidden {
         xml.push_str("<Stem><visible>0</visible></Stem>");
     }
+    let detached_legato = note.detached_legato
+        && note.articulations.contains(&Articulation::Staccato)
+        && note.articulations.contains(&Articulation::Tenuto);
+    if detached_legato {
+        xml.push_str("<Articulation><subtype>articTenutoStaccatoAbove</subtype></Articulation>");
+    }
     for articulation in &note.articulations {
         match articulation {
+            Articulation::Staccato | Articulation::Tenuto if detached_legato => {}
+            Articulation::Marcato if note.marcato_down => {
+                xml.push_str("<Articulation><subtype>articMarcatoBelow</subtype></Articulation>");
+            }
             Articulation::Tremolo(level) => {
                 write!(
                     xml,

@@ -256,9 +256,9 @@ def items(root):
                             e.find("ending").get("number"),
                             e.find("ending").get("type"),
                         )
-    # identical tempo marks at one place print on top of each other: count them once
+    # identical tempo marks or dynamics at one place print on top of each other: count them once
     for k in c:
-        if k[0] == "tempo":
+        if k[0] in ("tempo", "dynamics"):
             c[k] = 1
     return c
 
