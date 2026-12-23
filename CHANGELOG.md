@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- MSCX round trips keep the position of a tempo mark, text, navigation mark or timed dynamic
+  inside a bar, the metronome equation a tempo prints, separate words, inverted fermatas,
+  downward marcato and `detached-legato`.
+
+- MEI round trips keep common and cut time signs, the key's mode, a rest's staff position,
+  the position of words, navigation and dynamics, printed metronome equations and later tempos
+  inside a bar, and clefs that repeat the one in effect.
+
 - MusicXML round trips also keep a slide's stop, `detached-legato`, a downward marcato, a trill
   line on a single note, separate `<words>` in one direction, `<other-dynamics>` as dynamics,
   TAB clefs, a percussion clef's line and clefs that repeat the one in effect

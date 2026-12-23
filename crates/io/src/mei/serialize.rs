@@ -70,6 +70,13 @@ pub(super) fn append_mei_note(
         // A hidden rest is MEI's `<space>`.
         let element = if note.hidden { "space" } else { "rest" };
         out.push_str(&format!("<{element} dur=\"{dur}\""));
+        if let Some(display) = note.rest_display.as_ref().filter(|_| !note.hidden) {
+            out.push_str(&format!(
+                " ploc=\"{}\" oloc=\"{}\"",
+                format!("{:?}", display.step).to_lowercase(),
+                display.octave
+            ));
+        }
     } else if is_chord {
         out.push_str(&format!("<chord xml:id=\"{id}\" dur=\"{dur}\""));
         append_mei_grace_and_stem(out, note);
@@ -213,6 +220,7 @@ pub(super) fn append_mei_control_events(
     staves: &[Staff],
     measure_index: usize,
     labels: &[String],
+    meter_unit: u8,
 ) {
     for (staff_index, staff) in staves.iter().enumerate() {
         let Some(measure) = staff.measures.get(measure_index) else {
@@ -226,11 +234,53 @@ pub(super) fn append_mei_control_events(
             let Some(kind) = mei_text_style_type(&text.style) else {
                 continue;
             };
-            out.push_str(&format!("<dir type=\"{kind}\" staff=\"{n}\" tstamp=\"1\""));
-            if let Some(place) = &text.placement {
-                out.push_str(&format!(" place=\"{}\"", escape(place)));
+            if text.metronome.is_some() {
+                continue;
             }
-            out.push_str(&format!(">{}</dir>", escape(&text.text)));
+            let tstamp = mei_tstamp(text.position_beats, meter_unit);
+            // Words authored as separate elements stay separate.
+            let runs: Vec<&str> = if text.runs.len() > 1 {
+                text.runs.iter().map(String::as_str).collect()
+            } else {
+                vec![text.text.as_str()]
+            };
+            for run in runs {
+                out.push_str(&format!(
+                    "<dir type=\"{kind}\" staff=\"{n}\" tstamp=\"{tstamp}\""
+                ));
+                if let Some(place) = &text.placement {
+                    out.push_str(&format!(" place=\"{}\"", escape(place)));
+                }
+                out.push_str(&format!(">{}</dir>", escape(run)));
+            }
+        }
+        for direction in &measure.timed_dynamics {
+            let words = if direction.components.is_empty() {
+                direction.dynamic.to_musicxml_str().to_string()
+            } else {
+                direction
+                    .components
+                    .iter()
+                    .filter_map(|component| match component {
+                        acorde_core::DynamicDirectionComponent::Dynamic(dynamic) => {
+                            Some(dynamic.to_musicxml_str().to_string())
+                        }
+                        acorde_core::DynamicDirectionComponent::Text(text) => Some(text.clone()),
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            };
+            let place = match direction.above {
+                Some(true) => " place=\"above\"",
+                Some(false) => " place=\"below\"",
+                None => "",
+            };
+            out.push_str(&format!(
+                "<dynam type=\"acorde-timed\" staff=\"{n}\" tstamp=\"{}\"{place}>{}</dynam>",
+                mei_tstamp(Some(direction.position_beats), meter_unit),
+                escape(&words)
+            ));
         }
         for (voice_index, voice) in measure.voices.iter().enumerate() {
             for (note_index, note) in voice.iter().enumerate() {
@@ -894,10 +944,31 @@ pub(super) fn append_mei_measure_staves(
             .collect::<Vec<_>>();
         cross_layers.sort_unstable();
         cross_layers.dedup();
-        let mut clef_change = measure.clef.clone();
+        let repeated: Vec<acorde_core::MidMeasureClef> = measure
+            .repeated_clefs
+            .iter()
+            .filter_map(|repeated| {
+                let offset = acorde_core::MeasureLength::from_beats(repeated.position_beats)?;
+                Some(acorde_core::MidMeasureClef {
+                    offset,
+                    clef: repeated.clef.clone(),
+                })
+            })
+            .collect();
+        let mut clef_change = measure.clef.clone().or_else(|| {
+            measure
+                .repeated_clefs
+                .iter()
+                .find(|repeated| repeated.position_beats <= 1e-9)
+                .map(|repeated| repeated.clef.clone())
+        });
         // Each mid-bar clef goes in the first layer with a note starting at or after it.
         let mut pending_mid_clefs: Vec<&acorde_core::MidMeasureClef> =
-            measure.mid_clefs.iter().collect();
+            measure.mid_clefs.iter().chain(repeated.iter()).collect();
+        pending_mid_clefs.sort_by(|a, b| {
+            let beats = |change: &acorde_core::MidMeasureClef| change.offset.beats().unwrap_or(0.0);
+            beats(a).total_cmp(&beats(b))
+        });
         for (voice_index, voice) in measure.voices.iter().enumerate() {
             if voice.is_empty() {
                 continue;
@@ -1134,12 +1205,14 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
     let mut staff_fifths = vec![score.settings.key_signature.fifths; staves.len()];
     let mut staff_keys = vec![score.settings.key_signature.clone(); staves.len()];
     let mut staff_times = vec![score.settings.time_signature.clone(); staves.len()];
-    let key = mei_key_signature(&score.settings.key_signature);
     out.push_str("</title></titleStmt></fileDesc></meiHead><music><body><mdiv><score>");
     append_mei_chord_definitions(&mut out, &score.chord_definitions);
     out.push_str(&format!(
-        "<scoreDef meter.count=\"{}\" meter.unit=\"{}\" keysig=\"{}\"><staffGrp>",
-        time.numerator, time.denominator, key
+        "<scoreDef meter.count=\"{}\" meter.unit=\"{}\"{}{}><staffGrp>",
+        time.numerator,
+        time.denominator,
+        mei_meter_symbol(staves.first().and_then(|staff| staff.measures.first())),
+        mei_key_attrs(&score.settings.key_signature)
     ));
     // A named single part is written like one part of a multi-part score so its name survives
     // as a <label>; the importer's placeholder name "MEI" is not worth writing back.
@@ -1221,16 +1294,17 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
                     " meter.count=\"{}\" meter.unit=\"{}\"",
                     time.numerator, time.denominator
                 ));
+                out.push_str(mei_meter_symbol(Some(first)));
             }
             if per_staff_keys || per_staff_times {
                 if !per_staff_keys && let Some(key) = key_changes.first() {
-                    out.push_str(&format!(" keysig=\"{}\"", mei_key_signature(key)));
+                    out.push_str(&mei_key_attrs(key));
                 }
                 out.push_str("><staffGrp>");
                 for (staff_index, (key, time)) in staff_keys.iter().zip(&staff_times).enumerate() {
                     out.push_str(&format!("<staffDef n=\"{}\"", staff_index + 1));
                     if per_staff_keys {
-                        out.push_str(&format!(" keysig=\"{}\"", mei_key_signature(key)));
+                        out.push_str(&mei_key_attrs(key));
                     }
                     if per_staff_times {
                         out.push_str(&format!(
@@ -1243,7 +1317,7 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
                 out.push_str("</staffGrp></scoreDef>");
             } else {
                 if let Some(key) = key_changes.first() {
-                    out.push_str(&format!(" keysig=\"{}\"", mei_key_signature(key)));
+                    out.push_str(&mei_key_attrs(key));
                 }
                 out.push_str("/>");
             }
@@ -1295,13 +1369,51 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
                 .get(measure_index)
                 .and_then(|m| m.tempo_text.as_deref())
         });
+        let mark = staves.iter().find_map(|staff| {
+            staff
+                .measures
+                .get(measure_index)
+                .and_then(|m| m.metronome_mark.as_ref())
+                .filter(|mark| mark.position_beats.is_none())
+        });
+        // Later tempos inside the bar, each with the metronome equation it prints.
+        if let Some(measure) = staves
+            .first()
+            .and_then(|staff| staff.measures.get(measure_index))
+        {
+            for change in &measure.tempo_changes {
+                if change.position_beats <= 1e-9 {
+                    continue;
+                }
+                let later = measure
+                    .metronome_mark
+                    .iter()
+                    .chain(measure.texts.iter().filter_map(|t| t.metronome.as_ref()))
+                    .find(|mark| {
+                        mark.position_beats
+                            .is_some_and(|at| (at - change.position_beats).abs() < 1e-6)
+                    });
+                out.push_str(&format!(
+                    "<tempo staff=\"1\" tstamp=\"{}\"{}/>",
+                    mei_tstamp(Some(change.position_beats), running_time.denominator),
+                    mei_tempo_attrs(later, change.bpm)
+                ));
+            }
+        }
         // A tempo mark on the first staff at the bar's start: its words and metronome value.
         match (bpm, tempo_text) {
             (Some(bpm), Some(text)) => out.push_str(&format!(
-                "<tempo staff=\"1\" tstamp=\"1\" mm=\"{bpm}\" mm.unit=\"4\">{}</tempo>",
+                "<tempo staff=\"1\" tstamp=\"1\"{}>{}</tempo>",
+                mei_tempo_attrs(mark, f64::from(bpm)),
                 escape(text)
             )),
-            (Some(bpm), None) => out.push_str(&format!("<tempo mm=\"{bpm}\"/>")),
+            (Some(bpm), None) => match mark {
+                Some(mark) => out.push_str(&format!(
+                    "<tempo{}/>",
+                    mei_tempo_attrs(Some(mark), f64::from(bpm))
+                )),
+                None => out.push_str(&format!("<tempo mm=\"{bpm}\"/>")),
+            },
             (None, Some(text)) => out.push_str(&format!(
                 "<tempo staff=\"1\" tstamp=\"1\">{}</tempo>",
                 escape(text)
@@ -1420,7 +1532,13 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
                 out.push_str("</dir>");
             }
             if let Some(navigation) = measure.navigation.as_deref() {
-                out.push_str("<dir>");
+                match measure.navigation_position_beats {
+                    Some(at) => out.push_str(&format!(
+                        "<dir staff=\"1\" tstamp=\"{}\">",
+                        mei_tstamp(Some(at), running_time.denominator)
+                    )),
+                    None => out.push_str("<dir>"),
+                }
                 out.push_str(&escape(navigation_text(navigation)));
                 out.push_str("</dir>");
             }
@@ -1433,7 +1551,13 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
             &running_time,
             &staff_fifths,
         )?;
-        append_mei_control_events(&mut out, staves, measure_index, &labels);
+        append_mei_control_events(
+            &mut out,
+            staves,
+            measure_index,
+            &labels,
+            running_time.denominator,
+        );
         out.push_str("</measure>");
         if let Some(first) = staves
             .iter()
@@ -1451,4 +1575,59 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
     }
     out.push_str("</section></score></mdiv></body></music></mei>");
     Ok(out)
+}
+
+/// The MEI `@tstamp` (beats of the meter, from 1) of a position in quarter-note beats.
+fn mei_tstamp(position_beats: Option<f64>, meter_unit: u8) -> String {
+    let beats = position_beats.filter(|at| at.is_finite()).unwrap_or(0.0);
+    let tstamp = 1.0 + beats.max(0.0) * f64::from(meter_unit) / 4.0;
+    let text = format!("{tstamp:.4}");
+    text.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+fn mei_key_attrs(key: &KeySignature) -> String {
+    let mode = if key.mode.is_empty() || key.mode == "major" {
+        String::new()
+    } else {
+        format!(" key.mode=\"{}\"", escape(&key.mode))
+    };
+    format!(" keysig=\"{}\"{mode}", mei_key_signature(key))
+}
+
+fn mei_meter_symbol(measure: Option<&acorde_core::Measure>) -> &'static str {
+    match measure.and_then(|measure| measure.time_symbol) {
+        Some(acorde_core::TimeSymbol::Common) => " meter.sym=\"common\"",
+        Some(acorde_core::TimeSymbol::Cut) => " meter.sym=\"cut\"",
+        _ => "",
+    }
+}
+
+/// `@mm` and, for a printed metronome equation, its note value; `type="metronome"` marks the
+/// latter so that a bare playback tempo stays one.
+fn mei_tempo_attrs(mark: Option<&acorde_core::MetronomeMark>, qpm: f64) -> String {
+    let unit = mark.filter(|mark| mark.per_minute > 0).and_then(|mark| {
+        match mark.beat_unit {
+            acorde_core::Duration::Whole => Some(1),
+            acorde_core::Duration::Half => Some(2),
+            acorde_core::Duration::Quarter => Some(4),
+            acorde_core::Duration::Eighth => Some(8),
+            acorde_core::Duration::Sixteenth => Some(16),
+            _ => None,
+        }
+        .map(|unit| (unit, mark))
+    });
+    match unit {
+        Some((unit, mark)) => {
+            let dots = if mark.beat_unit_dots > 0 {
+                format!(" mm.dots=\"{}\"", mark.beat_unit_dots)
+            } else {
+                String::new()
+            };
+            format!(
+                " mm=\"{}\" mm.unit=\"{unit}\"{dots} type=\"metronome\"",
+                mark.per_minute
+            )
+        }
+        None => format!(" mm=\"{}\" mm.unit=\"4\"", qpm.round()),
+    }
 }

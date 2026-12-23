@@ -131,6 +131,12 @@ pub(super) fn parse_mei_note_event(
         note
     };
     note.dot_count = dots;
+    if is_rest
+        && let Some(step) = attr(event, b"ploc").and_then(|value| mei_step(&value))
+        && let Some(octave) = attr(event, b"oloc").and_then(|value| value.parse().ok())
+    {
+        note.rest_display = Some(acorde_core::Pitch::new(step, octave));
+    }
     if let Some(target) = inherited(b"staff")
         .and_then(|value| value.trim().parse::<usize>().ok())
         .filter(|number| (1..=MAX_MEI_STAVES).contains(number))
@@ -1152,4 +1158,17 @@ pub(super) fn has_per_pitch_ties(note: &Note) -> bool {
     note.pitches.len() > 1
         && (note.pitch_tie_starts.len() == note.pitches.len()
             || note.pitch_tie_ends.len() == note.pitches.len())
+}
+
+fn mei_step(value: &str) -> Option<Step> {
+    Some(match value {
+        "c" => Step::C,
+        "d" => Step::D,
+        "e" => Step::E,
+        "f" => Step::F,
+        "g" => Step::G,
+        "a" => Step::A,
+        "b" => Step::B,
+        _ => return None,
+    })
 }

@@ -71,6 +71,14 @@ impl MeiReader {
                 push_articulation(note, mark);
             }
         }
+        // A common or cut meter sign is read once per bar but printed on every staff.
+        if let Some((first, rest)) = self.score.parts[0].staves.split_first_mut() {
+            for staff in rest {
+                for (measure, source) in staff.measures.iter_mut().zip(&first.measures) {
+                    measure.time_symbol = measure.time_symbol.or(source.time_symbol);
+                }
+            }
+        }
         for measure_index in self.measure_changes {
             let Some((time, key, left, right)) = self.score.parts[0].staves[0]
                 .measures
