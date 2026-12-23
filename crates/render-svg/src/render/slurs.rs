@@ -306,7 +306,7 @@ pub(super) const MAX_SLUR_APEX_U: f32 = 6.0;
 /// [`same_row_slur_geometry`]) to that note's height, and bows from there.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn raise_slur_end_beside_high_note(
-    points: &NotePointMap,
+    points: &NotePoints,
     part: usize,
     row: usize,
     above: bool,
@@ -321,10 +321,8 @@ pub(super) fn raise_slur_end_beside_high_note(
         return (start, end, control_y);
     }
     let obstacles: Vec<(f32, f32)> = points
-        .iter()
-        .filter(|&(&(p, ..), &(x, _, _, r))| {
-            p == part && r == row && x > left + 0.5 * space && x < right - 0.5 * space
-        })
+        .in_row(part, row)
+        .filter(|&(_, &(x, ..))| x > left + 0.5 * space && x < right - 0.5 * space)
         .map(|(_, &(x, y, ..))| ((x - start.0) / (end.0 - start.0), y + side * space))
         .collect();
     let beyond = |a: f32, b: f32| if above { a.min(b) } else { a.max(b) };

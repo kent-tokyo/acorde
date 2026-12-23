@@ -132,13 +132,23 @@ pub fn chordify(score: &Score) -> Vec<SoundingSlice> {
         .first()
         .and_then(|part| part.first())
         .map_or(&[], Vec::as_slice);
+    // Windows advance in time, so a sweep over the notes by onset visits each note
+    // once. `sounding` holds positions in `events`, which keeps their source order.
+    let mut by_onset: Vec<usize> = (0..events.len()).collect();
+    by_onset.sort_by(|&a, &b| events[a].0.total_cmp(&events[b].0));
+    let mut next = 0;
+    let mut sounding = std::collections::BTreeSet::new();
     let mut slices = Vec::new();
     for window in boundaries.windows(2) {
         let (start, end) = (window[0], window[1]);
-        let active: Vec<_> = events
-            .iter()
-            .filter(|e| e.0 <= start + EPSILON && e.1 >= end - EPSILON)
-            .collect();
+        while let Some(&index) = by_onset.get(next)
+            && events[index].0 <= start + EPSILON
+        {
+            sounding.insert(index);
+            next += 1;
+        }
+        sounding.retain(|&index| events[index].1 >= end - EPSILON);
+        let active: Vec<_> = sounding.iter().map(|&index| &events[index]).collect();
         if active.is_empty() {
             continue;
         }
