@@ -735,6 +735,7 @@ fn cli_reads_kern_and_pae_and_runs_remaining_analyses() {
         vec!["analyze", kern, "--rank-tied-keys"],
         vec!["analyze", kern, "--aarden-essen-keys"],
         vec!["analyze", kern, "--coverage-keys"],
+        vec!["segment-similarity", kern, kern, "--diatonic"],
         vec!["analyze-vertical", kern, "--infer-key"],
         vec!["analyze-cadences", kern],
         vec!["analyze-cadences", kern, "--infer-key"],

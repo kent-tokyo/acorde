@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Analysis: music21's `search.segment` as `search_segments` and
+  `segment_similarity`, and CLI `segment-similarity` to compare the melodies
+  of two or more scores. All 17,262 pair ratios on seven music21 corpus scores
+  match music21 10.5.2 (both encodings).
+
+- Fix: a MusicXML file whose figured bass has `<duration>0</duration>` (as
+  MuseScore writes) could be read but not written back.
+
 - CLI `analyze`, `analyze-selection` summaries and the MCP `analyze_score`
   summary now list the best three keys of the Aarden-Essen tonal profile. On
   64 When-in-Rome scores the first key matches the annotated opening key in 62,

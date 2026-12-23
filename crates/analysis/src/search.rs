@@ -278,7 +278,14 @@ pub fn translate_stream_to_string_only_rhythm(events: &[SearchEvent]) -> String 
 /// when the duration stays, `H`–`N` when it grows, `O`–`U` when it
 /// shrinks), `Z` for a run of rests, tied continuations left out.
 pub fn translate_diatonic_stream_to_string(events: &[SearchEvent]) -> String {
+    diatonic_letters(events).0
+}
+
+/// The diatonic encoding and, for each of its characters, the index of the bar
+/// its event is in.
+fn diatonic_letters(events: &[SearchEvent]) -> (String, Vec<usize>) {
     let mut out = String::new();
+    let mut measures = Vec::new();
     let (mut previous_rest, mut previous_tie) = (false, false);
     let mut previous_length: Option<f64> = None;
     for event in events {
@@ -286,6 +293,7 @@ pub fn translate_diatonic_stream_to_string(events: &[SearchEvent]) -> String {
             if !previous_rest {
                 previous_rest = true;
                 out.push('Z');
+                measures.push(event.measure);
             }
             continue;
         }
@@ -311,8 +319,9 @@ pub fn translate_diatonic_stream_to_string(events: &[SearchEvent]) -> String {
         };
         let letter = pitch.step.to_char() as u32 + shift;
         out.push(char::from_u32(letter).unwrap_or('?'));
+        measures.push(event.measure);
     }
-    out
+    (out, measures)
 }
 
 /// music21 `translateIntervalsAndSpeed`: a character per attack for the
@@ -488,6 +497,163 @@ pub fn approximate_note_search(
         .collect();
     scored.sort_by(|a, b| (1.0 - a.1).total_cmp(&(1.0 - b.1)));
     scored
+}
+
+/// The encoding [`search_segments`] cuts into pieces.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum SegmentAlgorithm {
+    /// [`translate_stream_to_string_no_rhythm`], music21's default.
+    #[default]
+    NoRhythm,
+    /// [`translate_diatonic_stream_to_string`].
+    Diatonic,
+}
+
+/// A run of one staff's encoded notes and the bars it spans.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SearchSegment {
+    pub text: String,
+    /// Index of the first bar in its staff.
+    pub first_measure: usize,
+    /// Index of the last bar in its staff.
+    pub last_measure: usize,
+}
+
+/// The segments of one staff of one score.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct StaffSegments {
+    pub part: usize,
+    pub staff: usize,
+    pub segments: Vec<SearchSegment>,
+}
+
+/// Where a segment of a [`segment_similarity`] pair comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SegmentLocation {
+    /// Index of the score in the list given.
+    pub score: usize,
+    /// Index of the staff among all the score's staves.
+    pub staff_index: usize,
+    pub segment: usize,
+    pub first_measure: usize,
+    pub last_measure: usize,
+}
+
+/// One pair of [`segment_similarity`].
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SegmentSimilarity {
+    pub this: SegmentLocation,
+    pub that: SegmentLocation,
+    pub ratio: f64,
+}
+
+/// music21 `search.segment.indexScoreParts`: every staff's notes and chords
+/// (rests left out) encoded and cut into runs of `length` characters, each
+/// starting `length - overlap` after the last (music21 uses 30 and 12).
+pub fn search_segments(
+    score: &Score,
+    algorithm: SegmentAlgorithm,
+    length: usize,
+    overlap: usize,
+) -> Vec<StaffSegments> {
+    let step = length.saturating_sub(overlap).max(1);
+    let mut staves = Vec::new();
+    for (part, part_ref) in score.parts.iter().enumerate() {
+        for staff in 0..part_ref.staves.len() {
+            let mut events = staff_search_events(score, part, staff);
+            events.retain(|event| event.kind != SearchEventKind::Rest);
+            let (text, measures) = match algorithm {
+                SegmentAlgorithm::NoRhythm => (
+                    translate_stream_to_string_no_rhythm(&events),
+                    events.iter().map(|event| event.measure).collect(),
+                ),
+                SegmentAlgorithm::Diatonic => diatonic_letters(&events),
+            };
+            let text = chars(&text);
+            let segments = (0..text.len().div_ceil(step))
+                .map(|index| {
+                    let start = (index * step).min(text.len() - 1);
+                    let end = (start + length.max(1)).min(text.len());
+                    SearchSegment {
+                        text: text[start..end].iter().collect(),
+                        first_measure: measures[start],
+                        last_measure: measures[end - 1],
+                    }
+                })
+                .collect();
+            staves.push(StaffSegments {
+                part,
+                staff,
+                segments,
+            });
+        }
+    }
+    staves
+}
+
+/// music21 `search.segment.scoreSimilarity`: the `difflib` ratio of every
+/// segment with every segment of the scores after its own, in music21's
+/// order. Segments shorter than `minimum_length` are skipped.
+/// With `include_reverse`, each pair is followed by its mirror image.
+///
+/// The number of pairs grows with the square of the number of segments.
+pub fn segment_similarity(
+    scores: &[Vec<StaffSegments>],
+    minimum_length: usize,
+    include_reverse: bool,
+) -> Vec<SegmentSimilarity> {
+    let all: Vec<(SegmentLocation, Vec<char>)> = scores
+        .iter()
+        .enumerate()
+        .flat_map(|(score, staves)| {
+            staves
+                .iter()
+                .enumerate()
+                .flat_map(move |(staff_index, staff)| {
+                    staff
+                        .segments
+                        .iter()
+                        .enumerate()
+                        .map(move |(segment, found)| {
+                            let location = SegmentLocation {
+                                score,
+                                staff_index,
+                                segment,
+                                first_measure: found.first_measure,
+                                last_measure: found.last_measure,
+                            };
+                            (location, chars(&found.text))
+                        })
+                })
+        })
+        .filter(|(_, text)| text.len() >= minimum_length)
+        .collect();
+    let mut pairs = Vec::new();
+    for (this, this_text) in &all {
+        let later = all.partition_point(|(other, _)| other.score <= this.score);
+        for (that, that_text) in &all[later..] {
+            let ratio = sequence_matcher_ratio(that_text, this_text);
+            pairs.push(SegmentSimilarity {
+                this: *this,
+                that: *that,
+                ratio,
+            });
+            if include_reverse {
+                pairs.push(SegmentSimilarity {
+                    this: *that,
+                    that: *this,
+                    ratio,
+                });
+            }
+        }
+    }
+    pairs
 }
 
 /// One rhythm of [`most_common_measure_rhythms`].

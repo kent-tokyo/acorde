@@ -1,5 +1,36 @@
 use super::*;
 
+pub(super) fn cmd_segment_similarity(
+    inputs: &[PathBuf],
+    diatonic: bool,
+    length: usize,
+    overlap: usize,
+    minimum_length: usize,
+    threshold: f64,
+) -> Result<(), String> {
+    use acorde_analysis as a;
+    if overlap >= length {
+        return Err("--overlap must be smaller than --length".to_string());
+    }
+    let algorithm = if diatonic {
+        a::SegmentAlgorithm::Diatonic
+    } else {
+        a::SegmentAlgorithm::NoRhythm
+    };
+    let mut index = Vec::new();
+    for input in inputs {
+        let score = parse_score(input)?;
+        index.push(a::search_segments(&score, algorithm, length, overlap));
+    }
+    let mut pairs = a::segment_similarity(&index, minimum_length, false);
+    pairs.retain(|pair| pair.ratio >= threshold);
+    let files: Vec<_> = inputs.iter().map(|p| p.display().to_string()).collect();
+    let json = serde_json::to_string_pretty(&serde_json::json!({ "files": files, "pairs": pairs }))
+        .map_err(|e| format!("similarity serialization failed: {e}"))?;
+    println!("{json}");
+    Ok(())
+}
+
 pub(super) fn cmd_search_melody(
     input: &Path,
     pattern: &str,

@@ -720,8 +720,15 @@ impl MusicXmlReader<'_> {
                 self.cursor.last_note_cross_home = None;
             }
             "duration" if self.harmony.in_figured_bass => {
-                self.harmony.figured_bass_duration =
-                    self.current_text.trim().parse::<u32>().ok().map(|ticks| {
+                self.harmony.figured_bass_duration = self
+                    .current_text
+                    .trim()
+                    .parse::<u32>()
+                    .ok()
+                    // MuseScore writes 0 for figures that just sit on
+                    // their note; that is the same as no duration.
+                    .filter(|&ticks| ticks > 0)
+                    .map(|ticks| {
                         f64::from(ticks) / f64::from(self.cursor.current_divisions.max(1))
                     });
             }

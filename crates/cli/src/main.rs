@@ -392,6 +392,21 @@ fn run(cli: &Cli) -> Result<(), String> {
             staff,
             encodings,
         } => cmd_search_melody(input, pattern, *rhythm, *names, *part, *staff, *encodings),
+        Commands::SegmentSimilarity {
+            inputs,
+            diatonic,
+            length,
+            overlap,
+            minimum_length,
+            threshold,
+        } => cmd_segment_similarity(
+            inputs,
+            *diatonic,
+            *length,
+            *overlap,
+            *minimum_length,
+            *threshold,
+        ),
         Commands::CountPitches { input, attribute } => cmd_count_pitches(input, attribute),
         Commands::CountLengths { input, part, staff } => cmd_count_lengths(input, *part, *staff),
         Commands::MostCommonRhythms { input, part, staff } => {
