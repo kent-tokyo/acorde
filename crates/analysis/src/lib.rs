@@ -1,5 +1,6 @@
 //! Deterministic, explainable music analysis over [`acorde_core::Score`].
 
+mod canonical_json;
 mod chord_identity;
 mod chord_names_table;
 mod melodic;

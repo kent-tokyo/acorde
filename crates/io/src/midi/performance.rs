@@ -226,13 +226,14 @@ pub fn serialize_performance_midi_with_options(
         .map(|channel| (channel, f64::NEG_INFINITY))
         .collect();
     let mut pool_owner: BTreeMap<u8, Vec<(usize, f64, f64)>> = BTreeMap::new();
-    let mut busy: BTreeMap<u8, Vec<(f64, f64, u8)>> = BTreeMap::new();
-    for note in &notes {
-        busy.entry(note.base_channel).or_default().push((
-            note.start_secs,
-            note.start_secs + note.duration_secs,
-            note.pitch,
-        ));
+    // Notes of each channel in onset order (`notes` is sorted), with the latest end
+    // among the notes up to each, so an overlap search skips the finished ones.
+    let mut busy: BTreeMap<u8, Vec<(f64, f64, usize, u8)>> = BTreeMap::new();
+    for (index, note) in notes.iter().enumerate() {
+        let channel = busy.entry(note.base_channel).or_default();
+        let end = note.start_secs + note.duration_secs;
+        let latest = channel.last().map_or(end, |last| end.max(last.1));
+        channel.push((note.start_secs, latest, index, note.pitch));
     }
     for index in 0..notes.len() {
         let note = &notes[index];
@@ -242,22 +243,23 @@ pub fn serialize_performance_midi_with_options(
         let start = note.start_secs;
         let end = start + note.duration_secs;
         let moving = !note.expression.is_flat();
-        let overlapping = busy[&note.base_channel]
-            .iter()
-            .filter(|(s, e, _)| *s < end - 1e-9 && *e > start + 1e-9)
-            .count();
-        let same_key = busy[&note.base_channel]
-            .iter()
-            .filter(|(s, e, pitch)| *pitch == note.pitch && *s < end - 1e-9 && *e > start + 1e-9)
-            .count();
+        let channel = &busy[&note.base_channel];
+        let first = channel.partition_point(|&(_, latest, ..)| latest <= start + 1e-9);
+        let last = channel.partition_point(|&(s, ..)| s < end - 1e-9);
+        let (mut overlapping, mut same_key, mut earlier_same_key) = (0, 0, false);
+        for &(_, _, other, pitch) in channel.get(first..last).unwrap_or_default() {
+            let other_note = &notes[other];
+            if other_note.start_secs + other_note.duration_secs <= start + 1e-9 {
+                continue;
+            }
+            overlapping += 1;
+            if pitch == note.pitch {
+                same_key += 1;
+                earlier_same_key |= other < index && other_note.channel == other_note.base_channel;
+            }
+        }
         // Sharing a key is resolved for the later attack only.
-        let later_same_key = same_key > 1
-            && notes[..index].iter().any(|other| {
-                other.base_channel == note.base_channel
-                    && other.channel == other.base_channel
-                    && other.pitch == note.pitch
-                    && other.start_secs + other.duration_secs > start + 1e-9
-            });
+        let later_same_key = same_key > 1 && earlier_same_key;
         // A flat note sharing time with a moving one stays; the moving one moves.
         let needs_own = (moving && overlapping > 1) || later_same_key;
         if !needs_own {

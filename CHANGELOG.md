@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Faster, with identical output (checked byte for byte on 103 music21 corpus scores):
+  analysis score fingerprints (`analyze_score` about 3x), performance MIDI export (about
+  3x), `chordify` and phrase cadences (4-7x), `ScoreEngine` edit and undo (about 1.8x),
+  which copy the score once instead of twice, and slur and hairpin placement, which make
+  screen SVG and measured print about 1.4x faster on large scores.
+
 - Security: hand-written or crafted input no longer panics on key signatures beyond
   seven accidentals (layout and rendering), non-ASCII MEI key signatures, oversized
   MIDI time-signature denominators, extreme measure numbers, ABC octaves, or

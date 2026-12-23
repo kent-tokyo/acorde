@@ -29,13 +29,12 @@ impl CommandStack {
     }
 
     pub fn execute(&mut self, cmd: Command, score: &mut Score) -> Result<(), Error> {
-        let snapshot = score.clone();
-        let mut candidate = snapshot.clone();
+        let mut candidate = score.clone();
         apply_command(&cmd, &mut candidate)?;
         if !validate(&candidate).is_valid() {
             return Err(Error::InvalidScore);
         }
-        *score = candidate;
+        let snapshot = std::mem::replace(score, candidate);
         self.history.push(UndoEntry {
             command: cmd,
             snapshot,
@@ -54,8 +53,7 @@ impl CommandStack {
         }
         let entry = self.history.pop().ok_or(Error::NothingToUndo)?;
         let hint = command_hint(&entry.command);
-        let post_snapshot = score.clone();
-        *score = entry.snapshot;
+        let post_snapshot = std::mem::replace(score, entry.snapshot);
         self.future.push((entry.command, post_snapshot));
         if self.future.len() > self.max_depth {
             self.future.remove(0);
@@ -70,8 +68,7 @@ impl CommandStack {
         }
         let (cmd, post) = self.future.pop().ok_or(Error::NothingToRedo)?;
         let hint = command_hint(&cmd);
-        let snapshot = score.clone();
-        *score = post;
+        let snapshot = std::mem::replace(score, post);
         self.history.push(UndoEntry {
             command: cmd,
             snapshot,

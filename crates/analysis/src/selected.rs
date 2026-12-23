@@ -310,28 +310,8 @@ pub(super) fn analysis_region_contains(region: &AnalysisRegion, address: &NoteAd
 
 /// Return a deterministic, non-cryptographic fingerprint for a canonical score.
 pub fn score_fingerprint(score: &Score) -> String {
-    let mut value = serde_json::to_value(score).unwrap_or_default();
-    remove_generated_ids(&mut value);
-    let bytes = serde_json::to_vec(&value).unwrap_or_default();
-    let hash = fnv1a64(&bytes);
+    let hash = fnv1a64(&crate::canonical_json::to_canonical_vec(score));
     format!("fnv1a64-{hash:016x}")
-}
-
-pub(super) fn remove_generated_ids(value: &mut serde_json::Value) {
-    match value {
-        serde_json::Value::Object(object) => {
-            object.remove("id");
-            for child in object.values_mut() {
-                remove_generated_ids(child);
-            }
-        }
-        serde_json::Value::Array(values) => {
-            for child in values {
-                remove_generated_ids(child);
-            }
-        }
-        _ => {}
-    }
 }
 
 /// Return the current schema-versioned cache key without running the analysis passes.
