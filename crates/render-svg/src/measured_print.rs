@@ -98,7 +98,9 @@ pub fn engrave_print_pages_with_fallback_fonts(
     // Lines relaxed into more systems are kept only when they need no more pages than
     // the fewest systems; the system-count estimate behind them can be wrong.
     let (relaxed, changed) = engrave_print_pages_with(score, config, fonts, true, 1.0)?;
-    let chosen = if !changed {
+    // Nothing can take fewer pages than one, so a one-page score needs no second
+    // engraving to compare against.
+    let chosen = if !changed || relaxed.layout.pages.len() <= 1 {
         relaxed
     } else {
         let (fewest, _) = engrave_print_pages_with(score, config, fonts, false, 1.0)?;
