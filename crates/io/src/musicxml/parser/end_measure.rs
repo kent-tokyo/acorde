@@ -216,6 +216,15 @@ impl MusicXmlReader<'_> {
                 }
                 if let Some(measure) = staff.measures.last() {
                     for voice in &measure.voices {
+                        // A lone whole rest is how a full-measure rest is kept,
+                        // whatever its bar's length, so it says nothing about it.
+                        if matches!(voice.as_slice(), [only] if only.is_rest
+                            && only.duration == Duration::Whole
+                            && only.dot_count == 0
+                            && only.tuplet.is_none())
+                        {
+                            continue;
+                        }
                         longest = longest.max(voice.iter().map(Note::beats).sum());
                     }
                 }

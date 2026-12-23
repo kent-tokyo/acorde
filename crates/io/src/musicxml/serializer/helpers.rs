@@ -80,7 +80,10 @@ pub(super) fn serialized_note_timing(
         // A whole-based tuplet rest (e.g. a 4:3 hidden gap of three beats) keeps its own length.
         && note.tuplet.is_none()
         && ticks != measure_ticks
+        // A whole rest longer than its bar can only be a full-measure rest, even
+        // when no single note value has the bar's length (7/8, say).
         && let Some((duration_type, dot_count)) = duration_notation_for_ticks(measure_ticks)
+            .or((measure_ticks < ticks).then_some(("whole", 0)))
     {
         return (measure_ticks, duration_type, dot_count, true);
     }

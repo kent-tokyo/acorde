@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Fix: a short bar holding only a full-measure rest keeps its length through
+  MusicXML import and export. In a 4/4 pickup-completion bar of three beats the
+  rest stretched to a whole bar and shifted everything after it.
+
 - Analysis: `acorde analyze-local-keys` now uses the `regions` method by
   default; pass `--method window` (or `--radius N`) for the earlier behaviour.
   On 64 When in Rome works it gives the labelled local key at 76.0% of
