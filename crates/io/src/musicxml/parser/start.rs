@@ -42,6 +42,8 @@ impl MusicXmlReader<'_> {
             }
             // Paired and self-closing fermata elements have the same XML meaning.
             "fermata" if self.note.in_notations => {
+                self.note.note_fermata_inverted |=
+                    attr_str(e, b"type").as_deref() == Some("inverted");
                 self.note.pending_articulations.push(Articulation::Fermata)
             }
             // MusicXML breath marks commonly carry a glyph name such as `comma`.
@@ -571,6 +573,8 @@ impl MusicXmlReader<'_> {
             .filter(|value: &f64| value.is_finite());
         self.note.note_rest = false;
         self.note.note_is_measure_rest = false;
+        self.note.note_rest_display = false;
+        self.note.note_fermata_inverted = false;
         self.note.note_chord = false;
         self.note.note_voice = 1;
         self.note.note_staff = 1;
@@ -747,6 +751,7 @@ impl MusicXmlReader<'_> {
         self.cursor.backup_deficit_ticks = 0;
         self.harmony.figured_bass_offset_beats = 0.0;
         self.cursor.measure_content_ticks = 0;
+        self.cursor.measure_rest_slots.clear();
         self.cursor.voice_cursor_ticks.clear();
         self.cursor.source_voice_slots.clear();
         self.cursor.last_note_start = None;

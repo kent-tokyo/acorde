@@ -261,8 +261,10 @@ impl MusicXmlReader<'_> {
             let total_beats = actual_length
                 .and_then(|length| length.beats())
                 .unwrap_or_else(|| self.attrs.current_time.total_beats());
-            for voice in &mut m.voices {
-                if voice.is_empty() {
+            for (slot, voice) in m.voices.iter_mut().enumerate() {
+                if voice.is_empty()
+                    || (voice.len() == 1 && self.cursor.measure_rest_slots.contains(&slot))
+                {
                     continue;
                 }
                 let mut used: f64 = voice.iter().map(|n| n.beats()).sum();

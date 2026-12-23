@@ -27,6 +27,10 @@ pub struct Note {
     pub relative_y: Option<f64>,
     /// Single note: one pitch. Chord: multiple pitches (same duration).
     pub pitches: Vec<Pitch>,
+    /// Staff position a rest is authored at (MusicXML `display-step`/`display-octave`); kept for
+    /// interchange.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rest_display: Option<Pitch>,
     #[serde(default)]
     pub tab_position: Option<super::super::notation::TabPosition>,
     /// One tablature position per pitch; the first entry mirrors `tab_position`.
@@ -79,6 +83,9 @@ pub struct Note {
     /// unspecified and may be grouped by an opt-in display policy.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub explicit_unbeamed: bool,
+    /// The fermata in `articulations` is authored inverted (below the note); kept for interchange.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub fermata_inverted: bool,
     pub articulations: Vec<Articulation>,
     /// Indices of articulations retained for performance but not printed.
     /// Out-of-range indices have no effect; editing commands keep indices aligned.
@@ -246,6 +253,7 @@ impl Note {
             relative_x: None,
             relative_y: None,
             pitches: vec![pitch],
+            rest_display: None,
             tab_position: None,
             tab_positions: Vec::new(),
             duration,
@@ -263,6 +271,7 @@ impl Note {
             secondary_beams: Vec::new(),
             explicit_unbeamed: false,
             articulations: Vec::new(),
+            fermata_inverted: false,
             hidden_articulations: Vec::new(),
             tremolo_pair: None,
             dynamic: None,
@@ -319,6 +328,7 @@ impl Note {
             relative_x: None,
             relative_y: None,
             pitches: Vec::new(),
+            rest_display: None,
             tab_position: None,
             tab_positions: Vec::new(),
             duration,
@@ -336,6 +346,7 @@ impl Note {
             secondary_beams: Vec::new(),
             explicit_unbeamed: false,
             articulations: Vec::new(),
+            fermata_inverted: false,
             hidden_articulations: Vec::new(),
             tremolo_pair: None,
             dynamic: None,

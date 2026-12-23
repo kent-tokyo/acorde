@@ -53,7 +53,14 @@ impl MusicXmlReader<'_> {
         let mut extra_metronome = None;
         if let Some(pi) = self.part_index {
             if let Some(m) = self.score.parts[pi].staves[0].measures.last_mut() {
+                let later = self
+                    .direction
+                    .pending_direction_position_beats
+                    .filter(|beats| beats.is_finite() && *beats > 1e-9);
                 if m.navigation.is_none() {
+                    if navigation.is_some() {
+                        m.navigation_position_beats = later;
+                    }
                     m.navigation = navigation;
                 } else if let Some(navigation) = navigation
                     && m.navigation.as_deref() != Some(navigation.as_str())
@@ -64,7 +71,8 @@ impl MusicXmlReader<'_> {
                 if let Some(bpm) = self.direction.pending_sound_tempo.take() {
                     set_sound_tempo(m, bpm, self.direction.pending_direction_position_beats);
                 }
-                if let Some(mark) = self.direction.pending_metronome.take() {
+                if let Some(mut mark) = self.direction.pending_metronome.take() {
+                    mark.position_beats = later;
                     // A mark later in a bar that already has one (an
                     // accelerando written mark by mark) rides on its own
                     // direction text below; one at the bar's start replaces.

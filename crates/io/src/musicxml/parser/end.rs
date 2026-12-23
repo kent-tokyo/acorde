@@ -561,7 +561,8 @@ impl MusicXmlReader<'_> {
                     .clamp(-99.0, 99.0) as i16;
             }
             "pitch" => self.note.in_pitch = false,
-            "display-step" if self.note.in_unpitched => {
+            "display-step" if self.note.in_unpitched || self.note.note_rest => {
+                self.note.note_rest_display = self.note.note_rest;
                 self.note.note_step = match self.current_text.trim() {
                     "C" => Step::C,
                     "D" => Step::D,
@@ -573,7 +574,7 @@ impl MusicXmlReader<'_> {
                     _ => Step::C,
                 };
             }
-            "display-octave" if self.note.in_unpitched => {
+            "display-octave" if self.note.in_unpitched || self.note.note_rest => {
                 self.note.note_octave = self.current_text.trim().parse().unwrap_or(4);
             }
             "unpitched" if self.note.in_unpitched => self.note.in_unpitched = false,

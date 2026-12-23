@@ -128,6 +128,8 @@ pub(super) struct NoteState {
     pub(super) note_dots: u8,
     pub(super) note_rest: bool,
     pub(super) note_is_measure_rest: bool,
+    pub(super) note_rest_display: bool,
+    pub(super) note_fermata_inverted: bool,
     pub(super) in_unpitched: bool,
     pub(super) note_is_unpitched: bool,
     pub(super) note_instrument_id: Option<String>,
@@ -211,6 +213,8 @@ impl Default for NoteState {
             note_dots: 0,
             note_rest: false,
             note_is_measure_rest: false,
+            note_rest_display: false,
+            note_fermata_inverted: false,
             in_unpitched: false,
             note_is_unpitched: false,
             note_instrument_id: None,
@@ -641,6 +645,8 @@ pub(super) struct CursorState {
     pub(super) backup_deficit_ticks: u32,
     /// Furthest cursor position reached in the current measure (notes and `<forward>`).
     pub(super) measure_content_ticks: u32,
+    /// Voice slots of the first staff holding a full-measure rest, which needs no padding.
+    pub(super) measure_rest_slots: Vec<usize>,
     pub(super) voice_cursor_ticks: HashMap<(usize, usize), u32>,
     /// Current-measure occupancy and part-wide slot preference are separate: source voice
     /// numbers may exceed four across a score while each measure still fits four editing slots.
@@ -670,6 +676,7 @@ impl Default for CursorState {
             measure_cursor_ticks: 0u32,
             backup_deficit_ticks: 0u32,
             measure_content_ticks: 0u32,
+            measure_rest_slots: Vec::new(),
             voice_cursor_ticks: HashMap::new(),
             source_voice_slots: HashMap::new(),
             preferred_source_voice_slots: HashMap::new(),

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- MusicXML round trips keep more of the source: the position of a metronome mark, D.C. or
+  D.S. written inside a bar; the line of a pedal release on the downbeat; clef changes where
+  no voice has a note onset; a hidden full-measure rest in a bar longer than four beats; the
+  staff position of a rest (`Note::rest_display`) and inverted fermatas
+  (`Note::fermata_inverted`). Export numbers generated part ids `P1`, `P2`, …, so converting
+  one file twice writes the same bytes. `scripts/compare_musicxml_roundtrip.py` counts what
+  survives: 276 of 300 PDMX scores now keep every compared element (238 before).
+
 - Security: hand-written or crafted input no longer panics on key signatures beyond
   seven accidentals (layout and rendering), non-ASCII MEI key signatures, oversized
   MIDI time-signature denominators, extreme measure numbers, ABC octaves, or

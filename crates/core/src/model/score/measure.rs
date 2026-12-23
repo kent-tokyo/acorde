@@ -180,6 +180,10 @@ pub struct MetronomeMark {
     /// runs replace the corresponding merged `Measure::tempo_text` on the page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub written: Option<MetronomeText>,
+    /// Quarter-note beats from the start of the bar where the source wrote the mark;
+    /// `None` at the bar's start. Screen and print layout draw it at the start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position_beats: Option<f64>,
 }
 
 impl MetronomeMark {
@@ -191,6 +195,7 @@ impl MetronomeMark {
             per_minute,
             parentheses: false,
             written: None,
+            position_beats: None,
         }
     }
 }
@@ -299,6 +304,10 @@ pub struct Measure {
     /// "DaCapoAlCoda" | "DalSegno" | "DalSegnoAlFine" | "DalSegnoAlCoda" | "ToCoda"
     #[serde(default)]
     pub navigation: Option<String>,
+    /// Quarter-note beats from the start of the bar where the source wrote the
+    /// navigation mark (a "Fine" or "D.C." at a bar's end); `None` at its start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub navigation_position_beats: Option<f64>,
     /// Expression / performance text ("dolce", "espressivo", "con fuoco", etc.).
     #[serde(default)]
     pub expression_text: Option<String>,
@@ -417,6 +426,7 @@ impl Measure {
             tempo_text: None,
             rehearsal: None,
             navigation: None,
+            navigation_position_beats: None,
             expression_text: None,
             texts: Vec::new(),
             figured_bass: Vec::new(),

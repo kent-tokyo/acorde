@@ -107,6 +107,7 @@ fn serialize_musicxml_inner(
         }
     }
 
+    let part_ids = musicxml_part_ids(&score.parts);
     xml.push_str("  <part-list>\n");
     // Assign a stable 1-based number to each group in declaration order.
     let numbered_groups: Vec<(&PartGroup, u32)> = score
@@ -138,7 +139,7 @@ fn serialize_musicxml_inner(
         }
         xml.push_str(&format!(
             "    <score-part id=\"{}\">\n",
-            escape_xml(&musicxml_part_id(&part.id))
+            escape_xml(&part_ids[pi])
         ));
         xml.push_str(&format!(
             "      <part-name{}>{}</part-name>\n",
@@ -172,7 +173,7 @@ fn serialize_musicxml_inner(
             ));
             xml.push_str("      </score-instrument>\n");
         }
-        let part_instrument_id = format!("{}-I1", musicxml_part_id(&part.id));
+        let part_instrument_id = format!("{}-I1", part_ids[pi]);
         for instrument in &part.percussion_instruments {
             // MusicXML numbers programs and percussion keys from 1; the model holds 0-based values.
             // These come before the part's own channel so that its program is read last.
@@ -195,7 +196,7 @@ fn serialize_musicxml_inner(
         }
         xml.push_str(&format!(
             "      <midi-instrument id=\"{}-I1\">\n",
-            escape_xml(&musicxml_part_id(&part.id))
+            escape_xml(&part_ids[pi])
         ));
         xml.push_str(&format!(
             "        <midi-channel>{}</midi-channel>\n",
@@ -242,10 +243,7 @@ fn serialize_musicxml_inner(
         });
 
     for (pi, part) in score.parts.iter().enumerate() {
-        xml.push_str(&format!(
-            "  <part id=\"{}\">\n",
-            escape_xml(&musicxml_part_id(&part.id))
-        ));
+        xml.push_str(&format!("  <part id=\"{}\">\n", escape_xml(&part_ids[pi])));
         let staff = match part.staves.first() {
             Some(s) => s,
             None => {
@@ -540,7 +538,16 @@ fn serialize_musicxml_inner(
                 // first bar) as a metronome mark, otherwise the playback tempo as a bare
                 // `<sound>` that draws nothing. Later bars write only their own tempo changes
                 // (an attributes block for a key, time or clef change is no tempo mark).
-                if i == 0 && pi == 0 && opening_mark.is_none() {
+                if i == 0
+                    && pi == 0
+                    && opening_mark.is_none_or(|(_, bpm, measure)| {
+                        bpm.is_none()
+                            && measure
+                                .metronome_mark
+                                .as_ref()
+                                .is_some_and(|mark| mark.position_beats.is_some())
+                    })
+                {
                     xml.push_str(&format!(
                         "      <sound tempo=\"{}\"/>\n",
                         score.settings.tempo_bpm
@@ -584,6 +591,12 @@ fn serialize_musicxml_inner(
                 xml.push_str("        <direction-type>\n");
                 xml.push_str(&format!("          {}\n", dtype_xml));
                 xml.push_str("        </direction-type>\n");
+                if let Some(beats) = measure.navigation_position_beats {
+                    xml.push_str(&format!(
+                        "        <offset>{}</offset>\n",
+                        (beats * f64::from(DIVISIONS)).round() as i64
+                    ));
+                }
                 if let Some(attr) = sound_attr {
                     xml.push_str(&format!("        <sound {}=\"yes\"/>\n", attr));
                 }
@@ -981,8 +994,9 @@ fn serialize_musicxml_inner(
                 let mut note_tick = 0u32;
                 for (note_index, note) in voice.iter().enumerate() {
                     push_due_mid_clefs(&mut xml, &mut clefs, note_tick, 1);
-                    let next_tick =
-                        note_tick.saturating_add(serialized_note_timing(note, measure_ticks).0);
+                    let next_tick = note_tick.saturating_add(
+                        serialized_note_timing(note, measure_ticks, voice.len() == 1).0,
+                    );
                     if !note.is_grace && !note.is_cue {
                         emit_figured_groups_for_note(
                             &mut xml,
@@ -1021,6 +1035,7 @@ fn serialize_musicxml_inner(
                 cursor_ticks = serialized_voice_ticks(voice, measure_ticks);
                 emitted_voice = true;
             }
+            push_unhosted_mid_clefs(&mut xml, &mut staff_clefs, &mut cursor_ticks, 1);
 
             if emitted_figured_groups != measure.figured_bass_groups.len() {
                 return Err(Error::Xml(
@@ -1074,8 +1089,9 @@ fn serialize_musicxml_inner(
                     let mut note_tick = 0u32;
                     for (note_index, note) in voice.iter().enumerate() {
                         push_due_mid_clefs(&mut xml, &mut clefs, note_tick, staff_index + 1);
-                        let next_tick =
-                            note_tick.saturating_add(serialized_note_timing(note, measure_ticks).0);
+                        let next_tick = note_tick.saturating_add(
+                            serialized_note_timing(note, measure_ticks, voice.len() == 1).0,
+                        );
                         if !note.is_grace && !note.is_cue {
                             if !extra_emitted_voice
                                 && !extra_legacy_emitted
@@ -1127,6 +1143,12 @@ fn serialize_musicxml_inner(
                     extra_emitted_voice = true;
                     emitted_voice = true;
                 }
+                push_unhosted_mid_clefs(
+                    &mut xml,
+                    &mut staff_clefs,
+                    &mut cursor_ticks,
+                    staff_index + 1,
+                );
                 if emitted_extra_figured_groups != extra_measure.figured_bass_groups.len() {
                     return Err(Error::Xml(
                         "figured-bass groups have no following staff note".into(),

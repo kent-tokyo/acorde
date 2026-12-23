@@ -240,6 +240,8 @@ impl MusicXmlReader<'_> {
                 },
             ),
             "fermata" if self.note.in_notations => {
+                self.note.note_fermata_inverted |=
+                    attr_str(e, b"type").as_deref() == Some("inverted");
                 self.note.pending_articulations.push(Articulation::Fermata)
             }
             "breath-mark" if self.note.in_notations => self
