@@ -7,6 +7,11 @@
   On 180 held-out pieces it names the chord root at 80.9% of expert label positions, against
   46.7% for `analyze-vertical` and 71.2% for music21 10.5.2.
 
+- Faster with unchanged output over the same 102 corpus scores and the test fixtures:
+  MusicXML export (1.6x, no longer searching every spanner for every note), learned cadence
+  detection (1.25x) and performance MIDI export (1.07x, no longer quadratic in the number
+  of notes of a voice).
+
 - Engraving print pages shapes each distinct run of text once instead of on every
   layout pass: byte-identical pages, about a fifth faster on dense scores.
 

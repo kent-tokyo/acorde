@@ -1,9 +1,11 @@
 use super::*;
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy)]
-pub(super) struct NoteExportOptions {
+pub(super) struct NoteExportOptions<'a> {
     pub(super) measure_ticks: u32,
     pub(super) auto_beam_unmarked_voices: bool,
+    pub(super) spanner_index: &'a SpannerIndex<'a>,
 }
 
 pub(super) fn serialize_note(
@@ -11,13 +13,14 @@ pub(super) fn serialize_note(
     note: &Note,
     voice_number: u32,
     staff_number: usize,
-    options: NoteExportOptions,
+    options: NoteExportOptions<'_>,
     score: &Score,
     address: &NoteAddr,
 ) {
     let NoteExportOptions {
         measure_ticks,
         auto_beam_unmarked_voices,
+        spanner_index,
     } = options;
     let tab_lines = score
         .parts
@@ -34,14 +37,10 @@ pub(super) fn serialize_note(
             .and_then(|tab| (string != 0 && string <= tab.lines).then_some(tab.lines + 1 - string))
             .unwrap_or(string)
     };
-    let typed_spanners: Vec<&NotationSpanner> = score
-        .spanners
-        .iter()
-        .filter(|spanner| spanner.start == *address || spanner.end == *address)
-        .collect();
+    let typed_spanners = spanner_index.at(address);
     // Direction spanners start before their first note and stop after their last one (after
     // its chord members), where MusicXML import reads them back.
-    serialize_typed_direction_spanners(xml, score, &typed_spanners, address, "start");
+    serialize_typed_direction_spanners(xml, score, typed_spanners, address, "start");
     let has_typed_endpoint =
         |kind: NotationSpannerKind| typed_spanners.iter().any(|spanner| spanner.kind == kind);
 
@@ -382,7 +381,7 @@ pub(super) fn serialize_note(
         push_time_modification(xml);
         xml.push_str(&staff_element);
         push_beams(xml);
-        serialize_notations(xml, note, &typed_spanners, address, tab_lines, tuplet_marks);
+        serialize_notations(xml, note, typed_spanners, address, tab_lines, tuplet_marks);
         xml.push_str("      </note>\n");
         if note.is_cue {
             xml.push_str(&format!(
@@ -503,7 +502,7 @@ pub(super) fn serialize_note(
         };
         push_head(xml, pitch, 0, false);
         push_beams(xml);
-        serialize_notations(xml, note, &typed_spanners, address, tab_lines, tuplet_marks);
+        serialize_notations(xml, note, typed_spanners, address, tab_lines, tuplet_marks);
         let verses = note.lyric.iter().map(|lyric| (1, lyric)).chain(
             note.additional_lyrics
                 .iter()
@@ -584,7 +583,7 @@ pub(super) fn serialize_note(
         }
     }
 
-    serialize_typed_direction_spanners(xml, score, &typed_spanners, address, "stop");
+    serialize_typed_direction_spanners(xml, score, typed_spanners, address, "stop");
 
     // Pedal stop
     if note.pedal_end && !timed_pedal_here(false) && !has_typed_endpoint(NotationSpannerKind::Pedal)
@@ -627,5 +626,29 @@ fn beam_value(state: BeamState) -> Option<&'static str> {
         BeamState::ForwardHook => Some("forward hook"),
         BeamState::BackwardHook => Some("backward hook"),
         _ => None,
+    }
+}
+
+/// The typed spanners that start or end on each note, in score order, built once
+/// so that writing a note does not search every spanner of the score.
+pub(super) struct SpannerIndex<'a>(BTreeMap<[usize; 5], Vec<&'a NotationSpanner>>);
+
+impl<'a> SpannerIndex<'a> {
+    pub(super) fn new(score: &'a Score) -> Self {
+        let key = |a: &NoteAddr| [a.part, a.staff, a.measure, a.voice, a.note];
+        let mut map: BTreeMap<[usize; 5], Vec<&NotationSpanner>> = BTreeMap::new();
+        for spanner in &score.spanners {
+            map.entry(key(&spanner.start)).or_default().push(spanner);
+            if spanner.end != spanner.start {
+                map.entry(key(&spanner.end)).or_default().push(spanner);
+            }
+        }
+        Self(map)
+    }
+
+    fn at(&self, a: &NoteAddr) -> &[&'a NotationSpanner] {
+        self.0
+            .get(&[a.part, a.staff, a.measure, a.voice, a.note])
+            .map_or(&[], Vec::as_slice)
     }
 }
