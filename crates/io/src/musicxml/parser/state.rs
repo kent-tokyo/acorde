@@ -34,6 +34,9 @@ pub(super) struct AttrsState {
     /// Set when the current `<attributes>` changes the first staff's clef at its bar's start;
     /// other attributes (a key or time change, a mid-bar clef) leave the bar's clef alone.
     pub(super) first_staff_bar_clef_read: bool,
+    /// Whether the open `<attributes>` writes a `<key>` or a `<time>` of its own.
+    pub(super) key_written: bool,
+    pub(super) time_written: bool,
     /// Beats/beat-type pairs of the open `<time>`; more than one is a multiple signature.
     pub(super) pending_time_parts: Vec<(u32, u32)>,
     pub(super) pending_time_beats: Option<(u32, bool)>,
@@ -81,6 +84,8 @@ impl Default for AttrsState {
             clef_octave_change: 0,
             staff_clef_events: Vec::new(),
             first_staff_bar_clef_read: false,
+            key_written: false,
+            time_written: false,
             pending_time_parts: Vec::new(),
             pending_time_beats: None,
             pending_time_composite: false,

@@ -364,14 +364,22 @@ impl MusicXmlReader<'_> {
                 // The measure is created before its child attributes are parsed. Apply
                 // the completed state here so the first measure is not stuck with the
                 // defaults (and later per-measure changes remain addressable).
+                // An `<attributes>` with only a clef, say, restates neither meter nor
+                // key; the first bar always states both.
                 if let Some(pi) = self.part_index
-                    && let Some(m) = self.score.parts[pi].staves[0].measures.last_mut()
+                    && let measures = &mut self.score.parts[pi].staves[0].measures
+                    && let first = measures.len() == 1
+                    && let Some(m) = measures.last_mut()
                 {
-                    m.time_sig = Some(self.attrs.current_time.clone());
-                    m.time_symbol = self.attrs.current_time_symbol;
-                    m.time_display = self.attrs.current_time_display.clone();
-                    m.time_sig_hidden = self.attrs.current_time_hidden;
-                    m.key_sig = Some(self.attrs.current_key.clone());
+                    if first || self.attrs.time_written {
+                        m.time_sig = Some(self.attrs.current_time.clone());
+                        m.time_symbol = self.attrs.current_time_symbol;
+                        m.time_display = self.attrs.current_time_display.clone();
+                        m.time_sig_hidden = self.attrs.current_time_hidden;
+                    }
+                    if first || self.attrs.key_written {
+                        m.key_sig = Some(self.attrs.current_key.clone());
+                    }
                     if std::mem::take(&mut self.attrs.first_staff_bar_clef_read) {
                         m.clef = Some(self.attrs.current_clef.clone());
                         m.clef_display = self.attrs.current_clef_display.clone();
