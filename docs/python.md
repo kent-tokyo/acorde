@@ -80,6 +80,7 @@ score.analyze()                                  # chord labels, intervals, key 
 score.estimate_keys()[0]                         # best key by the Aarden-Essen profile
 score.analyze_roman_numerals(key="g minor")      # or local_radius=2 for per-measure keys
 score.analyze_cadences()                         # learned authentic/half cadence detector
+score.analyze_harmony()                          # chords, local keys and Roman numerals
 score.analyze_melody()                           # range, intervals and contour per part
 score.chordify()                                 # one chord stream, as a new Score
 

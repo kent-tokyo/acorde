@@ -249,7 +249,9 @@ jobs:
           # 12,498,212 against main's 12,448,480 before #783.
           # The accordion solo (melody handover, harmony notes, inversions; PR
           # #784) on top of PR #782 measures 12,560,069.
-          test "$size" -le 12620000
+          # The learned harmony model (58 KB, compiled in) and its reader add
+          # 89,245 bytes in a local before/after build.
+          test "$size" -le 12720000
 
       - name: Check WASM artifact budget
         shell: bash

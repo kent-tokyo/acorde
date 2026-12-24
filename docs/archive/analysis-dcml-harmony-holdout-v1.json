@@ -1,0 +1,9298 @@
+{
+ "schema_version": 1,
+ "split": "holdout",
+ "acorde_sha256": "6c66928e2dac6ce07519fe95db111afd751343d08f72a76ac38b4103b3b56a99",
+ "summary": {
+  "bach_en_fr_suites": {
+   "pieces": 89,
+   "labels": 11206,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.7934,
+      "root+type": 0.7203,
+      "key": 0.8368,
+      "all": 0.6029
+     },
+     "weighted": {
+      "root": 0.8131,
+      "root+type": 0.7437,
+      "key": 0.8363,
+      "all": 0.6219
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.3375,
+      "root+type": 0.2203,
+      "key": 0.7897,
+      "all": 0.1715
+     },
+     "weighted": {
+      "root": 0.3434,
+      "root+type": 0.2313,
+      "key": 0.7858,
+      "all": 0.1776
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.7111,
+      "root+type": 0.4111,
+      "key": 0.7129,
+      "all": 0.2976
+     },
+     "weighted": {
+      "root": 0.7245,
+      "root+type": 0.4337,
+      "key": 0.708,
+      "all": 0.3121
+     }
+    }
+   }
+  },
+  "kozeluh_sonatas": {
+   "pieces": 49,
+   "labels": 16593,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.8208,
+      "root+type": 0.7729,
+      "key": 0.881,
+      "all": 0.6855
+     },
+     "weighted": {
+      "root": 0.8454,
+      "root+type": 0.7979,
+      "key": 0.8819,
+      "all": 0.7089
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.4612,
+      "root+type": 0.3782,
+      "key": 0.8734,
+      "all": 0.3302
+     },
+     "weighted": {
+      "root": 0.4749,
+      "root+type": 0.3929,
+      "key": 0.875,
+      "all": 0.3438
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.7333,
+      "root+type": 0.4941,
+      "key": 0.7966,
+      "all": 0.3979
+     },
+     "weighted": {
+      "root": 0.7451,
+      "root+type": 0.5074,
+      "key": 0.7935,
+      "all": 0.4074
+     }
+    }
+   }
+  },
+  "mendelssohn_quartets": {
+   "pieces": 24,
+   "labels": 14735,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.7977,
+      "root+type": 0.7385,
+      "key": 0.8069,
+      "all": 0.5989
+     },
+     "weighted": {
+      "root": 0.8178,
+      "root+type": 0.7639,
+      "key": 0.8022,
+      "all": 0.6165
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.5551,
+      "root+type": 0.4673,
+      "key": 0.7786,
+      "all": 0.3666
+     },
+     "weighted": {
+      "root": 0.5576,
+      "root+type": 0.4765,
+      "key": 0.7772,
+      "all": 0.3722
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.6888,
+      "root+type": 0.4811,
+      "key": 0.6514,
+      "all": 0.3074
+     },
+     "weighted": {
+      "root": 0.6883,
+      "root+type": 0.4884,
+      "key": 0.6496,
+      "all": 0.3104
+     }
+    }
+   }
+  },
+  "pleyel_quartets": {
+   "pieces": 6,
+   "labels": 1534,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.9061,
+      "root+type": 0.8683,
+      "key": 0.9635,
+      "all": 0.8357
+     },
+     "weighted": {
+      "root": 0.9126,
+      "root+type": 0.8767,
+      "key": 0.9624,
+      "all": 0.8429
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.5913,
+      "root+type": 0.5046,
+      "key": 0.9804,
+      "all": 0.4941
+     },
+     "weighted": {
+      "root": 0.5847,
+      "root+type": 0.4983,
+      "key": 0.9799,
+      "all": 0.4872
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.7712,
+      "root+type": 0.59,
+      "key": 0.8651,
+      "all": 0.5143
+     },
+     "weighted": {
+      "root": 0.774,
+      "root+type": 0.5819,
+      "key": 0.8679,
+      "all": 0.5081
+     }
+    }
+   }
+  },
+  "schumann_liederkreis": {
+   "pieces": 12,
+   "labels": 892,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.8184,
+      "root+type": 0.7478,
+      "key": 0.815,
+      "all": 0.6244
+     },
+     "weighted": {
+      "root": 0.8276,
+      "root+type": 0.7609,
+      "key": 0.815,
+      "all": 0.6364
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.5549,
+      "root+type": 0.4283,
+      "key": 0.7365,
+      "all": 0.3363
+     },
+     "weighted": {
+      "root": 0.5657,
+      "root+type": 0.4485,
+      "key": 0.7409,
+      "all": 0.35
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.6132,
+      "root+type": 0.3778,
+      "key": 0.6491,
+      "all": 0.2657
+     },
+     "weighted": {
+      "root": 0.6329,
+      "root+type": 0.387,
+      "key": 0.6437,
+      "all": 0.2738
+     }
+    }
+   }
+  },
+  "ALL": {
+   "pieces": 180,
+   "labels": 44960,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.8093,
+      "root+type": 0.7513,
+      "key": 0.8472,
+      "all": 0.6405
+     },
+     "weighted": {
+      "root": 0.8304,
+      "root+type": 0.7754,
+      "key": 0.8454,
+      "all": 0.66
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.4674,
+      "root+type": 0.3733,
+      "key": 0.8224,
+      "all": 0.3083
+     },
+     "weighted": {
+      "root": 0.4771,
+      "root+type": 0.3872,
+      "key": 0.8213,
+      "all": 0.3187
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.7121,
+      "root+type": 0.4701,
+      "key": 0.7276,
+      "all": 0.3446
+     },
+     "weighted": {
+      "root": 0.7196,
+      "root+type": 0.4834,
+      "key": 0.7236,
+      "all": 0.3524
+     }
+    }
+   }
+  }
+ },
+ "errors": {},
+ "pieces": [
+  {
+   "id": "bach_en_fr_suites/BWV806_01_Prelude",
+   "labels": 191,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 151,
+      "root+type": 133,
+      "key": 167,
+      "all": 119
+     },
+     "weighted": {
+      "root": 177.0,
+      "root+type": 156.5,
+      "key": 190.5,
+      "all": 144.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 98,
+      "root+type": 72,
+      "key": 115,
+      "all": 43
+     },
+     "weighted": {
+      "root": 103.5,
+      "root+type": 75.0,
+      "key": 137.0,
+      "all": 48.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 164,
+      "root+type": 109,
+      "key": 101,
+      "all": 57
+     },
+     "weighted": {
+      "root": 181.0,
+      "root+type": 122.5,
+      "key": 117.5,
+      "all": 68.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 213.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV806_02_Allemande",
+   "labels": 144,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 112,
+      "root+type": 103,
+      "key": 136,
+      "all": 96
+     },
+     "weighted": {
+      "root": 108.75,
+      "root+type": 102.25,
+      "key": 118.0,
+      "all": 94.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 76,
+      "root+type": 58,
+      "key": 76,
+      "all": 30
+     },
+     "weighted": {
+      "root": 74.5,
+      "root+type": 59.75,
+      "key": 69.0,
+      "all": 32.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 94,
+      "root+type": 65,
+      "key": 96,
+      "all": 42
+     },
+     "weighted": {
+      "root": 92.75,
+      "root+type": 64.0,
+      "key": 81.5,
+      "all": 42.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 126.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV806_03_Courante_I",
+   "labels": 91,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 70,
+      "root+type": 66,
+      "key": 72,
+      "all": 51
+     },
+     "weighted": {
+      "root": 87.0,
+      "root+type": 83.0,
+      "key": 85.0,
+      "all": 64.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 46,
+      "root+type": 34,
+      "key": 73,
+      "all": 26
+     },
+     "weighted": {
+      "root": 53.0,
+      "root+type": 39.0,
+      "key": 87.0,
+      "all": 30.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 66,
+      "root+type": 46,
+      "key": 50,
+      "all": 25
+     },
+     "weighted": {
+      "root": 80.0,
+      "root+type": 59.0,
+      "key": 57.0,
+      "all": 30.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 108.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV806_04_Courante_II",
+   "labels": 104,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 92,
+      "root+type": 85,
+      "key": 85,
+      "all": 71
+     },
+     "weighted": {
+      "root": 112.0,
+      "root+type": 104.0,
+      "key": 102.0,
+      "all": 87.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 47,
+      "root+type": 37,
+      "key": 57,
+      "all": 16
+     },
+     "weighted": {
+      "root": 54.0,
+      "root+type": 42.0,
+      "key": 66.0,
+      "all": 18.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 80,
+      "root+type": 59,
+      "key": 73,
+      "all": 40
+     },
+     "weighted": {
+      "root": 100.0,
+      "root+type": 71.0,
+      "key": 87.0,
+      "all": 48.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 124.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV806_05_Double_I",
+   "labels": 101,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 86,
+      "root+type": 81,
+      "key": 84,
+      "all": 71
+     },
+     "weighted": {
+      "root": 112.5,
+      "root+type": 107.5,
+      "key": 106.5,
+      "all": 94.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 25,
+      "root+type": 7,
+      "key": 55,
+      "all": 4
+     },
+     "weighted": {
+      "root": 26.5,
+      "root+type": 7.0,
+      "key": 67.0,
+      "all": 4.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 65,
+      "root+type": 38,
+      "key": 63,
+      "all": 25
+     },
+     "weighted": {
+      "root": 85.5,
+      "root+type": 53.5,
+      "key": 75.0,
+      "all": 30.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 126.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV806_06_Double_II",
+   "labels": 100,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 85,
+      "root+type": 81,
+      "key": 93,
+      "all": 74
+     },
+     "weighted": {
+      "root": 111.0,
+      "root+type": 107.0,
+      "key": 118.0,
+      "all": 98.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 41,
+      "root+type": 30,
+      "key": 56,
+      "all": 16
+     },
+     "weighted": {
+      "root": 51.5,
+      "root+type": 39.5,
+      "key": 68.0,
+      "all": 17.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 72,
+      "root+type": 53,
+      "key": 64,
+      "all": 34
+     },
+     "weighted": {
+      "root": 97.0,
+      "root+type": 74.0,
+      "key": 80.0,
+      "all": 46.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 127.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV806_07_Sarabande",
+   "labels": 72,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 62,
+      "root+type": 56,
+      "key": 69,
+      "all": 54
+     },
+     "weighted": {
+      "root": 63.5,
+      "root+type": 58.0,
+      "key": 68.0,
+      "all": 55.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 48,
+      "root+type": 42,
+      "key": 55,
+      "all": 37
+     },
+     "weighted": {
+      "root": 47.5,
+      "root+type": 41.5,
+      "key": 51.0,
+      "all": 34.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 55,
+      "root+type": 46,
+      "key": 55,
+      "all": 34
+     },
+     "weighted": {
+      "root": 56.0,
+      "root+type": 45.0,
+      "key": 55.0,
+      "all": 33.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 72.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV806_08_Bouree_I",
+   "labels": 145,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 121,
+      "root+type": 117,
+      "key": 125,
+      "all": 101
+     },
+     "weighted": {
+      "root": 154.5,
+      "root+type": 150.5,
+      "key": 161.0,
+      "all": 130.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 27,
+      "root+type": 1,
+      "key": 145,
+      "all": 1
+     },
+     "weighted": {
+      "root": 28.0,
+      "root+type": 1.0,
+      "key": 185.0,
+      "all": 1.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 103,
+      "root+type": 52,
+      "key": 145,
+      "all": 52
+     },
+     "weighted": {
+      "root": 140.0,
+      "root+type": 64.5,
+      "key": 185.0,
+      "all": 64.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 185.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV806_09_Bouree_II",
+   "labels": 124,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 82,
+      "root+type": 72,
+      "key": 114,
+      "all": 65
+     },
+     "weighted": {
+      "root": 89.0,
+      "root+type": 77.0,
+      "key": 121.0,
+      "all": 70.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 14,
+      "root+type": 0,
+      "key": 124,
+      "all": 0
+     },
+     "weighted": {
+      "root": 16.0,
+      "root+type": 0.0,
+      "key": 131.0,
+      "all": 0.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 74,
+      "root+type": 29,
+      "key": 97,
+      "all": 22
+     },
+     "weighted": {
+      "root": 80.0,
+      "root+type": 31.0,
+      "key": 102.0,
+      "all": 22.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 131.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV806_10_Gigue",
+   "labels": 122,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 93,
+      "root+type": 85,
+      "key": 112,
+      "all": 79
+     },
+     "weighted": {
+      "root": 88.5,
+      "root+type": 81.5,
+      "key": 101.0,
+      "all": 75.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 26,
+      "root+type": 2,
+      "key": 92,
+      "all": 1
+     },
+     "weighted": {
+      "root": 25.0,
+      "root+type": 2.0,
+      "key": 81.5,
+      "all": 1.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 90,
+      "root+type": 52,
+      "key": 83,
+      "all": 33
+     },
+     "weighted": {
+      "root": 85.0,
+      "root+type": 53.0,
+      "key": 73.5,
+      "all": 33.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 110.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV807_01_Prelude",
+   "labels": 564,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 395,
+      "root+type": 371,
+      "key": 513,
+      "all": 334
+     },
+     "weighted": {
+      "root": 332.5,
+      "root+type": 311.0,
+      "key": 421.0,
+      "all": 280.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 170,
+      "root+type": 108,
+      "key": 518,
+      "all": 103
+     },
+     "weighted": {
+      "root": 135.0,
+      "root+type": 85.5,
+      "key": 425.0,
+      "all": 80.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 385,
+      "root+type": 186,
+      "key": 533,
+      "all": 177
+     },
+     "weighted": {
+      "root": 323.75,
+      "root+type": 153.75,
+      "key": 434.0,
+      "all": 144.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 462.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV807_02_Allemande",
+   "labels": 125,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 92,
+      "root+type": 82,
+      "key": 121,
+      "all": 79
+     },
+     "weighted": {
+      "root": 73.25,
+      "root+type": 65.0,
+      "key": 94.0,
+      "all": 62.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 37,
+      "root+type": 26,
+      "key": 122,
+      "all": 26
+     },
+     "weighted": {
+      "root": 28.5,
+      "root+type": 22.75,
+      "key": 94.0,
+      "all": 22.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 93,
+      "root+type": 44,
+      "key": 87,
+      "all": 34
+     },
+     "weighted": {
+      "root": 73.5,
+      "root+type": 36.25,
+      "key": 67.5,
+      "all": 27.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 97.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV807_03_Courante",
+   "labels": 108,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 86,
+      "root+type": 72,
+      "key": 79,
+      "all": 56
+     },
+     "weighted": {
+      "root": 100.5,
+      "root+type": 86.5,
+      "key": 90.5,
+      "all": 66.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 21,
+      "root+type": 8,
+      "key": 88,
+      "all": 6
+     },
+     "weighted": {
+      "root": 20.5,
+      "root+type": 9.0,
+      "key": 100.0,
+      "all": 6.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 80,
+      "root+type": 48,
+      "key": 96,
+      "all": 45
+     },
+     "weighted": {
+      "root": 93.5,
+      "root+type": 59.5,
+      "key": 110.0,
+      "all": 55.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 124.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV807_04_Sarabande",
+   "labels": 76,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 66,
+      "root+type": 63,
+      "key": 64,
+      "all": 53
+     },
+     "weighted": {
+      "root": 60.0,
+      "root+type": 57.0,
+      "key": 57.5,
+      "all": 48.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 44,
+      "root+type": 42,
+      "key": 37,
+      "all": 21
+     },
+     "weighted": {
+      "root": 38.0,
+      "root+type": 36.0,
+      "key": 32.5,
+      "all": 18.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 62,
+      "root+type": 53,
+      "key": 38,
+      "all": 24
+     },
+     "weighted": {
+      "root": 56.0,
+      "root+type": 48.0,
+      "key": 34.5,
+      "all": 22.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 68.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV807_04a_Agrements_de_la_Sarabande",
+   "labels": 78,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 62,
+      "root+type": 56,
+      "key": 66,
+      "all": 47
+     },
+     "weighted": {
+      "root": 58.0,
+      "root+type": 51.5,
+      "key": 60.5,
+      "all": 43.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 33,
+      "root+type": 27,
+      "key": 38,
+      "all": 18
+     },
+     "weighted": {
+      "root": 29.0,
+      "root+type": 23.5,
+      "key": 33.5,
+      "all": 15.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 53,
+      "root+type": 32,
+      "key": 41,
+      "all": 21
+     },
+     "weighted": {
+      "root": 49.5,
+      "root+type": 30.5,
+      "key": 38.5,
+      "all": 20.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 71.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV807_05_Bourree_I",
+   "labels": 163,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 133,
+      "root+type": 116,
+      "key": 121,
+      "all": 89
+     },
+     "weighted": {
+      "root": 154.5,
+      "root+type": 137.0,
+      "key": 137.5,
+      "all": 100.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 47,
+      "root+type": 14,
+      "key": 143,
+      "all": 14
+     },
+     "weighted": {
+      "root": 50.5,
+      "root+type": 18.0,
+      "key": 169.5,
+      "all": 18.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 109,
+      "root+type": 56,
+      "key": 140,
+      "all": 53
+     },
+     "weighted": {
+      "root": 125.5,
+      "root+type": 73.0,
+      "key": 161.5,
+      "all": 67.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 191.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV807_06_Bourree_II",
+   "labels": 69,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 60,
+      "root+type": 57,
+      "key": 63,
+      "all": 53
+     },
+     "weighted": {
+      "root": 61.5,
+      "root+type": 58.5,
+      "key": 63.0,
+      "all": 54.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 38,
+      "root+type": 35,
+      "key": 64,
+      "all": 34
+     },
+     "weighted": {
+      "root": 39.0,
+      "root+type": 35.0,
+      "key": 63.0,
+      "all": 34.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 55,
+      "root+type": 36,
+      "key": 55,
+      "all": 30
+     },
+     "weighted": {
+      "root": 54.0,
+      "root+type": 36.0,
+      "key": 53.0,
+      "all": 29.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 69.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV807_07_Gigue",
+   "labels": 145,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 109,
+      "root+type": 100,
+      "key": 123,
+      "all": 86
+     },
+     "weighted": {
+      "root": 138.0,
+      "root+type": 128.0,
+      "key": 150.5,
+      "all": 109.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 24,
+      "root+type": 12,
+      "key": 123,
+      "all": 12
+     },
+     "weighted": {
+      "root": 30.0,
+      "root+type": 19.5,
+      "key": 150.0,
+      "all": 19.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 104,
+      "root+type": 72,
+      "key": 119,
+      "all": 64
+     },
+     "weighted": {
+      "root": 133.5,
+      "root+type": 96.0,
+      "key": 144.0,
+      "all": 82.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 177.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV808_01_Prelude",
+   "labels": 358,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 327,
+      "root+type": 297,
+      "key": 343,
+      "all": 286
+     },
+     "weighted": {
+      "root": 268.0,
+      "root+type": 243.25,
+      "key": 281.0,
+      "all": 235.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 169,
+      "root+type": 154,
+      "key": 333,
+      "all": 144
+     },
+     "weighted": {
+      "root": 135.5,
+      "root+type": 123.0,
+      "key": 272.0,
+      "all": 115.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 291,
+      "root+type": 206,
+      "key": 325,
+      "all": 192
+     },
+     "weighted": {
+      "root": 248.0,
+      "root+type": 167.0,
+      "key": 264.0,
+      "all": 156.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 292.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV808_02_Allemande",
+   "labels": 121,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 99,
+      "root+type": 91,
+      "key": 103,
+      "all": 77
+     },
+     "weighted": {
+      "root": 83.25,
+      "root+type": 78.25,
+      "key": 80.25,
+      "all": 64.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 36,
+      "root+type": 25,
+      "key": 104,
+      "all": 20
+     },
+     "weighted": {
+      "root": 30.0,
+      "root+type": 21.0,
+      "key": 80.25,
+      "all": 15.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 97,
+      "root+type": 52,
+      "key": 104,
+      "all": 43
+     },
+     "weighted": {
+      "root": 79.25,
+      "root+type": 46.0,
+      "key": 80.25,
+      "all": 36.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 96.75
+  },
+  {
+   "id": "bach_en_fr_suites/BWV808_03_Courante",
+   "labels": 153,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 121,
+      "root+type": 101,
+      "key": 128,
+      "all": 84
+     },
+     "weighted": {
+      "root": 136.0,
+      "root+type": 117.5,
+      "key": 141.0,
+      "all": 98.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 40,
+      "root+type": 19,
+      "key": 113,
+      "all": 16
+     },
+     "weighted": {
+      "root": 43.5,
+      "root+type": 22.0,
+      "key": 126.5,
+      "all": 19.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 114,
+      "root+type": 56,
+      "key": 130,
+      "all": 48
+     },
+     "weighted": {
+      "root": 124.5,
+      "root+type": 70.0,
+      "key": 144.5,
+      "all": 61.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 166.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV808_04_Sarabande",
+   "labels": 43,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 36,
+      "root+type": 35,
+      "key": 42,
+      "all": 34
+     },
+     "weighted": {
+      "root": 33.75,
+      "root+type": 32.75,
+      "key": 39.75,
+      "all": 31.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 24,
+      "root+type": 19,
+      "key": 43,
+      "all": 19
+     },
+     "weighted": {
+      "root": 23.0,
+      "root+type": 19.0,
+      "key": 40.75,
+      "all": 19.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 37,
+      "root+type": 24,
+      "key": 16,
+      "all": 10
+     },
+     "weighted": {
+      "root": 35.5,
+      "root+type": 23.5,
+      "key": 15.0,
+      "all": 10.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 40.75
+  },
+  {
+   "id": "bach_en_fr_suites/BWV808_04a_Agrements_de_la_Sarabande",
+   "labels": 50,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 46,
+      "root+type": 43,
+      "key": 46,
+      "all": 40
+     },
+     "weighted": {
+      "root": 45.5,
+      "root+type": 42.5,
+      "key": 45.5,
+      "all": 39.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 25,
+      "root+type": 20,
+      "key": 0,
+      "all": 0
+     },
+     "weighted": {
+      "root": 26.25,
+      "root+type": 21.75,
+      "key": 0.0,
+      "all": 0.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 41,
+      "root+type": 25,
+      "key": 16,
+      "all": 7
+     },
+     "weighted": {
+      "root": 41.75,
+      "root+type": 26.25,
+      "key": 16.75,
+      "all": 8.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 49.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV808_05_Gavotte_I",
+   "labels": 106,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 83,
+      "root+type": 79,
+      "key": 82,
+      "all": 60
+     },
+     "weighted": {
+      "root": 93.5,
+      "root+type": 89.5,
+      "key": 92.5,
+      "all": 69.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 29,
+      "root+type": 10,
+      "key": 84,
+      "all": 8
+     },
+     "weighted": {
+      "root": 31.0,
+      "root+type": 10.0,
+      "key": 93.5,
+      "all": 8.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 70,
+      "root+type": 36,
+      "key": 77,
+      "all": 26
+     },
+     "weighted": {
+      "root": 76.5,
+      "root+type": 39.5,
+      "key": 87.5,
+      "all": 29.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 117.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV808_06_Gavotte_II",
+   "labels": 55,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 40,
+      "root+type": 37,
+      "key": 55,
+      "all": 37
+     },
+     "weighted": {
+      "root": 45.0,
+      "root+type": 42.0,
+      "key": 60.0,
+      "all": 42.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 27,
+      "root+type": 26,
+      "key": 55,
+      "all": 26
+     },
+     "weighted": {
+      "root": 29.0,
+      "root+type": 28.0,
+      "key": 60.0,
+      "all": 28.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 39,
+      "root+type": 33,
+      "key": 55,
+      "all": 33
+     },
+     "weighted": {
+      "root": 44.0,
+      "root+type": 38.0,
+      "key": 60.0,
+      "all": 38.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 60.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV808_07_Gigue",
+   "labels": 208,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 138,
+      "root+type": 122,
+      "key": 187,
+      "all": 109
+     },
+     "weighted": {
+      "root": 164.0,
+      "root+type": 143.0,
+      "key": 214.0,
+      "all": 125.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 39,
+      "root+type": 27,
+      "key": 207,
+      "all": 27
+     },
+     "weighted": {
+      "root": 42.5,
+      "root+type": 31.0,
+      "key": 239.5,
+      "all": 31.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 139,
+      "root+type": 82,
+      "key": 171,
+      "all": 73
+     },
+     "weighted": {
+      "root": 155.0,
+      "root+type": 97.0,
+      "key": 196.5,
+      "all": 87.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 240.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV809_01_Prelude",
+   "labels": 493,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 378,
+      "root+type": 339,
+      "key": 416,
+      "all": 290
+     },
+     "weighted": {
+      "root": 333.75,
+      "root+type": 299.25,
+      "key": 357.5,
+      "all": 254.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 162,
+      "root+type": 102,
+      "key": 410,
+      "all": 89
+     },
+     "weighted": {
+      "root": 142.75,
+      "root+type": 90.75,
+      "key": 364.5,
+      "all": 80.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 327,
+      "root+type": 197,
+      "key": 297,
+      "all": 112
+     },
+     "weighted": {
+      "root": 294.25,
+      "root+type": 177.75,
+      "key": 260.0,
+      "all": 101.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 426.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV809_02_Allemande",
+   "labels": 93,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 74,
+      "root+type": 68,
+      "key": 84,
+      "all": 63
+     },
+     "weighted": {
+      "root": 68.0,
+      "root+type": 62.5,
+      "key": 75.0,
+      "all": 58.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 40,
+      "root+type": 26,
+      "key": 45,
+      "all": 14
+     },
+     "weighted": {
+      "root": 38.0,
+      "root+type": 25.5,
+      "key": 41.0,
+      "all": 14.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 77,
+      "root+type": 43,
+      "key": 58,
+      "all": 28
+     },
+     "weighted": {
+      "root": 68.5,
+      "root+type": 39.0,
+      "key": 53.0,
+      "all": 26.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 83.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV809_03_Courante",
+   "labels": 66,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 57,
+      "root+type": 53,
+      "key": 53,
+      "all": 43
+     },
+     "weighted": {
+      "root": 83.0,
+      "root+type": 79.0,
+      "key": 75.0,
+      "all": 64.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 14,
+      "root+type": 7,
+      "key": 45,
+      "all": 6
+     },
+     "weighted": {
+      "root": 21.0,
+      "root+type": 13.0,
+      "key": 63.0,
+      "all": 12.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 41,
+      "root+type": 29,
+      "key": 43,
+      "all": 19
+     },
+     "weighted": {
+      "root": 61.0,
+      "root+type": 46.0,
+      "key": 61.0,
+      "all": 30.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 93.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV809_04_Sarabande",
+   "labels": 59,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 56,
+      "root+type": 55,
+      "key": 38,
+      "all": 36
+     },
+     "weighted": {
+      "root": 53.0,
+      "root+type": 52.0,
+      "key": 35.0,
+      "all": 33.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 46,
+      "root+type": 43,
+      "key": 23,
+      "all": 19
+     },
+     "weighted": {
+      "root": 44.0,
+      "root+type": 41.0,
+      "key": 20.5,
+      "all": 17.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 48,
+      "root+type": 48,
+      "key": 30,
+      "all": 24
+     },
+     "weighted": {
+      "root": 46.5,
+      "root+type": 46.5,
+      "key": 27.5,
+      "all": 22.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 56.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV809_05_Menuett_I",
+   "labels": 82,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 72,
+      "root+type": 68,
+      "key": 77,
+      "all": 64
+     },
+     "weighted": {
+      "root": 80.0,
+      "root+type": 76.0,
+      "key": 85.0,
+      "all": 72.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 13,
+      "root+type": 4,
+      "key": 55,
+      "all": 3
+     },
+     "weighted": {
+      "root": 14.0,
+      "root+type": 4.0,
+      "key": 61.0,
+      "all": 3.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 55,
+      "root+type": 30,
+      "key": 43,
+      "all": 16
+     },
+     "weighted": {
+      "root": 60.0,
+      "root+type": 32.0,
+      "key": 48.0,
+      "all": 18.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 90.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV809_06_Menuett_II",
+   "labels": 74,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 63,
+      "root+type": 58,
+      "key": 74,
+      "all": 58
+     },
+     "weighted": {
+      "root": 63.0,
+      "root+type": 58.5,
+      "key": 72.5,
+      "all": 58.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 23,
+      "root+type": 18,
+      "key": 74,
+      "all": 18
+     },
+     "weighted": {
+      "root": 23.0,
+      "root+type": 18.0,
+      "key": 72.5,
+      "all": 18.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 49,
+      "root+type": 33,
+      "key": 59,
+      "all": 24
+     },
+     "weighted": {
+      "root": 47.0,
+      "root+type": 32.0,
+      "key": 58.0,
+      "all": 23.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 72.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV809_07_Gigue",
+   "labels": 194,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 166,
+      "root+type": 151,
+      "key": 154,
+      "all": 119
+     },
+     "weighted": {
+      "root": 234.0,
+      "root+type": 216.5,
+      "key": 208.0,
+      "all": 169.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 59,
+      "root+type": 21,
+      "key": 154,
+      "all": 16
+     },
+     "weighted": {
+      "root": 101.0,
+      "root+type": 49.0,
+      "key": 217.0,
+      "all": 37.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 158,
+      "root+type": 92,
+      "key": 133,
+      "all": 68
+     },
+     "weighted": {
+      "root": 202.0,
+      "root+type": 122.0,
+      "key": 179.0,
+      "all": 91.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 263.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV810_01_Prelude",
+   "labels": 415,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 315,
+      "root+type": 261,
+      "key": 345,
+      "all": 216
+     },
+     "weighted": {
+      "root": 310.0,
+      "root+type": 253.5,
+      "key": 342.5,
+      "all": 209.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 118,
+      "root+type": 84,
+      "key": 372,
+      "all": 67
+     },
+     "weighted": {
+      "root": 116.5,
+      "root+type": 74.0,
+      "key": 370.5,
+      "all": 60.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 319,
+      "root+type": 168,
+      "key": 323,
+      "all": 135
+     },
+     "weighted": {
+      "root": 309.75,
+      "root+type": 154.75,
+      "key": 317.5,
+      "all": 123.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 412.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV810_02_Allemande",
+   "labels": 129,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 91,
+      "root+type": 79,
+      "key": 91,
+      "all": 54
+     },
+     "weighted": {
+      "root": 72.25,
+      "root+type": 63.75,
+      "key": 73.0,
+      "all": 44.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 35,
+      "root+type": 19,
+      "key": 98,
+      "all": 16
+     },
+     "weighted": {
+      "root": 28.25,
+      "root+type": 16.75,
+      "key": 77.75,
+      "all": 14.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 100,
+      "root+type": 42,
+      "key": 90,
+      "all": 30
+     },
+     "weighted": {
+      "root": 78.0,
+      "root+type": 37.0,
+      "key": 69.25,
+      "all": 25.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 100.75
+  },
+  {
+   "id": "bach_en_fr_suites/BWV810_03_Courante",
+   "labels": 84,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 69,
+      "root+type": 64,
+      "key": 53,
+      "all": 42
+     },
+     "weighted": {
+      "root": 112.0,
+      "root+type": 105.0,
+      "key": 78.5,
+      "all": 65.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 35,
+      "root+type": 27,
+      "key": 60,
+      "all": 18
+     },
+     "weighted": {
+      "root": 67.0,
+      "root+type": 53.0,
+      "key": 91.5,
+      "all": 37.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 61,
+      "root+type": 40,
+      "key": 68,
+      "all": 32
+     },
+     "weighted": {
+      "root": 103.0,
+      "root+type": 75.0,
+      "key": 97.5,
+      "all": 55.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 129.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV810_04_Sarabande",
+   "labels": 100,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 80,
+      "root+type": 71,
+      "key": 88,
+      "all": 63
+     },
+     "weighted": {
+      "root": 63.5,
+      "root+type": 55.0,
+      "key": 67.0,
+      "all": 49.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 38,
+      "root+type": 30,
+      "key": 72,
+      "all": 22
+     },
+     "weighted": {
+      "root": 31.25,
+      "root+type": 24.25,
+      "key": 53.5,
+      "all": 16.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 76,
+      "root+type": 44,
+      "key": 83,
+      "all": 36
+     },
+     "weighted": {
+      "root": 62.75,
+      "root+type": 35.25,
+      "key": 63.0,
+      "all": 29.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 76.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV810_05_Passepied_I",
+   "labels": 216,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 156,
+      "root+type": 142,
+      "key": 216,
+      "all": 142
+     },
+     "weighted": {
+      "root": 112.75,
+      "root+type": 100.75,
+      "key": 153.25,
+      "all": 100.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 33,
+      "root+type": 5,
+      "key": 194,
+      "all": 5
+     },
+     "weighted": {
+      "root": 28.0,
+      "root+type": 3.0,
+      "key": 137.5,
+      "all": 3.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 129,
+      "root+type": 64,
+      "key": 209,
+      "all": 61
+     },
+     "weighted": {
+      "root": 90.25,
+      "root+type": 38.0,
+      "key": 147.75,
+      "all": 36.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 153.25
+  },
+  {
+   "id": "bach_en_fr_suites/BWV810_06_Passepied_II",
+   "labels": 65,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 52,
+      "root+type": 52,
+      "key": 47,
+      "all": 38
+     },
+     "weighted": {
+      "root": 38.0,
+      "root+type": 38.0,
+      "key": 34.0,
+      "all": 28.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 34,
+      "root+type": 28,
+      "key": 65,
+      "all": 28
+     },
+     "weighted": {
+      "root": 22.5,
+      "root+type": 18.75,
+      "key": 45.75,
+      "all": 18.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 57,
+      "root+type": 38,
+      "key": 65,
+      "all": 38
+     },
+     "weighted": {
+      "root": 40.25,
+      "root+type": 28.25,
+      "key": 45.75,
+      "all": 28.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 45.75
+  },
+  {
+   "id": "bach_en_fr_suites/BWV810_07_Gigue",
+   "labels": 199,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 155,
+      "root+type": 136,
+      "key": 166,
+      "all": 112
+     },
+     "weighted": {
+      "root": 127.75,
+      "root+type": 110.25,
+      "key": 139.25,
+      "all": 92.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 71,
+      "root+type": 51,
+      "key": 140,
+      "all": 36
+     },
+     "weighted": {
+      "root": 58.5,
+      "root+type": 42.0,
+      "key": 118.25,
+      "all": 31.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 141,
+      "root+type": 69,
+      "key": 157,
+      "all": 57
+     },
+     "weighted": {
+      "root": 115.75,
+      "root+type": 57.0,
+      "key": 130.75,
+      "all": 48.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 164.25
+  },
+  {
+   "id": "bach_en_fr_suites/BWV811_01_Prelude",
+   "labels": 610,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 453,
+      "root+type": 411,
+      "key": 545,
+      "all": 369
+     },
+     "weighted": {
+      "root": 578.25,
+      "root+type": 537.75,
+      "key": 677.75,
+      "all": 476.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 210,
+      "root+type": 135,
+      "key": 531,
+      "all": 110
+     },
+     "weighted": {
+      "root": 267.75,
+      "root+type": 192.75,
+      "key": 667.75,
+      "all": 159.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 394,
+      "root+type": 234,
+      "key": 448,
+      "all": 171
+     },
+     "weighted": {
+      "root": 514.5,
+      "root+type": 309.75,
+      "key": 567.75,
+      "all": 229.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 769.25
+  },
+  {
+   "id": "bach_en_fr_suites/BWV811_02_Allemande",
+   "labels": 111,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 85,
+      "root+type": 72,
+      "key": 68,
+      "all": 43
+     },
+     "weighted": {
+      "root": 76.5,
+      "root+type": 64.5,
+      "key": 59.5,
+      "all": 38.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 50,
+      "root+type": 34,
+      "key": 60,
+      "all": 18
+     },
+     "weighted": {
+      "root": 44.75,
+      "root+type": 30.25,
+      "key": 55.0,
+      "all": 16.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 91,
+      "root+type": 50,
+      "key": 51,
+      "all": 22
+     },
+     "weighted": {
+      "root": 79.25,
+      "root+type": 44.0,
+      "key": 44.0,
+      "all": 19.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 95.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV811_03_Courante",
+   "labels": 132,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 109,
+      "root+type": 99,
+      "key": 108,
+      "all": 80
+     },
+     "weighted": {
+      "root": 140.0,
+      "root+type": 130.5,
+      "key": 135.0,
+      "all": 105.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 22,
+      "root+type": 11,
+      "key": 64,
+      "all": 4
+     },
+     "weighted": {
+      "root": 30.0,
+      "root+type": 17.5,
+      "key": 76.5,
+      "all": 5.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 93,
+      "root+type": 63,
+      "key": 69,
+      "all": 33
+     },
+     "weighted": {
+      "root": 118.5,
+      "root+type": 84.0,
+      "key": 79.5,
+      "all": 40.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 166.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV811_04_Sarabande",
+   "labels": 59,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 53,
+      "root+type": 53,
+      "key": 56,
+      "all": 50
+     },
+     "weighted": {
+      "root": 92.0,
+      "root+type": 92.0,
+      "key": 93.0,
+      "all": 85.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 41,
+      "root+type": 35,
+      "key": 45,
+      "all": 28
+     },
+     "weighted": {
+      "root": 75.0,
+      "root+type": 65.0,
+      "key": 74.0,
+      "all": 49.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 50,
+      "root+type": 44,
+      "key": 53,
+      "all": 39
+     },
+     "weighted": {
+      "root": 87.0,
+      "root+type": 79.0,
+      "key": 89.0,
+      "all": 69.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 100.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV811_05_Double",
+   "labels": 63,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 54,
+      "root+type": 50,
+      "key": 62,
+      "all": 50
+     },
+     "weighted": {
+      "root": 90.0,
+      "root+type": 82.0,
+      "key": 104.0,
+      "all": 82.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 35,
+      "root+type": 23,
+      "key": 46,
+      "all": 16
+     },
+     "weighted": {
+      "root": 65.0,
+      "root+type": 53.0,
+      "key": 79.0,
+      "all": 38.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 40,
+      "root+type": 21,
+      "key": 41,
+      "all": 10
+     },
+     "weighted": {
+      "root": 63.0,
+      "root+type": 42.0,
+      "key": 65.0,
+      "all": 18.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 106.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV811_06_Gavotte_I",
+   "labels": 100,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 87,
+      "root+type": 82,
+      "key": 80,
+      "all": 66
+     },
+     "weighted": {
+      "root": 108.5,
+      "root+type": 103.5,
+      "key": 94.5,
+      "all": 81.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 57,
+      "root+type": 46,
+      "key": 85,
+      "all": 37
+     },
+     "weighted": {
+      "root": 70.5,
+      "root+type": 58.5,
+      "key": 102.5,
+      "all": 45.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 79,
+      "root+type": 57,
+      "key": 86,
+      "all": 49
+     },
+     "weighted": {
+      "root": 97.0,
+      "root+type": 71.0,
+      "key": 103.0,
+      "all": 60.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 121.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV811_07_Gavotte_II",
+   "labels": 76,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 63,
+      "root+type": 63,
+      "key": 69,
+      "all": 57
+     },
+     "weighted": {
+      "root": 72.0,
+      "root+type": 72.0,
+      "key": 79.0,
+      "all": 66.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 17,
+      "root+type": 7,
+      "key": 76,
+      "all": 7
+     },
+     "weighted": {
+      "root": 20.0,
+      "root+type": 9.0,
+      "key": 86.0,
+      "all": 9.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 43,
+      "root+type": 28,
+      "key": 76,
+      "all": 28
+     },
+     "weighted": {
+      "root": 53.0,
+      "root+type": 36.0,
+      "key": 86.0,
+      "all": 36.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 86.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV811_08_Gigue",
+   "labels": 241,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 145,
+      "root+type": 137,
+      "key": 217,
+      "all": 124
+     },
+     "weighted": {
+      "root": 113.0,
+      "root+type": 106.5,
+      "key": 165.5,
+      "all": 96.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 74,
+      "root+type": 45,
+      "key": 238,
+      "all": 45
+     },
+     "weighted": {
+      "root": 55.75,
+      "root+type": 36.25,
+      "key": 182.25,
+      "all": 36.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 163,
+      "root+type": 70,
+      "key": 192,
+      "all": 52
+     },
+     "weighted": {
+      "root": 129.25,
+      "root+type": 54.0,
+      "key": 145.0,
+      "all": 40.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 184.75
+  },
+  {
+   "id": "bach_en_fr_suites/BWV812_01_Allemande",
+   "labels": 131,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 98,
+      "root+type": 80,
+      "key": 131,
+      "all": 80
+     },
+     "weighted": {
+      "root": 72.75,
+      "root+type": 59.75,
+      "key": 95.0,
+      "all": 59.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 38,
+      "root+type": 29,
+      "key": 131,
+      "all": 29
+     },
+     "weighted": {
+      "root": 27.0,
+      "root+type": 21.0,
+      "key": 95.0,
+      "all": 21.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 87,
+      "root+type": 40,
+      "key": 51,
+      "all": 18
+     },
+     "weighted": {
+      "root": 62.75,
+      "root+type": 29.0,
+      "key": 38.5,
+      "all": 13.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 95.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV812_02_Courante",
+   "labels": 96,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 80,
+      "root+type": 76,
+      "key": 83,
+      "all": 64
+     },
+     "weighted": {
+      "root": 107.0,
+      "root+type": 102.0,
+      "key": 104.5,
+      "all": 85.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 47,
+      "root+type": 34,
+      "key": 44,
+      "all": 17
+     },
+     "weighted": {
+      "root": 65.5,
+      "root+type": 47.5,
+      "key": 54.5,
+      "all": 24.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 67,
+      "root+type": 42,
+      "key": 61,
+      "all": 31
+     },
+     "weighted": {
+      "root": 83.5,
+      "root+type": 53.0,
+      "key": 76.5,
+      "all": 40.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 122.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV812_03_Sarabande",
+   "labels": 78,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 67,
+      "root+type": 61,
+      "key": 48,
+      "all": 37
+     },
+     "weighted": {
+      "root": 53.5,
+      "root+type": 50.0,
+      "key": 38.0,
+      "all": 31.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 45,
+      "root+type": 40,
+      "key": 76,
+      "all": 39
+     },
+     "weighted": {
+      "root": 37.0,
+      "root+type": 33.5,
+      "key": 59.5,
+      "all": 32.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 60,
+      "root+type": 56,
+      "key": 70,
+      "all": 49
+     },
+     "weighted": {
+      "root": 50.0,
+      "root+type": 46.0,
+      "key": 54.5,
+      "all": 40.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 61.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV812_04_Menuett_I",
+   "labels": 57,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 42,
+      "root+type": 39,
+      "key": 49,
+      "all": 34
+     },
+     "weighted": {
+      "root": 45.0,
+      "root+type": 42.0,
+      "key": 51.0,
+      "all": 35.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 21,
+      "root+type": 20,
+      "key": 35,
+      "all": 13
+     },
+     "weighted": {
+      "root": 22.0,
+      "root+type": 21.0,
+      "key": 36.5,
+      "all": 13.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 36,
+      "root+type": 25,
+      "key": 45,
+      "all": 19
+     },
+     "weighted": {
+      "root": 38.0,
+      "root+type": 26.0,
+      "key": 47.5,
+      "all": 20.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 60.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV812_05_Menuett_II",
+   "labels": 65,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 55,
+      "root+type": 52,
+      "key": 65,
+      "all": 52
+     },
+     "weighted": {
+      "root": 61.0,
+      "root+type": 58.0,
+      "key": 71.0,
+      "all": 58.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 30,
+      "root+type": 25,
+      "key": 65,
+      "all": 25
+     },
+     "weighted": {
+      "root": 34.0,
+      "root+type": 29.0,
+      "key": 71.0,
+      "all": 29.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 49,
+      "root+type": 31,
+      "key": 61,
+      "all": 28
+     },
+     "weighted": {
+      "root": 55.0,
+      "root+type": 37.0,
+      "key": 66.0,
+      "all": 33.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 71.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV812_06_Gigue",
+   "labels": 125,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 97,
+      "root+type": 86,
+      "key": 104,
+      "all": 71
+     },
+     "weighted": {
+      "root": 87.0,
+      "root+type": 77.75,
+      "key": 89.75,
+      "all": 63.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 48,
+      "root+type": 39,
+      "key": 122,
+      "all": 37
+     },
+     "weighted": {
+      "root": 40.0,
+      "root+type": 33.0,
+      "key": 108.5,
+      "all": 31.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 97,
+      "root+type": 55,
+      "key": 102,
+      "all": 48
+     },
+     "weighted": {
+      "root": 84.25,
+      "root+type": 48.0,
+      "key": 89.5,
+      "all": 41.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 110.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV813_01_Allemande",
+   "labels": 122,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 103,
+      "root+type": 90,
+      "key": 66,
+      "all": 43
+     },
+     "weighted": {
+      "root": 63.25,
+      "root+type": 54.75,
+      "key": 41.25,
+      "all": 26.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 50,
+      "root+type": 31,
+      "key": 122,
+      "all": 31
+     },
+     "weighted": {
+      "root": 30.25,
+      "root+type": 17.75,
+      "key": 75.75,
+      "all": 17.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 82,
+      "root+type": 44,
+      "key": 63,
+      "all": 18
+     },
+     "weighted": {
+      "root": 52.25,
+      "root+type": 27.75,
+      "key": 40.25,
+      "all": 13.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 75.75
+  },
+  {
+   "id": "bach_en_fr_suites/BWV813_02_Courante",
+   "labels": 167,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 130,
+      "root+type": 105,
+      "key": 109,
+      "all": 68
+     },
+     "weighted": {
+      "root": 132.5,
+      "root+type": 109.0,
+      "key": 109.5,
+      "all": 70.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 62,
+      "root+type": 35,
+      "key": 85,
+      "all": 19
+     },
+     "weighted": {
+      "root": 64.0,
+      "root+type": 38.0,
+      "key": 86.0,
+      "all": 20.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 128,
+      "root+type": 60,
+      "key": 89,
+      "all": 37
+     },
+     "weighted": {
+      "root": 128.5,
+      "root+type": 63.5,
+      "key": 90.0,
+      "all": 41.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 166.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV813_03_Sarabande",
+   "labels": 100,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 76,
+      "root+type": 68,
+      "key": 64,
+      "all": 43
+     },
+     "weighted": {
+      "root": 58.75,
+      "root+type": 52.25,
+      "key": 49.5,
+      "all": 34.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 31,
+      "root+type": 25,
+      "key": 100,
+      "all": 25
+     },
+     "weighted": {
+      "root": 26.0,
+      "root+type": 21.0,
+      "key": 75.0,
+      "all": 21.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 64,
+      "root+type": 36,
+      "key": 65,
+      "all": 23
+     },
+     "weighted": {
+      "root": 52.75,
+      "root+type": 31.25,
+      "key": 50.0,
+      "all": 20.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 75.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV813_04_Air",
+   "labels": 104,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 68,
+      "root+type": 62,
+      "key": 81,
+      "all": 44
+     },
+     "weighted": {
+      "root": 48.5,
+      "root+type": 45.0,
+      "key": 55.0,
+      "all": 32.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 28,
+      "root+type": 2,
+      "key": 104,
+      "all": 2
+     },
+     "weighted": {
+      "root": 19.75,
+      "root+type": 1.0,
+      "key": 70.5,
+      "all": 1.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 68,
+      "root+type": 26,
+      "key": 93,
+      "all": 26
+     },
+     "weighted": {
+      "root": 48.75,
+      "root+type": 21.0,
+      "key": 63.5,
+      "all": 21.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 70.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV813_05_Menuett",
+   "labels": 73,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 60,
+      "root+type": 50,
+      "key": 50,
+      "all": 29
+     },
+     "weighted": {
+      "root": 64.0,
+      "root+type": 54.0,
+      "key": 52.0,
+      "all": 31.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 20,
+      "root+type": 5,
+      "key": 73,
+      "all": 5
+     },
+     "weighted": {
+      "root": 20.0,
+      "root+type": 5.0,
+      "key": 77.0,
+      "all": 5.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 52,
+      "root+type": 22,
+      "key": 68,
+      "all": 20
+     },
+     "weighted": {
+      "root": 55.0,
+      "root+type": 24.0,
+      "key": 71.0,
+      "all": 22.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 77.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV813_06_Gigue",
+   "labels": 136,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 111,
+      "root+type": 106,
+      "key": 117,
+      "all": 90
+     },
+     "weighted": {
+      "root": 109.0,
+      "root+type": 104.25,
+      "key": 111.25,
+      "all": 88.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 21,
+      "root+type": 2,
+      "key": 116,
+      "all": 2
+     },
+     "weighted": {
+      "root": 20.5,
+      "root+type": 2.0,
+      "key": 110.25,
+      "all": 2.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 109,
+      "root+type": 50,
+      "key": 71,
+      "all": 27
+     },
+     "weighted": {
+      "root": 103.75,
+      "root+type": 46.25,
+      "key": 68.75,
+      "all": 24.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 130.25
+  },
+  {
+   "id": "bach_en_fr_suites/BWV814_01_Allemande",
+   "labels": 156,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 117,
+      "root+type": 97,
+      "key": 143,
+      "all": 89
+     },
+     "weighted": {
+      "root": 79.0,
+      "root+type": 65.0,
+      "key": 94.5,
+      "all": 60.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 51,
+      "root+type": 29,
+      "key": 156,
+      "all": 29
+     },
+     "weighted": {
+      "root": 34.5,
+      "root+type": 18.0,
+      "key": 102.5,
+      "all": 18.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 106,
+      "root+type": 50,
+      "key": 156,
+      "all": 50
+     },
+     "weighted": {
+      "root": 70.0,
+      "root+type": 33.0,
+      "key": 102.5,
+      "all": 33.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 102.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV814_02_Courante",
+   "labels": 107,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 86,
+      "root+type": 84,
+      "key": 91,
+      "all": 73
+     },
+     "weighted": {
+      "root": 114.5,
+      "root+type": 112.5,
+      "key": 121.5,
+      "all": 97.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 25,
+      "root+type": 17,
+      "key": 107,
+      "all": 17
+     },
+     "weighted": {
+      "root": 33.0,
+      "root+type": 26.0,
+      "key": 143.0,
+      "all": 26.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 75,
+      "root+type": 50,
+      "key": 93,
+      "all": 45
+     },
+     "weighted": {
+      "root": 102.0,
+      "root+type": 77.5,
+      "key": 126.5,
+      "all": 71.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 143.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV814_03_Sarabande",
+   "labels": 83,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 70,
+      "root+type": 66,
+      "key": 47,
+      "all": 42
+     },
+     "weighted": {
+      "root": 61.5,
+      "root+type": 58.0,
+      "key": 41.0,
+      "all": 37.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 23,
+      "root+type": 19,
+      "key": 83,
+      "all": 19
+     },
+     "weighted": {
+      "root": 25.0,
+      "root+type": 22.0,
+      "key": 71.5,
+      "all": 22.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 44,
+      "root+type": 26,
+      "key": 47,
+      "all": 18
+     },
+     "weighted": {
+      "root": 42.5,
+      "root+type": 26.5,
+      "key": 38.5,
+      "all": 18.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 71.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV814_04_Gavotte",
+   "labels": 98,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 78,
+      "root+type": 72,
+      "key": 71,
+      "all": 53
+     },
+     "weighted": {
+      "root": 80.5,
+      "root+type": 74.5,
+      "key": 74.5,
+      "all": 53.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 32,
+      "root+type": 25,
+      "key": 98,
+      "all": 25
+     },
+     "weighted": {
+      "root": 33.5,
+      "root+type": 26.5,
+      "key": 104.5,
+      "all": 26.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 55,
+      "root+type": 34,
+      "key": 91,
+      "all": 31
+     },
+     "weighted": {
+      "root": 57.5,
+      "root+type": 35.5,
+      "key": 96.5,
+      "all": 32.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 104.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV814_05_Menuett",
+   "labels": 93,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 84,
+      "root+type": 79,
+      "key": 73,
+      "all": 59
+     },
+     "weighted": {
+      "root": 93.5,
+      "root+type": 88.5,
+      "key": 80.5,
+      "all": 66.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 45,
+      "root+type": 25,
+      "key": 76,
+      "all": 21
+     },
+     "weighted": {
+      "root": 51.5,
+      "root+type": 31.5,
+      "key": 83.5,
+      "all": 26.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 69,
+      "root+type": 42,
+      "key": 59,
+      "all": 32
+     },
+     "weighted": {
+      "root": 76.5,
+      "root+type": 49.0,
+      "key": 65.0,
+      "all": 38.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 102.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV814_06_Trio",
+   "labels": 62,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 45,
+      "root+type": 44,
+      "key": 30,
+      "all": 19
+     },
+     "weighted": {
+      "root": 47.5,
+      "root+type": 46.5,
+      "key": 31.5,
+      "all": 20.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 27,
+      "root+type": 21,
+      "key": 26,
+      "all": 7
+     },
+     "weighted": {
+      "root": 27.5,
+      "root+type": 21.5,
+      "key": 25.5,
+      "all": 7.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 45,
+      "root+type": 28,
+      "key": 13,
+      "all": 6
+     },
+     "weighted": {
+      "root": 47.5,
+      "root+type": 29.5,
+      "key": 13.0,
+      "all": 6.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 64.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV814_07_Gigue",
+   "labels": 152,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 124,
+      "root+type": 110,
+      "key": 59,
+      "all": 46
+     },
+     "weighted": {
+      "root": 96.0,
+      "root+type": 84.0,
+      "key": 47.5,
+      "all": 37.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 24,
+      "root+type": 18,
+      "key": 46,
+      "all": 2
+     },
+     "weighted": {
+      "root": 18.5,
+      "root+type": 14.0,
+      "key": 36.5,
+      "all": 1.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 92,
+      "root+type": 39,
+      "key": 45,
+      "all": 11
+     },
+     "weighted": {
+      "root": 68.5,
+      "root+type": 30.75,
+      "key": 36.5,
+      "all": 9.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 113.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV815_01_Allemande",
+   "labels": 103,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 79,
+      "root+type": 65,
+      "key": 84,
+      "all": 54
+     },
+     "weighted": {
+      "root": 58.5,
+      "root+type": 47.0,
+      "key": 62.0,
+      "all": 38.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 48,
+      "root+type": 25,
+      "key": 71,
+      "all": 18
+     },
+     "weighted": {
+      "root": 37.5,
+      "root+type": 19.0,
+      "key": 52.0,
+      "all": 12.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 68,
+      "root+type": 31,
+      "key": 67,
+      "all": 26
+     },
+     "weighted": {
+      "root": 51.5,
+      "root+type": 21.0,
+      "key": 47.5,
+      "all": 17.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 77.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV815_02_Courante",
+   "labels": 87,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 78,
+      "root+type": 72,
+      "key": 73,
+      "all": 61
+     },
+     "weighted": {
+      "root": 85.0,
+      "root+type": 79.0,
+      "key": 79.33333333333333,
+      "all": 68.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 23,
+      "root+type": 9,
+      "key": 35,
+      "all": 3
+     },
+     "weighted": {
+      "root": 25.0,
+      "root+type": 11.0,
+      "key": 34.666666666666664,
+      "all": 3.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 63,
+      "root+type": 37,
+      "key": 53,
+      "all": 22
+     },
+     "weighted": {
+      "root": 70.00000000000001,
+      "root+type": 44.00000000000001,
+      "key": 52.33333333333333,
+      "all": 22.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 93.33333333333333
+  },
+  {
+   "id": "bach_en_fr_suites/BWV815_03_Sarabande",
+   "labels": 62,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 52,
+      "root+type": 50,
+      "key": 57,
+      "all": 46
+     },
+     "weighted": {
+      "root": 49.0,
+      "root+type": 47.0,
+      "key": 53.0,
+      "all": 43.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 11,
+      "root+type": 7,
+      "key": 30,
+      "all": 4
+     },
+     "weighted": {
+      "root": 10.5,
+      "root+type": 7.0,
+      "key": 29.0,
+      "all": 4.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 45,
+      "root+type": 23,
+      "key": 47,
+      "all": 16
+     },
+     "weighted": {
+      "root": 43.0,
+      "root+type": 22.5,
+      "key": 43.0,
+      "all": 15.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 58.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV815_04_Gavotte",
+   "labels": 85,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 65,
+      "root+type": 61,
+      "key": 57,
+      "all": 44
+     },
+     "weighted": {
+      "root": 68.0,
+      "root+type": 64.0,
+      "key": 59.0,
+      "all": 46.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 13,
+      "root+type": 1,
+      "key": 41,
+      "all": 0
+     },
+     "weighted": {
+      "root": 11.5,
+      "root+type": 1.0,
+      "key": 43.0,
+      "all": 0.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 55,
+      "root+type": 23,
+      "key": 35,
+      "all": 12
+     },
+     "weighted": {
+      "root": 55.5,
+      "root+type": 24.5,
+      "key": 37.0,
+      "all": 13.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 87.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV815_05_Air",
+   "labels": 78,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 62,
+      "root+type": 58,
+      "key": 53,
+      "all": 40
+     },
+     "weighted": {
+      "root": 64.5,
+      "root+type": 61.0,
+      "key": 51.0,
+      "all": 41.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 20,
+      "root+type": 3,
+      "key": 47,
+      "all": 0
+     },
+     "weighted": {
+      "root": 17.5,
+      "root+type": 2.5,
+      "key": 43.0,
+      "all": 0.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 54,
+      "root+type": 28,
+      "key": 45,
+      "all": 15
+     },
+     "weighted": {
+      "root": 58.5,
+      "root+type": 32.0,
+      "key": 43.5,
+      "all": 18.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 77.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV815_06_Menuett",
+   "labels": 44,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 36,
+      "root+type": 33,
+      "key": 35,
+      "all": 27
+     },
+     "weighted": {
+      "root": 37.0,
+      "root+type": 34.0,
+      "key": 35.5,
+      "all": 28.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 16,
+      "root+type": 10,
+      "key": 35,
+      "all": 9
+     },
+     "weighted": {
+      "root": 17.0,
+      "root+type": 11.0,
+      "key": 35.5,
+      "all": 10.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 34,
+      "root+type": 13,
+      "key": 35,
+      "all": 12
+     },
+     "weighted": {
+      "root": 34.5,
+      "root+type": 13.5,
+      "key": 35.5,
+      "all": 12.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 44.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV815_07_Gigue",
+   "labels": 106,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 79,
+      "root+type": 68,
+      "key": 101,
+      "all": 65
+     },
+     "weighted": {
+      "root": 89.0,
+      "root+type": 76.0,
+      "key": 111.0,
+      "all": 72.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 27,
+      "root+type": 18,
+      "key": 73,
+      "all": 12
+     },
+     "weighted": {
+      "root": 29.5,
+      "root+type": 21.0,
+      "key": 80.5,
+      "all": 13.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 73,
+      "root+type": 34,
+      "key": 71,
+      "all": 22
+     },
+     "weighted": {
+      "root": 80.5,
+      "root+type": 38.5,
+      "key": 77.0,
+      "all": 24.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 117.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV816_01_Allemande",
+   "labels": 142,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 120,
+      "root+type": 108,
+      "key": 121,
+      "all": 92
+     },
+     "weighted": {
+      "root": 83.5,
+      "root+type": 74.0,
+      "key": 81.0,
+      "all": 61.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 56,
+      "root+type": 37,
+      "key": 104,
+      "all": 28
+     },
+     "weighted": {
+      "root": 43.0,
+      "root+type": 29.25,
+      "key": 69.25,
+      "all": 20.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 96,
+      "root+type": 52,
+      "key": 58,
+      "all": 25
+     },
+     "weighted": {
+      "root": 66.75,
+      "root+type": 37.5,
+      "key": 37.0,
+      "all": 15.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 97.25
+  },
+  {
+   "id": "bach_en_fr_suites/BWV816_02_Courante",
+   "labels": 83,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 75,
+      "root+type": 66,
+      "key": 72,
+      "all": 58
+     },
+     "weighted": {
+      "root": 92.5,
+      "root+type": 84.0,
+      "key": 87.5,
+      "all": 74.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 14,
+      "root+type": 6,
+      "key": 58,
+      "all": 4
+     },
+     "weighted": {
+      "root": 15.5,
+      "root+type": 8.0,
+      "key": 68.0,
+      "all": 4.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 57,
+      "root+type": 37,
+      "key": 47,
+      "all": 23
+     },
+     "weighted": {
+      "root": 75.0,
+      "root+type": 54.0,
+      "key": 55.0,
+      "all": 33.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 100.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV816_03_Sarabande",
+   "labels": 104,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 95,
+      "root+type": 88,
+      "key": 88,
+      "all": 75
+     },
+     "weighted": {
+      "root": 93.5,
+      "root+type": 87.0,
+      "key": 86.0,
+      "all": 74.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 48,
+      "root+type": 40,
+      "key": 64,
+      "all": 26
+     },
+     "weighted": {
+      "root": 49.5,
+      "root+type": 41.5,
+      "key": 64.0,
+      "all": 25.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 72,
+      "root+type": 50,
+      "key": 82,
+      "all": 41
+     },
+     "weighted": {
+      "root": 71.5,
+      "root+type": 50.0,
+      "key": 77.0,
+      "all": 39.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 102.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV816_04_Gavotte",
+   "labels": 67,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 58,
+      "root+type": 58,
+      "key": 36,
+      "all": 33
+     },
+     "weighted": {
+      "root": 72.0,
+      "root+type": 72.0,
+      "key": 47.0,
+      "all": 44.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 39,
+      "root+type": 35,
+      "key": 67,
+      "all": 35
+     },
+     "weighted": {
+      "root": 48.0,
+      "root+type": 44.0,
+      "key": 82.0,
+      "all": 44.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 53,
+      "root+type": 36,
+      "key": 22,
+      "all": 14
+     },
+     "weighted": {
+      "root": 67.0,
+      "root+type": 45.0,
+      "key": 28.0,
+      "all": 18.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 82.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV816_05_Bourree",
+   "labels": 75,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 67,
+      "root+type": 64,
+      "key": 52,
+      "all": 46
+     },
+     "weighted": {
+      "root": 84.0,
+      "root+type": 80.0,
+      "key": 65.0,
+      "all": 59.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 29,
+      "root+type": 16,
+      "key": 75,
+      "all": 16
+     },
+     "weighted": {
+      "root": 39.0,
+      "root+type": 22.0,
+      "key": 92.0,
+      "all": 22.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 57,
+      "root+type": 32,
+      "key": 45,
+      "all": 21
+     },
+     "weighted": {
+      "root": 70.0,
+      "root+type": 39.0,
+      "key": 54.0,
+      "all": 26.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 92.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV816_06_Loure",
+   "labels": 64,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 56,
+      "root+type": 52,
+      "key": 64,
+      "all": 52
+     },
+     "weighted": {
+      "root": 73.0,
+      "root+type": 69.5,
+      "key": 82.0,
+      "all": 69.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 24,
+      "root+type": 18,
+      "key": 51,
+      "all": 12
+     },
+     "weighted": {
+      "root": 29.5,
+      "root+type": 22.0,
+      "key": 66.0,
+      "all": 15.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 48,
+      "root+type": 27,
+      "key": 30,
+      "all": 14
+     },
+     "weighted": {
+      "root": 63.5,
+      "root+type": 38.0,
+      "key": 36.0,
+      "all": 16.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 82.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV816_07_Gigue",
+   "labels": 158,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 134,
+      "root+type": 113,
+      "key": 118,
+      "all": 85
+     },
+     "weighted": {
+      "root": 121.5,
+      "root+type": 98.75,
+      "key": 106.0,
+      "all": 73.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 65,
+      "root+type": 39,
+      "key": 112,
+      "all": 29
+     },
+     "weighted": {
+      "root": 59.75,
+      "root+type": 35.5,
+      "key": 99.0,
+      "all": 27.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 121,
+      "root+type": 61,
+      "key": 95,
+      "all": 40
+     },
+     "weighted": {
+      "root": 106.25,
+      "root+type": 49.5,
+      "key": 87.0,
+      "all": 33.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 141.75
+  },
+  {
+   "id": "bach_en_fr_suites/BWV817_01_Allemande",
+   "labels": 101,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 80,
+      "root+type": 73,
+      "key": 79,
+      "all": 58
+     },
+     "weighted": {
+      "root": 77.0,
+      "root+type": 71.0,
+      "key": 71.5,
+      "all": 53.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 16,
+      "root+type": 3,
+      "key": 52,
+      "all": 3
+     },
+     "weighted": {
+      "root": 13.5,
+      "root+type": 3.0,
+      "key": 51.5,
+      "all": 3.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 71,
+      "root+type": 36,
+      "key": 63,
+      "all": 23
+     },
+     "weighted": {
+      "root": 65.0,
+      "root+type": 37.0,
+      "key": 61.0,
+      "all": 26.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 94.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV817_02_Courante",
+   "labels": 93,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 85,
+      "root+type": 73,
+      "key": 89,
+      "all": 72
+     },
+     "weighted": {
+      "root": 74.5,
+      "root+type": 65.0,
+      "key": 75.5,
+      "all": 63.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 21,
+      "root+type": 11,
+      "key": 47,
+      "all": 5
+     },
+     "weighted": {
+      "root": 19.5,
+      "root+type": 11.5,
+      "key": 41.5,
+      "all": 6.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 71,
+      "root+type": 42,
+      "key": 49,
+      "all": 24
+     },
+     "weighted": {
+      "root": 59.0,
+      "root+type": 34.5,
+      "key": 40.0,
+      "all": 18.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 80.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV817_03_Sarabande",
+   "labels": 63,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 57,
+      "root+type": 54,
+      "key": 56,
+      "all": 49
+     },
+     "weighted": {
+      "root": 51.0,
+      "root+type": 48.5,
+      "key": 49.0,
+      "all": 43.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 43,
+      "root+type": 39,
+      "key": 31,
+      "all": 19
+     },
+     "weighted": {
+      "root": 41.0,
+      "root+type": 36.5,
+      "key": 28.5,
+      "all": 18.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 51,
+      "root+type": 42,
+      "key": 46,
+      "all": 27
+     },
+     "weighted": {
+      "root": 47.5,
+      "root+type": 39.5,
+      "key": 39.5,
+      "all": 24.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 56.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV817_04_Gavotte",
+   "labels": 58,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 48,
+      "root+type": 44,
+      "key": 55,
+      "all": 41
+     },
+     "weighted": {
+      "root": 57.0,
+      "root+type": 52.0,
+      "key": 65.0,
+      "all": 48.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 28,
+      "root+type": 22,
+      "key": 58,
+      "all": 22
+     },
+     "weighted": {
+      "root": 32.0,
+      "root+type": 26.0,
+      "key": 69.0,
+      "all": 26.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 43,
+      "root+type": 30,
+      "key": 55,
+      "all": 27
+     },
+     "weighted": {
+      "root": 52.0,
+      "root+type": 36.0,
+      "key": 65.0,
+      "all": 32.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 69.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV817_05_Polonaise",
+   "labels": 67,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 59,
+      "root+type": 58,
+      "key": 66,
+      "all": 57
+     },
+     "weighted": {
+      "root": 58.5,
+      "root+type": 57.5,
+      "key": 64.0,
+      "all": 56.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 18,
+      "root+type": 4,
+      "key": 47,
+      "all": 4
+     },
+     "weighted": {
+      "root": 18.5,
+      "root+type": 4.0,
+      "key": 46.0,
+      "all": 4.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 42,
+      "root+type": 17,
+      "key": 42,
+      "all": 12
+     },
+     "weighted": {
+      "root": 41.0,
+      "root+type": 16.0,
+      "key": 41.0,
+      "all": 11.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 65.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV817_06_Bourree",
+   "labels": 121,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 104,
+      "root+type": 100,
+      "key": 94,
+      "all": 75
+     },
+     "weighted": {
+      "root": 118.0,
+      "root+type": 113.0,
+      "key": 109.0,
+      "all": 86.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 36,
+      "root+type": 9,
+      "key": 68,
+      "all": 3
+     },
+     "weighted": {
+      "root": 37.0,
+      "root+type": 10.0,
+      "key": 76.0,
+      "all": 3.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 81,
+      "root+type": 55,
+      "key": 56,
+      "all": 27
+     },
+     "weighted": {
+      "root": 96.0,
+      "root+type": 68.0,
+      "key": 68.0,
+      "all": 37.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 139.0
+  },
+  {
+   "id": "bach_en_fr_suites/BWV817_07_Gigue",
+   "labels": 116,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 97,
+      "root+type": 91,
+      "key": 99,
+      "all": 75
+     },
+     "weighted": {
+      "root": 109.0,
+      "root+type": 103.0,
+      "key": 108.0,
+      "all": 83.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 31,
+      "root+type": 13,
+      "key": 99,
+      "all": 9
+     },
+     "weighted": {
+      "root": 34.5,
+      "root+type": 19.0,
+      "key": 107.0,
+      "all": 14.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 82,
+      "root+type": 40,
+      "key": 79,
+      "all": 24
+     },
+     "weighted": {
+      "root": 98.0,
+      "root+type": 49.5,
+      "key": 85.5,
+      "all": 30.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 128.5
+  },
+  {
+   "id": "bach_en_fr_suites/BWV817_08_Menuett",
+   "labels": 47,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 34,
+      "root+type": 31,
+      "key": 47,
+      "all": 31
+     },
+     "weighted": {
+      "root": 35.5,
+      "root+type": 31.5,
+      "key": 49.0,
+      "all": 31.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 10,
+      "root+type": 7,
+      "key": 47,
+      "all": 7
+     },
+     "weighted": {
+      "root": 9.5,
+      "root+type": 7.0,
+      "key": 49.0,
+      "all": 7.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 24,
+      "root+type": 11,
+      "key": 20,
+      "all": 3
+     },
+     "weighted": {
+      "root": 24.5,
+      "root+type": 11.0,
+      "key": 20.0,
+      "all": 3.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 49.0
+  },
+  {
+   "id": "kozeluh_sonatas/09op08no1a",
+   "labels": 272,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 243,
+      "root+type": 230,
+      "key": 216,
+      "all": 185
+     },
+     "weighted": {
+      "root": 289.0,
+      "root+type": 276.25,
+      "key": 259.0,
+      "all": 227.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 144,
+      "root+type": 119,
+      "key": 220,
+      "all": 96
+     },
+     "weighted": {
+      "root": 178.0,
+      "root+type": 153.0,
+      "key": 263.5,
+      "all": 128.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 177,
+      "root+type": 118,
+      "key": 219,
+      "all": 96
+     },
+     "weighted": {
+      "root": 207.0,
+      "root+type": 145.75,
+      "key": 257.0,
+      "all": 118.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 317.5
+  },
+  {
+   "id": "kozeluh_sonatas/09op08no1b",
+   "labels": 149,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 131,
+      "root+type": 120,
+      "key": 120,
+      "all": 104
+     },
+     "weighted": {
+      "root": 117.5,
+      "root+type": 106.5,
+      "key": 108.0,
+      "all": 93.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 78,
+      "root+type": 59,
+      "key": 131,
+      "all": 58
+     },
+     "weighted": {
+      "root": 72.0,
+      "root+type": 56.0,
+      "key": 120.0,
+      "all": 55.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 85,
+      "root+type": 14,
+      "key": 118,
+      "all": 11
+     },
+     "weighted": {
+      "root": 74.0,
+      "root+type": 12.5,
+      "key": 108.0,
+      "all": 10.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 133.5
+  },
+  {
+   "id": "kozeluh_sonatas/10op08no2a",
+   "labels": 350,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 306,
+      "root+type": 289,
+      "key": 277,
+      "all": 239
+     },
+     "weighted": {
+      "root": 254.0,
+      "root+type": 239.0,
+      "key": 237.0,
+      "all": 204.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 163,
+      "root+type": 143,
+      "key": 281,
+      "all": 116
+     },
+     "weighted": {
+      "root": 139.5,
+      "root+type": 121.5,
+      "key": 238.5,
+      "all": 102.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 249,
+      "root+type": 163,
+      "key": 256,
+      "all": 118
+     },
+     "weighted": {
+      "root": 202.0,
+      "root+type": 131.0,
+      "key": 220.5,
+      "all": 101.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 288.0
+  },
+  {
+   "id": "kozeluh_sonatas/10op08no2b",
+   "labels": 171,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 132,
+      "root+type": 126,
+      "key": 153,
+      "all": 110
+     },
+     "weighted": {
+      "root": 110.5,
+      "root+type": 105.5,
+      "key": 120.75,
+      "all": 89.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 79,
+      "root+type": 64,
+      "key": 125,
+      "all": 51
+     },
+     "weighted": {
+      "root": 69.75,
+      "root+type": 57.75,
+      "key": 97.75,
+      "all": 44.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 122,
+      "root+type": 69,
+      "key": 118,
+      "all": 52
+     },
+     "weighted": {
+      "root": 100.0,
+      "root+type": 59.0,
+      "key": 94.25,
+      "all": 44.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 138.5
+  },
+  {
+   "id": "kozeluh_sonatas/10op08no2c",
+   "labels": 493,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 396,
+      "root+type": 368,
+      "key": 493,
+      "all": 368
+     },
+     "weighted": {
+      "root": 293.3333333333333,
+      "root+type": 270.0833333333333,
+      "key": 347.08333333333337,
+      "all": 270.0833333333333
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 183,
+      "root+type": 129,
+      "key": 493,
+      "all": 129
+     },
+     "weighted": {
+      "root": 133.75,
+      "root+type": 91.0,
+      "key": 347.08333333333337,
+      "all": 91.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 339,
+      "root+type": 194,
+      "key": 493,
+      "all": 194
+     },
+     "weighted": {
+      "root": 252.58333333333331,
+      "root+type": 128.75,
+      "key": 347.08333333333337,
+      "all": 128.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 347.0833333333333
+  },
+  {
+   "id": "kozeluh_sonatas/11op10no1a",
+   "labels": 493,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 403,
+      "root+type": 377,
+      "key": 405,
+      "all": 316
+     },
+     "weighted": {
+      "root": 448.75,
+      "root+type": 426.75,
+      "key": 445.0,
+      "all": 357.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 165,
+      "root+type": 128,
+      "key": 436,
+      "all": 117
+     },
+     "weighted": {
+      "root": 176.25,
+      "root+type": 135.75,
+      "key": 486.5,
+      "all": 125.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 282,
+      "root+type": 165,
+      "key": 370,
+      "all": 128
+     },
+     "weighted": {
+      "root": 331.0,
+      "root+type": 182.5,
+      "key": 416.5,
+      "all": 139.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 548.25
+  },
+  {
+   "id": "kozeluh_sonatas/14op13no2a",
+   "labels": 213,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 194,
+      "root+type": 184,
+      "key": 197,
+      "all": 173
+     },
+     "weighted": {
+      "root": 187.5,
+      "root+type": 176.5,
+      "key": 189.5,
+      "all": 165.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 99,
+      "root+type": 82,
+      "key": 209,
+      "all": 80
+     },
+     "weighted": {
+      "root": 97.5,
+      "root+type": 81.5,
+      "key": 201.5,
+      "all": 79.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 158,
+      "root+type": 85,
+      "key": 190,
+      "all": 75
+     },
+     "weighted": {
+      "root": 153.0,
+      "root+type": 84.25,
+      "key": 182.5,
+      "all": 74.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 205.5
+  },
+  {
+   "id": "kozeluh_sonatas/14op13no2b",
+   "labels": 153,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 130,
+      "root+type": 125,
+      "key": 139,
+      "all": 115
+     },
+     "weighted": {
+      "root": 122.5,
+      "root+type": 118.5,
+      "key": 128.5,
+      "all": 109.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 80,
+      "root+type": 69,
+      "key": 142,
+      "all": 64
+     },
+     "weighted": {
+      "root": 77.5,
+      "root+type": 67.5,
+      "key": 132.0,
+      "all": 64.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 120,
+      "root+type": 89,
+      "key": 131,
+      "all": 80
+     },
+     "weighted": {
+      "root": 109.0,
+      "root+type": 81.0,
+      "key": 121.5,
+      "all": 73.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 140.5
+  },
+  {
+   "id": "kozeluh_sonatas/14op13no2c",
+   "labels": 189,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 149,
+      "root+type": 140,
+      "key": 167,
+      "all": 123
+     },
+     "weighted": {
+      "root": 132.0,
+      "root+type": 123.5,
+      "key": 150.5,
+      "all": 111.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 99,
+      "root+type": 96,
+      "key": 124,
+      "all": 56
+     },
+     "weighted": {
+      "root": 88.0,
+      "root+type": 86.0,
+      "key": 112.5,
+      "all": 52.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 128,
+      "root+type": 92,
+      "key": 141,
+      "all": 71
+     },
+     "weighted": {
+      "root": 111.0,
+      "root+type": 80.0,
+      "key": 126.0,
+      "all": 63.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 168.5
+  },
+  {
+   "id": "kozeluh_sonatas/15op13no3a",
+   "labels": 373,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 313,
+      "root+type": 294,
+      "key": 338,
+      "all": 263
+     },
+     "weighted": {
+      "root": 390.0,
+      "root+type": 371.0,
+      "key": 394.5,
+      "all": 326.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 206,
+      "root+type": 167,
+      "key": 320,
+      "all": 136
+     },
+     "weighted": {
+      "root": 266.5,
+      "root+type": 223.5,
+      "key": 364.5,
+      "all": 171.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 317,
+      "root+type": 222,
+      "key": 314,
+      "all": 183
+     },
+     "weighted": {
+      "root": 380.5,
+      "root+type": 280.5,
+      "key": 359.0,
+      "all": 217.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 443.5
+  },
+  {
+   "id": "kozeluh_sonatas/15op13no3b",
+   "labels": 234,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 197,
+      "root+type": 162,
+      "key": 216,
+      "all": 147
+     },
+     "weighted": {
+      "root": 183.16666666666669,
+      "root+type": 148.16666666666669,
+      "key": 194.99999999999997,
+      "all": 131.66666666666669
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 123,
+      "root+type": 91,
+      "key": 214,
+      "all": 82
+     },
+     "weighted": {
+      "root": 115.16666666666666,
+      "root+type": 82.00000000000001,
+      "key": 195.49999999999997,
+      "all": 72.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 182,
+      "root+type": 102,
+      "key": 192,
+      "all": 81
+     },
+     "weighted": {
+      "root": 169.16666666666666,
+      "root+type": 86.00000000000001,
+      "key": 171.99999999999997,
+      "all": 64.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 214.5
+  },
+  {
+   "id": "kozeluh_sonatas/15op13no3c",
+   "labels": 360,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 324,
+      "root+type": 296,
+      "key": 351,
+      "all": 288
+     },
+     "weighted": {
+      "root": 368.0,
+      "root+type": 339.5,
+      "key": 391.5,
+      "all": 332.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 149,
+      "root+type": 116,
+      "key": 316,
+      "all": 102
+     },
+     "weighted": {
+      "root": 178.0,
+      "root+type": 143.0,
+      "key": 359.0,
+      "all": 128.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 265,
+      "root+type": 171,
+      "key": 275,
+      "all": 139
+     },
+     "weighted": {
+      "root": 312.0,
+      "root+type": 202.5,
+      "key": 320.5,
+      "all": 175.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 400.0
+  },
+  {
+   "id": "kozeluh_sonatas/16op15no1a",
+   "labels": 111,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 94,
+      "root+type": 87,
+      "key": 96,
+      "all": 74
+     },
+     "weighted": {
+      "root": 77.875,
+      "root+type": 73.375,
+      "key": 78.375,
+      "all": 61.875
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 62,
+      "root+type": 49,
+      "key": 86,
+      "all": 38
+     },
+     "weighted": {
+      "root": 52.875,
+      "root+type": 40.125,
+      "key": 69.375,
+      "all": 31.125
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 74,
+      "root+type": 48,
+      "key": 95,
+      "all": 40
+     },
+     "weighted": {
+      "root": 65.625,
+      "root+type": 42.625,
+      "key": 77.375,
+      "all": 36.125
+     }
+    }
+   },
+   "errors": {},
+   "weight": 91.375
+  },
+  {
+   "id": "kozeluh_sonatas/16op15no1b",
+   "labels": 524,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 421,
+      "root+type": 398,
+      "key": 463,
+      "all": 352
+     },
+     "weighted": {
+      "root": 450.75,
+      "root+type": 427.75,
+      "key": 491.5,
+      "all": 387.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 264,
+      "root+type": 212,
+      "key": 441,
+      "all": 183
+     },
+     "weighted": {
+      "root": 280.25,
+      "root+type": 220.25,
+      "key": 458.75,
+      "all": 191.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 420,
+      "root+type": 271,
+      "key": 417,
+      "all": 212
+     },
+     "weighted": {
+      "root": 441.5,
+      "root+type": 284.0,
+      "key": 431.75,
+      "all": 221.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 544.75
+  },
+  {
+   "id": "kozeluh_sonatas/16op15no1c",
+   "labels": 523,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 381,
+      "root+type": 347,
+      "key": 499,
+      "all": 328
+     },
+     "weighted": {
+      "root": 297.0,
+      "root+type": 273.5,
+      "key": 379.5,
+      "all": 257.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 203,
+      "root+type": 165,
+      "key": 499,
+      "all": 153
+     },
+     "weighted": {
+      "root": 158.75,
+      "root+type": 129.75,
+      "key": 379.5,
+      "all": 120.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 334,
+      "root+type": 218,
+      "key": 407,
+      "all": 155
+     },
+     "weighted": {
+      "root": 262.5,
+      "root+type": 170.5,
+      "key": 307.75,
+      "all": 123.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 399.5
+  },
+  {
+   "id": "kozeluh_sonatas/17op15no2a",
+   "labels": 527,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 452,
+      "root+type": 436,
+      "key": 458,
+      "all": 375
+     },
+     "weighted": {
+      "root": 543.0,
+      "root+type": 523.0,
+      "key": 539.5,
+      "all": 452.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 281,
+      "root+type": 203,
+      "key": 490,
+      "all": 191
+     },
+     "weighted": {
+      "root": 339.5,
+      "root+type": 259.0,
+      "key": 578.5,
+      "all": 247.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 368,
+      "root+type": 269,
+      "key": 355,
+      "all": 178
+     },
+     "weighted": {
+      "root": 457.0,
+      "root+type": 320.5,
+      "key": 420.0,
+      "all": 216.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 621.5
+  },
+  {
+   "id": "kozeluh_sonatas/17op15no2b",
+   "labels": 140,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 115,
+      "root+type": 113,
+      "key": 112,
+      "all": 87
+     },
+     "weighted": {
+      "root": 98.875,
+      "root+type": 97.375,
+      "key": 94.875,
+      "all": 78.375
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 74,
+      "root+type": 69,
+      "key": 94,
+      "all": 49
+     },
+     "weighted": {
+      "root": 59.625,
+      "root+type": 55.875,
+      "key": 81.375,
+      "all": 42.375
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 108,
+      "root+type": 81,
+      "key": 98,
+      "all": 56
+     },
+     "weighted": {
+      "root": 87.875,
+      "root+type": 65.125,
+      "key": 84.375,
+      "all": 48.125
+     }
+    }
+   },
+   "errors": {},
+   "weight": 114.875
+  },
+  {
+   "id": "kozeluh_sonatas/17op15no2c",
+   "labels": 385,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 321,
+      "root+type": 306,
+      "key": 280,
+      "all": 221
+     },
+     "weighted": {
+      "root": 363.0,
+      "root+type": 347.0,
+      "key": 322.0,
+      "all": 259.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 166,
+      "root+type": 138,
+      "key": 241,
+      "all": 77
+     },
+     "weighted": {
+      "root": 174.0,
+      "root+type": 144.0,
+      "key": 283.0,
+      "all": 81.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 348,
+      "root+type": 219,
+      "key": 200,
+      "all": 116
+     },
+     "weighted": {
+      "root": 386.0,
+      "root+type": 248.0,
+      "key": 240.0,
+      "all": 141.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 431.0
+  },
+  {
+   "id": "kozeluh_sonatas/19op17no1a",
+   "labels": 123,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 90,
+      "root+type": 84,
+      "key": 99,
+      "all": 67
+     },
+     "weighted": {
+      "root": 80.125,
+      "root+type": 75.625,
+      "key": 86.25,
+      "all": 61.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 73,
+      "root+type": 61,
+      "key": 99,
+      "all": 47
+     },
+     "weighted": {
+      "root": 62.5,
+      "root+type": 53.5,
+      "key": 86.25,
+      "all": 42.625
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 95,
+      "root+type": 65,
+      "key": 99,
+      "all": 52
+     },
+     "weighted": {
+      "root": 84.125,
+      "root+type": 56.75,
+      "key": 86.25,
+      "all": 47.875
+     }
+    }
+   },
+   "errors": {},
+   "weight": 104.625
+  },
+  {
+   "id": "kozeluh_sonatas/19op17no1b",
+   "labels": 516,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 438,
+      "root+type": 408,
+      "key": 478,
+      "all": 380
+     },
+     "weighted": {
+      "root": 572.25,
+      "root+type": 531.75,
+      "key": 607.75,
+      "all": 494.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 261,
+      "root+type": 221,
+      "key": 480,
+      "all": 202
+     },
+     "weighted": {
+      "root": 327.75,
+      "root+type": 279.25,
+      "key": 609.75,
+      "all": 256.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 411,
+      "root+type": 261,
+      "key": 466,
+      "all": 232
+     },
+     "weighted": {
+      "root": 524.25,
+      "root+type": 345.25,
+      "key": 588.25,
+      "all": 305.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 653.75
+  },
+  {
+   "id": "kozeluh_sonatas/19op17no1c",
+   "labels": 345,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 292,
+      "root+type": 279,
+      "key": 310,
+      "all": 247
+     },
+     "weighted": {
+      "root": 292.0,
+      "root+type": 279.5,
+      "key": 301.0,
+      "all": 247.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 206,
+      "root+type": 198,
+      "key": 340,
+      "all": 198
+     },
+     "weighted": {
+      "root": 197.0,
+      "root+type": 191.0,
+      "key": 330.5,
+      "all": 191.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 301,
+      "root+type": 226,
+      "key": 292,
+      "all": 203
+     },
+     "weighted": {
+      "root": 293.0,
+      "root+type": 222.5,
+      "key": 286.0,
+      "all": 200.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 336.5
+  },
+  {
+   "id": "kozeluh_sonatas/20op17no2a",
+   "labels": 608,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 458,
+      "root+type": 441,
+      "key": 549,
+      "all": 397
+     },
+     "weighted": {
+      "root": 416.5,
+      "root+type": 403.0,
+      "key": 472.5,
+      "all": 362.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 309,
+      "root+type": 275,
+      "key": 591,
+      "all": 271
+     },
+     "weighted": {
+      "root": 269.5,
+      "root+type": 243.5,
+      "key": 508.5,
+      "all": 238.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 457,
+      "root+type": 341,
+      "key": 518,
+      "all": 301
+     },
+     "weighted": {
+      "root": 404.0,
+      "root+type": 300.5,
+      "key": 446.0,
+      "all": 260.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 525.5
+  },
+  {
+   "id": "kozeluh_sonatas/20op17no2b",
+   "labels": 291,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 216,
+      "root+type": 196,
+      "key": 248,
+      "all": 171
+     },
+     "weighted": {
+      "root": 164.5,
+      "root+type": 152.0,
+      "key": 181.25,
+      "all": 132.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 114,
+      "root+type": 101,
+      "key": 218,
+      "all": 75
+     },
+     "weighted": {
+      "root": 89.5,
+      "root+type": 78.75,
+      "key": 160.75,
+      "all": 58.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 165,
+      "root+type": 127,
+      "key": 178,
+      "all": 88
+     },
+     "weighted": {
+      "root": 124.25,
+      "root+type": 88.75,
+      "key": 133.25,
+      "all": 63.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 216.5
+  },
+  {
+   "id": "kozeluh_sonatas/20op17no2c",
+   "labels": 482,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 358,
+      "root+type": 330,
+      "key": 400,
+      "all": 286
+     },
+     "weighted": {
+      "root": 333.25,
+      "root+type": 308.75,
+      "key": 360.25,
+      "all": 271.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 160,
+      "root+type": 147,
+      "key": 422,
+      "all": 129
+     },
+     "weighted": {
+      "root": 152.75,
+      "root+type": 141.75,
+      "key": 381.75,
+      "all": 125.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 395,
+      "root+type": 315,
+      "key": 361,
+      "all": 235
+     },
+     "weighted": {
+      "root": 348.75,
+      "root+type": 284.25,
+      "key": 320.25,
+      "all": 212.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 426.25
+  },
+  {
+   "id": "kozeluh_sonatas/21op17no3a",
+   "labels": 543,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 450,
+      "root+type": 426,
+      "key": 513,
+      "all": 409
+     },
+     "weighted": {
+      "root": 469.5,
+      "root+type": 445.5,
+      "key": 518.0,
+      "all": 425.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 253,
+      "root+type": 224,
+      "key": 517,
+      "all": 212
+     },
+     "weighted": {
+      "root": 264.5,
+      "root+type": 232.0,
+      "key": 524.0,
+      "all": 217.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 430,
+      "root+type": 307,
+      "key": 492,
+      "all": 279
+     },
+     "weighted": {
+      "root": 442.0,
+      "root+type": 324.0,
+      "key": 495.0,
+      "all": 292.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 555.5
+  },
+  {
+   "id": "kozeluh_sonatas/21op17no3b",
+   "labels": 589,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 466,
+      "root+type": 456,
+      "key": 549,
+      "all": 422
+     },
+     "weighted": {
+      "root": 361.8333333333333,
+      "root+type": 354.66666666666663,
+      "key": 414.75,
+      "all": 323.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 259,
+      "root+type": 194,
+      "key": 559,
+      "all": 191
+     },
+     "weighted": {
+      "root": 200.91666666666666,
+      "root+type": 147.75,
+      "key": 426.0833333333333,
+      "all": 144.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 436,
+      "root+type": 251,
+      "key": 524,
+      "all": 229
+     },
+     "weighted": {
+      "root": 342.66666666666663,
+      "root+type": 200.5,
+      "key": 396.0833333333333,
+      "all": 179.16666666666669
+     }
+    }
+   },
+   "errors": {},
+   "weight": 451.4166666666667
+  },
+  {
+   "id": "kozeluh_sonatas/22op20no1a",
+   "labels": 291,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 254,
+      "root+type": 251,
+      "key": 272,
+      "all": 234
+     },
+     "weighted": {
+      "root": 294.75,
+      "root+type": 291.75,
+      "key": 311.75,
+      "all": 272.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 137,
+      "root+type": 116,
+      "key": 261,
+      "all": 102
+     },
+     "weighted": {
+      "root": 160.75,
+      "root+type": 133.75,
+      "key": 299.25,
+      "all": 116.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 204,
+      "root+type": 157,
+      "key": 243,
+      "all": 134
+     },
+     "weighted": {
+      "root": 226.75,
+      "root+type": 177.75,
+      "key": 276.0,
+      "all": 149.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 332.75
+  },
+  {
+   "id": "kozeluh_sonatas/22op20no1b",
+   "labels": 124,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 115,
+      "root+type": 109,
+      "key": 110,
+      "all": 99
+     },
+     "weighted": {
+      "root": 91.125,
+      "root+type": 86.125,
+      "key": 87.875,
+      "all": 79.125
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 63,
+      "root+type": 59,
+      "key": 76,
+      "all": 41
+     },
+     "weighted": {
+      "root": 47.875,
+      "root+type": 44.375,
+      "key": 59.75,
+      "all": 31.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 94,
+      "root+type": 75,
+      "key": 118,
+      "all": 71
+     },
+     "weighted": {
+      "root": 74.125,
+      "root+type": 56.125,
+      "key": 94.5,
+      "all": 53.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 98.875
+  },
+  {
+   "id": "kozeluh_sonatas/22op20no1c",
+   "labels": 267,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 231,
+      "root+type": 216,
+      "key": 264,
+      "all": 214
+     },
+     "weighted": {
+      "root": 284.5,
+      "root+type": 268.5,
+      "key": 326.0,
+      "all": 266.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 130,
+      "root+type": 106,
+      "key": 257,
+      "all": 103
+     },
+     "weighted": {
+      "root": 157.0,
+      "root+type": 133.0,
+      "key": 318.0,
+      "all": 130.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 195,
+      "root+type": 118,
+      "key": 233,
+      "all": 106
+     },
+     "weighted": {
+      "root": 237.0,
+      "root+type": 144.5,
+      "key": 287.0,
+      "all": 130.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 329.0
+  },
+  {
+   "id": "kozeluh_sonatas/23op20no2a",
+   "labels": 495,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 401,
+      "root+type": 386,
+      "key": 449,
+      "all": 348
+     },
+     "weighted": {
+      "root": 398.5,
+      "root+type": 385.0,
+      "key": 428.0,
+      "all": 348.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 208,
+      "root+type": 168,
+      "key": 446,
+      "all": 153
+     },
+     "weighted": {
+      "root": 213.0,
+      "root+type": 176.5,
+      "key": 430.5,
+      "all": 164.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 329,
+      "root+type": 242,
+      "key": 404,
+      "all": 196
+     },
+     "weighted": {
+      "root": 323.5,
+      "root+type": 240.5,
+      "key": 382.0,
+      "all": 192.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 471.5
+  },
+  {
+   "id": "kozeluh_sonatas/23op20no2b",
+   "labels": 150,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 119,
+      "root+type": 110,
+      "key": 138,
+      "all": 104
+     },
+     "weighted": {
+      "root": 111.75,
+      "root+type": 104.25,
+      "key": 127.0,
+      "all": 99.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 70,
+      "root+type": 58,
+      "key": 112,
+      "all": 49
+     },
+     "weighted": {
+      "root": 64.75,
+      "root+type": 52.25,
+      "key": 103.25,
+      "all": 45.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 97,
+      "root+type": 67,
+      "key": 123,
+      "all": 62
+     },
+     "weighted": {
+      "root": 89.0,
+      "root+type": 61.5,
+      "key": 112.0,
+      "all": 57.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 137.0
+  },
+  {
+   "id": "kozeluh_sonatas/23op20no2c",
+   "labels": 329,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 298,
+      "root+type": 283,
+      "key": 269,
+      "all": 230
+     },
+     "weighted": {
+      "root": 248.66666666666663,
+      "root+type": 236.16666666666663,
+      "key": 219.49999999999997,
+      "all": 188.99999999999997
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 159,
+      "root+type": 128,
+      "key": 295,
+      "all": 116
+     },
+     "weighted": {
+      "root": 140.79166666666669,
+      "root+type": 114.79166666666667,
+      "key": 242.99999999999997,
+      "all": 103.625
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 238,
+      "root+type": 142,
+      "key": 271,
+      "all": 117
+     },
+     "weighted": {
+      "root": 208.79166666666663,
+      "root+type": 124.29166666666669,
+      "key": 218.66666666666666,
+      "all": 98.29166666666667
+     }
+    }
+   },
+   "errors": {},
+   "weight": 271.6666666666667
+  },
+  {
+   "id": "kozeluh_sonatas/24op20no3a",
+   "labels": 351,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 292,
+      "root+type": 278,
+      "key": 290,
+      "all": 232
+     },
+     "weighted": {
+      "root": 377.0,
+      "root+type": 361.5,
+      "key": 358.33333333333337,
+      "all": 297.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 133,
+      "root+type": 114,
+      "key": 280,
+      "all": 88
+     },
+     "weighted": {
+      "root": 190.5,
+      "root+type": 169.83333333333334,
+      "key": 352.3333333333333,
+      "all": 131.66666666666669
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 211,
+      "root+type": 153,
+      "key": 241,
+      "all": 109
+     },
+     "weighted": {
+      "root": 285.0,
+      "root+type": 204.0,
+      "key": 297.8333333333333,
+      "all": 141.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 438.8333333333333
+  },
+  {
+   "id": "kozeluh_sonatas/24op20no3b",
+   "labels": 121,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 104,
+      "root+type": 101,
+      "key": 116,
+      "all": 97
+     },
+     "weighted": {
+      "root": 86.5,
+      "root+type": 83.5,
+      "key": 95.25,
+      "all": 80.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 51,
+      "root+type": 48,
+      "key": 85,
+      "all": 35
+     },
+     "weighted": {
+      "root": 42.0,
+      "root+type": 39.0,
+      "key": 70.25,
+      "all": 28.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 85,
+      "root+type": 68,
+      "key": 98,
+      "all": 60
+     },
+     "weighted": {
+      "root": 68.75,
+      "root+type": 52.75,
+      "key": 79.75,
+      "all": 46.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 99.0
+  },
+  {
+   "id": "kozeluh_sonatas/24op20no3c",
+   "labels": 453,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 350,
+      "root+type": 336,
+      "key": 416,
+      "all": 313
+     },
+     "weighted": {
+      "root": 327.0,
+      "root+type": 312.0,
+      "key": 383.75,
+      "all": 297.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 141,
+      "root+type": 99,
+      "key": 438,
+      "all": 99
+     },
+     "weighted": {
+      "root": 144.25,
+      "root+type": 112.25,
+      "key": 395.5,
+      "all": 112.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 338,
+      "root+type": 206,
+      "key": 379,
+      "all": 161
+     },
+     "weighted": {
+      "root": 294.5,
+      "root+type": 188.75,
+      "key": 357.75,
+      "all": 160.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 407.0
+  },
+  {
+   "id": "kozeluh_sonatas/25op26no1a",
+   "labels": 514,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 422,
+      "root+type": 394,
+      "key": 392,
+      "all": 314
+     },
+     "weighted": {
+      "root": 441.5,
+      "root+type": 418.0,
+      "key": 402.0,
+      "all": 336.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 250,
+      "root+type": 207,
+      "key": 445,
+      "all": 176
+     },
+     "weighted": {
+      "root": 249.5,
+      "root+type": 212.0,
+      "key": 446.5,
+      "all": 178.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 402,
+      "root+type": 287,
+      "key": 394,
+      "all": 225
+     },
+     "weighted": {
+      "root": 417.0,
+      "root+type": 313.5,
+      "key": 394.0,
+      "all": 245.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 517.0
+  },
+  {
+   "id": "kozeluh_sonatas/25op26no1b",
+   "labels": 153,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 120,
+      "root+type": 114,
+      "key": 126,
+      "all": 94
+     },
+     "weighted": {
+      "root": 146.75,
+      "root+type": 138.75,
+      "key": 141.5,
+      "all": 111.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 83,
+      "root+type": 74,
+      "key": 137,
+      "all": 62
+     },
+     "weighted": {
+      "root": 100.0,
+      "root+type": 89.0,
+      "key": 152.0,
+      "all": 72.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 105,
+      "root+type": 84,
+      "key": 117,
+      "all": 63
+     },
+     "weighted": {
+      "root": 120.75,
+      "root+type": 98.5,
+      "key": 127.75,
+      "all": 70.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 175.5
+  },
+  {
+   "id": "kozeluh_sonatas/25op26no1c",
+   "labels": 240,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 211,
+      "root+type": 195,
+      "key": 223,
+      "all": 187
+     },
+     "weighted": {
+      "root": 208.75,
+      "root+type": 192.75,
+      "key": 218.25,
+      "all": 185.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 103,
+      "root+type": 88,
+      "key": 206,
+      "all": 84
+     },
+     "weighted": {
+      "root": 102.5,
+      "root+type": 87.5,
+      "key": 202.75,
+      "all": 83.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 186,
+      "root+type": 127,
+      "key": 177,
+      "all": 99
+     },
+     "weighted": {
+      "root": 184.25,
+      "root+type": 125.25,
+      "key": 176.0,
+      "all": 100.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 233.75
+  },
+  {
+   "id": "kozeluh_sonatas/26op26no2a",
+   "labels": 473,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 357,
+      "root+type": 337,
+      "key": 400,
+      "all": 283
+     },
+     "weighted": {
+      "root": 359.08333333333337,
+      "root+type": 335.58333333333337,
+      "key": 385.58333333333337,
+      "all": 279.0833333333333
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 168,
+      "root+type": 118,
+      "key": 412,
+      "all": 94
+     },
+     "weighted": {
+      "root": 171.0,
+      "root+type": 118.0,
+      "key": 391.08333333333337,
+      "all": 91.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 365,
+      "root+type": 219,
+      "key": 392,
+      "all": 188
+     },
+     "weighted": {
+      "root": 342.33333333333337,
+      "root+type": 206.08333333333331,
+      "key": 369.58333333333337,
+      "all": 171.08333333333331
+     }
+    }
+   },
+   "errors": {},
+   "weight": 462.0833333333333
+  },
+  {
+   "id": "kozeluh_sonatas/26op26no2b",
+   "labels": 482,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 419,
+      "root+type": 365,
+      "key": 444,
+      "all": 342
+     },
+     "weighted": {
+      "root": 510.0,
+      "root+type": 440.5,
+      "key": 532.75,
+      "all": 415.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 204,
+      "root+type": 153,
+      "key": 386,
+      "all": 119
+     },
+     "weighted": {
+      "root": 245.5,
+      "root+type": 186.5,
+      "key": 470.25,
+      "all": 147.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 407,
+      "root+type": 259,
+      "key": 378,
+      "all": 207
+     },
+     "weighted": {
+      "root": 490.5,
+      "root+type": 318.0,
+      "key": 454.25,
+      "all": 259.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 579.25
+  },
+  {
+   "id": "kozeluh_sonatas/27op26no3a",
+   "labels": 555,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 411,
+      "root+type": 394,
+      "key": 508,
+      "all": 361
+     },
+     "weighted": {
+      "root": 479.5,
+      "root+type": 463.5,
+      "key": 561.0,
+      "all": 423.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 203,
+      "root+type": 157,
+      "key": 512,
+      "all": 150
+     },
+     "weighted": {
+      "root": 225.0,
+      "root+type": 183.5,
+      "key": 564.5,
+      "all": 175.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 366,
+      "root+type": 234,
+      "key": 427,
+      "all": 165
+     },
+     "weighted": {
+      "root": 415.0,
+      "root+type": 292.25,
+      "key": 461.5,
+      "all": 205.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 615.5
+  },
+  {
+   "id": "kozeluh_sonatas/27op26no3b",
+   "labels": 169,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 130,
+      "root+type": 122,
+      "key": 161,
+      "all": 119
+     },
+     "weighted": {
+      "root": 116.375,
+      "root+type": 109.375,
+      "key": 140.125,
+      "all": 106.875
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 104,
+      "root+type": 92,
+      "key": 162,
+      "all": 92
+     },
+     "weighted": {
+      "root": 89.375,
+      "root+type": 80.375,
+      "key": 141.625,
+      "all": 80.375
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 127,
+      "root+type": 95,
+      "key": 127,
+      "all": 74
+     },
+     "weighted": {
+      "root": 108.375,
+      "root+type": 83.875,
+      "key": 110.625,
+      "all": 64.875
+     }
+    }
+   },
+   "errors": {},
+   "weight": 146.625
+  },
+  {
+   "id": "kozeluh_sonatas/27op26no3c",
+   "labels": 245,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 224,
+      "root+type": 217,
+      "key": 211,
+      "all": 186
+     },
+     "weighted": {
+      "root": 224.0,
+      "root+type": 217.0,
+      "key": 209.5,
+      "all": 184.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 123,
+      "root+type": 114,
+      "key": 235,
+      "all": 112
+     },
+     "weighted": {
+      "root": 127.5,
+      "root+type": 118.5,
+      "key": 235.0,
+      "all": 116.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 195,
+      "root+type": 140,
+      "key": 204,
+      "all": 119
+     },
+     "weighted": {
+      "root": 197.0,
+      "root+type": 137.75,
+      "key": 200.5,
+      "all": 115.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 245.0
+  },
+  {
+   "id": "kozeluh_sonatas/28op30no1a",
+   "labels": 344,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 308,
+      "root+type": 285,
+      "key": 274,
+      "all": 235
+     },
+     "weighted": {
+      "root": 404.0,
+      "root+type": 375.0,
+      "key": 359.5,
+      "all": 309.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 168,
+      "root+type": 89,
+      "key": 284,
+      "all": 77
+     },
+     "weighted": {
+      "root": 220.0,
+      "root+type": 130.0,
+      "key": 373.5,
+      "all": 114.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 243,
+      "root+type": 125,
+      "key": 255,
+      "all": 104
+     },
+     "weighted": {
+      "root": 324.5,
+      "root+type": 188.5,
+      "key": 332.5,
+      "all": 153.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 445.0
+  },
+  {
+   "id": "kozeluh_sonatas/28op30no1b",
+   "labels": 185,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 151,
+      "root+type": 145,
+      "key": 128,
+      "all": 106
+     },
+     "weighted": {
+      "root": 124.5,
+      "root+type": 120.5,
+      "key": 107.0,
+      "all": 92.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 129,
+      "root+type": 122,
+      "key": 113,
+      "all": 70
+     },
+     "weighted": {
+      "root": 103.5,
+      "root+type": 97.0,
+      "key": 94.5,
+      "all": 58.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 141,
+      "root+type": 120,
+      "key": 146,
+      "all": 89
+     },
+     "weighted": {
+      "root": 111.5,
+      "root+type": 92.5,
+      "key": 115.5,
+      "all": 67.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 148.0
+  },
+  {
+   "id": "kozeluh_sonatas/28op30no1c",
+   "labels": 457,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 387,
+      "root+type": 372,
+      "key": 372,
+      "all": 313
+     },
+     "weighted": {
+      "root": 333.83333333333337,
+      "root+type": 321.33333333333337,
+      "key": 321.33333333333337,
+      "all": 273.58333333333337
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 256,
+      "root+type": 221,
+      "key": 375,
+      "all": 192
+     },
+     "weighted": {
+      "root": 236.33333333333331,
+      "root+type": 208.58333333333331,
+      "key": 323.83333333333337,
+      "all": 182.58333333333331
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 320,
+      "root+type": 236,
+      "key": 346,
+      "all": 200
+     },
+     "weighted": {
+      "root": 277.0833333333333,
+      "root+type": 208.83333333333331,
+      "key": 302.1666666666667,
+      "all": 181.41666666666666
+     }
+    }
+   },
+   "errors": {},
+   "weight": 387.5833333333333
+  },
+  {
+   "id": "kozeluh_sonatas/29op30no2a",
+   "labels": 405,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 334,
+      "root+type": 310,
+      "key": 356,
+      "all": 270
+     },
+     "weighted": {
+      "root": 410.0,
+      "root+type": 386.5,
+      "key": 420.0,
+      "all": 337.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 201,
+      "root+type": 171,
+      "key": 332,
+      "all": 140
+     },
+     "weighted": {
+      "root": 247.0,
+      "root+type": 214.0,
+      "key": 391.0,
+      "all": 172.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 292,
+      "root+type": 229,
+      "key": 296,
+      "all": 169
+     },
+     "weighted": {
+      "root": 354.5,
+      "root+type": 287.0,
+      "key": 355.0,
+      "all": 216.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 478.0
+  },
+  {
+   "id": "kozeluh_sonatas/29op30no2b",
+   "labels": 159,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 135,
+      "root+type": 132,
+      "key": 120,
+      "all": 106
+     },
+     "weighted": {
+      "root": 107.5,
+      "root+type": 105.0,
+      "key": 94.5,
+      "all": 85.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 98,
+      "root+type": 91,
+      "key": 120,
+      "all": 70
+     },
+     "weighted": {
+      "root": 77.0,
+      "root+type": 71.0,
+      "key": 94.5,
+      "all": 56.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 121,
+      "root+type": 101,
+      "key": 120,
+      "all": 78
+     },
+     "weighted": {
+      "root": 89.0,
+      "root+type": 75.5,
+      "key": 94.5,
+      "all": 59.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 124.0
+  },
+  {
+   "id": "kozeluh_sonatas/29op30no2c",
+   "labels": 474,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 377,
+      "root+type": 355,
+      "key": 453,
+      "all": 341
+     },
+     "weighted": {
+      "root": 328.5,
+      "root+type": 307.0,
+      "key": 383.5,
+      "all": 295.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 217,
+      "root+type": 162,
+      "key": 436,
+      "all": 152
+     },
+     "weighted": {
+      "root": 192.5,
+      "root+type": 142.0,
+      "key": 366.5,
+      "all": 132.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 340,
+      "root+type": 232,
+      "key": 410,
+      "all": 202
+     },
+     "weighted": {
+      "root": 287.0,
+      "root+type": 197.5,
+      "key": 346.0,
+      "all": 170.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 399.5
+  },
+  {
+   "id": "mendelssohn_quartets/01op12a",
+   "labels": 671,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 598,
+      "root+type": 570,
+      "key": 513,
+      "all": 440
+     },
+     "weighted": {
+      "root": 688.25,
+      "root+type": 661.25,
+      "key": 582.0,
+      "all": 509.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 415,
+      "root+type": 349,
+      "key": 544,
+      "all": 290
+     },
+     "weighted": {
+      "root": 482.75,
+      "root+type": 417.75,
+      "key": 620.75,
+      "all": 346.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 506,
+      "root+type": 369,
+      "key": 440,
+      "all": 241
+     },
+     "weighted": {
+      "root": 579.25,
+      "root+type": 436.25,
+      "key": 512.25,
+      "all": 298.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 766.75
+  },
+  {
+   "id": "mendelssohn_quartets/01op12b",
+   "labels": 349,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 259,
+      "root+type": 241,
+      "key": 333,
+      "all": 229
+     },
+     "weighted": {
+      "root": 189.5,
+      "root+type": 176.75,
+      "key": 246.0,
+      "all": 165.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 204,
+      "root+type": 196,
+      "key": 296,
+      "all": 164
+     },
+     "weighted": {
+      "root": 144.75,
+      "root+type": 137.25,
+      "key": 217.5,
+      "all": 110.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 284,
+      "root+type": 210,
+      "key": 231,
+      "all": 121
+     },
+     "weighted": {
+      "root": 207.75,
+      "root+type": 146.75,
+      "key": 169.5,
+      "all": 79.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 260.0
+  },
+  {
+   "id": "mendelssohn_quartets/01op12c",
+   "labels": 212,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 162,
+      "root+type": 152,
+      "key": 162,
+      "all": 127
+     },
+     "weighted": {
+      "root": 135.16666666666669,
+      "root+type": 125.91666666666667,
+      "key": 136.66666666666669,
+      "all": 109.66666666666667
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 98,
+      "root+type": 85,
+      "key": 212,
+      "all": 85
+     },
+     "weighted": {
+      "root": 79.41666666666667,
+      "root+type": 71.5,
+      "key": 167.08333333333331,
+      "all": 71.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 101,
+      "root+type": 57,
+      "key": 127,
+      "all": 46
+     },
+     "weighted": {
+      "root": 88.75,
+      "root+type": 54.833333333333336,
+      "key": 105.33333333333333,
+      "all": 44.833333333333336
+     }
+    }
+   },
+   "errors": {},
+   "weight": 167.08333333333334
+  },
+  {
+   "id": "mendelssohn_quartets/01op12d",
+   "labels": 771,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 633,
+      "root+type": 600,
+      "key": 667,
+      "all": 522
+     },
+     "weighted": {
+      "root": 917.0,
+      "root+type": 878.5,
+      "key": 958.5,
+      "all": 775.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 403,
+      "root+type": 341,
+      "key": 654,
+      "all": 293
+     },
+     "weighted": {
+      "root": 570.5,
+      "root+type": 498.5,
+      "key": 957.5,
+      "all": 443.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 484,
+      "root+type": 321,
+      "key": 594,
+      "all": 245
+     },
+     "weighted": {
+      "root": 709.0,
+      "root+type": 485.5,
+      "key": 869.0,
+      "all": 386.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 1096.0
+  },
+  {
+   "id": "mendelssohn_quartets/02op13a",
+   "labels": 791,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 628,
+      "root+type": 553,
+      "key": 754,
+      "all": 522
+     },
+     "weighted": {
+      "root": 676.25,
+      "root+type": 606.0,
+      "key": 791.75,
+      "all": 569.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 440,
+      "root+type": 362,
+      "key": 748,
+      "all": 334
+     },
+     "weighted": {
+      "root": 472.75,
+      "root+type": 388.5,
+      "key": 788.75,
+      "all": 356.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 378,
+      "root+type": 224,
+      "key": 631,
+      "all": 162
+     },
+     "weighted": {
+      "root": 404.25,
+      "root+type": 248.5,
+      "key": 666.25,
+      "all": 179.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 835.75
+  },
+  {
+   "id": "mendelssohn_quartets/02op13b",
+   "labels": 542,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 400,
+      "root+type": 363,
+      "key": 365,
+      "all": 249
+     },
+     "weighted": {
+      "root": 291.0,
+      "root+type": 267.0,
+      "key": 274.25,
+      "all": 191.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 250,
+      "root+type": 190,
+      "key": 401,
+      "all": 138
+     },
+     "weighted": {
+      "root": 181.25,
+      "root+type": 137.5,
+      "key": 297.25,
+      "all": 104.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 330,
+      "root+type": 222,
+      "key": 368,
+      "all": 150
+     },
+     "weighted": {
+      "root": 238.0,
+      "root+type": 156.75,
+      "key": 269.0,
+      "all": 111.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 388.75
+  },
+  {
+   "id": "mendelssohn_quartets/02op13c",
+   "labels": 415,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 328,
+      "root+type": 309,
+      "key": 399,
+      "all": 294
+     },
+     "weighted": {
+      "root": 253.5,
+      "root+type": 240.0,
+      "key": 310.0,
+      "all": 228.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 241,
+      "root+type": 217,
+      "key": 280,
+      "all": 151
+     },
+     "weighted": {
+      "root": 180.0,
+      "root+type": 163.5,
+      "key": 222.0,
+      "all": 116.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 340,
+      "root+type": 234,
+      "key": 250,
+      "all": 144
+     },
+     "weighted": {
+      "root": 265.0,
+      "root+type": 181.0,
+      "key": 192.0,
+      "all": 109.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 323.0
+  },
+  {
+   "id": "mendelssohn_quartets/02op13d",
+   "labels": 804,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 657,
+      "root+type": 604,
+      "key": 581,
+      "all": 443
+     },
+     "weighted": {
+      "root": 765.0,
+      "root+type": 710.25,
+      "key": 683.5,
+      "all": 534.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 435,
+      "root+type": 359,
+      "key": 647,
+      "all": 285
+     },
+     "weighted": {
+      "root": 499.75,
+      "root+type": 415.75,
+      "key": 758.0,
+      "all": 341.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 595,
+      "root+type": 425,
+      "key": 516,
+      "all": 263
+     },
+     "weighted": {
+      "root": 687.25,
+      "root+type": 494.25,
+      "key": 599.5,
+      "all": 311.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 925.5
+  },
+  {
+   "id": "mendelssohn_quartets/03op44,1a",
+   "labels": 748,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 599,
+      "root+type": 565,
+      "key": 516,
+      "all": 378
+     },
+     "weighted": {
+      "root": 719.0,
+      "root+type": 684.5,
+      "key": 580.5,
+      "all": 440.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 405,
+      "root+type": 308,
+      "key": 533,
+      "all": 226
+     },
+     "weighted": {
+      "root": 479.5,
+      "root+type": 379.0,
+      "key": 636.5,
+      "all": 279.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 400,
+      "root+type": 194,
+      "key": 452,
+      "all": 108
+     },
+     "weighted": {
+      "root": 467.0,
+      "root+type": 237.0,
+      "key": 525.5,
+      "all": 127.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 870.0
+  },
+  {
+   "id": "mendelssohn_quartets/03op44,1b",
+   "labels": 393,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 296,
+      "root+type": 281,
+      "key": 298,
+      "all": 220
+     },
+     "weighted": {
+      "root": 339.0,
+      "root+type": 321.0,
+      "key": 331.5,
+      "all": 250.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 209,
+      "root+type": 171,
+      "key": 250,
+      "all": 102
+     },
+     "weighted": {
+      "root": 232.5,
+      "root+type": 193.0,
+      "key": 274.0,
+      "all": 107.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 277,
+      "root+type": 226,
+      "key": 220,
+      "all": 124
+     },
+     "weighted": {
+      "root": 312.0,
+      "root+type": 251.0,
+      "key": 245.0,
+      "all": 140.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 434.5
+  },
+  {
+   "id": "mendelssohn_quartets/03op44,1c",
+   "labels": 437,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 348,
+      "root+type": 298,
+      "key": 436,
+      "all": 297
+     },
+     "weighted": {
+      "root": 267.25,
+      "root+type": 222.75,
+      "key": 324.0,
+      "all": 221.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 225,
+      "root+type": 170,
+      "key": 437,
+      "all": 170
+     },
+     "weighted": {
+      "root": 171.0,
+      "root+type": 128.75,
+      "key": 325.0,
+      "all": 128.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 315,
+      "root+type": 204,
+      "key": 398,
+      "all": 178
+     },
+     "weighted": {
+      "root": 232.0,
+      "root+type": 144.5,
+      "key": 300.5,
+      "all": 131.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 325.0
+  },
+  {
+   "id": "mendelssohn_quartets/03op44,1d",
+   "labels": 811,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 675,
+      "root+type": 636,
+      "key": 657,
+      "all": 518
+     },
+     "weighted": {
+      "root": 1081.0,
+      "root+type": 1034.0,
+      "key": 1018.5,
+      "all": 836.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 484,
+      "root+type": 433,
+      "key": 548,
+      "all": 283
+     },
+     "weighted": {
+      "root": 781.5,
+      "root+type": 712.5,
+      "key": 863.0,
+      "all": 469.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 663,
+      "root+type": 497,
+      "key": 481,
+      "all": 297
+     },
+     "weighted": {
+      "root": 1032.5,
+      "root+type": 812.5,
+      "key": 749.5,
+      "all": 472.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 1269.5
+  },
+  {
+   "id": "mendelssohn_quartets/04op44,2a",
+   "labels": 836,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 658,
+      "root+type": 601,
+      "key": 681,
+      "all": 490
+     },
+     "weighted": {
+      "root": 717.0,
+      "root+type": 661.0,
+      "key": 714.0,
+      "all": 540.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 485,
+      "root+type": 382,
+      "key": 594,
+      "all": 277
+     },
+     "weighted": {
+      "root": 505.0,
+      "root+type": 401.5,
+      "key": 619.0,
+      "all": 283.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 648,
+      "root+type": 458,
+      "key": 490,
+      "all": 255
+     },
+     "weighted": {
+      "root": 679.0,
+      "root+type": 486.0,
+      "key": 501.0,
+      "all": 254.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 885.0
+  },
+  {
+   "id": "mendelssohn_quartets/04op44,2b",
+   "labels": 828,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 658,
+      "root+type": 622,
+      "key": 726,
+      "all": 551
+     },
+     "weighted": {
+      "root": 593.0,
+      "root+type": 564.5,
+      "key": 619.5,
+      "all": 496.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 533,
+      "root+type": 482,
+      "key": 694,
+      "all": 424
+     },
+     "weighted": {
+      "root": 456.5,
+      "root+type": 414.0,
+      "key": 582.5,
+      "all": 356.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 724,
+      "root+type": 564,
+      "key": 601,
+      "all": 409
+     },
+     "weighted": {
+      "root": 614.5,
+      "root+type": 480.0,
+      "key": 500.5,
+      "all": 330.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 711.0
+  },
+  {
+   "id": "mendelssohn_quartets/04op44,2c",
+   "labels": 327,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 255,
+      "root+type": 223,
+      "key": 320,
+      "all": 216
+     },
+     "weighted": {
+      "root": 222.75,
+      "root+type": 196.75,
+      "key": 267.5,
+      "all": 189.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 197,
+      "root+type": 161,
+      "key": 327,
+      "all": 161
+     },
+     "weighted": {
+      "root": 175.41666666666669,
+      "root+type": 141.25,
+      "key": 274.5,
+      "all": 141.25
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 228,
+      "root+type": 158,
+      "key": 291,
+      "all": 144
+     },
+     "weighted": {
+      "root": 192.0,
+      "root+type": 132.75,
+      "key": 244.5,
+      "all": 120.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 274.5
+  },
+  {
+   "id": "mendelssohn_quartets/04op44,2d",
+   "labels": 793,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 634,
+      "root+type": 578,
+      "key": 617,
+      "all": 449
+     },
+     "weighted": {
+      "root": 676.5,
+      "root+type": 619.0,
+      "key": 671.0,
+      "all": 495.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 434,
+      "root+type": 356,
+      "key": 570,
+      "all": 243
+     },
+     "weighted": {
+      "root": 450.5,
+      "root+type": 370.0,
+      "key": 624.0,
+      "all": 263.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 556,
+      "root+type": 385,
+      "key": 515,
+      "all": 234
+     },
+     "weighted": {
+      "root": 572.0,
+      "root+type": 398.5,
+      "key": 557.0,
+      "all": 247.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 842.0
+  },
+  {
+   "id": "mendelssohn_quartets/05op44,3a",
+   "labels": 1044,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 783,
+      "root+type": 740,
+      "key": 733,
+      "all": 531
+     },
+     "weighted": {
+      "root": 889.5,
+      "root+type": 844.0,
+      "key": 798.75,
+      "all": 596.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 566,
+      "root+type": 485,
+      "key": 754,
+      "all": 364
+     },
+     "weighted": {
+      "root": 643.25,
+      "root+type": 563.75,
+      "key": 838.75,
+      "all": 428.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 809,
+      "root+type": 602,
+      "key": 599,
+      "all": 349
+     },
+     "weighted": {
+      "root": 892.25,
+      "root+type": 679.75,
+      "key": 666.25,
+      "all": 397.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 1154.75
+  },
+  {
+   "id": "mendelssohn_quartets/05op44,3b",
+   "labels": 635,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 505,
+      "root+type": 467,
+      "key": 577,
+      "all": 425
+     },
+     "weighted": {
+      "root": 555.0,
+      "root+type": 515.0,
+      "key": 614.0,
+      "all": 467.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 386,
+      "root+type": 323,
+      "key": 587,
+      "all": 293
+     },
+     "weighted": {
+      "root": 426.0,
+      "root+type": 363.5,
+      "key": 635.5,
+      "all": 334.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 328,
+      "root+type": 227,
+      "key": 537,
+      "all": 176
+     },
+     "weighted": {
+      "root": 358.0,
+      "root+type": 243.0,
+      "key": 574.5,
+      "all": 193.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 679.0
+  },
+  {
+   "id": "mendelssohn_quartets/05op44,3c",
+   "labels": 385,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 316,
+      "root+type": 294,
+      "key": 268,
+      "all": 212
+     },
+     "weighted": {
+      "root": 284.25,
+      "root+type": 268.5,
+      "key": 241.25,
+      "all": 197.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 225,
+      "root+type": 181,
+      "key": 260,
+      "all": 136
+     },
+     "weighted": {
+      "root": 201.25,
+      "root+type": 167.5,
+      "key": 236.5,
+      "all": 131.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 259,
+      "root+type": 192,
+      "key": 213,
+      "all": 122
+     },
+     "weighted": {
+      "root": 233.5,
+      "root+type": 173.75,
+      "key": 193.5,
+      "all": 116.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 336.5
+  },
+  {
+   "id": "mendelssohn_quartets/05op44,3d",
+   "labels": 999,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 811,
+      "root+type": 753,
+      "key": 697,
+      "all": 522
+     },
+     "weighted": {
+      "root": 891.0,
+      "root+type": 831.5,
+      "key": 753.5,
+      "all": 569.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 538,
+      "root+type": 449,
+      "key": 678,
+      "all": 305
+     },
+     "weighted": {
+      "root": 558.75,
+      "root+type": 476.75,
+      "key": 729.0,
+      "all": 321.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 692,
+      "root+type": 481,
+      "key": 549,
+      "all": 265
+     },
+     "weighted": {
+      "root": 732.25,
+      "root+type": 522.5,
+      "key": 573.5,
+      "all": 284.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 1088.5
+  },
+  {
+   "id": "mendelssohn_quartets/06op80a",
+   "labels": 727,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 597,
+      "root+type": 561,
+      "key": 634,
+      "all": 500
+     },
+     "weighted": {
+      "root": 694.0,
+      "root+type": 658.0,
+      "key": 715.5,
+      "all": 588.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 426,
+      "root+type": 388,
+      "key": 558,
+      "all": 301
+     },
+     "weighted": {
+      "root": 473.5,
+      "root+type": 437.5,
+      "key": 628.5,
+      "all": 335.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 542,
+      "root+type": 421,
+      "key": 496,
+      "all": 294
+     },
+     "weighted": {
+      "root": 621.0,
+      "root+type": 485.0,
+      "key": 553.0,
+      "all": 335.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 823.5
+  },
+  {
+   "id": "mendelssohn_quartets/06op80b",
+   "labels": 338,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 291,
+      "root+type": 260,
+      "key": 221,
+      "all": 176
+     },
+     "weighted": {
+      "root": 330.0,
+      "root+type": 296.0,
+      "key": 252.0,
+      "all": 199.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 161,
+      "root+type": 143,
+      "key": 179,
+      "all": 84
+     },
+     "weighted": {
+      "root": 184.0,
+      "root+type": 161.0,
+      "key": 209.0,
+      "all": 96.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 262,
+      "root+type": 165,
+      "key": 144,
+      "all": 79
+     },
+     "weighted": {
+      "root": 291.0,
+      "root+type": 188.0,
+      "key": 164.0,
+      "all": 86.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 384.0
+  },
+  {
+   "id": "mendelssohn_quartets/06op80c",
+   "labels": 388,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 274,
+      "root+type": 259,
+      "key": 311,
+      "all": 206
+     },
+     "weighted": {
+      "root": 195.375,
+      "root+type": 184.375,
+      "key": 212.625,
+      "all": 143.125
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 227,
+      "root+type": 194,
+      "key": 315,
+      "all": 151
+     },
+     "weighted": {
+      "root": 155.625,
+      "root+type": 133.375,
+      "key": 219.75,
+      "all": 99.875
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 287,
+      "root+type": 206,
+      "key": 161,
+      "all": 88
+     },
+     "weighted": {
+      "root": 192.5,
+      "root+type": 136.0,
+      "key": 110.5,
+      "all": 53.75
+     }
+    }
+   },
+   "errors": {},
+   "weight": 272.25
+  },
+  {
+   "id": "mendelssohn_quartets/06op80d",
+   "labels": 491,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 389,
+      "root+type": 352,
+      "key": 423,
+      "all": 308
+     },
+     "weighted": {
+      "root": 387.0,
+      "root+type": 350.0,
+      "key": 417.5,
+      "all": 304.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 193,
+      "root+type": 160,
+      "key": 406,
+      "all": 142
+     },
+     "weighted": {
+      "root": 192.5,
+      "root+type": 159.5,
+      "key": 400.5,
+      "all": 139.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 141,
+      "root+type": 47,
+      "key": 295,
+      "all": 35
+     },
+     "weighted": {
+      "root": 137.0,
+      "root+type": 45.5,
+      "key": 292.0,
+      "all": 34.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 487.0
+  },
+  {
+   "id": "pleyel_quartets/b307op2n1a",
+   "labels": 390,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 349,
+      "root+type": 335,
+      "key": 375,
+      "all": 322
+     },
+     "weighted": {
+      "root": 389.0,
+      "root+type": 375.0,
+      "key": 411.5,
+      "all": 359.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 239,
+      "root+type": 196,
+      "key": 387,
+      "all": 194
+     },
+     "weighted": {
+      "root": 257.5,
+      "root+type": 208.5,
+      "key": 424.5,
+      "all": 205.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 297,
+      "root+type": 239,
+      "key": 346,
+      "all": 209
+     },
+     "weighted": {
+      "root": 332.5,
+      "root+type": 269.5,
+      "key": 384.5,
+      "all": 238.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 429.5
+  },
+  {
+   "id": "pleyel_quartets/b307op2n1b",
+   "labels": 189,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 173,
+      "root+type": 165,
+      "key": 167,
+      "all": 146
+     },
+     "weighted": {
+      "root": 192.5,
+      "root+type": 183.5,
+      "key": 186.5,
+      "all": 163.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 116,
+      "root+type": 106,
+      "key": 175,
+      "all": 101
+     },
+     "weighted": {
+      "root": 128.5,
+      "root+type": 118.0,
+      "key": 195.0,
+      "all": 112.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 154,
+      "root+type": 133,
+      "key": 172,
+      "all": 123
+     },
+     "weighted": {
+      "root": 168.5,
+      "root+type": 145.5,
+      "key": 193.0,
+      "all": 134.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 211.0
+  },
+  {
+   "id": "pleyel_quartets/b307op2n1c",
+   "labels": 149,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 132,
+      "root+type": 125,
+      "key": 145,
+      "all": 121
+     },
+     "weighted": {
+      "root": 140.0,
+      "root+type": 132.0,
+      "key": 151.0,
+      "all": 126.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 84,
+      "root+type": 79,
+      "key": 139,
+      "all": 72
+     },
+     "weighted": {
+      "root": 89.0,
+      "root+type": 84.0,
+      "key": 146.0,
+      "all": 76.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 121,
+      "root+type": 88,
+      "key": 129,
+      "all": 75
+     },
+     "weighted": {
+      "root": 127.0,
+      "root+type": 91.0,
+      "key": 136.5,
+      "all": 79.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 157.0
+  },
+  {
+   "id": "pleyel_quartets/b309op2n3a",
+   "labels": 185,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 164,
+      "root+type": 157,
+      "key": 184,
+      "all": 156
+     },
+     "weighted": {
+      "root": 183.25,
+      "root+type": 176.25,
+      "key": 205.5,
+      "all": 175.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 105,
+      "root+type": 93,
+      "key": 185,
+      "all": 93
+     },
+     "weighted": {
+      "root": 122.0,
+      "root+type": 108.0,
+      "key": 206.5,
+      "all": 108.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 147,
+      "root+type": 118,
+      "key": 118,
+      "all": 77
+     },
+     "weighted": {
+      "root": 163.5,
+      "root+type": 132.0,
+      "key": 131.0,
+      "all": 85.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 206.5
+  },
+  {
+   "id": "pleyel_quartets/b309op2n3b",
+   "labels": 500,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 459,
+      "root+type": 440,
+      "key": 488,
+      "all": 428
+     },
+     "weighted": {
+      "root": 609.0,
+      "root+type": 585.5,
+      "key": 644.0,
+      "all": 569.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 290,
+      "root+type": 235,
+      "key": 497,
+      "all": 233
+     },
+     "weighted": {
+      "root": 379.0,
+      "root+type": 310.5,
+      "key": 656.0,
+      "all": 307.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 379,
+      "root+type": 263,
+      "key": 462,
+      "all": 248
+     },
+     "weighted": {
+      "root": 510.0,
+      "root+type": 343.0,
+      "key": 608.0,
+      "all": 319.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 660.0
+  },
+  {
+   "id": "pleyel_quartets/b309op2n3c",
+   "labels": 121,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 113,
+      "root+type": 110,
+      "key": 119,
+      "all": 109
+     },
+     "weighted": {
+      "root": 123.5,
+      "root+type": 120.5,
+      "key": 128.0,
+      "all": 119.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 73,
+      "root+type": 65,
+      "key": 121,
+      "all": 65
+     },
+     "weighted": {
+      "root": 73.0,
+      "root+type": 65.0,
+      "key": 130.0,
+      "all": 65.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 85,
+      "root+type": 64,
+      "key": 100,
+      "all": 57
+     },
+     "weighted": {
+      "root": 87.0,
+      "root+type": 63.0,
+      "key": 104.0,
+      "all": 55.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 130.0
+  },
+  {
+   "id": "schumann_liederkreis/op39n01",
+   "labels": 47,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 36,
+      "root+type": 30,
+      "key": 33,
+      "all": 20
+     },
+     "weighted": {
+      "root": 53.0,
+      "root+type": 46.0,
+      "key": 45.0,
+      "all": 29.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 29,
+      "root+type": 17,
+      "key": 21,
+      "all": 10
+     },
+     "weighted": {
+      "root": 44.0,
+      "root+type": 29.0,
+      "key": 29.0,
+      "all": 16.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 27,
+      "root+type": 3,
+      "key": 23,
+      "all": 2
+     },
+     "weighted": {
+      "root": 38.0,
+      "root+type": 5.0,
+      "key": 33.0,
+      "all": 4.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 68.0
+  },
+  {
+   "id": "schumann_liederkreis/op39n02",
+   "labels": 66,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 52,
+      "root+type": 45,
+      "key": 41,
+      "all": 31
+     },
+     "weighted": {
+      "root": 43.25,
+      "root+type": 37.25,
+      "key": 33.75,
+      "all": 25.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 27,
+      "root+type": 20,
+      "key": 42,
+      "all": 16
+     },
+     "weighted": {
+      "root": 21.75,
+      "root+type": 15.5,
+      "key": 34.75,
+      "all": 12.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 32,
+      "root+type": 22,
+      "key": 39,
+      "all": 15
+     },
+     "weighted": {
+      "root": 27.0,
+      "root+type": 18.0,
+      "key": 31.25,
+      "all": 12.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 55.5
+  },
+  {
+   "id": "schumann_liederkreis/op39n03",
+   "labels": 106,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 98,
+      "root+type": 88,
+      "key": 97,
+      "all": 80
+     },
+     "weighted": {
+      "root": 107.25,
+      "root+type": 97.0,
+      "key": 106.0,
+      "all": 88.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 58,
+      "root+type": 54,
+      "key": 91,
+      "all": 47
+     },
+     "weighted": {
+      "root": 63.25,
+      "root+type": 59.25,
+      "key": 100.0,
+      "all": 51.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 32,
+      "root+type": 12,
+      "key": 86,
+      "all": 11
+     },
+     "weighted": {
+      "root": 37.0,
+      "root+type": 12.0,
+      "key": 94.0,
+      "all": 11.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 115.5
+  },
+  {
+   "id": "schumann_liederkreis/op39n04",
+   "labels": 53,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 49,
+      "root+type": 47,
+      "key": 35,
+      "all": 31
+     },
+     "weighted": {
+      "root": 53.0,
+      "root+type": 51.5,
+      "key": 37.0,
+      "all": 33.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 41,
+      "root+type": 38,
+      "key": 35,
+      "all": 24
+     },
+     "weighted": {
+      "root": 43.5,
+      "root+type": 41.0,
+      "key": 37.0,
+      "all": 25.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 43,
+      "root+type": 38,
+      "key": 29,
+      "all": 22
+     },
+     "weighted": {
+      "root": 46.5,
+      "root+type": 42.0,
+      "key": 30.5,
+      "all": 24.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 56.5
+  },
+  {
+   "id": "schumann_liederkreis/op39n05",
+   "labels": 83,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 73,
+      "root+type": 66,
+      "key": 79,
+      "all": 63
+     },
+     "weighted": {
+      "root": 62.25,
+      "root+type": 56.0,
+      "key": 69.5,
+      "all": 54.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 49,
+      "root+type": 38,
+      "key": 79,
+      "all": 36
+     },
+     "weighted": {
+      "root": 44.0,
+      "root+type": 34.5,
+      "key": 69.5,
+      "all": 33.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 57,
+      "root+type": 45,
+      "key": 62,
+      "all": 36
+     },
+     "weighted": {
+      "root": 51.75,
+      "root+type": 39.75,
+      "key": 55.5,
+      "all": 33.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 71.75
+  },
+  {
+   "id": "schumann_liederkreis/op39n06",
+   "labels": 68,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 55,
+      "root+type": 50,
+      "key": 55,
+      "all": 41
+     },
+     "weighted": {
+      "root": 67.25,
+      "root+type": 62.25,
+      "key": 68.75,
+      "all": 50.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 46,
+      "root+type": 31,
+      "key": 55,
+      "all": 25
+     },
+     "weighted": {
+      "root": 57.5,
+      "root+type": 39.5,
+      "key": 68.75,
+      "all": 31.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 44,
+      "root+type": 10,
+      "key": 27,
+      "all": 3
+     },
+     "weighted": {
+      "root": 55.5,
+      "root+type": 12.5,
+      "key": 36.75,
+      "all": 5.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 84.25
+  },
+  {
+   "id": "schumann_liederkreis/op39n07",
+   "labels": 66,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 57,
+      "root+type": 57,
+      "key": 61,
+      "all": 53
+     },
+     "weighted": {
+      "root": 82.0,
+      "root+type": 82.0,
+      "key": 85.0,
+      "all": 75.0
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 33,
+      "root+type": 28,
+      "key": 33,
+      "all": 11
+     },
+     "weighted": {
+      "root": 52.0,
+      "root+type": 44.0,
+      "key": 46.0,
+      "all": 20.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 53,
+      "root+type": 48,
+      "key": 45,
+      "all": 31
+     },
+     "weighted": {
+      "root": 76.0,
+      "root+type": 68.0,
+      "key": 64.0,
+      "all": 45.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 93.0
+  },
+  {
+   "id": "schumann_liederkreis/op39n08",
+   "labels": 88,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 72,
+      "root+type": 69,
+      "key": 48,
+      "all": 41
+     },
+     "weighted": {
+      "root": 59.5,
+      "root+type": 57.5,
+      "key": 37.5,
+      "all": 32.25
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 59,
+      "root+type": 33,
+      "key": 14,
+      "all": 14
+     },
+     "weighted": {
+      "root": 47.0,
+      "root+type": 29.75,
+      "key": 14.0,
+      "all": 14.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 61,
+      "root+type": 30,
+      "key": 52,
+      "all": 17
+     },
+     "weighted": {
+      "root": 51.5,
+      "root+type": 29.75,
+      "key": 43.0,
+      "all": 17.0
+     }
+    }
+   },
+   "errors": {},
+   "weight": 74.0
+  },
+  {
+   "id": "schumann_liederkreis/op39n09",
+   "labels": 86,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 70,
+      "root+type": 63,
+      "key": 86,
+      "all": 63
+     },
+     "weighted": {
+      "root": 68.25,
+      "root+type": 61.75,
+      "key": 79.25,
+      "all": 61.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 52,
+      "root+type": 40,
+      "key": 86,
+      "all": 40
+     },
+     "weighted": {
+      "root": 49.25,
+      "root+type": 37.75,
+      "key": 79.25,
+      "all": 37.75
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 63,
+      "root+type": 44,
+      "key": 86,
+      "all": 44
+     },
+     "weighted": {
+      "root": 60.25,
+      "root+type": 44.25,
+      "key": 79.25,
+      "all": 44.25
+     }
+    }
+   },
+   "errors": {},
+   "weight": 79.25
+  },
+  {
+   "id": "schumann_liederkreis/op39n10",
+   "labels": 108,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 66,
+      "root+type": 59,
+      "key": 80,
+      "all": 47
+     },
+     "weighted": {
+      "root": 83.5,
+      "root+type": 74.5,
+      "key": 98.0,
+      "all": 62.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 27,
+      "root+type": 22,
+      "key": 80,
+      "all": 16
+     },
+     "weighted": {
+      "root": 34.5,
+      "root+type": 29.5,
+      "key": 101.0,
+      "all": 24.0
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 50,
+      "root+type": 27,
+      "key": 51,
+      "all": 17
+     },
+     "weighted": {
+      "root": 64.5,
+      "root+type": 32.5,
+      "key": 63.0,
+      "all": 20.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 128.0
+  },
+  {
+   "id": "schumann_liederkreis/op39n11",
+   "labels": 67,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 59,
+      "root+type": 54,
+      "key": 58,
+      "all": 48
+     },
+     "weighted": {
+      "root": 68.0,
+      "root+type": 61.5,
+      "key": 67.5,
+      "all": 55.5
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 52,
+      "root+type": 45,
+      "key": 67,
+      "all": 45
+     },
+     "weighted": {
+      "root": 61.0,
+      "root+type": 51.5,
+      "key": 77.5,
+      "all": 51.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 59,
+      "root+type": 46,
+      "key": 45,
+      "all": 32
+     },
+     "weighted": {
+      "root": 69.0,
+      "root+type": 54.0,
+      "key": 53.0,
+      "all": 37.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 77.5
+  },
+  {
+   "id": "schumann_liederkreis/op39n12",
+   "labels": 54,
+   "systems": {
+    "acorde": {
+     "counts": {
+      "root": 43,
+      "root+type": 39,
+      "key": 54,
+      "all": 39
+     },
+     "weighted": {
+      "root": 40.25,
+      "root+type": 36.75,
+      "key": 48.25,
+      "all": 36.75
+     }
+    },
+    "baseline": {
+     "counts": {
+      "root": 22,
+      "root+type": 16,
+      "key": 54,
+      "all": 16
+     },
+     "weighted": {
+      "root": 20.5,
+      "root+type": 15.5,
+      "key": 48.25,
+      "all": 15.5
+     }
+    },
+    "music21": {
+     "counts": {
+      "root": 26,
+      "root+type": 12,
+      "key": 34,
+      "all": 7
+     },
+     "weighted": {
+      "root": 25.25,
+      "root+type": 10.5,
+      "key": 29.25,
+      "all": 6.5
+     }
+    }
+   },
+   "errors": {},
+   "weight": 48.25
+  }
+ ]
+}

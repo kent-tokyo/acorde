@@ -187,6 +187,21 @@ pub fn analyze_learned_cadences(score_json: &str) -> Result<String, JsValue> {
         .map_err(|error| js_err(format!("cadence serialization failed: {error}")))
 }
 
+/// Chords, inversions, local keys and Roman numerals from the learned harmony
+/// model, with the same fields as `acorde analyze-harmony`.
+#[wasm_bindgen]
+pub fn analyze_harmony(score_json: &str) -> Result<String, JsValue> {
+    let score = validated_score_from_json(score_json)?;
+    let analysis = acorde_analysis::analyze_harmony(&score);
+    let report = serde_json::json!({
+        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+        "model_id": analysis.model_id,
+        "segments": analysis.segments,
+    });
+    serde_json::to_string(&report)
+        .map_err(|error| js_err(format!("harmony serialization failed: {error}")))
+}
+
 /// Rank all major/minor keys in a score by the Aarden-Essen profile.
 ///
 /// The returned JSON is an array of `KeyEstimate` objects. This opt-in route
