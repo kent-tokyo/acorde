@@ -809,12 +809,12 @@ fn cli_reads_kern_and_pae_and_runs_remaining_analyses() {
         vec!["analyze-harmony", kern],
         vec!["analyze-selection", kern, "--analyses", "learned-cadences"],
     ] {
-        match invoke(&args) {
-            Ok(()) => assert!(cfg!(feature = "learned-models"), "{args:?}"),
-            Err(error) => assert!(
-                !cfg!(feature = "learned-models") && error.contains("learned-models"),
-                "{args:?}: {error}"
-            ),
+        let result = invoke(&args);
+        if cfg!(feature = "learned-models") {
+            assert!(result.is_ok(), "{args:?}: {result:?}");
+        } else {
+            let error = result.unwrap_err();
+            assert!(error.contains("learned-models"), "{args:?}: {error}");
         }
     }
     for args in [

@@ -1784,3 +1784,23 @@ fn mei_as_verovio_writes_it_keeps_percussion_and_text_metronomes() {
         Some(72)
     );
 }
+
+#[test]
+fn unpitched_notes_and_notehead_shapes_survive_mei() {
+    let xml = r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Drums</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>percussion</sign></clef></attributes><note><unpitched><display-step>G</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><type>quarter</type><notehead>x</notehead></note><note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><type>quarter</type></note></measure></part></score-partwise>"#;
+    let score = crate::parse_musicxml(xml).unwrap();
+    let back = parse_mei(&serialize_mei(&score).unwrap()).unwrap();
+    let notes = |score: &Score| {
+        score.parts[0].staves[0].measures[0].voices[0]
+            .iter()
+            .map(|note| {
+                (
+                    note.is_unpitched,
+                    note.note_head.clone(),
+                    note.pitches.clone(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(notes(&back), notes(&score));
+}
