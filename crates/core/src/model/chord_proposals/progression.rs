@@ -77,7 +77,7 @@ fn choices(
         };
         return symbols
             .into_iter()
-            .filter(|symbol| super::super::arrange::preset_chord_supported(symbol, bass_mode))
+            .filter(|symbol| super::super::arrange::proposal_chord_supported(symbol, bass_mode))
             .filter_map(|symbol| {
                 choice(symbol, None, 48, color == ChordColorKind::ChromaticPassing)
             })
@@ -97,7 +97,7 @@ fn choices(
             }
             .to_string();
         }
-        if super::super::arrange::preset_chord_supported(&symbol, bass_mode)
+        if super::super::arrange::proposal_chord_supported(&symbol, bass_mode)
             && let Some(candidate) = choice(
                 symbol,
                 None,

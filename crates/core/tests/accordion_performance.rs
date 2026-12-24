@@ -493,3 +493,58 @@ fn a_small_instrument_is_told_which_keys_it_can_play() {
     let played = arrange_accordion_edition(&transpose(&melody(1), shift), &shifted);
     assert!(played.diagnostics.is_empty(), "{:?}", played.diagnostics);
 }
+
+#[test]
+fn presets_play_sevenths_and_diminished_chords_with_standard_bass_buttons() {
+    let selection = AccordionPresetSelection {
+        chords: vec![
+            PositionedAccordionChord {
+                measure_index: 0,
+                offset_beats: 0.0,
+                chord: chord("C", "minor-seventh"),
+            },
+            PositionedAccordionChord {
+                measure_index: 1,
+                offset_beats: 0.0,
+                chord: chord("B", "diminished"),
+            },
+        ],
+        alternative_chords: None,
+        inversion: None,
+        bass_mode: AccordionBassMode::StandardBass,
+    };
+    let result = acorde_core::model::arrange_presets::arrange_accordion_preset(
+        &melody(2),
+        selection,
+        "alternating-bass",
+    );
+    let messages: Vec<_> = result
+        .diagnostics
+        .iter()
+        .map(|d| (d.code.as_str(), d.message.as_str()))
+        .collect();
+    assert_eq!(
+        messages,
+        [
+            (
+                "standard-bass-voicing",
+                "Cm7 is played with the D# major button"
+            ),
+            (
+                "standard-bass-voicing",
+                "Bdim is played with the B diminished button, which adds the diminished seventh"
+            ),
+        ]
+    );
+    let score = result.score.unwrap();
+    let sounded: std::collections::BTreeSet<u8> = score.parts[0]
+        .staves
+        .iter()
+        .skip(1)
+        .flat_map(|staff| &staff.measures[1].voices[0])
+        .flat_map(|note| &note.pitches)
+        .map(|pitch| (pitch.to_midi() % 12) as u8)
+        .collect();
+    // B bass, F (the diminished fifth) and the diminished button B D G#.
+    assert_eq!(sounded.into_iter().collect::<Vec<_>>(), [2, 5, 8, 11]);
+}

@@ -5,6 +5,9 @@
 - Accordion: right-hand fingering also covers C-system and B-system chromatic button
   keyboards (`right_hand_keyboard`), and an edition that needs a missing bass button lists
   playable `transpositions`.
+- Accordion: presets in standard-bass mode accept diminished, diminished-seventh, minor- and
+  major-seventh chords, play them with the buttons a player has, and report each in
+  `diagnostics` with code `standard-bass-voicing` (#743).
 
 - Accordion: generated standard-bass accompaniment covers 5/4, 6/4, 2/2, 3/2, 3/8, 6/8 and
   12/8, chord changes off the beat and right-hand chords, adds `march`, `tango` and

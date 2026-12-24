@@ -85,9 +85,12 @@ alternation; a short final bar starts on beat 1. Existing `bass-pulse` and
 The existing standard-bass preset selection uses a default model with all twelve
 bass roots and major, minor and dominant-seventh chord buttons. Its seventh
 button sounds an ideal root, third, fifth and minor seventh. This is an explicit
-model, not a description of every accordion. Augmented and diminished triads,
-major/minor sevenths and unsupported melodic bass patterns return a diagnostic;
-a diminished triad is distinct from a diminished-seventh button. Free-bass
+model, not a description of every accordion. Diminished and diminished-seventh chords use
+the diminished button (which sounds the diminished seventh and no fifth), a minor seventh
+uses the major button a minor third up and a major seventh the minor button a major third
+up, each over the root bass. Each such chord is reported in `diagnostics` with code
+`standard-bass-voicing`. Augmented and suspended chords and unsupported melodic bass
+patterns return a diagnostic. Free-bass
 selection retains its separate behavior. See [migration notes](migrations.md)
 for the changed acceptance of previously saved selections.
 

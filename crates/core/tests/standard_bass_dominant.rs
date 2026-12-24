@@ -112,7 +112,12 @@ fn default_standard_preset_and_chord_plan_distinguish_real_button_kinds() {
                 .is_some()
         );
     }
-    for kind in ["augmented", "diminished", "major-seventh", "minor-seventh"] {
+    for kind in ["diminished", "major-seventh", "minor-seventh"] {
+        let result = arrange_accordion_preset(&score, selection(chord("C", kind)), "bass-pulse");
+        assert!(result.score.is_some(), "{kind}");
+        assert_eq!(result.diagnostics[0].code, "standard-bass-voicing");
+    }
+    for kind in ["augmented", "suspended-fourth"] {
         let result = arrange_accordion_preset(&score, selection(chord("C", kind)), "bass-pulse");
         assert!(result.score.is_none());
         assert_eq!(result.diagnostics[0].code, "unsupported-standard-bass");

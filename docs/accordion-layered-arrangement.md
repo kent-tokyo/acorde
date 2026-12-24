@@ -28,8 +28,11 @@ note identity, notation, pickup, repeats and endings.
   pattern does not describe every swing performance.
 - `bass_mode`: `standard-bass` or `free-bass`. The default standard-bass
   model assumes twelve bass roots and major, minor and dominant-seventh chord
-  buttons, with an ideal four-note seventh voicing. It rejects augmented and
-  diminished triads, major/minor sevenths and melodic bass patterns. This is
+  buttons, with an ideal four-note seventh voicing. Diminished, diminished-seventh,
+  minor-seventh and major-seventh chords are played with another button (a diminished,
+  major or minor button over the root bass) and reported in `diagnostics` as
+  `standard-bass-voicing`. It rejects augmented and suspended chords and melodic bass
+  patterns. This is
   not an instrument inventory or fingering proof; real seventh buttons may omit
   the fifth. For explicit button pitches and omission reports, use the
   [profile-based simplified arrangement](standard-bass-simplified-arrangement.md)

@@ -1541,6 +1541,7 @@ mod tests {
     fn shuffle_reports_empty_pool_and_incompatible_standard_bass() {
         let (score, mut selection) = fixture();
         selection.bass_mode = AccordionBassMode::StandardBass;
+        selection.chords[0].chord.kind = "augmented".into();
         let request = AccordionShuffleOptions {
             selection,
             alternative_selections: Vec::new(),
