@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- MuseScore import reads more of what MuseScore itself writes: printed accidentals, tempo
+  wording, formatted text, repeat barlines and endings on every staff (with open-ended
+  `discontinue` endings), rest positions, percussion clefs, one-line percussion staves and
+  cross noteheads, jumps at the end of their bar, and the mordent names of MuseScore 3.5 and
+  earlier.
+- MusicXML export writes plain text on the second and later staves of a part instead of
+  dropping it.
+
 - Accordion: right-hand fingering also covers C-system and B-system chromatic button
   keyboards (`right_hand_keyboard`), and an edition that needs a missing bass button lists
   playable `transpositions`.

@@ -412,7 +412,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     && path.iter().rev().nth(1).map(String::as_str) == Some("Note")
                     && !matches!(
                         value.to_ascii_lowercase().as_str(),
-                        "normal" | "diamond" | "x" | "slash" | "cross" | "triangle"
+                        "normal" | "diamond" | "x" | "slash" | "cross" | "plus" | "triangle"
                     )
                 {
                     let mut diagnostic = Diagnostic::warning(

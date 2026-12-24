@@ -80,6 +80,8 @@ pub(super) struct SpannerState {
     pub(super) volta_endings: String,
     pub(super) open_volta_numbers: Vec<u8>,
     pub(super) open_volta_number: Option<u8>,
+    /// The open volta ends with a hook (MusicXML `stop`, not `discontinue`).
+    pub(super) volta_hooked: bool,
 }
 
 /// Reader state for marks elements.
@@ -108,6 +110,12 @@ pub(super) struct MarksState {
     pub(super) mscx_text_is_score_level: bool,
     pub(super) mscx_text_style: TextStyle,
     pub(super) mscx_text_value: String,
+    /// Character data already read inside an open `<text>` with formatting children.
+    pub(super) rich_text: String,
+    /// Words of a tempo marking written before its note symbol.
+    pub(super) tempo_words: String,
+    /// Written by a MuseScore that named the two mordent symbols the other way round.
+    pub(super) legacy_mordents: bool,
     pub(super) mscx_text_offset_x: Option<f64>,
     pub(super) mscx_text_offset_y: Option<f64>,
     pub(super) mscx_text_position: f64,
@@ -221,6 +229,7 @@ pub(super) struct ChordState {
     pub(super) chord_staff_move: i64,
     pub(super) rest_depth: usize,
     pub(super) rest_hidden: bool,
+    pub(super) rest_offset_y: Option<f64>,
     pub(super) chord_notes_hidden: usize,
     pub(super) in_arpeggio: bool,
     pub(super) chord_tremolo: Option<u8>,
@@ -523,6 +532,7 @@ impl MscxReader {
         let rest_depth = 0usize;
         let note_depth = 0usize;
         let rest_hidden = false;
+        let rest_offset_y = None;
         let note_hidden = false;
         let chord_notes_hidden = 0usize;
         let in_arpeggio = false;
@@ -553,6 +563,9 @@ impl MscxReader {
         let mscx_text_is_score_level = false;
         let mscx_text_style = TextStyle::Generic;
         let mscx_text_value = String::new();
+        let rich_text = String::new();
+        let tempo_words = String::new();
+        let legacy_mordents = false;
         let mscx_text_offset_x: Option<f64> = None;
         let mscx_text_offset_y: Option<f64> = None;
         let mscx_text_position = 0.0;
@@ -627,6 +640,7 @@ impl MscxReader {
         let volta_endings = String::new();
         let open_volta_numbers: Vec<u8> = Vec::new();
         let open_volta_number: Option<u8> = None;
+        let volta_hooked = false;
         // A `<Fermata>` written before the chord or rest it sits over.
         let pending_fermata = false;
         let in_fermata = false;
@@ -725,6 +739,7 @@ impl MscxReader {
                 volta_endings,
                 open_volta_numbers,
                 open_volta_number,
+                volta_hooked,
             },
             marks: MarksState {
                 in_meta_tag,
@@ -750,6 +765,9 @@ impl MscxReader {
                 mscx_text_is_score_level,
                 mscx_text_style,
                 mscx_text_value,
+                rich_text,
+                tempo_words,
+                legacy_mordents,
                 mscx_text_offset_x,
                 mscx_text_offset_y,
                 mscx_text_position,
@@ -843,6 +861,7 @@ impl MscxReader {
                 chord_staff_move,
                 rest_depth,
                 rest_hidden,
+                rest_offset_y,
                 chord_notes_hidden,
                 in_arpeggio,
                 chord_tremolo,

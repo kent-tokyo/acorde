@@ -8,6 +8,24 @@ impl MscxReader {
             return Err(Error::Xml("document too large".into()));
         }
         let name = local_name_str(e.local_name().as_ref());
+        if matches!(
+            name.as_str(),
+            "b" | "i" | "u" | "s" | "sub" | "sup" | "font"
+        ) && (self.marks.in_text_element
+            || self.marks.in_rehearsal
+            || self.signature.in_tempo_elem)
+        {
+            self.marks.rich_text.push_str(&self.text);
+        } else if name == "sym"
+            && self.signature.in_tempo_elem
+            && self.measure.tempo_symbols.is_empty()
+        {
+            let mut words = std::mem::take(&mut self.marks.rich_text);
+            words.push_str(&self.text);
+            self.marks.tempo_words = words;
+        } else if name == "text" {
+            self.marks.rich_text.clear();
+        }
         self.text.clear();
         self.element_depth += 1;
         if name == "Score" && self.ignored_score_depth.is_none() {
@@ -96,7 +114,7 @@ impl MscxReader {
                 self.part.cur_part_staff_ids.push(attr_usize(e, b"id"));
                 self.part.cur_part_default_clefs.push(None);
             }
-            "StaffType" if self.measure.current_staff_id.is_some() => {
+            "StaffType" if self.measure.current_staff_id.is_some() || self.part.in_part => {
                 self.signature.in_staff_type = true;
                 self.signature.staff_type_is_tab = attr_str(e, b"group").as_deref() == Some("tab");
                 self.signature.staff_type_lines = if self.signature.staff_type_is_tab {
@@ -135,6 +153,7 @@ impl MscxReader {
                 self.measure.tempo_qpm = None;
                 self.measure.tempo_symbols.clear();
                 self.measure.tempo_tail.clear();
+                self.marks.tempo_words.clear();
             }
             "RehearsalMark" if self.measure.in_measure => {
                 self.marks.in_rehearsal = true;
@@ -321,6 +340,7 @@ impl MscxReader {
                 self.chord.in_rest_elem = true;
                 self.chord.rest_depth = self.element_depth;
                 self.chord.rest_hidden = false;
+                self.chord.rest_offset_y = None;
                 self.chord.chord_duration = None;
                 self.chord.chord_dots = 0;
                 self.chord.chord_voice = if self.measure.in_measure_voice_wrapper {
@@ -529,6 +549,7 @@ impl MscxReader {
             }
             "Volta" if self.spanner.in_volta_spanner => {
                 self.spanner.volta_has_body = true;
+                self.spanner.volta_hooked = false;
             }
             // Feature L: Slur Spanner at Chord level
             "Spanner" if self.chord.in_chord && !self.note.in_note_elem => {
@@ -566,7 +587,7 @@ impl MscxReader {
     }
 
     /// Beats from the start of the bar to the voice cursor.
-    fn voice_position_beats(&self) -> f64 {
+    pub(super) fn voice_position_beats(&self) -> f64 {
         self.measure.cur_voices[self.measure.measure_voice_index.min(3)]
             .iter()
             .filter(|note| !note.is_grace)

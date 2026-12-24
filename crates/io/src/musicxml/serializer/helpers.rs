@@ -1226,8 +1226,9 @@ pub(super) fn write_extra_staff_measure_text(
         if !duplicate
             && matches!(
                 styled.style,
-                TextStyle::Expression | TextStyle::RehearsalMark
+                TextStyle::Expression | TextStyle::RehearsalMark | TextStyle::Generic
             )
+            && styled.metronome.is_none()
         {
             write_staff_text_direction(xml, styled.style, &styled.text, Some(styled), staff);
         }

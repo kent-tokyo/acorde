@@ -1,4 +1,5 @@
 use super::super::{Error, MAX_INPUT_BYTES};
+use super::assemble::{clef_middle_step, diatonic_step};
 use acorde_core::{
     AccidentalDisplay, Articulation, BeamState, Clef, Duration, Note, NoteHead, Pitch, Score,
     Staff, Step,
@@ -938,6 +939,7 @@ fn write_staff(
         )
         .map_err(fmt_error)?;
     }
+    let mut clef_in_effect = staff.clef.clone();
     for (measure_index, measure) in staff.measures.iter().enumerate() {
         // A short opening measure numbered 0 is an authored pickup. Other zeroes
         // can come from unnumbered Measure::empty values and remain sequential.
@@ -1040,9 +1042,14 @@ fn write_staff(
                 .map(|pass| format!("{pass}."))
                 .collect::<Vec<_>>()
                 .join(" ");
+            let hook = if staff.measures.get(end).is_some_and(|m| m.volta_discontinue) {
+                ""
+            } else {
+                "<endHookType>1</endHookType>"
+            };
             write!(
                 xml,
-                "<Spanner type=\"Volta\"><Volta><endHookType>1</endHookType><beginText>{text}</beginText><endings>{endings}</endings></Volta>{next}</Spanner>"
+                "<Spanner type=\"Volta\"><Volta>{hook}<beginText>{text}</beginText><endings>{endings}</endings></Volta>{next}</Spanner>"
             )
             .map_err(fmt_error)?;
         }
@@ -1089,6 +1096,7 @@ fn write_staff(
             .map_err(fmt_error)?;
         }
         if let Some(clef) = &measure.clef {
+            clef_in_effect = clef.clone();
             write!(
                 xml,
                 "<Clef><concertClefType>{}</concertClefType></Clef>",
@@ -1295,7 +1303,7 @@ fn write_staff(
                         note,
                         melisma,
                         marks,
-                        staff_in_part,
+                        (staff_in_part, clef_middle_step(&clef_in_effect)),
                         (
                             staff.transpose_semitones,
                             if note.is_unpitched {
@@ -1686,7 +1694,7 @@ fn write_note(
     note: &Note,
     melisma: Option<acorde_core::MeasureLength>,
     marks: Option<&SpanMarks>,
-    staff_in_part: usize,
+    (staff_in_part, middle_step): (usize, i16),
     (transpose, percussion_key): (i8, Option<u8>),
     tie_context: (
         (usize, usize, usize, f64),
@@ -1714,7 +1722,8 @@ fn write_note(
     if note.is_rest {
         write!(
             xml,
-            "<Rest>{visible}<durationType>{}</durationType>{}</Rest>",
+            "<Rest>{visible}{}<durationType>{}</durationType>{}</Rest>",
+            rest_offset(note, middle_step),
             duration_name(&note.duration),
             dots(note.dot_count)
         )
@@ -2230,9 +2239,9 @@ fn note_head_name(note_head: &NoteHead) -> &'static str {
     match note_head {
         NoteHead::Normal => "normal",
         NoteHead::Diamond => "diamond",
-        NoteHead::X => "x",
+        NoteHead::X => "cross",
         NoteHead::Slash => "slash",
-        NoteHead::Cross => "cross",
+        NoteHead::Cross => "plus",
         NoteHead::Triangle => "triangle",
         _ => "normal",
     }
@@ -2303,6 +2312,19 @@ fn mscx_navigation(mark: &str) -> String {
 
 fn fmt_error(_: std::fmt::Error) -> Error {
     Error::Xml("MSCX serialization formatting failed".to_string())
+}
+
+/// MuseScore moves a rest from the middle line by an offset in staff spaces, downward
+/// positive; a staff step is half a space.
+fn rest_offset(note: &Note, middle_step: i16) -> String {
+    let Some(display) = &note.rest_display else {
+        return String::new();
+    };
+    let steps = diatonic_step(display) - middle_step;
+    if steps == 0 {
+        return String::new();
+    }
+    format!("<offset x=\"0\" y=\"{}\"/>", -f64::from(steps) / 2.0)
 }
 
 #[cfg(test)]
