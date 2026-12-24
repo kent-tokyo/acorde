@@ -247,7 +247,9 @@ jobs:
           # over PR #781). Reading more of MuseScore's MSCX and Verovio's MEI
           # with quick-xml 0.42 (PR #782) adds about 50 KB of reader code:
           # 12,498,212 against main's 12,448,480 before #783.
-          test "$size" -le 12560000
+          # The accordion solo (melody handover, harmony notes, inversions; PR
+          # #784) on top of PR #782 measures 12,560,069.
+          test "$size" -le 12620000
 
       - name: Check WASM artifact budget
         shell: bash

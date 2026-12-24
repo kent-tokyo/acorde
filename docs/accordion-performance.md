@@ -112,6 +112,12 @@ chords are read from all the notes (`chord_source` is `sounding`): major, minor,
 seventh and diminished, at most one a beat. On 20 Bach chorales with published analyses the
 root agreed at 68% of chords, so a performer should check them.
 
+For a solo, a bar in which the melody staff only rests takes the highest line another
+staff plays there (listed in `melody_handoffs`), up to `right_hand_harmony` notes that
+other parts strike together with a melody note are added within an octave under it (2 by
+default for several staves, 0 turns it off; short and tied notes stay single), and a chord
+read with its third, fifth or seventh lowest keeps that bass.
+
 `right_hand_range` (`{"lowest": 53, "highest": 93}`, MIDI numbers) moves notes outside the
 keyboard by octaves and lists the bars in `octave_moves`. A reduced score is kept within 48
 to 96 without it.

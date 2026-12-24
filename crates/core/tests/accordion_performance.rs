@@ -247,6 +247,7 @@ fn one_call_edition_marks_both_hands() {
         right_hand_keyboard: Default::default(),
         melody: None,
         right_hand_range: None,
+        right_hand_harmony: None,
     };
     let source = melody(8);
     let result = arrange_accordion_edition(&source, &options);
@@ -298,6 +299,7 @@ fn edition(root: &str, kind: &str, bass: Option<&str>) -> AccordionEditionResult
             right_hand_keyboard: Default::default(),
             melody: None,
             right_hand_range: None,
+            right_hand_harmony: None,
         },
     )
 }
@@ -575,6 +577,7 @@ fn unchorded(score: &Score) -> AccordionEditionResult {
             right_hand_keyboard: Default::default(),
             melody: None,
             right_hand_range: None,
+            right_hand_harmony: None,
         },
     )
 }
@@ -653,6 +656,7 @@ fn options_without_chords() -> AccordionEditionOptions {
         right_hand_keyboard: Default::default(),
         melody: None,
         right_hand_range: None,
+        right_hand_harmony: None,
     }
 }
 
@@ -714,4 +718,61 @@ fn melody_outside_the_keyboard_moves_by_octaves_and_is_reported() {
     });
     let failed = arrange_accordion_edition(&melody(2), &options);
     assert_eq!(failed.diagnostics[0].code, "invalid-right-hand-range");
+}
+
+/// Three one-staff parts, two bars: a tune that rests in the second bar, a middle line and
+/// a bass that plays the third of the first chord.
+fn trio() -> Score {
+    let mut score = melody(2);
+    let line = |pitches: [(Step, i8); 2]| {
+        let mut part = melody(2).parts.remove(0);
+        for (measure, (step, octave)) in part.staves[0].measures.iter_mut().zip(pitches) {
+            measure.voices[0] = vec![Note::new(Pitch::new(step, octave), Duration::Whole)];
+        }
+        part
+    };
+    score.parts[0].staves[0].measures[1].voices[0] = vec![Note::rest(Duration::Whole)];
+    score.parts.push(line([(Step::G, 4), (Step::A, 4)]));
+    score.parts.push(line([(Step::C, 3), (Step::F, 3)]));
+    score.parts.push(line([(Step::E, 2), (Step::C, 3)]));
+    score
+}
+
+fn right_hand(score: &Score, measure: usize) -> Vec<i16> {
+    score.parts[0].staves[0].measures[measure].voices[0][0]
+        .pitches
+        .iter()
+        .map(Pitch::to_midi)
+        .collect()
+}
+
+#[test]
+fn a_solo_takes_over_the_melody_and_keeps_harmony_and_bass() {
+    let result = arrange_accordion_edition(&trio(), &options_without_chords());
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    assert_eq!(
+        result.melody_handoffs,
+        [AccordionMelodyHandoff {
+            measure_index: 1,
+            part: 1,
+            staff: 0
+        }]
+    );
+    let output = result.score.unwrap();
+    // E5 with the G4 struck with it below; the C3 is more than an octave down.
+    assert_eq!(right_hand(&output, 0), [67, 76]);
+    assert_eq!(right_hand(&output, 1), [69]);
+    let first = output.parts[0].staves[1].measures[0].voices[0]
+        .iter()
+        .find_map(|n| n.chord_symbol.as_ref())
+        .unwrap();
+    assert_eq!(
+        (first.root.as_str(), first.bass.as_deref()),
+        ("C", Some("E"))
+    );
+
+    let mut options = options_without_chords();
+    options.right_hand_harmony = Some(0);
+    let single = arrange_accordion_edition(&trio(), &options).score.unwrap();
+    assert_eq!(right_hand(&single, 0), [76]);
 }

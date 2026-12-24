@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Accordion solo from several instruments: the melody passes to another part while its own
+  rests, the right hand adds harmony notes within an octave (`right_hand_harmony`), and
+  inversions keep their bass. Irregular bar lengths no longer make these scores fail.
+
 - MuseScore import reads more of what MuseScore itself writes: printed accidentals, tempo
   wording, formatted text, repeat barlines and endings on every staff (with open-ended
   `discontinue` endings), rest positions, percussion clefs, one-line percussion staves and

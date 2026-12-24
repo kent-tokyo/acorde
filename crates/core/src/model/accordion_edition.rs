@@ -6,7 +6,7 @@ use super::{
     accordion_bellows::{
         BellowsProposal, BellowsProposalOptions, apply_bellows_proposal, propose_bellows_marks,
     },
-    accordion_reduction::{fit_range, melody_staff, sounding_chords},
+    accordion_reduction::{fit_range, hand_over, melody_staff, sounding_chords, thicken},
     accordion_register::{AccordionRegisterName, accordion_register},
     accordion_right_hand::{fill_right_hand_chords, write_right_hand_fingering},
     accordion_stradella::{
@@ -68,6 +68,18 @@ pub struct AccordionEditionOptions {
     /// melody is kept within MIDI 48 to 96.
     #[serde(default)]
     pub right_hand_range: Option<AccordionKeyRange>,
+    /// The most notes to add under a melody note from what the other parts strike with it.
+    /// When absent, 2 for a score of several parts or staves and 0 otherwise.
+    #[serde(default)]
+    pub right_hand_harmony: Option<u8>,
+}
+
+/// A bar whose melody was taken from another staff because the melody staff rests.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AccordionMelodyHandoff {
+    pub measure_index: usize,
+    pub part: usize,
+    pub staff: usize,
 }
 
 /// A span of keys as MIDI note numbers, both ends included.
@@ -154,6 +166,9 @@ pub struct AccordionEditionResult {
     /// Bars whose melody was moved by octaves to fit the keyboard.
     #[serde(default)]
     pub octave_moves: Vec<AccordionOctaveMove>,
+    /// Bars in which another staff plays the melody.
+    #[serde(default)]
+    pub melody_handoffs: Vec<AccordionMelodyHandoff>,
     pub requires_performer_review: bool,
 }
 
@@ -169,6 +184,7 @@ fn failed(diagnostics: Vec<GuidedArrangeDiagnostic>) -> AccordionEditionResult {
         diagnostics,
         transpositions: vec![],
         octave_moves: vec![],
+        melody_handoffs: vec![],
         requires_performer_review: true,
     }
 }
@@ -464,13 +480,24 @@ fn arrange(
             .iter()
             .any(|m| m.voices.iter().skip(1).any(|voice| !voice.is_empty()));
     let reduced = several_lines || options.melody.is_some();
+    let several_staves = score.parts.iter().map(|p| p.staves.len()).sum::<usize>() > 1;
+    let mut melody_handoffs = Vec::new();
     let reduction;
     let line = if reduced {
         let from = options.melody.unwrap_or_default();
-        reduction = match melody_staff(score, from.part, from.staff) {
+        let mut melody = match melody_staff(score, from.part, from.staff) {
             Ok(melody) => melody,
             Err(error) => return issue("unknown-melody-staff", error),
         };
+        melody_handoffs = hand_over(&mut melody, score, from.part, from.staff)
+            .into_iter()
+            .map(|(measure_index, part, staff)| AccordionMelodyHandoff {
+                measure_index,
+                part,
+                staff,
+            })
+            .collect();
+        reduction = melody;
         &reduction
     } else {
         score
@@ -501,6 +528,17 @@ fn arrange(
             .collect();
         line = &fitted;
     }
+    let harmony = options
+        .right_hand_harmony
+        .unwrap_or(if several_staves { 2 } else { 0 });
+    let thickened;
+    if reduced && harmony > 0 {
+        let mut melody = line.clone();
+        let lowest = range.map_or(48, |range| range.lowest);
+        thicken(&mut melody, score, harmony.min(4), lowest);
+        thickened = melody;
+        line = &thickened;
+    }
     let mut selection = options.selection.clone();
     let mut chord_source = AccordionChordSource::Given;
     if selection.chords.is_empty() {
@@ -510,6 +548,14 @@ fn arrange(
         };
         selection.chords = chords;
         chord_source = source;
+        // Sounding chords are timed on the whole score; the melody staff may be shorter.
+        if chord_source == AccordionChordSource::Sounding {
+            let bars = line.parts[0].staves[0].measures.len();
+            selection.chords.retain(|c| {
+                c.measure_index < bars
+                    && c.offset_beats < line.playback_measure_beats(c.measure_index) - 1e-9
+            });
+        }
     }
     let accompaniment = arrange_profiled_from(
         line,
@@ -610,6 +656,7 @@ fn arrange(
         diagnostics: vec![],
         transpositions: vec![],
         octave_moves,
+        melody_handoffs,
         requires_performer_review: true,
     }
 }

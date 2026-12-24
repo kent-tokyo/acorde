@@ -2,9 +2,10 @@
 //! the chords that all of its notes sound.
 use super::{
     arrange::PositionedAccordionChord,
+    duration::Duration,
     notation::{Clef, KeySignature},
     pitch::Pitch,
-    score::{Score, Staff, transpose_checked},
+    score::{Note, Score, Staff, transpose_checked},
 };
 
 /// Chord kinds looked for, with their intervals above the root.
@@ -72,6 +73,158 @@ struct Sound {
     end: f64,
     pitch: Pitch,
     midi: i32,
+}
+
+fn concert(pitch: &Pitch, transposition: i8, flats: bool) -> Pitch {
+    if transposition == 0 {
+        return pitch.clone();
+    }
+    let midi = (pitch.to_midi() + i16::from(transposition)).clamp(0, 127);
+    Pitch::from_midi(midi as u8, flats)
+}
+
+/// Fill each bar in which the melody staff only rests with the highest line another staff
+/// plays there. Returns the bars filled and the staff each came from.
+pub(super) fn hand_over(
+    melody: &mut Score,
+    score: &Score,
+    part: usize,
+    staff: usize,
+) -> Vec<(usize, usize, usize)> {
+    let flats = score.settings.key_signature.fifths < 0;
+    let Some(line) = melody.parts.first_mut().and_then(|p| p.staves.first_mut()) else {
+        return vec![];
+    };
+    let mut handed = Vec::new();
+    for (index, bar) in line.measures.iter_mut().enumerate() {
+        if bar.voices[0].iter().any(|note| !note.is_rest) {
+            continue;
+        }
+        // The shorter of the score's bar and the rests written here: a pickup may hold a
+        // whole rest, and another staff may be written longer than this one.
+        let rested: f64 = bar.voices[0].iter().map(Note::beats).sum();
+        let mut length = score.playback_measure_beats(index);
+        if rested > 0.0 {
+            length = length.min(rested);
+        }
+        let donor = score
+            .parts
+            .iter()
+            .enumerate()
+            .flat_map(|(p, other)| {
+                other
+                    .staves
+                    .iter()
+                    .enumerate()
+                    .map(move |(s, st)| (p, s, other.midi_channel, st))
+            })
+            .filter(|&(p, s, channel, st)| (p, s) != (part, staff) && !is_percussion(st, channel))
+            .filter_map(|(p, s, _, st)| {
+                let voice = &st.measures.get(index)?.voices[0];
+                let filled: f64 = voice
+                    .iter()
+                    .filter(|n| !n.is_grace && !n.is_cue)
+                    .map(Note::beats)
+                    .sum();
+                let tops: Vec<f64> = voice
+                    .iter()
+                    .filter(|n| !n.is_rest && !n.is_cue)
+                    .filter_map(|n| n.pitches.iter().map(Pitch::to_midi).max())
+                    .map(|midi| f64::from(midi) + f64::from(st.transpose_semitones))
+                    .collect();
+                if tops.is_empty() || filled > length + 1e-6 {
+                    return None;
+                }
+                let height = tops.iter().sum::<f64>() / tops.len() as f64;
+                Some((height, p, s, voice, st.transpose_semitones))
+            })
+            .max_by(|a, b| {
+                a.0.total_cmp(&b.0)
+                    .then_with(|| (b.1, b.2).cmp(&(a.1, a.2)))
+            });
+        let Some((_, p, s, voice, transposition)) = donor else {
+            continue;
+        };
+        bar.voices[0] = voice.clone();
+        for note in &mut bar.voices[0] {
+            for pitch in &mut note.pitches {
+                *pitch = concert(pitch, transposition, flats);
+            }
+        }
+        // Another staff may hold less than the bar: rest for what remains.
+        let mut left = length - bar.voices[0].iter().map(Note::beats).sum::<f64>();
+        for value in [4.0, 2.0, 1.0, 0.5, 0.25, 0.125, 0.0625] {
+            while left > value - 1e-9 {
+                bar.voices[0].push(Note::rest(Duration::whole_filling_beats(value)));
+                left -= value;
+            }
+        }
+        bar.multi_rest_count = None;
+        handed.push((index, p, s));
+    }
+    handed
+}
+
+/// Add under each melody note up to `most` notes that other lines strike with it, within an
+/// octave of its top note and not below `lowest`. Short and tied notes stay single.
+pub(super) fn thicken(melody: &mut Score, score: &Score, most: u8, lowest: u8) {
+    let flats = score.settings.key_signature.fifths < 0;
+    let mut bar_starts = Vec::new();
+    let mut at = 0.0;
+    let Some(line) = melody.parts.first_mut().and_then(|p| p.staves.first_mut()) else {
+        return;
+    };
+    for measure in 0..line.measures.len().min(MAX_MEASURES) {
+        bar_starts.push(at);
+        at += score.playback_measure_beats(measure);
+    }
+    let mut all = sounds(score, &bar_starts);
+    all.sort_by(|a, b| a.start.total_cmp(&b.start));
+    for (measure, &bar_start) in line.measures.iter_mut().zip(&bar_starts) {
+        let mut at = bar_start;
+        for note in &mut measure.voices[0] {
+            if note.is_grace || note.is_cue {
+                continue;
+            }
+            let beats = note.beats();
+            let onset = at;
+            at += beats;
+            if note.is_rest || note.tie_start || note.tie_end || beats < 0.5 - 1e-9 {
+                continue;
+            }
+            let midis = note.pitches.iter().map(|p| i32::from(p.to_midi()));
+            let (Some(top), Some(bottom)) = (midis.clone().max(), midis.min()) else {
+                continue;
+            };
+            let first = all.partition_point(|s| s.start < onset - 1e-6);
+            let mut under: Vec<&Sound> = all[first..]
+                .iter()
+                .take_while(|s| s.start < onset + 1e-6)
+                .filter(|s| s.midi < bottom && s.midi >= top - 12 && s.midi >= i32::from(lowest))
+                .collect();
+            under.sort_by_key(|s| -s.midi);
+            let mut classes: Vec<i32> = note
+                .pitches
+                .iter()
+                .map(|p| i32::from(p.to_midi()) % 12)
+                .collect();
+            let mut added = 0;
+            for sound in under {
+                if added == most {
+                    break;
+                }
+                if classes.contains(&(sound.midi % 12)) {
+                    continue;
+                }
+                classes.push(sound.midi % 12);
+                let transposition = (sound.midi - i32::from(sound.pitch.to_midi())) as i8;
+                note.pitches
+                    .push(concert(&sound.pitch, transposition, flats));
+                added += 1;
+            }
+            note.pitches.sort_by_key(Pitch::to_midi);
+        }
+    }
 }
 
 /// Every pitched note of the score, timed in quarter notes from its start.
@@ -260,7 +413,7 @@ pub(super) fn sounding_chords(score: &Score) -> Vec<PositionedAccordionChord> {
     all.sort_by(|a, b| a.start.total_cmp(&b.start));
     let mut beats = Vec::new();
     // For each beat, what sounds in it and the key, to spell its root.
-    let mut heard: Vec<(Vec<&Sound>, KeySignature)> = Vec::new();
+    let mut heard: Vec<(Vec<&Sound>, KeySignature, f64)> = Vec::new();
     let mut key = score.settings.key_signature.clone();
     // Notes that have started and may still sound.
     let mut sounding: Vec<&Sound> = Vec::new();
@@ -297,21 +450,32 @@ pub(super) fn sounding_chords(score: &Score) -> Vec<PositionedAccordionChord> {
                     scores: chord_scores(&sounding, from, to),
                     change_cost: cost * length,
                 });
-                heard.push((sounding.clone(), key.clone()));
+                heard.push((sounding.clone(), key.clone(), from));
             }
             offset += step;
         }
     }
     let mut chords = Vec::new();
     let mut previous = None;
-    for ((beat, choice), (window, key)) in beats.iter().zip(progression(&beats)).zip(&heard) {
+    for ((beat, choice), (window, key, from)) in beats.iter().zip(progression(&beats)).zip(&heard) {
         if previous == Some(choice) {
             continue;
         }
         previous = Some(choice);
+        let root = (choice / KINDS.len()) as u8;
+        let (kind, intervals) = KINDS[choice % KINDS.len()];
+        // An inversion keeps its bass: the lowest note sounding as the chord starts.
+        let bass = window
+            .iter()
+            .filter(|s| s.start <= *from + 1e-6)
+            .min_by_key(|s| s.midi)
+            .map(|s| s.midi.rem_euclid(12) as u8)
+            .filter(|&pc| pc != root && intervals.iter().any(|i| (root + i) % 12 == pc))
+            .map(|pc| root_name(pc, window, key));
         let chord = super::notation::ChordSymbol {
-            root: root_name((choice / KINDS.len()) as u8, window, key),
-            kind: KINDS[choice % KINDS.len()].0.into(),
+            root: root_name(root, window, key),
+            kind: kind.into(),
+            bass,
             ..Default::default()
         };
         chords.push(PositionedAccordionChord {
