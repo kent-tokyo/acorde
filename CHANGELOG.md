@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Accordion solo from several instruments: the melody passes to another part while its own
+  rests, the right hand adds harmony notes within an octave (`right_hand_harmony`), and
+  inversions keep their bass. Irregular bar lengths no longer make these scores fail.
+
 - Accordion edition: piano, song and ensemble scores are arranged: the melody staff is kept
   (`melody` selects it) and chords are read from all the notes. `right_hand_range` fits the
   melody to the keyboard and reports the bars moved.

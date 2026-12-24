@@ -227,10 +227,10 @@ pub(super) fn meter_template(
             None,
         ));
     }
-    if !super::validate::validate(score).is_valid() {
+    if let Some(error) = super::validate::validate(score).errors.first() {
         return Err((
             "invalid-source".into(),
-            "source validation failed".into(),
+            format!("source validation failed: {error:?}"),
             None,
         ));
     }
@@ -281,6 +281,19 @@ pub(super) fn meter_template(
             )
         })?;
         let nominal: u32 = slots.iter().map(|s| s.length).sum();
+        // A bar written longer than its meter repeats the pattern until it is full.
+        let mut covered = nominal;
+        let mut slots = slots;
+        while covered < ticks && nominal > 0 {
+            let Some(again) = bar_slots(pattern, meter, &mut basses) else {
+                break;
+            };
+            slots.extend(again.into_iter().map(|mut slot| {
+                slot.start += covered;
+                slot
+            }));
+            covered += nominal;
+        }
         // A short first bar is a pickup: it takes the end of a full bar.
         let skipped = if index == 0 {
             nominal.saturating_sub(ticks)
