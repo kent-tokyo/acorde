@@ -28,6 +28,7 @@ fn serialize_musicxml_inner(
     score: &Score,
     auto_beam_unmarked_voices: bool,
 ) -> Result<String, Error> {
+    let spanner_index = SpannerIndex::new(score);
     for part in &score.parts {
         if part.staff_groups.iter().any(|group| {
             group.first_staff > group.last_staff || group.last_staff >= part.staves.len()
@@ -1023,6 +1024,7 @@ fn serialize_musicxml_inner(
                         NoteExportOptions {
                             measure_ticks,
                             auto_beam_unmarked_voices,
+                            spanner_index: &spanner_index,
                         },
                         score,
                         &NoteAddr {
@@ -1131,6 +1133,7 @@ fn serialize_musicxml_inner(
                             NoteExportOptions {
                                 measure_ticks,
                                 auto_beam_unmarked_voices,
+                                spanner_index: &spanner_index,
                             },
                             score,
                             &NoteAddr {

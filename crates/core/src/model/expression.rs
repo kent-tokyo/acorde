@@ -153,20 +153,22 @@ pub fn realize_pitch_expressions(score: &Score, events: &[PlaybackEvent]) -> Vec
 
     // Attack groups of each voice in time order, for slide and glissando targets.
     let mut voices: BTreeMap<VoiceKey, Vec<(u64, NoteAddr, Vec<usize>)>> = BTreeMap::new();
+    // Where each attack group sits in its voice; an address belongs to one voice.
+    let mut group_at: BTreeMap<(u64, AddrKey), usize> = BTreeMap::new();
     for (index, event) in events.iter().enumerate() {
         let Some(source) = event.source.as_ref().filter(|_| !event.is_metronome) else {
             continue;
         };
         let groups = voices.entry(voice_key(source)).or_default();
         let at = event.time_secs.to_bits();
-        if let Some(group) = groups
-            .iter_mut()
-            .rev()
-            .find(|(time, address, _)| *time == at && address == source)
-        {
-            group.2.push(index);
-        } else {
-            groups.push((at, source.clone(), vec![index]));
+        match group_at.entry((at, addr_key(source))) {
+            std::collections::btree_map::Entry::Occupied(slot) => {
+                groups[*slot.get()].2.push(index);
+            }
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(groups.len());
+                groups.push((at, source.clone(), vec![index]));
+            }
         }
     }
     for groups in voices.values_mut() {
