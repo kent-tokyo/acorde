@@ -9016,6 +9016,7 @@ fn a_clef_only_attributes_block_restates_no_key_or_meter() {
     assert_eq!(written.matches("<time").count(), 1);
 }
 
+#[cfg(feature = "mscz")]
 #[test]
 fn mscx_keeps_a_dynamic_that_stands_on_a_rest() {
     let score = parse_musicxml(CLEF_ONLY_BAR).unwrap();
