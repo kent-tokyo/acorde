@@ -389,13 +389,17 @@ impl AcordeMcp {
                     ),
                 }))
             }
+            #[cfg(feature = "learned-models")]
             "harmony" => Ok(crate::harmony_report(&score)),
             "cadences" => Ok(json!({
                 "phrase_cadences": acorde_analysis::analyze_phrase_cadences(&score),
             })),
+            #[cfg(feature = "learned-models")]
             "learned_cadences" => Ok(json!({
                 "learned_cadences": acorde_analysis::analyze_learned_cadences(&score),
             })),
+            #[cfg(not(feature = "learned-models"))]
+            "harmony" | "learned_cadences" => Err(crate::NO_LEARNED_MODELS.to_string()),
             "local_keys" => Ok(json!({
                 "local_keys": acorde_analysis::estimate_local_key_regions(&score),
             })),

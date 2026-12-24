@@ -29,6 +29,8 @@ pub(crate) const FEATURE_COUNT: usize = 12 * 13 + 30;
 
 /// One candidate arrival and its features.
 #[derive(Debug, Clone)]
+// The learned detector alone reads the key and the evidence.
+#[cfg_attr(not(feature = "learned-models"), allow(dead_code))]
 pub(crate) struct CadenceCandidate {
     pub measure: usize,
     pub beat: f64,

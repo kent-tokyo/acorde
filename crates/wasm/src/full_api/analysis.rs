@@ -172,6 +172,7 @@ pub fn chordify_score(score_json: &str) -> Result<String, JsValue> {
         .map_err(|error| js_err(format!("score serialization failed: {error}")))
 }
 
+#[cfg(feature = "learned-models")]
 /// Authentic and half cadence arrivals from the learned DCML detector, with
 /// the same fields as `acorde analyze-cadences --method learned`.
 #[wasm_bindgen]
@@ -187,6 +188,7 @@ pub fn analyze_learned_cadences(score_json: &str) -> Result<String, JsValue> {
         .map_err(|error| js_err(format!("cadence serialization failed: {error}")))
 }
 
+#[cfg(feature = "learned-models")]
 /// Chords, inversions, local keys and Roman numerals from the learned harmony
 /// model, with the same fields as `acorde analyze-harmony`.
 #[wasm_bindgen]

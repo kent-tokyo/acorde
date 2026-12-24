@@ -13,11 +13,19 @@ readme = "README.md"
 keywords = ["music", "analysis", "chords", "notation"]
 categories = ["multimedia::audio"]
 
+[features]
+# The learned harmony and cadence models. Off by default: they were trained on data licensed
+# CC BY-NC-SA 4.0 (see MODELS.md), unlike the rest of the crate.
+learned-models = []
+
 [dependencies]
 acorde-core = { path = "../core", version = "3.5.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [lints]
 workspace = true

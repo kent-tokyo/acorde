@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The learned harmony and cadence models are now optional** (`learned-models` feature of
+  `acorde-analysis`, `acorde-cli`, `acorde-wasm` and the Python crate, off by default):
+  `analyze_harmony` and `analyze_learned_cadences` are not in default builds, released binaries
+  or packages. The models were trained on CC BY-NC-SA 4.0 data, which is not MIT/Apache
+  ([MODELS.md](crates/analysis/MODELS.md)). Versions 3.3.0 to 3.5.0 included them without
+  saying so.
+
+### Fixed
+
+- MusicXML import keeps a key and time signature only where one is written; an `<attributes>`
+  with only a clef no longer makes export print them again.
+- MSCX keeps a sound-only tempo silent and a dynamic that stands on a rest.
+- MEI export writes percussion notes and notehead shapes, so they read back unpitched.
+- The round-trip comparison script also counts added elements and reports precision and F1.
+
 ## 3.5.0 - 2026-12-24
 
 - Harmony analysis: `analyze_harmony` (CLI `analyze-harmony`, MCP kind `harmony`, WASM and

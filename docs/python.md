@@ -79,14 +79,17 @@ score = acorde.load("chorale.musicxml")
 score.analyze()                                  # chord labels, intervals, key candidates
 score.estimate_keys()[0]                         # best key by the Aarden-Essen profile
 score.analyze_roman_numerals(key="g minor")      # or local_radius=2 for per-measure keys
-score.analyze_cadences()                         # learned authentic/half cadence detector
-score.analyze_harmony()                          # chords, local keys and Roman numerals
 score.analyze_melody()                           # range, intervals and contour per part
 score.chordify()                                 # one chord stream, as a new Score
 
 acorde.realize_roman_numeral("V65/V", "C major")["pitches"]   # ['F#5', 'A5', 'C6', 'D6']
 acorde.scale_pitches("harmonic minor", "A4")
 ```
+
+`analyze_cadences()` (learned cadence detector) and `analyze_harmony()` (chords, local keys and
+Roman numerals) use models trained on CC BY-NC-SA 4.0 data
+([licence](../crates/analysis/MODELS.md)). The released wheels do not include them and raise
+`RuntimeError`; build from source with `maturin develop --features learned-models`.
 
 Analysis needs a structurally valid score; `score.validate()` returns the errors and warnings.
 

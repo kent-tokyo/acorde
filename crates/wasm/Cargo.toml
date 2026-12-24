@@ -23,6 +23,8 @@ default = ["full"]
 # The default preserves the existing browser API. Opt into the smaller viewer with
 # `--no-default-features --features viewer`.
 full = ["musicxml", "midi", "gp", "mei", "soundfont", "unstable-arrangement"]
+# Learned harmony and cadence analysis; see crates/analysis/MODELS.md for the models' licence.
+learned-models = ["acorde-analysis/learned-models"]
 # Experimental arrangement bindings. No SemVer promise: minor releases may change them.
 unstable-arrangement = ["acorde-core/unstable-arrangement"]
 viewer = ["unstable-arrangement"]

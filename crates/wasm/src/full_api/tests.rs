@@ -22,7 +22,7 @@ fn native_web_voice_leading_quartets_match_analysis_and_cli_shape() {
 }
 
 #[test]
-#[cfg(feature = "musicxml")]
+#[cfg(all(feature = "musicxml", feature = "learned-models"))]
 fn selection_chordify_and_learned_cadences_match_native() {
     let score_json = parse_musicxml(include_str!(
         "../../../../tests/fixtures/voice_leading_crossbar.musicxml"

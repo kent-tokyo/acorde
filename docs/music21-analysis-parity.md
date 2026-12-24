@@ -158,7 +158,8 @@ Clara Schumann's lieder, Couperin's *Pièces de clavecin* and Rachmaninoff's
 piano pieces (71 movements, 512 labels). They were chosen by corpus, on
 aggregate label counts only, before any v3 change.
 
-`analyze-cadences --method learned` (`analyze_learned_cadences`) scores
+`analyze-cadences --method learned` (`analyze_learned_cadences`, in builds with the
+[`learned-models` feature](../crates/analysis/MODELS.md)) scores
 every sounding slice with gradient-boosted trees over 186 features: the
 bass, top voice, previous and next bass in the local key (`regions`),
 pitch-class content of the arrival and the two quarters before it, metre,

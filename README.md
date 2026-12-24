@@ -163,4 +163,7 @@ the size-oriented build can be slower for some operations.
 
 ## License
 
+The two optional learned models of `acorde-analysis` are not covered by the licence below;
+see [crates/analysis/MODELS.md](crates/analysis/MODELS.md).
+
 MIT OR Apache-2.0, at your option.

@@ -19,6 +19,10 @@ publish = false
 name = "_acorde"
 crate-type = ["cdylib"]
 
+[features]
+# Learned harmony and cadence analysis; see crates/analysis/MODELS.md for the models' licence.
+learned-models = ["acorde-analysis/learned-models"]
+
 [dependencies]
 acorde-core = { path = "../core", version = "3.5.0" }
 acorde-io = { path = "../io", version = "3.5.0", default-features = false, features = ["musicxml", "midi", "abc", "mscz", "mei", "gp", "humdrum", "pae"] }

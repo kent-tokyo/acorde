@@ -309,10 +309,13 @@ pub(super) fn selection_report(
                 "phrase_cadences",
                 json(serde_json::to_value(a::analyze_phrase_cadences(&target)))?,
             ),
+            #[cfg(feature = "learned-models")]
             SelectionAnalysis::LearnedCadences => (
                 "learned_cadences",
                 json(serde_json::to_value(a::analyze_learned_cadences(&target)))?,
             ),
+            #[cfg(not(feature = "learned-models"))]
+            SelectionAnalysis::LearnedCadences => return Err(crate::NO_LEARNED_MODELS.into()),
             SelectionAnalysis::Melody => (
                 "melody",
                 json(serde_json::to_value(a::analyze_melody(&target)))?,
