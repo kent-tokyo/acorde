@@ -342,12 +342,12 @@ impl<'a> TextFont<'a> {
         // A poisoned lock only means another thread panicked while inserting.
         let cache = || self.measured.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(found) = cache().get(&key) {
-            return Ok(found.clone());
+            return Ok(*found);
         }
         let metrics = self.measure_uncached(text, font_size_mm)?;
         let mut runs = cache();
         if runs.len() < MAX_CACHED_RUNS {
-            runs.insert(key, metrics.clone());
+            runs.insert(key, metrics);
         }
         Ok(metrics)
     }
