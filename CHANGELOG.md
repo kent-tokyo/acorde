@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Faster with unchanged output over the same 102 corpus scores and the test fixtures:
+  MusicXML export (1.6x, no longer searching every spanner for every note), learned cadence
+  detection (1.25x) and performance MIDI export (1.07x, no longer quadratic in the number
+  of notes of a voice).
+
 - PDF export of large pages is faster with byte-identical output: harumi 1.33.1 writes
   shape coordinates without the general float formatter (1.6 to 1.8x faster over 102
   engraved corpus scores).

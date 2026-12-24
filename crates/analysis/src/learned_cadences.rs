@@ -45,18 +45,24 @@ pub struct LearnedCadence {
 }
 
 struct Node {
-    leaf: bool,
     feature: usize,
     threshold: f64,
-    left: usize,
-    right: usize,
+    /// Left and right child; a leaf points at itself.
+    next: [usize; 2],
     value: f64,
+}
+
+/// One regression tree, walked a fixed number of steps so that the walk has no
+/// branch that depends on the features.
+struct Tree {
+    nodes: Vec<Node>,
+    depth: usize,
 }
 
 struct Model {
     baseline: [f64; CLASSES],
     /// Trees per round, one per class.
-    rounds: Vec<[Vec<Node>; CLASSES]>,
+    rounds: Vec<[Tree; CLASSES]>,
 }
 
 struct Reader<'a>(&'a [u8]);
@@ -93,17 +99,23 @@ fn model() -> &'static Model {
         let rounds = (0..rounds)
             .map(|_| {
                 std::array::from_fn(|_| {
-                    let nodes = reader.u8();
-                    (0..nodes)
-                        .map(|_| Node {
-                            leaf: reader.u8() != 0,
-                            feature: usize::from(reader.u8()),
-                            threshold: reader.f64(),
-                            left: usize::from(reader.u8()),
-                            right: usize::from(reader.u8()),
-                            value: f64::from(reader.f32()),
+                    let count = usize::from(reader.u8());
+                    let nodes: Vec<Node> = (0..count)
+                        .map(|index| {
+                            let leaf = reader.u8() != 0;
+                            let feature = usize::from(reader.u8());
+                            let threshold = reader.f64();
+                            let children = [usize::from(reader.u8()), usize::from(reader.u8())];
+                            Node {
+                                feature: if leaf { 0 } else { feature },
+                                threshold,
+                                next: if leaf { [index, index] } else { children },
+                                value: f64::from(reader.f32()),
+                            }
                         })
-                        .collect()
+                        .collect();
+                    let depth = depth(&nodes, 0);
+                    Tree { nodes, depth }
                 })
             })
             .collect();
@@ -112,30 +124,36 @@ fn model() -> &'static Model {
     })
 }
 
-fn tree_value(nodes: &[Node], features: &[f64]) -> f64 {
-    let mut index = 0;
-    loop {
-        let node = &nodes[index];
-        if node.leaf {
-            return node.value;
-        }
-        // The model was trained on single-precision features.
-        let value = f64::from(features[node.feature] as f32);
-        index = if value <= node.threshold {
-            node.left
-        } else {
-            node.right
-        };
+/// Steps from node `index` to its deepest leaf.
+fn depth(nodes: &[Node], index: usize) -> usize {
+    let next = nodes[index].next;
+    if next == [index, index] {
+        0
+    } else {
+        1 + depth(nodes, next[0]).max(depth(nodes, next[1]))
     }
+}
+
+fn tree_value(tree: &Tree, features: &[f64; FEATURE_COUNT]) -> f64 {
+    let mut index = 0;
+    for _ in 0..tree.depth {
+        let node = &tree.nodes[index];
+        let left = features[node.feature] <= node.threshold;
+        index = node.next[usize::from(!left)];
+    }
+    tree.nodes[index].value
 }
 
 /// Class probabilities (none, authentic, half, other) for one candidate.
 fn probabilities(features: &[f64]) -> [f64; CLASSES] {
     let model = model();
+    // The model was trained on single-precision features.
+    let features: [f64; FEATURE_COUNT] =
+        std::array::from_fn(|index| f64::from(features[index] as f32));
     let mut raw = model.baseline;
     for round in &model.rounds {
         for (class, tree) in round.iter().enumerate() {
-            raw[class] += tree_value(tree, features);
+            raw[class] += tree_value(tree, &features);
         }
     }
     let max = raw.iter().copied().fold(f64::NEG_INFINITY, f64::max);
