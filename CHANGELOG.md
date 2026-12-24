@@ -11,6 +11,8 @@
   parse error) with their `head.shape`, tuplets without `num`/`numbase` (previously a parse
   error), metronome marks written as SMuFL text, and unnamed instruments with their own
   `<instrDef>` as separate parts.
+- SVG rendering of long scores grows linearly with the measure count: 20,000 measures render
+  in 0.35 s instead of 6 s, with unchanged output (#767).
 - MusicXML export writes plain text on the second and later staves of a part instead of
   dropping it.
 

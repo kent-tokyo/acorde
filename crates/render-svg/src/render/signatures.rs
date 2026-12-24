@@ -38,6 +38,7 @@ pub(super) fn staff_has_visible_content(
     })
 }
 
+#[derive(Clone)]
 pub(super) struct EffectiveState {
     pub(super) clef: Clef,
     pub(super) key_fifths: i8,
@@ -78,39 +79,68 @@ pub(super) fn effective_state(
     up_to_measure: usize,
 ) -> Result<EffectiveState, RenderError> {
     let s = &score.parts[part].staves[staff];
-    let mut clef = s.clef.clone();
-    let mut key_fifths = score.settings.key_signature.fifths;
-    let mut time_sig = score.settings.time_signature.clone();
-    let mut time_symbol = None;
-    let mut time_sig_hidden = false;
-    for (index, measure) in s.measures.iter().enumerate().take(up_to_measure + 1) {
-        if let Some(c) = &measure.clef {
-            clef = c.clone();
+    let cached = staff_facts::with_facts(s, |facts| {
+        if facts.states.is_empty() {
+            facts.states = signature_states(score, s);
         }
-        if index < up_to_measure
-            && let Some(change) = measure.mid_clefs.last()
-        {
-            clef = change.clef.clone();
+        facts.states[up_to_measure.min(facts.states.len() - 1)].clone()
+    });
+    let mut state = match cached {
+        Some(state) => state,
+        None => signature_states(score, s)
+            .into_iter()
+            .take(up_to_measure + 1)
+            .next_back()
+            .unwrap_or_else(|| opening_state(score, s)),
+    };
+    // Past the last bar a mid-bar clef of that bar is in force too.
+    if up_to_measure >= s.measures.len()
+        && let Some(change) = s
+            .measures
+            .last()
+            .and_then(|measure| measure.mid_clefs.last())
+    {
+        state.clef = change.clef.clone();
+    }
+    geometry::clef_bottom_line(&state.clef)?;
+    Ok(state)
+}
+
+fn opening_state(score: &Score, staff: &acorde_core::Staff) -> EffectiveState {
+    EffectiveState {
+        clef: staff.clef.clone(),
+        key_fifths: score.settings.key_signature.fifths,
+        time_sig: score.settings.time_signature.clone(),
+        time_symbol: None,
+        time_sig_hidden: false,
+    }
+}
+
+/// The state at each bar: what it and the bars before it set, with the mid-bar clefs of
+/// earlier bars only.
+fn signature_states(score: &Score, staff: &acorde_core::Staff) -> Vec<EffectiveState> {
+    let mut state = opening_state(score, staff);
+    let mut states = Vec::with_capacity(staff.measures.len());
+    for measure in &staff.measures {
+        if let Some(c) = &measure.clef {
+            state.clef = c.clone();
         }
         if let Some(k) = &measure.key_sig {
-            key_fifths = k.fifths;
+            state.key_fifths = k.fifths;
         }
         if let Some(t) = &measure.time_sig {
-            time_sig = t.clone();
-            time_symbol = measure.time_symbol;
-            time_sig_hidden = measure.time_sig_hidden;
+            state.time_sig = t.clone();
+            state.time_symbol = measure.time_symbol;
+            state.time_sig_hidden = measure.time_sig_hidden;
         } else if measure.time_symbol.is_some() {
-            time_symbol = measure.time_symbol;
+            state.time_symbol = measure.time_symbol;
+        }
+        states.push(state.clone());
+        if let Some(change) = measure.mid_clefs.last() {
+            state.clef = change.clef.clone();
         }
     }
-    geometry::clef_bottom_line(&clef)?;
-    Ok(EffectiveState {
-        clef,
-        key_fifths,
-        time_sig,
-        time_symbol,
-        time_sig_hidden,
-    })
+    states
 }
 
 pub(super) fn measure_total_beats(
@@ -118,8 +148,11 @@ pub(super) fn measure_total_beats(
     staff_ref: &(usize, usize),
     measure_idx: usize,
 ) -> f64 {
-    score.parts[staff_ref.0].staves[staff_ref.1]
-        .measure_beats(measure_idx, &score.settings.time_signature)
+    staff_facts::measure_beats(
+        &score.parts[staff_ref.0].staves[staff_ref.1],
+        measure_idx,
+        &score.settings.time_signature,
+    )
 }
 
 // ── header widths ──────────────────────────────────────────────────────────────

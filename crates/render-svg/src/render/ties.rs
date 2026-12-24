@@ -455,8 +455,11 @@ pub(super) fn render_ties(
                             Some((next, (part, staff, measure, voice, note + 1)))
                         } else if measured_print_active() {
                             let end_beat: f64 = notes[..=note].iter().map(Note::beats).sum();
-                            let bar_beats =
-                                s.measure_beats(measure, &score.settings.time_signature);
+                            let bar_beats = staff_facts::measure_beats(
+                                s,
+                                measure,
+                                &score.settings.time_signature,
+                            );
                             let destination = if end_beat < bar_beats - 1e-9 {
                                 Some((measure, end_beat))
                             } else if (end_beat - bar_beats).abs() < 1e-9 {

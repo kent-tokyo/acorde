@@ -107,7 +107,8 @@ pub(super) fn content_margins(
         if valid_indices.len() < 2 {
             continue;
         }
-        let total_beats = staff.measure_beats(group.measure, &score.settings.time_signature);
+        let total_beats =
+            staff_facts::measure_beats(staff, group.measure, &score.settings.time_signature);
         if !total_beats.is_finite() || total_beats <= 0.0 {
             continue;
         }

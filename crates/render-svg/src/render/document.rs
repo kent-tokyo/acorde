@@ -97,6 +97,7 @@ pub(super) fn build_svg_inner(
     validate_options(config)?;
     let _music_font = smufl::scope(config.glyph_source().smufl_family());
     let _beat_grids = PartBeatGridScope::new();
+    let _staff_facts = super::staff_facts::StaffFactsScope::new(score);
     let ctx = RenderContext::new(score, layout, config, print_placement)?;
 
     let mut state = RenderState::new(layout.rows.len(), lyric_space_after);
