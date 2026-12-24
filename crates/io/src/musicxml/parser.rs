@@ -39,14 +39,14 @@ fn apply_print_breaks(
     for (attribute, value) in [
         (
             "new-system",
-            attr_str(print, b"new-system").filter(|s| s == "no"),
+            attr_str(print, "new-system").filter(|s| s == "no"),
         ),
         (
             "new-page",
-            attr_str(print, b"new-page").filter(|s| s == "no"),
+            attr_str(print, "new-page").filter(|s| s == "no"),
         ),
-        ("blank-page", attr_str(print, b"blank-page")),
-        ("page-number", attr_str(print, b"page-number")),
+        ("blank-page", attr_str(print, "blank-page")),
+        ("page-number", attr_str(print, "page-number")),
     ] {
         if let Some(value) = value {
             let mut diagnostic = crate::Diagnostic::warning(
@@ -68,8 +68,8 @@ fn apply_print_breaks(
     let Some(previous) = staff.measures.len().checked_sub(2) else {
         return;
     };
-    staff.measures[previous].system_break |= attr_is_yes(print, b"new-system");
-    staff.measures[previous].page_break |= attr_is_yes(print, b"new-page");
+    staff.measures[previous].system_break |= attr_is_yes(print, "new-system");
+    staff.measures[previous].page_break |= attr_is_yes(print, "new-page");
 }
 
 fn attach_pending_figured_bass(
@@ -256,8 +256,8 @@ fn apply_untyped_title_credits(
 /// Finale exports point at local paths (`"//D:/Program Files/MusicXML/partwise.dtd"`), some tools
 /// use `SYSTEM`, and all of them must still open. Internal subsets (`[...]`), entity and
 /// parameter-entity declarations remain rejected, as does a non-MusicXML root.
-fn is_safe_musicxml_doctype(declaration: &[u8]) -> bool {
-    let Ok(declaration) = std::str::from_utf8(declaration) else {
+fn is_safe_musicxml_doctype(declaration: &str) -> bool {
+    let Some(declaration) = Some(AsRef::<str>::as_ref(&declaration)) else {
         return false;
     };
     let normalized = declaration.trim().to_ascii_lowercase();
@@ -426,7 +426,7 @@ fn parse_spanner_number(value: Option<String>) -> Result<u16, Error> {
 /// A pedal line whose `sign="no"` hides its "Ped." keeps that as empty text
 /// on its spanner: the line is drawn as a bare bracket.
 fn unsigned_pedal_text(e: &BytesStart<'_>) -> Option<String> {
-    (attr_str(e, b"sign").as_deref() == Some("no")).then(String::new)
+    (attr_str(e, "sign").as_deref() == Some("no")).then(String::new)
 }
 
 /// A slur's explicit side wins. Some exporters omit `placement` while writing
@@ -434,8 +434,8 @@ fn unsigned_pedal_text(e: &BytesStart<'_>) -> Option<String> {
 /// bounded bow-side hint; `default-y` alone is staff-relative and insufficient.
 /// The exact curve remains renderer-owned.
 fn slur_start_placement(e: &quick_xml::events::BytesStart<'_>) -> Option<String> {
-    attr_str(e, b"placement").or_else(|| {
-        attr_str(e, b"bezier-y")
+    attr_str(e, "placement").or_else(|| {
+        attr_str(e, "bezier-y")
             .and_then(|value| value.parse::<f32>().ok())
             .filter(|y| y.is_finite() && *y != 0.0)
             .map(|y| if y > 0.0 { "above" } else { "below" }.to_string())
@@ -537,84 +537,83 @@ fn apply_spanner_event(
 }
 
 /// Elements the reader handles as empty elements, so `<a></a>` reads like `<a/>`.
-const EMPTY_FORM_ELEMENTS: &[&[u8]] = &[
-    b"accent",
-    b"arpeggiate",
-    b"backward",
-    b"beat-unit-dot",
-    b"breath-mark",
-    b"caesura",
-    b"chord",
-    b"coda",
-    b"cue",
-    b"dashes",
-    b"doit",
-    b"dot",
-    b"down",
-    b"down-bow",
-    b"elision",
-    b"ending",
-    b"extend",
-    b"falloff",
-    b"fermata",
-    b"forward",
-    b"glissando",
-    b"grace",
-    b"hammer-on",
-    b"harmonic",
-    b"instrument",
-    b"inverted-mordent",
-    b"inverted-turn",
-    b"measure-repeat",
-    b"mordent",
-    b"octave-shift",
-    b"open-string",
-    b"part-abbreviation",
-    b"part-group",
-    b"part-name",
-    b"part-symbol",
-    b"pedal",
-    b"per-minute",
-    b"plop",
-    b"print",
-    b"pull-off",
-    b"repeat",
-    b"rest",
-    b"scoop",
-    b"segno",
-    b"shake",
-    b"slide",
-    b"slur",
-    b"snap-pizzicato",
-    b"sound",
-    b"staccatissimo",
-    b"staccato",
-    b"stop",
-    b"stopped",
-    b"non-arpeggiate",
-    b"detached-legato",
-    b"strong-accent",
-    b"tap",
-    b"tenuto",
-    b"tie",
-    b"tied",
-    b"tremolo",
-    b"trill-mark",
-    b"tuplet",
-    b"turn",
-    b"type",
-    b"unpitched",
-    b"up",
-    b"up-bow",
-    b"voice",
-    b"wavy-line",
-    b"wedge",
+const EMPTY_FORM_ELEMENTS: &[&str] = &[
+    "accent",
+    "arpeggiate",
+    "backward",
+    "beat-unit-dot",
+    "breath-mark",
+    "caesura",
+    "chord",
+    "coda",
+    "cue",
+    "dashes",
+    "doit",
+    "dot",
+    "down",
+    "down-bow",
+    "elision",
+    "ending",
+    "extend",
+    "falloff",
+    "fermata",
+    "forward",
+    "glissando",
+    "grace",
+    "hammer-on",
+    "harmonic",
+    "instrument",
+    "inverted-mordent",
+    "inverted-turn",
+    "measure-repeat",
+    "mordent",
+    "octave-shift",
+    "open-string",
+    "part-abbreviation",
+    "part-group",
+    "part-name",
+    "part-symbol",
+    "pedal",
+    "per-minute",
+    "plop",
+    "print",
+    "pull-off",
+    "repeat",
+    "rest",
+    "scoop",
+    "segno",
+    "shake",
+    "slide",
+    "slur",
+    "snap-pizzicato",
+    "sound",
+    "staccatissimo",
+    "staccato",
+    "stop",
+    "stopped",
+    "non-arpeggiate",
+    "detached-legato",
+    "strong-accent",
+    "tap",
+    "tenuto",
+    "tie",
+    "tied",
+    "tremolo",
+    "trill-mark",
+    "tuplet",
+    "turn",
+    "type",
+    "unpitched",
+    "up",
+    "up-bow",
+    "voice",
+    "wavy-line",
+    "wedge",
 ];
 
 /// Whether `<name></name>` reads like `<name/>`: the elements above and the dynamics marks.
-fn is_empty_form(name: &[u8]) -> bool {
-    EMPTY_FORM_ELEMENTS.contains(&name)
-        || std::str::from_utf8(name).is_ok_and(|name| musicxml_dynamic(name).is_some())
+fn is_empty_form(name: &str) -> bool {
+    EMPTY_FORM_ELEMENTS.contains(&name) || musicxml_dynamic(name).is_some()
 }
 
 pub fn parse_musicxml(xml: &str) -> Result<Score, Error> {
@@ -637,23 +636,23 @@ fn tuplet_display(
     e: &quick_xml::events::BytesStart<'_>,
     hidden: bool,
 ) -> Option<acorde_core::TupletDisplay> {
-    (attr_str(e, b"type").as_deref() == Some("start")).then(|| acorde_core::TupletDisplay {
+    (attr_str(e, "type").as_deref() == Some("start")).then(|| acorde_core::TupletDisplay {
         bracket: if hidden {
             Some(false)
         } else {
-            attr_str(e, b"bracket").and_then(|v| match v.as_str() {
+            attr_str(e, "bracket").and_then(|v| match v.as_str() {
                 "yes" => Some(true),
                 "no" => Some(false),
                 _ => None,
             })
         },
-        number: match (hidden, attr_str(e, b"show-number").as_deref()) {
+        number: match (hidden, attr_str(e, "show-number").as_deref()) {
             (true, _) => acorde_core::TupletNumberDisplay::None,
             (_, Some("none")) => acorde_core::TupletNumberDisplay::None,
             (_, Some("both")) => acorde_core::TupletNumberDisplay::Both,
             _ => acorde_core::TupletNumberDisplay::Actual,
         },
-        above: attr_str(e, b"placement").and_then(|v| match v.as_str() {
+        above: attr_str(e, "placement").and_then(|v| match v.as_str() {
             "above" => Some(true),
             "below" => Some(false),
             _ => None,
@@ -814,14 +813,12 @@ pub(crate) fn parse_musicxml_collecting(
             Ok(Event::Start(ref e)) => state.on_start(&mut reader, e)?,
             Ok(Event::Empty(ref e)) => state.on_empty(e)?,
             Ok(Event::Text(ref e)) => {
-                if let Ok(text) = e.decode()
-                    && let Ok(unescaped) = quick_xml::escape::unescape(&text)
-                {
+                if let Ok(unescaped) = quick_xml::escape::unescape(e.as_ref()) {
                     state.current_text.push_str(&unescaped);
                 }
             }
             Ok(Event::GeneralRef(ref e)) => {
-                let reference = format!("&{};", String::from_utf8_lossy(e.as_ref()));
+                let reference = format!("&{};", e.as_ref());
                 let decoded = quick_xml::escape::unescape(&reference)
                     .map_err(|err| Error::Xml(format!("invalid XML entity: {err}")))?;
                 state.current_text.push_str(&decoded);
@@ -922,34 +919,34 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
     loop {
         match reader.read_event() {
             Ok(Event::Empty(ref e) | Event::Start(ref e))
-                if in_note && e.name().as_ref() == b"tuplet" =>
+                if in_note && e.name().as_ref() == "tuplet" =>
             {
-                match attr_str(e, b"type").as_deref() {
+                match attr_str(e, "type").as_deref() {
                     Some("start") => tuplet_start = true,
                     Some("stop") => tuplet_stop = true,
                     _ => {}
                 }
             }
             Ok(Event::Start(ref e)) => match e.name().as_ref() {
-                b"part" => in_part = true,
-                b"measure" if in_part => {
+                "part" => in_part = true,
+                "measure" if in_part => {
                     voices.clear();
                     open_tuplets.clear();
                 }
-                b"note" if in_part => {
+                "note" if in_part => {
                     (in_note, staff, voice) = (true, 1, 1);
                     (tuplet_start, tuplet_stop) = (false, false);
                     beam.clear();
                 }
-                b"beam" if in_note && attr_str(e, b"number").as_deref().unwrap_or("1") == "1" => {
+                "beam" if in_note && attr_str(e, "number").as_deref().unwrap_or("1") == "1" => {
                     field = Some("beam");
                 }
-                b"staff" if in_note => field = Some("staff"),
-                b"voice" if in_note => field = Some("voice"),
+                "staff" if in_note => field = Some("staff"),
+                "voice" if in_note => field = Some("voice"),
                 _ => {}
             },
             Ok(Event::Text(ref e)) => {
-                let text = e.decode().unwrap_or_default();
+                let text: &str = e.as_ref();
                 match field {
                     Some("staff") => staff = text.trim().parse().unwrap_or(1),
                     Some("voice") => voice = text.trim().parse().unwrap_or(0),
@@ -958,8 +955,8 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
                 }
             }
             Ok(Event::End(ref e)) => match e.name().as_ref() {
-                b"staff" | b"voice" | b"beam" => field = None,
-                b"note" if in_note => {
+                "staff" | "voice" | "beam" => field = None,
+                "note" if in_note => {
                     in_note = false;
                     if voice > 0 && staff > 0 {
                         voices.entry(staff - 1).or_default().insert(voice);
@@ -990,7 +987,7 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
                         }
                     }
                 }
-                b"measure" if in_part => {
+                "measure" if in_part => {
                     let staves: Vec<usize> = voices.keys().copied().collect();
                     for written in staves {
                         let candidates: Vec<u32> = voices[&written].iter().rev().copied().collect();
@@ -1011,7 +1008,7 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
                     }
                     measure += 1;
                 }
-                b"part" if in_part => {
+                "part" if in_part => {
                     in_part = false;
                     part += 1;
                     measure = 0;
@@ -1250,7 +1247,7 @@ struct MusicXmlChordNoteDetails {
 pub(super) const BELLOWS_CHANGE_TEXT: &str = "bellows change";
 
 fn musicxml_bellows_glyph(e: &quick_xml::events::BytesStart<'_>) -> Option<BellowsDirection> {
-    match attr_str(e, b"smufl").as_deref() {
+    match attr_str(e, "smufl").as_deref() {
         Some("accdnPull") => Some(BellowsDirection::Open),
         Some("accdnPush") => Some(BellowsDirection::Close),
         _ => None,

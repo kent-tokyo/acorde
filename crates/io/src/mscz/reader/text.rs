@@ -6,9 +6,7 @@ impl MscxReader {
         if self.ignored_score_depth.is_some() {
             return Ok(());
         }
-        if let Ok(t) = e.decode()
-            && let Ok(t) = quick_xml::escape::unescape(&t)
-        {
+        if let Ok(t) = quick_xml::escape::unescape(e.as_ref()) {
             self.text.push_str(&t);
         }
         Ok(())

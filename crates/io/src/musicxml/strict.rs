@@ -441,7 +441,7 @@ pub(crate) fn scan_diagnostics(xml: &str) -> Vec<Diagnostic> {
                 continue;
             }
             Ok(quick_xml::events::Event::Text(text)) => {
-                let value = String::from_utf8_lossy(text.as_ref());
+                let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&text));
                 if skipping.is_none()
                     && let Some(element) = path.last()
                     && !is_valid_value(element, value.trim())
@@ -476,7 +476,7 @@ pub(crate) fn scan_diagnostics(xml: &str) -> Vec<Diagnostic> {
             // The importer rejects such documents with its own resource-limit error.
             break;
         }
-        let name = String::from_utf8_lossy(event.local_name().as_ref()).into_owned();
+        let name = event.local_name().as_ref().to_string();
         path.push(name.clone());
         if skipping.is_none() && !is_accepted_element(&name) {
             let mut diagnostic = Diagnostic::warning(

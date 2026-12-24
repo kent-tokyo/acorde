@@ -15,7 +15,7 @@ use quick_xml::events::Event;
 pub(crate) fn read_event<'a>(
     reader: &mut Reader<&'a [u8]>,
     input: &'a [u8],
-    empty_form: impl Fn(&[u8]) -> bool,
+    empty_form: impl Fn(&str) -> bool,
 ) -> quick_xml::Result<Event<'a>> {
     let event = reader.read_event()?;
     let Event::Start(start) = event else {
@@ -28,7 +28,7 @@ pub(crate) fn read_event<'a>(
     let closes_at_once = input
         .get(position..)
         .and_then(|rest| rest.strip_prefix(b"</"))
-        .and_then(|rest| rest.strip_prefix(start.name().as_ref()))
+        .and_then(|rest| rest.strip_prefix(start.name().as_ref().as_bytes()))
         .is_some_and(|rest| {
             rest.iter()
                 .find(|byte| !byte.is_ascii_whitespace())
@@ -51,24 +51,15 @@ mod tests {
         let mut out = Vec::new();
         loop {
             match read_event(&mut reader, xml.as_bytes(), |name| {
-                [&b"b"[..], b"c", b"d", b"e", b"ab"].contains(&name)
+                ["b", "c", "d", "e", "ab"].contains(&name)
             })
             .unwrap()
             {
                 Event::Eof => return out,
-                Event::Start(e) => out.push(format!(
-                    "start {}",
-                    String::from_utf8_lossy(e.name().as_ref())
-                )),
-                Event::Empty(e) => out.push(format!(
-                    "empty {}",
-                    String::from_utf8_lossy(e.name().as_ref())
-                )),
-                Event::End(e) => out.push(format!(
-                    "end {}",
-                    String::from_utf8_lossy(e.name().as_ref())
-                )),
-                Event::Text(t) => out.push(format!("text {}", String::from_utf8_lossy(&t))),
+                Event::Start(e) => out.push(format!("start {}", e.name().as_ref())),
+                Event::Empty(e) => out.push(format!("empty {}", e.name().as_ref())),
+                Event::End(e) => out.push(format!("end {}", e.name().as_ref())),
+                Event::Text(t) => out.push(format!("text {}", &*t)),
                 _ => {}
             }
         }
@@ -90,11 +81,11 @@ mod tests {
         // `<a></ab>` is malformed; the reader reports the mismatch instead of hiding it.
         let xml = "<r><a></ab></r>";
         let mut reader = Reader::from_str(xml);
-        read_event(&mut reader, xml.as_bytes(), |name| name == b"a").unwrap();
+        read_event(&mut reader, xml.as_bytes(), |name| name == "a").unwrap();
         assert!(matches!(
-            read_event(&mut reader, xml.as_bytes(), |name| name == b"a"),
+            read_event(&mut reader, xml.as_bytes(), |name| name == "a"),
             Ok(Event::Start(_))
         ));
-        assert!(read_event(&mut reader, xml.as_bytes(), |name| name == b"a").is_err());
+        assert!(read_event(&mut reader, xml.as_bytes(), |name| name == "a").is_err());
     }
 }

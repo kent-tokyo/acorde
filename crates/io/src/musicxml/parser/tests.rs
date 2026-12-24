@@ -57,7 +57,7 @@ fn legacy_and_system_musicxml_doctypes_are_accepted() {
         assert!(parse_musicxml(&format!("<?xml version=\"1.0\"?>{doctype}{body}")).is_ok());
     }
     for evil in [
-        r#"<!DOCTYPE score-partwise [<!ENTITY a "b">]>"#,
+        r#"<!DOCTYPE score-partwise [<!ENTITY a "">]>"#,
         r#"<!DOCTYPE score-partwise SYSTEM "x.dtd" [<!ENTITY % p SYSTEM "http://evil">]>"#,
     ] {
         assert!(parse_musicxml(&format!("<?xml version=\"1.0\"?>{evil}{body}")).is_err());

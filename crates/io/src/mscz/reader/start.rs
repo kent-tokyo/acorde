@@ -42,7 +42,7 @@ impl MscxReader {
         match name.as_str() {
             "metaTag" if !self.part.in_part && self.measure.current_staff_id.is_none() => {
                 self.marks.in_meta_tag = true;
-                self.marks.meta_tag_name = attr_str(e, b"name").unwrap_or_default();
+                self.marks.meta_tag_name = attr_str(e, "name").unwrap_or_default();
             }
             "Part" if !self.part.in_part && self.measure.current_staff_id.is_none() => {
                 self.part.in_part = true;
@@ -62,7 +62,7 @@ impl MscxReader {
                 self.part.instrument_clefs.clear();
             }
             "Drum" if self.part.in_instrument => {
-                let key = attr_usize(e, b"pitch")
+                let key = attr_usize(e, "pitch")
                     .filter(|p| *p <= 127)
                     .ok_or_else(|| Error::Xml("invalid drum MIDI key".into()))?
                     as u8;
@@ -84,14 +84,14 @@ impl MscxReader {
                 });
             }
             "clef" if self.part.in_instrument => {
-                self.part.instrument_clef_staff = attr_usize(e, b"staff").unwrap_or(1).max(1);
+                self.part.instrument_clef_staff = attr_usize(e, "staff").unwrap_or(1).max(1);
             }
             "Instrument" if self.part.in_part => {
                 self.part.in_instrument = true;
             }
             "Channel" if self.part.in_instrument => {
                 self.part.in_channel = true;
-                self.part.candidate_channel_name = attr_str(e, b"name").unwrap_or_default();
+                self.part.candidate_channel_name = attr_str(e, "name").unwrap_or_default();
                 self.part.candidate_channel_priority =
                     match Some(self.part.candidate_channel_name.as_str()) {
                         None | Some("") | Some("normal") | Some("arco") => 2,
@@ -111,12 +111,12 @@ impl MscxReader {
             }
             "Staff" if self.part.in_part => {
                 self.part.cur_part_staff_count += 1;
-                self.part.cur_part_staff_ids.push(attr_usize(e, b"id"));
+                self.part.cur_part_staff_ids.push(attr_usize(e, "id"));
                 self.part.cur_part_default_clefs.push(None);
             }
             "StaffType" if self.measure.current_staff_id.is_some() || self.part.in_part => {
                 self.signature.in_staff_type = true;
-                self.signature.staff_type_is_tab = attr_str(e, b"group").as_deref() == Some("tab");
+                self.signature.staff_type_is_tab = attr_str(e, "group").as_deref() == Some("tab");
                 self.signature.staff_type_lines = if self.signature.staff_type_is_tab {
                     6
                 } else {
@@ -211,8 +211,8 @@ impl MscxReader {
                 self.marks.mscx_text_offset_y = None;
             }
             "channelSwitch" if self.measure.in_measure && self.marks.in_text_element => {
-                if let Some(channel_name) = attr_str(e, b"name") {
-                    let voice = attr_usize(e, b"voice").unwrap_or(0);
+                if let Some(channel_name) = attr_str(e, "name") {
+                    let voice = attr_usize(e, "voice").unwrap_or(0);
                     let position_beats = self.measure.cur_voices
                         [self.measure.measure_voice_index.min(3)]
                     .iter()
@@ -238,9 +238,9 @@ impl MscxReader {
             }
             "offset" if self.marks.in_text_element => {
                 self.marks.mscx_text_offset_x =
-                    attr_str(e, b"x").and_then(|value| value.parse().ok());
+                    attr_str(e, "x").and_then(|value| value.parse().ok());
                 self.marks.mscx_text_offset_y =
-                    attr_str(e, b"y").and_then(|value| value.parse().ok());
+                    attr_str(e, "y").and_then(|value| value.parse().ok());
             }
             "FiguredBass"
                 if self.measure.in_measure && !self.chord.in_chord && !self.chord.in_rest_elem =>
@@ -451,9 +451,9 @@ impl MscxReader {
             // Note-level Tie Spanner
             "Spanner" if self.note.in_note_elem => {
                 self.spanner.in_spanner = true;
-                self.spanner.spanner_is_tie = attr_str(e, b"type").as_deref() == Some("Tie");
+                self.spanner.spanner_is_tie = attr_str(e, "type").as_deref() == Some("Tie");
                 self.spanner.spanner_is_glissando =
-                    attr_str(e, b"type").as_deref() == Some("Glissando");
+                    attr_str(e, "type").as_deref() == Some("Glissando");
                 self.spanner.spanner_has_next = false;
                 self.spanner.spanner_has_prev = false;
             }
@@ -485,7 +485,7 @@ impl MscxReader {
             "Spanner"
                 if self.measure.in_measure && !self.chord.in_chord && !self.chord.in_rest_elem =>
             {
-                match attr_str(e, b"type").as_deref() {
+                match attr_str(e, "type").as_deref() {
                     Some("Volta") => {
                         self.spanner.in_volta_spanner = true;
                         self.spanner.volta_text.clear();
@@ -553,7 +553,7 @@ impl MscxReader {
             }
             // Feature L: Slur Spanner at Chord level
             "Spanner" if self.chord.in_chord && !self.note.in_note_elem => {
-                if attr_str(e, b"type").as_deref() == Some("Slur") {
+                if attr_str(e, "type").as_deref() == Some("Slur") {
                     self.spanner.in_chord_slur_spanner = true;
                     self.spanner.chord_slur_has_next = false;
                     self.spanner.chord_slur_has_prev = false;

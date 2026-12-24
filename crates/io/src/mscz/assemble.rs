@@ -660,15 +660,15 @@ pub(super) fn parse_volta_number(text: &str) -> u8 {
         .unwrap_or(1)
 }
 
-pub(super) fn local_name_str(bytes: &[u8]) -> String {
-    std::str::from_utf8(bytes).unwrap_or("").to_string()
+pub(super) fn local_name_str(name: &str) -> String {
+    name.to_string()
 }
 
-pub(super) fn attr_str(e: &quick_xml::events::BytesStart<'_>, key: &[u8]) -> Option<String> {
+pub(super) fn attr_str(e: &quick_xml::events::BytesStart<'_>, key: &str) -> Option<String> {
     e.attributes()
         .filter_map(|a| a.ok())
         .find(|a| a.key.local_name().as_ref() == key)
-        .and_then(|a| String::from_utf8(a.value.to_vec()).ok())
+        .map(|a| a.value.into_owned())
 }
 
 pub(super) fn push_harmony_attribute_diagnostics(
@@ -679,7 +679,7 @@ pub(super) fn push_harmony_attribute_diagnostics(
 ) {
     for attribute in event.attributes().flatten() {
         let key = local_name_str(attribute.key.local_name().as_ref());
-        let value = String::from_utf8_lossy(attribute.value.as_ref()).into_owned();
+        let value = attribute.value.as_ref().to_string();
         let mut diagnostic = Diagnostic::warning(
             format!("mscx.unsupported-attribute.{element}.{key}"),
             format!("MSCX {element} attribute '{key}' is outside the canonical harmony subset"),
@@ -690,7 +690,7 @@ pub(super) fn push_harmony_attribute_diagnostics(
     }
 }
 
-pub(super) fn attr_usize(e: &quick_xml::events::BytesStart<'_>, key: &[u8]) -> Option<usize> {
+pub(super) fn attr_usize(e: &quick_xml::events::BytesStart<'_>, key: &str) -> Option<usize> {
     attr_str(e, key)?.parse().ok()
 }
 

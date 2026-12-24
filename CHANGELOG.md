@@ -15,6 +15,7 @@
   in 0.35 s instead of 6 s, with unchanged output (#767).
 - MusicXML import reads most documents once instead of twice and indexes lines only when a
   diagnostic needs them: about 24% fewer instructions on a 3,000-measure score (#744).
+- Updated `quick-xml` to 0.42.
 - MusicXML export writes plain text on the second and later staves of a part instead of
   dropping it.
 

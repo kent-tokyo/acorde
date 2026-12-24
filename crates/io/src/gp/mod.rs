@@ -143,7 +143,7 @@ fn parse_dom(xml: &str) -> Result<Node, Error> {
     let mut elements = 0usize;
     let open = |event: &quick_xml::events::BytesStart<'_>| -> Result<Node, Error> {
         let mut node = Node {
-            name: String::from_utf8_lossy(event.local_name().as_ref()).into_owned(),
+            name: event.local_name().as_ref().to_string(),
             ..Node::default()
         };
         for attribute in event.attributes().flatten() {
@@ -151,7 +151,7 @@ fn parse_dom(xml: &str) -> Result<Node, Error> {
                 .normalized_value(quick_xml::XmlVersion::Implicit1_0)
                 .map_err(|error| Error::Xml(error.to_string()))?;
             node.attrs.push((
-                String::from_utf8_lossy(attribute.key.local_name().as_ref()).into_owned(),
+                attribute.key.local_name().as_ref().to_string(),
                 value.into_owned(),
             ));
         }
@@ -188,19 +188,20 @@ fn parse_dom(xml: &str) -> Result<Node, Error> {
             Ok(Event::Text(text)) => {
                 if let Some(node) = stack.last_mut() {
                     let decoded = text
-                        .decode()
+                        .as_ref()
+                        .parse::<String>()
                         .map_err(|error| Error::Xml(error.to_string()))?;
                     node.text.push_str(&decoded);
                 }
             }
             Ok(Event::CData(data)) => {
                 if let Some(node) = stack.last_mut() {
-                    node.text.push_str(&String::from_utf8_lossy(data.as_ref()));
+                    node.text.push_str(data.as_ref());
                 }
             }
             Ok(Event::GeneralRef(reference)) => {
                 if let Some(node) = stack.last_mut() {
-                    let reference = format!("&{};", String::from_utf8_lossy(reference.as_ref()));
+                    let reference = format!("&{};", reference.as_ref());
                     if let Ok(decoded) = quick_xml::escape::unescape(&reference) {
                         node.text.push_str(&decoded);
                     }

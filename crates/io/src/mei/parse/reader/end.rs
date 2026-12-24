@@ -4,7 +4,7 @@ impl MeiReader {
     /// A closing tag.
     pub(crate) fn on_end(&mut self, event: quick_xml::events::BytesEnd<'_>) -> Result<(), Error> {
         match event.name().as_ref() {
-            b"label" if self.layout.in_layout_label => {
+            "label" if self.layout.in_layout_label => {
                 self.layout.in_layout_label = false;
                 let text = self.layout.layout_label_text.trim().to_string();
                 if !text.is_empty()
@@ -21,20 +21,20 @@ impl MeiReader {
                     }
                 }
             }
-            b"staffDef" => {
+            "staffDef" => {
                 self.end_staff_def()?;
             }
-            b"scoreDef" => self.layout.in_score_def = false,
-            b"staffGrp" => {
+            "scoreDef" => self.layout.in_score_def = false,
+            "staffGrp" => {
                 self.end_staff_grp()?;
             }
-            b"chordDef" => {
+            "chordDef" => {
                 if let Some(definition) = self.harm.current_chord_definition.take() {
                     self.score.chord_definitions.push(definition);
                 }
             }
-            b"title" => self.in_title = false,
-            b"tempo" => {
+            "title" => self.in_title = false,
+            "tempo" => {
                 let text = self
                     .control
                     .tempo_text_buffer
@@ -78,14 +78,14 @@ impl MeiReader {
                     }
                 }
             }
-            b"dynam" => {
+            "dynam" => {
                 self.end_dynam()?;
             }
-            b"layer" => {
+            "layer" => {
                 self.in_layer = false;
                 self.note.beam_starts.clear();
             }
-            b"beam" => {
+            "beam" => {
                 // Only the outermost <beam> defines the group; inner ones are sub-beams.
                 if let Some(first) = self.note.beam_starts.pop()
                     && self.note.beam_starts.is_empty()
@@ -108,31 +108,31 @@ impl MeiReader {
                     }
                 }
             }
-            b"syl" => {
+            "syl" => {
                 self.end_syl()?;
             }
-            b"verse" => self.note.current_verse = 1,
-            b"chord" | b"tabGrp" if self.note.open_chord.is_some() => {
+            "verse" => self.note.current_verse = 1,
+            "chord" | "tabGrp" if self.note.open_chord.is_some() => {
                 self.note.open_chord = None;
                 self.note.chord_started = false;
                 self.note.note_element_depth = self.note.note_element_depth.saturating_sub(1);
             }
-            b"note" | b"rest" | b"space" => {
+            "note" | "rest" | "space" => {
                 self.note.note_element_depth = self.note.note_element_depth.saturating_sub(1);
             }
-            b"ornam" => {
+            "ornam" => {
                 if let Some(ornament) = parse_ornament(&self.note.ornament_text) {
                     self.note.pending_articulations.push(ornament);
                 }
                 self.note.in_ornament = false;
             }
-            b"harm" => {
+            "harm" => {
                 self.end_harm()?;
             }
-            b"fb" => {
+            "fb" => {
                 self.end_fb()?;
             }
-            b"f" if self.harm.in_figured_bass_figure => {
+            "f" if self.harm.in_figured_bass_figure => {
                 let number = self.harm.figured_bass_figure_text.trim();
                 if !number.is_empty() {
                     self.harm
@@ -146,7 +146,7 @@ impl MeiReader {
                 self.harm.figured_bass_figure_extender = false;
                 self.harm.in_figured_bass_figure = false;
             }
-            b"reh" => {
+            "reh" => {
                 if let Some(measure_index) = self.current_measure {
                     let text = self.control.rehearsal_text.trim();
                     if !text.is_empty() {
@@ -156,11 +156,11 @@ impl MeiReader {
                 }
                 self.control.in_rehearsal = false;
             }
-            b"dir" => {
+            "dir" => {
                 self.end_dir()?;
             }
-            b"tuplet" => self.note.current_tuplet = None,
-            b"measure" => {
+            "tuplet" => self.note.current_tuplet = None,
+            "measure" => {
                 if self.open_ending.is_some() && self.current_measure.is_some() {
                     self.ending_first_measure = self.ending_first_measure.or(self.current_measure);
                     self.ending_last_measure = self.current_measure;
@@ -168,10 +168,10 @@ impl MeiReader {
                 self.current_measure = None;
             }
             // An ending spans the bars it encloses: a volta on the first staff.
-            b"ending" => {
+            "ending" => {
                 self.end_ending()?;
             }
-            b"staff" => self.current_staff = 0,
+            "staff" => self.current_staff = 0,
             _ => {}
         }
         Ok(())

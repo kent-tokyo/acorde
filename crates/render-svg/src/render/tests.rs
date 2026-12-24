@@ -110,7 +110,7 @@ fn repeat_marks_keep_visible_print_gaps_between_ink() {
         loop {
             match reader.read_event().unwrap() {
                 Event::Empty(element) => {
-                    let value = |key: &[u8]| -> f32 {
+                    let value = |key: &str| -> f32 {
                         element
                             .attributes()
                             .map(Result::unwrap)
@@ -122,8 +122,8 @@ fn repeat_marks_keep_visible_print_gaps_between_ink() {
                             .unwrap()
                     };
                     match element.name().as_ref() {
-                        b"line" => lines.push((value(b"x1"), value(b"stroke-width") / 2.0)),
-                        b"circle" => dots.push((value(b"cx"), value(b"r"))),
+                        "line" => lines.push((value("x1"), value("stroke-width") / 2.0)),
+                        "circle" => dots.push((value("cx"), value("r"))),
                         _ => {}
                     }
                 }
