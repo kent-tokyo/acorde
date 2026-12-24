@@ -41,6 +41,7 @@ pub(super) fn parse_mei_note_event(
             &mut score.parts[0].staves[current_staff].measures[measure_index].voices[current_layer];
         let note_index = voice.len().saturating_sub(1);
         if let Some(note) = voice.last_mut() {
+            note.is_unpitched |= mei_unpitched_position(event).is_some();
             let mut starts = note.pitch_tie_starts_or_uniform();
             let mut ends = note.pitch_tie_ends_or_uniform();
             note.pitches.push(pitch);
@@ -127,6 +128,10 @@ pub(super) fn parse_mei_note_event(
             note.string_number = Some(tab.string);
             note.tab_position = Some(tab.clone());
             note.tab_positions.push(tab);
+        }
+        note.is_unpitched = mei_unpitched_position(event).is_some();
+        if let Some(head) = attr(event, b"head.shape").and_then(|shape| mei_note_head(&shape)) {
+            note.note_head = head;
         }
         note
     };
@@ -398,14 +403,16 @@ pub(super) fn mei_first_staff_label(group: &MeiLayoutGroup) -> Option<String> {
     })
 }
 
-/// Count labelled children, treating a labelled group as one unit without descending into it.
+/// Count children that name an instrument (a label or an `<instrDef>`), treating such a group as one unit without descending into it.
 pub(super) fn mei_labelled_units(group: &MeiLayoutGroup) -> usize {
     group
         .children
         .iter()
         .map(|child| match child {
-            MeiLayoutNode::Staff { label, .. } => usize::from(label.is_some()),
-            MeiLayoutNode::Group(inner) if inner.label.is_some() => 1,
+            MeiLayoutNode::Staff { label, midi, .. } => {
+                usize::from(label.is_some() || midi.is_some())
+            }
+            MeiLayoutNode::Group(inner) if inner.label.is_some() || inner.midi.is_some() => 1,
             MeiLayoutNode::Group(inner) => mei_labelled_units(inner),
         })
         .sum()
@@ -427,7 +434,9 @@ pub(super) fn mei_part_units(group: &MeiLayoutGroup, units: &mut Vec<MeiPartUnit
                 staves: vec![*index],
             }),
             MeiLayoutNode::Group(inner)
-                if inner.label.is_some() || mei_labelled_units(inner) < 2 =>
+                if inner.label.is_some()
+                    || inner.midi.is_some()
+                    || mei_labelled_units(inner) < 2 =>
             {
                 let mut staves = Vec::new();
                 mei_layout_staves(inner, &mut staves);
@@ -459,7 +468,8 @@ pub(super) fn split_mei_parts(
         score.parts[0].midi_channel = channel;
         score.parts[0].midi_program = program;
     }
-    if !mei_has_label(root) {
+    // Verovio gives an unnamed instrument only its `<instrDef>`; two of them are two parts.
+    if !mei_has_label(root) && mei_labelled_units(root) < 2 {
         return;
     }
     let mut units = Vec::new();

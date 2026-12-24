@@ -7,6 +7,10 @@
   `discontinue` endings), rest positions, percussion clefs, one-line percussion staves and
   cross noteheads, jumps at the end of their bar, and the mordent names of MuseScore 3.5 and
   earlier.
+- MEI import reads more of what Verovio writes: unpitched percussion notes (previously a
+  parse error) with their `head.shape`, tuplets without `num`/`numbase` (previously a parse
+  error), metronome marks written as SMuFL text, and unnamed instruments with their own
+  `<instrDef>` as separate parts.
 - MusicXML export writes plain text on the second and later staves of a part instead of
   dropping it.
 

@@ -970,7 +970,22 @@ pub(super) fn parse_mei_tab_note(
     }
 }
 
+/// The display position of an unpitched note (percussion): no `@pname`, only `@loc`, the staff
+/// step counted from the bottom line, which MusicXML calls E4.
+pub(super) fn mei_unpitched_position(event: &BytesStart<'_>) -> Option<Pitch> {
+    if attr(event, b"pname").is_some() {
+        return None;
+    }
+    let loc: i16 = attr(event, b"loc")?.trim().parse().ok()?;
+    let diatonic = loc.clamp(-64, 64) + 30;
+    let name = ["c", "d", "e", "f", "g", "a", "b"][diatonic.rem_euclid(7) as usize];
+    Some(Pitch::new(step(name)?, diatonic.div_euclid(7) as i8))
+}
+
 pub(super) fn parse_mei_pitch(event: &BytesStart<'_>) -> Result<Pitch, Error> {
+    if let Some(position) = mei_unpitched_position(event) {
+        return Ok(position);
+    }
     let pitch_step = attr(event, b"pname")
         .as_deref()
         .and_then(step)

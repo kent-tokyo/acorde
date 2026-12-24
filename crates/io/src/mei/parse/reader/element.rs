@@ -487,6 +487,12 @@ impl MeiReader {
                     );
                 }
             }
+            // A tuplet with neither number is one the encoder only brackets; the sounding
+            // lengths in `@dur.ppq` still give its ratio.
+            b"tuplet"
+                if self.current_measure.is_some()
+                    && attr(&event, b"num").is_none()
+                    && attr(&event, b"numbase").is_none() => {}
             b"tuplet" if self.current_measure.is_some() => {
                 self.note.current_tuplet = Some(parse_tuplet(&event).ok_or_else(|| {
                     Error::Xml("MEI tuplet requires positive num and numbase".into())

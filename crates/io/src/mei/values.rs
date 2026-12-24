@@ -642,3 +642,16 @@ pub(super) fn with_mode(mut key: KeySignature, event: &BytesStart<'_>) -> KeySig
     }
     key
 }
+
+/// MEI `@head.shape`; the value lists it shares with SMuFL names are not told apart here.
+pub(super) fn mei_note_head(shape: &str) -> Option<acorde_core::NoteHead> {
+    use acorde_core::NoteHead;
+    match shape.trim() {
+        "x" => Some(NoteHead::X),
+        "+" => Some(NoteHead::Cross),
+        "diamond" => Some(NoteHead::Diamond),
+        "slash" => Some(NoteHead::Slash),
+        "isotriangle" => Some(NoteHead::Triangle),
+        _ => None,
+    }
+}

@@ -49,7 +49,33 @@ impl MeiReader {
                         .get_mut(staff)
                         .and_then(|staff| staff.measures.get_mut(measure_index))
                 {
-                    measure.tempo_text.get_or_insert(text);
+                    match split_metronome_text(&text) {
+                        Some((words, mut mark)) => {
+                            let position = self.control.tempo_text_position;
+                            mark.position_beats = position;
+                            let known = measure.metronome_mark.as_ref() == Some(&mark)
+                                || measure
+                                    .texts
+                                    .iter()
+                                    .any(|text| text.metronome.as_ref() == Some(&mark));
+                            if !known {
+                                if measure.metronome_mark.is_none() {
+                                    measure.metronome_mark = Some(mark);
+                                } else {
+                                    let mut styled = StyledText::new(TextStyle::Generic, "");
+                                    styled.position_beats = position;
+                                    styled.metronome = Some(mark);
+                                    measure.texts.push(styled);
+                                }
+                            }
+                            if !words.is_empty() {
+                                measure.tempo_text.get_or_insert(words);
+                            }
+                        }
+                        None => {
+                            measure.tempo_text.get_or_insert(text);
+                        }
+                    }
                 }
             }
             b"dynam" => {
@@ -150,4 +176,34 @@ impl MeiReader {
         }
         Ok(())
     }
+}
+
+/// A metronome mark written as text with a SMuFL note symbol, as Verovio writes it
+/// (`Andante <glyph> = 72`): the words before the symbol and the mark.
+fn split_metronome_text(text: &str) -> Option<(String, acorde_core::MetronomeMark)> {
+    let unit_of = |symbol: char| match symbol {
+        '\u{eca2}' => Some(Duration::Whole),
+        '\u{eca3}' | '\u{eca4}' => Some(Duration::Half),
+        '\u{eca5}' | '\u{eca6}' => Some(Duration::Quarter),
+        '\u{eca7}' | '\u{eca8}' => Some(Duration::Eighth),
+        '\u{eca9}' | '\u{ecaa}' => Some(Duration::Sixteenth),
+        _ => None,
+    };
+    let (at, symbol) = text.char_indices().find(|(_, c)| unit_of(*c).is_some())?;
+    let (before, after) = text.split_once('=')?;
+    if before.len() < at {
+        return None;
+    }
+    let number: String = after
+        .trim_start()
+        .chars()
+        .take_while(char::is_ascii_digit)
+        .collect();
+    let mut mark = acorde_core::MetronomeMark::new(unit_of(symbol)?, number.parse().ok()?);
+    mark.beat_unit_dots = before[at..]
+        .chars()
+        .filter(|c| *c == '\u{ecb7}')
+        .count()
+        .min(4) as u8;
+    Some((text[..at].trim().to_string(), mark))
 }

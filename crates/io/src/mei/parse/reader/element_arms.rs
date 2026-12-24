@@ -218,6 +218,7 @@ impl MeiReader {
         is_empty_event: bool,
     ) -> Result<(), Error> {
         if !is_empty_event {
+            self.control.tempo_text_position = None;
             self.control.tempo_text_buffer.clear();
             self.control.tempo_text_target =
                 Some(PendingMeiAnchor::from_event(event, self.current_staff, 0).staff);
@@ -252,6 +253,7 @@ impl MeiReader {
                         (tstamp - 1.0) * 4.0 / f64::from(self.default_time_signature.denominator)
                     })
                     .filter(|beats| *beats > 1e-9);
+                self.control.tempo_text_position = position;
                 let mark = mei_metronome(event).map(|mut mark| {
                     mark.position_beats = position;
                     mark
