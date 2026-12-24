@@ -1,7 +1,7 @@
 use super::*;
 
 impl MeiReader {
-    /// `b"staffDef"`
+    /// `"staffDef"`
     pub(super) fn end_staff_def(&mut self) -> Result<(), Error> {
         self.layout.layout_label_in_staff_def = false;
         if let Some(staff_index) = self.layout.open_staff_def.take()
@@ -31,7 +31,7 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"staffGrp"`
+    /// `"staffGrp"`
     pub(super) fn end_staff_grp(&mut self) -> Result<(), Error> {
         if self.layout.layout_root.is_none()
             && let Some(group) = self.layout.layout_stack.pop()
@@ -61,7 +61,7 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"dynam"`
+    /// `"dynam"`
     pub(super) fn end_dynam(&mut self) -> Result<(), Error> {
         if let Some((staff, at, above)) = self.control.timed_dynamic.take() {
             self.push_timed_dynamic(staff, at, above);
@@ -133,7 +133,7 @@ impl MeiReader {
             });
     }
 
-    /// `b"syl"`
+    /// `"syl"`
     pub(super) fn end_syl(&mut self) -> Result<(), Error> {
         if !self.note.syllable_text.trim().is_empty() {
             let lyric = acorde_core::Lyric {
@@ -165,7 +165,7 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"harm"`
+    /// `"harm"`
     pub(super) fn end_harm(&mut self) -> Result<(), Error> {
         if let Some(measure_index) = self.current_measure {
             let text = self.harm.harm_text.trim();
@@ -213,7 +213,7 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"fb"`
+    /// `"fb"`
     pub(super) fn end_fb(&mut self) -> Result<(), Error> {
         if let Some(measure_index) = self.current_measure {
             let text = if self.harm.figured_bass_figures.is_empty() {
@@ -243,7 +243,7 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"dir"`
+    /// `"dir"`
     pub(super) fn end_dir(&mut self) -> Result<(), Error> {
         if let (Some(measure_index), Some((style, placement, staff))) =
             (self.current_measure, self.control.direction_style.take())
@@ -299,7 +299,7 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"ending"`
+    /// `"ending"`
     pub(super) fn end_ending(&mut self) -> Result<(), Error> {
         if let (Some(number), Some(first), Some(last)) = (
             self.open_ending.take(),

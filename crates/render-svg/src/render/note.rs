@@ -287,7 +287,7 @@ pub(super) fn render_grouped_arpeggios(
     for (p, part) in score.parts.iter().enumerate() {
         for (s, staff) in part.staves.iter().enumerate() {
             for (m, measure) in staff.measures.iter().enumerate() {
-                if staff.tablature_at(m).is_some() {
+                if staff_facts::tablature_at(staff, m).is_some() {
                     continue;
                 }
                 for (v, voice) in measure.voices.iter().enumerate() {

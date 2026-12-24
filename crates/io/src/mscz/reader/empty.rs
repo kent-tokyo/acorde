@@ -10,8 +10,8 @@ impl MscxReader {
         let name = local_name_str(e.local_name().as_ref());
         match name.as_str() {
             "channelSwitch" if self.measure.in_measure && self.marks.in_text_element => {
-                if let Some(channel_name) = attr_str(e, b"name") {
-                    let voice = attr_usize(e, b"voice").unwrap_or(0);
+                if let Some(channel_name) = attr_str(e, "name") {
+                    let voice = attr_usize(e, "voice").unwrap_or(0);
                     let position_beats = self.measure.cur_voices
                         [self.measure.measure_voice_index.min(3)]
                     .iter()
@@ -36,16 +36,16 @@ impl MscxReader {
             }
             "Staff" if self.part.in_part => {
                 self.part.cur_part_staff_count += 1;
-                self.part.cur_part_staff_ids.push(attr_usize(e, b"id"));
+                self.part.cur_part_staff_ids.push(attr_usize(e, "id"));
                 self.part.cur_part_default_clefs.push(None);
             }
             "bracket" if self.part.in_part => {
-                let symbol = match attr_str(e, b"type").as_deref() {
+                let symbol = match attr_str(e, "type").as_deref() {
                     Some("2") | Some("brace") => PartGroupSymbol::Brace,
                     Some("3") | Some("line") => PartGroupSymbol::Line,
                     _ => PartGroupSymbol::Bracket,
                 };
-                if let Some(span) = attr_usize(e, b"span") {
+                if let Some(span) = attr_usize(e, "span") {
                     self.part.cur_part_staff_group_specs.push(StaffGroupSpec {
                         symbol,
                         span,
@@ -54,18 +54,21 @@ impl MscxReader {
                 }
             }
             "program" if self.part.in_channel => {
-                if let Some(v) = attr_str(e, b"value") {
+                if let Some(v) = attr_str(e, "value") {
                     self.part.candidate_channel_program = v.parse().unwrap_or(0);
                 }
             }
             "Bend" if self.note.in_note_elem => {
                 self.note.note_technique = Some(GuitarTechnique::Bend);
             }
+            "offset" if self.chord.in_rest_elem && !self.chord.in_chord => {
+                self.chord.rest_offset_y = attr_str(e, "y").and_then(|value| value.parse().ok());
+            }
             "offset" if self.marks.in_text_element => {
                 self.marks.mscx_text_offset_x =
-                    attr_str(e, b"x").and_then(|value| value.parse().ok());
+                    attr_str(e, "x").and_then(|value| value.parse().ok());
                 self.marks.mscx_text_offset_y =
-                    attr_str(e, b"y").and_then(|value| value.parse().ok());
+                    attr_str(e, "y").and_then(|value| value.parse().ok());
             }
             "Slide" if self.note.in_note_elem => {
                 self.note.note_technique = Some(GuitarTechnique::Slide);

@@ -49,9 +49,10 @@ pub(super) fn render_column(
             .enumerate()
             .map(|(si_idx, &(pi, si))| {
                 let staff = &score.parts[pi].staves[si];
-                (row_staff_visible[si_idx] && staff.tablature_at(measure_idx + 1).is_none())
-                    .then(|| courtesy_clef_after(staff, measure_idx).cloned())
-                    .flatten()
+                (row_staff_visible[si_idx]
+                    && staff_facts::tablature_at(staff, measure_idx + 1).is_none())
+                .then(|| courtesy_clef_after(staff, measure_idx).cloned())
+                .flatten()
             })
             .collect()
     } else {
@@ -146,14 +147,14 @@ fn render_inline_signatures(
     let staff_ref = &score.parts[pi].staves[si];
     let mut clef_lead_u = 0.0;
     if col > 0
-        && staff_ref.tablature_at(measure_idx).is_none()
+        && staff_facts::tablature_at(staff_ref, measure_idx).is_none()
         && let Some(change) = staff_ref.measures[measure_idx].clef.as_ref()
         && *change != cursor.row_clefs[si_idx]
         && cursor.previous_barline_clefs[si_idx].as_ref() == Some(change)
     {
         cursor.row_clefs[si_idx] = change.clone();
     } else if col > 0
-        && staff_ref.tablature_at(measure_idx).is_none()
+        && staff_facts::tablature_at(staff_ref, measure_idx).is_none()
         && let Some(change) = staff_ref.measures[measure_idx].clef.as_ref()
         && *change != cursor.row_clefs[si_idx]
     {
@@ -394,7 +395,7 @@ fn render_column_staff(
         .last_mut()
         .expect("each measure queues its text")
         .measure_body = measure_body;
-    if staff_ref.tablature_at(measure_idx).is_none()
+    if staff_facts::tablature_at(staff_ref, measure_idx).is_none()
         && let Some(change) = staff_ref.measures[measure_idx].mid_clefs.last()
     {
         cursor.row_clefs[si_idx] = change.clef.clone();
@@ -486,8 +487,7 @@ fn render_column_texts(
             && row.measure_indices.len() == 1
             && score.parts.len() == 1
             && score.parts[0].staves.len() == 1
-            && score.parts[text.part].staves[text.staff]
-                .tablature_at(text.measure)
+            && staff_facts::tablature_at(&score.parts[text.part].staves[text.staff], text.measure)
                 .is_none()
             && simple_above_text_escape(score, measure)
             && text.semantic_placements.is_empty()

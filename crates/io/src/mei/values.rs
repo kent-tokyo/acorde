@@ -1,10 +1,10 @@
 use super::*;
 
-pub(super) fn attr(e: &BytesStart<'_>, key: &[u8]) -> Option<String> {
+pub(super) fn attr(e: &BytesStart<'_>, key: &str) -> Option<String> {
     e.attributes()
         .filter_map(|value| value.ok())
         .find(|value| value.key.as_ref() == key)
-        .and_then(|value| String::from_utf8(value.value.to_vec()).ok())
+        .map(|value| value.value.into_owned())
 }
 
 /// MEI `@dur` for a note value: `long`, `breve`, or the denominator (`1`, `2`, …, `128`).
@@ -127,12 +127,12 @@ pub(super) fn parse_key_signature(value: &str) -> Option<KeySignature> {
 
 pub(super) fn parse_mei_chord_member(event: &BytesStart<'_>) -> ChordDefinitionMember {
     let pitch = match (
-        attr(event, b"pname").and_then(|value| step(&value)),
-        attr(event, b"oct").and_then(|value| value.parse::<i8>().ok()),
+        attr(event, "pname").and_then(|value| step(&value)),
+        attr(event, "oct").and_then(|value| value.parse::<i8>().ok()),
     ) {
         (Some(step), Some(octave)) => {
-            let (alter, microtone_cents) = match attr(event, b"accid.ges")
-                .or_else(|| attr(event, b"accid"))
+            let (alter, microtone_cents) = match attr(event, "accid.ges")
+                .or_else(|| attr(event, "accid"))
                 .as_deref()
             {
                 Some("s") => (1, 0),
@@ -153,12 +153,12 @@ pub(super) fn parse_mei_chord_member(event: &BytesStart<'_>) -> ChordDefinitionM
     };
     {
         let mut value = ChordDefinitionMember::default();
-        value.id = attr(event, b"xml:id").or_else(|| attr(event, b"id"));
+        value.id = attr(event, "xml:id").or_else(|| attr(event, "id"));
         value.pitch = pitch;
-        value.tab_string = attr(event, b"tab.string").and_then(|value| value.parse::<u8>().ok());
-        value.tab_course = attr(event, b"tab.course").and_then(|value| value.parse::<u8>().ok());
-        value.tab_fret = attr(event, b"tab.fret").and_then(|value| value.parse::<u16>().ok());
-        value.fingering = attr(event, b"tab.fing").and_then(|value| value.parse::<u8>().ok());
+        value.tab_string = attr(event, "tab.string").and_then(|value| value.parse::<u8>().ok());
+        value.tab_course = attr(event, "tab.course").and_then(|value| value.parse::<u8>().ok());
+        value.tab_fret = attr(event, "tab.fret").and_then(|value| value.parse::<u16>().ok());
+        value.fingering = attr(event, "tab.fing").and_then(|value| value.parse::<u8>().ok());
         value
     }
 }
@@ -251,7 +251,7 @@ pub(super) fn mei_figured_bass_display_text(figure: &FiguredBassFigure) -> Strin
 /// A clef from `shape`/`line` and the octave mark `dis`/`dis.place` (`8` `below` is a tenor
 /// voice's treble clef). The same attributes carry a `clef.` prefix on `<staffDef>`.
 pub(super) fn parse_clef(event: &BytesStart<'_>, prefix: &str) -> Option<Clef> {
-    let get = |name: &str| attr(event, format!("{prefix}{name}").as_bytes());
+    let get = |name: &str| attr(event, &format!("{prefix}{name}"));
     let shape = get("shape")?.to_ascii_uppercase();
     // MEI's percussion clef is `perc` (acorde once wrote `P`); it needs no line.
     if matches!(shape.as_str(), "PERC" | "P") {
@@ -398,8 +398,8 @@ pub(super) fn parse_barline(value: &str) -> Option<(Option<Barline>, Option<Barl
 }
 
 pub(super) fn parse_tuplet(event: &BytesStart<'_>) -> Option<TupletInfo> {
-    let actual_notes = attr(event, b"num")?.parse::<u8>().ok()?;
-    let normal_notes = attr(event, b"numbase")?.parse::<u8>().ok()?;
+    let actual_notes = attr(event, "num")?.parse::<u8>().ok()?;
+    let normal_notes = attr(event, "numbase")?.parse::<u8>().ok()?;
     if actual_notes == 0 || normal_notes == 0 {
         return None;
     }
@@ -410,10 +410,10 @@ pub(super) fn parse_tuplet(event: &BytesStart<'_>) -> Option<TupletInfo> {
 }
 
 pub(super) fn parse_ottava(event: &BytesStart<'_>) -> Option<(String, String, OttavaKind)> {
-    let start = attr(event, b"startid")?;
-    let end = attr(event, b"endid")?;
-    let size = attr(event, b"dis")?.parse::<u8>().ok()?;
-    let above = attr(event, b"dis.place")?.eq_ignore_ascii_case("above");
+    let start = attr(event, "startid")?;
+    let end = attr(event, "endid")?;
+    let size = attr(event, "dis")?.parse::<u8>().ok()?;
+    let above = attr(event, "dis.place")?.eq_ignore_ascii_case("above");
     let kind = match (size, above) {
         (8, true) => OttavaKind::Va8,
         (8, false) => OttavaKind::Vb8,
@@ -425,11 +425,11 @@ pub(super) fn parse_ottava(event: &BytesStart<'_>) -> Option<(String, String, Ot
 }
 
 pub(super) fn parse_pedal(event: &BytesStart<'_>) -> Option<(String, String)> {
-    if attr(event, b"tstamp").is_some() || attr(event, b"tstamp2").is_some() {
+    if attr(event, "tstamp").is_some() || attr(event, "tstamp2").is_some() {
         return None;
     }
-    if attr(event, b"dir")?.eq_ignore_ascii_case("down") {
-        Some((attr(event, b"startid")?, attr(event, b"endid")?))
+    if attr(event, "dir")?.eq_ignore_ascii_case("down") {
+        Some((attr(event, "startid")?, attr(event, "endid")?))
     } else {
         None
     }
@@ -462,9 +462,9 @@ pub(super) fn collect_mei_note_ids(text: &str) -> HashSet<String> {
     loop {
         match reader.read_event() {
             Ok(Event::Start(event)) | Ok(Event::Empty(event))
-                if matches!(event.name().as_ref(), b"note" | b"chord") =>
+                if matches!(event.name().as_ref(), "note" | "chord") =>
             {
-                if let Some(id) = attr(&event, b"xml:id") {
+                if let Some(id) = attr(&event, "xml:id") {
                     ids.insert(id.trim_start_matches('#').to_string());
                 }
             }
@@ -481,9 +481,9 @@ pub(super) fn collect_mei_chord_member_ids(text: &str) -> HashSet<String> {
     loop {
         match reader.read_event() {
             Ok(Event::Start(event)) | Ok(Event::Empty(event))
-                if event.name().as_ref() == b"chordMember" =>
+                if event.name().as_ref() == "chordMember" =>
             {
-                if let Some(id) = attr(&event, b"xml:id").or_else(|| attr(&event, b"id")) {
+                if let Some(id) = attr(&event, "xml:id").or_else(|| attr(&event, "id")) {
                     ids.insert(id.trim_start_matches('#').to_string());
                 }
             }
@@ -500,9 +500,9 @@ pub(super) fn collect_mei_chord_definition_ids(text: &str) -> HashSet<String> {
     loop {
         match reader.read_event() {
             Ok(Event::Start(event)) | Ok(Event::Empty(event))
-                if event.name().as_ref() == b"chordDef" =>
+                if event.name().as_ref() == "chordDef" =>
             {
-                if let Some(id) = attr(&event, b"xml:id").or_else(|| attr(&event, b"id")) {
+                if let Some(id) = attr(&event, "xml:id").or_else(|| attr(&event, "id")) {
                     ids.insert(id.trim_start_matches('#').to_string());
                 }
             }
@@ -523,22 +523,22 @@ pub(super) fn collect_mei_note_scopes(text: &str) -> HashMap<String, (usize, usi
     loop {
         match reader.read_event() {
             Ok(Event::Start(event)) | Ok(Event::Empty(event)) => match event.name().as_ref() {
-                b"measure" => {
+                "measure" => {
                     current_measure = Some(measure_index);
                     measure_index = measure_index.saturating_add(1);
                 }
-                b"staff" => {
-                    current_staff = attr(&event, b"n")
+                "staff" => {
+                    current_staff = attr(&event, "n")
                         .and_then(|value| value.parse().ok())
                         .unwrap_or(1);
                 }
-                b"layer" => {
-                    current_layer = attr(&event, b"n")
+                "layer" => {
+                    current_layer = attr(&event, "n")
                         .and_then(|value| value.parse().ok())
                         .unwrap_or(1);
                 }
-                b"note" | b"chord" => {
-                    if let (Some(measure), Some(id)) = (current_measure, attr(&event, b"xml:id")) {
+                "note" | "chord" => {
+                    if let (Some(measure), Some(id)) = (current_measure, attr(&event, "xml:id")) {
                         scopes.insert(
                             id.trim_start_matches('#').to_string(),
                             (measure, current_staff, current_layer),
@@ -548,9 +548,9 @@ pub(super) fn collect_mei_note_scopes(text: &str) -> HashMap<String, (usize, usi
                 _ => {}
             },
             Ok(Event::End(event)) => match event.name().as_ref() {
-                b"layer" => current_layer = 0,
-                b"staff" => current_staff = 0,
-                b"measure" => current_measure = None,
+                "layer" => current_layer = 0,
+                "staff" => current_staff = 0,
+                "measure" => current_measure = None,
                 _ => {}
             },
             Ok(Event::Eof) | Err(_) => break,
@@ -586,7 +586,7 @@ pub(super) fn push_unresolved_barre_references(
     truncated: &mut bool,
 ) {
     for attribute in ["startid", "endid"] {
-        let Some(reference) = attr(event, attribute.as_bytes()) else {
+        let Some(reference) = attr(event, attribute) else {
             continue;
         };
         if member_ids.contains(reference.trim_start_matches('#')) {
@@ -613,7 +613,7 @@ pub(super) fn push_unresolved_chord_reference(
     definition_ids: &HashSet<String>,
     truncated: &mut bool,
 ) {
-    let Some(reference) = attr(event, b"chordref") else {
+    let Some(reference) = attr(event, "chordref") else {
         return;
     };
     let Some(fragment) = reference.strip_prefix('#') else {
@@ -637,8 +637,21 @@ pub(super) fn push_unresolved_chord_reference(
 
 /// `@key.mode` names the mode a `@keysig` leaves open.
 pub(super) fn with_mode(mut key: KeySignature, event: &BytesStart<'_>) -> KeySignature {
-    if let Some(mode) = attr(event, b"key.mode").or_else(|| attr(event, b"mode")) {
+    if let Some(mode) = attr(event, "key.mode").or_else(|| attr(event, "mode")) {
         key.mode = mode;
     }
     key
+}
+
+/// MEI `@head.shape`; the value lists it shares with SMuFL names are not told apart here.
+pub(super) fn mei_note_head(shape: &str) -> Option<acorde_core::NoteHead> {
+    use acorde_core::NoteHead;
+    match shape.trim() {
+        "x" => Some(NoteHead::X),
+        "+" => Some(NoteHead::Cross),
+        "diamond" => Some(NoteHead::Diamond),
+        "slash" => Some(NoteHead::Slash),
+        "isotriangle" => Some(NoteHead::Triangle),
+        _ => None,
+    }
 }

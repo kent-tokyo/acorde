@@ -1,13 +1,13 @@
 use super::*;
 
 impl MeiReader {
-    /// `b"staffDef"`
+    /// `"staffDef"`
     pub(super) fn element_staff_def(
         &mut self,
         event: &BytesStart<'_>,
         is_empty_event: bool,
     ) -> Result<(), Error> {
-        let staff_index = attr(event, b"n")
+        let staff_index = attr(event, "n")
             .and_then(|value| value.parse::<usize>().ok())
             .filter(|number| (1..=MAX_MEI_STAVES).contains(number))
             .map_or(0, |number| number - 1);
@@ -19,7 +19,7 @@ impl MeiReader {
         {
             group.children.push(MeiLayoutNode::Staff {
                 index: staff_index,
-                label: attr(event, b"label"),
+                label: attr(event, "label"),
                 midi: None,
             });
             self.layout.layout_label_in_staff_def = !is_empty_event;
@@ -27,7 +27,7 @@ impl MeiReader {
         while self.score.parts[0].staves.len() <= staff_index {
             self.score.parts[0].staves.push(Staff::new(Clef::Treble));
         }
-        if let Some(ppq) = attr(event, b"ppq")
+        if let Some(ppq) = attr(event, "ppq")
             .and_then(|value| value.parse::<u32>().ok())
             .filter(|ppq| *ppq > 0)
         {
@@ -36,7 +36,7 @@ impl MeiReader {
         if !is_empty_event {
             self.layout.open_staff_def = Some(staff_index);
             self.layout.open_staff_def_lines =
-                attr(event, b"lines").and_then(|value| value.parse::<u8>().ok());
+                attr(event, "lines").and_then(|value| value.parse::<u8>().ok());
             self.layout.staff_def_tuning.clear();
         }
         if let Some(clef) = parse_clef(event, "clef.") {
@@ -48,17 +48,17 @@ impl MeiReader {
         }
         // A transposing instrument: written notes sound `trans.semi` away.
         if !self.in_section
-            && let Some(semitones) = attr(event, b"trans.semi").and_then(|value| value.parse().ok())
+            && let Some(semitones) = attr(event, "trans.semi").and_then(|value| value.parse().ok())
         {
             self.score.parts[0].staves[staff_index].transpose_semitones = semitones;
         }
         if self.in_section
-            && let Some(time) = parse_meter(attr(event, b"meter.count"), attr(event, b"meter.unit"))
+            && let Some(time) = parse_meter(attr(event, "meter.count"), attr(event, "meter.unit"))
         {
             self.pending_staff_times.insert(staff_index, time);
         }
-        if let Some(key_signature) = attr(event, b"keysig")
-            .or_else(|| attr(event, b"key.sig"))
+        if let Some(key_signature) = attr(event, "keysig")
+            .or_else(|| attr(event, "key.sig"))
             .and_then(|value| parse_key_signature(&value))
             .map(|key| with_mode(key, event))
         {
@@ -72,9 +72,9 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"staff"`
+    /// `"staff"`
     pub(super) fn element_staff(&mut self, event: &BytesStart<'_>) -> Result<(), Error> {
-        self.current_staff = attr(event, b"n")
+        self.current_staff = attr(event, "n")
             .and_then(|value| value.parse::<usize>().ok())
             .filter(|number| (1..=MAX_MEI_STAVES).contains(number))
             .map_or(0, |number| number - 1);
@@ -106,8 +106,7 @@ impl MeiReader {
                     .measures
                     .push(measure);
             }
-            if let Some(time) = parse_meter(attr(event, b"meter.count"), attr(event, b"meter.unit"))
-            {
+            if let Some(time) = parse_meter(attr(event, "meter.count"), attr(event, "meter.unit")) {
                 self.score.parts[0].staves[self.current_staff].measures[measure_index].time_sig =
                     Some(time);
             }
@@ -134,7 +133,7 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"measure"`
+    /// `"measure"`
     pub(super) fn element_measure(&mut self, event: &BytesStart<'_>) -> Result<(), Error> {
         // Measure-level content before the first <staff> belongs to staff 1.
         self.current_staff = 0;
@@ -145,7 +144,7 @@ impl MeiReader {
         {
             return Err(Error::Xml("MEI document has too many measures".into()));
         }
-        let n = attr(event, b"n")
+        let n = attr(event, "n")
             .and_then(|value| value.parse::<u32>().ok())
             .unwrap_or(
                 (self.score.parts[0].staves[self.current_staff]
@@ -165,7 +164,7 @@ impl MeiReader {
         if let Some(time) = &changed_time {
             self.default_time_signature = time.clone();
         }
-        let measure_time = parse_meter(attr(event, b"meter.count"), attr(event, b"meter.unit"))
+        let measure_time = parse_meter(attr(event, "meter.count"), attr(event, "meter.unit"))
             .unwrap_or_else(|| self.default_time_signature.clone());
         let mut measure = Measure::empty(measure_time.numerator, measure_time.denominator);
         if measure_time != self.default_time_signature || changed_time.is_some() {
@@ -181,7 +180,7 @@ impl MeiReader {
                     .len(),
             );
         }
-        for (name, left) in [(b"left".as_slice(), true), (b"right".as_slice(), false)] {
+        for (name, left) in [("left", true), ("right", false)] {
             if let Some(barline) = attr(event, name).and_then(|value| mei_barline_value(&value)) {
                 if left {
                     measure.barline_left = barline;
@@ -211,30 +210,31 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"tempo" if self.current_measure.is_some()`
+    /// `"tempo" if self.current_measure.is_some()`
     pub(super) fn element_tempo(
         &mut self,
         event: &BytesStart<'_>,
         is_empty_event: bool,
     ) -> Result<(), Error> {
         if !is_empty_event {
+            self.control.tempo_text_position = None;
             self.control.tempo_text_buffer.clear();
             self.control.tempo_text_target =
                 Some(PendingMeiAnchor::from_event(event, self.current_staff, 0).staff);
         }
         // `@mm` counts `@mm.unit` beats (a half note is 2, dotted with
         // `@mm.dots`); acorde keeps quarter-note beats per minute.
-        let unit = attr(event, b"mm.unit")
+        let unit = attr(event, "mm.unit")
             .and_then(|value| value.trim().parse::<f64>().ok())
             .filter(|unit| *unit > 0.0)
             .unwrap_or(4.0);
-        let dots = attr(event, b"mm.dots")
+        let dots = attr(event, "mm.dots")
             .and_then(|value| value.trim().parse::<i32>().ok())
             .unwrap_or(0)
             .clamp(0, 3);
         let quarters = 4.0 / unit * (2.0 - 0.5f64.powi(dots));
-        if let Some(bpm) = attr(event, b"mm")
-            .or_else(|| attr(event, b"midi.bpm"))
+        if let Some(bpm) = attr(event, "mm")
+            .or_else(|| attr(event, "midi.bpm"))
             .and_then(|value| value.trim().parse::<f64>().ok())
             .map(|value| (value * quarters).round())
             .filter(|value| (1.0..=999.0).contains(value))
@@ -246,12 +246,13 @@ impl MeiReader {
                 .get_mut(staff)
                 .and_then(|staff| staff.measures.get_mut(measure_index))
             {
-                let position = attr(event, b"tstamp")
+                let position = attr(event, "tstamp")
                     .and_then(|value| parse_mei_timestamp(&value))
                     .map(|tstamp| {
                         (tstamp - 1.0) * 4.0 / f64::from(self.default_time_signature.denominator)
                     })
                     .filter(|beats| *beats > 1e-9);
+                self.control.tempo_text_position = position;
                 let mark = mei_metronome(event).map(|mut mark| {
                     mark.position_beats = position;
                     mark
@@ -283,11 +284,11 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"accid" if self.note.note_element_depth > 0`
+    /// `"accid" if self.note.note_element_depth > 0`
     pub(super) fn element_accid(&mut self, event: &BytesStart<'_>) -> Result<(), Error> {
         // `<accid>` child element: the form Verovio and MuseScore write.
-        let alter = match attr(event, b"accid.ges")
-            .or_else(|| attr(event, b"accid"))
+        let alter = match attr(event, "accid.ges")
+            .or_else(|| attr(event, "accid"))
             .as_deref()
         {
             Some("s") => Some((1, 0)),
@@ -300,13 +301,13 @@ impl MeiReader {
             _ => None,
         };
         // Its role: cautionary, editorial or enclosed in parentheses/brackets.
-        let display = if attr(event, b"enclose").is_some() {
+        let display = if attr(event, "enclose").is_some() {
             AccidentalDisplay::Parenthesized
         } else {
-            match attr(event, b"func").as_deref() {
+            match attr(event, "func").as_deref() {
                 Some("caution") => AccidentalDisplay::Cautionary,
                 Some("edit") => AccidentalDisplay::Editorial,
-                _ if attr(event, b"accid").is_some() => AccidentalDisplay::Explicit,
+                _ if attr(event, "accid").is_some() => AccidentalDisplay::Explicit,
                 _ => AccidentalDisplay::Auto,
             }
         };
@@ -326,7 +327,7 @@ impl MeiReader {
         Ok(())
     }
 
-    /// `b"note" | b"rest" | b"space"`
+    /// `"note" | "rest" | "space"`
     pub(super) fn element_note(
         &mut self,
         event: &BytesStart<'_>,
@@ -369,10 +370,10 @@ impl MeiReader {
 
 /// The metronome equation of a `<tempo type="metronome">`.
 fn mei_metronome(event: &BytesStart<'_>) -> Option<acorde_core::MetronomeMark> {
-    if attr(event, b"type").as_deref() != Some("metronome") {
+    if attr(event, "type").as_deref() != Some("metronome") {
         return None;
     }
-    let unit = match attr(event, b"mm.unit")?.as_str() {
+    let unit = match attr(event, "mm.unit")?.as_str() {
         "1" => Duration::Whole,
         "2" => Duration::Half,
         "4" => Duration::Quarter,
@@ -380,8 +381,8 @@ fn mei_metronome(event: &BytesStart<'_>) -> Option<acorde_core::MetronomeMark> {
         "16" => Duration::Sixteenth,
         _ => return None,
     };
-    let mut mark = acorde_core::MetronomeMark::new(unit, attr(event, b"mm")?.parse().ok()?);
-    mark.beat_unit_dots = attr(event, b"mm.dots")
+    let mut mark = acorde_core::MetronomeMark::new(unit, attr(event, "mm")?.parse().ok()?);
+    mark.beat_unit_dots = attr(event, "mm.dots")
         .and_then(|value| value.parse::<u8>().ok())
         .unwrap_or(0)
         .min(4);

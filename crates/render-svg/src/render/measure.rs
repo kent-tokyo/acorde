@@ -72,15 +72,18 @@ pub(super) fn render_measure(args: MeasureArgs<'_>) -> Result<(), RenderError> {
         ottava_shifts,
     } = args;
     let measure = &score.parts[part].staves[staff].measures[measure_idx];
-    let tablature = score.parts[part].staves[staff].tablature_at(measure_idx);
+    let tablature = staff_facts::tablature_at(&score.parts[part].staves[staff], measure_idx);
     let tablature_rhythm_display = score.parts[part].staves[staff]
         .presentation
         .tablature_rhythm_display;
     let tablature_fret_mark_style = score.parts[part].staves[staff]
         .presentation
         .tablature_fret_mark_style;
-    let total_beats =
-        score.parts[part].staves[staff].measure_beats(measure_idx, &score.settings.time_signature);
+    let total_beats = staff_facts::measure_beats(
+        &score.parts[part].staves[staff],
+        measure_idx,
+        &score.settings.time_signature,
+    );
     // Only reserve the second column when the resulting content still fits inside this bar.
     let enough_width =
         width >= (2.0 + glyphs::NOTEHEAD_RX_U + 0.18 + 1.25 + 0.15 + MEASURE_PAD_U + 1.0) * space;

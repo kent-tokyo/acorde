@@ -119,7 +119,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     continue;
                 }
                 if name == "Spanner" && path.iter().any(|element| element == "Note") {
-                    in_note_tie_spanner = attr_str(&event, b"type").as_deref() == Some("Tie");
+                    in_note_tie_spanner = attr_str(&event, "type").as_deref() == Some("Tie");
                 }
                 if matches!(name.as_str(), "Harmony" | "harmonyInfo") {
                     push_harmony_attribute_diagnostics(&mut diagnostics, &path, &event, &name);
@@ -127,13 +127,13 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                 if name == "Staff" {
                     let location = format!("/{}", path.join("/"));
                     if path.iter().any(|element| element == "Part") {
-                        if let Some(id) = attr_str(&event, b"id") {
+                        if let Some(id) = attr_str(&event, "id") {
                             referenced_staff_ids.insert(id);
                         } else {
                             anonymous_part_staff_count += 1;
                         }
                     } else {
-                        if let Some(id) = attr_str(&event, b"id") {
+                        if let Some(id) = attr_str(&event, "id") {
                             declared_staff_order.push(id.clone());
                             declared_staff_paths.insert(id, location);
                         }
@@ -177,8 +177,8 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     diagnostic.source_location = Some(format!("/{}", path.join("/")));
                     diagnostic.preserved_value = Some(format!(
                         "voice={},name={}",
-                        attr_str(&event, b"voice").unwrap_or_else(|| "0".into()),
-                        attr_str(&event, b"name").unwrap_or_default()
+                        attr_str(&event, "voice").unwrap_or_else(|| "0".into()),
+                        attr_str(&event, "name").unwrap_or_default()
                     ));
                     diagnostics.push(diagnostic);
                 }
@@ -186,7 +186,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
             Ok(Event::Text(event))
                 if ignored_score_depth.is_none() && harmony_function_path.is_some() =>
             {
-                harmony_function_text.push_str(&String::from_utf8_lossy(event.as_ref()));
+                harmony_function_text.push_str(event.as_ref());
             }
             Ok(Event::Empty(event)) => {
                 if ignored_score_depth.is_some() {
@@ -206,13 +206,13 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                 if name == "Staff" {
                     let location = format!("/{}", element_path.join("/"));
                     if path.iter().any(|element| element == "Part") {
-                        if let Some(id) = attr_str(&event, b"id") {
+                        if let Some(id) = attr_str(&event, "id") {
                             referenced_staff_ids.insert(id);
                         } else {
                             anonymous_part_staff_count += 1;
                         }
                     } else {
-                        if let Some(id) = attr_str(&event, b"id") {
+                        if let Some(id) = attr_str(&event, "id") {
                             declared_staff_order.push(id.clone());
                             declared_staff_paths.insert(id, location);
                         }
@@ -245,8 +245,8 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     diagnostic.source_location = Some(format!("/{}/channelSwitch", path.join("/")));
                     diagnostic.preserved_value = Some(format!(
                         "voice={},name={}",
-                        attr_str(&event, b"voice").unwrap_or_else(|| "0".into()),
-                        attr_str(&event, b"name").unwrap_or_default()
+                        attr_str(&event, "voice").unwrap_or_else(|| "0".into()),
+                        attr_str(&event, "name").unwrap_or_default()
                     ));
                     diagnostics.push(diagnostic);
                 }
@@ -314,8 +314,8 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     continue;
                 }
                 let field = path.last().map(String::as_str);
-                let event_bytes: &[u8] = event.as_ref();
-                let value = String::from_utf8_lossy(event_bytes).trim().to_string();
+                let event_bytes: &str = event.as_ref();
+                let value = event_bytes.trim().to_string();
                 if field == Some("fractions")
                     && path.iter().rev().nth(1).map(String::as_str) == Some("location")
                     && path.iter().rev().nth(2).map(String::as_str) == Some("voice")
@@ -412,7 +412,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     && path.iter().rev().nth(1).map(String::as_str) == Some("Note")
                     && !matches!(
                         value.to_ascii_lowercase().as_str(),
-                        "normal" | "diamond" | "x" | "slash" | "cross" | "triangle"
+                        "normal" | "diamond" | "x" | "slash" | "cross" | "plus" | "triangle"
                     )
                 {
                     let mut diagnostic = Diagnostic::warning(
@@ -421,7 +421,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     );
                     diagnostic.source_location = Some(format!("/{}", path.join("/")));
                     diagnostic.preserved_value =
-                        Some(String::from_utf8_lossy(event.as_ref()).into());
+                        Some(std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event)).into());
                     diagnostics.push(diagnostic);
                 }
                 if field == Some("stemDirection")
@@ -434,13 +434,13 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     );
                     diagnostic.source_location = Some(format!("/{}", path.join("/")));
                     diagnostic.preserved_value =
-                        Some(String::from_utf8_lossy(event.as_ref()).into());
+                        Some(std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event)).into());
                     diagnostics.push(diagnostic);
                 }
                 if field == Some("BeamMode")
                     && path.iter().rev().nth(1).map(String::as_str) == Some("Chord")
                     && !matches!(
-                        String::from_utf8_lossy(event.as_ref())
+                        std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event))
                             .trim()
                             .to_ascii_lowercase()
                             .as_str(),
@@ -453,7 +453,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     );
                     diagnostic.source_location = Some(format!("/{}", path.join("/")));
                     diagnostic.preserved_value =
-                        Some(String::from_utf8_lossy(event.as_ref()).into());
+                        Some(std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event)).into());
                     diagnostics.push(diagnostic);
                 }
                 if field == Some("midiChannel")
@@ -475,7 +475,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     && path.iter().any(|element| element == "prev")
                     && path.iter().any(|element| element == "location")
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     if value.trim().parse::<i32>().is_err() {
                         let mut diagnostic = Diagnostic::warning(
                             "mscx.invalid-tie-source-location",
@@ -493,7 +493,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     && path.iter().any(|element| element == "prev")
                     && path.iter().any(|element| element == "location")
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     let valid =
                         value
                             .trim()
@@ -517,7 +517,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     && path.iter().any(|element| element == "Spanner")
                     && path.iter().any(|element| element == "location")
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     if value
                         .trim()
                         .parse::<i32>()
@@ -535,7 +535,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                 if field == Some("partialSpannerDirection")
                     && path.iter().rev().nth(1).map(String::as_str) == Some("PartialTie")
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     if !value.trim().is_empty() && value.trim() != "incoming" {
                         let mut diagnostic = Diagnostic::warning(
                             "mscx.unsupported-partial-tie-direction",
@@ -549,7 +549,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                 if field == Some("subtype")
                     && path.iter().rev().nth(1).map(String::as_str) == Some("Accidental")
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     if !matches!(
                         value.trim(),
                         "0" | "1"
@@ -585,7 +585,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                 if matches!(field, Some("root") | Some("base") | Some("bass"))
                     && path.iter().any(|element| element == "Harmony")
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     let valid = value.trim().parse::<i32>().ok().is_some_and(|number| {
                         (MIN_HARMONY_TPC..=MAX_HARMONY_TPC).contains(&number)
                     });
@@ -609,7 +609,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     && matches!(field, Some("digit"))
                     && !event_bytes.is_empty()
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     if !value
                         .trim()
                         .parse::<u8>()
@@ -628,7 +628,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     && matches!(field, Some("string") | Some("fret"))
                     && !event_bytes.is_empty()
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     let valid = match field {
                         Some("string") => value.trim().parse::<u8>().is_ok_and(|string| string > 0),
                         Some("fret") => value.trim().parse::<u8>().is_ok(),
@@ -650,7 +650,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                     && matches!(field, Some("prefix") | Some("suffix"))
                     && !event_bytes.is_empty()
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     if !value
                         .trim()
                         .parse::<u8>()
@@ -718,7 +718,7 @@ pub(super) fn presentation_loss_diagnostics(xml: &str) -> Vec<Diagnostic> {
                 text.clear();
             }
             Ok(Event::Text(event)) if ignored_score_depth.is_none() => {
-                text.push_str(&String::from_utf8_lossy(event.as_ref()));
+                text.push_str(event.as_ref());
             }
             Ok(Event::End(_)) => {
                 if let Some(ignored_depth) = ignored_score_depth {

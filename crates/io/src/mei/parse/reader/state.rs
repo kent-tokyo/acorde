@@ -74,6 +74,8 @@ pub(super) struct ControlState {
     /// (cresc., dolce) becomes expression text on its staff.
     pub(super) tempo_text_target: Option<usize>,
     pub(super) tempo_text_buffer: String,
+    /// Where in its bar the open `<tempo>` stands, when not at the start.
+    pub(super) tempo_text_position: Option<f64>,
     pub(super) dynam_text_target: Option<(Option<String>, usize)>,
     pub(super) direction_text: String,
     pub(super) pending_slurs: Vec<(String, String)>,
@@ -181,6 +183,7 @@ impl MeiReader {
         // (cresc., dolce) becomes expression text on its staff.
         let tempo_text_target: Option<usize> = None;
         let tempo_text_buffer = String::new();
+        let tempo_text_position = None;
         let dynam_text_target: Option<(Option<String>, usize)> = None;
         let direction_text = String::new();
         let pending_articulations: Vec<Articulation> = Vec::new();
@@ -333,6 +336,7 @@ impl MeiReader {
                 in_direction,
                 tempo_text_target,
                 tempo_text_buffer,
+                tempo_text_position,
                 dynam_text_target,
                 direction_text,
                 pending_slurs,

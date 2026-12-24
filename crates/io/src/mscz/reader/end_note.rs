@@ -215,6 +215,13 @@ impl MscxReader {
             rest.fermata_inverted = self.chord.fermata_inverted;
         }
         rest.hidden = self.chord.rest_hidden;
+        // Treble-relative here; `complete_staff_marks` moves it into the staff's clef.
+        rest.rest_display = self
+            .chord
+            .rest_offset_y
+            .take()
+            .filter(|y| y.abs() >= 0.25 && y.abs() <= 16.0)
+            .map(|y| pitch_at_step(34 - (2.0 * y).round() as i16));
         let v = self.chord.chord_voice.min(3);
         // Lines may start on a rest (a hairpin under a rest before the entry).
         if let Some((kind, above)) = self.spanner.pending_hairpin[v].take() {

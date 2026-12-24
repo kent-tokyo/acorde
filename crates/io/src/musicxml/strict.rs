@@ -367,15 +367,16 @@ pub(crate) fn is_accepted_element(name: &str) -> bool {
 /// Maps byte offsets in a text to 1-based line and column (in characters).
 pub(crate) struct LineIndex<'a> {
     text: &'a str,
-    line_starts: Vec<usize>,
+    /// Found on the first lookup: a clean import never needs them.
+    line_starts: std::cell::OnceCell<Vec<usize>>,
 }
 
 impl<'a> LineIndex<'a> {
     pub(crate) fn new(text: &'a str) -> Self {
-        let line_starts = std::iter::once(0)
-            .chain(text.match_indices('\n').map(|(index, _)| index + 1))
-            .collect();
-        Self { text, line_starts }
+        Self {
+            text,
+            line_starts: std::cell::OnceCell::new(),
+        }
     }
 
     /// The 1-based (line, column) of a byte offset; offsets past the end map to the end.
@@ -386,8 +387,13 @@ impl<'a> LineIndex<'a> {
         while !self.text.is_char_boundary(offset) {
             offset -= 1;
         }
-        let line = self.line_starts.partition_point(|start| *start <= offset);
-        let start = self.line_starts[line - 1];
+        let line_starts = self.line_starts.get_or_init(|| {
+            std::iter::once(0)
+                .chain(self.text.match_indices('\n').map(|(index, _)| index + 1))
+                .collect()
+        });
+        let line = line_starts.partition_point(|start| *start <= offset);
+        let start = line_starts[line - 1];
         let column = self.text[start..offset].chars().count() + 1;
         (
             u32::try_from(line).unwrap_or(u32::MAX),
@@ -435,7 +441,7 @@ pub(crate) fn scan_diagnostics(xml: &str) -> Vec<Diagnostic> {
                 continue;
             }
             Ok(quick_xml::events::Event::Text(text)) => {
-                let value = String::from_utf8_lossy(text.as_ref());
+                let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&text));
                 if skipping.is_none()
                     && let Some(element) = path.last()
                     && !is_valid_value(element, value.trim())
@@ -470,7 +476,7 @@ pub(crate) fn scan_diagnostics(xml: &str) -> Vec<Diagnostic> {
             // The importer rejects such documents with its own resource-limit error.
             break;
         }
-        let name = String::from_utf8_lossy(event.local_name().as_ref()).into_owned();
+        let name = event.local_name().as_ref().to_string();
         path.push(name.clone());
         if skipping.is_none() && !is_accepted_element(&name) {
             let mut diagnostic = Diagnostic::warning(

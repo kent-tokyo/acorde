@@ -2,10 +2,25 @@
 
 ## [Unreleased]
 
+- MuseScore import reads more of what MuseScore itself writes: printed accidentals, tempo
+  wording, formatted text, repeat barlines and endings on every staff (with open-ended
+  `discontinue` endings), rest positions, percussion clefs, one-line percussion staves and
+  cross noteheads, jumps at the end of their bar, and the mordent names of MuseScore 3.5 and
+  earlier.
+- MEI import reads more of what Verovio writes: unpitched percussion notes (previously a
+  parse error) with their `head.shape`, tuplets without `num`/`numbase` (previously a parse
+  error), metronome marks written as SMuFL text, and unnamed instruments with their own
+  `<instrDef>` as separate parts.
+- SVG rendering of long scores grows linearly with the measure count: 20,000 measures render
+  in 0.35 s instead of 6 s, with unchanged output (#767).
+- MusicXML import reads most documents once instead of twice and indexes lines only when a
+  diagnostic needs them: about 24% fewer instructions on a 3,000-measure score (#744).
+- Updated `quick-xml` to 0.42.
+- MusicXML export writes plain text on the second and later staves of a part instead of
+  dropping it.
 - Accordion edition: piano, song and ensemble scores are arranged: the melody staff is kept
   (`melody` selects it) and chords are read from all the notes. `right_hand_range` fits the
   melody to the keyboard and reports the bars moved.
-
 - Accordion edition: chord symbols written after a pickup or introduction are now used (the
   left hand rests until the first one) instead of being replaced by a proposed
   progression; melodies with double stops or modal keys get proposals; a failure names the

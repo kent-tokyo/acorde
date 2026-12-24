@@ -383,7 +383,7 @@ pub(super) fn grand_staff_opening_lead(
     }
     if staves.iter().any(|staff| {
         staff.measures.get(measure_idx).is_none()
-            || staff.tablature_at(measure_idx).is_some()
+            || staff_facts::tablature_at(staff, measure_idx).is_some()
             || !staff.presentation.visible
             || staff.presentation.cutaway
             || staff.presentation.kind != acorde_core::StaffKind::Standard
@@ -393,8 +393,9 @@ pub(super) fn grand_staff_opening_lead(
     if staves[0].measures.len() != staves[1].measures.len() {
         return None;
     }
-    let beats = staves[0].measure_beats(measure_idx, &score.settings.time_signature);
-    let other_beats = staves[1].measure_beats(measure_idx, &score.settings.time_signature);
+    let beats = staff_facts::measure_beats(&staves[0], measure_idx, &score.settings.time_signature);
+    let other_beats =
+        staff_facts::measure_beats(&staves[1], measure_idx, &score.settings.time_signature);
     if !beats.is_finite()
         || beats <= 0.0
         || !other_beats.is_finite()

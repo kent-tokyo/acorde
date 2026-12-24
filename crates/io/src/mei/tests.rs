@@ -1767,3 +1767,20 @@ fn loss_reports_are_the_same_for_empty_and_whitespace_filled_elements() {
         assert_eq!(empty, reports(padded), "{fragment} vs {padded}");
     }
 }
+
+#[test]
+fn mei_as_verovio_writes_it_keeps_percussion_and_text_metronomes() {
+    let mei = r#"<?xml version="1.0"?><mei xmlns="http://www.music-encoding.org/ns/mei"><music><body><mdiv><score><scoreDef meter.count="4" meter.unit="4"><staffGrp><staffDef n="1" lines="5"><instrDef midi.instrnum="0"/><clef shape="perc"/></staffDef><staffDef n="2" lines="5"><instrDef midi.instrnum="0"/></staffDef></staffGrp></scoreDef><section><measure n="1"><staff n="1"><layer n="1"><tuplet><note dur="1" pnum="38" loc="5" head.shape="x"/></tuplet></layer></staff><staff n="2"><layer n="1"><rest dur="1"/></layer></staff><tempo staff="1" tstamp="1" mm="72" mm.unit="4"><rend>Andante </rend><rend glyph.auth="smufl">&#xECA5;</rend> = 72</tempo></measure></section></score></mdiv></body></music></mei>"#;
+    let score = parse_mei(mei).unwrap();
+    assert_eq!(score.parts.len(), 2);
+    let measure = &score.parts[0].staves[0].measures[0];
+    let note = &measure.voices[0][0];
+    assert!(note.is_unpitched);
+    assert_eq!(note.note_head, acorde_core::NoteHead::X);
+    assert_eq!(note.pitches[0].octave, 5);
+    assert_eq!(measure.tempo_text.as_deref(), Some("Andante"));
+    assert_eq!(
+        measure.metronome_mark.as_ref().map(|mark| mark.per_minute),
+        Some(72)
+    );
+}
