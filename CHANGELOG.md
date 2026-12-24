@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Accordion edition: chord symbols written after a pickup or introduction are now used (the
+  left hand rests until the first one) instead of being replaced by a proposed
+  progression; melodies with double stops or modal keys get proposals; a failure names the
+  reason.
+
 - Accordion: right-hand fingering also covers C-system and B-system chromatic button
   keyboards (`right_hand_keyboard`), and an edition that needs a missing bass button lists
   playable `transpositions`.

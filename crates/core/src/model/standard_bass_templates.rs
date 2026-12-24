@@ -207,6 +207,7 @@ pub(super) fn meter_template(
     score: &Score,
     chords: &[PositionedAccordionChord],
     pattern: &str,
+    lead_rest: bool,
 ) -> Result<Template, TemplateError> {
     let unsupported =
         |message: &str, measure| ("unsupported-source".into(), message.to_string(), measure);
@@ -327,6 +328,20 @@ pub(super) fn meter_template(
                     slot.role
                 };
                 let Some(placed) = current else {
+                    // Before the first chord the left hand can wait, as at a pickup.
+                    if lead_rest && !ordered.is_empty() {
+                        let notes = notes_for(Role::Rest, 0, to - from).ok_or_else(|| {
+                            (
+                                "unsupported-rhythm".into(),
+                                "chord changes must fall on a 1/64-beat grid".to_string(),
+                                Some(index),
+                            )
+                        })?;
+                        measure.voices[0].extend(notes);
+                        filled += to - from;
+                        from = to;
+                        continue;
+                    }
                     return Err((
                         "missing-harmony".into(),
                         "no chord covers the accompaniment".into(),
