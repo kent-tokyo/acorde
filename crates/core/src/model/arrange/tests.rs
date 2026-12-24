@@ -611,11 +611,11 @@ fn melodic_voice_layer_is_independent_of_accompaniment() {
 }
 
 #[test]
-fn standard_bass_rejects_seventh_realization_without_partial_score() {
+fn standard_bass_rejects_augmented_chords_without_partial_score() {
     let score = guided_fixture();
     let mut options = layered_options(AccordionPattern::HeldBassChord);
     options.bass_mode = AccordionBassMode::StandardBass;
-    options.chords[0].chord.kind = "major-seventh".to_string();
+    options.chords[0].chord.kind = "augmented".to_string();
     let result = arrange_with_layers(&score, options);
     assert!(result.score.is_none());
     assert_eq!(result.diagnostics[0].code, "unsupported-standard-bass");

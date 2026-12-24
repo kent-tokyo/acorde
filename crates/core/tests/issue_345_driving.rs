@@ -317,11 +317,11 @@ fn repeats_ties_short_final_and_rate_ramps_are_preserved_or_diagnosed() {
 }
 
 #[test]
-fn standard_bass_rejects_major_sevenths_while_free_bass_accepts_them() {
+fn standard_bass_rejects_augmented_chords_while_free_bass_accepts_them() {
     let (score, mut selection) = input();
     selection.chords.truncate(1);
     selection.chords[0].chord =
-        serde_json::from_value(serde_json::json!({"root":"C","kind":"major-seventh","bass":null}))
+        serde_json::from_value(serde_json::json!({"root":"C","kind":"augmented","bass":null}))
             .unwrap();
     let standard = arrange_accordion_preset(&score, selection.clone(), "driving-bass-chord");
     assert_eq!(standard.diagnostics[0].code, "unsupported-standard-bass");

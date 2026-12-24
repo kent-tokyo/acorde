@@ -208,7 +208,89 @@ pub(super) fn preset_chord_pitch_classes(symbol: &ChordSymbol) -> Option<Vec<u8>
     )
 }
 
+/// Chords that standard bass plays through a button of another name; see
+/// [`voice_standard_bass`].
+const COMBINED_KINDS: &[&str] = &[
+    "diminished",
+    "diminished-seventh",
+    "minor-seventh",
+    "major-seventh",
+];
+
+/// Whether a preset can arrange this chord as written.
 pub(crate) fn preset_chord_supported(symbol: &ChordSymbol, bass_mode: AccordionBassMode) -> bool {
+    proposal_chord_supported(symbol, bass_mode)
+        || realize_accordion_chord(symbol).is_some()
+            && COMBINED_KINDS.contains(&symbol.kind.as_str())
+}
+
+/// Play the chords of `COMBINED_KINDS` with the buttons a standard-bass player has, and
+/// say which button stands for each. `chords` must be in score order.
+pub(super) fn voice_standard_bass(
+    left: &mut Staff,
+    chords: &[PositionedAccordionChord],
+) -> Vec<GuidedArrangeDiagnostic> {
+    let mut diagnostics: Vec<GuidedArrangeDiagnostic> = Vec::new();
+    for (measure_index, measure) in left.measures.iter_mut().enumerate() {
+        let mut offset = 0.0;
+        for note in &mut measure.voices[0] {
+            let at = offset;
+            offset += note.beats();
+            let Some(symbol) = chord_at_note(chords, measure_index, at) else {
+                continue;
+            };
+            if note.is_rest || !COMBINED_KINDS.contains(&symbol.kind.as_str()) {
+                continue;
+            }
+            let (Some(root), Some(realized)) = (
+                accordion_pitch_class(&symbol.root),
+                realize_accordion_chord(symbol),
+            ) else {
+                continue;
+            };
+            // The button: its root above the chord's root, its tones, and what to call it.
+            let (intervals, button, shift): (&[u8], &str, u8) = match symbol.kind.as_str() {
+                "minor-seventh" => (&[3, 7, 10], "major", 3),
+                "major-seventh" => (&[4, 7, 11], "minor", 4),
+                _ => (&[0, 3, 9], "diminished", 0),
+            };
+            let flat_fifth = button == "diminished";
+            if let [pitch] = note.pitches.as_mut_slice() {
+                // An alternating bass takes the diminished fifth, not the perfect one.
+                if flat_fifth && pitch.to_midi() == i16::from(realized.bass_midi) + 7 {
+                    *pitch = Pitch::from_midi(realized.bass_midi + 6, true);
+                }
+                continue;
+            }
+            note.pitches
+                .retain(|pitch| pitch.to_midi() < i16::from(ACCORDION_CHORD_BASE_MIDI));
+            note.pitches.extend(intervals.iter().map(|interval| {
+                Pitch::from_midi(ACCORDION_CHORD_BASE_MIDI + root + interval, false)
+            }));
+            let message = format!(
+                "{} is played with the {} {button} button{}",
+                symbol.display_text(),
+                chord_pitch_name((root + shift) % 12),
+                if symbol.kind == "diminished" {
+                    ", which adds the diminished seventh"
+                } else {
+                    ""
+                },
+            );
+            if !diagnostics.iter().any(|d| d.message == message) {
+                diagnostics.push(GuidedArrangeDiagnostic {
+                    code: "standard-bass-voicing".into(),
+                    message,
+                    measure_index: Some(measure_index),
+                });
+            }
+        }
+    }
+    diagnostics
+}
+
+/// The chords that generated progressions may use.
+pub(super) fn proposal_chord_supported(symbol: &ChordSymbol, bass_mode: AccordionBassMode) -> bool {
     realize_accordion_chord(symbol).is_some()
         && (bass_mode == AccordionBassMode::FreeBass
             || matches!(symbol.kind.as_str(), "major" | "minor" | "dominant"))
@@ -1732,6 +1814,11 @@ pub(super) fn arrange_with_layer_sequence(
             contract_version: 1,
         };
     };
+    let voicing = if options.bass_mode == AccordionBassMode::StandardBass {
+        voice_standard_bass(&mut output.parts[0].staves[1], &resolved_chords)
+    } else {
+        Vec::new()
+    };
     let mut generated_notes = base.generated_notes;
     for (index, measure) in output.parts[0].staves[1].measures.iter_mut().enumerate() {
         if layers_at(index).accompaniment.is_none() {
@@ -1824,7 +1911,7 @@ pub(super) fn arrange_with_layer_sequence(
         score: Some(output),
         resolved_options: options,
         resolved_chords,
-        diagnostics: Vec::new(),
+        diagnostics: voicing,
         source_notes: base.source_notes,
         generated_notes,
         notated_swing,

@@ -910,7 +910,7 @@ fn suggest_chord_plans_impl(
         }
         if request.max_changed_spans.is_some()
             && plan.entries.iter().any(|entry| {
-                !super::arrange::preset_chord_supported(&entry.chord, request.bass_mode)
+                !super::arrange::proposal_chord_supported(&entry.chord, request.bass_mode)
             })
         {
             result
@@ -926,7 +926,7 @@ fn suggest_chord_plans_impl(
                     .push(diagnostic("invalid-chord-lock", None));
                 return result;
             };
-            if !super::arrange::preset_chord_supported(&entry.chord, request.bass_mode)
+            if !super::arrange::proposal_chord_supported(&entry.chord, request.bass_mode)
                 || tones(&entry.chord).is_none()
             {
                 result.diagnostics.push(diagnostic(

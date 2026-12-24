@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use super::arrange::{
     AccordionBassMode, AccordionMelodicVoice, AccordionPattern, GuidedAccordionOptions,
     GuidedArrangeDiagnostic, PositionedAccordionChord, add_scheduled_melodic_voice,
-    arrange_with_pattern_schedule, preset_chord_supported,
+    arrange_with_pattern_schedule, preset_chord_supported, voice_standard_bass,
 };
 use super::score::{NoteAddr, Score};
 
@@ -347,7 +347,18 @@ pub fn arrange_with_sections(
         Some(&patterns),
     );
     result.diagnostics = arranged.diagnostics;
-    if let Some(output) = arranged.score {
+    if let Some(mut output) = arranged.score {
+        if options.bass_mode == AccordionBassMode::StandardBass {
+            let mut chords = options.chords.clone();
+            chords.sort_by(|a, b| {
+                (a.measure_index, a.offset_beats)
+                    .partial_cmp(&(b.measure_index, b.offset_beats))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+            result
+                .diagnostics
+                .extend(voice_standard_bass(&mut output.parts[0].staves[1], &chords));
+        }
         result.notated_swing_measures = patterns
             .iter()
             .enumerate()
