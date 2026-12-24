@@ -18,11 +18,12 @@ use super::{
     arrange_presets::AccordionPresetSelection,
     chord_plan::{ChordPlanExtractionMode, ChordPlanExtractionOptions, extract_chord_plan},
     chord_proposals::{ChordProposalRequest, suggest_chord_plans},
+    notation::KeySignature,
     score::{Score, transpose_checked, transpose_chord_symbol_at},
     standard_bass_button_layout::LocatedStandardBassProfile,
     standard_bass_patterns::{
         ProfiledAccompanimentAction, ProfiledAccompanimentAttack, ProfiledAccompanimentOptions,
-        arrange_profiled_accompaniment,
+        arrange_profiled_from,
     },
 };
 
@@ -206,8 +207,11 @@ fn voicing_notes(
     Ok(notes)
 }
 
-/// The chords to arrange with when the caller gave none.
-fn find_chords(score: &Score) -> Option<(Vec<PositionedAccordionChord>, AccordionChordSource)> {
+/// The chords to arrange with when the caller gave none. Written chord symbols are never
+/// replaced by a proposal: if they cannot be used, that is reported.
+fn find_chords(
+    score: &Score,
+) -> Result<(Vec<PositionedAccordionChord>, AccordionChordSource), GuidedArrangeDiagnostic> {
     let written = extract_chord_plan(
         score,
         &ChordPlanExtractionOptions {
@@ -216,29 +220,109 @@ fn find_chords(score: &Score) -> Option<(Vec<PositionedAccordionChord>, Accordio
             ..Default::default()
         },
     );
-    if let Some(plan) = written.plan.filter(|plan| !plan.entries.is_empty()) {
-        let chords = plan
-            .entries
-            .into_iter()
-            .map(|entry| PositionedAccordionChord {
-                measure_index: entry.position.measure_index,
-                offset_beats: entry.offset_beats,
-                chord: entry.chord,
+    // ABC reads quoted words such as "D.C." or "G MINOR" as chords; no chord kind has a
+    // full stop or starts with a space.
+    let symbols: Vec<_> = written
+        .observations
+        .into_iter()
+        .filter(|entry| !entry.chord.kind.starts_with(['.', ' ']))
+        .collect();
+    if !symbols.is_empty() {
+        // A complete plan is enough: unsupported positions or kinds are reported when the
+        // accompaniment is built. A late first chord just leaves the left hand resting.
+        if written.plan.is_none()
+            && let Some(problem) = written
+                .diagnostics
+                .iter()
+                .find(|d| d.code != "initial-harmony-gap")
+        {
+            return Err(GuidedArrangeDiagnostic {
+                code: "written-chords-unusable".into(),
+                message: format!(
+                    "the written chord symbols cannot be used ({}); set selection.chords",
+                    problem.code
+                ),
+                measure_index: problem.measure_index,
             });
-        return Some((chords.collect(), AccordionChordSource::Written));
+        }
+        let chords = symbols.into_iter().map(|entry| PositionedAccordionChord {
+            measure_index: entry.position.measure_index,
+            offset_beats: entry.offset_beats,
+            chord: entry.chord,
+        });
+        return Ok((chords.collect(), AccordionChordSource::Written));
     }
     let proposed = suggest_chord_plans(
-        score,
+        &melody_for_proposal(score),
         &ChordProposalRequest {
             bass_mode: AccordionBassMode::StandardBass,
             ..Default::default()
         },
     );
-    let first = proposed.candidates.into_iter().next()?;
-    Some((
-        first.preset_selection.chords,
-        AccordionChordSource::Proposed,
-    ))
+    if let Some(first) = proposed.candidates.into_iter().next() {
+        return Ok((
+            first.preset_selection.chords,
+            AccordionChordSource::Proposed,
+        ));
+    }
+    let reason = proposed
+        .diagnostics
+        .iter()
+        .find(|d| d.code != "jazz-requires-free-bass");
+    Err(GuidedArrangeDiagnostic {
+        code: "chords-unavailable".into(),
+        message: format!(
+            "no chords were given or written, and none could be proposed ({}); \
+             set selection.chords",
+            reason.map_or("no-candidate", |d| d.code.as_str())
+        ),
+        measure_index: reason.and_then(|d| d.measure_index),
+    })
+}
+
+/// The melody as the chord proposer reads it: one line, the top note of each chord, in a
+/// major or minor key. A modal key becomes the major or minor key on the same tonic.
+fn melody_for_proposal(score: &Score) -> Score {
+    let mut melody = score.clone();
+    plain_mode(&mut melody.settings.key_signature);
+    for measure in melody
+        .parts
+        .iter_mut()
+        .flat_map(|part| &mut part.staves)
+        .flat_map(|staff| &mut staff.measures)
+    {
+        if let Some(key) = &mut measure.key_sig {
+            plain_mode(key);
+        }
+        for note in measure.voices.iter_mut().flatten() {
+            if note.pitches.len() > 1
+                && let Some(top) = note
+                    .pitches
+                    .iter()
+                    .max_by_key(|pitch| pitch.to_midi())
+                    .cloned()
+            {
+                note.pitches = vec![top];
+            }
+        }
+    }
+    melody
+}
+
+fn plain_mode(key: &mut KeySignature) {
+    // Fifths from the signature of the mode to the major or minor key on its tonic.
+    let (mode, shift) = match key.mode.as_str() {
+        "ionian" => ("major", 0),
+        "lydian" => ("major", -1),
+        "mixolydian" => ("major", 1),
+        "aeolian" => ("minor", 0),
+        "dorian" => ("minor", -1),
+        "phrygian" => ("minor", 1),
+        "locrian" => ("minor", 2),
+        _ => return,
+    };
+    key.mode = mode.into();
+    key.fifths = (key.fifths + shift).clamp(-7, 7);
 }
 
 /// Up to three semitone shifts at which the instrument has every button needed.
@@ -310,16 +394,14 @@ fn arrange(
     let mut selection = options.selection.clone();
     let mut chord_source = AccordionChordSource::Given;
     if selection.chords.is_empty() {
-        let Some((chords, source)) = find_chords(score) else {
-            return issue(
-                "chords-unavailable",
-                "no chords were given, written or proposable; set selection.chords".into(),
-            );
+        let (chords, source) = match find_chords(score) {
+            Ok(found) => found,
+            Err(diagnostic) => return failed(vec![diagnostic]),
         };
         selection.chords = chords;
         chord_source = source;
     }
-    let accompaniment = arrange_profiled_accompaniment(
+    let accompaniment = arrange_profiled_from(
         score,
         &ProfiledAccompanimentOptions {
             pattern: options.pattern.clone(),
@@ -329,6 +411,8 @@ fn arrange(
             allow_chord_additions: options.allow_chord_additions,
             transition_policy: None,
         },
+        // Chords written in the melody may start after a pickup or an introduction.
+        chord_source == AccordionChordSource::Written,
     );
     let Some(mut output) = accompaniment.score else {
         let missing_button = accompaniment.diagnostics.iter().any(|d| {

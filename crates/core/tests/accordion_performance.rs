@@ -548,3 +548,81 @@ fn presets_play_sevenths_and_diminished_chords_with_standard_bass_buttons() {
     // B bass, F (the diminished fifth) and the diminished button B D G#.
     assert_eq!(sounded.into_iter().collect::<Vec<_>>(), [2, 5, 8, 11]);
 }
+
+fn unchorded(score: &Score) -> AccordionEditionResult {
+    arrange_accordion_edition(
+        score,
+        &AccordionEditionOptions {
+            pattern: "alternating-bass".into(),
+            selection: AccordionPresetSelection {
+                chords: vec![],
+                alternative_chords: None,
+                inversion: None,
+                bass_mode: AccordionBassMode::StandardBass,
+            },
+            bass_buttons: 120,
+            allow_chord_omissions: false,
+            allow_chord_additions: false,
+            fingering: Default::default(),
+            register: None,
+            bellows: Default::default(),
+            right_hand_chords: false,
+            right_hand_fingering: false,
+            right_hand_keyboard: Default::default(),
+        },
+    )
+}
+
+#[test]
+fn written_chords_after_the_start_are_used_and_the_left_hand_waits() {
+    let mut score = melody(3);
+    score.parts[0].staves[0].measures[1].voices[0][0].chord_symbol = Some(chord("D", "minor"));
+    let result = unchorded(&score);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    assert_eq!(result.chord_source, Some(AccordionChordSource::Written));
+    let left = &result.score.unwrap().parts[0].staves[1].measures;
+    assert!(left[0].voices[0].iter().all(|note| note.is_rest));
+    assert!(left[1].voices[0].iter().any(|note| !note.is_rest));
+    assert!(result.actions.iter().all(|a| a.target.measure > 0));
+}
+
+#[test]
+fn modal_and_double_stopped_melodies_get_proposed_chords() {
+    let mut score = melody(4);
+    score.settings.key_signature.fifths = 2;
+    score.settings.key_signature.mode = "dorian".into();
+    score.parts[0].staves[0].measures[0].voices[0][0]
+        .pitches
+        .push(Pitch::new(Step::B, 4));
+    let result = unchorded(&score);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    assert_eq!(result.chord_source, Some(AccordionChordSource::Proposed));
+    // The melody keeps its double stop.
+    let output = result.score.unwrap();
+    assert_eq!(
+        output.parts[0].staves[0].measures[0].voices[0][0]
+            .pitches
+            .len(),
+        2
+    );
+}
+
+#[test]
+fn a_melody_no_chords_can_be_proposed_for_says_why() {
+    let mut score = melody(2);
+    for measure in &mut score.parts[0].staves[0].measures {
+        measure.voices[0] = vec![Note::rest(Duration::Whole)];
+    }
+    let result = unchorded(&score);
+    assert_eq!(result.diagnostics[0].code, "chords-unavailable");
+    assert!(result.diagnostics[0].message.contains("silent-melody"));
+}
+
+#[test]
+fn words_read_as_chords_are_not_played() {
+    let mut score = melody(2);
+    score.parts[0].staves[0].measures[0].voices[0][0].chord_symbol = Some(chord("D", ".C."));
+    let result = unchorded(&score);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    assert_eq!(result.chord_source, Some(AccordionChordSource::Proposed));
+}
