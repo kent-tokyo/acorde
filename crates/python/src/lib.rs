@@ -363,6 +363,12 @@ impl Score {
         to_py(py, &acorde_analysis::analyze_melody(score))
     }
 
+    /// Chords, inversions, local keys and Roman numerals from the learned model.
+    fn analyze_harmony<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let score = self.validated()?;
+        to_py(py, &acorde_analysis::analyze_harmony(score).segments)
+    }
+
     /// Authentic and half cadence arrivals from the learned DCML detector.
     fn analyze_cadences<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let score = self.validated()?;

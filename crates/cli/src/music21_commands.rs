@@ -558,3 +558,35 @@ pub(super) fn local_keys_report(
     });
     Ok(report)
 }
+
+pub(super) fn cmd_analyze_harmony(input: &Path, features_out: Option<&Path>) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let Some(out) = features_out else {
+        let json = serde_json::to_string_pretty(&harmony_report(&score))
+            .map_err(|e| format!("harmony analysis serialization failed: {e}"))?;
+        println!("{json}");
+        return Ok(());
+    };
+    let (slices, width, inputs) = acorde_analysis::harmony_training_inputs(&score);
+    let mut data = (width as u32).to_le_bytes().to_vec();
+    for (slice, features) in slices.iter().zip(inputs.chunks_exact(width.max(1))) {
+        data.extend((slice.measure as u32).to_le_bytes());
+        for value in [slice.beat, slice.offset, slice.duration] {
+            data.extend(value.to_le_bytes());
+        }
+        for value in features {
+            data.extend(value.to_le_bytes());
+        }
+    }
+    std::fs::write(out, data).map_err(|e| format!("cannot write '{}': {e}", out.display()))
+}
+
+pub(super) fn harmony_report(score: &Score) -> serde_json::Value {
+    let analysis = acorde_analysis::analyze_harmony(score);
+    serde_json::json!({
+        "schema_version": 1,
+        "score_fingerprint": acorde_analysis::score_fingerprint(score),
+        "model_id": analysis.model_id,
+        "segments": analysis.segments,
+    })
+}

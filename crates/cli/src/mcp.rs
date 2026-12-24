@@ -113,8 +113,8 @@ pub(crate) struct AnalyzeRequest {
     /// Analyze an editing session's current score instead of a file.
     pub session_id: Option<String>,
     /// "summary" (key estimates, chords, intervals; the default), "roman_numerals",
-    /// "cadences" (phrase rule), "learned_cadences", "local_keys", "set_classes", "melody" or
-    /// "voice_leading".
+    /// "harmony" (chords, Roman numerals and local keys), "cadences" (phrase rule),
+    /// "learned_cadences", "local_keys", "set_classes", "melody" or "voice_leading".
     pub kind: Option<String>,
     /// For roman_numerals: a fixed key such as "G major" or "f# minor" (default: estimated).
     pub key: Option<String>,
@@ -389,6 +389,7 @@ impl AcordeMcp {
                     ),
                 }))
             }
+            "harmony" => Ok(crate::harmony_report(&score)),
             "cadences" => Ok(json!({
                 "phrase_cadences": acorde_analysis::analyze_phrase_cadences(&score),
             })),
@@ -407,7 +408,7 @@ impl AcordeMcp {
             })),
             other => Err(format!(
                 "unknown analysis kind '{other}'; use summary, roman_numerals, cadences, \
-                 learned_cadences, local_keys, set_classes, melody or voice_leading"
+                 learned_cadences, local_keys, set_classes, melody, voice_leading or harmony"
             )),
         }
     }
@@ -905,7 +906,7 @@ impl AcordeMcp {
 
     #[tool(
         name = "analyze_score",
-        description = "Analyze a score file or an editing session's current score, or a selection of it (parts, voices, start_measure..end_measure, optionally chordified): kind summary (key estimates, chords, intervals), roman_numerals (optionally in a fixed key), cadences, learned_cadences, local_keys, set_classes, melody or voice_leading.",
+        description = "Analyze a score file or an editing session's current score, or a selection of it (parts, voices, start_measure..end_measure, optionally chordified): kind summary (key estimates, chords, intervals), roman_numerals (optionally in a fixed key), harmony (chords, inversions, local keys and Roman numerals from a learned model; prefer this for reading harmony), cadences, learned_cadences, local_keys, set_classes, melody or voice_leading.",
         annotations(read_only_hint = true, open_world_hint = false)
     )]
     async fn tool_analyze(

@@ -153,8 +153,8 @@ fn changed_original_regions(
         .iter()
         .enumerate()
         .filter(|(index, entry)| {
-            let end = source.entries.get(index + 1).map_or_else(
-                || ChordPlanPosition {
+            let end = source.entries.get(index + 1).map_or(
+                ChordPlanPosition {
                     measure_index: measure_count,
                     offset: BeatFraction::ZERO,
                 },

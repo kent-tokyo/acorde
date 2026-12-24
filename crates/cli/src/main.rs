@@ -456,6 +456,10 @@ fn run(cli: &Cli) -> Result<(), String> {
             radius,
             method,
         } => cmd_analyze_local_keys(input, *radius, *method),
+        Commands::AnalyzeHarmony {
+            input,
+            features_out,
+        } => cmd_analyze_harmony(input, features_out.as_deref()),
         Commands::Benchmark {
             manifest,
             fail_on_mismatch,

@@ -130,6 +130,32 @@ were chosen on 48 inspected development works, where it matched 6,468 of
 8,668 positions. On a second [fixed 16-work holdout](../../docs/archive/analysis-wir-local-key-holdout-2-v1.md)
 it still trails music21, 2,548 versus 2,576 exact labels.
 
+## Harmony
+
+`analyze_harmony(score)` (CLI `analyze-harmony`, MCP kind `harmony`, WASM and
+Python `analyze_harmony`) reads chords, inversions, local keys and Roman
+numerals with a small network trained on the Distant Listening Corpus. It
+reads each sounding slice in its context, so a chord need not sound all at
+once. Numerals follow the DCML convention (degrees of the natural scale,
+`#viio7` in minor); applied chords are written only when they resolve.
+
+On a [holdout of 180 pieces](../../docs/archive/analysis-dcml-harmony-holdout-v1.json)
+(44,960 labels; Bach suites, Koželuch sonatas, Mendelssohn and Pleyel quartets,
+Schumann's *Liederkreis*) scored once after the model was frozen:
+
+| Share of labels | Root | Root and quality | Local key | All three |
+|---|---:|---:|---:|---:|
+| `analyze_harmony` | 80.9% | 75.1% | 84.7% | 64.1% |
+| `analyze-vertical` and `analyze-local-keys` | 46.7% | 37.3% | 82.2% | 30.8% |
+| music21 10.5.2 | 71.2% | 47.0% | 72.8% | 34.5% |
+
+The local key fell short of its preregistered target (3 points above
+`analyze-local-keys`; it reached 2.5). The scores are at the annotators'
+label positions, so they do not measure where chords change. The holdout is
+now spent: a further claim needs new works.
+`scripts/train_dcml_harmony_model.py` rebuilds the model and
+`scripts/compare_dcml_harmony.py` reproduces the comparison.
+
 `analyze_batch` preserves input order for finite collections, while `analyze_stream` returns a
 lazy iterator for host-side streaming. Both use the same deterministic result contract.
 

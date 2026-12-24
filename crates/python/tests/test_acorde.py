@@ -52,6 +52,7 @@ def test_analysis():
     assert isinstance(score.analyze_melody(), list)
     assert isinstance(score.estimate_keys(), list)
     assert isinstance(score.analyze_cadences(), list)
+    assert score.analyze_harmony()[0]["roman_numeral"]
     assert score.chordify().is_valid()
     assert acorde.realize_roman_numeral("V7", "C major")["pitches"][0].startswith("G")
     assert acorde.scale_pitches("major", "D4")[:3] == ["D4", "E4", "F#4"]

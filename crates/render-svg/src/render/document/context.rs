@@ -224,8 +224,8 @@ impl<'a> RenderContext<'a> {
 
         let row_tops: Vec<f32> = (0..layout.rows.len())
             .map(|row_idx| {
-                print_placement.map_or_else(
-                    || {
+                print_placement.map_or(
+                    {
                         top_margin_u * space
                             + row_idx as f32 * (system_height_u + SYSTEM_GAP_U) * space
                     },
