@@ -56,14 +56,14 @@ rendering SVG.
 
 ```toml
 [dependencies]
-acorde = "=3.4.0"
-acorde-render-svg = "=3.4.0"
+acorde = "=3.5.0"
+acorde-render-svg = "=3.5.0"
 ```
 
 Default I/O features are MusicXML and MIDI. Enable optional formats explicitly:
 
 ```toml
-acorde = { version = "=3.4.0", features = ["abc", "mei", "mscz", "gp"] }
+acorde = { version = "=3.5.0", features = ["abc", "mei", "mscz", "gp"] }
 ```
 
 ```rust
