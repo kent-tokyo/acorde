@@ -242,8 +242,10 @@ jobs:
           # 12,350,351 against main's 12,232,061 (+25 KB gzipped).
           # Keeping more marks across MusicXML, MSCX and MEI round trips (PR
           # #777) adds reader and writer code: 12,448,480 against main's
-          # 12,381,452 (+67 KB).
-          test "$size" -le 12480000
+          # 12,381,452 (+67 KB). Reading chords from piano and ensemble scores
+          # for the accordion edition (PR #783) measures 12,494,124 (+24,664
+          # over PR #781).
+          test "$size" -le 12560000
 
       - name: Check WASM artifact budget
         shell: bash

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Accordion edition: piano, song and ensemble scores are arranged: the melody staff is kept
+  (`melody` selects it) and chords are read from all the notes. `right_hand_range` fits the
+  melody to the keyboard and reports the bars moved.
+
 - Accordion edition: chord symbols written after a pickup or introduction are now used (the
   left hand rests until the first one) instead of being replaced by a proposed
   progression; melodies with double stops or modal keys get proposals; a failure names the

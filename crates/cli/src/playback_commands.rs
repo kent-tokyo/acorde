@@ -322,6 +322,12 @@ pub(super) fn cmd_accordion_edition(
             .collect::<Vec<_>>()
             .join("; "));
     };
+    if !result.octave_moves.is_empty() {
+        eprintln!(
+            "warning: the melody was moved by octaves in {} bars to fit the keyboard",
+            result.octave_moves.len()
+        );
+    }
     if let Some(bellows) = result.bellows {
         for measure in bellows.overlong_measures {
             eprintln!(

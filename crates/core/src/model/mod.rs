@@ -5,6 +5,8 @@ pub mod accordion_dynamics;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_edition;
 #[cfg(feature = "unstable-arrangement")]
+mod accordion_reduction;
+#[cfg(feature = "unstable-arrangement")]
 pub mod accordion_register;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_response;
