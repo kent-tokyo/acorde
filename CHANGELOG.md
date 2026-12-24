@@ -7,6 +7,9 @@
   detection (1.25x) and performance MIDI export (1.07x, no longer quadratic in the number
   of notes of a voice).
 
+- Engraving print pages shapes each distinct run of text once instead of on every
+  layout pass: byte-identical pages, about a fifth faster on dense scores.
+
 - PDF export of large pages is faster with byte-identical output: harumi 1.33.1 writes
   shape coordinates without the general float formatter (1.6 to 1.8x faster over 102
   engraved corpus scores).
