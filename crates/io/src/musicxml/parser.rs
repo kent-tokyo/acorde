@@ -868,6 +868,22 @@ fn clef_in_effect(staff: &acorde_core::Staff, measure_index: usize, beats: f64) 
     clef
 }
 
+/// Whether the document can give [`overfull_staff_voice_homes`] anything to report, so most
+/// are not read a second time: a voice moves only out of a staff holding more than four, or
+/// with a tuplet crossing staves.
+fn may_have_overfull_homes(xml: &str) -> bool {
+    if xml.contains("<tuplet") && xml.contains("<staff>") {
+        return true;
+    }
+    let mut voices = std::collections::HashSet::new();
+    xml.match_indices("<voice>").any(|(at, tag)| {
+        let text = &xml[at + tag.len()..];
+        let text = &text[..text.find('<').unwrap_or(text.len())];
+        voices.insert(text.trim());
+        voices.len() > 4
+    })
+}
+
 /// Give every declared staff the same measure count as the first staff. MusicXML may declare a
 /// staff that has no notes in some (or any) measures; the canonical model still requires one
 /// measure per staff and bar, so missing bars become empty measures with the bar's number and
@@ -880,6 +896,9 @@ fn clef_in_effect(staff: &acorde_core::Staff, measure_index: usize, beats: f64) 
 fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, usize, u32)> {
     use std::collections::{BTreeMap, BTreeSet, HashSet};
     let mut homes = HashSet::new();
+    if !may_have_overfull_homes(xml) {
+        return homes;
+    }
     let mut reader = Reader::from_str(xml);
     reader.config_mut().trim_text(true);
     let (mut part, mut measure) = (0usize, 0usize);
