@@ -6,8 +6,9 @@
 
 - **The learned harmony and cadence models are now optional** (`learned-models` feature of
   `acorde-analysis`, `acorde-cli`, `acorde-wasm` and the Python crate, off by default):
-  `analyze_harmony` and `analyze_learned_cadences` are not in default builds, released binaries
-  or packages. The models were trained on CC BY-NC-SA 4.0 data, which is not MIT/Apache
+  released binaries and packages can no longer run `analyze_harmony` or
+  `analyze_learned_cadences`. In Rust they are absent without the feature; the WASM and Python
+  functions remain and report that the build has no models. The models were trained on CC BY-NC-SA 4.0 data, which is not MIT/Apache
   ([MODELS.md](crates/analysis/MODELS.md)). Versions 3.3.0 to 3.5.0 included them without
   saying so.
 
