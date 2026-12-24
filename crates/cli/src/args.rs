@@ -518,6 +518,14 @@ pub(super) enum Commands {
         #[arg(long, value_enum)]
         method: Option<LocalKeyMethod>,
     },
+    /// Read the harmony: chords with Roman numerals and local keys, from a learned model
+    AnalyzeHarmony {
+        /// Input score file
+        input: PathBuf,
+        /// Write the model inputs to this file instead (used to train the model)
+        #[arg(long, hide = true)]
+        features_out: Option<PathBuf>,
+    },
     /// Run a local analysis benchmark manifest and print its JSON report
     Benchmark {
         /// Manifest JSON containing benchmark cases and expected category counts

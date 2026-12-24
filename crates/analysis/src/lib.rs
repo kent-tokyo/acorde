@@ -107,7 +107,16 @@ mod scale;
 pub use scale::{
     ConcreteScale, PitchComparison, ScaleDirection, ScaleError, ScaleKind, parse_pitch_name,
 };
+mod harmony;
+mod harmony_features;
 mod set_theory;
+pub use harmony::{HarmonyAnalysis, HarmonyQuality, HarmonySegment, analyze_harmony};
+/// Model inputs of every sounding slice, for the training script.
+#[doc(hidden)]
+pub fn harmony_training_inputs(score: &Score) -> (Vec<SoundingSlice>, usize, Vec<f32>) {
+    let (slices, inputs) = harmony_features::harmony_inputs(score);
+    (slices, harmony_features::INPUTS, inputs)
+}
 pub use chordify::{SetClassObservation, SoundingSlice, analyze_set_classes, chordify};
 pub use set_theory::{PitchClassSet, SetClass, SetOrientation};
 
