@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 3.5.0 - 2026-12-24
+
 - Harmony analysis: `analyze_harmony` (CLI `analyze-harmony`, MCP kind `harmony`, WASM and
   Python) reads chords, inversions, local keys and Roman numerals with a 58 KB learned model.
   On 180 held-out pieces it names the chord root at 80.9% of expert label positions, against
