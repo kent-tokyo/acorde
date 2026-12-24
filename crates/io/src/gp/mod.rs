@@ -187,11 +187,7 @@ fn parse_dom(xml: &str) -> Result<Node, Error> {
             }
             Ok(Event::Text(text)) => {
                 if let Some(node) = stack.last_mut() {
-                    let decoded = text
-                        .as_ref()
-                        .parse::<String>()
-                        .map_err(|error| Error::Xml(error.to_string()))?;
-                    node.text.push_str(&decoded);
+                    node.text.push_str(text.as_ref());
                 }
             }
             Ok(Event::CData(data)) => {
