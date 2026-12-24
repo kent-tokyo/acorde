@@ -1,5 +1,30 @@
 use super::*;
 
+/// A pitch's `@pname`/`@oct` and accidental, or for an unpitched (percussion) note only
+/// `@loc`, the staff step above the bottom line (E4), as the reader takes it.
+fn append_mei_note_position(out: &mut String, note: &Note, pitch: &Pitch, shown: Option<bool>) {
+    if note.is_unpitched {
+        let step = "CDEFGAB".find(pitch.step.to_char()).unwrap_or(0) as i32;
+        out.push_str(&format!(
+            " loc=\"{}\"",
+            i32::from(pitch.octave) * 7 + step - 30
+        ));
+    } else if let Some(shown) = shown {
+        append_mei_pitch_attrs(out, pitch, shown);
+    } else {
+        append_mei_pname_oct(out, pitch);
+    }
+    let shape = match note.note_head {
+        acorde_core::NoteHead::X => "x",
+        acorde_core::NoteHead::Cross => "+",
+        acorde_core::NoteHead::Diamond => "diamond",
+        acorde_core::NoteHead::Slash => "slash",
+        acorde_core::NoteHead::Triangle => "isotriangle",
+        _ => return,
+    };
+    out.push_str(&format!(" head.shape=\"{shape}\""));
+}
+
 pub(super) fn append_mei_note(
     out: &mut String,
     note: &Note,
@@ -83,11 +108,8 @@ pub(super) fn append_mei_note(
     } else if let Some(pitch) = note.pitches.first() {
         out.push_str(&format!("<note xml:id=\"{id}\""));
         // A requested accidental is written as an `<accid>` child, which carries its role.
-        if mei_requested_accid(pitch, note.accidental_display(0)).is_some() {
-            append_mei_pname_oct(out, pitch);
-        } else {
-            append_mei_pitch_attrs(out, pitch, shown(0));
-        }
+        let requested = mei_requested_accid(pitch, note.accidental_display(0)).is_some();
+        append_mei_note_position(out, note, pitch, (!requested).then(|| shown(0)));
         if note.is_parenthesized(0) {
             out.push_str(" enclose=\"paren\"");
         }
@@ -131,11 +153,8 @@ pub(super) fn append_mei_note(
         for (index, pitch) in note.pitches.iter().enumerate() {
             out.push_str(&format!("<note xml:id=\"{id}_p{}\"", index + 1));
             let requested = mei_requested_accid(pitch, note.accidental_display(index));
-            if requested.is_some() {
-                append_mei_pname_oct(out, pitch);
-            } else {
-                append_mei_pitch_attrs(out, pitch, shown(index));
-            }
+            let written = requested.is_none().then(|| shown(index));
+            append_mei_note_position(out, note, pitch, written);
             if note.is_parenthesized(index) {
                 out.push_str(" enclose=\"paren\"");
             }
