@@ -243,7 +243,9 @@ jobs:
           # Keeping more marks across MusicXML, MSCX and MEI round trips (PR
           # #777) adds reader and writer code: 12,448,480 against main's
           # 12,381,452 (+67 KB).
-          test "$size" -le 12480000
+          # Reading more of MuseScore's MSCX and Verovio's MEI (PR #782) adds
+          # reader code: 12,483,689 against main's 12,448,480 (+35 KB).
+          test "$size" -le 12520000
 
       - name: Check WASM artifact budget
         shell: bash
