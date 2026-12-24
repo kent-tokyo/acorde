@@ -244,7 +244,9 @@ jobs:
           # #777) adds reader and writer code: 12,448,480 against main's
           # 12,381,452 (+67 KB). Reading chords from piano and ensemble scores
           # for the accordion edition (PR #783) measures 12,494,124 (+24,664
-          # over PR #781).
+          # over PR #781). Reading more of MuseScore's MSCX and Verovio's MEI
+          # with quick-xml 0.42 (PR #782) adds about 50 KB of reader code:
+          # 12,498,212 against main's 12,448,480 before #783.
           test "$size" -le 12560000
 
       - name: Check WASM artifact budget

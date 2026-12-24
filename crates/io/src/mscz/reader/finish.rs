@@ -24,6 +24,7 @@ impl MscxReader {
                 order: self.score_staff_order,
             },
         )?;
+        complete_staff_marks(&mut score);
         if let Some(bpm) = staff_ids
             .first()
             .and_then(|ids| ids.first())

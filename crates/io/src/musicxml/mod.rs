@@ -124,7 +124,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
         let before = diagnostics.len();
         match reader.read_event() {
             Ok(quick_xml::events::Event::Start(event)) => {
-                let name = String::from_utf8_lossy(event.name().as_ref()).into_owned();
+                let name = event.name().as_ref().to_string();
                 path.push(name.clone());
                 if name == "part" {
                     declared_staves = None;
@@ -173,7 +173,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                 push_unsupported_notation_diagnostic(&path, &mut diagnostics);
             }
             Ok(quick_xml::events::Event::Empty(event)) => {
-                let name = String::from_utf8_lossy(event.name().as_ref()).into_owned();
+                let name = event.name().as_ref().to_string();
                 if let Some((_, has_number, has_unsupported_child)) = figured_bass.as_mut() {
                     if name == "figure-number" {
                         *has_number = true;
@@ -201,7 +201,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                 push_unsupported_notation_diagnostic(&element_path, &mut diagnostics);
             }
             Ok(quick_xml::events::Event::End(event)) => {
-                if event.name().as_ref() == b"figured-bass"
+                if event.name().as_ref() == "figured-bass"
                     && let Some((element_path, has_number, has_unsupported_child)) =
                         figured_bass.take()
                     && (!has_number || has_unsupported_child)
@@ -213,7 +213,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                     diagnostic.source_location = Some(format!("/{}", element_path.join("/")));
                     diagnostics.push(diagnostic);
                 }
-                if event.name().as_ref() == b"degree"
+                if event.name().as_ref() == "degree"
                     && let Some((degree_path, value, degree_type)) = degree_context.take()
                 {
                     if value.as_deref().is_none_or(|value| {
@@ -246,7 +246,7 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                 path.pop();
             }
             Ok(quick_xml::events::Event::Text(event)) => {
-                let value = String::from_utf8_lossy(event.as_ref());
+                let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                 push_invalid_numeric_value_diagnostic(&path, value.trim(), &mut diagnostics);
                 if value.trim() == "maxima"
                     && path.last().map(String::as_str) == Some("type")
@@ -301,12 +301,14 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                 if path.last().map(String::as_str) == Some("alter")
                     && path.iter().rev().nth(1).map(String::as_str) == Some("pitch")
                 {
-                    let value = String::from_utf8_lossy(event.as_ref());
+                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
                     push_pitch_alter_diagnostic(value.trim(), &path, &mut diagnostics);
                 }
                 if path.last().map(String::as_str) == Some("function")
                     && path.iter().rev().nth(1).map(String::as_str) == Some("harmony")
-                    && String::from_utf8_lossy(event.as_ref()).trim().is_empty()
+                    && std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event))
+                        .trim()
+                        .is_empty()
                 {
                     let mut diagnostic = crate::Diagnostic::warning(
                         "musicxml.invalid-harmony-function",
@@ -318,13 +320,8 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                 }
                 if let Some((_, value, degree_type)) = degree_context.as_mut() {
                     match path.last().map(String::as_str) {
-                        Some("degree-value") => {
-                            *value = Some(String::from_utf8_lossy(event.as_ref()).into_owned())
-                        }
-                        Some("degree-type") => {
-                            *degree_type =
-                                Some(String::from_utf8_lossy(event.as_ref()).into_owned())
-                        }
+                        Some("degree-value") => *value = Some(event.as_ref().to_string()),
+                        Some("degree-type") => *degree_type = Some(event.as_ref().to_string()),
                         _ => {}
                     }
                 }
@@ -545,12 +542,7 @@ fn push_technique_detail_diagnostic<'a>(
         return;
     };
     let Some((attribute, value)) = event.attributes().flatten().find_map(|attribute| {
-        (attribute.key.as_ref() == b"type").then(|| {
-            (
-                "type",
-                String::from_utf8_lossy(attribute.value.as_ref()).into_owned(),
-            )
-        })
+        (attribute.key.as_ref() == "type").then(|| ("type", attribute.value.as_ref().to_string()))
     }) else {
         return;
     };
@@ -578,11 +570,11 @@ fn push_advanced_attribute_diagnostics(
     diagnostics: &mut Vec<crate::Diagnostic>,
 ) {
     for attribute in event.attributes().flatten() {
-        let key = String::from_utf8_lossy(attribute.key.as_ref());
+        let key = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&attribute.key));
         if key.starts_with("xmlns") {
             continue;
         }
-        let value = String::from_utf8_lossy(attribute.value.as_ref()).into_owned();
+        let value = attribute.value.as_ref().to_string();
         let (code, message) = match key.as_ref() {
             "placement" if path.last().map(String::as_str) == Some("direction") => {
                 if matches!(value.as_str(), "above" | "below") {

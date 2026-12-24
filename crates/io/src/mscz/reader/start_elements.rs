@@ -3,7 +3,7 @@ use super::*;
 impl MscxReader {
     /// `"Staff" if !self.part.in_part && self.measure.current_staff_id.is_none()`
     pub(super) fn start_staff(&mut self, e: &BytesStart<'_>) -> Result<(), Error> {
-        let id = attr_usize(e, b"id").unwrap_or(1);
+        let id = attr_usize(e, "id").unwrap_or(1);
         let declared_part = self
             .part
             .parts_meta
@@ -41,11 +41,11 @@ impl MscxReader {
         self.chord.last_voice_index = 0;
         self.marks.pending_chord_symbol = None;
         let sequential_number = self.measure.cur_measure_num.saturating_add(1);
-        self.measure.cur_measure_num = attr_str(e, b"number")
+        self.measure.cur_measure_num = attr_str(e, "number")
             .and_then(|value| value.parse::<u32>().ok())
             .unwrap_or(sequential_number);
         self.measure.cur_measure_len =
-            attr_str(e, b"len").and_then(|value| parse_mscx_measure_len(&value));
+            attr_str(e, "len").and_then(|value| parse_mscx_measure_len(&value));
         self.measure.cur_key = None;
         self.measure.cur_time = None;
         self.measure.cur_time_symbol = None;

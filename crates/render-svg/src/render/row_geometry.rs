@@ -77,6 +77,18 @@ pub(super) fn measured_row_geometry_with(
 
 /// `opening_fifths` is the key in force before the staff's first measure.
 pub(super) fn staff_lyric_baseline_u(staff: &acorde_core::Staff, opening_fifths: i8) -> (f32, u8) {
+    let memo = (opening_fifths, measured_print_active());
+    if let Some(Some(found)) =
+        staff_facts::with_facts(staff, |facts| facts.lyric_baselines.get(&memo).copied())
+    {
+        return found;
+    }
+    let found = scan_lyric_baseline_u(staff, opening_fifths);
+    staff_facts::with_facts(staff, |facts| facts.lyric_baselines.insert(memo, found));
+    found
+}
+
+fn scan_lyric_baseline_u(staff: &acorde_core::Staff, opening_fifths: i8) -> (f32, u8) {
     let mut baseline = 1.8 + print_lyric_ascent_u();
     let mut verses = 0;
     for index in 0..staff.measures.len() {
@@ -425,19 +437,13 @@ pub(super) fn lowest_accidental_drop_u(
     low: i32,
     opening_fifths: i8,
 ) -> f32 {
-    let key = staff.measures[..=index]
-        .iter()
-        .rev()
-        .find_map(|measure| measure.key_sig.clone())
+    let key = staff_facts::key_written_by(staff, index)
+        .cloned()
         .unwrap_or(acorde_core::KeySignature {
             fifths: opening_fifths,
             mode: "major".into(),
         });
-    let clef = staff.measures[..=index]
-        .iter()
-        .rev()
-        .find_map(|measure| measure.clef.as_ref())
-        .unwrap_or(&staff.clef);
+    let clef = staff_facts::clef_written_by(staff, index);
     let Ok(clef_bottom) = geometry::clef_bottom_line(clef) else {
         return 0.0;
     };
@@ -455,11 +461,7 @@ pub(super) fn measure_note_positions(
     index: usize,
 ) -> impl Iterator<Item = (&Note, i32, i32)> {
     let measure = &staff.measures[index];
-    let clef = staff.measures[..=index]
-        .iter()
-        .rev()
-        .find_map(|measure| measure.clef.as_ref())
-        .unwrap_or(&staff.clef);
+    let clef = staff_facts::clef_written_by(staff, index);
     measure.voices.iter().flat_map(move |voice| {
         let mut beat = 0.0;
         voice.iter().filter_map(move |note| {

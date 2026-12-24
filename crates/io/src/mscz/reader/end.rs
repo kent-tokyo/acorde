@@ -25,6 +25,21 @@ impl MscxReader {
             }
         }
 
+        if (self.marks.in_text_element || self.marks.in_rehearsal || self.signature.in_tempo_elem)
+            && matches!(
+                name.as_str(),
+                "b" | "i" | "u" | "s" | "sub" | "sup" | "font"
+            )
+        {
+            self.marks.rich_text.push_str(t);
+        }
+        let rich;
+        let t = if name == "text" && !self.marks.rich_text.is_empty() {
+            rich = format!("{}{t}", std::mem::take(&mut self.marks.rich_text));
+            rich.trim()
+        } else {
+            t
+        };
         match name.as_str() {
             "up" if self.spanner.in_chord_slur_spanner && !self.spanner.chord_slur_in_next => {
                 self.spanner.chord_slur_location.placement = match t {
@@ -743,10 +758,16 @@ impl MscxReader {
                 self.signature.in_string_data = false;
             }
             "StaffType" if self.signature.in_staff_type => {
-                let sid = self.measure.current_staff_id.unwrap_or(1);
+                // MuseScore describes a staff's type on its `<Part>` declaration.
+                let in_part_staff = self.measure.current_staff_id.is_none();
+                let sid = self
+                    .measure
+                    .current_staff_id
+                    .or_else(|| self.part.cur_part_staff_ids.last().copied().flatten())
+                    .unwrap_or(1);
                 let lines = self.signature.staff_type_lines.max(1);
                 self.staff_presentation_lines.insert(sid, lines);
-                if self.signature.staff_type_is_tab {
+                if self.signature.staff_type_is_tab && !in_part_staff {
                     let mut tuning = std::mem::take(&mut self.signature.staff_tuning);
                     tuning.truncate(lines as usize);
                     if tuning.len() < lines as usize {
@@ -766,6 +787,10 @@ impl MscxReader {
             }
             "Accidental" if self.note.in_accidental => {
                 self.note.in_accidental = false;
+                // MuseScore writes the element for each accidental it prints.
+                if self.note.note_accidental_display == AccidentalDisplay::Auto {
+                    self.note.note_accidental_display = AccidentalDisplay::Explicit;
+                }
             }
 
             "measures" | "staves" | "voices" if self.note.in_tie_prev_location => {
@@ -843,6 +868,9 @@ impl MscxReader {
             // Feature J: Volta Spanner
             "beginText" | "text" if self.spanner.in_volta_spanner => {
                 self.spanner.volta_text = t.to_string();
+            }
+            "endHookType" if self.spanner.in_volta_spanner => {
+                self.spanner.volta_hooked = t.trim() != "0";
             }
             "endings" if self.spanner.in_volta_spanner => {
                 self.spanner.volta_endings = t.to_string();
@@ -992,6 +1020,12 @@ impl MscxReader {
             "subtype" if self.chord.in_fermata => {
                 self.chord.fermata_inverted = t.ends_with("Below");
             }
+            "programVersion" => {
+                let mut parts = t.split('.').map(|part| part.trim().parse::<u32>().ok());
+                let version = (parts.next().flatten(), parts.next().flatten());
+                self.marks.legacy_mordents =
+                    matches!(version, (Some(2), _) | (Some(3), Some(0..=5)));
+            }
             "Fermata" if self.chord.in_fermata => self.chord.in_fermata = false,
             "Articulation" | "Ornament" if self.chord.in_articulation => {
                 let subtype = self.chord.articulation_subtype.as_str();
@@ -1000,7 +1034,14 @@ impl MscxReader {
                     self.chord
                         .chord_articulations
                         .extend([Articulation::Staccato, Articulation::Tenuto]);
-                } else if let Some(articulation) = mscx_articulation(subtype) {
+                } else if let Some(mut articulation) = mscx_articulation(subtype) {
+                    if self.marks.legacy_mordents && subtype.starts_with("ornamentMordent") {
+                        articulation = if subtype == "ornamentMordent" {
+                            Articulation::InvertedMordent
+                        } else {
+                            Articulation::Mordent
+                        };
+                    }
                     self.chord.marcato_down |=
                         articulation == Articulation::Marcato && subtype.ends_with("Below");
                     self.chord.chord_articulations.push(articulation);
@@ -1054,6 +1095,18 @@ impl MscxReader {
         };
         let position = self.measure.tempo_position;
         let later = position > 1e-9;
+        // Without a note symbol the whole text is wording; with one, what stands
+        // before it. A bare "= 90" is not.
+        let words = if self.measure.tempo_symbols.is_empty() {
+            self.measure.tempo_tail.trim()
+        } else {
+            self.marks.tempo_words.trim()
+        };
+        if !self.measure.cur_tempo_hidden && !words.is_empty() && !words.starts_with('=') {
+            let mut text = StyledText::new(TextStyle::Generic, words.to_string());
+            text.position_beats = later.then_some(position);
+            self.measure.cur_texts.push(text);
+        }
         let symbols = &self.measure.tempo_symbols;
         let beat_unit = symbols.iter().find_map(|sym| match sym.as_str() {
             "metNoteWhole" => Some(Duration::Whole),

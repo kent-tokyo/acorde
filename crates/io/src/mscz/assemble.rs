@@ -186,6 +186,9 @@ pub(super) fn assemble_score(
             continue;
         }
         for staff in &mut part.staves {
+            // Drum lines count down from the top line; MusicXML display steps keep the
+            // bottom line at E4, so a one-line staff puts line 0 there.
+            let below_top = 2 * (i16::from(staff.presentation.lines.clamp(1, 5)) - 5);
             for note in staff
                 .measures
                 .iter_mut()
@@ -204,7 +207,7 @@ pub(super) fn assemble_score(
                     note.is_unpitched = true;
                     note.instrument_id = Some(d.id.clone());
                     if let Some(position) = d.staff_position {
-                        let diatonic = 34 + i16::from(position);
+                        let diatonic = 34 + i16::from(position) + below_top;
                         let steps = [
                             Step::C,
                             Step::D,
@@ -400,6 +403,13 @@ pub(super) fn tpc_midi_to_pitch(tpc: i32, midi: i32) -> Pitch {
         Step::E,
         Step::B,
     ];
+    // MuseScore spells from -1 (F double flat) to 33 (B double sharp); percussion
+    // notes can carry other values, which would move the note off its MIDI key.
+    let tpc = if (-1..=33).contains(&tpc) {
+        tpc
+    } else {
+        [14, 21, 16, 11, 18, 13, 20, 15, 22, 17, 12, 19][midi.rem_euclid(12) as usize]
+    };
     let step_idx = (tpc - 13).rem_euclid(7) as usize;
     let step = STEPS[step_idx.min(6)].clone();
     let alter = (tpc - 13).div_euclid(7) as i8;
@@ -633,8 +643,9 @@ pub(super) fn mscx_articulation(subtype: &str) -> Option<Articulation> {
 pub(super) fn mscx_note_head(value: &str) -> NoteHead {
     match value.trim().to_ascii_lowercase().as_str() {
         "diamond" => NoteHead::Diamond,
-        "x" => NoteHead::X,
-        "cross" => NoteHead::Cross,
+        // MuseScore's "cross" is the x-shaped head; MusicXML's "cross" is its "plus".
+        "x" | "cross" => NoteHead::X,
+        "plus" => NoteHead::Cross,
         "slash" => NoteHead::Slash,
         "triangle" => NoteHead::Triangle,
         _ => NoteHead::Normal,
@@ -649,15 +660,15 @@ pub(super) fn parse_volta_number(text: &str) -> u8 {
         .unwrap_or(1)
 }
 
-pub(super) fn local_name_str(bytes: &[u8]) -> String {
-    std::str::from_utf8(bytes).unwrap_or("").to_string()
+pub(super) fn local_name_str(name: &str) -> String {
+    name.to_string()
 }
 
-pub(super) fn attr_str(e: &quick_xml::events::BytesStart<'_>, key: &[u8]) -> Option<String> {
+pub(super) fn attr_str(e: &quick_xml::events::BytesStart<'_>, key: &str) -> Option<String> {
     e.attributes()
         .filter_map(|a| a.ok())
         .find(|a| a.key.local_name().as_ref() == key)
-        .and_then(|a| String::from_utf8(a.value.to_vec()).ok())
+        .map(|a| a.value.into_owned())
 }
 
 pub(super) fn push_harmony_attribute_diagnostics(
@@ -668,7 +679,7 @@ pub(super) fn push_harmony_attribute_diagnostics(
 ) {
     for attribute in event.attributes().flatten() {
         let key = local_name_str(attribute.key.local_name().as_ref());
-        let value = String::from_utf8_lossy(attribute.value.as_ref()).into_owned();
+        let value = attribute.value.as_ref().to_string();
         let mut diagnostic = Diagnostic::warning(
             format!("mscx.unsupported-attribute.{element}.{key}"),
             format!("MSCX {element} attribute '{key}' is outside the canonical harmony subset"),
@@ -679,6 +690,112 @@ pub(super) fn push_harmony_attribute_diagnostics(
     }
 }
 
-pub(super) fn attr_usize(e: &quick_xml::events::BytesStart<'_>, key: &[u8]) -> Option<usize> {
+pub(super) fn attr_usize(e: &quick_xml::events::BytesStart<'_>, key: &str) -> Option<usize> {
     attr_str(e, key)?.parse().ok()
+}
+
+/// Diatonic step number (C0 = 0) of a pitch's staff position.
+pub(super) fn diatonic_step(pitch: &Pitch) -> i16 {
+    let step = match pitch.step {
+        Step::C => 0,
+        Step::D => 1,
+        Step::E => 2,
+        Step::F => 3,
+        Step::G => 4,
+        Step::A => 5,
+        Step::B => 6,
+    };
+    i16::from(pitch.octave) * 7 + step
+}
+
+/// The diatonic step on the middle line of a staff in `clef`.
+pub(super) fn clef_middle_step(clef: &Clef) -> i16 {
+    // B4 in treble clef; the line's pitch follows the clef's sign and line.
+    let base = match clef {
+        Clef::Percussion => 34,
+        other => match other.to_musicxml_sign() {
+            "F" => 24 - 2 * (i16::from(other.musicxml_line()) - 3),
+            "C" => 28 - 2 * (i16::from(other.musicxml_line()) - 3),
+            _ => 34 - 2 * (i16::from(other.musicxml_line()) - 2),
+        },
+    };
+    base + 7 * i16::from(clef.octave_change())
+}
+
+pub(super) fn pitch_at_step(step: i16) -> Pitch {
+    let steps = [
+        Step::C,
+        Step::D,
+        Step::E,
+        Step::F,
+        Step::G,
+        Step::A,
+        Step::B,
+    ];
+    Pitch::new(
+        steps[step.rem_euclid(7) as usize].clone(),
+        step.div_euclid(7) as i8,
+    )
+}
+
+/// What `<Score>` leaves to each staff: repeat barlines and endings drawn once for all of
+/// them, C major where a staff states no key beside ones that do, the line MuseScore prints a
+/// percussion or tab clef on, and rest positions relative to the clef in effect.
+pub(super) fn complete_staff_marks(score: &mut Score) {
+    let mut shared: Vec<(Barline, Barline, Option<VoltaBracket>)> = Vec::new();
+    let mut keyed = false;
+    for part in &score.parts {
+        for staff in &part.staves {
+            if shared.len() < staff.measures.len() {
+                shared.resize(staff.measures.len(), Default::default());
+            }
+            for (slot, measure) in shared.iter_mut().zip(&staff.measures) {
+                if measure.barline_left == Barline::RepeatStart {
+                    slot.0 = Barline::RepeatStart;
+                }
+                if measure.barline_right == Barline::RepeatEnd {
+                    slot.1 = Barline::RepeatEnd;
+                }
+                if slot.2.is_none() {
+                    slot.2 = measure.volta.clone();
+                }
+            }
+            keyed |= staff.measures.first().is_some_and(|m| m.key_sig.is_some());
+        }
+    }
+    for part in &mut score.parts {
+        for staff in &mut part.staves {
+            if keyed
+                && let Some(first) = staff.measures.first_mut()
+                && first.key_sig.is_none()
+            {
+                first.key_sig = Some(KeySignature::default());
+            }
+            let mut clef = staff.clef.clone();
+            for (measure, (left, right, volta)) in staff.measures.iter_mut().zip(&shared) {
+                if *left == Barline::RepeatStart {
+                    measure.barline_left = Barline::RepeatStart;
+                }
+                if *right == Barline::RepeatEnd {
+                    measure.barline_right = Barline::RepeatEnd;
+                }
+                if measure.volta.is_none() {
+                    measure.volta = volta.clone();
+                }
+                if let Some(change) = &measure.clef {
+                    clef = change.clone();
+                    if *change == Clef::Percussion && measure.clef_display.is_none() {
+                        measure.clef_display =
+                            Some(acorde_core::ClefDisplay::new("percussion", Some(2)));
+                    }
+                }
+                let shift = clef_middle_step(&clef) - clef_middle_step(&Clef::Treble);
+                for note in measure.voices.iter_mut().flatten() {
+                    if let Some(display) = &note.rest_display {
+                        note.rest_display = Some(pitch_at_step(diatonic_step(display) + shift));
+                    }
+                }
+            }
+        }
+    }
 }

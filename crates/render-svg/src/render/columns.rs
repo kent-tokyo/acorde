@@ -633,7 +633,9 @@ pub(super) fn measured_columns(
 /// `measure` shows it as a courtesy clef.
 pub(super) fn courtesy_clef_after(staff: &acorde_core::Staff, measure: usize) -> Option<&Clef> {
     let change = staff.measures.get(measure + 1)?.clef.as_ref()?;
-    if staff.tablature_at(measure + 1).is_some() || geometry::clef_bottom_line(change).is_err() {
+    if staff_facts::tablature_at(staff, measure + 1).is_some()
+        || geometry::clef_bottom_line(change).is_err()
+    {
         return None;
     }
     let mut current = &staff.clef;
@@ -943,7 +945,7 @@ pub(super) fn measure_clef_gap_offsets(
         .parts
         .iter()
         .flat_map(|part| part.staves.iter())
-        .filter(|staff| staff.tablature_at(measure_idx).is_none())
+        .filter(|staff| staff_facts::tablature_at(staff, measure_idx).is_none())
         .filter_map(|staff| staff.measures.get(measure_idx))
         .flat_map(|measure| measure.mid_clefs.iter())
         .filter_map(|change| change.offset.beats())

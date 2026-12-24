@@ -161,11 +161,27 @@ impl MscxReader {
             value.barline_left = self.measure.cur_barline_left.clone();
             value.barline_right = self.measure.cur_barline_right.clone();
             value.volta = self.measure.cur_volta.clone();
+            value.volta_discontinue = !self.spanner.volta_hooked
+                && value
+                    .volta
+                    .as_ref()
+                    .is_some_and(|volta| volta.kind != "begin");
             value.rehearsal = self.measure.cur_rehearsal.take();
             value.navigation = self.measure.cur_navigation.take();
-            value.navigation_position_beats = (value.navigation.is_some()
-                && self.marks.navigation_position > 1e-9)
-                .then_some(self.marks.navigation_position);
+            // A jump (D.C., D.S.) is taken at the end of its bar, wherever MuseScore
+            // stores the element.
+            value.navigation_position_beats = match value.navigation.as_deref() {
+                Some(jump) if jump.starts_with("Da") => Some(
+                    self.measure.cur_voices[0]
+                        .iter()
+                        .filter(|note| !note.is_grace)
+                        .map(Note::beats)
+                        .sum(),
+                ),
+                Some(_) => Some(self.marks.navigation_position),
+                None => None,
+            }
+            .filter(|position: &f64| *position > 1e-9);
             value.texts = std::mem::take(&mut self.measure.cur_texts);
             value.figured_bass = std::mem::take(&mut self.measure.cur_figured_bass);
             value.channel_switches = std::mem::take(&mut self.measure.cur_channel_switches);
@@ -205,9 +221,17 @@ impl MscxReader {
             && !self.spanner.volta_has_body
             && !self.spanner.volta_has_next
         {
-            // A within-bar end marker closes a volta already begun in this
-            // measure. Otherwise it closes the previous bar's volta.
-            if !self.spanner.volta_prev_is_prior_measure
+            // The marker stands where the volta stops: after notes of this bar it
+            // closes this bar (however far back the volta began), at the start of
+            // a bar it closes the one before.
+            let after_notes = self.voice_position_beats() > 1e-9;
+            if after_notes && self.measure.cur_volta.is_none() {
+                self.measure.cur_volta = Some(VoltaBracket {
+                    number: self.spanner.open_volta_number.unwrap_or(1),
+                    kind: "end".to_string(),
+                    numbers: std::mem::take(&mut self.spanner.open_volta_numbers),
+                });
+            } else if (after_notes || !self.spanner.volta_prev_is_prior_measure)
                 && let Some(current) = self.measure.cur_volta.as_mut()
             {
                 current.kind = if current.kind == "begin" {
@@ -219,8 +243,12 @@ impl MscxReader {
                 .staff_measures
                 .get_mut(&self.measure.current_staff_id.unwrap_or(1))
                 .and_then(|measures| measures.last_mut())
-                .and_then(|measure| measure.volta.as_mut())
+                .filter(|measure| measure.volta.is_some())
             {
+                previous.volta_discontinue = !self.spanner.volta_hooked;
+                let Some(previous) = previous.volta.as_mut() else {
+                    return Ok(());
+                };
                 previous.kind = if previous.kind == "begin" {
                     "begin_end".to_string()
                 } else {
@@ -231,6 +259,7 @@ impl MscxReader {
                 .get_mut(&self.measure.current_staff_id.unwrap_or(1))
                 .and_then(|measures| measures.last_mut())
             {
+                previous.volta_discontinue = !self.spanner.volta_hooked;
                 previous.volta = Some(VoltaBracket {
                     number: self.spanner.open_volta_number.unwrap_or(1),
                     kind: "end".to_string(),

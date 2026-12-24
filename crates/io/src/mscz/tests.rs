@@ -2036,3 +2036,25 @@ fn archive_paths_reject_traversal_and_backslashes() {
     assert!(validate_archive_entry_path("/absolute/score.mscx").is_err());
     assert!(validate_archive_entry_path("score.mscx").is_ok());
 }
+
+#[test]
+fn mscx_of_an_old_musescore_swaps_its_mordent_names() {
+    let measure = "<Measure number=\"1\"><Chord><durationType>quarter</durationType><Articulation><subtype>ornamentMordent</subtype></Articulation><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord></Measure>";
+    let old =
+        simple_mscx(measure).replace("<Score>", "<programVersion>3.2.3</programVersion><Score>");
+    let score = parse_mscx(&old).unwrap();
+    assert!(
+        score.parts[0].staves[0].measures[0].voices[0][0]
+            .articulations
+            .contains(&Articulation::InvertedMordent)
+    );
+}
+
+#[test]
+fn mscx_volta_without_a_hook_stays_open_ended() {
+    let measure = "<Measure><voice><Spanner type=\"Volta\"><Volta><beginText>2.</beginText><endings>2</endings></Volta><next><location><measures>1</measures></location></next></Spanner><Rest><durationType>measure</durationType></Rest></voice></Measure><Measure><voice><Spanner type=\"Volta\"><prev><location><measures>-1</measures></location></prev></Spanner><Rest><durationType>measure</durationType></Rest></voice></Measure>";
+    let score = parse_mscx(&simple_mscx(measure)).unwrap();
+    assert!(score.parts[0].staves[0].measures[0].volta_discontinue);
+    let again = parse_mscx(&serialize_mscx(&score).unwrap()).unwrap();
+    assert!(again.parts[0].staves[0].measures[0].volta_discontinue);
+}

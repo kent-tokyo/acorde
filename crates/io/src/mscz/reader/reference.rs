@@ -9,7 +9,7 @@ impl MscxReader {
         if self.ignored_score_depth.is_some() {
             return Ok(());
         }
-        let reference = format!("&{};", String::from_utf8_lossy(e.as_ref()));
+        let reference = format!("&{};", e.as_ref());
         if let Ok(decoded) = quick_xml::escape::unescape(&reference) {
             self.text.push_str(&decoded);
         }

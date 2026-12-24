@@ -22,7 +22,7 @@ pub(super) fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
     loop {
         match reader.read_event() {
             Ok(Event::Start(event)) => {
-                let name = String::from_utf8_lossy(event.name().as_ref()).into_owned();
+                let name = event.name().as_ref().to_string();
                 path.push(name.clone());
                 if name == "ornam" {
                     ornament_path = Some(path.clone());
@@ -31,7 +31,7 @@ pub(super) fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
                 if name == "harm" {
                     harm_path = Some(path.clone());
                     harm_text.clear();
-                    harm_start_id = attr(&event, b"startid");
+                    harm_start_id = attr(&event, "startid");
                 }
                 if name == "fb" {
                     figured_bass_path = Some(path.clone());
@@ -39,12 +39,11 @@ pub(super) fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
                     figure_path = Some(path.clone());
                     figure_text.clear();
                     for attribute in event.attributes().flatten() {
-                        if attribute.key.as_ref() != b"xml:id"
-                            && attribute.key.as_ref() != b"extender"
+                        if attribute.key.as_ref() != "xml:id"
+                            && attribute.key.as_ref() != "extender"
                         {
                             let mut attribute_path = path.clone();
-                            attribute_path
-                                .push(String::from_utf8_lossy(attribute.key.as_ref()).into_owned());
+                            attribute_path.push(attribute.key.as_ref().to_string());
                             push_unsupported_detail_diagnostic(
                                 &mut diagnostics,
                                 &attribute_path,
@@ -129,7 +128,7 @@ pub(super) fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
                 }
             }
             Ok(Event::Empty(event)) => {
-                let name = String::from_utf8_lossy(event.name().as_ref()).into_owned();
+                let name = event.name().as_ref().to_string();
                 if UNSUPPORTED_ELEMENTS.contains(&name.as_str())
                     && !(name == "pedal" && pedal_has_supported_scope(&event, &note_scopes))
                 {
@@ -246,16 +245,16 @@ pub(super) fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
                 }
             }
             Ok(Event::Text(event)) if ornament_path.is_some() => {
-                ornament_text.push_str(&String::from_utf8_lossy(event.as_ref()));
+                ornament_text.push_str(event.as_ref());
             }
             Ok(Event::Text(event)) if harm_path.is_some() => {
-                harm_text.push_str(&String::from_utf8_lossy(event.as_ref()));
+                harm_text.push_str(event.as_ref());
             }
             Ok(Event::Text(event)) if figure_path.is_some() => {
-                figure_text.push_str(&String::from_utf8_lossy(event.as_ref()));
+                figure_text.push_str(event.as_ref());
             }
             Ok(Event::End(event)) => {
-                if event.name().as_ref() == b"ornam" {
+                if event.name().as_ref() == "ornam" {
                     if parse_ornament(&ornament_text).is_none() {
                         if let Some(ornament_path) = ornament_path.take() {
                             push_loss_diagnostic(
@@ -270,7 +269,7 @@ pub(super) fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
                     }
                     ornament_text.clear();
                 }
-                if event.name().as_ref() == b"harm" {
+                if event.name().as_ref() == "harm" {
                     if harm_text.trim().is_empty() {
                         if let Some(harm_path) = harm_path.take() {
                             push_unsupported_detail_diagnostic(
@@ -302,7 +301,7 @@ pub(super) fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
                     }
                     harm_text.clear();
                 }
-                if event.name().as_ref() == b"f" {
+                if event.name().as_ref() == "f" {
                     if figure_text.trim().is_empty() {
                         if let Some(figure_path) = figure_path.take() {
                             push_unsupported_detail_diagnostic(
@@ -318,7 +317,7 @@ pub(super) fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
                     }
                     figure_text.clear();
                 }
-                if event.name().as_ref() == b"fb" {
+                if event.name().as_ref() == "fb" {
                     figured_bass_path = None;
                 }
                 path.pop();
@@ -361,11 +360,11 @@ pub(super) fn push_pedal_loss_diagnostic(
         );
         diagnostic.source_location = Some(format!("/{}", path.join("/")));
         let preserved = [
-            ("dir", attr(event, b"dir")),
-            ("startid", attr(event, b"startid")),
-            ("endid", attr(event, b"endid")),
-            ("tstamp", attr(event, b"tstamp")),
-            ("tstamp2", attr(event, b"tstamp2")),
+            ("dir", attr(event, "dir")),
+            ("startid", attr(event, "startid")),
+            ("endid", attr(event, "endid")),
+            ("tstamp", attr(event, "tstamp")),
+            ("tstamp2", attr(event, "tstamp2")),
         ]
         .into_iter()
         .filter_map(|(key, value)| value.map(|value| format!("{key}={value}")))
@@ -423,8 +422,8 @@ pub(super) fn push_unknown_chord_attribute_diagnostics(
         _ => return,
     };
     for attribute in event.attributes().flatten() {
-        let name = String::from_utf8_lossy(attribute.key.as_ref());
-        if allowed.iter().any(|allowed_name| *allowed_name == name) {
+        let name = attribute.key.as_ref();
+        if allowed.contains(&name) {
             continue;
         }
         if diagnostics.len() < MAX_MEI_DIAGNOSTICS {
@@ -435,7 +434,7 @@ pub(super) fn push_unknown_chord_attribute_diagnostics(
                 ),
             );
             diagnostic.source_location = Some(format!("/{}/@{name}", path.join("/")));
-            diagnostic.preserved_value = String::from_utf8(attribute.value.to_vec()).ok();
+            diagnostic.preserved_value = Some(attribute.value.to_string());
             diagnostics.push(diagnostic);
         } else if !*truncated {
             push_truncation_diagnostic(diagnostics, path, truncated);
@@ -453,7 +452,7 @@ pub(super) fn push_duplicate_chord_id_diagnostic(
 ) {
     let Some((attribute, value)) = ["xml:id", "id"]
         .into_iter()
-        .find_map(|attribute| attr(event, attribute.as_bytes()).map(|value| (attribute, value)))
+        .find_map(|attribute| attr(event, attribute).map(|value| (attribute, value)))
     else {
         return;
     };
@@ -486,7 +485,7 @@ pub(super) fn push_duplicate_mei_id_diagnostic(
 ) {
     let Some((attribute, value)) = ["xml:id", "id"]
         .into_iter()
-        .find_map(|attribute| attr(event, attribute.as_bytes()).map(|value| (attribute, value)))
+        .find_map(|attribute| attr(event, attribute).map(|value| (attribute, value)))
     else {
         return;
     };
@@ -543,7 +542,7 @@ pub(super) fn push_flattening_diagnostic(
     event: &BytesStart<'_>,
     truncated: &mut bool,
 ) {
-    let Some(value) = attr(event, b"n") else {
+    let Some(value) = attr(event, "n") else {
         return;
     };
     let supported = match name {
@@ -582,7 +581,7 @@ pub(super) fn push_attribute_diagnostics(
         if expected_element != element {
             continue;
         }
-        let Some(value) = attr(event, attribute.as_bytes()) else {
+        let Some(value) = attr(event, attribute) else {
             continue;
         };
         if diagnostics.len() < MAX_MEI_DIAGNOSTICS {
@@ -597,8 +596,8 @@ pub(super) fn push_attribute_diagnostics(
             push_truncation_diagnostic(diagnostics, path, truncated);
         }
     }
-    if element == "harm" && attr(event, b"startid").is_none() {
-        if let Some(value) = attr(event, b"deg") {
+    if element == "harm" && attr(event, "startid").is_none() {
+        if let Some(value) = attr(event, "deg") {
             if diagnostics.len() < MAX_MEI_DIAGNOSTICS {
                 let mut diagnostic = Diagnostic::warning(
                     "mei.unsupported-attribute.harm.deg",
@@ -611,7 +610,7 @@ pub(super) fn push_attribute_diagnostics(
                 push_truncation_diagnostic(diagnostics, path, truncated);
             }
         }
-        if let Some(value) = attr(event, b"chordref") {
+        if let Some(value) = attr(event, "chordref") {
             if diagnostics.len() < MAX_MEI_DIAGNOSTICS {
                 let mut diagnostic = Diagnostic::warning(
                     "mei.unsupported-attribute.harm.chordref",
@@ -624,7 +623,7 @@ pub(super) fn push_attribute_diagnostics(
                 push_truncation_diagnostic(diagnostics, path, truncated);
             }
         }
-        if let Some(value) = attr(event, b"func") {
+        if let Some(value) = attr(event, "func") {
             if diagnostics.len() < MAX_MEI_DIAGNOSTICS {
                 let mut diagnostic = Diagnostic::warning(
                     "mei.unsupported-attribute.harm.func",
@@ -640,7 +639,7 @@ pub(super) fn push_attribute_diagnostics(
     }
     if element == "chordDef" {
         for attribute in ["tab.pos", "pos"] {
-            if let Some(value) = attr(event, attribute.as_bytes())
+            if let Some(value) = attr(event, attribute)
                 && (value.parse::<u32>().is_err() || value == "0")
             {
                 push_unsupported_detail_diagnostic(
@@ -654,7 +653,7 @@ pub(super) fn push_attribute_diagnostics(
         }
     }
     if element == "chordMember" {
-        if let Some(value) = attr(event, b"accid.ges")
+        if let Some(value) = attr(event, "accid.ges")
             && !matches!(
                 value.as_str(),
                 "s" | "f" | "ss" | "ff" | "qs" | "qf" | "1qs" | "3qs" | "1qf" | "3qf"
@@ -669,7 +668,7 @@ pub(super) fn push_attribute_diagnostics(
             );
         }
         for attribute in ["tab.string", "tab.course"] {
-            if let Some(value) = attr(event, attribute.as_bytes())
+            if let Some(value) = attr(event, attribute)
                 && (value.parse::<u8>().is_err() || value == "0")
             {
                 push_unsupported_detail_diagnostic(
@@ -681,7 +680,7 @@ pub(super) fn push_attribute_diagnostics(
                 );
             }
         }
-        if let Some(value) = attr(event, b"tab.fret")
+        if let Some(value) = attr(event, "tab.fret")
             && value.parse::<u16>().is_err()
         {
             push_unsupported_detail_diagnostic(
@@ -692,7 +691,7 @@ pub(super) fn push_attribute_diagnostics(
                 truncated,
             );
         }
-        if let Some(value) = attr(event, b"tab.fing")
+        if let Some(value) = attr(event, "tab.fing")
             && value.parse::<u8>().is_err()
         {
             push_unsupported_detail_diagnostic(
@@ -703,8 +702,8 @@ pub(super) fn push_attribute_diagnostics(
                 truncated,
             );
         }
-        let has_pname = attr(event, b"pname").is_some();
-        let has_oct = attr(event, b"oct").is_some();
+        let has_pname = attr(event, "pname").is_some();
+        let has_oct = attr(event, "oct").is_some();
         if has_pname != has_oct {
             push_unsupported_detail_diagnostic(
                 diagnostics,
@@ -716,7 +715,7 @@ pub(super) fn push_attribute_diagnostics(
         }
     }
     if element == "barre"
-        && let Some(value) = attr(event, b"fret").or_else(|| attr(event, b"tab.fret"))
+        && let Some(value) = attr(event, "fret").or_else(|| attr(event, "tab.fret"))
         && (value.parse::<u16>().is_err() || value == "0")
     {
         push_unsupported_detail_diagnostic(
@@ -737,8 +736,8 @@ pub(super) fn push_editorial_attribute_diagnostics(
     truncated: &mut bool,
 ) {
     for attribute in event.attributes().flatten() {
-        let name = String::from_utf8_lossy(attribute.key.as_ref());
-        if !EDITORIAL_ATTRIBUTES.contains(&name.as_ref()) {
+        let name = attribute.key.as_ref();
+        if !EDITORIAL_ATTRIBUTES.contains(&name) {
             continue;
         }
         if diagnostics.len() < MAX_MEI_DIAGNOSTICS {
@@ -749,7 +748,7 @@ pub(super) fn push_editorial_attribute_diagnostics(
                 ),
             );
             diagnostic.source_location = Some(format!("/{}/@{name}", path.join("/")));
-            diagnostic.preserved_value = String::from_utf8(attribute.value.to_vec()).ok();
+            diagnostic.preserved_value = Some(attribute.value.to_string());
             diagnostics.push(diagnostic);
         } else if !*truncated {
             push_truncation_diagnostic(diagnostics, path, truncated);
@@ -787,7 +786,7 @@ pub(super) fn push_value_diagnostics(
     truncated: &mut bool,
 ) {
     if element == "measure"
-        && let Some(value) = attr(event, b"n")
+        && let Some(value) = attr(event, "n")
         && value.parse::<u32>().is_err()
     {
         push_invalid_value_diagnostic(
@@ -801,7 +800,7 @@ pub(super) fn push_value_diagnostics(
         );
     }
     if matches!(element, "scoreDef" | "measure") {
-        if let Some(value) = attr(event, b"meter.count")
+        if let Some(value) = attr(event, "meter.count")
             && (value.parse::<u8>().is_err() || value == "0")
         {
             push_invalid_value_diagnostic(
@@ -814,7 +813,7 @@ pub(super) fn push_value_diagnostics(
                 truncated,
             );
         }
-        if let Some(value) = attr(event, b"meter.unit")
+        if let Some(value) = attr(event, "meter.unit")
             && (value.parse::<u8>().is_err()
                 || value == "0"
                 || !value
@@ -833,7 +832,7 @@ pub(super) fn push_value_diagnostics(
         }
     }
     if element == "tempo"
-        && let Some(value) = attr(event, b"mm")
+        && let Some(value) = attr(event, "mm")
         && !value
             .parse::<u16>()
             .is_ok_and(|tempo| (1..=999).contains(&tempo))
@@ -850,7 +849,7 @@ pub(super) fn push_value_diagnostics(
     }
     if matches!(element, "mRest" | "multiRest")
         && element == "multiRest"
-        && let Some(value) = attr(event, b"num")
+        && let Some(value) = attr(event, "num")
         && !value.parse::<u8>().is_ok_and(|count| count > 0)
     {
         push_invalid_value_diagnostic(
@@ -864,7 +863,7 @@ pub(super) fn push_value_diagnostics(
         );
     }
     if element == "harm"
-        && let Some(value) = attr(event, b"tstamp")
+        && let Some(value) = attr(event, "tstamp")
         && parse_mei_timestamp(&value).is_none()
     {
         push_invalid_value_diagnostic(
@@ -878,7 +877,7 @@ pub(super) fn push_value_diagnostics(
         );
     }
     if element == "harm"
-        && let Some(value) = attr(event, b"tstamp2")
+        && let Some(value) = attr(event, "tstamp2")
         && parse_mei_timestamp2(&value).is_none()
     {
         push_invalid_value_diagnostic(
@@ -943,8 +942,8 @@ pub(super) fn parse_mei_tab_note(
     // lowest string, so convert when the tuning (and hence the course count) is known.
     let lines = tuning.map(|tuning| tuning.len() as u8);
     let tab = match (
-        attr(event, b"tab.course").and_then(|value| value.parse::<u8>().ok()),
-        attr(event, b"tab.fret").and_then(|value| value.parse::<u8>().ok()),
+        attr(event, "tab.course").and_then(|value| value.parse::<u8>().ok()),
+        attr(event, "tab.fret").and_then(|value| value.parse::<u8>().ok()),
     ) {
         (Some(course), Some(fret)) if course > 0 => Some(acorde_core::TabPosition {
             string: match lines {
@@ -955,7 +954,7 @@ pub(super) fn parse_mei_tab_note(
         }),
         _ => None,
     };
-    if attr(event, b"pname").is_some() {
+    if attr(event, "pname").is_some() {
         return Ok((parse_mei_pitch(event)?, tab));
     }
     let midi = tab.as_ref().and_then(|tab| {
@@ -970,16 +969,31 @@ pub(super) fn parse_mei_tab_note(
     }
 }
 
+/// The display position of an unpitched note (percussion): no `@pname`, only `@loc`, the staff
+/// step counted from the bottom line, which MusicXML calls E4.
+pub(super) fn mei_unpitched_position(event: &BytesStart<'_>) -> Option<Pitch> {
+    if attr(event, "pname").is_some() {
+        return None;
+    }
+    let loc: i16 = attr(event, "loc")?.trim().parse().ok()?;
+    let diatonic = loc.clamp(-64, 64) + 30;
+    let name = ["c", "d", "e", "f", "g", "a", "b"][diatonic.rem_euclid(7) as usize];
+    Some(Pitch::new(step(name)?, diatonic.div_euclid(7) as i8))
+}
+
 pub(super) fn parse_mei_pitch(event: &BytesStart<'_>) -> Result<Pitch, Error> {
-    let pitch_step = attr(event, b"pname")
+    if let Some(position) = mei_unpitched_position(event) {
+        return Ok(position);
+    }
+    let pitch_step = attr(event, "pname")
         .as_deref()
         .and_then(step)
         .ok_or_else(|| Error::Xml("MEI note is missing pname".into()))?;
-    let octave = attr(event, b"oct")
+    let octave = attr(event, "oct")
         .and_then(|value| value.parse::<i8>().ok())
         .ok_or_else(|| Error::Xml("MEI note is missing oct".into()))?;
-    let (alter, microtone_cents) = match attr(event, b"accid.ges")
-        .or_else(|| attr(event, b"accid"))
+    let (alter, microtone_cents) = match attr(event, "accid.ges")
+        .or_else(|| attr(event, "accid"))
         .as_deref()
     {
         Some("s") => (1, 0),

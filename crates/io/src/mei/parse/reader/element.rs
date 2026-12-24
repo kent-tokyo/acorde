@@ -11,9 +11,9 @@ impl MeiReader {
         if self.element_count > MAX_MEI_ELEMENTS {
             return Err(Error::Xml("MEI document has too many elements".into()));
         }
-        if let Some(symbol) = attr(&event, b"meter.sym").or_else(|| {
-            (event.name().as_ref() == b"meterSig")
-                .then(|| attr(&event, b"sym"))
+        if let Some(symbol) = attr(&event, "meter.sym").or_else(|| {
+            (event.name().as_ref() == "meterSig")
+                .then(|| attr(&event, "sym"))
                 .flatten()
         }) {
             self.pending_time_symbol = match symbol.as_str() {
@@ -23,8 +23,8 @@ impl MeiReader {
             };
         }
         match event.name().as_ref() {
-            b"title" if !is_empty_event => self.in_title = true,
-            b"instrDef" if self.layout.layout_root.is_none() => {
+            "title" if !is_empty_event => self.in_title = true,
+            "instrDef" if self.layout.layout_root.is_none() => {
                 if let (Some(midi), Some(group)) = (
                     parse_mei_instr_def(&event),
                     self.layout.layout_stack.last_mut(),
@@ -40,7 +40,7 @@ impl MeiReader {
                     }
                 }
             }
-            b"label"
+            "label"
                 if self.layout.layout_root.is_none()
                     && !self.layout.layout_stack.is_empty()
                     && !is_empty_event =>
@@ -48,10 +48,10 @@ impl MeiReader {
                 self.layout.in_layout_label = true;
                 self.layout.layout_label_text.clear();
             }
-            b"staffGrp" => {
+            "staffGrp" => {
                 if self.layout.layout_root.is_none() && !is_empty_event {
                     self.layout.layout_stack.push(MeiLayoutGroup {
-                        label: attr(&event, b"label"),
+                        label: attr(&event, "label"),
                         midi: None,
                         children: Vec::new(),
                     });
@@ -59,17 +59,17 @@ impl MeiReader {
                 if self.layout.staff_grp_depth > 0 {
                     self.layout.open_staff_groups.push((
                         Vec::new(),
-                        parse_staff_group_symbol(attr(&event, b"symbol")),
-                        attr(&event, b"bar.thru")
+                        parse_staff_group_symbol(attr(&event, "symbol")),
+                        attr(&event, "bar.thru")
                             .is_some_and(|value| value.eq_ignore_ascii_case("true")),
-                        attr(&event, b"symbol").is_some() || attr(&event, b"bar.thru").is_some(),
+                        attr(&event, "symbol").is_some() || attr(&event, "bar.thru").is_some(),
                     ));
                 }
                 self.layout.staff_grp_depth = self.layout.staff_grp_depth.saturating_add(1);
             }
-            b"section" => self.in_section = true,
-            b"sb" | b"pb" if self.current_measure.is_none() => {
-                let page = event.name().as_ref() == b"pb";
+            "section" => self.in_section = true,
+            "sb" | "pb" if self.current_measure.is_none() => {
+                let page = event.name().as_ref() == "pb";
                 if let Some(measure) = self.score.parts[0]
                     .staves
                     .first_mut()
@@ -82,35 +82,35 @@ impl MeiReader {
                     }
                 }
             }
-            b"scoreDef" if self.in_section => {
+            "scoreDef" if self.in_section => {
                 self.layout.in_score_def = !is_empty_event;
                 // A mid-piece scoreDef changes meter/key from the next measure on.
                 if let Some(time_signature) =
-                    parse_meter(attr(&event, b"meter.count"), attr(&event, b"meter.unit"))
+                    parse_meter(attr(&event, "meter.count"), attr(&event, "meter.unit"))
                 {
                     self.pending_time_change = Some(time_signature);
                 }
-                if let Some(key_signature) = attr(&event, b"keysig")
-                    .or_else(|| attr(&event, b"key.sig"))
+                if let Some(key_signature) = attr(&event, "keysig")
+                    .or_else(|| attr(&event, "key.sig"))
                     .and_then(|value| parse_key_signature(&value))
                     .map(|key| with_mode(key, &event))
                 {
                     self.pending_key_change = Some(key_signature);
                 }
             }
-            b"scoreDef" => {
+            "scoreDef" => {
                 self.layout.in_score_def = !is_empty_event;
-                self.score_ppq = attr(&event, b"ppq")
+                self.score_ppq = attr(&event, "ppq")
                     .and_then(|value| value.parse::<u32>().ok())
                     .filter(|ppq| *ppq > 0);
                 if let Some(time_signature) =
-                    parse_meter(attr(&event, b"meter.count"), attr(&event, b"meter.unit"))
+                    parse_meter(attr(&event, "meter.count"), attr(&event, "meter.unit"))
                 {
                     self.default_time_signature = time_signature.clone();
                     self.score.settings.time_signature = time_signature;
                 }
-                if let Some(key_signature) = attr(&event, b"keysig")
-                    .or_else(|| attr(&event, b"key.sig"))
+                if let Some(key_signature) = attr(&event, "keysig")
+                    .or_else(|| attr(&event, "key.sig"))
                     .and_then(|value| parse_key_signature(&value))
                     .map(|key| with_mode(key, &event))
                 {
@@ -120,50 +120,50 @@ impl MeiReader {
                     self.score.parts[0].staves[0].clef = clef;
                 }
             }
-            b"chordDef" => {
+            "chordDef" => {
                 if let Some(previous) = self.harm.current_chord_definition.take() {
                     self.score.chord_definitions.push(previous);
                 }
                 let definition = {
                     let mut value = ChordDefinition::default();
-                    value.id = attr(&event, b"xml:id").or_else(|| attr(&event, b"id"));
-                    value.label = attr(&event, b"label");
-                    value.kind = attr(&event, b"type");
-                    value.fret_position = attr(&event, b"tab.pos")
-                        .or_else(|| attr(&event, b"pos"))
+                    value.id = attr(&event, "xml:id").or_else(|| attr(&event, "id"));
+                    value.label = attr(&event, "label");
+                    value.kind = attr(&event, "type");
+                    value.fret_position = attr(&event, "tab.pos")
+                        .or_else(|| attr(&event, "pos"))
                         .and_then(|value| value.parse::<u32>().ok());
-                    value.tab_strings = attr(&event, b"tab.strings");
-                    value.tab_courses = attr(&event, b"tab.courses");
+                    value.tab_strings = attr(&event, "tab.strings");
+                    value.tab_courses = attr(&event, "tab.courses");
                     value
                 };
                 self.harm.current_chord_definition = Some(definition);
             }
-            b"chordMember" => {
+            "chordMember" => {
                 if let Some(definition) = self.harm.current_chord_definition.as_mut() {
                     definition.members.push(parse_mei_chord_member(&event));
                 }
             }
-            b"barre" => {
+            "barre" => {
                 if let Some(definition) = self.harm.current_chord_definition.as_mut() {
                     definition.barres.push({
                         let mut value = ChordBarre::default();
-                        value.start_member = attr(&event, b"startid");
-                        value.end_member = attr(&event, b"endid");
-                        value.fret = attr(&event, b"fret")
-                            .or_else(|| attr(&event, b"tab.fret"))
+                        value.start_member = attr(&event, "startid");
+                        value.end_member = attr(&event, "endid");
+                        value.fret = attr(&event, "fret")
+                            .or_else(|| attr(&event, "tab.fret"))
                             .and_then(|value| value.parse::<u16>().ok());
-                        value.label = attr(&event, b"label");
-                        value.kind = attr(&event, b"type");
+                        value.label = attr(&event, "label");
+                        value.kind = attr(&event, "type");
                         value
                     });
                 }
             }
-            b"staffDef" => {
+            "staffDef" => {
                 self.element_staff_def(&event, is_empty_event)?;
             }
             // MEI 5 / Verovio form: <clef>, <keySig>, <meterSig> as scoreDef/staffDef
             // children instead of attributes.
-            b"clef" if !self.in_layer && self.layout.open_staff_def.is_some() => {
+            "clef" if !self.in_layer && self.layout.open_staff_def.is_some() => {
                 if let (Some(staff_index), Some(clef)) =
                     (self.layout.open_staff_def, parse_clef(&event, ""))
                 {
@@ -174,20 +174,20 @@ impl MeiReader {
                     }
                 }
             }
-            b"course" if self.layout.open_staff_def.is_some() => {
+            "course" if self.layout.open_staff_def.is_some() => {
                 if let (Some(course), Ok(pitch)) = (
-                    attr(&event, b"n").and_then(|value| value.parse::<u8>().ok()),
+                    attr(&event, "n").and_then(|value| value.parse::<u8>().ok()),
                     parse_mei_pitch(&event),
                 ) {
                     self.layout.staff_def_tuning.push((course, pitch.to_midi()));
                 }
             }
-            b"keySig"
+            "keySig"
                 if !self.in_layer
                     && (self.layout.in_score_def || self.layout.open_staff_def.is_some()) =>
             {
-                if let Some(key_signature) = attr(&event, b"sig")
-                    .or_else(|| attr(&event, b"keysig"))
+                if let Some(key_signature) = attr(&event, "sig")
+                    .or_else(|| attr(&event, "keysig"))
                     .and_then(|value| parse_key_signature(&value))
                     .map(|key| with_mode(key, &event))
                 {
@@ -205,12 +205,12 @@ impl MeiReader {
                     }
                 }
             }
-            b"meterSig"
+            "meterSig"
                 if !self.in_layer
                     && (self.layout.in_score_def || self.layout.open_staff_def.is_some()) =>
             {
                 if let Some(time_signature) =
-                    parse_meter(attr(&event, b"count"), attr(&event, b"unit"))
+                    parse_meter(attr(&event, "count"), attr(&event, "unit"))
                 {
                     if self.in_section {
                         match self.layout.open_staff_def {
@@ -225,7 +225,7 @@ impl MeiReader {
                     }
                 }
             }
-            b"clef" if self.in_layer => {
+            "clef" if self.in_layer => {
                 if let (Some(clef), Some(measure_index)) =
                     (parse_clef(&event, ""), self.current_measure)
                 {
@@ -247,12 +247,12 @@ impl MeiReader {
                     }
                 }
             }
-            b"staff" => {
+            "staff" => {
                 self.element_staff(&event)?;
             }
-            b"ending" => {
-                self.open_ending = attr(&event, b"n")
-                    .or_else(|| attr(&event, b"label"))
+            "ending" => {
+                self.open_ending = attr(&event, "n")
+                    .or_else(|| attr(&event, "label"))
                     .and_then(|value| {
                         value
                             .chars()
@@ -262,11 +262,11 @@ impl MeiReader {
                             .ok()
                     })
                     .or(Some(1));
-                let passes = attr(&event, b"label")
+                let passes = attr(&event, "label")
                     .map(|label| acorde_core::VoltaBracket::parse_passes(&label))
                     .filter(|passes| !passes.is_empty())
                     .or_else(|| {
-                        attr(&event, b"n").map(|n| acorde_core::VoltaBracket::parse_passes(&n))
+                        attr(&event, "n").map(|n| acorde_core::VoltaBracket::parse_passes(&n))
                     })
                     .unwrap_or_default();
                 self.open_ending_passes = if passes.len() > 1 { passes } else { Vec::new() };
@@ -276,38 +276,38 @@ impl MeiReader {
                 self.ending_first_measure = None;
                 self.ending_last_measure = None;
             }
-            b"measure" => {
+            "measure" => {
                 self.element_measure(&event)?;
             }
-            b"tempo" if self.current_measure.is_some() => {
+            "tempo" if self.current_measure.is_some() => {
                 self.element_tempo(&event, is_empty_event)?;
             }
-            b"layer" if self.current_measure.is_some() => {
+            "layer" if self.current_measure.is_some() => {
                 self.in_layer = !is_empty_event;
-                self.current_layer = attr(&event, b"n")
+                self.current_layer = attr(&event, "n")
                     .and_then(|value| value.parse::<usize>().ok())
                     .unwrap_or(1)
                     .saturating_sub(1)
                     .min(3);
             }
-            b"dynam" if self.current_measure.is_some() && !is_empty_event => {
+            "dynam" if self.current_measure.is_some() && !is_empty_event => {
                 self.control.in_dynamic = true;
                 self.control.dynamic_text.clear();
-                self.control.timed_dynamic = (attr(&event, b"type").as_deref()
+                self.control.timed_dynamic = (attr(&event, "type").as_deref()
                     == Some("acorde-timed"))
                 .then(|| {
-                    let at = attr(&event, b"tstamp")
+                    let at = attr(&event, "tstamp")
                         .and_then(|value| parse_mei_timestamp(&value))
                         .map_or(0.0, |tstamp| {
                             (tstamp - 1.0) * 4.0
                                 / f64::from(self.default_time_signature.denominator)
                         });
                     let staff = PendingMeiAnchor::from_event(&event, self.current_staff, 0).staff;
-                    let above = attr(&event, b"place").map(|place| place == "above");
+                    let above = attr(&event, "place").map(|place| place == "above");
                     (staff, at.max(0.0), above)
                 });
                 self.control.dynam_text_target = Some((
-                    attr(&event, b"place"),
+                    attr(&event, "place"),
                     PendingMeiAnchor::from_event(&event, self.current_staff, 0).staff,
                 ));
                 self.control.dynam_anchor = (!self.in_layer)
@@ -319,8 +319,8 @@ impl MeiReader {
                     .flatten()
                     .filter(PendingMeiAnchor::is_anchored);
             }
-            b"hairpin" if self.current_measure.is_some() => {
-                let kind = match attr(&event, b"form").as_deref() {
+            "hairpin" if self.current_measure.is_some() => {
+                let kind = match attr(&event, "form").as_deref() {
                     Some("cres") => Some(HairpinKind::Crescendo),
                     Some("dim") | Some("decres") => Some(HairpinKind::Decrescendo),
                     _ => None,
@@ -329,7 +329,7 @@ impl MeiReader {
                     self.control.pending_hairpins.push((
                         PendingMeiAnchor::from_event(&event, self.current_staff, measure),
                         kind,
-                        match attr(&event, b"place").as_deref() {
+                        match attr(&event, "place").as_deref() {
                             Some("above") => Some(true),
                             Some("below") => Some(false),
                             _ => None,
@@ -337,62 +337,62 @@ impl MeiReader {
                     ));
                 }
             }
-            b"syl" if self.current_measure.is_some() && !is_empty_event => {
+            "syl" if self.current_measure.is_some() && !is_empty_event => {
                 self.note.in_syllable = true;
                 self.note.syllable_text.clear();
-                self.note.syllable_wordpos = attr(&event, b"wordpos");
-                self.note.syllable_extender = attr(&event, b"con").as_deref() == Some("u");
+                self.note.syllable_wordpos = attr(&event, "wordpos");
+                self.note.syllable_extender = attr(&event, "con").as_deref() == Some("u");
             }
-            b"ornam" if self.current_measure.is_some() && !is_empty_event => {
+            "ornam" if self.current_measure.is_some() && !is_empty_event => {
                 self.note.in_ornament = true;
                 self.note.ornament_text.clear();
             }
-            b"harm" if self.current_measure.is_some() && !is_empty_event => {
+            "harm" if self.current_measure.is_some() && !is_empty_event => {
                 self.harm.in_harm = true;
                 self.harm.harm_text.clear();
-                self.harm.harm_start_id = attr(&event, b"startid");
-                self.harm.harm_end_id = attr(&event, b"endid");
+                self.harm.harm_start_id = attr(&event, "startid");
+                self.harm.harm_end_id = attr(&event, "endid");
                 self.harm.harm_tstamp =
-                    attr(&event, b"tstamp").and_then(|value| parse_mei_timestamp(&value));
-                self.harm.harm_tstamp2 = attr(&event, b"tstamp2");
-                self.harm.harm_placement = attr(&event, b"place");
-                self.harm.harm_extender = attr(&event, b"extender")
+                    attr(&event, "tstamp").and_then(|value| parse_mei_timestamp(&value));
+                self.harm.harm_tstamp2 = attr(&event, "tstamp2");
+                self.harm.harm_placement = attr(&event, "place");
+                self.harm.harm_extender = attr(&event, "extender")
                     .as_deref()
                     .is_some_and(|value| matches!(value, "true" | "1"));
-                self.harm.harm_degree = attr(&event, b"deg");
-                self.harm.harm_function = attr(&event, b"func");
-                self.harm.harm_type = attr(&event, b"type");
-                self.harm.harm_chord_ref = attr(&event, b"chordref");
+                self.harm.harm_degree = attr(&event, "deg");
+                self.harm.harm_function = attr(&event, "func");
+                self.harm.harm_type = attr(&event, "type");
+                self.harm.harm_chord_ref = attr(&event, "chordref");
             }
-            b"fb" if self.current_measure.is_some() && !is_empty_event => {
+            "fb" if self.current_measure.is_some() && !is_empty_event => {
                 self.harm.in_figured_bass = true;
                 self.harm.figured_bass_text.clear();
                 self.harm.figured_bass_figures.clear();
             }
-            b"f" if self.harm.in_figured_bass && !is_empty_event => {
+            "f" if self.harm.in_figured_bass && !is_empty_event => {
                 self.harm.in_figured_bass_figure = true;
                 self.harm.figured_bass_figure_text.clear();
-                self.harm.figured_bass_figure_extender = attr(&event, b"extender")
+                self.harm.figured_bass_figure_extender = attr(&event, "extender")
                     .is_some_and(|value| value.eq_ignore_ascii_case("true"));
             }
-            b"reh" if self.current_measure.is_some() && !is_empty_event => {
+            "reh" if self.current_measure.is_some() && !is_empty_event => {
                 self.control.in_rehearsal = true;
                 self.control.rehearsal_text.clear();
             }
-            b"dir" if self.current_measure.is_some() && !is_empty_event => {
+            "dir" if self.current_measure.is_some() && !is_empty_event => {
                 self.control.in_direction = true;
-                self.control.direction_position = attr(&event, b"tstamp")
+                self.control.direction_position = attr(&event, "tstamp")
                     .and_then(|value| parse_mei_timestamp(&value))
                     .map(|tstamp| {
                         (tstamp - 1.0) * 4.0 / f64::from(self.default_time_signature.denominator)
                     })
                     .filter(|beats| *beats > 1e-9);
                 self.control.direction_text.clear();
-                self.control.direction_style = attr(&event, b"type")
+                self.control.direction_style = attr(&event, "type")
                     .as_deref()
                     .and_then(parse_mei_text_style)
                     .map(|style| {
-                        (style, attr(&event, b"place"), {
+                        (style, attr(&event, "place"), {
                             PendingMeiAnchor::from_event(&event, self.current_staff, 0).staff
                         })
                     });
@@ -401,35 +401,33 @@ impl MeiReader {
                 self.control.direction_untyped =
                     self.control.direction_style.is_none().then(|| {
                         (
-                            attr(&event, b"place"),
+                            attr(&event, "place"),
                             PendingMeiAnchor::from_event(&event, self.current_staff, 0).staff,
                         )
                     });
             }
-            b"slur" if self.current_measure.is_some() => {
-                if let (Some(start), Some(end)) = (attr(&event, b"startid"), attr(&event, b"endid"))
-                {
+            "slur" if self.current_measure.is_some() => {
+                if let (Some(start), Some(end)) = (attr(&event, "startid"), attr(&event, "endid")) {
                     self.control.pending_slurs.push((start, end));
                 }
             }
-            b"octave" if self.current_measure.is_some() => {
+            "octave" if self.current_measure.is_some() => {
                 if let Some(ottava) = parse_ottava(&event) {
                     self.control.pending_ottavas.push(ottava);
                 }
             }
-            b"tie" if self.current_measure.is_some() => {
-                if let (Some(start), Some(end)) = (attr(&event, b"startid"), attr(&event, b"endid"))
-                {
+            "tie" if self.current_measure.is_some() => {
+                if let (Some(start), Some(end)) = (attr(&event, "startid"), attr(&event, "endid")) {
                     self.control.pending_ties.push((start, end));
                 }
             }
-            b"pedal" if self.current_measure.is_some() => {
+            "pedal" if self.current_measure.is_some() => {
                 if let Some(pedal) = parse_pedal(&event) {
                     self.control.pending_pedals.push(pedal);
                 }
             }
-            b"artic" if self.current_measure.is_some() => {
-                let values = attr(&event, b"artic")
+            "artic" if self.current_measure.is_some() => {
+                let values = attr(&event, "artic")
                     .iter()
                     .flat_map(|value| value.split_whitespace())
                     .filter_map(parse_articulation)
@@ -451,25 +449,25 @@ impl MeiReader {
                     None => self.note.pending_articulations.extend(values),
                 }
             }
-            b"arpeg" if self.current_measure.is_some() && !self.in_layer => {
+            "arpeg" if self.current_measure.is_some() && !self.in_layer => {
                 if let Some(measure) = self.current_measure {
                     let mut anchor =
                         PendingMeiAnchor::from_event(&event, self.current_staff, measure);
                     if anchor.start_id.is_none() {
-                        anchor.start_id = attr(&event, b"plist")
+                        anchor.start_id = attr(&event, "plist")
                             .and_then(|list| list.split_whitespace().next().map(str::to_string));
                     }
-                    let up = attr(&event, b"order").as_deref() != Some("down");
-                    if anchor.is_anchored() && attr(&event, b"order").as_deref() != Some("nonarp") {
+                    let up = attr(&event, "order").as_deref() != Some("down");
+                    if anchor.is_anchored() && attr(&event, "order").as_deref() != Some("nonarp") {
                         self.control.pending_arpeggios.push((anchor, up));
                     }
                 }
             }
-            element @ (b"fermata" | b"trill" | b"mordent" | b"turn" | b"breath" | b"caesura")
+            element @ ("fermata" | "trill" | "mordent" | "turn" | "breath" | "caesura")
                 if self.current_measure.is_some() && !self.in_layer =>
             {
                 if let (Some(mark), Some(measure)) = (
-                    parse_mei_mark(element, attr(&event, b"form").as_deref()),
+                    parse_mei_mark(element.as_bytes(), attr(&event, "form").as_deref()),
                     self.current_measure,
                 ) {
                     let anchor = PendingMeiAnchor::from_event(&event, self.current_staff, measure);
@@ -478,7 +476,7 @@ impl MeiReader {
                     }
                 }
             }
-            b"beam" if self.current_measure.is_some() && self.in_layer && !is_empty_event => {
+            "beam" if self.current_measure.is_some() && self.in_layer && !is_empty_event => {
                 if let Some(measure_index) = self.current_measure {
                     self.note.beam_starts.push(
                         self.score.parts[0].staves[self.current_staff].measures[measure_index]
@@ -487,14 +485,20 @@ impl MeiReader {
                     );
                 }
             }
-            b"tuplet" if self.current_measure.is_some() => {
+            // A tuplet with neither number is one the encoder only brackets; the sounding
+            // lengths in `@dur.ppq` still give its ratio.
+            "tuplet"
+                if self.current_measure.is_some()
+                    && attr(&event, "num").is_none()
+                    && attr(&event, "numbase").is_none() => {}
+            "tuplet" if self.current_measure.is_some() => {
                 self.note.current_tuplet = Some(parse_tuplet(&event).ok_or_else(|| {
                     Error::Xml("MEI tuplet requires positive num and numbase".into())
                 })?);
             }
-            b"barLine" if self.current_measure.is_some() => {
+            "barLine" if self.current_measure.is_some() => {
                 if let Some((left, right)) =
-                    attr(&event, b"form").and_then(|value| parse_barline(&value))
+                    attr(&event, "form").and_then(|value| parse_barline(&value))
                     && let Some(measure_index) = self.current_measure
                 {
                     let measure =
@@ -507,7 +511,7 @@ impl MeiReader {
                     }
                 }
             }
-            b"mRest"
+            "mRest"
                 if self.in_layer
                     && self.current_measure.is_some_and(|measure_index| {
                         self.score.parts[0].staves[self.current_staff].measures[measure_index]
@@ -521,7 +525,7 @@ impl MeiReader {
                     let voice = &mut self.score.parts[0].staves[self.current_staff].measures
                         [measure_index]
                         .voices[self.current_layer];
-                    if let Some(id) = attr(&event, b"xml:id").or_else(|| attr(&event, b"id")) {
+                    if let Some(id) = attr(&event, "xml:id").or_else(|| attr(&event, "id")) {
                         self.note.note_ids.insert(
                             id.trim_start_matches('#').to_string(),
                             (
@@ -533,19 +537,19 @@ impl MeiReader {
                         );
                     }
                     let mut rest = Note::rest(Duration::Whole);
-                    rest.hidden = attr(&event, b"visible").as_deref() == Some("false");
+                    rest.hidden = attr(&event, "visible").as_deref() == Some("false");
                     rest.articulations
                         .append(&mut self.note.pending_articulations);
                     voice.push(rest);
                     self.note_count += 1;
                 }
             }
-            b"mRest" | b"multiRest" if self.current_measure.is_some() => {
+            "mRest" | "multiRest" if self.current_measure.is_some() => {
                 if let Some(measure_index) = self.current_measure {
-                    let count: u8 = if event.name().as_ref() == b"mRest" {
+                    let count: u8 = if event.name().as_ref() == "mRest" {
                         1
                     } else {
-                        attr(&event, b"num")
+                        attr(&event, "num")
                             .and_then(|value| value.parse::<u8>().ok())
                             .filter(|count| *count > 0)
                             .unwrap_or(1)
@@ -554,20 +558,20 @@ impl MeiReader {
                         .multi_rest_count = Some(count);
                 }
             }
-            b"chord" | b"tabGrp" if self.current_measure.is_some() && !is_empty_event => {
+            "chord" | "tabGrp" if self.current_measure.is_some() && !is_empty_event => {
                 self.note.open_chord = Some(event.to_owned());
                 self.note.chord_started = false;
                 self.note.note_element_depth += 1;
             }
-            b"accid" if self.note.note_element_depth > 0 => {
+            "accid" if self.note.note_element_depth > 0 => {
                 self.element_accid(&event)?;
             }
-            b"verse" => {
-                self.note.current_verse = attr(&event, b"n")
+            "verse" => {
+                self.note.current_verse = attr(&event, "n")
                     .and_then(|value| value.parse::<u8>().ok())
                     .unwrap_or(1);
             }
-            b"note" | b"rest" | b"space" => {
+            "note" | "rest" | "space" => {
                 self.element_note(&event, is_empty_event)?;
             }
             _ => {}

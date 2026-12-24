@@ -3,12 +3,10 @@ use super::*;
 impl MusicXmlReader<'_> {
     /// A self-closing element.
     pub(super) fn on_empty(&mut self, e: &BytesStart<'_>) -> Result<(), Error> {
-        let tag = std::str::from_utf8(e.name().as_ref())
-            .unwrap_or("")
-            .to_string();
+        let tag = e.name().as_ref().to_string();
         if self.part_list.in_score_part && matches!(tag.as_str(), "part-name" | "part-abbreviation")
         {
-            let hidden = attr_str(e, b"print-object").as_deref() == Some("no");
+            let hidden = attr_str(e, "print-object").as_deref() == Some("no");
             if tag == "part-name" {
                 self.part_list.pending_part_name_hidden = hidden;
             } else {
@@ -82,7 +80,7 @@ impl MusicXmlReader<'_> {
                 self.direction.metronome_per_minute = Some(String::new());
             }
             "extend" if self.harmony.in_figured_figure => {
-                self.harmony.figured_extend_type = Some(attr_str(e, b"type").unwrap_or_default());
+                self.harmony.figured_extend_type = Some(attr_str(e, "type").unwrap_or_default());
                 self.harmony.figured_figure_extender = matches!(
                     self.harmony.figured_extend_type.as_deref(),
                     Some("") | Some("start") | Some("continue")
@@ -93,9 +91,9 @@ impl MusicXmlReader<'_> {
             }
             "extend" if self.lyric.in_lyric => {
                 self.lyric.lyric_extend =
-                    matches!(attr_str(e, b"type").as_deref(), None | Some("start"));
+                    matches!(attr_str(e, "type").as_deref(), None | Some("start"));
             }
-            "measure-repeat" if attr_str(e, b"type").as_deref() == Some("stop") => {
+            "measure-repeat" if attr_str(e, "type").as_deref() == Some("stop") => {
                 self.attrs.measure_repeat_active = None;
             }
             "measure-repeat" => {
@@ -105,9 +103,9 @@ impl MusicXmlReader<'_> {
             "print" => apply_print_breaks(&mut self.score, self.part_index, e, self.tolerated),
             "rest" if self.note.in_note => {
                 self.note.note_rest = true;
-                self.note.note_is_measure_rest = attr_is_yes(e, b"measure");
+                self.note.note_is_measure_rest = attr_is_yes(e, "measure");
             }
-            "instrument" if self.note.in_note => self.note.note_instrument_id = attr_str(e, b"id"),
+            "instrument" if self.note.in_note => self.note.note_instrument_id = attr_str(e, "id"),
             "dot" if self.note.in_note => {
                 self.note.note_dots = self.note.note_dots.saturating_add(1).min(4)
             }
@@ -119,9 +117,9 @@ impl MusicXmlReader<'_> {
             "tuplet" if self.note.in_notations => {
                 add_tuplet_boundary(
                     &mut self.note.note_tuplet_boundary,
-                    attr_str(e, b"type").as_deref(),
+                    attr_str(e, "type").as_deref(),
                 );
-                match attr_str(e, b"type").as_deref() {
+                match attr_str(e, "type").as_deref() {
                     Some("start") => {
                         self.note.open_tuplets = self.note.open_tuplets.saturating_add(1)
                     }
@@ -134,14 +132,14 @@ impl MusicXmlReader<'_> {
                     self.note.note_tuplet_display = Some(display);
                 }
             }
-            "slur" if self.note.in_note => match attr_str(e, b"type").as_deref() {
+            "slur" if self.note.in_note => match attr_str(e, "type").as_deref() {
                 Some("start") => {
                     self.note.note_slur_start = true;
                     self.spans.note_spanner_events.push(ParsedSpannerEvent {
                         kind: NotationSpannerKind::Slur,
                         action: SpannerAction::Start,
-                        number: parse_spanner_number(attr_str(e, b"number"))?,
-                        line_type: attr_str(e, b"line-type"),
+                        number: parse_spanner_number(attr_str(e, "number"))?,
+                        line_type: attr_str(e, "line-type"),
                         text: None,
                         placement: slur_start_placement(e),
                         ottava_size: None,
@@ -152,16 +150,16 @@ impl MusicXmlReader<'_> {
                     self.spans.note_spanner_events.push(ParsedSpannerEvent {
                         kind: NotationSpannerKind::Slur,
                         action: SpannerAction::Stop,
-                        number: parse_spanner_number(attr_str(e, b"number"))?,
-                        line_type: attr_str(e, b"line-type"),
+                        number: parse_spanner_number(attr_str(e, "number"))?,
+                        line_type: attr_str(e, "line-type"),
                         text: None,
-                        placement: attr_str(e, b"placement"),
+                        placement: attr_str(e, "placement"),
                         ottava_size: None,
                     });
                 }
                 _ => {}
             },
-            "tie" | "tied" if self.note.in_note => match attr_str(e, b"type").as_deref() {
+            "tie" | "tied" if self.note.in_note => match attr_str(e, "type").as_deref() {
                 Some("start") => self.note.note_tie_start = true,
                 Some("stop") => self.note.note_tie_end = true,
                 _ => {}
@@ -185,7 +183,7 @@ impl MusicXmlReader<'_> {
                 self.note.pending_articulations.push(Articulation::Tenuto)
             }
             "strong-accent" if self.note.in_artic_block => {
-                self.note.note_marcato_down = attr_str(e, b"type").as_deref() == Some("down");
+                self.note.note_marcato_down = attr_str(e, "type").as_deref() == Some("down");
                 self.note.pending_articulations.push(Articulation::Marcato)
             }
             "trill-mark" if self.note.in_ornament_block => {
@@ -215,21 +213,21 @@ impl MusicXmlReader<'_> {
             // Standard MusicXML puts <slide> in <notations>; older acorde output put it
             // in <technical>.
             "slide" if self.note.in_technical_block || self.note.in_notations => {
-                if attr_str(e, b"type").as_deref() == Some("stop") {
+                if attr_str(e, "type").as_deref() == Some("stop") {
                     self.note.note_slide_stop = true;
                 } else {
                     self.note.pending_guitar_technique = Some(GuitarTechnique::Slide);
                 }
             }
             "non-arpeggiate" if self.note.in_notations => {
-                self.note.note_non_arpeggiate = attr_str(e, b"type");
+                self.note.note_non_arpeggiate = attr_str(e, "type");
             }
             "hammer-on" if self.note.in_technical_block => {
-                self.note.note_technique_stop |= attr_str(e, b"type").as_deref() == Some("stop");
+                self.note.note_technique_stop |= attr_str(e, "type").as_deref() == Some("stop");
                 self.note.pending_guitar_technique = Some(GuitarTechnique::HammerOn);
             }
             "pull-off" if self.note.in_technical_block => {
-                self.note.note_technique_stop |= attr_str(e, b"type").as_deref() == Some("stop");
+                self.note.note_technique_stop |= attr_str(e, "type").as_deref() == Some("stop");
                 self.note.pending_guitar_technique = Some(GuitarTechnique::PullOff);
             }
             "up-bow" if self.note.in_technical_block => {
@@ -253,7 +251,7 @@ impl MusicXmlReader<'_> {
                 .pending_articulations
                 .push(Articulation::SnapPizzicato),
             "tap" if self.note.in_technical_block => self.note.pending_articulations.push(
-                if attr_str(e, b"hand").as_deref() == Some("left") {
+                if attr_str(e, "hand").as_deref() == Some("left") {
                     Articulation::LeftHandTap
                 } else {
                     Articulation::Tap
@@ -261,7 +259,7 @@ impl MusicXmlReader<'_> {
             ),
             "fermata" if self.note.in_notations => {
                 self.note.note_fermata_inverted |=
-                    attr_str(e, b"type").as_deref() == Some("inverted");
+                    attr_str(e, "type").as_deref() == Some("inverted");
                 self.note.pending_articulations.push(Articulation::Fermata)
             }
             "breath-mark" if self.note.in_notations => self
@@ -284,16 +282,16 @@ impl MusicXmlReader<'_> {
                 self.note.pending_articulations.push(Articulation::Falloff)
             }
             "arpeggiate" if self.note.in_notations => {
-                let dir = attr_str(e, b"direction");
+                let dir = attr_str(e, "direction");
                 self.note.note_arpeggiate = Some(!matches!(dir.as_deref(), Some("down")));
                 self.note.note_arpeggio_undirected = dir.is_none();
-                self.note.note_arpeggio_number = attr_str(e, b"number")
+                self.note.note_arpeggio_number = attr_str(e, "number")
                     .and_then(|n| n.parse().ok())
                     .filter(|n| *n > 0);
             }
             "grace" if self.note.in_note => {
                 self.note.note_is_grace = true;
-                self.note.note_grace_slash = attr_is_yes(e, b"slash");
+                self.note.note_grace_slash = attr_is_yes(e, "slash");
             }
             "cue" if self.note.in_note => {
                 self.note.note_is_cue = true;
@@ -301,16 +299,16 @@ impl MusicXmlReader<'_> {
             "part-group" => {
                 self.empty_part_group(e)?;
             }
-            "wavy-line" if self.note.in_notations => match attr_str(e, b"type").as_deref() {
+            "wavy-line" if self.note.in_notations => match attr_str(e, "type").as_deref() {
                 Some("start") => {
                     self.note.note_trill_line_start = true;
                     self.spans.note_spanner_events.push(ParsedSpannerEvent {
                         kind: NotationSpannerKind::TrillLine,
                         action: SpannerAction::Start,
-                        number: parse_spanner_number(attr_str(e, b"number"))?,
-                        line_type: attr_str(e, b"line-type"),
+                        number: parse_spanner_number(attr_str(e, "number"))?,
+                        line_type: attr_str(e, "line-type"),
                         text: None,
-                        placement: attr_str(e, b"placement"),
+                        placement: attr_str(e, "placement"),
                         ottava_size: None,
                     });
                 }
@@ -319,25 +317,25 @@ impl MusicXmlReader<'_> {
                     self.spans.note_spanner_events.push(ParsedSpannerEvent {
                         kind: NotationSpannerKind::TrillLine,
                         action: SpannerAction::Stop,
-                        number: parse_spanner_number(attr_str(e, b"number"))?,
-                        line_type: attr_str(e, b"line-type"),
+                        number: parse_spanner_number(attr_str(e, "number"))?,
+                        line_type: attr_str(e, "line-type"),
                         text: None,
-                        placement: attr_str(e, b"placement"),
+                        placement: attr_str(e, "placement"),
                         ottava_size: None,
                     });
                 }
                 _ => {}
             },
-            "glissando" if self.note.in_notations => match attr_str(e, b"type").as_deref() {
+            "glissando" if self.note.in_notations => match attr_str(e, "type").as_deref() {
                 Some("start") => {
                     self.note.note_glissando_start = true;
                     self.spans.note_spanner_events.push(ParsedSpannerEvent {
                         kind: NotationSpannerKind::Glissando,
                         action: SpannerAction::Start,
-                        number: parse_spanner_number(attr_str(e, b"number"))?,
-                        line_type: attr_str(e, b"line-type"),
+                        number: parse_spanner_number(attr_str(e, "number"))?,
+                        line_type: attr_str(e, "line-type"),
                         text: None,
-                        placement: attr_str(e, b"placement"),
+                        placement: attr_str(e, "placement"),
                         ottava_size: None,
                     });
                 }
@@ -346,10 +344,10 @@ impl MusicXmlReader<'_> {
                     self.spans.note_spanner_events.push(ParsedSpannerEvent {
                         kind: NotationSpannerKind::Glissando,
                         action: SpannerAction::Stop,
-                        number: parse_spanner_number(attr_str(e, b"number"))?,
-                        line_type: attr_str(e, b"line-type"),
+                        number: parse_spanner_number(attr_str(e, "number"))?,
+                        line_type: attr_str(e, "line-type"),
                         text: None,
-                        placement: attr_str(e, b"placement"),
+                        placement: attr_str(e, "placement"),
                         ottava_size: None,
                     });
                 }
@@ -357,8 +355,8 @@ impl MusicXmlReader<'_> {
             },
             "wedge" => {
                 self.spans.pending_direction_wedge_number =
-                    parse_spanner_number(attr_str(e, b"number"))?;
-                match attr_str(e, b"type").as_deref() {
+                    parse_spanner_number(attr_str(e, "number"))?;
+                match attr_str(e, "type").as_deref() {
                     Some("crescendo") => {
                         self.spans.pending_direction_wedge = Some(Some(HairpinKind::Crescendo));
                     }
@@ -372,14 +370,14 @@ impl MusicXmlReader<'_> {
             "octave-shift" => {
                 self.empty_octave_shift(e)?;
             }
-            "dashes" if self.direction.in_direction_type => match attr_str(e, b"type").as_deref() {
+            "dashes" if self.direction.in_direction_type => match attr_str(e, "type").as_deref() {
                 Some("start") => {
                     self.spans
                         .pending_direction_spanner_events
                         .push(ParsedSpannerEvent {
                             kind: NotationSpannerKind::Dashes,
                             action: SpannerAction::Start,
-                            number: parse_spanner_number(attr_str(e, b"number"))?,
+                            number: parse_spanner_number(attr_str(e, "number"))?,
                             line_type: Some("dashed".to_string()),
                             text: None,
                             placement: self.direction.pending_direction_placement.clone(),
@@ -394,7 +392,7 @@ impl MusicXmlReader<'_> {
                             ParsedSpannerEvent {
                                 kind: NotationSpannerKind::Dashes,
                                 action: SpannerAction::Stop,
-                                number: parse_spanner_number(attr_str(e, b"number"))?,
+                                number: parse_spanner_number(attr_str(e, "number"))?,
                                 line_type: Some("dashed".to_string()),
                                 text: None,
                                 placement: self.direction.pending_direction_placement.clone(),
@@ -408,10 +406,10 @@ impl MusicXmlReader<'_> {
                 _ => {}
             },
             "senza-misura" => self.attrs.pending_senza_misura = true,
-            "pedal" if attr_str(e, b"line").as_deref() == Some("no") => {
-                let number = parse_spanner_number(attr_str(e, b"number"))?;
-                let hidden = attr_str(e, b"sign").as_deref() == Some("no");
-                match attr_str(e, b"type").as_deref() {
+            "pedal" if attr_str(e, "line").as_deref() == Some("no") => {
+                let number = parse_spanner_number(attr_str(e, "number"))?;
+                let hidden = attr_str(e, "sign").as_deref() == Some("no");
+                match attr_str(e, "type").as_deref() {
                     Some("start" | "resume") => {
                         self.spans.pending_timed_pedals.push((true, number, hidden));
                     }
@@ -429,16 +427,16 @@ impl MusicXmlReader<'_> {
                     _ => {}
                 }
             }
-            "pedal" => match attr_str(e, b"type").as_deref() {
+            "pedal" => match attr_str(e, "type").as_deref() {
                 Some("start" | "resume") => {
-                    if attr_str(e, b"type").as_deref() == Some("resume") {
+                    if attr_str(e, "type").as_deref() == Some("resume") {
                         self.spans
                             .pedal_start_types
-                            .insert(parse_spanner_number(attr_str(e, b"number"))?, "resume");
+                            .insert(parse_spanner_number(attr_str(e, "number"))?, "resume");
                     }
                     self.spans.pending_timed_pedals.push((
                         true,
-                        parse_spanner_number(attr_str(e, b"number"))?,
+                        parse_spanner_number(attr_str(e, "number"))?,
                         true,
                     ));
                     self.spans
@@ -446,8 +444,8 @@ impl MusicXmlReader<'_> {
                         .push(ParsedSpannerEvent {
                             kind: NotationSpannerKind::Pedal,
                             action: SpannerAction::Start,
-                            number: parse_spanner_number(attr_str(e, b"number"))?,
-                            line_type: attr_str(e, b"line"),
+                            number: parse_spanner_number(attr_str(e, "number"))?,
+                            line_type: attr_str(e, "line"),
                             text: unsigned_pedal_text(e),
                             placement: self.direction.pending_direction_placement.clone(),
                             ottava_size: None,
@@ -456,8 +454,8 @@ impl MusicXmlReader<'_> {
                 Some("stop" | "discontinue" | "change") => {
                     // Keep the line's note anchor for drawing, and the independent
                     // score-time position for playback between note onsets.
-                    let change = attr_str(e, b"type").as_deref() == Some("change");
-                    let number = parse_spanner_number(attr_str(e, b"number"))?;
+                    let change = attr_str(e, "type").as_deref() == Some("change");
+                    let number = parse_spanner_number(attr_str(e, "number"))?;
                     self.spans.pending_timed_pedals.push((false, number, true));
                     if let Some(address) = self
                         .cursor
@@ -473,7 +471,7 @@ impl MusicXmlReader<'_> {
                                 kind: NotationSpannerKind::Pedal,
                                 action: SpannerAction::Stop,
                                 number,
-                                line_type: attr_str(e, b"line"),
+                                line_type: attr_str(e, "line"),
                                 text: None,
                                 placement: self.direction.pending_direction_placement.clone(),
                                 ottava_size: None,
@@ -504,7 +502,7 @@ impl MusicXmlReader<'_> {
                                 kind: NotationSpannerKind::Pedal,
                                 action: SpannerAction::Start,
                                 number,
-                                line_type: attr_str(e, b"line"),
+                                line_type: attr_str(e, "line"),
                                 text: unsigned_pedal_text(e),
                                 placement: self.direction.pending_direction_placement.clone(),
                                 ottava_size: None,
@@ -517,9 +515,9 @@ impl MusicXmlReader<'_> {
                 &mut self.score,
                 self.part_index,
                 &self.cursor.barline_location,
-                attr_str(e, b"number"),
-                attr_str(e, b"type"),
-                attr_str(e, b"print-object").as_deref() == Some("no"),
+                attr_str(e, "number"),
+                attr_str(e, "type"),
+                attr_str(e, "print-object").as_deref() == Some("no"),
             ),
             "segno" if self.direction.in_direction_type => {
                 self.direction.pending_navigation = Some("Segno".to_string())
@@ -535,14 +533,14 @@ impl MusicXmlReader<'_> {
             "sound" if !self.direction.in_direction && !self.note.in_note => {
                 if let (Some(0), Some(bpm)) = (
                     self.part_index,
-                    attr_str(e, b"tempo").and_then(|s| s.trim().parse::<f64>().ok()),
+                    attr_str(e, "tempo").and_then(|s| s.trim().parse::<f64>().ok()),
                 ) && self.score.parts[0].staves[0].measures.len() == 1
                 {
                     self.score.settings.tempo_bpm = bpm.round().clamp(1.0, 65535.0) as u16;
                 }
             }
             "repeat" if self.cursor.in_barline => {
-                let dir = attr_str(e, b"direction").unwrap_or_default();
+                let dir = attr_str(e, "direction").unwrap_or_default();
                 if let Some(pi) = self.part_index {
                     for staff in &mut self.score.parts[pi].staves {
                         let Some(m) = staff.measures.last_mut() else {
@@ -565,8 +563,8 @@ impl MusicXmlReader<'_> {
 impl MusicXmlReader<'_> {
     /// `<part-group>` self-closed.
     pub(super) fn empty_part_group(&mut self, e: &BytesStart<'_>) -> Result<(), Error> {
-        let pg_type = attr_str(e, b"type").unwrap_or_default();
-        let pg_num = attr_str(e, b"number").unwrap_or_else(|| "1".to_string());
+        let pg_type = attr_str(e, "type").unwrap_or_default();
+        let pg_num = attr_str(e, "number").unwrap_or_else(|| "1".to_string());
         if pg_type == "start" {
             self.part_list.open_groups.insert(
                 pg_num.clone(),
@@ -595,15 +593,15 @@ impl MusicXmlReader<'_> {
 
     /// `<octave-shift>` self-closed.
     pub(super) fn empty_octave_shift(&mut self, e: &BytesStart<'_>) -> Result<(), Error> {
-        let shift_type = attr_str(e, b"type").unwrap_or_default();
-        let shift_size: u8 = attr_str(e, b"size")
+        let shift_type = attr_str(e, "type").unwrap_or_default();
+        let shift_size: u8 = attr_str(e, "size")
             .and_then(|s| s.parse().ok())
             .unwrap_or(8);
         match shift_type.as_str() {
             // Notes carry their sounding pitch; `up` displays them higher,
             // which is an 8vb (15mb), and `down` an 8va (15ma).
             "up" => {
-                let number = parse_spanner_number(attr_str(e, b"number"))?;
+                let number = parse_spanner_number(attr_str(e, "number"))?;
                 self.spans
                     .open_ottava_types
                     .insert(number, shift_type.clone());
@@ -618,14 +616,14 @@ impl MusicXmlReader<'_> {
                         kind: NotationSpannerKind::Ottava,
                         action: SpannerAction::Start,
                         number,
-                        line_type: attr_str(e, b"line-type"),
+                        line_type: attr_str(e, "line-type"),
                         text: None,
                         placement: self.direction.pending_direction_placement.clone(),
                         ottava_size: Some(shift_size),
                     });
             }
             "down" => {
-                let number = parse_spanner_number(attr_str(e, b"number"))?;
+                let number = parse_spanner_number(attr_str(e, "number"))?;
                 self.spans
                     .open_ottava_types
                     .insert(number, shift_type.clone());
@@ -640,14 +638,14 @@ impl MusicXmlReader<'_> {
                         kind: NotationSpannerKind::Ottava,
                         action: SpannerAction::Start,
                         number,
-                        line_type: attr_str(e, b"line-type"),
+                        line_type: attr_str(e, "line-type"),
                         text: None,
                         placement: self.direction.pending_direction_placement.clone(),
                         ottava_size: Some(shift_size),
                     });
             }
             "stop" => {
-                let number = parse_spanner_number(attr_str(e, b"number"))?;
+                let number = parse_spanner_number(attr_str(e, "number"))?;
                 // The legacy flag marks the same note as the typed stop: the latest one read.
                 if let Some(address) = self.cursor.last_note_address.as_ref()
                     && let Some(n) = self.score.parts[address.part]
@@ -669,7 +667,7 @@ impl MusicXmlReader<'_> {
                         kind: NotationSpannerKind::Ottava,
                         action: SpannerAction::Stop,
                         number,
-                        line_type: attr_str(e, b"line-type"),
+                        line_type: attr_str(e, "line-type"),
                         text: None,
                         placement: self.direction.pending_direction_placement.clone(),
                         ottava_size: Some(shift_size),
@@ -691,7 +689,7 @@ impl MusicXmlReader<'_> {
 
     /// `<sound>` self-closed.
     pub(super) fn empty_sound(&mut self, e: &BytesStart<'_>) -> Result<(), Error> {
-        if attr_present(e, b"dacapo")
+        if attr_present(e, "dacapo")
             && !matches!(
                 self.direction.pending_navigation.as_deref(),
                 Some("DaCapoAlFine" | "DaCapoAlCoda")
@@ -699,7 +697,7 @@ impl MusicXmlReader<'_> {
         {
             self.direction.pending_navigation = Some("DaCapo".to_string());
         }
-        if attr_present(e, b"dalsegno")
+        if attr_present(e, "dalsegno")
             && !matches!(
                 self.direction.pending_navigation.as_deref(),
                 Some("DalSegnoAlFine" | "DalSegnoAlCoda")
@@ -707,13 +705,13 @@ impl MusicXmlReader<'_> {
         {
             self.direction.pending_navigation = Some("DalSegno".to_string());
         }
-        if attr_present(e, b"fine") {
+        if attr_present(e, "fine") {
             self.direction.pending_navigation = Some("Fine".to_string());
         }
-        if attr_present(e, b"tocoda") {
+        if attr_present(e, "tocoda") {
             self.direction.pending_navigation = Some("ToCoda".to_string());
         }
-        if let Some(bpm) = attr_str(e, b"tempo")
+        if let Some(bpm) = attr_str(e, "tempo")
             .and_then(|s| s.trim().parse::<f64>().ok())
             .filter(|bpm| bpm.is_finite() && *bpm > 0.0)
         {

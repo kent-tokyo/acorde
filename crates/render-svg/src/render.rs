@@ -32,6 +32,7 @@ use crate::{
 use crate::{spans, tab_technique};
 
 mod scopes;
+mod staff_facts;
 pub(crate) use scopes::*;
 mod row_geometry;
 pub(crate) use row_geometry::*;

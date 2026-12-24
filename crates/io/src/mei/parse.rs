@@ -29,7 +29,7 @@ pub(super) fn parse_mei_note_event(
         return Err(Error::Xml("MEI note is outside a measure".into()));
     };
     // `<space>` (invisible rest, as Verovio writes MusicXML forwards) keeps the timing as a rest.
-    let is_rest = matches!(event.name().as_ref(), b"rest" | b"space");
+    let is_rest = matches!(event.name().as_ref(), "rest" | "space");
     if chord_started && !is_rest {
         // A later chord member: extend the chord note created by the first member.
         let tuning = score.parts[0].staves[current_staff]
@@ -41,6 +41,7 @@ pub(super) fn parse_mei_note_event(
             &mut score.parts[0].staves[current_staff].measures[measure_index].voices[current_layer];
         let note_index = voice.len().saturating_sub(1);
         if let Some(note) = voice.last_mut() {
+            note.is_unpitched |= mei_unpitched_position(event).is_some();
             let mut starts = note.pitch_tie_starts_or_uniform();
             let mut ends = note.pitch_tie_ends_or_uniform();
             note.pitches.push(pitch);
@@ -49,7 +50,7 @@ pub(super) fn parse_mei_note_event(
             }
             // Each chord member keeps its own @tie (plus the chord's own, which covers all).
             let (mut start, mut end) = (false, false);
-            for tie in [attr(event, b"tie"), chord.and_then(|c| attr(c, b"tie"))] {
+            for tie in [attr(event, "tie"), chord.and_then(|c| attr(c, "tie"))] {
                 match tie.as_deref() {
                     Some("i") => start = true,
                     Some("t") => end = true,
@@ -60,18 +61,18 @@ pub(super) fn parse_mei_note_event(
             starts.push(start);
             ends.push(end);
             note.set_pitch_ties(&starts, &ends);
-            if attr(event, b"enclose").is_some() {
+            if attr(event, "enclose").is_some() {
                 let member = note.pitches.len() - 1;
                 note.set_parenthesized(member, true);
             }
-            for articulation in attr(event, b"artic")
+            for articulation in attr(event, "artic")
                 .iter()
                 .flat_map(|value| value.split_whitespace())
                 .filter_map(parse_articulation)
             {
                 push_articulation(note, articulation);
             }
-            if let Some(id) = attr(event, b"xml:id").or_else(|| attr(event, b"id")) {
+            if let Some(id) = attr(event, "xml:id").or_else(|| attr(event, "id")) {
                 note_ids.insert(
                     id.trim_start_matches('#').to_string(),
                     (current_staff, measure_index, current_layer, note_index),
@@ -84,13 +85,13 @@ pub(super) fn parse_mei_note_event(
         }
         return Ok(());
     }
-    let inherited = |name: &[u8]| attr(event, name).or_else(|| chord.and_then(|c| attr(c, name)));
+    let inherited = |name: &str| attr(event, name).or_else(|| chord.and_then(|c| attr(c, name)));
     // Without `@dur` (Verovio writes hidden playback notes of odd lengths that way), the value
     // comes from `@dur.ppq`: the exact one, or the longest that fits.
-    let from_ppq = inherited(b"dur")
+    let from_ppq = inherited("dur")
         .is_none()
         .then(|| {
-            let ticks = inherited(b"dur.ppq")?.trim().parse::<u64>().ok()?;
+            let ticks = inherited("dur.ppq")?.trim().parse::<u64>().ok()?;
             mei_value_from_ppq(ticks, u64::from(ppq?))
         })
         .flatten();
@@ -98,16 +99,16 @@ pub(super) fn parse_mei_note_event(
     let (dur, dots) = match from_ppq {
         Some(value) => value,
         None => (
-            duration(inherited(b"dur").as_deref())
+            duration(inherited("dur").as_deref())
                 .ok_or_else(|| Error::Xml("MEI note has unsupported duration".into()))?,
-            inherited(b"dots")
+            inherited("dots")
                 .and_then(|value| value.parse::<u8>().ok())
                 .unwrap_or(0),
         ),
     };
-    let grace_value = inherited(b"grace");
+    let grace_value = inherited("grace");
     let grace_slash =
-        inherited(b"stem.mod").is_some_and(|value| value.to_ascii_lowercase().contains("slash"));
+        inherited("stem.mod").is_some_and(|value| value.to_ascii_lowercase().contains("slash"));
     if let Some(value) = grace_value.as_deref()
         && parse_grace(value).is_none()
     {
@@ -128,16 +129,20 @@ pub(super) fn parse_mei_note_event(
             note.tab_position = Some(tab.clone());
             note.tab_positions.push(tab);
         }
+        note.is_unpitched = mei_unpitched_position(event).is_some();
+        if let Some(head) = attr(event, "head.shape").and_then(|shape| mei_note_head(&shape)) {
+            note.note_head = head;
+        }
         note
     };
     note.dot_count = dots;
     if is_rest
-        && let Some(step) = attr(event, b"ploc").and_then(|value| mei_step(&value))
-        && let Some(octave) = attr(event, b"oloc").and_then(|value| value.parse().ok())
+        && let Some(step) = attr(event, "ploc").and_then(|value| mei_step(&value))
+        && let Some(octave) = attr(event, "oloc").and_then(|value| value.parse().ok())
     {
         note.rest_display = Some(acorde_core::Pitch::new(step, octave));
     }
-    if let Some(target) = inherited(b"staff")
+    if let Some(target) = inherited("staff")
         .and_then(|value| value.trim().parse::<usize>().ok())
         .filter(|number| (1..=MAX_MEI_STAVES).contains(number))
         .map(|number| number - 1)
@@ -157,16 +162,16 @@ pub(super) fn parse_mei_note_event(
         note.grace_slash = note.is_grace && grace_slash;
     }
     // `@enclose` (parentheses or brackets) around the notehead: a ghost note.
-    if !is_rest && attr(event, b"enclose").is_some() {
+    if !is_rest && attr(event, "enclose").is_some() {
         note.set_parenthesized(0, true);
     }
     // `<space>` is an invisible rest.
-    note.hidden = event.name().as_ref() == b"space"
-        || inherited(b"visible").is_some_and(|value| value.trim() == "false");
+    note.hidden = event.name().as_ref() == "space"
+        || inherited("visible").is_some_and(|value| value.trim() == "false");
     note.dynamic = pending_dynamic.take();
     note.lyric = pending_lyric.take();
     note.articulations.append(pending_articulations);
-    for value in [attr(event, b"artic"), chord.and_then(|c| attr(c, b"artic"))]
+    for value in [attr(event, "artic"), chord.and_then(|c| attr(c, "artic"))]
         .into_iter()
         .flatten()
     {
@@ -176,7 +181,7 @@ pub(super) fn parse_mei_note_event(
     }
     // On a non-grace note, `@stem.mod="Nslash"` is a single-note tremolo.
     if !note.is_grace
-        && let Some(slashes) = inherited(b"stem.mod").and_then(|value| {
+        && let Some(slashes) = inherited("stem.mod").and_then(|value| {
             value
                 .trim()
                 .strip_suffix("slash")
@@ -193,7 +198,7 @@ pub(super) fn parse_mei_note_event(
         && !derived_from_ppq
         && let (Some(ppq), Some(actual)) = (
             ppq,
-            inherited(b"dur.ppq").and_then(|value| value.trim().parse::<u64>().ok()),
+            inherited("dur.ppq").and_then(|value| value.trim().parse::<u64>().ok()),
         )
     {
         // Encoders that drop <tuplet> (Verovio's MusicXML conversion) still give the sounding
@@ -214,7 +219,7 @@ pub(super) fn parse_mei_note_event(
             }
         }
     }
-    for tie in [attr(event, b"tie"), chord.and_then(|c| attr(c, b"tie"))] {
+    for tie in [attr(event, "tie"), chord.and_then(|c| attr(c, "tie"))] {
         match tie.as_deref() {
             Some("i") => note.tie_start = true,
             Some("t") => note.tie_end = true,
@@ -228,13 +233,13 @@ pub(super) fn parse_mei_note_event(
     let note_index =
         score.parts[0].staves[current_staff].measures[measure_index].voices[current_layer].len();
     if chord.is_some()
-        && let Some(id) = attr(event, b"xml:id").or_else(|| attr(event, b"id"))
+        && let Some(id) = attr(event, "xml:id").or_else(|| attr(event, "id"))
     {
         pitch_ids.insert(id.trim_start_matches('#').to_string(), 0);
     }
     for id in [
-        attr(event, b"xml:id").or_else(|| attr(event, b"id")),
-        chord.and_then(|c| attr(c, b"xml:id").or_else(|| attr(c, b"id"))),
+        attr(event, "xml:id").or_else(|| attr(event, "id")),
+        chord.and_then(|c| attr(c, "xml:id").or_else(|| attr(c, "id"))),
     ]
     .into_iter()
     .flatten()
@@ -284,7 +289,7 @@ pub fn parse_mei(text: &str) -> Result<Score, Error> {
             // Entity and character references arrive as separate events; feed them to the
             // active text buffer like ordinary text so "&amp;" or "&#233;" are not dropped.
             Ok(Event::GeneralRef(reference)) => {
-                let reference = format!("&{};", String::from_utf8_lossy(reference.as_ref()));
+                let reference = format!("&{};", reference.as_ref());
                 let decoded = quick_xml::escape::unescape(&reference)
                     .map(|text| text.into_owned())
                     .unwrap_or_default();
@@ -372,8 +377,8 @@ pub(super) fn mei_first_midi(group: &MeiLayoutGroup) -> Option<(u8, u8)> {
 }
 
 pub(super) fn parse_mei_instr_def(event: &BytesStart<'_>) -> Option<(u8, u8)> {
-    let channel = attr(event, b"midi.channel").and_then(|value| value.parse::<u8>().ok());
-    let program = attr(event, b"midi.instrnum").and_then(|value| value.parse::<u8>().ok());
+    let channel = attr(event, "midi.channel").and_then(|value| value.parse::<u8>().ok());
+    let program = attr(event, "midi.instrnum").and_then(|value| value.parse::<u8>().ok());
     (channel.is_some() || program.is_some()).then(|| {
         (
             channel.filter(|value| *value < 16).unwrap_or(0),
@@ -398,14 +403,16 @@ pub(super) fn mei_first_staff_label(group: &MeiLayoutGroup) -> Option<String> {
     })
 }
 
-/// Count labelled children, treating a labelled group as one unit without descending into it.
+/// Count children that name an instrument (a label or an `<instrDef>`), treating such a group as one unit without descending into it.
 pub(super) fn mei_labelled_units(group: &MeiLayoutGroup) -> usize {
     group
         .children
         .iter()
         .map(|child| match child {
-            MeiLayoutNode::Staff { label, .. } => usize::from(label.is_some()),
-            MeiLayoutNode::Group(inner) if inner.label.is_some() => 1,
+            MeiLayoutNode::Staff { label, midi, .. } => {
+                usize::from(label.is_some() || midi.is_some())
+            }
+            MeiLayoutNode::Group(inner) if inner.label.is_some() || inner.midi.is_some() => 1,
             MeiLayoutNode::Group(inner) => mei_labelled_units(inner),
         })
         .sum()
@@ -427,7 +434,9 @@ pub(super) fn mei_part_units(group: &MeiLayoutGroup, units: &mut Vec<MeiPartUnit
                 staves: vec![*index],
             }),
             MeiLayoutNode::Group(inner)
-                if inner.label.is_some() || mei_labelled_units(inner) < 2 =>
+                if inner.label.is_some()
+                    || inner.midi.is_some()
+                    || mei_labelled_units(inner) < 2 =>
             {
                 let mut staves = Vec::new();
                 mei_layout_staves(inner, &mut staves);
@@ -459,7 +468,8 @@ pub(super) fn split_mei_parts(
         score.parts[0].midi_channel = channel;
         score.parts[0].midi_program = program;
     }
-    if !mei_has_label(root) {
+    // Verovio gives an unnamed instrument only its `<instrDef>`; two of them are two parts.
+    if !mei_has_label(root) && mei_labelled_units(root) < 2 {
         return;
     }
     let mut units = Vec::new();
@@ -742,7 +752,7 @@ pub(super) struct PendingMeiAnchor {
 
 impl PendingMeiAnchor {
     pub(super) fn from_event(event: &BytesStart<'_>, current_staff: usize, measure: usize) -> Self {
-        let staff = attr(event, b"staff")
+        let staff = attr(event, "staff")
             .and_then(|value| {
                 value
                     .split_whitespace()
@@ -752,10 +762,10 @@ impl PendingMeiAnchor {
             .filter(|number| (1..=MAX_MEI_STAVES).contains(number))
             .map_or(current_staff, |number| number - 1);
         Self {
-            start_id: attr(event, b"startid"),
-            end_id: attr(event, b"endid"),
-            tstamp: attr(event, b"tstamp").and_then(|value| parse_mei_timestamp(&value)),
-            tstamp2: attr(event, b"tstamp2"),
+            start_id: attr(event, "startid"),
+            end_id: attr(event, "endid"),
+            tstamp: attr(event, "tstamp").and_then(|value| parse_mei_timestamp(&value)),
+            tstamp2: attr(event, "tstamp2"),
             staff,
             measure,
         }
@@ -883,7 +893,7 @@ pub(super) fn unresolved_harm_timestamp2_diagnostics(text: &str, score: &Score) 
                           harm_path: &[String],
                           current_measure: Option<usize>,
                           current_staff: usize| {
-        let Some(timestamp) = attr(event, b"tstamp2") else {
+        let Some(timestamp) = attr(event, "tstamp2") else {
             return;
         };
         let Some((_, _)) = parse_mei_timestamp2(&timestamp) else {
@@ -912,11 +922,11 @@ pub(super) fn unresolved_harm_timestamp2_diagnostics(text: &str, score: &Score) 
     loop {
         match reader.read_event() {
             Ok(Event::Start(event)) => {
-                let name = String::from_utf8_lossy(event.name().as_ref()).into_owned();
+                let name = event.name().as_ref().to_string();
                 if name == "measure" {
                     measure_index = Some(measure_index.map_or(0, |index| index + 1));
                 } else if name == "staff" {
-                    staff_index = attr(&event, b"n")
+                    staff_index = attr(&event, "n")
                         .and_then(|value| value.parse::<usize>().ok())
                         .filter(|number| *number > 0)
                         .map_or(0, |number| number - 1);
@@ -927,7 +937,7 @@ pub(super) fn unresolved_harm_timestamp2_diagnostics(text: &str, score: &Score) 
                 }
             }
             Ok(Event::Empty(event)) => {
-                let name = String::from_utf8_lossy(event.name().as_ref()).into_owned();
+                let name = event.name().as_ref().to_string();
                 let mut element_path = path.clone();
                 element_path.push(name.clone());
                 if name == "harm" {

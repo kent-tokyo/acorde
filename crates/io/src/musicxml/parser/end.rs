@@ -8,9 +8,7 @@ impl MusicXmlReader<'_> {
         e: &quick_xml::events::BytesEnd<'_>,
     ) -> Result<(), Error> {
         self.depth = self.depth.saturating_sub(1);
-        let tag = std::str::from_utf8(e.name().as_ref())
-            .unwrap_or("")
-            .to_string();
+        let tag = e.name().as_ref().to_string();
         match tag.as_str() {
             "part" => {
                 self.end_part()?;
