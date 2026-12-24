@@ -224,7 +224,15 @@ pub struct TextFont<'a> {
     face: Face<'a>,
     music_face: Option<Face<'static>>,
     fallback_faces: Vec<Face<'a>>,
+    measured: MeasureCache,
 }
+
+/// Runs already shaped, by text and size. Engraving measures the same words,
+/// numbers and lyrics on every pass, and shaping them is most of that cost.
+type MeasureCache = std::sync::Mutex<std::collections::HashMap<(u32, String), TextRunMetrics>>;
+/// Runs kept, so that hostile text cannot grow the cache without bound.
+const MAX_CACHED_RUNS: usize = 4096;
+const MAX_CACHED_RUN_BYTES: usize = 128;
 
 impl<'a> TextFont<'a> {
     pub fn new(bytes: &'a [u8], face_index: u32) -> Result<Self, FontMetricsError> {
@@ -238,6 +246,7 @@ impl<'a> TextFont<'a> {
             face,
             music_face: None,
             fallback_faces: Vec::new(),
+            measured: MeasureCache::default(),
         })
     }
 
@@ -315,12 +324,35 @@ impl<'a> TextFont<'a> {
             .clone(),
             music_face: None,
             fallback_faces: Vec::new(),
+            measured: MeasureCache::default(),
         }
     }
 
     /// Shape one directional text run, using the font's default OpenType features.
     /// Mixed-direction paragraphs must be split by the caller before this API.
     pub fn measure(
+        &self,
+        text: &str,
+        font_size_mm: f32,
+    ) -> Result<TextRunMetrics, FontMetricsError> {
+        if text.len() > MAX_CACHED_RUN_BYTES {
+            return self.measure_uncached(text, font_size_mm);
+        }
+        let key = (font_size_mm.to_bits(), text.to_owned());
+        // A poisoned lock only means another thread panicked while inserting.
+        let cache = || self.measured.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(found) = cache().get(&key) {
+            return Ok(found.clone());
+        }
+        let metrics = self.measure_uncached(text, font_size_mm)?;
+        let mut runs = cache();
+        if runs.len() < MAX_CACHED_RUNS {
+            runs.insert(key, metrics.clone());
+        }
+        Ok(metrics)
+    }
+
+    fn measure_uncached(
         &self,
         text: &str,
         font_size_mm: f32,
