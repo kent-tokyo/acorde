@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- PDF export of large pages is faster with byte-identical output: harumi 1.33.1 writes
+  shape coordinates without the general float formatter (1.6 to 1.8x faster over 102
+  engraved corpus scores).
+
 - Accordion solo from several instruments: the melody passes to another part while its own
   rests, the right hand adds harmony notes within an octave (`right_hand_harmony`), and
   inversions keep their bass. Irregular bar lengths no longer make these scores fail.
