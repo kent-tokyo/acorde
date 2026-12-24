@@ -99,6 +99,11 @@ With `"chords": []` the edition uses the chord symbols written in the melody, or
 a progression from the melody when there are none; `chord_source` in the result says
 `given`, `written` or `proposed`.
 
+Written chords are never replaced by proposed ones. The left hand rests until the first
+written chord, as at a pickup. If the symbols cannot be read into one plan, the result is
+`written-chords-unusable`. Proposals follow the top note of double stops and treat a modal
+key as the major or minor key on the same tonic.
+
 `right_hand_chords` adds up to two chord tones under untied right-hand notes of a half note
 or longer. `right_hand_fingering` writes a fingering (1 is the thumb) on the top line for
 `right_hand_keyboard`:

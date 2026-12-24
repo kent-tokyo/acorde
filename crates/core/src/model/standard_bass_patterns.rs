@@ -318,6 +318,7 @@ fn template_score(
     score: &Score,
     options: &ProfiledAccompanimentOptions,
     meters: &[(u8, u8)],
+    lead_rest: bool,
 ) -> Result<Template, TemplateError> {
     let mut meter = (
         score.settings.time_signature.numerator,
@@ -344,8 +345,19 @@ fn template_score(
         }
         preset_meters &= PRESET_METERS.contains(&meter);
     }
-    if !preset_meters || !PRESET_PATTERNS.contains(&options.pattern.as_str()) {
-        return meter_template(score, &options.selection.chords, &options.pattern);
+    let starts_late = lead_rest
+        && !options
+            .selection
+            .chords
+            .iter()
+            .any(|c| c.measure_index == 0 && c.offset_beats < 1e-9);
+    if starts_late || !preset_meters || !PRESET_PATTERNS.contains(&options.pattern.as_str()) {
+        return meter_template(
+            score,
+            &options.selection.chords,
+            &options.pattern,
+            lead_rest,
+        );
     }
     // The presets want a single melody line; the written chords are put back afterwards.
     let mut melody = score.clone();
@@ -390,7 +402,12 @@ fn template_score(
             return Err((d.code.clone().into(), d.message.clone(), d.measure_index));
         }
         // Chord changes the presets cannot split, such as one off the beat.
-        return meter_template(score, &options.selection.chords, &options.pattern);
+        return meter_template(
+            score,
+            &options.selection.chords,
+            &options.pattern,
+            lead_rest,
+        );
     };
     if let (Some(written), Some(staff)) = (
         score.parts.first().and_then(|part| part.staves.first()),
@@ -414,6 +431,16 @@ pub fn arrange_profiled_accompaniment(
     score: &Score,
     options: &ProfiledAccompanimentOptions,
 ) -> ProfiledAccompanimentResult {
+    arrange_profiled_from(score, options, false)
+}
+
+/// As [`arrange_profiled_accompaniment`]; with `lead_rest`, the left hand rests until the
+/// first chord instead of requiring one at the start.
+pub(super) fn arrange_profiled_from(
+    score: &Score,
+    options: &ProfiledAccompanimentOptions,
+    lead_rest: bool,
+) -> ProfiledAccompanimentResult {
     let Some((_, meters)) = PATTERNS.iter().find(|(id, _)| *id == options.pattern) else {
         return fail(
             options,
@@ -434,7 +461,7 @@ pub fn arrange_profiled_accompaniment(
         score: mut output,
         source_notes,
         mut generated_notes,
-    } = match template_score(score, options, meters) {
+    } = match template_score(score, options, meters, lead_rest) {
         Ok(template) => template,
         Err((code, message, measure)) => return fail(options, &code, message, measure),
     };
