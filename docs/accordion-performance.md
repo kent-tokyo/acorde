@@ -104,6 +104,18 @@ written chord, as at a pickup. If the symbols cannot be read into one plan, the 
 `written-chords-unusable`. Proposals follow the top note of double stops and treat a modal
 key as the major or minor key on the same tonic.
 
+### Piano, song and ensemble scores
+
+A score with more than one part, staff or voice is reduced to one melody staff (the first
+staff of the first part, or `melody: {"part": 1, "staff": 0}`). Without chord symbols the
+chords are read from all the notes (`chord_source` is `sounding`): major, minor, dominant
+seventh and diminished, at most one a beat. On 20 Bach chorales with published analyses the
+root agreed at 68% of chords, so a performer should check them.
+
+`right_hand_range` (`{"lowest": 53, "highest": 93}`, MIDI numbers) moves notes outside the
+keyboard by octaves and lists the bars in `octave_moves`. A reduced score is kept within 48
+to 96 without it.
+
 `right_hand_chords` adds up to two chord tones under untied right-hand notes of a half note
 or longer. `right_hand_fingering` writes a fingering (1 is the thumb) on the top line for
 `right_hand_keyboard`:

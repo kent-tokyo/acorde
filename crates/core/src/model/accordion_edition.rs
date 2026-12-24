@@ -6,6 +6,7 @@ use super::{
     accordion_bellows::{
         BellowsProposal, BellowsProposalOptions, apply_bellows_proposal, propose_bellows_marks,
     },
+    accordion_reduction::{fit_range, melody_staff, sounding_chords},
     accordion_register::{AccordionRegisterName, accordion_register},
     accordion_right_hand::{fill_right_hand_chords, write_right_hand_fingering},
     accordion_stradella::{
@@ -58,6 +59,37 @@ pub struct AccordionEditionOptions {
     /// The right-hand keyboard that `right_hand_fingering` is written for.
     #[serde(default)]
     pub right_hand_keyboard: AccordionRightHandKeyboard,
+    /// The staff that holds the melody of a score with several; the first staff of the
+    /// first part when absent.
+    #[serde(default)]
+    pub melody: Option<AccordionMelodySource>,
+    /// The lowest and highest notes of the right-hand keyboard. Melody notes outside are
+    /// moved by octaves and listed in `octave_moves`. When absent, a score reduced to its
+    /// melody is kept within MIDI 48 to 96.
+    #[serde(default)]
+    pub right_hand_range: Option<AccordionKeyRange>,
+}
+
+/// A span of keys as MIDI note numbers, both ends included.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AccordionKeyRange {
+    pub lowest: u8,
+    pub highest: u8,
+}
+
+/// A bar whose melody was moved to fit the keyboard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AccordionOctaveMove {
+    pub measure_index: usize,
+    pub semitones: i8,
+}
+
+/// One staff of the source score.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AccordionMelodySource {
+    pub part: usize,
+    #[serde(default)]
+    pub staff: usize,
 }
 
 /// The keyboard of the accordion's right hand.
@@ -82,6 +114,9 @@ pub enum AccordionChordSource {
     Written,
     /// Proposed from the melody; a performer should check them.
     Proposed,
+    /// Read from all the notes of a score with more than one line; a performer should
+    /// check them.
+    Sounding,
 }
 
 /// A chord that is not simply its own root's buttons, so a host can tell the player.
@@ -116,6 +151,9 @@ pub struct AccordionEditionResult {
     /// chords by one of them and arrange again.
     #[serde(default)]
     pub transpositions: Vec<i8>,
+    /// Bars whose melody was moved by octaves to fit the keyboard.
+    #[serde(default)]
+    pub octave_moves: Vec<AccordionOctaveMove>,
     pub requires_performer_review: bool,
 }
 
@@ -130,6 +168,7 @@ fn failed(diagnostics: Vec<GuidedArrangeDiagnostic>) -> AccordionEditionResult {
         voicings: vec![],
         diagnostics,
         transpositions: vec![],
+        octave_moves: vec![],
         requires_performer_review: true,
     }
 }
@@ -211,15 +250,34 @@ fn voicing_notes(
 /// replaced by a proposal: if they cannot be used, that is reported.
 fn find_chords(
     score: &Score,
+    melody: &Score,
+    reduced: bool,
 ) -> Result<(Vec<PositionedAccordionChord>, AccordionChordSource), GuidedArrangeDiagnostic> {
-    let written = extract_chord_plan(
-        score,
-        &ChordPlanExtractionOptions {
-            mode: ChordPlanExtractionMode::WrittenSymbols,
-            bass_mode: AccordionBassMode::StandardBass,
-            ..Default::default()
-        },
-    );
+    // The melody's own symbols first, then those on any other staff.
+    let extract = |part, staff| {
+        extract_chord_plan(
+            score,
+            &ChordPlanExtractionOptions {
+                mode: ChordPlanExtractionMode::WrittenSymbols,
+                part,
+                staff,
+                bass_mode: AccordionBassMode::StandardBass,
+                ..Default::default()
+            },
+        )
+    };
+    let mut written = extract(0, 0);
+    for (part, staff) in score
+        .parts
+        .iter()
+        .enumerate()
+        .flat_map(|(p, part)| (0..part.staves.len()).map(move |s| (p, s)))
+    {
+        if !written.observations.is_empty() {
+            break;
+        }
+        written = extract(part, staff);
+    }
     // ABC reads quoted words such as "D.C." or "G MINOR" as chords; no chord kind has a
     // full stop or starts with a space.
     let symbols: Vec<_> = written
@@ -252,8 +310,14 @@ fn find_chords(
         });
         return Ok((chords.collect(), AccordionChordSource::Written));
     }
+    if reduced {
+        let chords = sounding_chords(score);
+        if !chords.is_empty() {
+            return Ok((chords, AccordionChordSource::Sounding));
+        }
+    }
     let proposed = suggest_chord_plans(
-        &melody_for_proposal(score),
+        &melody_for_proposal(melody),
         &ChordProposalRequest {
             bass_mode: AccordionBassMode::StandardBass,
             ..Default::default()
@@ -361,6 +425,7 @@ fn playable_transpositions(
                 alternative_chords: None,
                 ..selection.clone()
             },
+            melody: None,
             ..options.clone()
         };
         if arrange(&shifted, &trial, false).score.is_some() {
@@ -391,10 +456,55 @@ fn arrange(
         Ok(instrument) => instrument,
         Err(error) => return issue("unknown-instrument-size", error),
     };
+    // Anything but one line on one staff is first reduced to its melody.
+    let several_lines = score.parts.len() != 1
+        || score.parts[0].staves.len() != 1
+        || score.parts[0].staves[0]
+            .measures
+            .iter()
+            .any(|m| m.voices.iter().skip(1).any(|voice| !voice.is_empty()));
+    let reduced = several_lines || options.melody.is_some();
+    let reduction;
+    let line = if reduced {
+        let from = options.melody.unwrap_or_default();
+        reduction = match melody_staff(score, from.part, from.staff) {
+            Ok(melody) => melody,
+            Err(error) => return issue("unknown-melody-staff", error),
+        };
+        &reduction
+    } else {
+        score
+    };
+    let range = options
+        .right_hand_range
+        .or(reduced.then_some(AccordionKeyRange {
+            lowest: 48,
+            highest: 96,
+        }));
+    let mut fitted;
+    let mut octave_moves = Vec::new();
+    let mut line = line;
+    if let Some(range) = range {
+        if range.highest.saturating_sub(range.lowest) < 11 {
+            return issue(
+                "invalid-right-hand-range",
+                "the range must hold at least an octave".into(),
+            );
+        }
+        fitted = line.clone();
+        octave_moves = fit_range(&mut fitted, range.lowest, range.highest)
+            .into_iter()
+            .map(|(measure_index, semitones)| AccordionOctaveMove {
+                measure_index,
+                semitones,
+            })
+            .collect();
+        line = &fitted;
+    }
     let mut selection = options.selection.clone();
     let mut chord_source = AccordionChordSource::Given;
     if selection.chords.is_empty() {
-        let (chords, source) = match find_chords(score) {
+        let (chords, source) = match find_chords(score, line, reduced) {
             Ok(found) => found,
             Err(diagnostic) => return failed(vec![diagnostic]),
         };
@@ -402,7 +512,7 @@ fn arrange(
         chord_source = source;
     }
     let accompaniment = arrange_profiled_from(
-        score,
+        line,
         &ProfiledAccompanimentOptions {
             pattern: options.pattern.clone(),
             selection: selection.clone(),
@@ -411,8 +521,11 @@ fn arrange(
             allow_chord_additions: options.allow_chord_additions,
             transition_policy: None,
         },
-        // Chords written in the melody may start after a pickup or an introduction.
-        chord_source == AccordionChordSource::Written,
+        // Chords written or sounding in the score may start after its first beat.
+        matches!(
+            chord_source,
+            AccordionChordSource::Written | AccordionChordSource::Sounding
+        ),
     );
     let Some(mut output) = accompaniment.score else {
         let missing_button = accompaniment.diagnostics.iter().any(|d| {
@@ -423,7 +536,7 @@ fn arrange(
         });
         let mut result = failed(accompaniment.diagnostics);
         if missing_button && suggest_transpositions {
-            result.transpositions = playable_transpositions(score, options, &selection);
+            result.transpositions = playable_transpositions(line, options, &selection);
         }
         return result;
     };
@@ -496,6 +609,7 @@ fn arrange(
         voicings,
         diagnostics: vec![],
         transpositions: vec![],
+        octave_moves,
         requires_performer_review: true,
     }
 }

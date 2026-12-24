@@ -245,6 +245,8 @@ fn one_call_edition_marks_both_hands() {
         right_hand_chords: false,
         right_hand_fingering: false,
         right_hand_keyboard: Default::default(),
+        melody: None,
+        right_hand_range: None,
     };
     let source = melody(8);
     let result = arrange_accordion_edition(&source, &options);
@@ -294,6 +296,8 @@ fn edition(root: &str, kind: &str, bass: Option<&str>) -> AccordionEditionResult
             right_hand_chords: false,
             right_hand_fingering: false,
             right_hand_keyboard: Default::default(),
+            melody: None,
+            right_hand_range: None,
         },
     )
 }
@@ -569,6 +573,8 @@ fn unchorded(score: &Score) -> AccordionEditionResult {
             right_hand_chords: false,
             right_hand_fingering: false,
             right_hand_keyboard: Default::default(),
+            melody: None,
+            right_hand_range: None,
         },
     )
 }
@@ -625,4 +631,87 @@ fn words_read_as_chords_are_not_played() {
     let result = unchorded(&score);
     assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
     assert_eq!(result.chord_source, Some(AccordionChordSource::Proposed));
+}
+
+fn options_without_chords() -> AccordionEditionOptions {
+    AccordionEditionOptions {
+        pattern: "alternating-bass".into(),
+        selection: AccordionPresetSelection {
+            chords: vec![],
+            alternative_chords: None,
+            inversion: None,
+            bass_mode: AccordionBassMode::StandardBass,
+        },
+        bass_buttons: 120,
+        allow_chord_omissions: false,
+        allow_chord_additions: false,
+        fingering: Default::default(),
+        register: None,
+        bellows: Default::default(),
+        right_hand_chords: false,
+        right_hand_fingering: false,
+        right_hand_keyboard: Default::default(),
+        melody: None,
+        right_hand_range: None,
+    }
+}
+
+/// A melody part (high E) over a second part holding a chord in the bass.
+fn song() -> Score {
+    let mut score = melody(2);
+    let mut lower = melody(2);
+    let staff = &mut lower.parts[0].staves[0];
+    for (measure, root) in staff.measures.iter_mut().zip([Step::C, Step::A]) {
+        let mut note = Note::new(Pitch::new(root, 2), Duration::Whole);
+        note.pitches.push(Pitch::new(Step::C, 4));
+        note.pitches.push(Pitch::new(Step::E, 4));
+        measure.voices[0] = vec![note];
+    }
+    score.parts.push(lower.parts.remove(0));
+    score
+}
+
+#[test]
+fn a_score_with_several_parts_is_reduced_to_melody_and_sounding_chords() {
+    let result = arrange_accordion_edition(&song(), &options_without_chords());
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    assert_eq!(result.chord_source, Some(AccordionChordSource::Sounding));
+    let output = result.score.unwrap();
+    assert_eq!(output.parts.len(), 1);
+    assert_eq!(output.parts[0].staves.len(), 2);
+    let roots: Vec<_> = output.parts[0].staves[1]
+        .measures
+        .iter()
+        .flat_map(|m| m.voices[0].iter().filter_map(|n| n.chord_symbol.as_ref()))
+        .map(|c| (c.root.as_str(), c.kind.as_str()))
+        .collect();
+    assert_eq!(roots, [("C", "major"), ("A", "minor")]);
+
+    let mut options = options_without_chords();
+    options.melody = Some(AccordionMelodySource { part: 5, staff: 0 });
+    let failed = arrange_accordion_edition(&song(), &options);
+    assert_eq!(failed.diagnostics[0].code, "unknown-melody-staff");
+}
+
+#[test]
+fn melody_outside_the_keyboard_moves_by_octaves_and_is_reported() {
+    let mut options = options_without_chords();
+    options.right_hand_range = Some(AccordionKeyRange {
+        lowest: 53,
+        highest: 72,
+    });
+    let result = arrange_accordion_edition(&melody(2), &options);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    assert_eq!(result.octave_moves.len(), 2);
+    assert_eq!(result.octave_moves[0].semitones, -12);
+    let output = result.score.unwrap();
+    let note = &output.parts[0].staves[0].measures[0].voices[0][0];
+    assert_eq!(note.pitches[0].to_midi(), 64);
+
+    options.right_hand_range = Some(AccordionKeyRange {
+        lowest: 60,
+        highest: 64,
+    });
+    let failed = arrange_accordion_edition(&melody(2), &options);
+    assert_eq!(failed.diagnostics[0].code, "invalid-right-hand-range");
 }
