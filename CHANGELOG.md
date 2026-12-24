@@ -7,6 +7,9 @@
   On 180 held-out pieces it names the chord root at 80.9% of expert label positions, against
   46.7% for `analyze-vertical` and 71.2% for music21 10.5.2.
 
+- Engraving print pages shapes each distinct run of text once instead of on every
+  layout pass: byte-identical pages, about a fifth faster on dense scores.
+
 - PDF export of large pages is faster with byte-identical output: harumi 1.33.1 writes
   shape coordinates without the general float formatter (1.6 to 1.8x faster over 102
   engraved corpus scores).
