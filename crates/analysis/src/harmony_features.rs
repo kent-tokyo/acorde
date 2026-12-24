@@ -63,10 +63,10 @@ pub(crate) fn harmony_inputs(score: &Score) -> (Vec<SoundingSlice>, Vec<f32>) {
     let mut inputs = vec![0.0_f32; slices.len() * INPUTS];
     for (index, (slice, out)) in slices
         .iter()
-        .zip(inputs.chunks_exact_mut(INPUTS))
+        .zip(inputs.as_chunks_mut::<INPUTS>().0)
         .enumerate()
     {
-        let mut rows = out[..ROWS * 12].chunks_exact_mut(12);
+        let mut rows = out[..ROWS * 12].as_chunks_mut::<12>().0.iter_mut();
         let mut next = || rows.next().expect("row count");
         let now = next();
         for &midi in &slice.midi {

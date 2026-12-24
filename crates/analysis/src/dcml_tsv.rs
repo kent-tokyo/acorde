@@ -239,7 +239,7 @@ fn onset(value: &str) -> Option<f64> {
     let (numerator, denominator) = value.split_once('/')?;
     let numerator: f64 = numerator.parse().ok()?;
     let denominator: f64 = denominator.parse().ok()?;
-    (denominator != 0.0).then(|| numerator / denominator)
+    (denominator != 0.0).then_some(numerator / denominator)
 }
 
 fn read_row(fields: &[String], columns: &Columns) -> DcmlReading {

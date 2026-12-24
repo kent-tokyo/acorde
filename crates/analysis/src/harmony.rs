@@ -142,8 +142,10 @@ fn model() -> &'static [Layer] {
         }
         fn floats(data: &mut &[u8], n: usize) -> Vec<f32> {
             take(data, n * 4)
-                .chunks_exact(4)
-                .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|&b| f32::from_le_bytes(b))
                 .collect()
         }
         let mut data = MODEL_BYTES;
@@ -415,7 +417,12 @@ fn roman(
 /// notes to sound at once, and notes outside the chord are passed over.
 pub fn analyze_harmony(score: &Score) -> HarmonyAnalysis {
     let (slices, inputs) = harmony_inputs(score);
-    let readings: Vec<Reading> = inputs.chunks_exact(INPUTS).map(read_slice).collect();
+    let readings: Vec<Reading> = inputs
+        .as_chunks::<INPUTS>()
+        .0
+        .iter()
+        .map(|slice| read_slice(slice))
+        .collect();
     let mut segments: Vec<HarmonySegment> = Vec::new();
     // (root tpc, quality, inversion, tonic tpc, minor) per segment.
     let mut spelled: Vec<(i32, HarmonyQuality, u8, i32, bool)> = Vec::new();

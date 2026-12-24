@@ -773,101 +773,6 @@ fn transpose_perfect_fifth(pitch: &Pitch) -> Pitch {
     out
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn key_names_parse_and_round_trip() {
-        for name in ["C major", "f# minor", "B- major", "e- minor"] {
-            assert_eq!(SpelledKey::parse(name).unwrap().name(), name);
-        }
-        assert_eq!(SpelledKey::parse("Bb major").unwrap().name(), "B- major");
-        assert_eq!(SpelledKey::parse("g").unwrap().name(), "g minor");
-        assert_eq!(SpelledKey::parse("A").unwrap().name(), "A major");
-        assert!(SpelledKey::parse("H major").is_none());
-        assert!(SpelledKey::parse("C dorian").is_none());
-        assert!(SpelledKey::parse("").is_none());
-    }
-
-    fn p(text: &str) -> Pitch {
-        let mut chars = text.chars();
-        let step = match chars.next().unwrap() {
-            'C' => Step::C,
-            'D' => Step::D,
-            'E' => Step::E,
-            'F' => Step::F,
-            'G' => Step::G,
-            'A' => Step::A,
-            _ => Step::B,
-        };
-        let rest: String = chars.collect();
-        let alter = rest.chars().filter(|c| *c == '#').count() as i8
-            - rest.chars().filter(|c| *c == '-').count() as i8;
-        let octave: i8 = rest.trim_start_matches(['#', '-']).parse().unwrap();
-        let mut pitch = Pitch::new(step, octave);
-        pitch.alter = alter;
-        pitch
-    }
-
-    fn chord(text: &str) -> SpelledChord {
-        SpelledChord::new(text.split(' ').map(p).collect())
-    }
-
-    #[test]
-    fn music21_docstring_examples() {
-        for (input, expected) in [
-            ("C4 E-4 G4", "minor triad"),
-            ("C4 F-4 G4", "enharmonic equivalent to major triad"),
-            ("C4 D-4 E4 F#4", "all-interval tetrachord"),
-            ("C4 E4 G4 B-4", "dominant seventh chord"),
-            ("C4 E4 G4 A#4", "German augmented sixth chord"),
-            ("C4 E4 F##4 A#4", "Swiss augmented sixth chord"),
-            (
-                "A#3 C4 E4 G4",
-                "German augmented sixth chord in root position",
-            ),
-            ("C4 E4", "Major Third"),
-            ("C4 F-4", "Diminished Fourth"),
-            ("C4 E5", "Major Tenth"),
-            ("C4 C5 E5 C6", "Major Third with octave doublings"),
-            ("C4 E5 F-5 B#7", "4 semitones"),
-            ("G4", "note"),
-            ("G4 G4", "unison"),
-            ("G4 G5", "Perfect Octave"),
-            ("G4 G6", "Perfect Double-octave"),
-            ("G4 G5 G6", "multiple octaves"),
-            ("F#4 G-4", "enharmonic unison"),
-            (
-                "C4 E4 G4 A##4",
-                "enharmonic equivalent to major seventh chord",
-            ),
-            (
-                "C4 E-4 G4 A#4 D4",
-                "enharmonic equivalent to minor-ninth chord",
-            ),
-            ("C4 E4 G4 A4", "minor seventh chord"),
-        ] {
-            assert_eq!(chord(input).common_name(), expected, "{input}");
-        }
-        assert_eq!(chord("C4 E-4 G4").pitched_common_name(), "C-minor triad");
-    }
-
-    #[test]
-    fn interval_names() {
-        let name = |a: &str, b: &str| SpelledInterval::between(&p(a), &p(b));
-        assert_eq!(name("C4", "C8").nice_name(), "Perfect 29th");
-        assert_eq!(name("C4", "B###4").nice_name(), "Triply-Augmented Seventh");
-        assert_eq!(name("C4", "D----4").nice_name(), "Triply-Diminished Second");
-        assert_eq!(name("C4", "B#3").directed_simple_name(), "d-2");
-        assert_eq!(name("C4", "C-4").nice_name(), "Diminished Unison");
-        assert_eq!(
-            name("C4", "C#5").semi_simple_nice_name(),
-            "Augmented Octave"
-        );
-    }
-}
-
 /// Major or minor key for scale-degree tests, spelled from its tonic.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SpelledKey {
@@ -1315,4 +1220,99 @@ fn identify_tonic_or_dominant(pitches: &[&Pitch], key: &SpelledKey) -> bool {
         distinct.len()
     };
     matches(&tonic_seventh) != matches(&dominant_seventh)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn key_names_parse_and_round_trip() {
+        for name in ["C major", "f# minor", "B- major", "e- minor"] {
+            assert_eq!(SpelledKey::parse(name).unwrap().name(), name);
+        }
+        assert_eq!(SpelledKey::parse("Bb major").unwrap().name(), "B- major");
+        assert_eq!(SpelledKey::parse("g").unwrap().name(), "g minor");
+        assert_eq!(SpelledKey::parse("A").unwrap().name(), "A major");
+        assert!(SpelledKey::parse("H major").is_none());
+        assert!(SpelledKey::parse("C dorian").is_none());
+        assert!(SpelledKey::parse("").is_none());
+    }
+
+    fn p(text: &str) -> Pitch {
+        let mut chars = text.chars();
+        let step = match chars.next().unwrap() {
+            'C' => Step::C,
+            'D' => Step::D,
+            'E' => Step::E,
+            'F' => Step::F,
+            'G' => Step::G,
+            'A' => Step::A,
+            _ => Step::B,
+        };
+        let rest: String = chars.collect();
+        let alter = rest.chars().filter(|c| *c == '#').count() as i8
+            - rest.chars().filter(|c| *c == '-').count() as i8;
+        let octave: i8 = rest.trim_start_matches(['#', '-']).parse().unwrap();
+        let mut pitch = Pitch::new(step, octave);
+        pitch.alter = alter;
+        pitch
+    }
+
+    fn chord(text: &str) -> SpelledChord {
+        SpelledChord::new(text.split(' ').map(p).collect())
+    }
+
+    #[test]
+    fn music21_docstring_examples() {
+        for (input, expected) in [
+            ("C4 E-4 G4", "minor triad"),
+            ("C4 F-4 G4", "enharmonic equivalent to major triad"),
+            ("C4 D-4 E4 F#4", "all-interval tetrachord"),
+            ("C4 E4 G4 B-4", "dominant seventh chord"),
+            ("C4 E4 G4 A#4", "German augmented sixth chord"),
+            ("C4 E4 F##4 A#4", "Swiss augmented sixth chord"),
+            (
+                "A#3 C4 E4 G4",
+                "German augmented sixth chord in root position",
+            ),
+            ("C4 E4", "Major Third"),
+            ("C4 F-4", "Diminished Fourth"),
+            ("C4 E5", "Major Tenth"),
+            ("C4 C5 E5 C6", "Major Third with octave doublings"),
+            ("C4 E5 F-5 B#7", "4 semitones"),
+            ("G4", "note"),
+            ("G4 G4", "unison"),
+            ("G4 G5", "Perfect Octave"),
+            ("G4 G6", "Perfect Double-octave"),
+            ("G4 G5 G6", "multiple octaves"),
+            ("F#4 G-4", "enharmonic unison"),
+            (
+                "C4 E4 G4 A##4",
+                "enharmonic equivalent to major seventh chord",
+            ),
+            (
+                "C4 E-4 G4 A#4 D4",
+                "enharmonic equivalent to minor-ninth chord",
+            ),
+            ("C4 E4 G4 A4", "minor seventh chord"),
+        ] {
+            assert_eq!(chord(input).common_name(), expected, "{input}");
+        }
+        assert_eq!(chord("C4 E-4 G4").pitched_common_name(), "C-minor triad");
+    }
+
+    #[test]
+    fn interval_names() {
+        let name = |a: &str, b: &str| SpelledInterval::between(&p(a), &p(b));
+        assert_eq!(name("C4", "C8").nice_name(), "Perfect 29th");
+        assert_eq!(name("C4", "B###4").nice_name(), "Triply-Augmented Seventh");
+        assert_eq!(name("C4", "D----4").nice_name(), "Triply-Diminished Second");
+        assert_eq!(name("C4", "B#3").directed_simple_name(), "d-2");
+        assert_eq!(name("C4", "C-4").nice_name(), "Diminished Unison");
+        assert_eq!(
+            name("C4", "C#5").semi_simple_nice_name(),
+            "Augmented Octave"
+        );
+    }
 }

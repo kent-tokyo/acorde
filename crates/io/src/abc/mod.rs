@@ -2083,7 +2083,7 @@ fn parse_abc_tempo(value: &str) -> Option<u16> {
             let (num, den) = beat.split_once('/')?;
             let num: f64 = num.trim().parse().ok()?;
             let den: f64 = den.trim().parse().ok()?;
-            (den > 0.0).then(|| num * 4.0 / den)?
+            (den > 0.0).then_some(num * 4.0 / den)?
         }
         None => 1.0,
     };

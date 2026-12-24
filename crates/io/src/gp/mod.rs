@@ -720,7 +720,7 @@ pub fn parse_gpif(xml: &str) -> Result<(Score, Vec<Diagnostic>), Error> {
                                 let (numerator, denominator) = offset.trim().split_once('/')?;
                                 let numerator: f64 = numerator.trim().parse().ok()?;
                                 let denominator: f64 = denominator.trim().parse().ok()?;
-                                (denominator > 0.0).then(|| numerator / denominator)
+                                (denominator > 0.0).then_some(numerator / denominator)
                             })
                             .unwrap_or(0.0)
                     })
