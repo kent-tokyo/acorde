@@ -95,8 +95,11 @@ impl MscxReader {
                     .voice_location_depth
                     .is_some_and(|depth| closing_depth == depth + 1) =>
             {
+                // MuseScore writes a whole number of whole notes (and zero)
+                // without a denominator.
                 let (numerator, denominator) = t
                     .split_once('/')
+                    .or_else(|| t.trim().parse::<i64>().ok().map(|_| (t, "1")))
                     .ok_or_else(|| Error::Xml("invalid MSCX voice location fraction".into()))?;
                 let numerator: i64 = numerator
                     .trim()
