@@ -365,7 +365,7 @@ NEXT = {
 }
 
 
-def build_generated(seed, wander=False):
+def build_generated(seed, wander=False, ornate=False):
     """A progression as (MusicXML, labels); with `wander`, also the key of
     every bar, from phrases of uneven length in any closely related key."""
     rng = random.Random(seed)
@@ -452,6 +452,8 @@ def build_generated(seed, wander=False):
                         notes.append((beat, d, pitch))
                         beat += d
             degree = rng.choice(NEXT[degree].split())
+        if ornate:
+            notes = figurate(rng, notes, tonic, minor, length)
         fifths = ((tonic + (3 if minor else 0)) * 7 + 5) % 12 - 5
         keys.append((tonic, int(minor)))
         if wander:
@@ -460,6 +462,94 @@ def build_generated(seed, wander=False):
         measures.append((length, fifths, notes))
     xml = score_xml(measures)
     return (xml, labels, keys) if wander else (xml, labels)
+
+
+def build_unlabelled(xml):
+    """A polyphonic score without chord symbols, for self-training."""
+    root = ET.fromstring(xml)
+    if root.tag != "score-partwise":
+        return None
+    measures, chords = parse(root)
+    notes = [n for m in measures for n in m[2]]
+    if chords or len(measures) < 16 or len(notes) < 150:
+        return None
+    # Sounding time against time with anything sounding: texture, not a melody.
+    total = sum(n[2] for n in notes)
+    covered = sum(sum({n[1]: n[2] for n in m[2]}.values()) for m in measures)
+    if total < covered * Fraction(9, 5):
+        return None
+    return score_xml([(length, fifths, [(o, d, m) for _, o, d, m in part_notes])
+                      for length, fifths, part_notes, _ in measures])
+
+
+def one_unlabelled(job):
+    name, payload, out = job
+    try:
+        z = zipfile.ZipFile(io.BytesIO(payload))
+        inner = max((i for i in z.infolist() if not i.filename.startswith("META")),
+                    key=lambda i: i.file_size)
+        result = build_unlabelled(z.read(inner))
+    except Exception:
+        return False
+    if result is None:
+        return False
+    (out / f"{name}.musicxml").write_text(result)
+    return True
+
+
+def unlabelled_jobs(table, archive, out):
+    """Classical-tagged scores, one in every few so the choice spreads over PDMX."""
+    wanted = set()
+    with open(table, newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if (row["subset:no_license_conflict"] == "True"
+                    and row["subset:deduplicated"] == "True"
+                    and row["license"] in ("publicdomain", "cc-zero")
+                    and "classical" in row["genres"].lower()
+                    and 200 <= float(row["n_notes"] or 0) <= 6000):
+                wanted.add(row["mxl"].lstrip("./"))
+    with tarfile.open(archive, "r|gz") as tar:
+        for member in tar:
+            name = member.name.lstrip("./")
+            if name in wanted:
+                yield (f"u_{Path(name).stem}", tar.extractfile(member).read(), out)
+
+
+def figurate(rng, notes, tonic, minor, length):
+    """Classical figuration over plain notes: passing and neighbour tones,
+    suspensions, rests, octave doublings and now and then a pedal."""
+    scale = [(tonic + t) % 12 for t in ([0, 2, 3, 5, 7, 8, 11] if minor else
+                                        [0, 2, 4, 5, 7, 9, 11])]
+
+    def step(midi, up):
+        for d in (1, 2, 3):
+            other = midi + d if up else midi - d
+            if other % 12 in scale:
+                return other
+        return midi + (1 if up else -1)
+
+    out = []
+    for at, duration, midi in notes:
+        r = rng.random()
+        half = duration / 2
+        if r < 0.10 and duration >= Fraction(1, 2):      # passing or neighbour after
+            out += [(at, half, midi), (at + half, half, step(midi, rng.random() < 0.5))]
+        elif r < 0.17 and duration >= Fraction(1, 2):    # appoggiatura or suspension
+            out += [(at, half, step(midi, rng.random() < 0.7)), (at + half, half, midi)]
+        elif r < 0.20 and duration >= 1:                 # turn
+            q = duration / 4
+            out += [(at, q, midi), (at + q, q, step(midi, True)), (at + 2 * q, q, midi),
+                    (at + 3 * q, q, step(midi, False))]
+        elif r < 0.26:                                   # silence
+            out.append((at + half, half, midi))
+        else:
+            out.append((at, duration, midi))
+            if rng.random() < 0.08:
+                out.append((at, duration, midi + rng.choice([-12, 12])))
+    if rng.random() < 0.07:
+        pedal = 36 + (rng.choice([tonic, (tonic + 7) % 12]) - 36) % 12
+        out.append((Fraction(0), length, pedal))
+    return out
 
 
 def one(job):
@@ -471,7 +561,7 @@ def one(job):
                         key=lambda i: i.file_size)
             result = build_pdmx(seed, z.read(inner))
         else:
-            result = build_generated(seed)
+            result = build_generated(seed, ornate=kind == "ornate")
     except Exception:
         return False
     if result is None:
@@ -505,8 +595,25 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--pdmx", type=int, default=4000)
     parser.add_argument("--generated", type=int, default=600)
+    parser.add_argument("--unlabelled", type=int, metavar="N",
+                        help="build N scores without chord symbols instead")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.unlabelled:
+        built, batch = 0, []
+        with Pool(4) as pool:
+            for job in unlabelled_jobs(args.table, args.archive, args.out):
+                batch.append(job)
+                if len(batch) == 256:
+                    built += sum(pool.map(one_unlabelled, batch, chunksize=4))
+                    batch = []
+                    print(built, flush=True)
+                    if built >= args.unlabelled:
+                        break
+            if built < args.unlabelled and batch:
+                built += sum(pool.map(one_unlabelled, batch))
+        print("unlabelled", built)
+        return
     built = 0
     with Pool(4) as pool:
         def feed():
