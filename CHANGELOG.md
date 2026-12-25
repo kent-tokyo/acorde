@@ -26,6 +26,9 @@
 - MusicXML, MSCX and MEI keep a cut-time sign on 4/2.
 - MSCX import reads tempo wording, transposed spellings, formatted and multi-line texts, drum
   notes, TAB clefs, rehearsal marks inside a bar and several dynamics at one place.
+- MSCX import keeps chord names and slurs on rests, MuseScore's chord shorthands, dashed text
+  lines, formatted lyrics, longas, clefs placed by a location, parenthesised tempo marks and a
+  jump beside a segno or coda. A longa is written as `long`, as MuseScore spells it.
 - MEI keeps a percussion clef's line, inverted fermatas and endings without a closing jog, and
   no longer writes an expression text twice.
 - MusicXML import keeps a key and time signature only where one is written; an `<attributes>`
