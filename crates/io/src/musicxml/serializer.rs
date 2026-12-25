@@ -8,7 +8,10 @@ use acorde_core::{
 
 mod notes;
 use notes::*;
+mod harmony;
 mod helpers;
+mod note_body;
+mod note_directions;
 use helpers::*;
 mod header;
 use header::*;
