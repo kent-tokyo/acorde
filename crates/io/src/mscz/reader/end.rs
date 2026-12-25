@@ -400,6 +400,13 @@ impl MscxReader {
                     offset,
                     mscz_clef_type(&self.signature.clef_type_str),
                 ));
+                let sid = self.measure.current_staff_id.unwrap_or(1);
+                if offset == 0.0
+                    && self.signature.clef_type_str.starts_with("TAB")
+                    && self.staff_measures.get(&sid).is_none_or(Vec::is_empty)
+                {
+                    self.tab_clef_staves.push(sid);
+                }
                 self.signature.in_clef_elem = false;
             }
 

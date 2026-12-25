@@ -336,6 +336,8 @@ pub(crate) struct MscxReader {
     pub(super) staff_clefs: HashMap<usize, Clef>,
     /// Preserve score Staff order for Part declarations that omit an id.
     pub(super) score_staff_order: Vec<usize>,
+    /// Staves whose first bar opens with a TAB clef, which the model has no clef for.
+    pub(super) tab_clef_staves: Vec<usize>,
     pub(super) staff_tablature: HashMap<usize, TablatureConfig>,
     pub(super) staff_presentation_lines: HashMap<usize, u8>,
     /// `<Style><createMultiMeasureRests>`: empty bars draw as multi-measure rests.
@@ -393,6 +395,7 @@ impl MscxReader {
         let staff_clefs: HashMap<usize, Clef> = HashMap::new();
         // Preserve score Staff order for Part declarations that omit an id.
         let score_staff_order: Vec<usize> = Vec::new();
+        let tab_clef_staves = Vec::new();
         let instrument_clef_staff = 1usize;
         let instrument_clefs: Vec<(usize, Clef)> = Vec::new();
         let staff_tablature: HashMap<usize, TablatureConfig> = HashMap::new();
@@ -676,6 +679,7 @@ impl MscxReader {
             staff_measures,
             staff_clefs,
             score_staff_order,
+            tab_clef_staves,
             staff_tablature,
             staff_presentation_lines,
             create_multi_measure_rests,

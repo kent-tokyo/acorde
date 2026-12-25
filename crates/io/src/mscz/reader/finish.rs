@@ -25,6 +25,15 @@ impl MscxReader {
             },
         )?;
         complete_staff_marks(&mut score);
+        for (part, ids) in score.parts.iter_mut().zip(&staff_ids) {
+            for (staff, id) in part.staves.iter_mut().zip(ids) {
+                if self.tab_clef_staves.contains(id)
+                    && let Some(first) = staff.measures.first_mut()
+                {
+                    first.clef_display = Some(acorde_core::ClefDisplay::new("TAB", Some(5)));
+                }
+            }
+        }
         if let Some(bpm) = staff_ids
             .first()
             .and_then(|ids| ids.first())

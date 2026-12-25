@@ -738,6 +738,49 @@ pub(super) fn pitch_at_step(step: i16) -> Pitch {
     )
 }
 
+/// MuseScore stores a drum note as the key it plays; the part's drumset says where it is
+/// drawn and with which head.
+fn place_drum_notes(part: &mut Part) {
+    let Part {
+        staves,
+        percussion_instruments: drums,
+        ..
+    } = part;
+    if drums.is_empty() {
+        return;
+    }
+    let notes = staves
+        .iter_mut()
+        .flat_map(|staff| &mut staff.measures)
+        .flat_map(|measure| measure.voices.iter_mut().flatten());
+    for note in notes.filter(|note| !note.is_rest) {
+        // A position is in diatonic steps from the middle line, B4.
+        let drawn: Option<Vec<_>> = note
+            .pitches
+            .iter()
+            .map(|pitch| {
+                let drum = drums
+                    .iter()
+                    .find(|drum| drum.midi_unpitched.map(i16::from) == Some(pitch.to_midi()))?;
+                Some((drum, pitch_at_step(34 + i16::from(drum.staff_position?))))
+            })
+            .collect();
+        let Some(drawn) = drawn else {
+            continue;
+        };
+        if let [(drum, _)] = drawn.as_slice() {
+            note.instrument_id = Some(drum.id.clone());
+        }
+        if note.note_head == NoteHead::default()
+            && let Some(head) = drawn.first().and_then(|(drum, _)| drum.notehead.clone())
+        {
+            note.note_head = head;
+        }
+        note.pitches = drawn.into_iter().map(|(_, pitch)| pitch).collect();
+        note.is_unpitched = true;
+    }
+}
+
 /// What `<Score>` leaves to each staff: repeat barlines and endings drawn once for all of
 /// them, C major where a staff states no key beside ones that do, the line MuseScore prints a
 /// percussion or tab clef on, and rest positions relative to the clef in effect.
@@ -764,6 +807,7 @@ pub(super) fn complete_staff_marks(score: &mut Score) {
         }
     }
     for part in &mut score.parts {
+        place_drum_notes(part);
         for staff in &mut part.staves {
             if keyed
                 && let Some(first) = staff.measures.first_mut()
