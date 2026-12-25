@@ -80,10 +80,14 @@ def load_model(path):
 def pseudo_piece(job):
     """(inputs, targets) of an unlabelled score, labelled by the teacher where
     it is confident."""
-    acorde, teacher, score, cache = job
+    acorde, teacher, score, cache, confident = job
     out = cache / f"u_{score.stem}.bin"
     if not out.exists():
-        base.dump(acorde, score, out)
+        if score.suffix == ".mscx":
+            base.dump(acorde, score, out)
+        else:
+            base.subprocess.run([acorde, "analyze-harmony", str(score), "--features-out",
+                                 str(out)], check=False, stderr=base.subprocess.DEVNULL)
     if not out.exists() or out.stat().st_size < 4:
         return None
     slices = base.read_dump(out)
@@ -95,7 +99,7 @@ def pseudo_piece(job):
     inversion = np.concatenate([p[1] for p in parts])
     path = base.viterbi(chord * base.weights(slices)[:, None], 1.0)
     rows = np.arange(len(x))
-    chosen = np.flatnonzero(np.exp(chord[rows, path]) > CONFIDENT)
+    chosen = np.flatnonzero(np.exp(chord[rows, path]) > confident)
     if len(chosen) > PER_PIECE // 2:
         chosen = np.sort(np.random.default_rng(len(slices)).choice(chosen, PER_PIECE // 2,
                                                                   replace=False))
@@ -140,8 +144,10 @@ def main():
     parser.add_argument("--epochs", type=int, default=6)
     parser.add_argument("--only", help="train on files starting with this prefix (p_ or g_)")
     parser.add_argument("--unlabelled", type=Path,
-                        help="MSCX scores without labels, for self-training")
+                        help="MSCX or MusicXML scores without labels, for self-training")
     parser.add_argument("--teacher", type=Path, help="model that labels them")
+    parser.add_argument("--confident", type=float, default=CONFIDENT,
+                        help="teacher probability a pseudo-label needs")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     scores = sorted(args.corpus.glob("*.musicxml"))
@@ -152,9 +158,11 @@ def main():
                                       [(args.acorde, s, args.cache) for s in scores]) if p]
     if args.unlabelled:
         teacher = load_model(args.teacher)
-        unlabelled = sorted(args.unlabelled.rglob("*.mscx"))
-        pieces += [p for p in (pseudo_piece((args.acorde, teacher, s, args.cache))
-                               for s in unlabelled) if p]
+        unlabelled = sorted([*args.unlabelled.rglob("*.mscx"),
+                             *args.unlabelled.rglob("*.musicxml")])
+        with ThreadPoolExecutor(4) as pool:
+            pieces += [p for p in pool.map(pseudo_piece, [(args.acorde, teacher, s, args.cache, args.confident)
+                                                          for s in unlabelled]) if p]
         print(len(unlabelled), "unlabelled scores", flush=True)
     x = np.concatenate([p[0] for p in pieces])
     y = np.concatenate([p[1] for p in pieces])
