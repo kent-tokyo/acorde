@@ -28,15 +28,7 @@ pub(crate) fn slur_above(
 ) -> bool {
     // Different numbered slurs may share both endpoints but have opposite sides.
     // resolve_spans appends typed slurs in their source order; retain that occurrence.
-    let occurrence = layout
-        .spans
-        .iter()
-        .take(span_index)
-        .filter(
-            |span| matches!(span, SpanMark::Slur { start: a, end: b } if a == start && b == end),
-        )
-        .count();
-    if let Some(placement) = layout
+    let mut typed = layout
         .typed_spanners
         .iter()
         .filter(|span| {
@@ -44,7 +36,20 @@ pub(crate) fn slur_above(
                 && span.start == *start
                 && span.end == *end
         })
-        .nth(occurrence)
+        .peekable();
+    // Without a typed slur between these notes, there is no occurrence to count.
+    let occurrence = typed.peek().is_some().then(|| {
+        layout
+            .spans
+            .iter()
+            .take(span_index)
+            .filter(
+                |span| matches!(span, SpanMark::Slur { start: a, end: b } if a == start && b == end),
+            )
+            .count()
+    });
+    if let Some(placement) = occurrence
+        .and_then(|occurrence| typed.nth(occurrence))
         .and_then(|span| span.placement.as_deref())
     {
         match placement {

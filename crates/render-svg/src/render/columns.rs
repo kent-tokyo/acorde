@@ -787,6 +787,8 @@ pub(crate) fn measured_print_widths(
 ) -> Result<(Vec<acorde_layout::MeasuredSpacing>, Vec<f32>), RenderError> {
     let staff_refs = collect_staff_refs(score);
     validate_inputs(score, layout, &staff_refs)?;
+    // Signature states are read bar by bar below.
+    let _staff_facts = super::staff_facts::StaffFactsScope::new(score);
     let mandatory = layout
         .accidentals
         .iter()
