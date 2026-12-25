@@ -1,3 +1,4 @@
+use crate::note_is_beamable as mscx_note_is_beamable;
 use crate::{Diagnostic, Error};
 mod reader;
 use acorde_core::HairpinKind;
@@ -119,18 +120,6 @@ fn close_implicit_mscx_beam_groups(voices: &mut [Vec<Note>; 4]) {
             close_open_mscx_beam_group(voice, group_start, last);
         }
     }
-}
-
-fn mscx_note_is_beamable(note: &Note) -> bool {
-    !note.is_rest
-        && matches!(
-            note.duration,
-            Duration::Eighth
-                | Duration::Sixteenth
-                | Duration::ThirtySecond
-                | Duration::SixtyFourth
-                | Duration::HundredTwentyEighth
-        )
 }
 
 fn close_open_mscx_beam_group(voice: &mut [Note], start: usize, last: usize) {

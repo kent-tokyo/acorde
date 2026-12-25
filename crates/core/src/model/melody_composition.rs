@@ -11,6 +11,7 @@
 //! produces the same melody. The report counts what the rules achieved, so a test
 //! or host can check it rather than trust it.
 
+use super::arrangement_plan_shuffle::splitmix64;
 use serde::{Deserialize, Serialize};
 
 use super::duration::Duration;
@@ -247,13 +248,6 @@ fn duration(eighths: u8) -> Option<(Duration, u8)> {
         8 => (Duration::Whole, 0),
         _ => return None,
     })
-}
-
-fn splitmix64(mut value: u64) -> u64 {
-    value = value.wrapping_add(0x9e37_79b9_7f4a_7c15);
-    value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
-    value = (value ^ (value >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
-    value ^ (value >> 31)
 }
 
 struct Key {

@@ -196,7 +196,7 @@ impl ObservedAxes {
     }
 }
 
-fn jaccard<T: Ord>(left: &BTreeSet<T>, right: &BTreeSet<T>) -> u16 {
+pub(crate) fn jaccard<T: Ord>(left: &BTreeSet<T>, right: &BTreeSet<T>) -> u16 {
     let union = left.union(right).count();
     if union == 0 {
         return 0;
