@@ -37,6 +37,10 @@ pub(super) struct AttrsState {
     /// Whether the open `<attributes>` writes a `<key>` or a `<time>` of its own.
     pub(super) key_written: bool,
     pub(super) time_written: bool,
+    /// What the current part's first bar has written, the clefs by staff index.
+    pub(super) first_bar_key: bool,
+    pub(super) first_bar_time: bool,
+    pub(super) first_bar_clefs: Vec<usize>,
     /// Beats/beat-type pairs of the open `<time>`; more than one is a multiple signature.
     pub(super) pending_time_parts: Vec<(u32, u32)>,
     pub(super) pending_time_beats: Option<(u32, bool)>,
@@ -86,6 +90,9 @@ impl Default for AttrsState {
             first_staff_bar_clef_read: false,
             key_written: false,
             time_written: false,
+            first_bar_key: false,
+            first_bar_time: false,
+            first_bar_clefs: Vec::new(),
             pending_time_parts: Vec::new(),
             pending_time_beats: None,
             pending_time_composite: false,

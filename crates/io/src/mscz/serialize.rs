@@ -1087,7 +1087,8 @@ fn write_staff(
                 },
                 match (measure.time_symbol, time.numerator, time.denominator) {
                     (Some(acorde_core::TimeSymbol::Common), 4, 4) => "<subtype>1</subtype>",
-                    (Some(acorde_core::TimeSymbol::Cut), 2, 2) => "<subtype>2</subtype>",
+                    (Some(acorde_core::TimeSymbol::Cut), 2, 2)
+                    | (Some(acorde_core::TimeSymbol::Cut), 4, 2) => "<subtype>2</subtype>",
                     _ => "",
                 },
                 time.numerator,
@@ -1316,22 +1317,7 @@ fn write_staff(
                         melisma,
                         marks,
                         (staff_in_part, clef_middle_step(&clef_in_effect)),
-                        (
-                            staff.transpose_semitones,
-                            if note.is_unpitched {
-                                note.instrument_id
-                                    .as_ref()
-                                    .and_then(|id| {
-                                        score.parts[part_index]
-                                            .percussion_instruments
-                                            .iter()
-                                            .find(|d| d.id == *id)
-                                    })
-                                    .and_then(|d| d.midi_unpitched)
-                            } else {
-                                None
-                            },
-                        ),
+                        (staff.transpose_semitones, &score.parts[part_index]),
                         (
                             (measure_index, voice_index, note_index, beats),
                             &tie_locations,
@@ -1707,7 +1693,7 @@ fn write_note(
     melisma: Option<acorde_core::MeasureLength>,
     marks: Option<&SpanMarks>,
     (staff_in_part, middle_step): (usize, i16),
-    (transpose, percussion_key): (i8, Option<u8>),
+    (transpose, part): (i8, &acorde_core::Part),
     tie_context: (
         (usize, usize, usize, f64),
         &std::collections::HashMap<TieNoteKey, TieLocations>,
@@ -1831,7 +1817,7 @@ fn write_note(
         .map_err(fmt_error)?;
     }
     for (pitch_index, pitch) in note.pitches.iter().enumerate() {
-        if let Some(key) = percussion_key {
+        if let Some(key) = part.percussion_key(note, pitch_index) {
             write!(
                 xml,
                 "<Note><pitch>{key}</pitch><tpc>{}</tpc>",

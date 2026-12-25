@@ -296,6 +296,14 @@ pub struct Measure {
     /// Suppress this time signature while retaining its musical duration.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub time_sig_hidden: bool,
+    /// The source wrote no key, meter or clef for this first bar, so the value is a
+    /// default. A writer may leave it out for as long as it stays the default.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub key_unwritten: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub time_unwritten: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub clef_unwritten: bool,
     /// Common or cut meter glyph selected by the source; `None` prints numerals.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time_symbol: Option<TimeSymbol>,
@@ -463,6 +471,9 @@ impl Measure {
             number: 0,
             time_sig: None,
             time_sig_hidden: false,
+            key_unwritten: false,
+            time_unwritten: false,
+            clef_unwritten: false,
             time_symbol: None,
             time_display: None,
             volta_discontinue: false,

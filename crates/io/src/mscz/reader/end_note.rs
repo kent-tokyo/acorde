@@ -17,7 +17,12 @@ impl MscxReader {
             let written = self.note.note_midi - i32::from(transpose);
             match self.note.note_tpc2 {
                 Some(tpc2) => tpc_midi_to_pitch(tpc2, written),
-                None => Pitch::from_midi(written.clamp(0, 127) as u8, false),
+                // Without one, move the concert spelling by the interval on the circle
+                // of fifths, which leaves an octave transposition's spelling alone.
+                None => {
+                    let fifths = (-i32::from(transpose) * 7 + 5).rem_euclid(12) - 5;
+                    tpc_midi_to_pitch(self.note.note_tpc + fifths, written)
+                }
             }
         };
         self.chord.chord_pitches.push(Pitch::with_microtone(

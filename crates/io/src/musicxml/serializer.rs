@@ -359,6 +359,20 @@ fn serialize_musicxml_inner(
                     .iter()
                     .skip(1)
                     .any(|extra| extra.measures.get(i).is_some_and(|m| m.clef.is_some()));
+            // A first bar whose source wrote no key, meter or clef says nothing again,
+            // unless an edit has since moved the value off the default.
+            let skip_key = i == 0
+                && measure.key_unwritten
+                && *measure
+                    .key_sig
+                    .as_ref()
+                    .unwrap_or(&score.settings.key_signature)
+                    == acorde_core::KeySignature::default();
+            let skip_time = i == 0
+                && measure.time_unwritten
+                && measure.time_symbol.is_none()
+                && measure_time.numerator == 4
+                && measure_time.denominator == 4;
             if i == 0
                 || measure.key_sig.is_some()
                 || measure.time_sig.is_some()
@@ -371,7 +385,7 @@ fn serialize_musicxml_inner(
                 if i == 0 {
                     xml.push_str(&format!("        <divisions>{}</divisions>\n", DIVISIONS));
                 }
-                if i == 0 || measure.key_sig.is_some() {
+                if (i == 0 || measure.key_sig.is_some()) && !skip_key {
                     let key = measure
                         .key_sig
                         .as_ref()
@@ -384,11 +398,14 @@ fn serialize_musicxml_inner(
                     ));
                     xml.push_str("        </key>\n");
                 }
-                if i == 0 || measure.time_sig.is_some() || measure.time_symbol.is_some() {
+                if (i == 0 || measure.time_sig.is_some() || measure.time_symbol.is_some())
+                    && !skip_time
+                {
                     let ts = measure_time;
                     let symbol = match (measure.time_symbol, ts.numerator, ts.denominator) {
                         (Some(acorde_core::TimeSymbol::Common), 4, 4) => " symbol=\"common\"",
-                        (Some(acorde_core::TimeSymbol::Cut), 2, 2) => " symbol=\"cut\"",
+                        (Some(acorde_core::TimeSymbol::Cut), 2, 2)
+                        | (Some(acorde_core::TimeSymbol::Cut), 4, 2) => " symbol=\"cut\"",
                         _ => "",
                     };
                     let hidden = if measure.time_sig_hidden {
@@ -427,7 +444,15 @@ fn serialize_musicxml_inner(
                     };
                     xml.push_str(&format!("        <part-symbol top-staff=\"{}\" bottom-staff=\"{}\">{symbol}</part-symbol>\n", group.first_staff + 1, group.last_staff + 1));
                 }
-                if i == 0 || measure.clef.is_some() {
+                let skip_clef =
+                    |clef: &acorde_core::Clef, measure: Option<&acorde_core::Measure>| {
+                        measure.is_some_and(|m| m.clef_unwritten && m.clef_display.is_none())
+                            && *clef == acorde_core::Clef::Treble
+                    };
+                if (i == 0 || measure.clef.is_some())
+                    && !(i == 0
+                        && skip_clef(measure.clef.as_ref().unwrap_or(&staff.clef), Some(measure)))
+                {
                     let clef = measure.clef.as_ref().unwrap_or(&staff.clef);
                     xml.push_str(&musicxml_clef(None, clef, measure.clef_display.as_ref()));
                 }
@@ -446,14 +471,16 @@ fn serialize_musicxml_inner(
                 }
                 if i == 0 {
                     for (staff_number, extra_staff) in part.staves.iter().enumerate().skip(1) {
-                        xml.push_str(&musicxml_clef(
-                            Some(staff_number + 1),
-                            &extra_staff.clef,
-                            extra_staff
-                                .measures
-                                .first()
-                                .and_then(|m| m.clef_display.as_ref()),
-                        ));
+                        if !skip_clef(&extra_staff.clef, extra_staff.measures.first()) {
+                            xml.push_str(&musicxml_clef(
+                                Some(staff_number + 1),
+                                &extra_staff.clef,
+                                extra_staff
+                                    .measures
+                                    .first()
+                                    .and_then(|m| m.clef_display.as_ref()),
+                            ));
+                        }
                         if extra_staff.tablature.is_some() || extra_staff.presentation.lines != 5 {
                             xml.push_str(&format!(
                                 "        <staff-details number=\"{}\">\n          <staff-lines>{}</staff-lines>\n",

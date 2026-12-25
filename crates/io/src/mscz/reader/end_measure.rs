@@ -151,12 +151,16 @@ impl MscxReader {
             value.number = self.measure.cur_measure_num;
             value.time_sig = self.measure.cur_time.clone();
             value.time_sig_hidden = self.signature.timesig_hidden;
+            value.time_unwritten = is_first_measure && self.measure.cur_time.is_none();
             value.time_symbol = self.measure.cur_time_symbol;
             value.key_sig = self.measure.cur_key.clone();
             value.clef = cur_clef_in_measure.clone();
             value.mid_clefs = mid_clefs;
             value.tempo = self.measure.cur_tempo;
             value.metronome_mark = self.measure.cur_metronome.take();
+            if value.metronome_mark.is_none() {
+                value.tempo_text = self.measure.cur_tempo_text.take();
+            }
             value.tempo_changes = std::mem::take(&mut self.measure.cur_tempo_changes);
             value.barline_left = self.measure.cur_barline_left.clone();
             value.barline_right = self.measure.cur_barline_right.clone();
@@ -168,10 +172,10 @@ impl MscxReader {
                     .is_some_and(|volta| volta.kind != "begin");
             value.rehearsal = self.measure.cur_rehearsal.take();
             value.navigation = self.measure.cur_navigation.take();
-            // A jump (D.C., D.S.) is taken at the end of its bar, wherever MuseScore
-            // stores the element.
+            // A jump (D.C., D.S.) is taken at the end of its bar, and `Fine` marks it,
+            // wherever MuseScore stores the element.
             value.navigation_position_beats = match value.navigation.as_deref() {
-                Some(jump) if jump.starts_with("Da") => Some(
+                Some(jump) if jump.starts_with("Da") || jump == "Fine" => Some(
                     self.measure.cur_voices[0]
                         .iter()
                         .filter(|note| !note.is_grace)
@@ -183,6 +187,7 @@ impl MscxReader {
             }
             .filter(|position: &f64| *position > 1e-9);
             value.texts = std::mem::take(&mut self.measure.cur_texts);
+            value.timed_dynamics = std::mem::take(&mut self.measure.cur_timed_dynamics);
             value.figured_bass = std::mem::take(&mut self.measure.cur_figured_bass);
             value.channel_switches = std::mem::take(&mut self.measure.cur_channel_switches);
             value.system_break = self.measure.cur_system_break;

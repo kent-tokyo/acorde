@@ -251,6 +251,7 @@ impl MeiReader {
                 self.element_staff(&event)?;
             }
             "ending" => {
+                self.open_ending_discontinue = attr(&event, "lendsym").as_deref() == Some("none");
                 self.open_ending = attr(&event, "n")
                     .or_else(|| attr(&event, "label"))
                     .and_then(|value| {
@@ -472,7 +473,9 @@ impl MeiReader {
                 ) {
                     let anchor = PendingMeiAnchor::from_event(&event, self.current_staff, measure);
                     if anchor.is_anchored() {
-                        self.control.pending_marks.push((anchor, mark));
+                        let inverted =
+                            element == "fermata" && attr(&event, "form").as_deref() == Some("inv");
+                        self.control.pending_marks.push((anchor, mark, inverted));
                     }
                 }
             }

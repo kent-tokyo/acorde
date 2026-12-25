@@ -53,6 +53,7 @@ impl MscxReader {
         self.measure.cur_clef_events.clear();
         self.measure.cur_tempo = None;
         self.measure.cur_tempo_hidden = false;
+        self.measure.cur_tempo_text = None;
         self.measure.cur_metronome = None;
         self.measure.cur_tempo_changes.clear();
         self.measure.cur_voices = [vec![], vec![], vec![], vec![]];
@@ -67,6 +68,7 @@ impl MscxReader {
         self.measure.cur_navigation = None;
         self.measure.cur_volta = None;
         self.measure.cur_texts.clear();
+        self.measure.cur_timed_dynamics.clear();
         self.measure.cur_figured_bass.clear();
         self.measure.measure_voice_index = 0;
         self.measure.in_measure_voice_wrapper = false;

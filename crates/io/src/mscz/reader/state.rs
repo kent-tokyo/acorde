@@ -110,8 +110,12 @@ pub(super) struct MarksState {
     pub(super) mscx_text_is_score_level: bool,
     pub(super) mscx_text_style: TextStyle,
     pub(super) mscx_text_value: String,
+    pub(super) mscx_text_breaks: Vec<usize>,
     /// Character data already read inside an open `<text>` with formatting children.
     pub(super) rich_text: String,
+    /// Where the formatting changes inside `rich_text`: MuseScore exports each stretch as
+    /// its own words.
+    pub(super) rich_breaks: Vec<usize>,
     /// Words of a tempo marking written before its note symbol.
     pub(super) tempo_words: String,
     /// Written by a MuseScore that named the two mordent symbols the other way round.
@@ -274,6 +278,8 @@ pub(super) struct MeasureState {
     pub(super) pending_next_clefs: HashMap<usize, Clef>,
     pub(super) cur_tempo: Option<u16>,
     pub(super) cur_tempo_hidden: bool,
+    /// Wording of an opening tempo that prints no metronome equation.
+    pub(super) cur_tempo_text: Option<String>,
     /// Where the open `<Tempo>` stands, and the note symbols and text it prints.
     pub(super) tempo_position: f64,
     pub(super) tempo_qpm: Option<f64>,
@@ -290,6 +296,7 @@ pub(super) struct MeasureState {
     pub(super) cur_barline_right: Barline,
     pub(super) cur_volta: Option<VoltaBracket>,
     pub(super) cur_texts: Vec<StyledText>,
+    pub(super) cur_timed_dynamics: Vec<acorde_core::TimedDynamicDirection>,
     /// Rehearsal marks, markers and jumps of the bar being read, and a breath mark's symbol.
     pub(super) cur_rehearsal: Option<String>,
     pub(super) cur_navigation: Option<String>,
@@ -330,6 +337,8 @@ pub(crate) struct MscxReader {
     pub(super) staff_clefs: HashMap<usize, Clef>,
     /// Preserve score Staff order for Part declarations that omit an id.
     pub(super) score_staff_order: Vec<usize>,
+    /// Staves whose first bar opens with a TAB clef, which the model has no clef for.
+    pub(super) tab_clef_staves: Vec<usize>,
     pub(super) staff_tablature: HashMap<usize, TablatureConfig>,
     pub(super) staff_presentation_lines: HashMap<usize, u8>,
     /// `<Style><createMultiMeasureRests>`: empty bars draw as multi-measure rests.
@@ -387,6 +396,7 @@ impl MscxReader {
         let staff_clefs: HashMap<usize, Clef> = HashMap::new();
         // Preserve score Staff order for Part declarations that omit an id.
         let score_staff_order: Vec<usize> = Vec::new();
+        let tab_clef_staves = Vec::new();
         let instrument_clef_staff = 1usize;
         let instrument_clefs: Vec<(usize, Clef)> = Vec::new();
         let staff_tablature: HashMap<usize, TablatureConfig> = HashMap::new();
@@ -411,6 +421,7 @@ impl MscxReader {
         let pending_next_clefs: HashMap<usize, Clef> = HashMap::new();
         let cur_tempo: Option<u16> = None;
         let cur_tempo_hidden = false;
+        let cur_tempo_text = None;
         let tempo_position = 0.0;
         let tempo_qpm = None;
         let tempo_symbols = Vec::new();
@@ -426,6 +437,7 @@ impl MscxReader {
         let cur_barline_right = Barline::Normal;
         let cur_volta: Option<VoltaBracket> = None;
         let cur_texts: Vec<StyledText> = Vec::new();
+        let cur_timed_dynamics = Vec::new();
         // Rehearsal marks, markers and jumps of the bar being read, and a breath mark's symbol.
         let cur_rehearsal: Option<String> = None;
         let cur_navigation: Option<String> = None;
@@ -563,7 +575,9 @@ impl MscxReader {
         let mscx_text_is_score_level = false;
         let mscx_text_style = TextStyle::Generic;
         let mscx_text_value = String::new();
+        let mscx_text_breaks = Vec::new();
         let rich_text = String::new();
+        let rich_breaks = Vec::new();
         let tempo_words = String::new();
         let legacy_mordents = false;
         let mscx_text_offset_x: Option<f64> = None;
@@ -667,6 +681,7 @@ impl MscxReader {
             staff_measures,
             staff_clefs,
             score_staff_order,
+            tab_clef_staves,
             staff_tablature,
             staff_presentation_lines,
             create_multi_measure_rests,
@@ -765,7 +780,9 @@ impl MscxReader {
                 mscx_text_is_score_level,
                 mscx_text_style,
                 mscx_text_value,
+                mscx_text_breaks,
                 rich_text,
+                rich_breaks,
                 tempo_words,
                 legacy_mordents,
                 mscx_text_offset_x,
@@ -896,6 +913,7 @@ impl MscxReader {
                 pending_next_clefs,
                 cur_tempo,
                 cur_tempo_hidden,
+                cur_tempo_text,
                 tempo_position,
                 tempo_qpm,
                 tempo_symbols,
@@ -909,6 +927,7 @@ impl MscxReader {
                 cur_barline_right,
                 cur_volta,
                 cur_texts,
+                cur_timed_dynamics,
                 cur_rehearsal,
                 cur_navigation,
                 cur_figured_bass,

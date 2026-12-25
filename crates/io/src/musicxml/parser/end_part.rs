@@ -4,6 +4,16 @@ impl MusicXmlReader<'_> {
     /// `<part>` closed.
     pub(super) fn end_part(&mut self) -> Result<(), Error> {
         if let Some(pi) = self.part_index {
+            let key = std::mem::take(&mut self.attrs.first_bar_key);
+            let time = std::mem::take(&mut self.attrs.first_bar_time);
+            let clefs = std::mem::take(&mut self.attrs.first_bar_clefs);
+            for (si, staff) in self.score.parts[pi].staves.iter_mut().enumerate() {
+                if let Some(measure) = staff.measures.first_mut() {
+                    measure.key_unwritten = !key;
+                    measure.time_unwritten = !time;
+                    measure.clef_unwritten = !clefs.contains(&si);
+                }
+            }
             for record in self.spans.hairpin_records.drain(..) {
                 let end = record.end.or_else(|| {
                     record.stop.and_then(|stop| {

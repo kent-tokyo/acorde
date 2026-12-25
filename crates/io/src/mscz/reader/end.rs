@@ -4,8 +4,8 @@ impl MscxReader {
     /// A closing tag.
     pub(crate) fn on_end(&mut self, e: &quick_xml::events::BytesEnd<'_>) -> Result<(), Error> {
         let name = local_name_str(e.local_name().as_ref());
-        let t = std::mem::take(&mut self.text);
-        let t = t.trim();
+        let raw = std::mem::take(&mut self.text);
+        let t = raw.trim();
         let closing_depth = self.element_depth;
         self.element_depth = self.element_depth.saturating_sub(1);
         if let Some(ignored_depth) = self.ignored_score_depth {
@@ -31,12 +31,14 @@ impl MscxReader {
                 "b" | "i" | "u" | "s" | "sub" | "sup" | "font"
             )
         {
-            self.marks.rich_text.push_str(t);
+            // Untrimmed: the space between two differently formatted words belongs to one.
+            self.marks.rich_text.push_str(&raw);
+            self.marks.rich_breaks.push(self.marks.rich_text.len());
         }
-        let rich;
+        let mut rich_whole = None;
         let t = if name == "text" && !self.marks.rich_text.is_empty() {
-            rich = format!("{}{t}", std::mem::take(&mut self.marks.rich_text));
-            rich.trim()
+            let rich = format!("{}{raw}", std::mem::take(&mut self.marks.rich_text));
+            rich_whole.insert(rich).as_str().trim()
         } else {
             t
         };
@@ -368,7 +370,7 @@ impl MscxReader {
                     self.signature.timesig_d,
                 ) {
                     (1, 4, 4) => Some(TimeSymbol::Common),
-                    (2, 2, 2) => Some(TimeSymbol::Cut),
+                    (2, 2, 2) | (2, 4, 2) => Some(TimeSymbol::Cut),
                     _ => None,
                 };
                 self.measure.cur_time = Some(TimeSignature {
@@ -398,6 +400,13 @@ impl MscxReader {
                     offset,
                     mscz_clef_type(&self.signature.clef_type_str),
                 ));
+                let sid = self.measure.current_staff_id.unwrap_or(1);
+                if offset == 0.0
+                    && self.signature.clef_type_str.starts_with("TAB")
+                    && self.staff_measures.get(&sid).is_none_or(Vec::is_empty)
+                {
+                    self.tab_clef_staves.push(sid);
+                }
                 self.signature.in_clef_elem = false;
             }
 
@@ -424,7 +433,19 @@ impl MscxReader {
             }
             "RehearsalMark" if self.marks.in_rehearsal => {
                 if !self.marks.mark_text.is_empty() {
-                    self.measure.cur_rehearsal = Some(std::mem::take(&mut self.marks.mark_text));
+                    let text = std::mem::take(&mut self.marks.mark_text);
+                    // Inside the bar, a text entry keeps where it stands.
+                    let at = self.measure.cur_voices[0]
+                        .iter()
+                        .filter(|note| !note.is_grace)
+                        .map(Note::beats)
+                        .sum::<f64>();
+                    if at > 1e-9 {
+                        let mut value = StyledText::new(TextStyle::RehearsalMark, text.clone());
+                        value.position_beats = Some(at);
+                        self.measure.cur_texts.push(value);
+                    }
+                    self.measure.cur_rehearsal = Some(text);
                 }
                 self.marks.in_rehearsal = false;
             }
@@ -564,6 +585,16 @@ impl MscxReader {
             }
             "text" if self.marks.in_text_element => {
                 self.marks.mscx_text_value = t.to_string();
+                // Where the formatting changes, counted within the trimmed text.
+                let lead = rich_whole
+                    .as_deref()
+                    .map_or(0, |whole| whole.len() - whole.trim_start().len());
+                self.marks.mscx_text_breaks = self
+                    .marks
+                    .rich_breaks
+                    .drain(..)
+                    .filter_map(|at| at.checked_sub(lead))
+                    .collect();
             }
             "Text" if self.marks.in_text_element => {
                 if !self.marks.mscx_text_value.trim().is_empty() {
@@ -591,6 +622,7 @@ impl MscxReader {
                         value.position_beats = (self.marks.mscx_text_position > 1e-9)
                             .then_some(self.marks.mscx_text_position);
                         value.offset_y = self.marks.mscx_text_offset_y;
+                        value.runs = text_runs(&value.text, &self.marks.mscx_text_breaks);
                         value
                     };
                     if self.marks.mscx_text_is_score_level {
@@ -893,6 +925,23 @@ impl MscxReader {
 
             // Feature K: Dynamic
             "subtype" if self.marks.in_dynamic_elem => {
+                // Only one dynamic fits on a note; an earlier one at the same place
+                // stays as a direction of its own.
+                if let Some(earlier) = self.marks.pending_dynamic.take() {
+                    let position_beats = self.measure.cur_voices[self.chord.chord_voice.min(3)]
+                        .iter()
+                        .filter(|note| !note.is_grace)
+                        .map(Note::beats)
+                        .sum::<f64>();
+                    self.measure
+                        .cur_timed_dynamics
+                        .push(acorde_core::TimedDynamicDirection {
+                            position_beats,
+                            dynamic: earlier,
+                            above: None,
+                            components: Vec::new(),
+                        });
+                }
                 self.marks.pending_dynamic = parse_dynamic_str(t);
             }
             "Dynamic" if self.marks.in_dynamic_elem => {
@@ -1105,6 +1154,9 @@ impl MscxReader {
         if !self.measure.cur_tempo_hidden && !words.is_empty() && !words.starts_with('=') {
             let mut text = StyledText::new(TextStyle::Generic, words.to_string());
             text.position_beats = later.then_some(position);
+            if !later && self.measure.tempo_symbols.is_empty() {
+                self.measure.cur_tempo_text = Some(words.to_string());
+            }
             self.measure.cur_texts.push(text);
         }
         let symbols = &self.measure.tempo_symbols;
@@ -1147,4 +1199,33 @@ impl MscxReader {
             self.measure.cur_tempo = Some(qpm.round() as u16);
         }
     }
+}
+
+/// The stretches of a text MuseScore exports as separate `<words>`: one per formatting
+/// change and per line. Together they are exactly `text`; a single stretch is no run.
+fn text_runs(text: &str, breaks: &[usize]) -> Vec<String> {
+    let mut ends: Vec<usize> = breaks
+        .iter()
+        .copied()
+        .chain(text.match_indices('\n').map(|(at, _)| at + 1))
+        .filter(|&at| at > 0 && at < text.len() && text.is_char_boundary(at))
+        .collect();
+    ends.push(text.len());
+    ends.sort_unstable();
+    ends.dedup();
+    let mut runs: Vec<String> = Vec::new();
+    let mut from = 0;
+    for end in ends {
+        let run = &text[from..end];
+        // A stretch of blanks belongs to the words before it.
+        match runs.last_mut() {
+            Some(last) if run.trim().is_empty() => last.push_str(run),
+            _ => runs.push(run.to_string()),
+        }
+        from = end;
+    }
+    if runs.len() < 2 {
+        runs.clear();
+    }
+    runs
 }
