@@ -370,7 +370,7 @@ impl MscxReader {
                     self.signature.timesig_d,
                 ) {
                     (1, 4, 4) => Some(TimeSymbol::Common),
-                    (2, 2, 2) => Some(TimeSymbol::Cut),
+                    (2, 2, 2) | (2, 4, 2) => Some(TimeSymbol::Cut),
                     _ => None,
                 };
                 self.measure.cur_time = Some(TimeSignature {
@@ -433,7 +433,19 @@ impl MscxReader {
             }
             "RehearsalMark" if self.marks.in_rehearsal => {
                 if !self.marks.mark_text.is_empty() {
-                    self.measure.cur_rehearsal = Some(std::mem::take(&mut self.marks.mark_text));
+                    let text = std::mem::take(&mut self.marks.mark_text);
+                    // Inside the bar, a text entry keeps where it stands.
+                    let at = self.measure.cur_voices[0]
+                        .iter()
+                        .filter(|note| !note.is_grace)
+                        .map(Note::beats)
+                        .sum::<f64>();
+                    if at > 1e-9 {
+                        let mut value = StyledText::new(TextStyle::RehearsalMark, text.clone());
+                        value.position_beats = Some(at);
+                        self.measure.cur_texts.push(value);
+                    }
+                    self.measure.cur_rehearsal = Some(text);
                 }
                 self.marks.in_rehearsal = false;
             }

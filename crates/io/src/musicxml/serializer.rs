@@ -404,7 +404,8 @@ fn serialize_musicxml_inner(
                     let ts = measure_time;
                     let symbol = match (measure.time_symbol, ts.numerator, ts.denominator) {
                         (Some(acorde_core::TimeSymbol::Common), 4, 4) => " symbol=\"common\"",
-                        (Some(acorde_core::TimeSymbol::Cut), 2, 2) => " symbol=\"cut\"",
+                        (Some(acorde_core::TimeSymbol::Cut), 2, 2)
+                        | (Some(acorde_core::TimeSymbol::Cut), 4, 2) => " symbol=\"cut\"",
                         _ => "",
                     };
                     let hidden = if measure.time_sig_hidden {

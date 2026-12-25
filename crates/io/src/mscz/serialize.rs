@@ -1087,7 +1087,8 @@ fn write_staff(
                 },
                 match (measure.time_symbol, time.numerator, time.denominator) {
                     (Some(acorde_core::TimeSymbol::Common), 4, 4) => "<subtype>1</subtype>",
-                    (Some(acorde_core::TimeSymbol::Cut), 2, 2) => "<subtype>2</subtype>",
+                    (Some(acorde_core::TimeSymbol::Cut), 2, 2)
+                    | (Some(acorde_core::TimeSymbol::Cut), 4, 2) => "<subtype>2</subtype>",
                     _ => "",
                 },
                 time.numerator,
