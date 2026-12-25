@@ -136,7 +136,10 @@ it still trails music21, 2,548 versus 2,576 exact labels.
 Python `analyze_harmony`) reads chords, inversions, local keys and Roman
 numerals. By default its chords come from a small network trained on public
 domain and CC0 scores and on generated progressions, and its local keys from
-the key profiles (`model_id` `free-harmony-v1`). It reads each sounding slice in its context, so a chord need not sound all at
+the key profiles (`model_id` `free-harmony-v1`). On the holdout of
+[harmony protocol v2](../../docs/archive/analysis-free-harmony-protocol-v2.json) (155 pieces,
+41,838 labels) it matches the root of 74.3% of labels, root and quality of 66.7% and the local
+key of 78.6% ([report](../../docs/archive/analysis-free-harmony-holdout-v2.json)). It reads each sounding slice in its context, so a chord need not sound all at
 once. Numerals follow the DCML convention (degrees of the natural scale,
 `#viio7` in minor); applied chords are written only when they resolve.
 

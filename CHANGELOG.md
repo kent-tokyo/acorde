@@ -26,7 +26,10 @@
   and Python functions report that the build has no models.
 - `analyze_harmony` stays in every build, with a new default model (`free-harmony-v1`)
   trained on public domain and CC0 scores and generated progressions, and local keys from the
-  key profiles. It is less accurate than the DCML model, which the feature still selects.
+  key profiles. On 155 held-out pieces of the DCML corpora it reads the root of 74% of chord
+  labels (root and quality 67%), against 51% (42%) for `analyze_vertical_sonorities` and 63%
+  (42%) for music21 10.5.2. It is less accurate than the DCML model, which the feature still
+  selects.
 
 ### Fixed
 
