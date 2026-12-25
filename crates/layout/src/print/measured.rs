@@ -41,7 +41,7 @@ pub fn paginate_measured_systems(
     {
         return Err(MeasuredPrintError::SystemMeasurements);
     }
-    let mut indices = compute_layout(&layout_score, &LayoutConfig::default()).vis_slots;
+    let mut indices = crate::engine::build_vis_slots(&layout_score);
     indices.dedup();
     if rows
         .iter()

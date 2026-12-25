@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Engraving print pages of long scores is a further 10 to 20% faster with byte-identical
+  pages: the ink of a page is gathered once, slur sides are looked up in an index, and
+  pagination no longer lays out the whole score to count its columns.
+
 - Accordion solo: rests inside a melody bar are filled from other parts, a line moving
   under a held note becomes a second right-hand voice, and the new `bass-line` pattern
   follows the source's own bass.

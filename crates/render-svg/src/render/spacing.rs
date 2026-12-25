@@ -704,14 +704,9 @@ pub(crate) fn hairpin_note_end_x(
         .get(&(row, end.measure + 1))
         .copied()
         .unwrap_or(system_right);
-    // Only the end note's part from its bar on can stop the wedge.
-    let bars = score
-        .parts
-        .get(end.part)
-        .and_then(|part| part.staves.iter().map(|staff| staff.measures.len()).max())
-        .unwrap_or(0);
-    (end.measure..bars)
-        .flat_map(|measure| points.in_measure(end.part, measure))
+    // Only a note of the end note's part on this system can stop the wedge.
+    points
+        .in_row(end.part, row)
         .filter(
             |&(&(part, staff, measure, voice, note), &(x, _, _, point_row))| {
                 part == end.part
