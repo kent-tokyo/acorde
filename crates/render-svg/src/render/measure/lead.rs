@@ -18,7 +18,7 @@ pub(super) fn content_lead(
     mandatory: &HashMap<AccKey, i8>,
     courtesy: &HashMap<AccKey, i8>,
     allow_shared_alignment: bool,
-) -> (f32, Option<MeasuredColumns>, [f32; 4]) {
+) -> (f32, Option<std::rc::Rc<MeasuredColumns>>, [f32; 4]) {
     // Only reserve the second column when the resulting content still fits inside this bar.
     let enough_width =
         width >= (2.0 + glyphs::NOTEHEAD_RX_U + 0.18 + 1.25 + 0.15 + MEASURE_PAD_U + 1.0) * space;

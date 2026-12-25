@@ -839,7 +839,8 @@ fn the_bass_line_pattern_follows_the_lowest_part() {
         .filter(|a| a.kind == ProfiledBassPulseActionKind::Bass)
         .map(|a| a.sounding_midi[0] % 12)
         .collect();
-    assert_eq!(basses, [0, 2, 4, 4]);
+    // The repeated E is struck once.
+    assert_eq!(basses, [0, 2, 4]);
 }
 
 #[test]
@@ -908,7 +909,68 @@ fn a_solo_moves_to_a_key_the_small_instrument_has() {
     );
     assert_ne!(result.transposed_semitones, 0);
     options.transpose_to_fit = false;
-    let refused = arrange_accordion_solo(&score, &options);
-    assert!(refused.edition.score.is_none());
-    assert_eq!(refused.transposed_semitones, 0);
+    let kept = arrange_accordion_solo(&score, &options);
+    assert_eq!(kept.transposed_semitones, 0);
+    assert!(!kept.edition.substitutions.is_empty());
+}
+
+#[test]
+fn a_solo_is_beamed_without_words_or_finger_numbers() {
+    let mut score = Score::new("melody", 120, 4, 4, 0, 1);
+    let mut notes: Vec<Note> = (0..8)
+        .map(|_| Note::new(Pitch::new(Step::E, 5), Duration::Eighth))
+        .collect();
+    notes[0].lyric = Some(serde_json::from_str(r#"{"text":"la","syllabic":"single"}"#).unwrap());
+    score.parts[0].staves[0].measures[0].voices[0] = notes;
+    let mut options = AccordionSoloOptions::default();
+    let written = |options: &AccordionSoloOptions| {
+        let score = arrange_accordion_solo(&score, options)
+            .edition
+            .score
+            .unwrap();
+        score.parts[0]
+            .staves
+            .iter()
+            .flat_map(|s| s.measures[0].voices[0].clone())
+            .collect::<Vec<_>>()
+    };
+    let plain = written(&options);
+    assert_eq!(plain[0].beam, BeamState::Begin);
+    assert!(
+        plain
+            .iter()
+            .all(|n| n.lyric.is_none() && n.fingering.is_none())
+    );
+    options.fingering = true;
+    assert!(written(&options).iter().any(|n| n.fingering.is_some()));
+}
+
+#[test]
+fn a_chord_no_key_can_give_is_played_as_a_near_one() {
+    // C and F# lie six columns apart: more than 8 bass buttons hold in any key.
+    let mut score = Score::new("melody", 120, 4, 4, 0, 2);
+    for (measure, root) in score.parts[0].staves[0]
+        .measures
+        .iter_mut()
+        .zip(["C", "F#"])
+    {
+        measure.voices[0] = vec![Note::new(Pitch::new(Step::E, 5), Duration::Whole)];
+        measure.voices[0][0].chord_symbol = Some(chord(root, "major"));
+    }
+    let options = AccordionSoloOptions {
+        bass_buttons: 8,
+        ..Default::default()
+    };
+    let result = arrange_accordion_solo(&score, &options);
+    assert!(
+        result.edition.score.is_some(),
+        "{:?}",
+        result.edition.diagnostics
+    );
+    assert_eq!(result.transposed_semitones, 0);
+    let [substitution] = result.edition.substitutions.as_slice() else {
+        panic!("{:?}", result.edition.substitutions);
+    };
+    assert_eq!(substitution.measure_index, 1);
+    assert_ne!(substitution.written, substitution.played);
 }

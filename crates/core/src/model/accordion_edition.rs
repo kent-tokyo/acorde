@@ -17,18 +17,23 @@ use super::{
         propose_stradella_fingering, stradella_profile,
     },
     arrange::{
-        AccordionBassMode, GuidedArrangeDiagnostic, PositionedAccordionChord, accordion_pitch_class,
+        AccordionBassMode, GuidedArrangeDiagnostic, PositionedAccordionChord,
+        accordion_pitch_class, preset_chord_pitch_classes,
     },
     arrange_presets::AccordionPresetSelection,
     chord_plan::{ChordPlanExtractionMode, ChordPlanExtractionOptions, extract_chord_plan},
     chord_proposals::{ChordProposalRequest, suggest_chord_plans},
-    notation::KeySignature,
+    notation::{ChordSymbol, KeySignature},
     score::{Score, transpose_checked, transpose_chord_symbol_at},
+    standard_bass::{
+        StandardBassProfile, standard_bass_candidates, standard_bass_request_for_chord,
+    },
     standard_bass_button_layout::LocatedStandardBassProfile,
     standard_bass_patterns::{
-        ProfiledAccompanimentAction, ProfiledAccompanimentAttack, ProfiledAccompanimentOptions,
-        arrange_profiled_from,
+        BASS_ONLY_KINDS, ProfiledAccompanimentAction, ProfiledAccompanimentAttack,
+        ProfiledAccompanimentOptions, arrange_profiled_from,
     },
+    standard_bass_preset::candidate_fits_generated_range,
 };
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -75,6 +80,16 @@ pub struct AccordionEditionOptions {
     /// When absent, 2 for a score of several parts or staves and 0 otherwise.
     #[serde(default)]
     pub right_hand_harmony: Option<u8>,
+}
+
+/// A chord played as another one because the instrument lacks its buttons.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AccordionChordSubstitution {
+    pub measure_index: usize,
+    /// The chord the score calls for.
+    pub written: String,
+    /// The chord the left hand plays instead.
+    pub played: String,
 }
 
 /// A bar whose melody was taken from another staff because the melody staff rests.
@@ -172,6 +187,10 @@ pub struct AccordionEditionResult {
     /// Bars in which another staff plays the melody.
     #[serde(default)]
     pub melody_handoffs: Vec<AccordionMelodyHandoff>,
+    /// Chords the instrument has no buttons for, played as a near chord it has. Only
+    /// `arrange_accordion_solo` substitutes chords.
+    #[serde(default)]
+    pub substitutions: Vec<AccordionChordSubstitution>,
     pub requires_performer_review: bool,
 }
 
@@ -188,6 +207,7 @@ fn failed(diagnostics: Vec<GuidedArrangeDiagnostic>) -> AccordionEditionResult {
         transpositions: vec![],
         octave_moves: vec![],
         melody_handoffs: vec![],
+        substitutions: vec![],
         requires_performer_review: true,
     }
 }
@@ -408,6 +428,71 @@ fn plain_mode(key: &mut KeySignature) {
     key.fifths = (key.fifths + shift).clamp(-7, 7);
 }
 
+/// Whether the instrument has buttons that sound the chord, leaving out tones if need be.
+fn playable(chord: &ChordSymbol, profile: &StandardBassProfile) -> bool {
+    standard_bass_request_for_chord(chord, true, false)
+        .and_then(|request| standard_bass_candidates(profile, &request))
+        .is_ok_and(|found| found.iter().any(candidate_fits_generated_range))
+}
+
+/// Replace each chord the instrument cannot play by the one it can that shares the most
+/// notes with it, then keeps the root, adds the fewest notes and lies nearest in fifths.
+/// Augmented and suspended chords are left to their bass-only rule.
+fn substitute_chords(
+    chords: &mut [PositionedAccordionChord],
+    profile: &StandardBassProfile,
+    flats: bool,
+) -> Vec<AccordionChordSubstitution> {
+    const SHARPS: [&str; 12] = [
+        "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
+    ];
+    const FLATS: [&str; 12] = [
+        "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B",
+    ];
+    let names = if flats { FLATS } else { SHARPS };
+    let available: Vec<(u8, ChordSymbol, Vec<u8>)> = (0..12u8)
+        .flat_map(|root| ["major", "minor", "dominant", "diminished"].map(|kind| (root, kind)))
+        .filter_map(|(root, kind)| {
+            let chord = ChordSymbol {
+                root: names[usize::from(root)].into(),
+                kind: kind.into(),
+                ..Default::default()
+            };
+            let tones = preset_chord_pitch_classes(&chord)?;
+            playable(&chord, profile).then_some((root, chord, tones))
+        })
+        .collect();
+    let mut substitutions = Vec::new();
+    for placed in chords {
+        if BASS_ONLY_KINDS.contains(&placed.chord.kind.as_str()) || playable(&placed.chord, profile)
+        {
+            continue;
+        }
+        let (Some(root), Some(wanted)) = (
+            accordion_pitch_class(&placed.chord.root),
+            preset_chord_pitch_classes(&placed.chord),
+        ) else {
+            continue;
+        };
+        let best = available.iter().max_by_key(|(other, _, tones)| {
+            let shared = tones.iter().filter(|t| wanted.contains(t)).count() as i32;
+            let steps = (i32::from(*other) - i32::from(root)) * 7;
+            let fifths = steps.rem_euclid(12).min((-steps).rem_euclid(12));
+            (shared, *other == root, shared - tones.len() as i32, -fifths)
+        });
+        let Some((_, chord, _)) = best else {
+            continue;
+        };
+        substitutions.push(AccordionChordSubstitution {
+            measure_index: placed.measure_index,
+            written: placed.chord.display_text(),
+            played: chord.display_text(),
+        });
+        placed.chord = chord.clone();
+    }
+    substitutions
+}
+
 /// Up to three semitone shifts at which the instrument has every button needed.
 fn playable_transpositions(
     score: &Score,
@@ -476,6 +561,8 @@ pub(super) struct Tweaks {
     pub(super) no_moving_voice: bool,
     /// Play every chord over its root, without inversions.
     pub(super) no_inversions: bool,
+    /// Play a chord the instrument lacks as the nearest chord it has.
+    pub(super) substitute: bool,
 }
 
 pub(super) fn arrange(
@@ -585,6 +672,15 @@ pub(super) fn arrange(
             placed.chord.bass = None;
         }
     }
+    let substitutions = if tweaks.substitute {
+        substitute_chords(
+            &mut selection.chords,
+            &instrument.profile,
+            score.settings.key_signature.fifths < 0,
+        )
+    } else {
+        vec![]
+    };
     let bass_line = (reduced && !tweaks.no_inversions && options.pattern == "bass-line")
         .then(|| bass_attacks(score));
     let accompaniment = arrange_profiled_from(
@@ -688,6 +784,7 @@ pub(super) fn arrange(
         transpositions: vec![],
         octave_moves,
         melody_handoffs,
+        substitutions,
         requires_performer_review: true,
     }
 }

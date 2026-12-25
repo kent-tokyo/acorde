@@ -344,6 +344,7 @@ pub(super) fn cmd_accordion_solo(
     output: &Path,
     level: &str,
     bass: u16,
+    fingering: bool,
 ) -> Result<(), String> {
     let score = parse_score(input)?;
     let level = serde_json::from_value(level.into())
@@ -351,6 +352,7 @@ pub(super) fn cmd_accordion_solo(
     let options = acorde_core::AccordionSoloOptions {
         level,
         bass_buttons: bass,
+        fingering,
         ..Default::default()
     };
     let result = acorde_core::arrange_accordion_solo(&score, &options);
@@ -378,6 +380,12 @@ pub(super) fn cmd_accordion_solo(
     }
     if result.inversions_dropped {
         eprintln!("warning: inversions are played over their roots");
+    }
+    if !result.edition.substitutions.is_empty() {
+        eprintln!(
+            "warning: {} chords the instrument lacks are played as near chords",
+            result.edition.substitutions.len()
+        );
     }
     Ok(())
 }

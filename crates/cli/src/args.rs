@@ -575,6 +575,9 @@ pub(super) enum Commands {
         /// Bass button count of the instrument
         #[arg(long, default_value_t = 120)]
         bass: u16,
+        /// Write finger numbers on both hands
+        #[arg(long)]
+        fingering: bool,
     },
     /// Extract a single part from a score
     Extract {

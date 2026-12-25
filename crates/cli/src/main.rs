@@ -503,7 +503,8 @@ fn run(cli: &Cli) -> Result<(), String> {
             output,
             level,
             bass,
-        } => cmd_accordion_solo(input, output, level, *bass),
+            fingering,
+        } => cmd_accordion_solo(input, output, level, *bass, *fingering),
         Commands::Extract {
             input,
             output,

@@ -69,11 +69,16 @@ takes `alternating-bass` at `full`. The melody is the first staff with lyrics, o
 that plays in at least half as many bars as the busiest one. All chords and keys are read
 as in the edition below.
 
+The notes are beamed by beat and the words of a song are left out, so that they do not
+collide with the chord names. `fingering: true` (CLI `--fingering`) writes finger numbers on
+both hands.
+
 When the instrument lacks a button, chords lose their inversions, then the accompaniment
 becomes a plain pulse, and then the whole piece moves to the nearest playable key
-(`transpose_to_fit: false` turns this off). The result says which melody staff and pattern
-were used and how far the piece moved. A small instrument still cannot play a piece whose
-chords span more columns than it has; that is reported.
+(`transpose_to_fit: false` turns this off). If no key has every button, the piece stays in
+its own key and each missing chord is played as the chord on the instrument that shares the
+most notes with it, listed in `substitutions`. The result also says which melody staff and
+pattern were used and how far the piece moved.
 
 ## One call
 
@@ -135,8 +140,9 @@ key as the major or minor key on the same tonic.
 A score with more than one part, staff or voice is reduced to one melody staff (the first
 staff of the first part, or `melody: {"part": 1, "staff": 0}`). Without chord symbols the
 chords are read from all the notes (`chord_source` is `sounding`): major, minor, dominant
-seventh and diminished, at most one a beat. On 20 Bach chorales with published analyses the
-root agreed at 68% of chords, so a performer should check them.
+seventh and diminished, at most one a beat. On 16 Bach chorales whose published analyses
+match the score, the root agreed at 82% of chords (four more of the first twenty, whose
+analyses do not line up with the score, agree under 40%), so a performer should check them.
 
 For a solo, a bar in which the melody staff only rests takes the highest line another
 staff plays there (listed in `melody_handoffs`), up to `right_hand_harmony` notes that
@@ -148,7 +154,8 @@ A rest inside a melody bar takes what another staff plays wholly inside it, move
 octave nearest the melody. Where the melody holds one note and another staff moves, the
 moving line becomes a second voice of the right hand within an octave of the held note
 (`right_hand_harmony: 0` turns this off too). The `bass-line` pattern follows the source's
-own bass: a bass button wherever the lowest part strikes, down to sixteenths, and a chord
+own bass: a bass button wherever the lowest part strikes a new
+note, down to sixteenths, and a chord
 button on each beat while it holds.
 
 `right_hand_range` (`{"lowest": 53, "highest": 93}`, MIDI numbers) moves notes outside the

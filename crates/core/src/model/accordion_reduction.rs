@@ -261,8 +261,11 @@ pub(super) fn bass_attacks(score: &Score) -> BassLine {
         let measure = bar_starts.partition_point(|&start| start <= now + 1e-6) - 1;
         // Ticks of 1/64 quarter; buttons are not struck faster than a sixteenth apart.
         let tick = ((now - bar_starts[measure]) * 64.0).round() as u32;
-        if tick.is_multiple_of(16) {
-            bars[measure].push((tick, low.midi.rem_euclid(12) as u8));
+        // A bass struck again and again is played once in a bar, leaving the other beats to
+        // the chord button.
+        let class = low.midi.rem_euclid(12) as u8;
+        if tick.is_multiple_of(16) && bars[measure].last().is_none_or(|&(_, last)| last != class) {
+            bars[measure].push((tick, class));
         }
     }
     bars

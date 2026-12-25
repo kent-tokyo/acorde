@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Accordion solo output is easier to read: notes are beamed, song words are left out and
+  finger numbers are written only on request (`--fingering`). A small instrument now plays
+  every piece, using a near chord where it has no button (`substitutions`). The `bass-line`
+  pattern strikes a repeated bass once a bar, so the chord button is heard.
+
 - Engraving print pages is faster with byte-identical pages, about 20% on the longest
   scores and less on short ones: a system that comes out the same as in an earlier reflow
   pass is not drawn or split into pages again, and a bar's columns are planned once per

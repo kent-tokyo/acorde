@@ -60,7 +60,7 @@ const PRESET_PATTERNS: &[&str] = &[
 ];
 const PRESET_METERS: &[(u8, u8)] = &[(2, 4), (3, 4), (4, 4), (9, 8)];
 /// Chords the Stradella system has no chord button for: only their bass is played.
-const BASS_ONLY_KINDS: &[&str] = &["augmented", "suspended-fourth", "suspended-second"];
+pub(super) const BASS_ONLY_KINDS: &[&str] = &["augmented", "suspended-fourth", "suspended-second"];
 const MAX_ATTACKS: usize = 131_072;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
