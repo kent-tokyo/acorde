@@ -11,7 +11,8 @@
 //! - `free-harmony-v1`, the default (`harmony_model_free_v1.bin`), trained by
 //!   `scripts/train_free_harmony_model.py` on public domain and CC0 scores and
 //!   generated progressions. Local keys come from
-//!   [`crate::estimate_local_key_regions`].
+//!   [`crate::estimate_local_key_regions`]. Its chords then follow three
+//!   conventions of harmonic analysis ([`apply_conventions`]).
 //! - `dcml-harmony-v1`, with the `learned-models` feature
 //!   (`harmony_model_v1.bin`, see `MODELS.md` for its licence), which also
 //!   reads local keys, as a path through the piece that pays for every change.
@@ -33,6 +34,13 @@ const MODEL_BYTES: &[u8] = include_bytes!("harmony_model_v1.bin");
 const MODEL_ID: &str = "free-harmony-v1";
 #[cfg(not(feature = "learned-models"))]
 const MODEL_BYTES: &[u8] = include_bytes!("harmony_model_free_v1.bin");
+/// Whether the chords follow [`apply_conventions`]. The DCML model learned the
+/// same conventions from its own labels.
+const CONVENTIONS: bool = !cfg!(feature = "learned-models");
+/// Different chords after a six-four in which its dominant may arrive.
+const SIX_FOUR_REACH: usize = 5;
+/// Slices after a six-four searched for that dominant.
+const SIX_FOUR_SLICES: usize = 12;
 /// Log-probability a key change has to earn.
 const KEY_CHANGE_COST: f32 = 2.0;
 const QUALITIES: usize = 12;
@@ -253,6 +261,19 @@ struct Reading {
     inversion: usize,
     probability: f32,
     keys: [f32; 24],
+    /// Log-probability of every root and quality.
+    chords: [f32; 12 * QUALITIES],
+    /// The inversion each candidate root would have.
+    inversions: [usize; 12],
+}
+
+impl Reading {
+    fn set(&mut self, root: usize, quality: usize, inversion: usize) {
+        self.root = root;
+        self.quality = quality;
+        self.inversion = inversion;
+        self.probability = self.chords[root * QUALITIES + quality].exp();
+    }
 }
 
 fn read_slice(inputs: &[f32]) -> Reading {
@@ -267,12 +288,136 @@ fn read_slice(inputs: &[f32]) -> Reading {
     log_softmax(&mut keys);
     let best = argmax(&chords);
     let root = best / QUALITIES;
+    let inversions = std::array::from_fn(|r| argmax(&out[r][QUALITIES..QUALITIES + INVERSIONS]));
     Reading {
         root,
         quality: best % QUALITIES,
-        inversion: argmax(&out[root][QUALITIES..QUALITIES + INVERSIONS]),
+        inversion: inversions[root],
         probability: chords[best].exp(),
         keys,
+        chords,
+        inversions,
+    }
+}
+
+/// The pitch classes sounding in a slice, one bit each.
+fn sounding(slice: &SoundingSlice) -> u16 {
+    slice
+        .midi
+        .iter()
+        .fold(0, |set, midi| set | 1 << midi.rem_euclid(12))
+}
+
+fn holds(set: u16, pc: usize) -> bool {
+    set & (1 << (pc % 12)) != 0
+}
+
+/// Semitones from the root to the seventh, for the qualities that have one.
+fn seventh(quality: HarmonyQuality) -> Option<usize> {
+    use HarmonyQuality as Q;
+    match quality {
+        Q::DiminishedSeventh => Some(9),
+        Q::DominantSeventh | Q::MinorSeventh | Q::HalfDiminishedSeventh => Some(10),
+        Q::MajorSeventh => Some(11),
+        _ => None,
+    }
+}
+
+fn class_of(quality: HarmonyQuality) -> usize {
+    QUALITY_ORDER
+        .iter()
+        .position(|q| *q == quality)
+        .expect("every quality has a class")
+}
+
+/// Rewrites the model's chords as harmonic analysis names them:
+///
+/// 1. A seventh chord needs its seventh to sound; without it the chord is the
+///    likeliest triad on the same root.
+/// 2. A second-inversion triad followed by the chord on its bass is that
+///    dominant's six-four (the cadential six-four), not a chord of its own.
+/// 3. A dominant seventh whose root sounds neither here nor next to it is the
+///    diminished chord on its third.
+fn apply_conventions(slices: &[SoundingSlice], readings: &mut [Reading]) {
+    use HarmonyQuality as Q;
+    let major = class_of(Q::Major);
+    let minor = class_of(Q::Minor);
+    let dominant = class_of(Q::DominantSeventh);
+    let diminished = class_of(Q::Diminished);
+    let diminished_seventh = class_of(Q::DiminishedSeventh);
+
+    for (slice, reading) in slices.iter().zip(readings.iter_mut()) {
+        let quality = QUALITY_ORDER[reading.quality];
+        let Some(interval) = seventh(quality) else {
+            continue;
+        };
+        if holds(sounding(slice), reading.root + interval) {
+            continue;
+        }
+        let root = reading.root;
+        let triad = match quality {
+            Q::DiminishedSeventh | Q::HalfDiminishedSeventh => diminished,
+            _ if reading.chords[root * QUALITIES + minor]
+                > reading.chords[root * QUALITIES + major] =>
+            {
+                minor
+            }
+            _ => major,
+        };
+        reading.set(root, triad, reading.inversion);
+    }
+
+    let bass = |slice: &SoundingSlice| slice.midi.first().map(|midi| midi.rem_euclid(12) as usize);
+    for index in 0..readings.len() {
+        let (root, quality) = (readings[index].root, readings[index].quality);
+        let fifth = (root + 7) % 12;
+        if (quality != major && quality != minor) || bass(&slices[index]) != Some(fifth) {
+            continue;
+        }
+        let mut others = 0;
+        let end = (index + 1 + SIX_FOUR_SLICES).min(readings.len());
+        for next in index + 1..end {
+            let later = &readings[next];
+            if later.root == root && later.quality == quality && bass(&slices[next]) == Some(fifth)
+            {
+                continue;
+            }
+            if later.root == fifth && (later.quality == major || later.quality == dominant) {
+                readings[index].set(fifth, major, 0);
+                break;
+            }
+            others += 1;
+            if others == SIX_FOUR_REACH {
+                break;
+            }
+        }
+    }
+
+    for index in 0..readings.len() {
+        if readings[index].quality != dominant {
+            continue;
+        }
+        let around = slices[index.saturating_sub(1)..(index + 2).min(slices.len())]
+            .iter()
+            .fold(0, |set, slice| set | sounding(slice));
+        let root = readings[index].root;
+        let third = (root + 4) % 12;
+        if holds(around, root) || !holds(around, third) || !holds(around, root + 10) {
+            continue;
+        }
+        let quality = if holds(around, root + 1) {
+            diminished_seventh
+        } else {
+            diminished
+        };
+        let inversion = match bass(&slices[index]).map(|pc| (pc + 12 - third) % 12) {
+            Some(0) => 0,
+            Some(3) => 1,
+            Some(6) => 2,
+            Some(9) => 3,
+            _ => readings[index].inversions[third],
+        };
+        readings[index].set(third, quality, inversion);
     }
 }
 
@@ -447,12 +592,15 @@ fn roman(
 /// notes to sound at once, and notes outside the chord are passed over.
 pub fn analyze_harmony(score: &Score) -> HarmonyAnalysis {
     let (slices, inputs) = harmony_inputs(score);
-    let readings: Vec<Reading> = inputs
+    let mut readings: Vec<Reading> = inputs
         .as_chunks::<INPUTS>()
         .0
         .iter()
         .map(|slice| read_slice(slice))
         .collect();
+    if CONVENTIONS {
+        apply_conventions(&slices, &mut readings);
+    }
     let mut segments: Vec<HarmonySegment> = Vec::new();
     // (root tpc, quality, inversion, tonic tpc, minor) per segment.
     let mut spelled: Vec<(i32, HarmonyQuality, u8, i32, bool)> = Vec::new();
@@ -618,6 +766,61 @@ mod tests {
         assert_eq!(roman((2, Q::GermanSixth, 1), (0, true), None), "Ger65");
         assert_eq!(tpc_name(-2), "Bb");
         assert_eq!(tpc_name(6), "F#");
+    }
+
+    /// A reading that prefers `root` and `quality` over everything else.
+    fn reading(root: usize, quality: HarmonyQuality) -> Reading {
+        let mut chords = [-20.0_f32; 12 * QUALITIES];
+        chords[root * QUALITIES + class_of(quality)] = -0.1;
+        Reading {
+            root,
+            quality: class_of(quality),
+            inversion: 0,
+            probability: 0.9,
+            keys: [0.0; 24],
+            chords,
+            inversions: [0; 12],
+        }
+    }
+
+    fn read_as(readings: &[Reading]) -> Vec<(usize, HarmonyQuality, usize)> {
+        readings
+            .iter()
+            .map(|r| (r.root, QUALITY_ORDER[r.quality], r.inversion))
+            .collect()
+    }
+
+    #[test]
+    fn conventions_rename_six_fours_bare_sevenths_and_rootless_dominants() {
+        use HarmonyQuality as Q;
+        use Step::{B, C, D, E, F, G};
+        let score = chords(
+            0,
+            &[
+                // C over G, then the dominant on G without its seventh.
+                [(G, 0, 2), (C, 0, 4), (E, 0, 4), (G, 0, 4)],
+                [(G, 0, 2), (B, 0, 3), (D, 0, 4), (G, 0, 4)],
+                [(C, 0, 3), (E, 0, 4), (G, 0, 4), (C, 0, 5)],
+            ],
+        );
+        let slices = crate::chordify::chordify(&score);
+        let mut readings = vec![
+            reading(0, Q::Major),
+            reading(7, Q::DominantSeventh),
+            reading(0, Q::Major),
+        ];
+        apply_conventions(&slices, &mut readings);
+        assert_eq!(
+            read_as(&readings),
+            [(7, Q::Major, 0), (7, Q::Major, 0), (0, Q::Major, 0)]
+        );
+
+        // B-D-F with no G near it is not G7 but the diminished chord on B.
+        let score = chords(0, &[[(D, 0, 3), (F, 0, 3), (B, 0, 3), (D, 0, 4)]]);
+        let slices = crate::chordify::chordify(&score);
+        let mut readings = vec![reading(7, Q::DominantSeventh)];
+        apply_conventions(&slices, &mut readings);
+        assert_eq!(read_as(&readings), [(11, Q::Diminished, 1)]);
     }
 
     #[test]
