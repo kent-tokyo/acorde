@@ -600,6 +600,7 @@ pub(super) fn mscz_duration_type(s: &str) -> Duration {
         "128th" | "256th" | "512th" | "1024th" => Duration::HundredTwentyEighth,
         "longa" => Duration::Longa,
         "breve" => Duration::Breve,
+        "long" => Duration::Longa,
         "measure" => Duration::Whole,
         _ => Duration::Quarter,
     }

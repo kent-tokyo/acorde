@@ -25,7 +25,10 @@ impl MscxReader {
             }
         }
 
-        if (self.marks.in_text_element || self.marks.in_rehearsal || self.signature.in_tempo_elem)
+        if (self.marks.in_text_element
+            || self.marks.in_rehearsal
+            || self.marks.in_lyrics_elem
+            || self.signature.in_tempo_elem)
             && matches!(
                 name.as_str(),
                 "b" | "i" | "u" | "s" | "sub" | "sup" | "font"
@@ -403,11 +406,14 @@ impl MscxReader {
                 } else {
                     0
                 };
-                let offset = self.measure.cur_voices[voice]
+                // A `<location>` before the clef steps back from the voice's end.
+                let offset = (self.measure.cur_voices[voice]
                     .iter()
                     .filter(|note| !note.is_grace)
                     .map(Note::beats)
-                    .sum::<f64>();
+                    .sum::<f64>()
+                    + self.measure.voice_backward_beats)
+                    .max(0.0);
                 self.measure.cur_clef_events.push((
                     voice,
                     offset,
