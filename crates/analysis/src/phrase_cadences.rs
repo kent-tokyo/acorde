@@ -26,6 +26,7 @@
 //! on a downbeat after which fewer than half as many slices begin within one
 //! measure as began in the measure before it.
 
+use crate::cadence_features::tonic_pitch_class;
 use crate::chordify::{SoundingSlice, chordify};
 use crate::{CadenceKind, estimate_local_keys_with_aarden_essen_profile};
 use acorde_core::{KeySignature, NoteAddr, Score};
@@ -93,16 +94,6 @@ fn slice_from(raw: SoundingSlice) -> Option<Slice> {
         top: pitch_class(top),
         sources: raw.sources,
     })
-}
-
-fn tonic_pitch_class(key: &KeySignature) -> u8 {
-    let major = (i32::from(key.fifths) * 7).rem_euclid(12);
-    let tonic = if key.mode == "minor" {
-        major + 9
-    } else {
-        major
-    };
-    (tonic % 12) as u8
 }
 
 fn mask(pcs: &[u8]) -> u16 {

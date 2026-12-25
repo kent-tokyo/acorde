@@ -1,5 +1,6 @@
 //! Bounded selection across explicit harmony, rhythm and melody techniques.
 
+use super::developed_form_proposals::jaccard;
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
@@ -163,15 +164,6 @@ struct ObservedAxes {
 
 fn ticks(beats: f64) -> u64 {
     (beats * 480.0).round().max(0.0) as u64
-}
-
-fn jaccard<T: Ord>(left: &BTreeSet<T>, right: &BTreeSet<T>) -> u16 {
-    let union = left.union(right).count();
-    if union == 0 {
-        return 0;
-    }
-    let common = left.intersection(right).count();
-    (((union - common) * 1000 + union / 2) / union) as u16
 }
 
 impl ObservedAxes {

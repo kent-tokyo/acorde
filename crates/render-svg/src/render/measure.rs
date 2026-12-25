@@ -1,3 +1,6 @@
+mod lead;
+mod mid_clefs;
+
 use super::*;
 
 /// Where and how to draw one measure of one staff, and what the drawing records.
@@ -84,110 +87,20 @@ pub(super) fn render_measure(args: MeasureArgs<'_>) -> Result<(), RenderError> {
         measure_idx,
         &score.settings.time_signature,
     );
-    // Only reserve the second column when the resulting content still fits inside this bar.
-    let enough_width =
-        width >= (2.0 + glyphs::NOTEHEAD_RX_U + 0.18 + 1.25 + 0.15 + MEASURE_PAD_U + 1.0) * space;
-    let grand_staff_lead = if allow_shared_alignment {
-        grand_staff_opening_lead(score, measure_idx, width, space, mandatory, courtesy)
-    } else {
-        None
-    };
-    // A staff-local lead must not desynchronize a grand staff or another part.
-    let single_staff = score
-        .parts
-        .iter()
-        .map(|part| part.staves.len())
-        .sum::<usize>()
-        == 1;
-    let opening_accidental_offsets = if allow_shared_alignment
-        && tablature.is_none()
-        && enough_width
-        && (single_staff || grand_staff_lead.is_some())
-    {
-        opening_voice_accidental_offsets(measure, part, staff, measure_idx, mandatory, courtesy)
-    } else {
-        [0.0; 4]
-    };
-    // Accidentals on the bar's first notes sit left of their heads: start the content far enough
-    // in that they clear the barline, clef or time signature before them.
-    let lead_u = grand_staff_lead.unwrap_or_else(|| {
-        opening_accidental_lead(
-            measure,
-            part,
-            staff,
-            measure_idx,
-            mandatory,
-            courtesy,
-            &opening_accidental_offsets,
-        )
-    });
-    // A clef change drawn at the bar's start also pushes its content along, as do the dots of
-    // a forward repeat.
-    let repeat_lead_u = if matches!(
-        measure.barline_left,
-        Barline::RepeatStart | Barline::RepeatBoth
-    ) {
-        0.8
-    } else {
-        0.0
-    };
-    // A rolled first chord's wavy line sits left of its accidentals.
-    let arpeggio_lead_u = if measure.voices.iter().any(|voice| {
-        voice
-            .iter()
-            .find(|note| !note.is_grace)
-            .is_some_and(|note| note.arpeggiate.is_some() && !note.is_rest)
-    }) {
-        0.8
-    } else {
-        0.0
-    };
-    // Reserve room for an incoming partial tie on every staff in this column,
-    // so simultaneous voices remain aligned across a grand staff.
-    let partial_tie_lead_u = if score
-        .parts
-        .iter()
-        .flat_map(|part| &part.staves)
-        .filter_map(|staff| staff.measures.get(measure_idx))
-        .flat_map(|bar| &bar.voices)
-        .filter_map(|voice| voice.iter().find(|note| !note.is_grace))
-        .any(|note| !note.is_rest && note.pitch_incoming_partial_ties.contains(&true))
-    {
-        1.5
-    } else {
-        0.0
-    };
-    // A first syllable is centred on its note: start the column far enough in that its left half
-    // clears the barline. Every staff takes the same lead to keep the column aligned.
-    let lyric_lead_u = score
-        .parts
-        .iter()
-        .flat_map(|part| &part.staves)
-        .filter_map(|staff| staff.measures.get(measure_idx))
-        .flat_map(|bar| &bar.voices)
-        .filter_map(|voice| voice.iter().find(|note| !note.is_grace))
-        .flat_map(|note| {
-            note.lyric
-                .iter()
-                .chain(note.additional_lyrics.iter().map(|entry| &entry.lyric))
-        })
-        .map(|lyric| lyric.text.chars().count() as f32 * LYRIC_CHAR_WIDTH_U / 2.0 + 0.3)
-        .fold(0.0_f32, f32::max);
-    let barline_lead_u = if follows_barline || repeat_lead_u > 0.0 {
-        glyphs::NOTEHEAD_RX_U + 0.9
-    } else {
-        MEASURE_PAD_U
-    };
-    let lead_u = lead_u.max(barline_lead_u).max(lyric_lead_u)
-        + clef_lead_u
-        + repeat_lead_u
-        + arpeggio_lead_u
-        + partial_tie_lead_u;
-    let columns = measured_print_active()
-        .then(|| measured_columns(score, measure_idx, total_beats, mandatory, courtesy));
-    let lead_u = columns.as_ref().map_or(lead_u, |plan| {
-        plan.lead_with_room(lyric_room_u) + clef_lead_u
-    });
+    let (lead_u, columns, opening_accidental_offsets) = lead::content_lead(
+        score,
+        measure,
+        (part, staff, measure_idx),
+        tablature.is_some(),
+        total_beats,
+        width,
+        space,
+        (clef_lead_u, lyric_room_u),
+        follows_barline,
+        mandatory,
+        courtesy,
+        allow_shared_alignment,
+    );
     let content_x0 = x + lead_u * space;
     let content_w = (width - (lead_u + MEASURE_PAD_U) * space).max(space);
     let clef_bottom = geometry::clef_bottom_line(clef)?;
@@ -220,35 +133,14 @@ pub(super) fn render_measure(args: MeasureArgs<'_>) -> Result<(), RenderError> {
         knots: &lyric_knots,
     };
     if measured_print_active() && total_beats > 0.0 {
-        let mut onsets = vec![0.0f64];
-        for other in &score.parts[part].staves {
-            let Some(other_measure) = other.measures.get(measure_idx) else {
-                continue;
-            };
-            for voice in &other_measure.voices {
-                let mut beat = 0.0;
-                for note in voice {
-                    if !note.is_grace && beat < total_beats {
-                        onsets.push(beat);
-                    }
-                    beat += note.beats();
-                }
-            }
-        }
-        onsets.sort_by(f64::total_cmp);
-        onsets.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
-        let grid = onsets
-            .into_iter()
-            .map(|beat| {
-                (
-                    beat,
-                    clef_gap_layout.x(content_x0, content_w, total_beats, beat),
-                )
-            })
-            .collect();
-        PART_BEAT_GRIDS.with(|grids| {
-            grids.borrow_mut().insert((part, measure_idx), grid);
-        });
+        lead::record_beat_grid(
+            score,
+            (part, measure_idx),
+            total_beats,
+            &clef_gap_layout,
+            content_x0,
+            content_w,
+        );
     }
 
     let active_voices = measure
@@ -338,72 +230,17 @@ pub(super) fn render_measure(args: MeasureArgs<'_>) -> Result<(), RenderError> {
                 beam_tip_points,
             )?;
         }
-        for (offset, change) in &mid_clefs {
-            // Right-align the small clef just clear of the first note drawn on this staff at
-            // or after the change (and its accidentals), whether its own or one another staff
-            // of the part writes across to it; without such a note, at the change's own position.
-            let mut host: Option<(f64, f32)> = None;
-            for (source, source_staff) in score.parts[part].staves.iter().enumerate() {
-                let Some(source_measure) = source_staff.measures.get(measure_idx) else {
-                    continue;
-                };
-                for (voice_idx, voice) in source_measure.voices.iter().enumerate() {
-                    let mut beat = 0.0;
-                    for (note_idx, note) in voice.iter().enumerate() {
-                        let onset = beat;
-                        beat += note.beats();
-                        let drawn_on = note
-                            .cross_staff
-                            .as_ref()
-                            .map_or(source, |cross| cross.target_staff);
-                        if onset < offset - 1e-9 || (source != staff && drawn_on != staff) {
-                            continue;
-                        }
-                        if source == staff && drawn_on != staff {
-                            continue;
-                        }
-                        let Some(point) =
-                            note_points.get(&(part, source, measure_idx, voice_idx, note_idx))
-                        else {
-                            break;
-                        };
-                        // A rolled chord's wavy line stands left of its accidentals;
-                        // the clef clears it too (Holmès, v90, set the clef over it).
-                        let arpeggio = if note.arpeggiate.is_some() && !note.is_rest {
-                            ARPEGGIO_CLEARANCE_U
-                        } else {
-                            0.0
-                        };
-                        let x = point.0
-                            - (glyphs::NOTEHEAD_RX_U
-                                + 0.25
-                                + accidental_footprint_u(note)
-                                + arpeggio)
-                                * space;
-                        if host
-                            .is_none_or(|(b, hx)| onset < b - 1e-9 || (onset < b + 1e-9 && x < hx))
-                        {
-                            host = Some((onset, x));
-                        }
-                        break;
-                    }
-                }
-            }
-            let right_x = host
-                .map(|(_, x)| x)
-                .unwrap_or_else(|| clef_gap_layout.x(content_x0, content_w, total_beats, *offset));
-            let mut glyph = String::new();
-            let width = write_clef(&mut glyph, change, 0.0, bottom_y, space)?;
-            let clef_x = right_x - width * MID_CLEF_SCALE;
-            let _ = write!(
-                body,
-                r#"<g class="acorde-clef-change acorde-mid-clef" transform="translate({x} {y}) scale({scale}) translate(0 {ny})">{glyph}</g>"#,
-                x = f(clef_x),
-                y = f(bottom_y),
-                scale = MID_CLEF_SCALE,
-                ny = f(-bottom_y)
-            );
-        }
+        mid_clefs::render_mid_clefs(
+            body,
+            score,
+            (part, staff, measure_idx),
+            &mid_clefs,
+            note_points,
+            &clef_gap_layout,
+            (content_x0, content_w, total_beats),
+            bottom_y,
+            space,
+        )?;
     }
 
     let cross_bands = cross_frames

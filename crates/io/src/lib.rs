@@ -344,6 +344,21 @@ pub(crate) fn blank_measure() -> acorde_core::Measure {
     measure
 }
 
+/// Whether a note can sit under a beam: a sounding note of an eighth or shorter.
+#[cfg(any(feature = "abc", feature = "mscz"))]
+pub(crate) fn note_is_beamable(note: &acorde_core::Note) -> bool {
+    use acorde_core::Duration;
+    !note.is_rest
+        && matches!(
+            note.duration,
+            Duration::Eighth
+                | Duration::Sixteenth
+                | Duration::ThirtySecond
+                | Duration::SixtyFourth
+                | Duration::HundredTwentyEighth
+        )
+}
+
 /// Place a note's imported lyrics by verse number: verse 1 becomes `Note.lyric` and higher verses
 /// `Note.additional_lyrics`. A missing, invalid, or repeated number takes the lowest unused verse,
 /// so no syllable overwrites another.

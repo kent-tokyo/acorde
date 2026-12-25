@@ -194,7 +194,7 @@ fn spell(root: &HarmonyPitchClass, steps: usize, semitones: i16) -> Option<Harmo
     })
 }
 
-fn name(pitch: &HarmonyPitchClass) -> String {
+pub(crate) fn name(pitch: &HarmonyPitchClass) -> String {
     let accidental = if pitch.alter < 0 { "b" } else { "#" };
     format!(
         "{}{}",

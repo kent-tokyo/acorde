@@ -3,6 +3,7 @@
 //! A candidate is an arrangement suggestion. The caller supplies any historical
 //! source attribution; this engine never infers it from a title or file name.
 
+use super::chord_plan::position_cmp;
 use serde::{Deserialize, Serialize};
 
 use super::arrange::{AccordionBassMode, GUIDED_RIGHT_HAND_RANGE, GuidedArrangeDiagnostic};
@@ -520,13 +521,6 @@ fn end_position(score: &Score) -> ChordPlanPosition {
         measure_index: score.parts[0].staves[0].measures.len(),
         offset: BeatFraction::ZERO,
     }
-}
-
-fn position_cmp(left: &ChordPlanPosition, right: &ChordPlanPosition) -> std::cmp::Ordering {
-    left.measure_index.cmp(&right.measure_index).then_with(|| {
-        (u128::from(left.offset.numerator) * u128::from(right.offset.denominator))
-            .cmp(&(u128::from(right.offset.numerator) * u128::from(left.offset.denominator)))
-    })
 }
 
 fn generate_plan(

@@ -199,7 +199,10 @@ fn diagnostic(
     }
 }
 
-fn position_cmp(left: &ChordPlanPosition, right: &ChordPlanPosition) -> std::cmp::Ordering {
+pub(crate) fn position_cmp(
+    left: &ChordPlanPosition,
+    right: &ChordPlanPosition,
+) -> std::cmp::Ordering {
     left.measure_index.cmp(&right.measure_index).then_with(|| {
         (u128::from(left.offset.numerator) * u128::from(right.offset.denominator))
             .cmp(&(u128::from(right.offset.numerator) * u128::from(left.offset.denominator)))
