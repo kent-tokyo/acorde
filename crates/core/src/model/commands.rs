@@ -26,6 +26,8 @@ use uuid::Uuid;
 
 mod range_commands;
 mod realize;
+#[cfg(all(test, feature = "unstable-arrangement"))]
+pub(in crate::model) use realize::split_beats;
 mod spanner_remap;
 mod structural_commands;
 mod unroll;

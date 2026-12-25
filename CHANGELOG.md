@@ -37,6 +37,11 @@
 
 ### Fixed
 
+- The browser player (`acorde-wasm/player`) no longer starts after `pause`, `stop` or
+  `dispose` was called while `play` was still waiting for the audio context, no longer keeps
+  an extra timer when `onposition` halts or seeks during playback, and no longer restarts
+  after `onposition` stops it in the middle of a `seek`.
+
 - MusicXML export no longer adds a key, time signature or clef that the source never wrote.
 - MusicXML, MSCX and MEI keep a cut-time sign on 4/2.
 - MSCX import reads tempo wording, transposed spellings, formatted and multi-line texts, drum

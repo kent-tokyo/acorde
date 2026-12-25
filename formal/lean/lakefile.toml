@@ -1,0 +1,9 @@
+name = "acorde_formal"
+defaultTargets = ["Acorde", "vectors"]
+
+[[lean_lib]]
+name = "Acorde"
+
+[[lean_exe]]
+name = "vectors"
+root = "Vectors"

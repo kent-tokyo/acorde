@@ -46,6 +46,9 @@ jobs:
         run: |
           python3 -B -m unittest discover -s scripts/tests -p 'test_check_release_consistency.py'
           python3 -B scripts/check_release_consistency.py
+      # Call order of the browser player, against a fake AudioContext.
+      - name: Test the npm player
+        run: node --test scripts/tests/test_player.mjs
       - name: Typecheck framework-neutral browser adapter
         run: npx --yes -p typescript@5.8.3 tsc --noEmit --target ES2022 --module ES2022 --moduleResolution bundler --strict --skipLibCheck examples/browser/acorde-adapter.ts
 

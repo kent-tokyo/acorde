@@ -127,7 +127,7 @@ pub(crate) fn realize_chord(chord: &ChordSymbol, octave: i8) -> Option<Vec<Pitch
 }
 
 /// Written values of a span given in sixteenths of a beat (sixty-fourth notes), longest first.
-fn split_beats(sixteenths: u32) -> Vec<(Duration, u8)> {
+pub(in crate::model) fn split_beats(sixteenths: u32) -> Vec<(Duration, u8)> {
     const VALUES: [(Duration, u8, u32); 13] = [
         (Duration::Whole, 1, 96),
         (Duration::Whole, 0, 64),

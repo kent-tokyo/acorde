@@ -27,6 +27,7 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 | Review an OMR proposal | [Proposal contract](omr-proposal-contract.md), [provider matrix](omr-license-matrix.md), [validation boundary](omr-validation.md) |
 | Inspect, analyze, or rewrite scores from an MCP client or language model | [CLI `mcp` command](../crates/cli/README.md) (note tokens, `set_voice_notes`, `batch`, `analyze_score`; local stdio; read-only unless `--allow-write`), [scorecard](scorecard.md) |
 | Evaluate music analysis against music21 | [Analysis roadmap](../ROADMAP.md#3-music-analysis-music21-1052), [source-positioned evaluation](analysis-evaluation.md), [external evidence](external-analysis-evidence.md) |
+| Check the TLA+ models and Lean proofs | [Formal verification](formal-verification.md) |
 
 ## Evidence and maintenance
 
