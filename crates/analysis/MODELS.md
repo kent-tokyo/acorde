@@ -1,6 +1,7 @@
 # Learned models and their licence
 
-The optional `learned-models` feature compiles two trained models into the crate:
+The optional `learned-models` feature compiles two models trained on non-commercial data into
+the crate:
 
 | File | Used by | In the crate since |
 |---|---|---|
@@ -19,3 +20,14 @@ them commercially without your own legal assessment or the data owners' permissi
 
 The files ship inside the published `acorde-analysis` source package. Without the feature
 they are not compiled into any build.
+
+## The default harmony model
+
+`src/harmony_model_free_v1.bin` is compiled in without any feature. No DCML data fitted its
+weights: it was trained on scores of [PDMX](https://zenodo.org/records/15571083) marked public
+domain or CC0 without a licence conflict (the dataset is CC BY 4.0: Long et al., "PDMX: A
+Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing"), on the CC0
+[OpenScore Lieder](https://zenodo.org/records/15450144) corpus and on generated progressions.
+The licence marks on PDMX scores are their uploaders' statements. DCML scores were used to
+choose among settings and to measure the result. `scripts/build_free_harmony_corpus.py` and
+`scripts/train_free_harmony_model.py` rebuild it.

@@ -366,15 +366,7 @@ impl Score {
     /// Chords, inversions, local keys and Roman numerals from the learned model.
     fn analyze_harmony<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let score = self.validated()?;
-        #[cfg(feature = "learned-models")]
-        return to_py(py, &acorde_analysis::analyze_harmony(score).segments);
-        #[cfg(not(feature = "learned-models"))]
-        {
-            let _ = (py, score);
-            Err(pyo3::exceptions::PyRuntimeError::new_err(
-                "this build has no learned models; rebuild with --features learned-models",
-            ))
-        }
+        to_py(py, &acorde_analysis::analyze_harmony(score).segments)
     }
 
     /// Authentic and half cadence arrivals from the learned DCML detector.

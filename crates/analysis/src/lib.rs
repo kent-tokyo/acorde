@@ -109,11 +109,9 @@ mod scale;
 pub use scale::{
     ConcreteScale, PitchComparison, ScaleDirection, ScaleError, ScaleKind, parse_pitch_name,
 };
-#[cfg(feature = "learned-models")]
 mod harmony;
 mod harmony_features;
 mod set_theory;
-#[cfg(feature = "learned-models")]
 pub use harmony::{HarmonyAnalysis, HarmonyQuality, HarmonySegment, analyze_harmony};
 /// Model inputs of every sounding slice, for the training script.
 #[doc(hidden)]

@@ -1,0 +1,312 @@
+{
+ "schema_version": 1,
+ "split": "holdout",
+ "acorde_sha256": "a41a8a044701762553b14bfeed6f3a11a074e110e29067277ecc18f3529b1be4",
+ "summary": {
+  "ABC": {
+   "pieces": 70,
+   "labels": 27984,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.731,
+      "root+type": 0.6508,
+      "key": 0.7863,
+      "all": 0.5381
+     },
+     "weighted": {
+      "root": 0.7473,
+      "root+type": 0.6698,
+      "key": 0.7869,
+      "all": 0.5531
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.5033,
+      "root+type": 0.4225,
+      "key": 0.7863,
+      "all": 0.3465
+     },
+     "weighted": {
+      "root": 0.5016,
+      "root+type": 0.4221,
+      "key": 0.7869,
+      "all": 0.3452
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.5929,
+      "root+type": 0.4058,
+      "key": 0.6978,
+      "all": 0.2973
+     },
+     "weighted": {
+      "root": 0.6082,
+      "root+type": 0.4194,
+      "key": 0.7001,
+      "all": 0.3088
+     }
+    }
+   }
+  },
+  "chopin_mazurkas": {
+   "pieces": 55,
+   "labels": 8988,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.7944,
+      "root+type": 0.7257,
+      "key": 0.8053,
+      "all": 0.5929
+     },
+     "weighted": {
+      "root": 0.7972,
+      "root+type": 0.7339,
+      "key": 0.8064,
+      "all": 0.5996
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.5053,
+      "root+type": 0.4021,
+      "key": 0.8053,
+      "all": 0.3307
+     },
+     "weighted": {
+      "root": 0.5006,
+      "root+type": 0.4007,
+      "key": 0.8064,
+      "all": 0.3301
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.6888,
+      "root+type": 0.4415,
+      "key": 0.6397,
+      "all": 0.2883
+     },
+     "weighted": {
+      "root": 0.6842,
+      "root+type": 0.4282,
+      "key": 0.6437,
+      "all": 0.2805
+     }
+    }
+   }
+  },
+  "dvorak_silhouettes": {
+   "pieces": 12,
+   "labels": 1524,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.7119,
+      "root+type": 0.6457,
+      "key": 0.6824,
+      "all": 0.4383
+     },
+     "weighted": {
+      "root": 0.7342,
+      "root+type": 0.6687,
+      "key": 0.7081,
+      "all": 0.4688
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.5886,
+      "root+type": 0.4738,
+      "key": 0.6831,
+      "all": 0.3169
+     },
+     "weighted": {
+      "root": 0.5924,
+      "root+type": 0.4674,
+      "key": 0.7087,
+      "all": 0.3227
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.7625,
+      "root+type": 0.4843,
+      "key": 0.6601,
+      "all": 0.3274
+     },
+     "weighted": {
+      "root": 0.7635,
+      "root+type": 0.4694,
+      "key": 0.6746,
+      "all": 0.3242
+     }
+    }
+   }
+  },
+  "handel_keyboard": {
+   "pieces": 6,
+   "labels": 350,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.7543,
+      "root+type": 0.68,
+      "key": 1.0,
+      "all": 0.68
+     },
+     "weighted": {
+      "root": 0.7846,
+      "root+type": 0.71,
+      "key": 1.0,
+      "all": 0.71
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.6143,
+      "root+type": 0.4971,
+      "key": 1.0,
+      "all": 0.4971
+     },
+     "weighted": {
+      "root": 0.6364,
+      "root+type": 0.5314,
+      "key": 1.0,
+      "all": 0.5314
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.8314,
+      "root+type": 0.6743,
+      "key": 0.9343,
+      "all": 0.6286
+     },
+     "weighted": {
+      "root": 0.8323,
+      "root+type": 0.6807,
+      "key": 0.9416,
+      "all": 0.6396
+     }
+    }
+   }
+  },
+  "tchaikovsky_seasons": {
+   "pieces": 12,
+   "labels": 2992,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.7096,
+      "root+type": 0.6511,
+      "key": 0.7537,
+      "all": 0.4936
+     },
+     "weighted": {
+      "root": 0.7191,
+      "root+type": 0.6592,
+      "key": 0.7682,
+      "all": 0.5109
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.5458,
+      "root+type": 0.4709,
+      "key": 0.7537,
+      "all": 0.3419
+     },
+     "weighted": {
+      "root": 0.5363,
+      "root+type": 0.4661,
+      "key": 0.7682,
+      "all": 0.3504
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.6755,
+      "root+type": 0.4926,
+      "key": 0.6554,
+      "all": 0.3195
+     },
+     "weighted": {
+      "root": 0.668,
+      "root+type": 0.4804,
+      "key": 0.6639,
+      "all": 0.3207
+     }
+    }
+   }
+  },
+  "ALL": {
+   "pieces": 155,
+   "labels": 41838,
+   "systems": {
+    "acorde": {
+     "share": {
+      "root": 0.7426,
+      "root+type": 0.667,
+      "key": 0.7861,
+      "all": 0.5442
+     },
+     "weighted": {
+      "root": 0.7559,
+      "root+type": 0.6831,
+      "key": 0.7882,
+      "all": 0.5582
+     }
+    },
+    "baseline": {
+     "share": {
+      "root": 0.5108,
+      "root+type": 0.4241,
+      "key": 0.7861,
+      "all": 0.3429
+     },
+     "weighted": {
+      "root": 0.5076,
+      "root+type": 0.4226,
+      "key": 0.7883,
+      "all": 0.3425
+     }
+    },
+    "music21": {
+     "share": {
+      "root": 0.6276,
+      "root+type": 0.4248,
+      "key": 0.6829,
+      "all": 0.3008
+     },
+     "weighted": {
+      "root": 0.6352,
+      "root+type": 0.4286,
+      "key": 0.6858,
+      "all": 0.3058
+     }
+    }
+   }
+  }
+ },
+ "errors": {
+  "ABC/n09op59-3_03": {
+   "acorde": "CalledProcessError",
+   "baseline": "CalledProcessError",
+   "music21": "CalledProcessError: Command '['/home/user/work/acorde-free', 'convert', '/tmp/tmpffzoz0wv/score.mscx', '/tmp/tmpyz2o7tjv/score.musicxml']' returned non-zero exit status 1."
+  },
+  "ABC/n11op95_03": {
+   "acorde": "CalledProcessError",
+   "baseline": "CalledProcessError",
+   "music21": "CalledProcessError: Command '['/home/user/work/acorde-free', 'convert', '/tmp/tmpihcra0kf/score.mscx', '/tmp/tmppz28onov/score.musicxml']' returned non-zero exit status 1."
+  },
+  "ABC/n13op130_04": {
+   "acorde": "CalledProcessError",
+   "baseline": "CalledProcessError",
+   "music21": "CalledProcessError: Command '['/home/user/work/acorde-free', 'convert', '/tmp/tmpufgzvjzl/score.mscx', '/tmp/tmp179e6oll/score.musicxml']' returned non-zero exit status 1."
+  }
+ }
+}
