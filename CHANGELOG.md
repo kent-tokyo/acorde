@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- MusicXML import now reads the tempo of a `<sound>` element that has child elements
+  (such as `<swing>`); it was ignored.
+
 - A MusicXML round trip no longer adds `<sound tempo="120"/>` to a score that has no
   tempo, and no longer moves a dynamic into the previous bar when another part has a longer
   bar.

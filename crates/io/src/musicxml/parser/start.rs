@@ -19,6 +19,9 @@ impl MusicXmlReader<'_> {
         self.current_text.clear();
 
         match tag.as_str() {
+            // `<sound>` with children (`<swing>`) means the same as a self-closing one.
+            "sound" if self.direction.in_direction => self.empty_sound(e)?,
+            "sound" if !self.note.in_note => self.bare_sound(e),
             "identification" => self.header.in_identification = true,
             "print" => apply_print_breaks(&mut self.score, self.part_index, e, self.tolerated),
             "creator" if self.header.in_identification => {
