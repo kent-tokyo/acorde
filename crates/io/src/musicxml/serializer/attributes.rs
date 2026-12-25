@@ -1,4 +1,5 @@
 use super::*;
+use acorde_core::ScoreSettings;
 
 /// The bar's `<attributes>` block and, in the first bar, the opening tempo.
 pub(super) fn push_attributes(
@@ -73,10 +74,17 @@ pub(super) fn push_attributes(
         xml.push_str("      </attributes>\n");
         // The opening tempo, once, in the first part: a marked tempo (any part's
         // first bar) as a metronome mark, otherwise the playback tempo as a bare
-        // `<sound>` that draws nothing. Later bars write only their own tempo changes
+        // `<sound>` that draws nothing. The default 120 is written only where the
+        // source wrote it, so a score without a tempo does not gain one. Later bars write only their own tempo changes
         // (an attributes block for a key, time or clef change is no tempo mark).
+        let has_own_tempo = score.settings.tempo_bpm != ScoreSettings::default().tempo_bpm
+            || measure
+                .tempo_changes
+                .iter()
+                .any(|change| change.position_beats.abs() <= 1e-9);
         if i == 0
             && pi == 0
+            && has_own_tempo
             && opening_mark.is_none_or(|(_, bpm, measure)| {
                 bpm.is_none()
                     && measure

@@ -429,3 +429,38 @@ fn issue_511_maxima_and_mid_measure_key_changes_are_reported() {
         1
     );
 }
+
+#[test]
+fn a_round_trip_adds_no_tempo_of_its_own() {
+    let body = |sound: &str| {
+        format!(
+            r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>{sound}<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>"#
+        )
+    };
+    let round_trip =
+        |sound: &str| serialize_musicxml(&parse_musicxml(&body(sound)).unwrap()).unwrap();
+    assert!(!round_trip("").contains("tempo="));
+    assert!(round_trip(r#"<sound tempo="120"/>"#).contains(r#"<sound tempo="120"/>"#));
+    assert!(round_trip(r#"<sound tempo="90"/>"#).contains(r#"<sound tempo="90"/>"#));
+}
+
+#[test]
+fn a_long_bar_in_one_part_does_not_move_another_parts_dynamic() {
+    // Part 2's first bar is longer than part 1's, so bar starts differ per part.
+    let note = r#"<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"#;
+    let attributes = r#"<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>"#;
+    let pp =
+        r#"<direction><direction-type><dynamics><pp/></dynamics></direction-type></direction>"#;
+    let long = note.repeat(3);
+    let xml = format!(
+        r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>A</part-name></score-part><score-part id="P2"><part-name>B</part-name></score-part></part-list><part id="P1"><measure number="1">{attributes}{note}{note}{note}{note}</measure><measure number="2">{pp}{note}{note}{note}{note}</measure></part><part id="P2"><measure number="1">{attributes}{long}</measure><measure number="2">{note}</measure></part></score-partwise>"#
+    );
+    let score = parse_musicxml(&xml).unwrap();
+    let measures = &score.parts[0].staves[0].measures;
+    assert!(
+        measures[0].voices[0]
+            .iter()
+            .all(|note| note.dynamic.is_none())
+    );
+    assert!(measures[1].voices[0][0].dynamic.is_some());
+}
