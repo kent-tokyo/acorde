@@ -6,6 +6,10 @@
   and outlined text formats each shared point once), SF2 WAV rendering and engraving the
   longest print pages are somewhat faster.
 
+- A MusicXML round trip no longer adds `<sound tempo="120"/>` to a score that has no
+  tempo, and no longer moves a dynamic into the previous bar when another part has a longer
+  bar.
+
 - Engraving print pages of long scores is a further 10 to 20% faster with byte-identical
   pages: the ink of a page is gathered once, slur sides are looked up in an index, and
   pagination no longer lays out the whole score to count its columns.
