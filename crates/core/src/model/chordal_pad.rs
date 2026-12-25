@@ -1,5 +1,8 @@
 //! Add a chordal accompaniment part without replacing existing score parts.
 
+mod emit;
+mod plan;
+
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -706,60 +709,10 @@ pub fn arrange_chordal_pad(score: &Score, mut options: ChordalPadOptions) -> Cho
     if !super::validate::validate(score).is_valid() {
         return reject(result, "invalid-source", None);
     }
-    let mut patterns = vec![options.pattern; count];
-    let mut previous_end = 0;
-    for section in &options.pattern_sections {
-        let start = section.start_measure;
-        let end = section.end_measure_exclusive;
-        if start >= end || end > count || start < previous_end {
-            return reject(result, "pattern-section", Some(start));
-        }
-        patterns[start..end].fill(section.pattern);
-        previous_end = end;
-    }
-    let mut groups_by_measure = (0..count)
-        .map(|measure| {
-            let meter = reference.meter_at(measure, &score.settings.time_signature);
-            default_meter_groups(meter.numerator, meter.denominator)
-        })
-        .collect::<Vec<_>>();
-    previous_end = 0;
-    for section in &options.meter_group_sections {
-        let start = section.start_measure;
-        let end = section.end_measure_exclusive;
-        if start >= end || end > count || start < previous_end || section.groups.is_empty() {
-            return reject(result, "meter-group-section", Some(start));
-        }
-        for (measure, destination) in groups_by_measure
-            .iter_mut()
-            .enumerate()
-            .take(end)
-            .skip(start)
-        {
-            let meter = reference.meter_at(measure, &score.settings.time_signature);
-            if section.groups.contains(&0)
-                || section
-                    .groups
-                    .iter()
-                    .map(|group| u16::from(*group))
-                    .sum::<u16>()
-                    != u16::from(meter.numerator)
-            {
-                return reject(result, "meter-group-section", Some(measure));
-            }
-            *destination = section.groups.clone();
-        }
-        previous_end = end;
-    }
-    let mut phrase_ends = vec![false; count];
-    let mut last_phrase = None;
-    for &measure in &options.phrase_end_measures {
-        if measure >= count || last_phrase == Some(measure) {
-            return reject(result, "phrase-ending", Some(measure));
-        }
-        phrase_ends[measure] = true;
-        last_phrase = Some(measure);
-    }
+    let sections = match plan::sections(score, reference, options, count) {
+        Ok(sections) => sections,
+        Err((code, measure)) => return reject(result, code, measure),
+    };
     if options.midi_program > 127
         || options.low_midi > options.center_midi
         || options.center_midi > options.high_midi
@@ -782,58 +735,15 @@ pub fn arrange_chordal_pad(score: &Score, mut options: ChordalPadOptions) -> Cho
     let Some(channel) = free_channel(score) else {
         return reject(result, "no-midi-channel", None);
     };
-    let mut bar_ticks = Vec::with_capacity(count);
-    let mut bar_starts = Vec::with_capacity(count + 1);
-    bar_starts.push(0u32);
-    let mut total_beats = 0.0;
-    for measure in 0..count {
-        let beats = score.playback_measure_beats(measure);
-        total_beats += beats;
-        let Some(ticks) = tick(beats) else {
-            return reject(result, "unsupported-rhythm", Some(measure));
+    let (bar_ticks, bar_starts) = match plan::bar_layout(score, count) {
+        Ok(layout) => layout,
+        Err((code, measure)) => return reject(result, code, measure),
+    };
+    let (group_starts, phrase_starts) =
+        match plan::accent_groups(score, reference, &sections, &bar_ticks) {
+            Ok(groups) => groups,
+            Err((code, measure)) => return reject(result, code, measure),
         };
-        if ticks == 0 || total_beats > 8192.0 {
-            return reject(result, "input-limit", Some(measure));
-        }
-        let Some(end) = bar_starts.last().and_then(|start| start.checked_add(ticks)) else {
-            return reject(result, "input-limit", Some(measure));
-        };
-        bar_starts.push(end);
-        bar_ticks.push(ticks);
-    }
-    let mut group_starts = Vec::with_capacity(count);
-    let mut phrase_starts = Vec::with_capacity(count);
-    for measure in 0..count {
-        let meter = reference.meter_at(measure, &score.settings.time_signature);
-        let Some(unit) = tick(4.0 / f64::from(meter.denominator)) else {
-            if patterns[measure] == ChordalPadPattern::MeterPulse || phrase_ends[measure] {
-                return reject(result, "unsupported-meter-group", Some(measure));
-            }
-            group_starts.push(vec![0, bar_ticks[measure]]);
-            phrase_starts.push(None);
-            continue;
-        };
-        let mut starts = vec![0u32];
-        for &group in &groups_by_measure[measure] {
-            let Some(end) = starts
-                .last()
-                .and_then(|start| start.checked_add(u32::from(group) * unit))
-            else {
-                return reject(result, "unsupported-meter-group", Some(measure));
-            };
-            starts.push(end);
-        }
-        if starts.last().is_none_or(|end| *end < bar_ticks[measure]) {
-            starts.push(bar_ticks[measure]);
-        }
-        let active = starts
-            .iter()
-            .copied()
-            .filter(|start| *start < bar_ticks[measure])
-            .collect::<Vec<_>>();
-        phrase_starts.push(phrase_ends[measure].then(|| active[active.len().saturating_sub(2)]));
-        group_starts.push(starts);
-    }
     let melody = if options.min_melody_gap_semitones.is_some() {
         match melody_spans(score, options.melody_part_index.unwrap_or(0), &bar_starts) {
             Ok(spans) => Some(spans),
@@ -842,68 +752,14 @@ pub fn arrange_chordal_pad(score: &Score, mut options: ChordalPadOptions) -> Cho
     } else {
         None
     };
-    let mut regions = vec![Vec::<(u32, Vec<u8>)>::new(); count];
-    let mut positions = Vec::with_capacity(options.chords.len());
-    for placed in &options.chords {
-        let measure = placed.measure_index;
-        let Some(&bar_length) = bar_ticks.get(measure) else {
-            return reject(result, "chord-position", Some(measure));
-        };
-        let Some(position) = tick(placed.offset_beats) else {
-            return reject(result, "chord-position", Some(measure));
-        };
-        if position >= bar_length
-            || positions
-                .last()
-                .is_some_and(|prior| *prior == bar_starts[measure] + position)
-        {
-            return reject(result, "chord-position", Some(measure));
-        }
-        positions.push(bar_starts[measure] + position);
-    }
-    let mut previous_voicing: Option<Vec<u8>> = None;
-    let mut resolved_voicings = Vec::with_capacity(options.chords.len());
-    let mut region_slots = Vec::with_capacity(options.chords.len());
-    for (index, placed) in options.chords.iter().enumerate() {
-        let measure = placed.measure_index;
-        let position = positions[index] - bar_starts[measure];
-        let start = f64::from(positions[index]) / TICKS_PER_BEAT;
-        let end = f64::from(
-            positions
-                .get(index + 1)
-                .copied()
-                .unwrap_or(bar_starts[count]),
-        ) / TICKS_PER_BEAT;
-        let ceiling = melody.as_ref().and_then(|spans| {
-            spans
-                .iter()
-                .filter(|(from, to, _)| *from < end - 1e-9 && *to > start + 1e-9)
-                .map(|(_, _, pitch)| {
-                    *pitch - i16::from(options.min_melody_gap_semitones.unwrap_or(0))
-                })
-                .min()
-        });
-        let Some(pitches) =
-            pitches_for(&placed.chord, options, previous_voicing.as_deref(), ceiling)
-        else {
-            return reject(result, "unsupported-chord-or-range", Some(measure));
-        };
-        previous_voicing = Some(pitches.clone());
-        resolved_voicings.push(ChordalPadResolvedVoicing {
-            measure_index: measure,
-            offset_beats: placed.offset_beats,
-            chord_midi: pitches.clone(),
-            melody_ceiling_midi: ceiling,
-        });
-        region_slots.push((measure, regions[measure].len()));
-        regions[measure].push((position, pitches));
-    }
-    if regions[0]
-        .first()
-        .is_none_or(|(position, _)| *position != 0)
-    {
-        return reject(result, "missing-initial-chord", Some(0));
-    }
+    let plan::Voicings {
+        mut regions,
+        resolved: mut resolved_voicings,
+        slots: region_slots,
+    } = match plan::voice_chords(options, melody.as_deref(), &bar_ticks, &bar_starts) {
+        Ok(voicings) => voicings,
+        Err((code, measure)) => return reject(result, code, measure),
+    };
     let playback_steps = playback_chord_steps(score, &resolved_voicings);
     let search_limit_reached = if options.voicing == ChordalPadVoicing::GlobalSmooth {
         let reached = optimize_global(&mut resolved_voicings, options, &playback_steps);
@@ -914,153 +770,26 @@ pub fn arrange_chordal_pad(score: &Score, mut options: ChordalPadOptions) -> Cho
     } else {
         false
     };
-    let mut staff = Staff::new(if options.center_midi < 60 {
-        Clef::Bass
-    } else {
-        Clef::Treble
-    });
-    let mut current = None;
     let added_part = score.parts.len();
-    let mut generated_events = 0usize;
-    for measure in 0..count {
-        let pattern = patterns[measure];
-        let Some(source_bar) = reference.measures.get(measure) else {
-            return reject(result, "unsupported-source", Some(measure));
-        };
-        let mut local = regions[measure].clone();
-        if local.first().is_none_or(|(position, _)| *position != 0) {
-            let Some(held) = current.clone() else {
-                return reject(result, "missing-initial-chord", Some(measure));
-            };
-            local.insert(0, (0, held));
-        }
-        let mut voice = Vec::new();
-        for (index, (position, pitches)) in local.iter().enumerate() {
-            let end = local
-                .get(index + 1)
-                .map_or(bar_ticks[measure], |(next, _)| *next);
-            let mut cursor = *position;
-            let mut step = 0usize;
-            while cursor < end {
-                let phrase = phrase_starts[measure].is_some_and(|start| cursor >= start);
-                let effective = if phrase {
-                    ChordalPadPattern::Held
-                } else {
-                    pattern
-                };
-                let boundary = phrase_starts[measure]
-                    .filter(|start| cursor < *start)
-                    .map_or(end, |start| end.min(start));
-                let remaining = boundary - cursor;
-                let (span, meter_sound, meter_accent) =
-                    if effective == ChordalPadPattern::MeterPulse {
-                        let starts = &group_starts[measure];
-                        let group = starts.partition_point(|start| *start <= cursor) - 1;
-                        let group_start = starts[group];
-                        let group_end = starts[group + 1].min(bar_ticks[measure]);
-                        let middle = group_start + (group_end - group_start) / 2;
-                        let (sound, limit) = if cursor < middle {
-                            (true, middle)
-                        } else if cursor == *position || cursor == group_start {
-                            (true, group_end)
-                        } else {
-                            (false, group_end)
-                        };
-                        let accent = sound
-                            && cursor == group_start
-                            && (group == 0
-                                || groups_by_measure[measure].len()
-                                    < usize::from(
-                                        reference
-                                            .meter_at(measure, &score.settings.time_signature)
-                                            .numerator,
-                                    ));
-                        (remaining.min(limit - cursor), sound, accent)
-                    } else {
-                        let span = match effective {
-                            ChordalPadPattern::Held => remaining,
-                            ChordalPadPattern::QuarterPulse => remaining.min(32),
-                            ChordalPadPattern::OffbeatPulse | ChordalPadPattern::ArpeggioUpDown => {
-                                remaining.min(16)
-                            }
-                            ChordalPadPattern::MeterPulse => remaining,
-                        };
-                        (span, false, false)
-                    };
-                let before = voice.len();
-                let emitted = match effective {
-                    ChordalPadPattern::Held | ChordalPadPattern::QuarterPulse => {
-                        emit_span(pitches, span, &mut voice)
-                    }
-                    ChordalPadPattern::OffbeatPulse | ChordalPadPattern::ArpeggioUpDown => {
-                        if effective == ChordalPadPattern::OffbeatPulse {
-                            if step.is_multiple_of(2) && (step > 0 || remaining > 16) {
-                                emit_rest(span, &mut voice)
-                            } else {
-                                emit_span(pitches, span, &mut voice)
-                            }
-                        } else {
-                            let Some(&pitch) = pitches.get(arpeggio_index(step, pitches.len()))
-                            else {
-                                return reject(result, "unsupported-chord-or-range", Some(measure));
-                            };
-                            emit_span(&[pitch], span, &mut voice)
-                        }
-                    }
-                    ChordalPadPattern::MeterPulse => {
-                        if meter_sound {
-                            emit_span(pitches, span, &mut voice)
-                        } else {
-                            emit_rest(span, &mut voice)
-                        }
-                    }
-                };
-                if !emitted {
-                    return reject(result, "unsupported-rhythm", Some(measure));
-                }
-                if (meter_accent || phrase_starts[measure] == Some(cursor))
-                    && let Some(note) = voice.get_mut(before)
-                    && !note.is_rest
-                {
-                    note.articulations.push(Articulation::Accent);
-                }
-                if generated_events.saturating_add(voice.len()) > MAX_GENERATED_NOTES {
-                    return reject(result, "generated-note-limit", Some(measure));
-                }
-                cursor += span;
-                step += 1;
-            }
-            current = Some(pitches.clone());
-        }
-        for (note, event) in voice.iter().enumerate() {
-            if !event.is_rest {
-                result.generated_notes.push(NoteAddr {
-                    part: added_part,
-                    staff: 0,
-                    measure,
-                    voice: 0,
-                    note,
-                });
-            }
-        }
-        generated_events += voice.len();
-        let meter = reference.meter_at(measure, &score.settings.time_signature);
-        let mut bar = Measure::empty(meter.numerator, meter.denominator);
-        bar.number = source_bar.number;
-        bar.time_sig = source_bar.time_sig.clone();
-        bar.time_sig_hidden = source_bar.time_sig_hidden;
-        bar.time_symbol = source_bar.time_symbol;
-        bar.key_sig = source_bar.key_sig.clone();
-        bar.barline_left = source_bar.barline_left.clone();
-        bar.barline_right = source_bar.barline_right.clone();
-        bar.volta = source_bar.volta.clone();
-        let beats = f64::from(bar_ticks[measure]) / TICKS_PER_BEAT;
-        if (beats - meter.total_beats()).abs() > 1e-9 {
-            bar.actual_length = MeasureLength::from_beats(beats);
-        }
-        bar.voices[0] = voice;
-        staff.measures.push(bar);
-    }
+    let staff = match emit::chord_staff(
+        score,
+        reference,
+        options,
+        &sections,
+        &regions,
+        &bar_ticks,
+        &group_starts,
+        &phrase_starts,
+        &mut result.generated_notes,
+    ) {
+        Ok(staff) => staff,
+        Err((code, measure)) => return reject(result, code, measure),
+    };
+    let plan::Sections {
+        patterns,
+        groups_by_measure,
+        phrase_ends,
+    } = sections;
     let mut part = Part::new(program_name(options.midi_program), "Chords");
     part.midi_channel = channel;
     part.midi_program = options.midi_program;
