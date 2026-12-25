@@ -377,6 +377,10 @@ impl MusicXmlReader<'_> {
                         m.time_display = self.attrs.current_time_display.clone();
                         m.time_sig_hidden = self.attrs.current_time_hidden;
                     }
+                    if first {
+                        self.attrs.first_bar_key |= self.attrs.key_written;
+                        self.attrs.first_bar_time |= self.attrs.time_written;
+                    }
                     if first || self.attrs.key_written {
                         m.key_sig = Some(self.attrs.current_key.clone());
                     }

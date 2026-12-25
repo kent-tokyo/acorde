@@ -124,6 +124,9 @@ impl MusicXmlReader<'_> {
                 f64::from(self.cursor.measure_cursor_ticks)
                     / f64::from(self.cursor.current_divisions.max(1))
             };
+            if measure_index == 0 && offset == 0.0 {
+                self.attrs.first_bar_clefs.push(staff_index);
+            }
             if staff_index == 0 && offset == 0.0 {
                 self.attrs.current_clef = clef;
                 self.attrs.current_clef_display = display;
