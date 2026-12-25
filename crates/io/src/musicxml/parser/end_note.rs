@@ -1,3 +1,5 @@
+mod placement;
+
 use super::*;
 
 impl MusicXmlReader<'_> {
@@ -107,52 +109,13 @@ impl MusicXmlReader<'_> {
                 .measures
                 .last_mut()
             {
-                // A slot that only holds hidden notes and rests moved out of
-                // another voice (overlapping rests, hidden chord members) is
-                // given up when a fifth numbered voice needs it: the model has
-                // four voices per staff, and these draw nothing.
-                if !self
-                    .cursor
-                    .source_voice_slots
-                    .contains_key(&(target_staff_index, self.note.note_voice))
-                    && (0..m.voices.len()).all(|slot| {
-                        self.cursor
-                            .source_voice_slots
-                            .iter()
-                            .any(|(&(staff, _), &mapped)| {
-                                staff == target_staff_index && mapped == slot
-                            })
-                    })
-                {
-                    let reclaimable = self
-                        .cursor
-                        .source_voice_slots
-                        .iter()
-                        .filter(|&(&(staff, number), &slot)| {
-                            staff == target_staff_index
-                                && number >= OVERLAP_VOICE_BASE
-                                && m.voices[slot].iter().all(|note| note.hidden)
-                        })
-                        .map(|(&key, &slot)| (key, slot))
-                        .min_by_key(|&(_, slot)| slot);
-                    if let Some((key, slot)) = reclaimable {
-                        self.cursor.source_voice_slots.remove(&key);
-                        m.voices[slot].clear();
-                        m.source_voice_numbers[slot] = None;
-                        self.cursor
-                            .voice_cursor_ticks
-                            .remove(&(target_staff_index, slot));
-                        let mut diagnostic = crate::Diagnostic::warning(
-                            "musicxml.dropped-hidden-voice",
-                            "hidden notes or rests moved out of their voice were dropped to make room for a further numbered voice (four voices per staff)",
-                        );
-                        diagnostic.source_location = Some(format!(
-                            "/score-partwise/measure[{n}]/note",
-                            n = self.cursor.current_measure_number
-                        ));
-                        self.tolerated.push(diagnostic);
-                    }
-                }
+                placement::reclaim_hidden_slot(
+                    m,
+                    &mut self.cursor,
+                    &self.note,
+                    self.tolerated,
+                    target_staff_index,
+                );
                 let mut voice_index = musicxml_voice_slot(
                     m,
                     &mut self.cursor.source_voice_slots,
@@ -160,44 +123,16 @@ impl MusicXmlReader<'_> {
                     target_staff_index,
                     self.note.note_voice,
                 )?;
-                // Some MuseScore exports place a full-measure rest after notes
-                // in the same numbered voice, then back up over that rest and
-                // continue the notes. Keep both timelines in separate model
-                // voices instead of rejecting or dropping the rest.
-                let detached_measure_rest = self.note.note_is_measure_rest
-                    && !self.note.note_chord
-                    && !m.voices[voice_index].is_empty();
-                if detached_measure_rest {
-                    let slot = (0..m.voices.len()).find(|slot| {
-                        m.voices[*slot].is_empty()
-                            && !self.cursor.source_voice_slots.iter().any(
-                                |(&(staff, _), &mapped)| {
-                                    staff == target_staff_index && mapped == *slot
-                                },
-                            )
-                    });
-                    let slot = slot.ok_or_else(|| {
-                        Error::Xml(format!(
-                            "MusicXML overlaid measure rest needs another voice in measure {}",
-                            self.cursor.current_measure_number
-                        ))
-                    })?;
-                    let synthetic_number = 1_000_000 - slot as u32;
-                    m.source_voice_numbers[slot] = Some(synthetic_number);
-                    self.cursor
-                        .source_voice_slots
-                        .insert((target_staff_index, synthetic_number), slot);
-                    voice_index = slot;
-                    let mut diagnostic = crate::Diagnostic::warning(
-                        "musicxml.recovered-overlaid-measure-rest",
-                        "a measure rest overlapping notes of its numbered voice was moved to a separate voice",
-                    );
-                    diagnostic.source_location = Some(format!(
-                        "/score-partwise/measure[{n}]/note",
-                        n = self.cursor.current_measure_number
-                    ));
-                    self.tolerated.push(diagnostic);
-                }
+                let detached = placement::detach_measure_rest(
+                    m,
+                    &mut self.cursor,
+                    &self.note,
+                    self.tolerated,
+                    target_staff_index,
+                    voice_index,
+                )?;
+                let detached_measure_rest = detached.is_some();
+                voice_index = detached.unwrap_or(voice_index);
                 if !self.note.note_is_grace
                     && !self.note.note_chord
                     && !self.harmony.pending_figured_groups.is_empty()
@@ -211,10 +146,6 @@ impl MusicXmlReader<'_> {
                         voice_index,
                     );
                 }
-                // A <chord/> member on another staff than its chord head
-                // becomes its own note at the chord's onset on that staff.
-                let mut split_chord_member = false;
-                let mut hidden_chord_member = false;
                 // Cue notes take time in MusicXML (their <duration> moves the
                 // cursor, and a later <backup> counts it) even though the model
                 // gives them none; see the voice cursor below.
@@ -227,123 +158,27 @@ impl MusicXmlReader<'_> {
                         .note_duration_ticks
                         .ok_or_else(|| Error::Xml("MusicXML note is missing duration".into()))?
                 };
-                let note_start = if self.note.note_chord {
-                    let (staff, voice, start) = self
-                        .cursor
-                        .last_note_start
-                        .ok_or_else(|| Error::Xml("MusicXML chord has no preceding note".into()))?;
-                    let head_visible = m.voices[voice]
-                        .last()
-                        .is_some_and(|head| !head.hidden && !head.is_rest);
-                    if staff == target_staff_index
-                        && self.note.note_hidden
-                        && head_visible
-                        && !self.note.note_is_grace
-                        && spare_voice_slot(
-                            m,
-                            &self.cursor.source_voice_slots,
-                            &self.cursor.voice_cursor_ticks,
-                            target_staff_index,
-                            voice,
-                            start,
-                        )
-                        .is_some()
-                    {
-                        // The model hides whole chords. A hidden member of a
-                        // visible chord sounds from a hidden note in a spare
-                        // voice instead of being drawn with its chord.
-                        let mut diagnostic = crate::Diagnostic::warning(
-                            "musicxml.hidden-chord-member",
-                            "a hidden <chord/> member of a visible chord is imported as a hidden note in a separate voice",
-                        );
-                        diagnostic.source_location = Some(format!(
-                            "/score-partwise/measure[{n}]/note",
-                            n = self.cursor.current_measure_number
-                        ));
-                        self.tolerated.push(diagnostic);
-                        voice_index = voice;
-                        split_chord_member = true;
-                        hidden_chord_member = true;
-                    } else if staff == target_staff_index
-                        && !self.note.note_hidden
-                        && m.voices[voice]
-                            .last()
-                            .is_some_and(|head| head.hidden && !head.is_rest)
-                        && !self.note.note_is_grace
-                        && spare_voice_slot(
-                            m,
-                            &self.cursor.source_voice_slots,
-                            &self.cursor.voice_cursor_ticks,
-                            target_staff_index,
-                            voice,
-                            start,
-                        )
-                        .is_some()
-                    {
-                        // The reverse case: a visible member of a chord whose
-                        // first note is hidden is drawn from a spare voice,
-                        // so hiding the chord does not hide it too. Later
-                        // members of the chord join it there.
-                        let mut diagnostic = crate::Diagnostic::warning(
-                            "musicxml.visible-chord-member",
-                            "a visible <chord/> member of a chord whose first note is hidden is imported as a visible note in a separate voice",
-                        );
-                        diagnostic.source_location = Some(format!(
-                            "/score-partwise/measure[{n}]/note",
-                            n = self.cursor.current_measure_number
-                        ));
-                        self.tolerated.push(diagnostic);
-                        voice_index = voice;
-                        split_chord_member = true;
-                    } else if staff == target_staff_index
-                        && !self.note.note_is_grace
-                        && m.voices[voice]
-                            .last()
-                            .is_some_and(|head| head.is_cue != self.note.note_is_cue)
-                        && spare_voice_slot(
-                            m,
-                            &self.cursor.source_voice_slots,
-                            &self.cursor.voice_cursor_ticks,
-                            target_staff_index,
-                            voice,
-                            start,
-                        )
-                        .is_some()
-                    {
-                        // The model's cue size belongs to a whole chord. A cue
-                        // member of a full-size chord (or the reverse) is drawn
-                        // from a spare voice at the chord's onset instead.
-                        let mut diagnostic = crate::Diagnostic::warning(
-                            "musicxml.cue-chord-member",
-                            "a <chord/> member whose cue size differs from its chord is imported as a separate note in another voice",
-                        );
-                        diagnostic.source_location = Some(format!(
-                            "/score-partwise/measure[{n}]/note",
-                            n = self.cursor.current_measure_number
-                        ));
-                        self.tolerated.push(diagnostic);
-                        voice_index = voice;
-                        split_chord_member = true;
-                    } else if staff == target_staff_index && voice != voice_index {
-                        // Some exporters number a chord member's <voice>
-                        // differently; it still belongs to its chord.
-                        voice_index = voice;
-                    } else if staff != target_staff_index {
-                        let mut diagnostic = crate::Diagnostic::warning(
-                            "musicxml.chord-staff-mismatch",
-                            "a <chord/> member sits on another staff than its chord (cross-staff chord); it is imported as a separate note at the same onset on its own staff",
-                        );
-                        diagnostic.source_location = Some(format!(
-                            "/score-partwise/measure[{n}]/note",
-                            n = self.cursor.current_measure_number
-                        ));
-                        self.tolerated.push(diagnostic);
-                        split_chord_member = true;
-                    }
-                    start
+                let member = if self.note.note_chord {
+                    placement::place_chord_member(
+                        m,
+                        &self.cursor,
+                        &self.note,
+                        self.tolerated,
+                        target_staff_index,
+                        &mut voice_index,
+                    )?
                 } else {
-                    self.cursor.measure_cursor_ticks
+                    placement::ChordMember {
+                        start: self.cursor.measure_cursor_ticks,
+                        split: false,
+                        hidden: false,
+                    }
                 };
+                let placement::ChordMember {
+                    start: note_start,
+                    split: split_chord_member,
+                    hidden: hidden_chord_member,
+                } = member;
                 // From here on a split member is placed like a chord head,
                 // except that it leaves the measure cursor where it is.
                 let note_chord = self.note.note_chord && !split_chord_member;
@@ -371,86 +206,27 @@ impl MusicXmlReader<'_> {
                 // round-tripped files) keeps its written time in a spare voice
                 // instead of failing the import.
                 if !note_chord && !detached_measure_rest {
-                    let cursor = *self
-                        .cursor
-                        .voice_cursor_ticks
-                        .get(&(target_staff_index, voice_index))
-                        .unwrap_or(&0);
-                    let overlap = cursor.saturating_sub(note_start);
-                    let rounded = self.cursor.current_divisions >= 1000
-                        && overlap <= self.cursor.current_divisions / 1000;
-                    if overlap > 0 && !rounded {
-                        let spare = spare_voice_slot(
-                            m,
-                            &self.cursor.source_voice_slots,
-                            &self.cursor.voice_cursor_ticks,
-                            target_staff_index,
-                            voice_index,
-                            note_start,
-                        );
-                        if let Some(slot) = spare {
-                            let synthetic_number = OVERLAP_VOICE_BASE + slot as u32;
-                            // The moved note still belongs to its written voice;
-                            // only its slot is separate (the synthetic number
-                            // keys the slot while this measure is read).
-                            m.source_voice_numbers[slot] =
-                                m.source_voice_numbers[voice_index].or(Some(synthetic_number));
-                            self.cursor
-                                .source_voice_slots
-                                .insert((target_staff_index, synthetic_number), slot);
-                            voice_index = slot;
-                            if !hidden_chord_member {
-                                let mut diagnostic = crate::Diagnostic::warning(
-                                    "musicxml.recovered-overlapping-voice",
-                                    "a note starting before the end of the previous note in its numbered voice was moved to a separate voice at its written time",
-                                );
-                                diagnostic.source_location = Some(format!(
-                                    "/score-partwise/measure[{n}]/note",
-                                    n = self.cursor.current_measure_number
-                                ));
-                                self.tolerated.push(diagnostic);
-                            }
-                        }
-                    }
+                    placement::move_overlapping_note(
+                        m,
+                        &mut self.cursor,
+                        self.tolerated,
+                        target_staff_index,
+                        &mut voice_index,
+                        note_start,
+                        hidden_chord_member,
+                    );
                 }
                 let voice = &mut m.voices[voice_index];
                 let mut model_note_start = if detached_measure_rest { 0 } else { note_start };
                 if !note_chord {
-                    let voice_cursor = *self
-                        .cursor
-                        .voice_cursor_ticks
-                        .get(&(target_staff_index, voice_index))
-                        .unwrap_or(&0);
-                    if voice_cursor > model_note_start {
-                        let overlap = voice_cursor - model_note_start;
-                        let rounded = self.cursor.current_divisions >= 1000
-                            && overlap <= self.cursor.current_divisions / 1000;
-                        if rounded {
-                            model_note_start = voice_cursor;
-                            let mut diagnostic = crate::Diagnostic::warning(
-                                "musicxml.rounded-voice-cursor",
-                                "a sub-millibeat overlap from exported divisions was aligned with the preceding note",
-                            );
-                            diagnostic.source_location = Some(format!(
-                                "/score-partwise/measure[{n}]/note",
-                                n = self.cursor.current_measure_number
-                            ));
-                            self.tolerated.push(diagnostic);
-                        } else {
-                            return Err(Error::Xml(format!(
-                                "MusicXML voice cursor moves backward in measure {} voice {} ({} > {}, divisions {})",
-                                self.cursor.current_measure_number,
-                                self.note.note_voice,
-                                voice_cursor,
-                                model_note_start,
-                                self.cursor.current_divisions,
-                            )));
-                        }
-                    }
-                    append_gap_rests(
+                    model_note_start = placement::advance_voice_to(
                         voice,
-                        model_note_start - voice_cursor,
-                        self.cursor.current_divisions,
+                        &self.cursor,
+                        &self.note,
+                        self.tolerated,
+                        target_staff_index,
+                        voice_index,
+                        model_note_start,
                     )?;
                 }
                 // `<type>` is optional: without it the value comes from the
