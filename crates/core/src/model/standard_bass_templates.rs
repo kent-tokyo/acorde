@@ -307,7 +307,9 @@ pub(super) fn meter_template(
         if let Some(time) = &source_measure.time_sig {
             meter = (time.numerator, time.denominator);
         }
-        let ticks = (score.playback_measure_beats(index) * GRID).round() as u32;
+        // A bar whose length is off the 64th-note grid (rounded durations in an imported
+        // file) is filled to the last 64th that fits.
+        let ticks = (score.playback_measure_beats(index) * GRID).round() as u32 / 4 * 4;
         let own_bass = (pattern == "bass-line").then(|| {
             line_slots(
                 meter,
