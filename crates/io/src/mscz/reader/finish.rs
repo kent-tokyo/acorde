@@ -42,6 +42,7 @@ impl MscxReader {
             score.settings.tempo_bpm = *bpm;
         }
         resolve_cross_voice_slurs(&mut score, &staff_ids, self.spanner.cross_voice_slurs);
+        resolve_text_lines(&mut score, &staff_ids, self.spanner.text_lines);
         if self.create_multi_measure_rests {
             mark_multi_measure_rests(&mut score);
         }

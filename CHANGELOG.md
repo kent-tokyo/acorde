@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Accordion solo in one call: `acorde accordion-solo <input> <output>` (also
+  `arrange_accordion_solo` in Rust and WASM) needs no request file. It picks the melody,
+  the accompaniment pattern for the level (`easy`, `standard`, `full`) and, for a small
+  instrument, a playable key. A bar whose length is off the 64th-note grid no longer stops
+  an accordion accompaniment.
+
 - Accordion solo: rests inside a melody bar are filled from other parts, a line moving
   under a held note becomes a second right-hand voice, and the new `bass-line` pattern
   follows the source's own bass.
@@ -28,6 +34,9 @@
 - MusicXML, MSCX and MEI keep a cut-time sign on 4/2.
 - MSCX import reads tempo wording, transposed spellings, formatted and multi-line texts, drum
   notes, TAB clefs, rehearsal marks inside a bar and several dynamics at one place.
+- MSCX import keeps chord names and slurs on rests, MuseScore's chord shorthands, dashed text
+  lines, formatted lyrics, longas, clefs placed by a location, parenthesised tempo marks and a
+  jump beside a segno or coda. A longa is written as `long`, as MuseScore spells it.
 - MEI keeps a percussion clef's line, inverted fermatas and endings without a closing jog, and
   no longer writes an expression text twice.
 - MusicXML import keeps a key and time signature only where one is written; an `<attributes>`

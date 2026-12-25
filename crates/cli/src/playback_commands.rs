@@ -339,6 +339,49 @@ pub(super) fn cmd_accordion_edition(
     write_score(&edition, output)
 }
 
+pub(super) fn cmd_accordion_solo(
+    input: &Path,
+    output: &Path,
+    level: &str,
+    bass: u16,
+) -> Result<(), String> {
+    let score = parse_score(input)?;
+    let level = serde_json::from_value(level.into())
+        .map_err(|_| format!("unknown level '{level}': use easy, standard or full"))?;
+    let options = acorde_core::AccordionSoloOptions {
+        level,
+        bass_buttons: bass,
+        ..Default::default()
+    };
+    let result = acorde_core::arrange_accordion_solo(&score, &options);
+    let Some(edition) = result.edition.score else {
+        return Err(result
+            .edition
+            .diagnostics
+            .iter()
+            .map(|d| format!("{}: {}", d.code, d.message))
+            .collect::<Vec<_>>()
+            .join("; "));
+    };
+    write_score(&edition, output)?;
+    eprintln!(
+        "melody: part {}, staff {}; pattern: {}",
+        result.melody.part + 1,
+        result.melody.staff + 1,
+        result.pattern
+    );
+    if result.transposed_semitones != 0 {
+        eprintln!(
+            "warning: transposed by {} semitones to fit the {bass}-bass instrument",
+            result.transposed_semitones
+        );
+    }
+    if result.inversions_dropped {
+        eprintln!("warning: inversions are played over their roots");
+    }
+    Ok(())
+}
+
 pub(super) fn cmd_extract(input: &Path, output: &Path, part_index: usize) -> Result<(), String> {
     let score = parse_score(input)?;
     let extracted = score.extract_part(part_index).ok_or_else(|| {

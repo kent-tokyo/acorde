@@ -15,6 +15,8 @@ mod accordion_right_hand;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_sections;
 #[cfg(feature = "unstable-arrangement")]
+pub mod accordion_solo;
+#[cfg(feature = "unstable-arrangement")]
 pub mod accordion_stradella;
 #[cfg(feature = "unstable-arrangement")]
 pub mod accordion_voicing;

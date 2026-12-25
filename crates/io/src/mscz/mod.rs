@@ -33,13 +33,24 @@ struct CrossVoiceSlur {
 }
 
 /// Voice-level MuseScore line spanners mapped onto note-level start/end flags.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 enum MscxLineKind {
     HairPin,
     Pedal,
     Slur,
     Ottava,
     Trill,
+    TextLine,
+}
+
+/// A MuseScore text line as read: where it starts and ends, and how it is drawn.
+struct MscxTextLine {
+    staff_id: usize,
+    voice: usize,
+    start: (usize, usize),
+    end: Option<(usize, usize)>,
+    dashed: bool,
+    hooked: bool,
 }
 
 /// Map a MuseScore `<BarLine><subtype>` to a canonical right barline. `normal` and unknown

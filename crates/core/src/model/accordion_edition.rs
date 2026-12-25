@@ -447,7 +447,10 @@ fn playable_transpositions(
             melody: None,
             ..options.clone()
         };
-        if arrange(&shifted, &trial, false).score.is_some() {
+        if arrange(&shifted, &trial, false, Tweaks::default())
+            .score
+            .is_some()
+        {
             found.push(semitones);
             if found.len() == 3 {
                 break;
@@ -463,13 +466,23 @@ pub fn arrange_accordion_edition(
     score: &Score,
     options: &AccordionEditionOptions,
 ) -> AccordionEditionResult {
-    arrange(score, options, true)
+    arrange(score, options, true, Tweaks::default())
 }
 
-fn arrange(
+/// What `arrange_accordion_solo` changes about an edition.
+#[derive(Debug, Clone, Copy, Default)]
+pub(super) struct Tweaks {
+    /// Write no second right-hand voice.
+    pub(super) no_moving_voice: bool,
+    /// Play every chord over its root, without inversions.
+    pub(super) no_inversions: bool,
+}
+
+pub(super) fn arrange(
     score: &Score,
     options: &AccordionEditionOptions,
     suggest_transpositions: bool,
+    tweaks: Tweaks,
 ) -> AccordionEditionResult {
     let instrument = match stradella_profile(options.bass_buttons) {
         Ok(instrument) => instrument,
@@ -541,7 +554,7 @@ fn arrange(
     if reduced && harmony > 0 {
         let mut melody = line.clone();
         let (lowest, highest) = range.map_or((48, 96), |r| (r.lowest, r.highest));
-        if several_staves {
+        if several_staves && !tweaks.no_moving_voice {
             let from = options.melody.unwrap_or_default();
             add_moving_voice(&mut melody, score, from.part, from.staff, (lowest, highest));
         }
@@ -567,7 +580,13 @@ fn arrange(
             });
         }
     }
-    let bass_line = (reduced && options.pattern == "bass-line").then(|| bass_attacks(score));
+    if tweaks.no_inversions {
+        for placed in &mut selection.chords {
+            placed.chord.bass = None;
+        }
+    }
+    let bass_line = (reduced && !tweaks.no_inversions && options.pattern == "bass-line")
+        .then(|| bass_attacks(score));
     let accompaniment = arrange_profiled_from(
         line,
         &ProfiledAccompanimentOptions {
