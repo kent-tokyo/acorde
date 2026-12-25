@@ -1,5 +1,6 @@
 //! Collision-lane allocation for score spans.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 
 use acorde_core::{Duration, Score};
@@ -11,6 +12,120 @@ use acorde_layout::{
 use crate::SVG_ANNOTATION_COLLISION_GAP_PX;
 use crate::collision::CollisionOwner;
 use crate::render::{NotePoints, NoteTipMap};
+
+type SlurEnds = ([usize; 5], [usize; 5]);
+
+/// The typed slurs of a layout and the slur spans of the same pairs of notes, so
+/// that asking for one slur's side does not search every slur of the score.
+struct SlurSides {
+    layout: (usize, usize, usize, usize),
+    /// Per pair of notes, in source order: each typed slur's authored side.
+    typed: HashMap<SlurEnds, Vec<Option<bool>>>,
+    /// Per pair with a typed slur, the indices of its slur spans, ascending.
+    spans: HashMap<SlurEnds, Vec<usize>>,
+}
+
+fn slur_ends(start: &NoteAddr, end: &NoteAddr) -> SlurEnds {
+    let key = |a: &NoteAddr| [a.part, a.staff, a.measure, a.voice, a.note];
+    (key(start), key(end))
+}
+
+fn layout_identity(layout: &LayoutResult) -> (usize, usize, usize, usize) {
+    (
+        layout.spans.as_ptr() as usize,
+        layout.spans.len(),
+        layout.typed_spanners.as_ptr() as usize,
+        layout.typed_spanners.len(),
+    )
+}
+
+impl SlurSides {
+    fn new(layout: &LayoutResult) -> Self {
+        let mut typed: HashMap<SlurEnds, Vec<Option<bool>>> = HashMap::new();
+        for slur in layout
+            .typed_spanners
+            .iter()
+            .filter(|span| span.kind == acorde_core::NotationSpannerKind::Slur)
+        {
+            typed
+                .entry(slur_ends(&slur.start, &slur.end))
+                .or_default()
+                .push(match slur.placement.as_deref() {
+                    Some("above") => Some(true),
+                    Some("below") => Some(false),
+                    _ => None,
+                });
+        }
+        let mut spans: HashMap<SlurEnds, Vec<usize>> = HashMap::new();
+        for (index, span) in layout.spans.iter().enumerate() {
+            if let SpanMark::Slur { start, end } = span {
+                let ends = slur_ends(start, end);
+                if typed.contains_key(&ends) {
+                    spans.entry(ends).or_default().push(index);
+                }
+            }
+        }
+        Self {
+            layout: layout_identity(layout),
+            typed,
+            spans,
+        }
+    }
+
+    /// Different numbered slurs may share both endpoints but have opposite sides.
+    /// `resolve_spans` appends typed slurs in their source order, so the slur span at
+    /// `span_index` belongs to the typed slur of the same occurrence.
+    fn side(&self, start: &NoteAddr, end: &NoteAddr, span_index: usize) -> Option<bool> {
+        let ends = slur_ends(start, end);
+        let typed = self.typed.get(&ends)?;
+        let occurrence = self
+            .spans
+            .get(&ends)
+            .map_or(0, |spans| spans.partition_point(|&i| i < span_index));
+        typed.get(occurrence).copied().flatten()
+    }
+}
+
+thread_local! {
+    static SLUR_SIDES: RefCell<Option<SlurSides>> = const { RefCell::new(None) };
+}
+
+/// Keeps the slur index of `layout` until dropped. Borrowing the layout for the
+/// guard's lifetime keeps its buffers alive, so no other layout can take their address.
+pub(crate) struct SlurSidesScope<'layout> {
+    previous: Option<SlurSides>,
+    _layout: std::marker::PhantomData<&'layout LayoutResult>,
+}
+
+impl<'layout> SlurSidesScope<'layout> {
+    pub(crate) fn new(layout: &'layout LayoutResult) -> Self {
+        Self {
+            previous: SLUR_SIDES.with(|sides| sides.replace(Some(SlurSides::new(layout)))),
+            _layout: std::marker::PhantomData,
+        }
+    }
+}
+
+impl Drop for SlurSidesScope<'_> {
+    fn drop(&mut self) {
+        SLUR_SIDES.with(|sides| sides.replace(self.previous.take()));
+    }
+}
+
+/// The side a typed slur was written on, when it states one.
+fn authored_slur_side(
+    layout: &LayoutResult,
+    start: &NoteAddr,
+    end: &NoteAddr,
+    span_index: usize,
+) -> Option<bool> {
+    SLUR_SIDES.with(|sides| match &*sides.borrow() {
+        Some(sides) if sides.layout == layout_identity(layout) => {
+            sides.side(start, end, span_index)
+        }
+        _ => SlurSides::new(layout).side(start, end, span_index),
+    })
+}
 
 /// Conventional single-voice slurs sit opposite stems. For a lower voice,
 /// keep the slur below the staff to distinguish it from the upper voice;
@@ -26,37 +141,8 @@ pub(crate) fn slur_above(
     up2: bool,
     span_index: usize,
 ) -> bool {
-    // Different numbered slurs may share both endpoints but have opposite sides.
-    // resolve_spans appends typed slurs in their source order; retain that occurrence.
-    let mut typed = layout
-        .typed_spanners
-        .iter()
-        .filter(|span| {
-            span.kind == acorde_core::NotationSpannerKind::Slur
-                && span.start == *start
-                && span.end == *end
-        })
-        .peekable();
-    // Without a typed slur between these notes, there is no occurrence to count.
-    let occurrence = typed.peek().is_some().then(|| {
-        layout
-            .spans
-            .iter()
-            .take(span_index)
-            .filter(
-                |span| matches!(span, SpanMark::Slur { start: a, end: b } if a == start && b == end),
-            )
-            .count()
-    });
-    if let Some(placement) = occurrence
-        .and_then(|occurrence| typed.nth(occurrence))
-        .and_then(|span| span.placement.as_deref())
-    {
-        match placement {
-            "above" => return true,
-            "below" => return false,
-            _ => {}
-        }
+    if let Some(above) = authored_slur_side(layout, start, end, span_index) {
+        return above;
     }
     // A slur climbing from a note drawn on a lower staff to one drawn on a
     // higher staff, such as a bass note joined to the top of a rising

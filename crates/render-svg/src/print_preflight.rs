@@ -567,7 +567,19 @@ pub(crate) fn resolve(
         };
         place::fermata_ink(doc, &rows, &mut marks);
         place::tuplet_digits(doc, svg, &rows, geometry, &mut acc, &mut marks)?;
-        place::hairpins(doc, svg, &rows, geometry, &mut acc, &mut marks)?;
+        let page_rows: Vec<usize> = layout.pages.get(page_index).map_or_else(Vec::new, |page| {
+            page.systems.iter().map(|s| s.system_index).collect()
+        });
+        let mut page_ink = place::PageRowInk::new(&acc, &page_rows, old.len());
+        place::hairpins(
+            doc,
+            svg,
+            &rows,
+            geometry,
+            &mut acc,
+            &mut marks,
+            &mut page_ink,
+        )?;
         // Dashed lines continuing words ("cresc. - - -"), by the written part and staff
         // of their start note, their side and their drawn extent on one system.
         marks.dash_lines = doc
@@ -592,7 +604,15 @@ pub(crate) fn resolve(
                 ))
             })
             .collect();
-        place::page_text(doc, svg, &rows, geometry, &mut acc, &mut marks)?;
+        place::page_text(
+            doc,
+            svg,
+            &rows,
+            geometry,
+            &mut acc,
+            &mut marks,
+            &mut page_ink,
+        )?;
         place::dashed_continuations(doc, &rows, &mut acc, &mut marks)?;
         place::reserve_placed_ink(&rows, &mut acc, &mut marks);
         page_replacements.push(marks.replacements);

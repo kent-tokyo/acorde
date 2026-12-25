@@ -105,7 +105,7 @@ fn collect_source_voice_addresses(score: &Score) -> Vec<SourceVoiceAddress> {
 
 // ── vis_slots ─────────────────────────────────────────────────────────────────
 
-fn build_vis_slots(score: &Score) -> Vec<usize> {
+pub(crate) fn build_vis_slots(score: &Score) -> Vec<usize> {
     let measure_count = score
         .parts
         .first()
