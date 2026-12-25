@@ -48,6 +48,10 @@ export class AcordePlayer {
     this._queuedUntil = 0;
     this._position = 0;
     this._playing = false;
+    /** Counts pause, stop and dispose, which cancel a start that is still pending. */
+    this._cancels = 0;
+    /** Counts halts, so a running tick can tell a callback replaced its playback. */
+    this._halts = 0;
     this._rate = 1;
     this._range = null;
     this._loop = false;
@@ -175,8 +179,9 @@ export class AcordePlayer {
 
   async play() {
     if (this._playing) return;
+    const cancels = this._cancels;
     if (this.context.state === "suspended") await this.context.resume();
-    if (this._playing) return;
+    if (this._playing || cancels !== this._cancels) return;
     this._start(this.countIn);
   }
 
@@ -191,8 +196,9 @@ export class AcordePlayer {
     if (countIn) start = this._clickCountIn(start);
     this._startContextTime = start;
     this._queuedUntil = start;
-    this._tick();
+    // The interval comes first: the first tick calls onposition, which may halt.
     this._timer = setInterval(() => this._tick(), TICK_MS);
+    this._tick();
   }
 
   /** Schedule one measure of clicks and return the time the score starts. */
@@ -216,12 +222,14 @@ export class AcordePlayer {
   }
 
   pause() {
+    this._cancels += 1;
     if (!this._playing) return;
     this._position = this.currentTime;
     this._halt();
   }
 
   stop() {
+    this._cancels += 1;
     this._halt();
     this._position = this._range ? this._range.start : 0;
     this._emit(this._position);
@@ -232,8 +240,10 @@ export class AcordePlayer {
     const wasPlaying = this._playing;
     this._halt();
     this._position = Math.max(0, Math.min(seconds, this.duration));
+    const cancels = this._cancels;
     this._emit(this._position);
-    if (wasPlaying) this.play();
+    // onposition may have paused, stopped or disposed the player.
+    if (wasPlaying && cancels === this._cancels) this.play();
   }
 
   /** Note addresses (`part:staff:measure:voice:note`) sounding at `seconds`. */
@@ -242,6 +252,7 @@ export class AcordePlayer {
   }
 
   dispose() {
+    this._cancels += 1;
     this._halt();
     this.output.disconnect();
     this.synth.free();
@@ -249,6 +260,7 @@ export class AcordePlayer {
 
   _halt() {
     this._playing = false;
+    this._halts += 1;
     clearInterval(this._timer);
     this._timer = null;
     for (const source of this._sources) {
@@ -298,7 +310,9 @@ export class AcordePlayer {
     }
     while (this._blocks.length > 1 && this._blocks[1].time <= now) this._blocks.shift();
     const position = this.currentTime;
+    const halts = this._halts;
     this._emit(position);
+    if (halts !== this._halts) return;
     const last = this._range ? this._range.end : this.duration;
     if (!this._loop && now >= this._queuedUntil && this.synth.position_secs() >= last - 0.001) {
       this._halt();

@@ -150,5 +150,7 @@ pub mod standard_bass_transposition;
 pub mod structural_plan;
 pub mod validate;
 
+#[cfg(all(test, feature = "unstable-arrangement"))]
+mod formal_tests;
 #[cfg(feature = "unstable-arrangement")]
 pub mod legacy_accompaniment;

@@ -1,0 +1,72 @@
+name: Formal verification
+
+# Runs only when the specifications or the code they model change, so it adds
+# nothing to other pull requests.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/formal.yml"
+      - "formal/**"
+      - "npm/player.js"
+      - "crates/cli/src/mcp.rs"
+      - "crates/core/src/model/commands.rs"
+      - "crates/core/src/model/commands/stack.rs"
+      - "crates/core/src/model/commands/realize.rs"
+      - "crates/core/src/model/chord_plan.rs"
+      - "crates/core/src/model/chordal_pad.rs"
+      - "crates/core/src/model/duration.rs"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/formal.yml"
+      - "formal/**"
+      - "npm/player.js"
+      - "crates/cli/src/mcp.rs"
+      - "crates/core/src/model/commands.rs"
+      - "crates/core/src/model/commands/stack.rs"
+      - "crates/core/src/model/commands/realize.rs"
+      - "crates/core/src/model/chord_plan.rs"
+      - "crates/core/src/model/chordal_pad.rs"
+      - "crates/core/src/model/duration.rs"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  TLA2TOOLS_URL: https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+  TLA2TOOLS_SHA256: 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
+  LEAN_VERSION: "4.37.1"
+  LEAN_SHA256: 989267d989e6fa830df3106dc5fccddc97abf63e3ad9e19e697f47df62e5094c
+
+jobs:
+  formal:
+    name: TLA+ model check and Lean proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache the Lean toolchain
+        id: lean
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/lean
+          key: lean-${{ env.LEAN_SHA256 }}
+      - name: Install Lean
+        if: steps.lean.outputs.cache-hit != 'true'
+        run: |
+          curl -sSfL -o lean.zip "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.zip"
+          echo "$LEAN_SHA256  lean.zip" | sha256sum -c
+          mkdir -p ~/lean && unzip -q lean.zip -d ~/lean && rm lean.zip
+      - name: Fetch TLC
+        run: |
+          curl -sSfL -o tla2tools.jar "$TLA2TOOLS_URL"
+          echo "$TLA2TOOLS_SHA256  tla2tools.jar" | sha256sum -c
+      - name: Check specifications and proofs
+        run: |
+          export PATH="$HOME/lean/lean-$LEAN_VERSION-linux/bin:$PATH"
+          TLA2TOOLS_JAR="$PWD/tla2tools.jar" formal/check.sh
