@@ -1,0 +1,335 @@
+use super::*;
+
+impl<'a> BarAnnotations<'a> {
+    pub(super) fn push_dynamic_and_chord(
+        &self,
+        collected: &mut Collected<'a>,
+        placed: &PlacedNote<'a>,
+    ) {
+        let &BarAnnotations {
+            part,
+            staff,
+            measure_idx,
+            space,
+            chord_size_u,
+            has_lyrics,
+            ..
+        } = self;
+        let &PlacedNote {
+            note,
+            voice_idx,
+            note_idx,
+            x,
+            band,
+            lower_voice,
+            top: note_top,
+            bottom: note_bottom,
+            ..
+        } = placed;
+        for (class, text, above, priority) in [
+            (
+                "acorde-dynamic",
+                note.dynamic
+                    .as_ref()
+                    .map(|value| value.to_musicxml_str().to_owned()),
+                note.dynamic_above.unwrap_or(has_lyrics && !lower_voice),
+                1,
+            ),
+            (
+                "acorde-chord-symbol",
+                note.chord_symbol.as_ref().map(|value| value.display_text()),
+                true,
+                2,
+            ),
+        ] {
+            let Some(text) = text else {
+                continue;
+            };
+            let y = match (class, above) {
+                ("acorde-dynamic", true) => (band.top_y - 2.0 * space).min(note_top - space),
+                ("acorde-dynamic", false) => {
+                    (band.bottom_y + 2.6 * space).max(note_bottom + 1.5 * space)
+                }
+                _ => (band.top_y - 2.8 * space).min(note_top - 1.5 * space),
+            };
+            collected.annotations.push(SemanticAnnotation::Text {
+                class,
+                text: text.clone(),
+                x,
+                italic: true,
+            });
+            let size = if class == "acorde-chord-symbol" {
+                chord_size_u
+            } else {
+                crate::render::annotation_font_size_u()
+            };
+            let width = crate::render::annotation_text_width_u(&text) * space + 0.6 * space;
+            let (left, top, width, height) = (class == "acorde-dynamic")
+                .then(|| crate::glyphs::dynamic_extents(&text))
+                .flatten()
+                .map(|(l, t, w, h)| (l * space, t * space, w * space, h * space))
+                .unwrap_or((-width / 2.0, -size * space, width, 1.25 * size * space));
+            collected.owner.push(
+                {
+                    let mut value = GlyphPlacement::default();
+                    value.resource_key =
+                        format!("{class}:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}");
+                    value.metrics = {
+                        let mut value = GlyphMetrics::default();
+                        value.advance_mm = 0.0;
+                        value.left_mm = left;
+                        value.top_mm = top;
+                        value.width_mm = width;
+                        value.height_mm = height;
+                        value
+                    };
+                    value.x_mm = x;
+                    value.y_mm = y;
+                    // In print a lyric line keeps one baseline: a dynamic
+                    // authored below a sung staff yields to the syllables.
+                    value.priority = if self.dynamic_yields_to_lyrics(class, above) {
+                        0
+                    } else {
+                        priority
+                    };
+                    value
+                },
+                GlyphCollisionClass::Annotation,
+                if above {
+                    GlyphCollisionDirection::Up
+                } else {
+                    GlyphCollisionDirection::Down
+                },
+            );
+        }
+    }
+
+    pub(super) fn push_articulations(
+        &self,
+        body: &mut String,
+        collected: &mut Collected<'a>,
+        placed: &PlacedNote<'a>,
+    ) {
+        let &BarAnnotations {
+            part,
+            staff,
+            measure_idx,
+            space,
+            note_points,
+            stem_tips,
+            ..
+        } = self;
+        let &PlacedNote {
+            note,
+            voice,
+            voice_idx,
+            note_idx,
+            x,
+            anchor_y,
+            stem_up,
+            band,
+            lower_voice,
+            top: note_top,
+            bottom: note_bottom,
+            ..
+        } = placed;
+        for (articulation_idx, articulation) in note.visible_articulations().enumerate() {
+            if matches!(articulation, Articulation::Tremolo(_)) {
+                // Tremolo strokes cross the stem; they are not stacked with the rest.
+                crate::render::write_stem_tremolo(body, note, x, anchor_y, stem_up, space);
+                continue;
+            }
+            let stack = articulation_idx as f32 * 0.9 * space;
+            // A breath mark is a comma over the staff after the note, where the
+            // breath is taken, not a mark over the notehead.
+            let breath = matches!(articulation, Articulation::BreathMark);
+            let note_x = x;
+            let x = if breath { x + 1.3 * space } else { x };
+            let (above, y) = if breath {
+                (true, (band.top_y - 1.0 * space).min(note_top - space))
+            } else if articulation_at_notehead(articulation) {
+                // Opposite the stem, just past the notehead.
+                if stem_up {
+                    (false, anchor_y + 1.1 * space + stack)
+                } else {
+                    (true, anchor_y - 1.1 * space - stack)
+                }
+            } else if lower_voice {
+                (
+                    false,
+                    (band.bottom_y + 1.4 * space).max(note_bottom + space) + stack,
+                )
+            } else {
+                (
+                    true,
+                    (band.top_y - 1.4 * space).min(note_top - space) - stack,
+                )
+            };
+            // A mark over a tuplet goes over its number too: a fermata on the
+            // middle note of a beamed triplet was drawn through the "3".
+            let y = if above
+                && !articulation_at_notehead(articulation)
+                && crate::render::measured_print_active()
+            {
+                tuplet_number_top_over(
+                    voice,
+                    part,
+                    staff,
+                    measure_idx,
+                    voice_idx,
+                    note_idx,
+                    note_x,
+                    note_points,
+                    stem_tips,
+                    band.top_y,
+                    space,
+                )
+                .map_or(y, |top| y.min(top - 0.8 * space - stack))
+            } else {
+                y
+            };
+            let stem_up = !above;
+            collected
+                .annotations
+                .push(SemanticAnnotation::Articulation {
+                    articulation,
+                    x,
+                    direction: if above { -1.0 } else { 1.0 },
+                });
+            collected.owner.push(
+                        {
+                            let mut value = GlyphPlacement::default();
+                            value.resource_key = format!(
+                                "articulation:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}:{articulation_idx}"
+                            );
+                            value.metrics = {
+                                let mut value = GlyphMetrics::default();
+                                value.advance_mm = 0.0;
+                                value.left_mm = -0.48 * space;
+                                value.top_mm = -0.48 * space;
+                                value.width_mm = 0.96 * space;
+                                value.height_mm = 0.96 * space;
+                                value
+                            };
+                            value.x_mm = x;
+                            value.y_mm = y;
+                            // In print a mark at the notehead keeps its place over the
+                            // note: a chord symbol or dynamic above moves clear of it, so
+                            // text never comes between a staccato and its note.
+                            value.priority = if articulation_at_notehead(articulation)
+                                && crate::render::measured_print_active()
+                            {
+                                NOTEHEAD_ARTICULATION_PRIORITY
+                            } else {
+                                1
+                            };
+                            value
+                        },
+                        GlyphCollisionClass::Annotation,
+                        if !stem_up {
+                            GlyphCollisionDirection::Up
+                        } else {
+                            GlyphCollisionDirection::Down
+                        },
+                    );
+        }
+    }
+
+    pub(super) fn push_timed_dynamics(&self, collected: &mut Collected<'a>, band: StaffBand) {
+        let &BarAnnotations {
+            measure,
+            part,
+            staff,
+            measure_idx,
+            note_points,
+            space,
+            has_lyrics,
+            end_anchor,
+            ..
+        } = self;
+        for (index, direction) in measure.timed_dynamics.iter().enumerate() {
+            let Some(x) = crate::render::measure_text_beat_x(
+                measure,
+                part,
+                staff,
+                measure_idx,
+                direction.position_beats,
+                note_points,
+                Some(end_anchor),
+            ) else {
+                continue;
+            };
+            let above = direction.above.unwrap_or(has_lyrics);
+            let text = if direction.components.is_empty() {
+                direction.dynamic.to_musicxml_str().to_owned()
+            } else {
+                direction
+                    .components
+                    .iter()
+                    .map(|component| match component {
+                        acorde_core::DynamicDirectionComponent::Dynamic(dynamic) => {
+                            dynamic.to_musicxml_str().to_owned()
+                        }
+                        acorde_core::DynamicDirectionComponent::Text(text) => text.clone(),
+                        _ => String::new(),
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" ")
+                    // A dynamic direction is one line: authored line breaks and
+                    // indentation inside its words read as spaces.
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            };
+            let y = if above {
+                band.top_y - 2.0 * space
+            } else {
+                band.bottom_y + 2.6 * space
+            };
+            let width = crate::render::annotation_text_width_u(&text) * space + 0.6 * space;
+            // A combined direction reads from its first mark at the written beat.
+            // Simple dynamic glyphs remain centered on that beat.
+            let x = if direction.components.is_empty() {
+                x
+            } else {
+                x + width / 2.0
+            };
+            collected.annotations.push(SemanticAnnotation::Text {
+                class: "acorde-dynamic",
+                text,
+                x,
+                italic: true,
+            });
+            collected.owner.push(
+                {
+                    let mut value = GlyphPlacement::default();
+                    value.resource_key =
+                        format!("timed-dynamic:{part}:{staff}:{measure_idx}:{index}");
+                    value.metrics = {
+                        let mut value = GlyphMetrics::default();
+                        value.advance_mm = 0.0;
+                        value.left_mm = -width / 2.0;
+                        value.top_mm = -crate::render::annotation_font_size_u() * space;
+                        value.width_mm = width;
+                        value.height_mm = 1.25 * crate::render::annotation_font_size_u() * space;
+                        value
+                    };
+                    value.x_mm = x;
+                    value.y_mm = y;
+                    value.priority = if self.dynamic_yields_to_lyrics("acorde-dynamic", above) {
+                        0
+                    } else {
+                        1
+                    };
+                    value
+                },
+                GlyphCollisionClass::Annotation,
+                if above {
+                    GlyphCollisionDirection::Up
+                } else {
+                    GlyphCollisionDirection::Down
+                },
+            );
+        }
+    }
+}
