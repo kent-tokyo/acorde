@@ -187,6 +187,7 @@ impl MscxReader {
             }
             .filter(|position: &f64| *position > 1e-9);
             value.texts = std::mem::take(&mut self.measure.cur_texts);
+            value.timed_dynamics = std::mem::take(&mut self.measure.cur_timed_dynamics);
             value.figured_bass = std::mem::take(&mut self.measure.cur_figured_bass);
             value.channel_switches = std::mem::take(&mut self.measure.cur_channel_switches);
             value.system_break = self.measure.cur_system_break;

@@ -925,6 +925,23 @@ impl MscxReader {
 
             // Feature K: Dynamic
             "subtype" if self.marks.in_dynamic_elem => {
+                // Only one dynamic fits on a note; an earlier one at the same place
+                // stays as a direction of its own.
+                if let Some(earlier) = self.marks.pending_dynamic.take() {
+                    let position_beats = self.measure.cur_voices[self.chord.chord_voice.min(3)]
+                        .iter()
+                        .filter(|note| !note.is_grace)
+                        .map(Note::beats)
+                        .sum::<f64>();
+                    self.measure
+                        .cur_timed_dynamics
+                        .push(acorde_core::TimedDynamicDirection {
+                            position_beats,
+                            dynamic: earlier,
+                            above: None,
+                            components: Vec::new(),
+                        });
+                }
                 self.marks.pending_dynamic = parse_dynamic_str(t);
             }
             "Dynamic" if self.marks.in_dynamic_elem => {

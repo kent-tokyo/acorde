@@ -68,6 +68,7 @@ impl MscxReader {
         self.measure.cur_navigation = None;
         self.measure.cur_volta = None;
         self.measure.cur_texts.clear();
+        self.measure.cur_timed_dynamics.clear();
         self.measure.cur_figured_bass.clear();
         self.measure.measure_voice_index = 0;
         self.measure.in_measure_voice_wrapper = false;

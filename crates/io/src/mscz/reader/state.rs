@@ -296,6 +296,7 @@ pub(super) struct MeasureState {
     pub(super) cur_barline_right: Barline,
     pub(super) cur_volta: Option<VoltaBracket>,
     pub(super) cur_texts: Vec<StyledText>,
+    pub(super) cur_timed_dynamics: Vec<acorde_core::TimedDynamicDirection>,
     /// Rehearsal marks, markers and jumps of the bar being read, and a breath mark's symbol.
     pub(super) cur_rehearsal: Option<String>,
     pub(super) cur_navigation: Option<String>,
@@ -436,6 +437,7 @@ impl MscxReader {
         let cur_barline_right = Barline::Normal;
         let cur_volta: Option<VoltaBracket> = None;
         let cur_texts: Vec<StyledText> = Vec::new();
+        let cur_timed_dynamics = Vec::new();
         // Rehearsal marks, markers and jumps of the bar being read, and a breath mark's symbol.
         let cur_rehearsal: Option<String> = None;
         let cur_navigation: Option<String> = None;
@@ -925,6 +927,7 @@ impl MscxReader {
                 cur_barline_right,
                 cur_volta,
                 cur_texts,
+                cur_timed_dynamics,
                 cur_rehearsal,
                 cur_navigation,
                 cur_figured_bass,
