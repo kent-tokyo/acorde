@@ -86,7 +86,7 @@ acorde accordion-edition melody.musicxml request.json edition.musicxml
 ```
 
 Patterns are `bass-pulse`, `alternating-bass`, `offbeat-chords`, `waltz-bass`,
-`waltz-alternating-bass`, `march`, `tango` and `habanera`;
+`waltz-alternating-bass`, `march`, `tango`, `habanera` and `bass-line`;
 `profiled_accompaniment_capabilities` lists the meters of each. The first three cover 2/4,
 3/4, 4/4, 5/4, 6/4, 2/2, 3/2, 3/8, 6/8, 9/8 and 12/8. Chords may change between beats. A
 pickup bar takes the end of a full bar. The right hand may hold chords.
@@ -117,6 +117,13 @@ staff plays there (listed in `melody_handoffs`), up to `right_hand_harmony` note
 other parts strike together with a melody note are added within an octave under it (2 by
 default for several staves, 0 turns it off; short and tied notes stay single), and a chord
 read with its third, fifth or seventh lowest keeps that bass.
+
+A rest inside a melody bar takes what another staff plays wholly inside it, moved to the
+octave nearest the melody. Where the melody holds one note and another staff moves, the
+moving line becomes a second voice of the right hand within an octave of the held note
+(`right_hand_harmony: 0` turns this off too). The `bass-line` pattern follows the source's
+own bass: a bass button wherever the lowest part strikes, down to sixteenths, and a chord
+button on each beat while it holds.
 
 `right_hand_range` (`{"lowest": 53, "highest": 93}`, MIDI numbers) moves notes outside the
 keyboard by octaves and lists the bars in `octave_moves`. A reduced score is kept within 48

@@ -6,7 +6,10 @@ use super::{
     accordion_bellows::{
         BellowsProposal, BellowsProposalOptions, apply_bellows_proposal, propose_bellows_marks,
     },
-    accordion_reduction::{fit_range, hand_over, melody_staff, sounding_chords, thicken},
+    accordion_reduction::{
+        add_moving_voice, bass_attacks, fill_rests, fit_range, hand_over, melody_staff,
+        sounding_chords, thicken,
+    },
     accordion_register::{AccordionRegisterName, accordion_register},
     accordion_right_hand::{fill_right_hand_chords, write_right_hand_fingering},
     accordion_stradella::{
@@ -497,6 +500,9 @@ fn arrange(
                 staff,
             })
             .collect();
+        if several_staves {
+            fill_rests(&mut melody, score, from.part, from.staff);
+        }
         reduction = melody;
         &reduction
     } else {
@@ -534,7 +540,11 @@ fn arrange(
     let thickened;
     if reduced && harmony > 0 {
         let mut melody = line.clone();
-        let lowest = range.map_or(48, |range| range.lowest);
+        let (lowest, highest) = range.map_or((48, 96), |r| (r.lowest, r.highest));
+        if several_staves {
+            let from = options.melody.unwrap_or_default();
+            add_moving_voice(&mut melody, score, from.part, from.staff, (lowest, highest));
+        }
         thicken(&mut melody, score, harmony.min(4), lowest);
         thickened = melody;
         line = &thickened;
@@ -557,6 +567,7 @@ fn arrange(
             });
         }
     }
+    let bass_line = (reduced && options.pattern == "bass-line").then(|| bass_attacks(score));
     let accompaniment = arrange_profiled_from(
         line,
         &ProfiledAccompanimentOptions {
@@ -572,6 +583,7 @@ fn arrange(
             chord_source,
             AccordionChordSource::Written | AccordionChordSource::Sounding
         ),
+        bass_line.as_ref(),
     );
     let Some(mut output) = accompaniment.score else {
         let missing_button = accompaniment.diagnostics.iter().any(|d| {

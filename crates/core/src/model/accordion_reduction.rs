@@ -6,6 +6,7 @@ use super::{
     notation::{Clef, KeySignature},
     pitch::Pitch,
     score::{Note, Score, Staff, transpose_checked},
+    standard_bass_templates::BassLine,
 };
 
 /// Chord kinds looked for, with their intervals above the root.
@@ -152,16 +153,12 @@ pub(super) fn hand_over(
             }
         }
         // Another staff may hold less than the bar: rest for what remains.
-        let mut left = length - bar.voices[0].iter().map(Note::beats).sum::<f64>();
-        for value in [4.0, 2.0, 1.0, 0.5, 0.25, 0.125, 0.0625] {
-            while left > value - 1e-9 {
-                bar.voices[0].push(Note::rest(Duration::whole_filling_beats(value)));
-                left -= value;
-            }
-        }
+        pad(&mut bar.voices[0], length);
         bar.multi_rest_count = None;
         handed.push((index, p, s));
     }
+    let bars: Vec<usize> = handed.iter().map(|&(bar, ..)| bar).collect();
+    drop_spanners(melody, &bars);
     handed
 }
 
@@ -182,6 +179,10 @@ pub(super) fn thicken(melody: &mut Score, score: &Score, most: u8, lowest: u8) {
     all.sort_by(|a, b| a.start.total_cmp(&b.start));
     for (measure, &bar_start) in line.measures.iter_mut().zip(&bar_starts) {
         let mut at = bar_start;
+        // A moving second voice already fills the hand.
+        if !measure.voices[1].is_empty() {
+            continue;
+        }
         for note in &mut measure.voices[0] {
             if note.is_grace || note.is_cue {
                 continue;
@@ -225,6 +226,285 @@ pub(super) fn thicken(melody: &mut Score, score: &Score, most: u8, lowest: u8) {
             note.pitches.sort_by_key(Pitch::to_midi);
         }
     }
+}
+
+/// Where the lowest sounding line of the score strikes a note, bar by bar.
+pub(super) fn bass_attacks(score: &Score) -> BassLine {
+    let Some(top) = score.parts.first().and_then(|p| p.staves.first()) else {
+        return vec![];
+    };
+    let count = top.measures.len().min(MAX_MEASURES);
+    let mut bar_starts = Vec::with_capacity(count);
+    let mut at = 0.0;
+    for measure in 0..count {
+        bar_starts.push(at);
+        at += score.playback_measure_beats(measure);
+    }
+    let mut all = sounds(score, &bar_starts);
+    all.sort_by(|a, b| a.start.total_cmp(&b.start));
+    let mut bars = vec![Vec::new(); count];
+    let mut sounding: Vec<&Sound> = Vec::new();
+    let mut next = 0;
+    while next < all.len() {
+        let now = all[next].start;
+        sounding.retain(|s| s.end > now + 1e-6);
+        while next < all.len() && all[next].start <= now + 1e-6 {
+            sounding.push(&all[next]);
+            next += 1;
+        }
+        let Some(low) = sounding.iter().min_by_key(|s| s.midi) else {
+            continue;
+        };
+        if low.start < now - 1e-6 {
+            continue;
+        }
+        let measure = bar_starts.partition_point(|&start| start <= now + 1e-6) - 1;
+        // Ticks of 1/64 quarter; buttons are not struck faster than a sixteenth apart.
+        let tick = ((now - bar_starts[measure]) * 64.0).round() as u32;
+        if tick.is_multiple_of(16) {
+            bars[measure].push((tick, low.midi.rem_euclid(12) as u8));
+        }
+    }
+    bars
+}
+
+/// The first other staff line that moves while the melody holds, written as a second voice
+/// of the right hand: folded under the held note within an octave, or, when it lies above
+/// the note and cannot be folded, taking the melody with the held note below it.
+pub(super) fn add_moving_voice(
+    melody: &mut Score,
+    score: &Score,
+    part: usize,
+    staff: usize,
+    (lowest, highest): (u8, u8),
+) -> Vec<usize> {
+    let flats = score.settings.key_signature.fifths < 0;
+    let Some(line) = melody.parts.first_mut().and_then(|p| p.staves.first_mut()) else {
+        return vec![];
+    };
+    let mut changed = Vec::new();
+    for (index, bar) in line.measures.iter_mut().enumerate() {
+        let mut held = bar.voices[0].iter().filter(|n| !n.is_rest && !n.is_grace);
+        let (Some(note), None) = (held.next(), held.next()) else {
+            continue;
+        };
+        if bar.voices.iter().skip(1).any(|voice| !voice.is_empty()) {
+            continue;
+        }
+        let length: f64 = bar.voices[0].iter().map(Note::beats).sum();
+        let pitches = note.pitches.iter().map(Pitch::to_midi);
+        let (Some(top), Some(bottom)) = (pitches.clone().max(), pitches.min()) else {
+            continue;
+        };
+        let Some((mut moving, transposition)) = other_lines(score, index, (part, staff), length)
+            .max_by_key(|(voice, t)| {
+                let attacks = voice.iter().filter(|n| !n.is_rest && !n.tie_end).count();
+                let height: i16 = voice
+                    .iter()
+                    .flat_map(|n| n.pitches.iter().map(Pitch::to_midi))
+                    .max()
+                    .unwrap_or(0);
+                (attacks, height + i16::from(*t))
+            })
+        else {
+            continue;
+        };
+        if moving.iter().filter(|n| !n.is_rest && !n.tie_end).count() < 3 {
+            continue;
+        }
+        for note in &mut moving {
+            for pitch in &mut note.pitches {
+                *pitch = concert(pitch, transposition, flats);
+            }
+            // One line: the top of a double stop.
+            if let Some(top) = note.pitches.iter().max_by_key(|p| p.to_midi()).cloned() {
+                note.pitches = vec![top];
+            }
+        }
+        pad(&mut moving, length);
+        let range = || {
+            moving
+                .iter()
+                .flat_map(|n| n.pitches.iter().map(Pitch::to_midi))
+        };
+        let (Some(low), Some(high)) = (range().min(), range().max()) else {
+            continue;
+        };
+        // Octave shift that puts the whole line under the held note, within its reach.
+        let under = [0_i16, -12, 12, -24, 24].into_iter().find(|shift| {
+            high + shift < top && low + shift >= top - 12 && low + shift >= i16::from(lowest)
+        });
+        if let Some(shift) = under {
+            for pitch in moving.iter_mut().flat_map(|n| &mut n.pitches) {
+                pitch.octave += (shift / 12) as i8;
+            }
+            bar.voices[1] = moving;
+        } else if low > top && high - bottom <= 12 && high <= i16::from(highest) {
+            bar.voices[1] = std::mem::replace(&mut bar.voices[0], moving);
+        } else {
+            continue;
+        }
+        changed.push(index);
+    }
+    drop_spanners(melody, &changed);
+    changed
+}
+
+/// The first voice of every other pitched staff that fits in `length` of one bar.
+fn other_lines<'a>(
+    score: &'a Score,
+    measure: usize,
+    melody: (usize, usize),
+    length: f64,
+) -> impl Iterator<Item = (Vec<Note>, i8)> + 'a {
+    score
+        .parts
+        .iter()
+        .enumerate()
+        .flat_map(|(p, part)| {
+            part.staves
+                .iter()
+                .enumerate()
+                .map(move |(s, st)| (p, s, part.midi_channel, st))
+        })
+        .filter(move |&(p, s, channel, st)| (p, s) != melody && !is_percussion(st, channel))
+        .filter_map(move |(_, _, _, st)| {
+            let voice = &st.measures.get(measure)?.voices[0];
+            let filled: f64 = voice
+                .iter()
+                .filter(|n| !n.is_grace && !n.is_cue)
+                .map(Note::beats)
+                .sum();
+            (filled <= length + 1e-6).then(|| {
+                let notes = voice
+                    .iter()
+                    .filter(|n| !n.is_grace && !n.is_cue)
+                    .cloned()
+                    .collect();
+                (notes, st.transpose_semitones)
+            })
+        })
+}
+
+/// Rest for what a voice leaves of its bar.
+fn pad(voice: &mut Vec<Note>, length: f64) {
+    let mut left = length - voice.iter().map(Note::beats).sum::<f64>();
+    for value in [4.0, 2.0, 1.0, 0.5, 0.25, 0.125, 0.0625] {
+        while left > value - 1e-9 {
+            voice.push(Note::rest(Duration::whole_filling_beats(value)));
+            left -= value;
+        }
+    }
+}
+
+/// Where the melody rests within a bar, play what another staff has wholly inside that
+/// rest. Returns the bars filled.
+pub(super) fn fill_rests(
+    melody: &mut Score,
+    score: &Score,
+    part: usize,
+    staff: usize,
+) -> Vec<usize> {
+    let flats = score.settings.key_signature.fifths < 0;
+    let Some(line) = melody.parts.first_mut().and_then(|p| p.staves.first_mut()) else {
+        return vec![];
+    };
+    let mut filled = Vec::new();
+    for (index, bar) in line.measures.iter_mut().enumerate() {
+        let voice = &bar.voices[0];
+        if voice.iter().all(|n| n.is_rest) || voice.iter().any(|n| n.tuplet.is_some()) {
+            continue;
+        }
+        let length: f64 = voice.iter().map(Note::beats).sum();
+        // Runs of rests: first and past-last note index, and their time span.
+        let mut runs = Vec::new();
+        let (mut at, mut i) = (0.0, 0);
+        while i < voice.len() {
+            if !voice[i].is_rest {
+                at += voice[i].beats();
+                i += 1;
+                continue;
+            }
+            let (first, from) = (i, at);
+            while i < voice.len() && voice[i].is_rest {
+                at += voice[i].beats();
+                i += 1;
+            }
+            runs.push((first, i, from, at));
+        }
+        // Where the hand already is in this bar.
+        let here: Vec<i32> = voice
+            .iter()
+            .filter(|n| !n.is_rest)
+            .filter_map(|n| n.pitches.iter().map(Pitch::to_midi).max())
+            .map(i32::from)
+            .collect();
+        let here = here.iter().sum::<i32>() / i32::try_from(here.len().max(1)).unwrap_or(1);
+        let mut any = false;
+        // Last run first, so the earlier indices stay valid.
+        for &(first, past, from, to) in runs.iter().rev() {
+            let best = other_lines(score, index, (part, staff), length)
+                .filter_map(|(notes, transposition)| {
+                    let mut inside = Vec::new();
+                    let mut at = 0.0;
+                    for note in notes {
+                        let end = at + note.beats();
+                        if at >= from - 1e-6 && end <= to + 1e-6 {
+                            if note.tuplet.is_some() {
+                                return None;
+                            }
+                            inside.push((at, note));
+                        }
+                        at = end;
+                    }
+                    let tops: Vec<i16> = inside
+                        .iter()
+                        .filter_map(|(_, n)| n.pitches.iter().map(Pitch::to_midi).max())
+                        .collect();
+                    let height = tops.iter().map(|&m| i32::from(m)).sum::<i32>()
+                        / i32::try_from(tops.len().max(1)).unwrap_or(1)
+                        + i32::from(transposition);
+                    (!tops.is_empty()).then_some((tops.len(), height, inside, transposition))
+                })
+                .max_by_key(|(count, height, ..)| (*count, *height));
+            let Some((_, height, inside, transposition)) = best else {
+                continue;
+            };
+            // The octave nearest the melody, so that the hand does not leap for it.
+            let octaves = (f64::from(here - height) / 12.0).round() as i8;
+            let mut run = Vec::new();
+            for (start, mut note) in inside {
+                pad(&mut run, start - from);
+                for pitch in &mut note.pitches {
+                    *pitch = concert(pitch, transposition, flats);
+                    pitch.octave += octaves;
+                }
+                // What is tied or slurred from outside the rest starts afresh.
+                note.tie_start = false;
+                note.tie_end = false;
+                note.slur_start = false;
+                note.slur_end = false;
+                run.push(note);
+            }
+            pad(&mut run, to - from);
+            bar.voices[0].splice(first..past, run);
+            any = true;
+        }
+        if any {
+            filled.push(index);
+        }
+    }
+    drop_spanners(melody, &filled);
+    filled
+}
+
+/// Slurs and lines address notes by position, so those of rewritten bars are dropped.
+fn drop_spanners(melody: &mut Score, bars: &[usize]) {
+    melody.spanners.retain(|spanner| {
+        !bars
+            .iter()
+            .any(|&bar| (spanner.start.measure..=spanner.end.measure).contains(&bar))
+    });
 }
 
 /// Every pitched note of the score, timed in quarter notes from its start.

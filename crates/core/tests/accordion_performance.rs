@@ -776,3 +776,68 @@ fn a_solo_takes_over_the_melody_and_keeps_harmony_and_bass() {
     let single = arrange_accordion_edition(&trio(), &options).score.unwrap();
     assert_eq!(right_hand(&single, 0), [76]);
 }
+
+/// Two parts in 4/4: the upper holds or rests while the lower moves in quarters.
+fn duet(upper: Vec<Note>, lower: [(Step, i8); 4]) -> Score {
+    let mut score = melody(1);
+    score.parts[0].staves[0].measures[0].voices[0] = upper;
+    let mut second = melody(1).parts.remove(0);
+    second.staves[0].measures[0].voices[0] = lower
+        .iter()
+        .map(|(step, octave)| Note::new(Pitch::new(step.clone(), *octave), Duration::Quarter))
+        .collect();
+    score.parts.push(second);
+    score
+}
+
+fn voice_midis(score: &Score, voice: usize) -> Vec<i16> {
+    score.parts[0].staves[0].measures[0].voices[voice]
+        .iter()
+        .flat_map(|n| n.pitches.iter().map(Pitch::to_midi))
+        .collect()
+}
+
+#[test]
+fn a_line_moving_under_a_held_note_becomes_a_second_voice() {
+    let held = vec![Note::new(Pitch::new(Step::E, 5), Duration::Whole)];
+    let line = [(Step::G, 3), (Step::A, 3), (Step::B, 3), (Step::C, 4)];
+    let result = arrange_accordion_edition(&duet(held, line), &options_without_chords());
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    let output = result.score.unwrap();
+    assert_eq!(voice_midis(&output, 0), [76]);
+    // An octave up, within reach under the held E5.
+    assert_eq!(voice_midis(&output, 1), [67, 69, 71, 72]);
+}
+
+#[test]
+fn a_rest_inside_a_bar_is_filled_from_another_part() {
+    let upper = vec![
+        Note::new(Pitch::new(Step::E, 5), Duration::Half),
+        Note::rest(Duration::Half),
+    ];
+    let line = [(Step::C, 4), (Step::C, 4), (Step::G, 4), (Step::A, 4)];
+    let mut options = options_without_chords();
+    options.right_hand_harmony = Some(0);
+    let result = arrange_accordion_edition(&duet(upper, line), &options);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    // G4 and A4 move to the octave nearest the melody's E5.
+    assert_eq!(voice_midis(&result.score.unwrap(), 0), [76, 79, 81]);
+}
+
+#[test]
+fn the_bass_line_pattern_follows_the_lowest_part() {
+    let held = vec![Note::new(Pitch::new(Step::E, 5), Duration::Whole)];
+    let line = [(Step::C, 3), (Step::D, 3), (Step::E, 3), (Step::E, 3)];
+    let mut options = options_without_chords();
+    options.pattern = "bass-line".into();
+    options.right_hand_harmony = Some(0);
+    let result = arrange_accordion_edition(&duet(held, line), &options);
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    let basses: Vec<_> = result
+        .actions
+        .iter()
+        .filter(|a| a.kind == ProfiledBassPulseActionKind::Bass)
+        .map(|a| a.sounding_midi[0] % 12)
+        .collect();
+    assert_eq!(basses, [0, 2, 4, 4]);
+}

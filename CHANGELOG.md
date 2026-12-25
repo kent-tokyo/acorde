@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Accordion solo: rests inside a melody bar are filled from other parts, a line moving
+  under a held note becomes a second right-hand voice, and the new `bass-line` pattern
+  follows the source's own bass.
+
 - Engraving print pages of long scores with many hairpins and slurs is about a quarter
   faster with byte-identical pages: hairpin placement and end points, slur sides and bar
   signatures no longer search the whole score each time.
@@ -1849,13 +1853,11 @@ Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extens
   supplied interval-wide bass/melody context for root omission and register limits.
   The score-level API derives this context before selecting its voices.
 
-
 - Add opt-in `expand_harmony` in Rust and full/viewer WASM: spelled compound
   degrees, tension roles, slash-bass separation, and checked MusicXML
   add/alter/subtract semantics. Existing arrangement presets remain unchanged.
 - Preserve extended chord kinds when importing MSCZ compact labels. Absent
   altered extensions such as G7b9 are represented as added degrees.
-
 
 - Add opt-in phrase-entry leap bounds to rhythmic ensemble-form development
   in Rust and full/viewer WASM. Adjacent active countermelody phrases retain
@@ -2076,7 +2078,6 @@ Breaking changes; see the [3.0.0 migration notes](docs/migrations.md#v300-extens
   and replay of saved v1 plans are preserved. Standard-bass proposals exclude
   unavailable chord qualities during search. The existing Rust/WASM proposal,
   accompaniment and replay APIs use the new search without a score-schema change.
-
 
 ## 1.3.13 - 2026-11-15
 
