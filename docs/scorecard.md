@@ -20,28 +20,13 @@ regression tests must change together.
   `Command` types plus `set_voice_notes` and `batch` with undo/redo, and opt-in
   (`--allow-write`) export to a destination other than the source. It has no network transport and is not a
   hosted service.
-- Analysis evidence includes source-positioned BCMH and When in Rome
-  development comparisons with verified inputs. The fixed third 12-work
-  When in Rome harmony holdout passes its aggregate Roman-at-annotation-position
-  gate: 559 versus 508 correct labels for music21 10.5.2. This task-scoped
-  result does not establish overall analysis superiority; other analysis tasks
-  need independent holdouts. A local-key development comparison scores
-  2,325/3,405 for Acorde and 2,157/3,405 for music21 at their respective
-  development-selected window sizes, with a 12–10–2 per-work split. A disjoint
-  12-work local-key label holdout then failed its frozen gate: 1,921 versus
-  1,934 exact labels on 2,903 paired positions and only two Acorde work wins.
-  A later 12-score global-key holdout across chorales, keyboard music, and
-  chamber movements also failed its superiority gate: both tools matched
-  10 of 11 eligible keys with equal prediction coverage.
-  A separate Mozart cadence corpus has 36 verified
-  answer-free inputs, but its 18-movement development baseline exposes a large
-  cadence recall gap: the opt-in resolution rule matches 30/333 with 29 false
-  positives. A development audit locates vertical sonorities at only 160/333
-  cadence onsets; simple half/deceptive transition rules produce 96 false
-  positives for 33 correct positions. The reserved cadence labels remain unread.
-  The opt-in located voice-leading quartet API covers nonadjacent and cross-bar
-  pairs. Five keyless rule flags agree with music21 10.5.2 on six selected
-  quartets, but this is not an independently labeled accuracy result. Native
-  Rust/CLI/WASM tests passed; browser WASM execution remains unverified locally.
+- Analysis evidence is scored on frozen holdouts, each once. The default harmony model reads
+  the chord root at 74.3 % of 41,838 expert labels on 155 pieces (music21 10.5.2: 63 %); the
+  opt-in `learned-models` build reaches 80.9 % on 180 other pieces (71.2 %). Local keys match
+  76.4 % of 10,480 DCML positions (65.5 %), and cadence F1 is 0.318 by rule or 0.393 learned
+  against music21's recipe at about 0.04–0.05. The global-key superiority gate failed (10/11
+  each), and no final multi-style suite has run. Voice-leading rules agree with music21 on
+  30,837 of 30,861 chorale quartets, which is agreement, not accuracy. Numbers and sources are
+  in the [benchmark summary](benchmarks/README.md).
 - `evidence.security_checks` mirrors local release gates. Browser E2E, raster fidelity, latency,
   publication, and downstream adoption need their own evidence.

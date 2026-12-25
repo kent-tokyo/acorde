@@ -17,85 +17,28 @@ how to run the basic checks. The [40-score manifest](playback-corpus-2026-10-30.
 its own pinned selection and results. Full commands, revisions, hashes, and observations are
 preserved in the records below.
 
-## Local gate
-
-[Full record](archive/playback-synthesis-and-swing.md#local-gate).
-
-## CLI reproduction
-
-[Full record](archive/playback-synthesis-and-swing.md#cli-reproduction).
-
-## Swing pair timing (2026-10-30)
-
-[Full record](archive/playback-synthesis-and-swing.md#swing-pair-timing-2026-10-30).
-
-## Native SF2 WAV output (2026-10-31)
-
-[Full record](archive/playback-synthesis-and-swing.md#native-sf2-wav-output-2026-10-31).
-
-## Same-input PCM baseline against alphaTab 1.8.4 (2026-10-31)
-
-[Full record](archive/playback-synthesis-and-swing.md#same-input-pcm-baseline-against-alphatab-184-2026-10-31).
-
-## Full-SF2 GM render and fixed-rate comparison (2026-10-31)
-
-[Full record](archive/playback-synthesis-and-swing.md#full-sf2-gm-render-and-fixed-rate-comparison-2026-10-31).
-
-### Explicit PCM16 peak leveling and channel-level audit (2026-10-31)
-
-[Full record](archive/playback-synthesis-and-swing.md#explicit-pcm16-peak-leveling-and-channel-level-audit-2026-10-31).
-
-### Authored program changes in full-SF2 audio (2026-10-31)
-
-[Full record](archive/playback-synthesis-and-swing.md#authored-program-changes-in-full-sf2-audio-2026-10-31).
-
-## alphaTab 1.8.4 / independent CC0 score (2026-10-30)
-
-[Full record](archive/playback-alphatab-and-midi.md#alphatab-184--independent-cc0-score-2026-10-30).
-
-## alphaTab 1.8.4 / split-measure CC0 score (2026-10-30)
-
-[Full record](archive/playback-alphatab-and-midi.md#alphatab-184--split-measure-cc0-score-2026-10-30).
-
-### Same-score PCM lag at the split bar (2026-10-31)
-
-[Full record](archive/playback-alphatab-and-midi.md#same-score-pcm-lag-at-the-split-bar-2026-10-31).
-
-### Part mix in stereo on the same score (2026-10-31)
-
-[Full record](archive/playback-alphatab-and-midi.md#part-mix-in-stereo-on-the-same-score-2026-10-31).
-
-## MIDI export timing parity (2026-10-30)
-
-[Full record](archive/playback-alphatab-and-midi.md#midi-export-timing-parity-2026-10-30).
-
-### Overlapping unison duration in MIDI export (2026-10-31)
-
-[Full record](archive/playback-alphatab-and-midi.md#overlapping-unison-duration-in-midi-export-2026-10-31).
-
-## Pinned OpenScore Lieder timing sample (2026-10-30)
-
-[Full record](archive/playback-corpus-and-controls.md#pinned-openscore-lieder-timing-sample-2026-10-30).
-
-## Written grace timing against the same-score MIDI (2026-10-31)
-
-[Full record](archive/playback-corpus-and-controls.md#written-grace-timing-against-the-same-score-midi-2026-10-31).
-
-### Opt-in ornament WAV on the same score
-
-[Full record](archive/playback-corpus-and-controls.md#opt-in-ornament-wav-on-the-same-score).
-
-## Webern tenuto and same-score audio export (2026-10-31)
-
-[Full record](archive/playback-corpus-and-controls.md#webern-tenuto-and-same-score-audio-export-2026-10-31).
-
-## Webern same-cursor pedal retake (2026-10-31)
-
-[Full record](archive/playback-corpus-and-controls.md#webern-same-cursor-pedal-retake-2026-10-31).
-
-## Eight-score audio corpus against alphaTab 1.8.4 (2026-11-04)
-
-[Full record](archive/playback-audio-corpus.md).
+| Topic | Date | Record |
+|---|---|---|
+| Local gate | — | [Full record](archive/playback-synthesis-and-swing.md#local-gate) |
+| CLI reproduction | — | [Full record](archive/playback-synthesis-and-swing.md#cli-reproduction) |
+| Swing pair timing | 2026-10-30 | [Full record](archive/playback-synthesis-and-swing.md#swing-pair-timing-2026-10-30) |
+| Native SF2 WAV output | 2026-10-31 | [Full record](archive/playback-synthesis-and-swing.md#native-sf2-wav-output-2026-10-31) |
+| Same-input PCM baseline against alphaTab 1.8.4 | 2026-10-31 | [Full record](archive/playback-synthesis-and-swing.md#same-input-pcm-baseline-against-alphatab-184-2026-10-31) |
+| Full-SF2 GM render and fixed-rate comparison | 2026-10-31 | [Full record](archive/playback-synthesis-and-swing.md#full-sf2-gm-render-and-fixed-rate-comparison-2026-10-31) |
+| Explicit PCM16 peak leveling and channel-level audit | 2026-10-31 | [Full record](archive/playback-synthesis-and-swing.md#explicit-pcm16-peak-leveling-and-channel-level-audit-2026-10-31) |
+| Authored program changes in full-SF2 audio | 2026-10-31 | [Full record](archive/playback-synthesis-and-swing.md#authored-program-changes-in-full-sf2-audio-2026-10-31) |
+| alphaTab 1.8.4 / independent CC0 score | 2026-10-30 | [Full record](archive/playback-alphatab-and-midi.md#alphatab-184--independent-cc0-score-2026-10-30) |
+| alphaTab 1.8.4 / split-measure CC0 score | 2026-10-30 | [Full record](archive/playback-alphatab-and-midi.md#alphatab-184--split-measure-cc0-score-2026-10-30) |
+| Same-score PCM lag at the split bar | 2026-10-31 | [Full record](archive/playback-alphatab-and-midi.md#same-score-pcm-lag-at-the-split-bar-2026-10-31) |
+| Part mix in stereo on the same score | 2026-10-31 | [Full record](archive/playback-alphatab-and-midi.md#part-mix-in-stereo-on-the-same-score-2026-10-31) |
+| MIDI export timing parity | 2026-10-30 | [Full record](archive/playback-alphatab-and-midi.md#midi-export-timing-parity-2026-10-30) |
+| Overlapping unison duration in MIDI export | 2026-10-31 | [Full record](archive/playback-alphatab-and-midi.md#overlapping-unison-duration-in-midi-export-2026-10-31) |
+| Pinned OpenScore Lieder timing sample | 2026-10-30 | [Full record](archive/playback-corpus-and-controls.md#pinned-openscore-lieder-timing-sample-2026-10-30) |
+| Written grace timing against the same-score MIDI | 2026-10-31 | [Full record](archive/playback-corpus-and-controls.md#written-grace-timing-against-the-same-score-midi-2026-10-31) |
+| Opt-in ornament WAV on the same score | — | [Full record](archive/playback-corpus-and-controls.md#opt-in-ornament-wav-on-the-same-score) |
+| Webern tenuto and same-score audio export | 2026-10-31 | [Full record](archive/playback-corpus-and-controls.md#webern-tenuto-and-same-score-audio-export-2026-10-31) |
+| Webern same-cursor pedal retake | 2026-10-31 | [Full record](archive/playback-corpus-and-controls.md#webern-same-cursor-pedal-retake-2026-10-31) |
+| Eight-score audio corpus against alphaTab 1.8.4 | 2026-11-04 | [Full record](archive/playback-audio-corpus.md) |
 
 ## Eight-score audio observation against alphaTab 1.9.0 (2026-11-07)
 
@@ -114,13 +57,10 @@ documents a corrected whole-measure-rest fermata hold in default playback.
 exercises bends, vibrato, slides, palm mute, dead notes, harmonics, let ring, a named trill and a
 ghost note; attacks and pitches match alphaTab's MIDI except the trill's alternation speed.
 
-## Evidence boundary
-
-[Full record](archive/playback-corpus-and-controls.md#evidence-boundary).
-
-## Explicit shared-unison playback and rest pedal controls
-
-[Full record](archive/playback-corpus-and-controls.md#explicit-shared-unison-playback-and-rest-pedal-controls).
+| Topic | Date | Record |
+|---|---|---|
+| Evidence boundary | — | [Full record](archive/playback-corpus-and-controls.md#evidence-boundary) |
+| Explicit shared-unison playback and rest pedal controls | — | [Full record](archive/playback-corpus-and-controls.md#explicit-shared-unison-playback-and-rest-pedal-controls) |
 
 ## Roadmap measurement notes (moved 2026-11-28)
 

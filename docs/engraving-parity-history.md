@@ -1680,3 +1680,191 @@ run, because the gate had already failed.
 
 Following the run rule, the v3 cohort now retires to development. A later final
 claim needs a new untouched cohort and a new freeze.
+
+## Cohort run history (v3 to v113)
+
+Moved verbatim from [engraving parity](engraving-parity.md) on 2026-12-26.
+
+Before v114, the reserved cohorts v3 (2026-11-28), v4, v5, v6, v7, v8 (all
+2026-11-29), v9, v10 (24 inputs each), v11 (22 inputs), v12, v13, v14 (24 inputs each), v15 (23
+inputs; all 2026-11-30), v16 (24 inputs), v17 (21 inputs), v18, v19 (24 inputs each; all
+2026-12-01), v20, v21, v22, v23 (24 inputs each, 2026-12-02), v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v77, v78, v79, v80, v81, v82, v83, v84, v85, v86, v87, v88, v89, v90, v91, v92, v93, v94, v95, v96, v97, v98, v99, v100, v101, v102, v103, v104, v105, v106, v107, v108, v109, v110, v111, v112 and v113 failed their frozen runs and are
+now development data. The v113 cohort (24 inputs, 2026-12-12) was run once and failed gate 3. All 24 inputs rendered in 95 pages against Verovio 6.4.1's 119 and none took more pages than Verovio, but in the PDMX Morricone "The Mission" (double bass part) a crescendo starting on the note of the opening "pp" was drawn under the letters, and the "pp" was pushed below the wedge, nearer the next system than its own staff. A wedge starting on a note with a dynamic on the same side now begins after the dynamic, level with it. The v114 cohort is reserved from the same sources. The v112 cohort (24 inputs, 2026-12-12) was run once and failed: the PDMX Weill "Youkali" (chorus) did not render, because it writes a dynamic as the words "m𝒇" with a mathematical bold italic f that no frozen face has. The other 23 inputs rendered in 101 pages against Verovio 6.4.1's 127, none took more pages than Verovio and every pitched-event audit matched. Measured print now sets a styled mathematical letter or digit that no face has as its plain form, so the dynamic reads "mf" and the chorus prints in 3 pages, as Verovio does. The v113 cohort is reserved from the same sources. The v111 cohort (24 inputs, 2026-12-12) was run once and failed: the PDMX "黄河颂" (Yellow River Cantata, voice and piano) did not render, because its simplified Chinese title, credits and lyrics use characters that neither Tuffy nor the IPAGothic fallback has. The other 23 inputs rendered in 48 pages against Verovio 6.4.1's 64, none took more pages than Verovio and every pitched-event audit matched. Measured print now accepts text fonts up to 32 MiB, as CJK collections need, and the v112 protocol passes WenQuanYi Zen Hei after IPAGothic; the song then prints in 6 pages, as Verovio does. The v112 cohort is reserved from the same sources. The v110 cohort (24 inputs, 2026-12-12) was run once and failed gate 3. All 24 inputs rendered in 73 pages against Verovio 6.4.1's 95, none took more pages than Verovio and every pitched-event audit matched, but in the PDMX Lutkin "The Lord bless you and keep you" the piano's "dim. poco a poco e rit.", written under the treble, was set under the bass staff to clear the bass notes while its dashed line stayed between the staves and touched a stem there, on that system and the next. A dashed line now follows its word to the staff the word was set by, on later systems too. The v111 cohort is reserved from the same sources. The v109 cohort (24 inputs, 2026-12-12) was run once and failed: four inputs did not render. Three PDMX scores (Stanford "The Blue Bird", Gossec's Gavotte and a trumpet part of a Chopin prélude) write their composer credit over two lines, and measured print measured the whole credit as one string, line break included. In Nielsen's wind quintet op. 43 a slur running through a system that leaves out the silent staves was placed by the systems' top difference, not by its own staff, so it floated in a gap that grew on every pass until the system was taller than the page. The other 20 inputs rendered in 63 pages against Verovio 6.4.1's 93, none over Verovio, and every pitched-event audit matched. Composer credits now print line by line and a continuing slur or span keeps its own staff's height; the quintet now prints in 49 pages against Verovio's 71. The v110 cohort is reserved from the same sources. The v108 cohort (24 inputs, 2026-12-12) was run once and failed gate 1. All 24 inputs rendered in 85 pages against Verovio 6.4.1's 110, none took more pages than Verovio and every pitched-event audit matched, but the PDMX "Speechless" printed its lyricists "Benj Pasek & Justin Paul" as "Benj Pasek&Justin Paul": the importer trimmed the text on either side of the XML reference. Creators, rights, work and movement titles now keep those spaces. The v109 cohort is reserved from the same sources. The v107 cohort (24 inputs, 2026-12-12) was run once and failed gate 1. All 24 inputs rendered in 118 pages against Verovio 6.4.1's 149, none took more pages than Verovio and every pitched-event audit matched, but in the PDMX Byrd "Teach me, O Lord" the systems the choir sings alone left out the empty organ staves and still drew the organ's brace, a stray curl under the system. A staff connector now joins only the staves a system keeps. The v108 cohort is reserved from the same sources. The v106 cohort (24 inputs, 2026-12-12) was run once and failed: three inputs did not render. Two PDMX scores carry Japanese titles, credits, lyrics or instrument names that the frozen text font cannot set, and in the PDMX Verdi "Coro di Zingari" two seventeen-line libretto blocks over one bar and a text nudged seventy spaces to the source's page foot made a system taller than the page. The 21 rendered inputs took 89 pages against Verovio 6.4.1's 117 and none took more pages than Verovio. Measured print now takes fallback text fonts, and the v107 protocol passes a Japanese face (IPAGothic) with Tuffy. The v105 cohort (24 inputs, 2026-12-12) was run once and failed gate 3. All 24 inputs rendered in 79 pages against Verovio 6.4.1's 100 and none took more pages than Verovio, but in the bongo part of the PDMX "Siboney" each unbeamed sixteenth's flag touched the sixteenth rest after it: the column plan reserved a notehead's width for a flagged note, not its flag. The v106 cohort is reserved from the same sources. The v104 cohort (24 inputs, 2026-12-11) was run once and failed gate 1. All 24 inputs rendered in 88 pages against Verovio 6.4.1's 122 and none took more pages than Verovio, but the PDMX Debussy "Petite pièce" repeats its opening tempo words beside one metronome mark, and Acorde printed the mark with both. The v105 cohort is reserved from the same sources. The v103 cohort (24 inputs, 2026-12-11; vocal, chamber and part from PDMX, kent's choice) was run once and failed gate 3. All 24 inputs rendered in 112 pages against Verovio 6.4.1's 158 and none took more pages than Verovio, but the PDMX part of Lasso's "Matona mia cara" printed neither its composer nor its lyricist: the source names them only in typed credits, and Acorde read composers and lyricists from identification creators alone. The v102 cohort (12 inputs, 2026-12-11; kent chose to run the inputs that remained) was run once
+and failed gate 3. All 12 inputs rendered in 36 pages against Verovio 6.4.1's 47 and none took more pages than Verovio,
+but in Brahms's "Mein wundes Herz" each slur from a bass note beamed between the staves up to the next treble note was
+drawn as a hairline spike. From v103 the vocal, chamber and part inputs come from PDMX, a public-domain MuseScore corpus on Zenodo (kent chose it on 2026-12-11), by the metadata rule in [the v103 selection](../benchmarks/print/parity-holdout-selection-v103.json). The v101 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+90 pages against Verovio 6.4.1's 112 and none took more pages than Verovio, but in Jaëll's "En ramant" the sharp of a low
+C sharp touched the syllable under it: the lyric line cleared the notehead, not the accidental below it. The v101 selection
+left the OpenScore Lieder songs nearly exhausted: the v102 selection holds 12 inputs (6 piano, 4 vocal, 1 chamber, 1 part).
+The v100 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+72 pages against Verovio 6.4.1's 80, but Warlock's "Sweet Content" took 5 pages against 4: its sung bars that change meter
+reserved the new time signature and then half the first syllable after it, which may reach back under the signature,
+and the song took 13 systems where Verovio sets 12. The v99 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+83 pages against Verovio 6.4.1's 100, but Schoenberg's "Streng ist uns das Glück und Spröde" took 3 pages against 2: a bass
+"p" at a sixteenth beamed from the treble down to the bass was cleared past the stem onto the treble note, and its
+reservation grew the gap between the piano staves until four bars filled a page. The v98 cohort (24 inputs, 2026-12-11) was run once and failed gate 1. All 24 inputs rendered in
+70 pages against Verovio 6.4.1's 87 and none took more pages than Verovio, but in Hensel's "Nachtwanderer" a beam under
+the bass staff closed the lane of a bar's first "Ped.", and it was carried two beats on, past the release, under the next
+press. The v97 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+71 pages against Verovio 6.4.1's 89 and none took more pages than Verovio, but in Zumsteeg's "Des Kaufmanns Liebeswerbung"
+a long lyricist credit ran over the composer's name and off the page. The v96 cohort (24 inputs, 2026-12-11) was run once and failed gate 1. All 24 inputs rendered in
+79 pages against Verovio 6.4.1's 99 and none took more pages than Verovio, but Warlock's "Whenas the rye reach to the chin"
+marks passages with pedal lines whose sign is hidden, and each was printed with a "Ped.". The v95 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+76 pages against Verovio 6.4.1's 100, but in Faltis's "Heimkehr", a voice in 3/2 over a piano in 9/4, a pedal press late
+in a piano bar was placed by the voice's shorter bar and drawn in the next bar beside its own "Ped.". Greger's "O, geh
+nicht vorüber" took 2 pages against 1, but Verovio saved that page only by running words together. The v94 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+75 pages against Verovio 6.4.1's 87, but Obradors's "Del cabello más sutil" took 4 pages against 3: each eleven-note run
+starts in the left hand and ends in the right inside one tuplet, and it was split into two groups, each with its own "11". The v93 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+71 pages against Verovio 6.4.1's 85 and none took more pages than Verovio, but in Fauré's "C'est l'extase" a piano
+triplet's digit stood in the voice's line of words, reading "dorman3". The v92 cohort (24 inputs, 2026-12-11) was run once and failed gate 1. All 24 inputs rendered in
+88 pages against Verovio 6.4.1's 104 and none took more pages than Verovio, but Holmès's "Dans les bois" writes white
+words (a boxed dot and single dots) as invisible spacers, and they were printed in black. The v91 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+59 pages against Verovio 6.4.1's 66, but Lang's "Rausche, rausche, froher Bach!" took 3 pages against 2: a second voice in
+unison under the sung melody was set beside it, and its four-verse bars stayed wider than Verovio's. The v90 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+78 pages against Verovio 6.4.1's 90, but Holmès's "Sérénade d'hiver" took 6 pages against 5: its bass staff changes clef
+at every barline, and each change was paid for twice, so systems held two bars where Verovio sets three. The v89 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+99 pages against Verovio 6.4.1's 107, but Stanford's "Sailing at Dawn" (solo, choir and piano) took 22 pages against 15:
+every resting choir staff was printed in every system, where Verovio leaves empty staves out after the first. The v88 cohort (24 inputs, 2026-12-11) was run once and failed: 23 inputs rendered in 67
+pages against Verovio 6.4.1's 78, but Bach's English Suite no. 1 Allemande did not import, because a voice numbered for
+the treble staff was written on the bass staff as that staff's fifth voice. The v87 cohort (24 inputs, 2026-12-11) was run once and failed gate 1. All 24 inputs rendered in
+78 pages against Verovio 6.4.1's 95 and none took more pages than Verovio, but in Warlock's "My gostly fader" every
+breath mark was drawn as a thin slanting stroke over its note instead of a comma over the staff after it. The v86 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+71 pages against Verovio 6.4.1's 86, but Franz's "Und die Rosen, die prangen" took 3 pages against 2: its verse lines sat
+a whole font size under the stem tips and 2.9 spaces apart, so a page held two systems where Verovio's held three. The v85 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+73 pages against Verovio 6.4.1's 87 and none took more pages than Verovio, but in Grandval's "Les clochettes" a first
+ending the source never stops ran over every later system to the end of the song, and an ending marked unprinted was
+printed. The v84 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+80 pages against Verovio 6.4.1's 85 and none took more pages than Verovio, but in Mahler's "Gieng heut morgen übers
+Feld" a staccato under a low note was pushed beneath its syllable, away from the note. The v83 cohort (24 inputs, 2026-12-11) was run once and failed gate 3. All 24 inputs rendered in
+55 pages against Verovio 6.4.1's 60, but Butterworth's "The lads in their hundreds" took 6 pages against 4 (a slur
+continued on the next system bowed up to fourteen spaces) and Franz's "Waldfahrt" voice part took 2 against 1. The v82 cohort (24 inputs, 2026-12-10) was run once and failed gate 3. All 24 inputs rendered in
+81 pages against Verovio 6.4.1's 95, none took more pages than Verovio and the pitch audit was clean, but in Beethoven's
+Sonata no. 1/iv the bass staff's opening "p" was lifted through the resting treble staff and drawn over the tempo word. The v81 cohort (24 inputs, 2026-12-10) was run once and failed gate 1. All 24 inputs rendered in
+88 pages against Verovio 6.4.1's 111 and none took more pages than Verovio, but every accent was drawn as an upright caret
+rather than the horizontal ">" wedge, so it read as a marcato. The v80 cohort (24 inputs, 2026-12-10) was run once and failed gate 3. All 24 inputs rendered in
+59 pages against Verovio 6.4.1's 68, none took more pages than Verovio and the pitch audit was clean, but in the violin 2
+part of Mozart's K. 464/ii a slur pushed aside by the dynamics under its notes hung below them, detached from its notes,
+and in Johanna Kinkel's "Wunsch" the movement title overprinted a long composer credit. The v79 cohort (24 inputs, 2026-12-10) was run once and failed gate 1. All 24 inputs rendered in
+68 pages against Verovio 6.4.1's 81 and none took more pages than Verovio, but in Marie Jaëll's "La mer" the piano's
+lower staff turns to bass clef in bar 22 and the upper staff's notes that cross to it there were drawn in the treble
+clef it had before, so they read as other pitches. The v78 cohort (2026-12-10) failed gate 3. All 24 inputs rendered in
+100 pages against Verovio 6.4.1's 118 and none took more pages than Verovio, but in Josephine Lang's "Namenlos" a tie
+from a cross-staff note in the piano's lower staff to its upper staff reserved its ink on one staff, which widened the gap
+it spans until the last system's piano staves stood several times their normal distance apart. The v77 cohort
+(2026-12-09) failed on Debussy's "Rondel", which lost its dedication ("A Madame S. Bardac"), an untyped first-page
+credit above the title that Verovio prints. The v75 cohort failed the same
+way: two Chopin mazurkas lost their untyped title credits, one printed its part ids as staff labels, and a song lost its
+lyricist. From v75 a page that Verovio saves only through collisions in its own rendering, confirmed in per-page review,
+does not count against Acorde (kent, 2026-12-05); every other input over Verovio's page count still fails gate 3.
+The v76 selection was void and never run: every OpenScore Lieder collection had been used, so it found only 2 of
+6 vocal inputs and the fetch step refused it before any source was opened. From v77 one Lieder song is one work: songs
+no cohort selected are eligible even when their collection was used (kent, 2026-12-06), while collections opened before
+v20 stay excluded whole.
+See [the v114 protocol](../benchmarks/print/parity-holdout-protocol-v114.json) and
+[its evaluation](archive/print-parity-holdout-v114-evaluation.json); earlier failed runs are in
+[v113](archive/print-parity-holdout-v113-evaluation.json),
+[v112](archive/print-parity-holdout-v112-evaluation.json),
+[v111](archive/print-parity-holdout-v111-evaluation.json),
+[v110](archive/print-parity-holdout-v110-evaluation.json),
+[v109](archive/print-parity-holdout-v109-evaluation.json),
+[v108](archive/print-parity-holdout-v108-evaluation.json),
+[v107](archive/print-parity-holdout-v107-evaluation.json),
+[v106](archive/print-parity-holdout-v106-evaluation.json),
+[v105](archive/print-parity-holdout-v105-evaluation.json),
+[v104](archive/print-parity-holdout-v104-evaluation.json),
+[v103](archive/print-parity-holdout-v103-evaluation.json),
+[v102](archive/print-parity-holdout-v102-evaluation.json),
+[v101](archive/print-parity-holdout-v101-evaluation.json),
+[v100](archive/print-parity-holdout-v100-evaluation.json),
+[v99](archive/print-parity-holdout-v99-evaluation.json),
+[v98](archive/print-parity-holdout-v98-evaluation.json),
+[v97](archive/print-parity-holdout-v97-evaluation.json),
+[v96](archive/print-parity-holdout-v96-evaluation.json),
+[v95](archive/print-parity-holdout-v95-evaluation.json),
+[v94](archive/print-parity-holdout-v94-evaluation.json),
+[v93](archive/print-parity-holdout-v93-evaluation.json),
+[v92](archive/print-parity-holdout-v92-evaluation.json),
+[v91](archive/print-parity-holdout-v91-evaluation.json),
+[v90](archive/print-parity-holdout-v90-evaluation.json),
+[v89](archive/print-parity-holdout-v89-evaluation.json),
+[v88](archive/print-parity-holdout-v88-evaluation.json),
+[v87](archive/print-parity-holdout-v87-evaluation.json),
+[v86](archive/print-parity-holdout-v86-evaluation.json),
+[v85](archive/print-parity-holdout-v85-evaluation.json),
+[v84](archive/print-parity-holdout-v84-evaluation.json),
+[v83](archive/print-parity-holdout-v83-evaluation.json),
+[v82](archive/print-parity-holdout-v82-evaluation.json),
+[v81](archive/print-parity-holdout-v81-evaluation.json),
+[v80](archive/print-parity-holdout-v80-evaluation.json),
+[v79](archive/print-parity-holdout-v79-evaluation.json),
+[v78](archive/print-parity-holdout-v78-evaluation.json),
+[v77](archive/print-parity-holdout-v77-evaluation.json),
+[v75](archive/print-parity-holdout-v75-evaluation.json),
+[v74](archive/print-parity-holdout-v74-evaluation.json),
+[v73](archive/print-parity-holdout-v73-evaluation.json),
+[v72](archive/print-parity-holdout-v72-evaluation.json),
+[v71](archive/print-parity-holdout-v71-evaluation.json),
+[v70](archive/print-parity-holdout-v70-evaluation.json),
+[v69](archive/print-parity-holdout-v69-evaluation.json),
+[v68](archive/print-parity-holdout-v68-evaluation.json),
+[v67](archive/print-parity-holdout-v67-evaluation.json),
+[v66](archive/print-parity-holdout-v66-evaluation.json),
+[v65](archive/print-parity-holdout-v65-evaluation.json),
+[v64](archive/print-parity-holdout-v64-evaluation.json),
+[v63](archive/print-parity-holdout-v63-evaluation.json),
+[v62](archive/print-parity-holdout-v62-evaluation.json),
+[v61](archive/print-parity-holdout-v61-evaluation.json),
+[v60](archive/print-parity-holdout-v60-evaluation.json),
+[v59](archive/print-parity-holdout-v59-evaluation.json),
+[v58](archive/print-parity-holdout-v58-evaluation.json),
+[v57](archive/print-parity-holdout-v57-evaluation.json),
+[v56](archive/print-parity-holdout-v56-evaluation.json),
+[v55](archive/print-parity-holdout-v55-evaluation.json),
+[v54](archive/print-parity-holdout-v54-evaluation.json),
+[v53](archive/print-parity-holdout-v53-evaluation.json),
+[v52](archive/print-parity-holdout-v52-evaluation.json),
+[v51](archive/print-parity-holdout-v51-evaluation.json),
+[v50](archive/print-parity-holdout-v50-evaluation.json),
+[v49](archive/print-parity-holdout-v49-evaluation.json),
+[v48](archive/print-parity-holdout-v48-evaluation.json),
+[v47](archive/print-parity-holdout-v47-evaluation.json),
+[v46](archive/print-parity-holdout-v46-evaluation.json),
+[v45](archive/print-parity-holdout-v45-evaluation.json),
+[v44](archive/print-parity-holdout-v44-evaluation.json),
+[v43](archive/print-parity-holdout-v43-evaluation.json),
+[v42](archive/print-parity-holdout-v42-evaluation.json),
+[v41](archive/print-parity-holdout-v41-evaluation.json),
+[v40](archive/print-parity-holdout-v40-evaluation.json),
+[v39](archive/print-parity-holdout-v39-evaluation.json),
+[v38](archive/print-parity-holdout-v38-evaluation.json),
+[v37](archive/print-parity-holdout-v37-evaluation.json),
+[v36](archive/print-parity-holdout-v36-evaluation.json),
+[v35](archive/print-parity-holdout-v35-evaluation.json),
+[v34](archive/print-parity-holdout-v34-evaluation.json),
+[v33](archive/print-parity-holdout-v33-evaluation.json),
+[v32](archive/print-parity-holdout-v32-evaluation.json),
+[v31](archive/print-parity-holdout-v31-evaluation.json),
+[v30](archive/print-parity-holdout-v30-evaluation.json),
+[v29](archive/print-parity-holdout-v29-evaluation.json),
+[v28](archive/print-parity-holdout-v28-evaluation.json),
+[v27](archive/print-parity-holdout-v27-evaluation.json),
+[v26](archive/print-parity-holdout-v26-evaluation.json),
+[v25](archive/print-parity-holdout-v25-evaluation.json),
+[v24](archive/print-parity-holdout-v24-evaluation.json),
+[v23](archive/print-parity-holdout-v23-evaluation.json),
+[v22](archive/print-parity-holdout-v22-evaluation.json),
+[v21](archive/print-parity-holdout-v21-evaluation.json),
+[v20](archive/print-parity-holdout-v20-evaluation.json),
+[v19](archive/print-parity-holdout-v19-evaluation.json),
+[v18](archive/print-parity-holdout-v18-evaluation.json),
+[v17](archive/print-parity-holdout-v17-evaluation.json),
+[v16](archive/print-parity-holdout-v16-evaluation.json),
+[v15](archive/print-parity-holdout-v15-evaluation.json),
+[v14](archive/print-parity-holdout-v14-evaluation.json),
+[v13](archive/print-parity-holdout-v13-evaluation.json),
+[v12](archive/print-parity-holdout-v12-evaluation.json),
+[v11](archive/print-parity-holdout-v11-evaluation.json),
+[v10](archive/print-parity-holdout-v10-evaluation.json),
+[v9](archive/print-parity-holdout-v9-evaluation.json), [v8](archive/print-parity-holdout-v8-evaluation.json),
+[v7](archive/print-parity-holdout-v7-evaluation.json), [v6](archive/print-parity-holdout-v6-evaluation.json),
+[v5](archive/print-parity-holdout-v5-evaluation.json) and [v4](archive/print-parity-holdout-v4-evaluation.json).

@@ -123,6 +123,7 @@ acorde omr-apply-report provider-result.json draft.mscz --report application.jso
 [PDF 导出边界](docs/pdf-export.md)。比较乐曲分析能力时，请先阅读
 [带来源定位的评估约定](docs/analysis-evaluation.md)及对应任务的证据，
 再判断与 music21 的差距。
+与 Verovio、alphaTab、music21 对比的最新结果见[基准测试汇总](docs/benchmarks/README.md)。
 
 [英文 README](README.md)、[日文 README](README_ja.md)、
 [安全约定](docs/security/threat-model.md)和[贡献指南](CONTRIBUTING.md)可分别作为入口。
