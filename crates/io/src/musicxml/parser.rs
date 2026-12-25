@@ -735,15 +735,7 @@ fn resolve_direction_dynamics(
     let mut ordered: Vec<_> = events
         .into_iter()
         .enumerate()
-        .map(|(i, (p, s, m, offset, dynamic))| {
-            (
-                start_of(p, s, m) + offset,
-                i,
-                p,
-                s,
-                dynamic,
-            )
-        })
+        .map(|(i, (p, s, m, offset, dynamic))| (start_of(p, s, m) + offset, i, p, s, dynamic))
         .collect();
     ordered.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
     let mut assigned: HashMap<DynamicAddress, AssignedDynamic> = HashMap::new();
@@ -780,9 +772,7 @@ fn resolve_direction_dynamics(
             continue;
         };
         let index = list.partition_point(|start| *start <= beat + 1e-9);
-        let measure_index = index
-            .saturating_sub(1)
-            .min(list.len().saturating_sub(2));
+        let measure_index = index.saturating_sub(1).min(list.len().saturating_sub(2));
         let measure = score
             .parts
             .get_mut(pi)

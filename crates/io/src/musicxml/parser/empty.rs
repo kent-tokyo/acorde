@@ -540,7 +540,9 @@ impl MusicXmlReader<'_> {
                     // Record that the source wrote it: the writer adds no tempo
                     // to a score that never had one.
                     let first = &mut self.score.parts[0].staves[0].measures[0];
-                    first.tempo_changes.retain(|change| change.position_beats > 1e-9);
+                    first
+                        .tempo_changes
+                        .retain(|change| change.position_beats > 1e-9);
                     first
                         .tempo_changes
                         .insert(0, acorde_core::TempoChange::new(0.0, bpm));
