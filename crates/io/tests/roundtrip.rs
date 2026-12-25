@@ -7475,7 +7475,8 @@ fn longa_round_trips_through_musicxml_mei_and_mscx() {
     #[cfg(feature = "mscz")]
     {
         let mscx = acorde_io::serialize_mscx(&score).expect("MSCX serializes");
-        assert!(mscx.contains("<durationType>longa</durationType>"));
+        // MuseScore spells it `long` in its own files.
+        assert!(mscx.contains("<durationType>long</durationType>"));
         check(
             &acorde_io::parse_mscx(&mscx).expect("MSCX reparses"),
             "MSCX",
@@ -9081,4 +9082,21 @@ fn mscx_keeps_both_dynamics_written_at_one_place() {
     let measure = &back.parts[0].staves[0].measures[1];
     assert_eq!(measure.timed_dynamics.len(), 1);
     assert!(measure.voices[0][0].dynamic.is_some());
+}
+
+#[cfg(feature = "mscz")]
+#[test]
+fn mscx_keeps_chord_names_slurs_and_dashes_musescore_writes() {
+    let mscx = r#"<?xml version="1.0"?><museScore version="3.01"><Score><Part><Staff id="1"/><Instrument/></Part><Staff id="1"><Measure><voice><Harmony><root>13</root></Harmony><Rest><durationType>quarter</durationType><Spanner type="Slur"><Slur/><next><location><fractions>1/4</fractions></location></next></Spanner></Rest><Chord><durationType>quarter</durationType><Spanner type="Slur"><prev><location><fractions>-1/4</fractions></location></prev></Spanner><Lyrics><no>1</no><text><i>Singt</i></text></Lyrics><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord><Spanner type="TextLine"><TextLine><beginText>cresc.</beginText><lineStyle>2</lineStyle></TextLine><next><location><fractions>1/4</fractions></location></next></Spanner><Chord><durationType>half</durationType><Note><pitch>62</pitch><tpc>16</tpc></Note></Chord><Spanner type="TextLine"><prev><location><fractions>-1/4</fractions></location></prev></Spanner></voice></Measure></Staff></Score></museScore>"#;
+    let written = serialize_musicxml(&acorde_io::parse_mscx(mscx).unwrap()).unwrap();
+    for expected in [
+        "<root-step>F</root-step>",
+        r#"<slur number="1" type="start"/>"#,
+        "Singt</text>",
+        "cresc.</words>",
+        r#"<dashes type="start""#,
+        r#"<dashes type="stop""#,
+    ] {
+        assert!(written.contains(expected), "{expected}\n{written}");
+    }
 }
