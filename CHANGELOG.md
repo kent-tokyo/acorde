@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Engraving print pages of long scores with many hairpins and slurs is about a quarter
+  faster with byte-identical pages: hairpin placement and end points, slur sides and bar
+  signatures no longer search the whole score each time.
+
 ### Changed
 
 - **The learned harmony and cadence models are now optional** (`learned-models` feature of

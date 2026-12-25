@@ -690,7 +690,7 @@ pub(super) fn voice_onset(
 /// that staff row or to the end of the end note's measure instead of as a zero-length tick.
 pub(crate) fn hairpin_note_end_x(
     score: &Score,
-    points: &NotePointMap,
+    points: &NotePoints,
     measure_lefts: &HashMap<(usize, usize), f32>,
     end: &acorde_core::NoteAddr,
     (x1, x2, row): (f32, f32, usize),
@@ -704,8 +704,14 @@ pub(crate) fn hairpin_note_end_x(
         .get(&(row, end.measure + 1))
         .copied()
         .unwrap_or(system_right);
-    points
-        .iter()
+    // Only the end note's part from its bar on can stop the wedge.
+    let bars = score
+        .parts
+        .get(end.part)
+        .and_then(|part| part.staves.iter().map(|staff| staff.measures.len()).max())
+        .unwrap_or(0);
+    (end.measure..bars)
+        .flat_map(|measure| points.in_measure(end.part, measure))
         .filter(
             |&(&(part, staff, measure, voice, note), &(x, _, _, point_row))| {
                 part == end.part

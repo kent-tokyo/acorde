@@ -220,6 +220,30 @@ pub(super) fn hairpins(
     acc: &mut PageInk,
     marks: &mut PageMarks,
 ) -> Result<(), Error> {
+    // Each wedge is checked against its own system's ink and its start note's dynamic;
+    // gathering both once spares every wedge a pass over the whole score.
+    let by_row = RowInk::gather(acc, rows.tops.len());
+    let dynamics: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("class") == Some("acorde-dynamic"))
+        .filter_map(|n| {
+            let address = n
+                .ancestors()
+                .find_map(|a| a.attribute("data-print-note-addr"))?;
+            let number = |name: &str| {
+                n.attribute(name)
+                    .and_then(|v| v.parse::<f32>().ok())
+                    .filter(|v| v.is_finite())
+            };
+            let bounds = (
+                number("data-print-left")?,
+                number("data-print-right")?,
+                number("data-print-top")?,
+                number("data-print-bottom")?,
+            );
+            Some((address, bounds))
+        })
+        .collect();
     for hairpin in doc
         .descendants()
         .filter(|n| n.attribute("class") == Some("acorde-hairpin"))
@@ -285,6 +309,7 @@ pub(super) fn hairpins(
                 distance(a).total_cmp(&distance(b))
             })
             .ok_or(Error::InvalidGeneratedGeometry)?;
+        let ink = by_row.get(row).ok_or(Error::InvalidGeneratedGeometry)?;
         // The rendered span may be one of several numbered wedges starting on the
         // same note. Its actual side is encoded by the placement geometry; the
         // note's single legacy flag cannot describe every wedge.
@@ -301,27 +326,10 @@ pub(super) fn hairpins(
         // (Morricone, "The Mission", double bass, bar 1, v113 print holdout).
         let start_address = owner.attribute("data-start-note-addr");
         let mut trimmed_path = None;
-        if let Some((dynamic_right, dynamic_top, dynamic_bottom)) = doc
-            .descendants()
-            .filter(|n| n.attribute("class") == Some("acorde-dynamic"))
-            .filter(|n| {
-                n.ancestors()
-                    .find_map(|a| a.attribute("data-print-note-addr"))
-                    .is_some_and(|a| Some(a) == start_address)
-            })
-            .filter_map(|n| {
-                let number = |name: &str| {
-                    n.attribute(name)
-                        .and_then(|v| v.parse::<f32>().ok())
-                        .filter(|v| v.is_finite())
-                };
-                Some((
-                    number("data-print-left")?,
-                    number("data-print-right")?,
-                    number("data-print-top")?,
-                    number("data-print-bottom")?,
-                ))
-            })
+        if let Some((dynamic_right, dynamic_top, dynamic_bottom)) = dynamics
+            .iter()
+            .filter(|&&(address, _)| Some(address) == start_address)
+            .map(|&(_, bounds)| bounds)
             .find(|&(l, r, t, b)| {
                 l <= left + 0.5 * SPACE
                     && r > left
@@ -356,7 +364,7 @@ pub(super) fn hairpins(
                 } else {
                     rows.tops[row][staff] - CLEARANCE - bottom
                 };
-                for &(r, s, x, t, b) in &acc.stems {
+                for &(r, s, x, t, b) in &ink.stems {
                     if r == row && s == staff && x > left - CLEARANCE && x < right + CLEARANCE {
                         floor = if under {
                             floor.max(b + CLEARANCE - top)
@@ -391,7 +399,7 @@ pub(super) fn hairpins(
         // over it in Grieg's Lyric Pieces op. 38 no. 3, bar 11, v114 print
         // holdout): it moves with those notes, not with the gap.
         let anchored = |x: f32, y: f32| {
-            acc.note_bounds.iter().any(|&(r, s, l, h, t, b)| {
+            ink.note_bounds.iter().any(|&(r, s, l, h, t, b)| {
                 r == row
                     && s == staff
                     && x > l - SPACE
@@ -413,7 +421,7 @@ pub(super) fn hairpins(
         .min(256)
         {
             let previous = shift;
-            for curve in acc
+            for curve in ink
                 .curves
                 .iter()
                 // Cross-staff slurs connect opposite sides of this gap. Pushing
@@ -432,7 +440,7 @@ pub(super) fn hairpins(
                     };
                 }
             }
-            for &(r, s, l, h, t, b) in acc.note_bounds.iter().chain(&marks.placed) {
+            for &(r, s, l, h, t, b) in ink.note_bounds.iter().chain(&marks.placed) {
                 if r == row
                     && s == staff
                     && left < h + CLEARANCE
@@ -449,7 +457,7 @@ pub(super) fn hairpins(
             }
             // Beams and other drawn ink on the wedge's side of its staff: a wedge
             // drawn through a beam reads as part of it.
-            for &(r, l, h, t, b) in acc.ink_obstacles.iter().chain(&acc.floating_obstacles) {
+            for &(r, l, h, t, b) in ink.ink_obstacles.iter().chain(&ink.floating_obstacles) {
                 if r == row
                     && (if under {
                         t >= rows.bottoms[row][staff] - 0.5 * SPACE
@@ -494,7 +502,7 @@ pub(super) fn hairpins(
         // gap, a distance from its own staff that does not grow with the gap.
         // The bound starts from the staff's own ink under the wedge (beams of
         // high or low notes), which stays with its staff as the gap grows.
-        let own_ink = acc
+        let own_ink = ink
             .note_bounds
             .iter()
             .filter(|&&(r, s, l, h, ..)| {
@@ -502,7 +510,7 @@ pub(super) fn hairpins(
             })
             .map(|&(.., t, b)| (t, b))
             .chain(
-                acc.ink_obstacles
+                ink.ink_obstacles
                     .iter()
                     .filter(|&&(r, l, h, t, b)| {
                         r == row
@@ -517,7 +525,7 @@ pub(super) fn hairpins(
             // over it, held at the notes' bound (Grieg, Lyric Pieces op. 38
             // no. 3, bar 11, v114 print holdout).
             .chain(
-                acc.curves
+                ink.curves
                     .iter()
                     .filter(|c| c.row == row && c.first_staff != c.last_staff && own_curve(c))
                     .filter_map(|c| c.range(left - CLEARANCE, right + CLEARANCE)),
