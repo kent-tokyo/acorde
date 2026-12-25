@@ -1078,6 +1078,16 @@ fn cli_arranges_an_accordion_edition() {
     invoke(&args).unwrap();
     let edition = parse_score(&output).unwrap();
     assert_eq!(edition.parts[0].staves.len(), 2);
+    let solo = directory.join("solo.musicxml");
+    let solo_args = [
+        "accordion-solo",
+        source.to_str().unwrap(),
+        solo.to_str().unwrap(),
+    ];
+    invoke(&solo_args).unwrap();
+    assert_eq!(parse_score(&solo).unwrap().parts[0].staves.len(), 2);
+    let unknown = [&solo_args[..], &["--level", "expert"]].concat();
+    assert!(invoke(&unknown).unwrap_err().contains("unknown level"));
     std::fs::write(&request, "{").unwrap();
     assert!(
         invoke(&args)

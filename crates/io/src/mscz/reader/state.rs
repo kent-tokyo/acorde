@@ -52,6 +52,10 @@ pub(super) struct SpannerState {
     pub(super) chord_slur_location: SlurLocation,
     pub(super) chord_cross_slurs: Vec<SlurLocation>,
     pub(super) cross_voice_slurs: Vec<CrossVoiceSlur>,
+    pub(super) text_lines: Vec<MscxTextLine>,
+    pub(super) line_begin_text: String,
+    pub(super) line_dashed: bool,
+    pub(super) line_hooked: bool,
     /// Voice-level line spanners (HairPin, Pedal, and MuseScore 3.x Slur). A `<next>` marker
     /// starts the line at the following chord of that voice; a `<prev>` marker ends it at the
     /// voice's preceding chord or rest.
@@ -300,6 +304,7 @@ pub(super) struct MeasureState {
     /// Rehearsal marks, markers and jumps of the bar being read, and a breath mark's symbol.
     pub(super) cur_rehearsal: Option<String>,
     pub(super) cur_navigation: Option<String>,
+    pub(super) jump_words: Option<&'static str>,
     pub(super) cur_figured_bass: Vec<FiguredBassFigure>,
     /// Feature M: MuseScore 4.x voice wrapper container
     pub(super) in_measure_voice_wrapper: bool,
@@ -440,6 +445,7 @@ impl MscxReader {
         let cur_timed_dynamics = Vec::new();
         // Rehearsal marks, markers and jumps of the bar being read, and a breath mark's symbol.
         let cur_rehearsal: Option<String> = None;
+        let jump_words = None;
         let cur_navigation: Option<String> = None;
         let in_rehearsal = false;
         let in_marker = false;
@@ -616,6 +622,10 @@ impl MscxReader {
         let chord_slur_location = SlurLocation::default();
         let chord_cross_slurs: Vec<SlurLocation> = Vec::new();
         let cross_voice_slurs: Vec<CrossVoiceSlur> = Vec::new();
+        let text_lines = Vec::new();
+        let line_begin_text = String::new();
+        let line_dashed = false;
+        let line_hooked = false;
         // Voice-level line spanners (HairPin, Pedal, and MuseScore 3.x Slur). A `<next>` marker
         // starts the line at the following chord of that voice; a `<prev>` marker ends it at the
         // voice's preceding chord or rest.
@@ -732,6 +742,10 @@ impl MscxReader {
                 chord_slur_location,
                 chord_cross_slurs,
                 cross_voice_slurs,
+                text_lines,
+                line_begin_text,
+                line_dashed,
+                line_hooked,
                 line_spanner,
                 in_line_body,
                 in_line_segment,
@@ -930,6 +944,7 @@ impl MscxReader {
                 cur_timed_dynamics,
                 cur_rehearsal,
                 cur_navigation,
+                jump_words,
                 cur_figured_bass,
                 in_measure_voice_wrapper,
                 measure_voice_index,

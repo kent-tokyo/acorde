@@ -564,6 +564,18 @@ pub(super) enum Commands {
         request: PathBuf,
         output: PathBuf,
     },
+    /// Arrange any score as an accordion solo; the melody, accompaniment pattern and,
+    /// for a small instrument, the key are chosen from the score
+    AccordionSolo {
+        input: PathBuf,
+        output: PathBuf,
+        /// easy, standard or full
+        #[arg(long, default_value = "standard")]
+        level: String,
+        /// Bass button count of the instrument
+        #[arg(long, default_value_t = 120)]
+        bass: u16,
+    },
     /// Extract a single part from a score
     Extract {
         /// Input file (.musicxml, .mxl, .mid, .midi)

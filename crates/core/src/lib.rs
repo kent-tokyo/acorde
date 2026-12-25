@@ -37,6 +37,10 @@ pub use model::accordion_sections::{
     arrange_with_sections_readable_standard_bass,
 };
 #[cfg(feature = "unstable-arrangement")]
+pub use model::accordion_solo::{
+    AccordionSoloLevel, AccordionSoloOptions, AccordionSoloResult, arrange_accordion_solo,
+};
+#[cfg(feature = "unstable-arrangement")]
 pub use model::accordion_stradella::{
     STRADELLA_SIZES, StradellaFingeringSystem, annotate_stradella_notation,
     apply_stradella_fingering, build_stradella_profile, propose_stradella_fingering,

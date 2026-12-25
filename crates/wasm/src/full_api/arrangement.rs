@@ -777,6 +777,22 @@ pub fn arrange_accordion_edition(score_json: &str, options_json: &str) -> Result
 }
 
 #[cfg(feature = "unstable-arrangement")]
+/// Any score as an accordion solo. `options_json` may be `{}`; the melody, pattern and
+/// key are then chosen from the score. Results are proposals that need performer review.
+#[wasm_bindgen]
+pub fn arrange_accordion_solo(score_json: &str, options_json: &str) -> Result<String, JsValue> {
+    let score = score_from_json(score_json)?;
+    let options: acorde_core::AccordionSoloOptions = parse_json(
+        options_json,
+        "accordion solo options",
+        MAX_OPTIONS_JSON_BYTES,
+    )?;
+    let result = acorde_core::arrange_accordion_solo(&score, &options);
+    serde_json::to_string(&result)
+        .map_err(|error| js_err(format!("accordion solo serialization failed: {error}")))
+}
+
+#[cfg(feature = "unstable-arrangement")]
 /// Compose typed accompaniment, explicit harmony and melodic-voice layers.
 #[wasm_bindgen]
 pub fn arrange_with_layers(score_json: &str, options_json: &str) -> Result<String, JsValue> {
