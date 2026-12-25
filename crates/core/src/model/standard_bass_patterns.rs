@@ -20,6 +20,7 @@ use super::{
         standard_bass_request_for_chord,
     },
     standard_bass_preset::{ProfiledBassPulseActionKind, candidate_fits_generated_range},
+    standard_bass_templates::BassLine,
     standard_bass_templates::{Template, TemplateError, meter_template},
     standard_bass_transition::StandardBassTransitionPolicy,
 };
@@ -34,6 +35,7 @@ const PATTERNS: &[(&str, &[(u8, u8)])] = &[
     ("march", &[(2, 4), (4, 4), (2, 2), (6, 8)]),
     ("tango", &[(2, 4), (4, 4)]),
     ("habanera", &[(2, 4), (4, 4)]),
+    ("bass-line", PULSE_METERS),
 ];
 const PULSE_METERS: &[(u8, u8)] = &[
     (2, 4),
@@ -319,6 +321,7 @@ fn template_score(
     options: &ProfiledAccompanimentOptions,
     meters: &[(u8, u8)],
     lead_rest: bool,
+    bass_line: Option<&BassLine>,
 ) -> Result<Template, TemplateError> {
     let mut meter = (
         score.settings.time_signature.numerator,
@@ -357,6 +360,7 @@ fn template_score(
             &options.selection.chords,
             &options.pattern,
             lead_rest,
+            bass_line,
         );
     }
     // The presets want a single melody line; the written chords are put back afterwards.
@@ -407,6 +411,7 @@ fn template_score(
             &options.selection.chords,
             &options.pattern,
             lead_rest,
+            bass_line,
         );
     };
     if let (Some(written), Some(staff)) = (
@@ -431,7 +436,7 @@ pub fn arrange_profiled_accompaniment(
     score: &Score,
     options: &ProfiledAccompanimentOptions,
 ) -> ProfiledAccompanimentResult {
-    arrange_profiled_from(score, options, false)
+    arrange_profiled_from(score, options, false, None)
 }
 
 /// As [`arrange_profiled_accompaniment`]; with `lead_rest`, the left hand rests until the
@@ -440,6 +445,7 @@ pub(super) fn arrange_profiled_from(
     score: &Score,
     options: &ProfiledAccompanimentOptions,
     lead_rest: bool,
+    bass_line: Option<&BassLine>,
 ) -> ProfiledAccompanimentResult {
     let Some((_, meters)) = PATTERNS.iter().find(|(id, _)| *id == options.pattern) else {
         return fail(
@@ -461,7 +467,7 @@ pub(super) fn arrange_profiled_from(
         score: mut output,
         source_notes,
         mut generated_notes,
-    } = match template_score(score, options, meters, lead_rest) {
+    } = match template_score(score, options, meters, lead_rest, bass_line) {
         Ok(template) => template,
         Err((code, message, measure)) => return fail(options, &code, message, measure),
     };
@@ -598,7 +604,12 @@ pub(super) fn arrange_profiled_from(
                         false,
                     )
                 } else {
-                    let wanted = alternate_bass_class(chord, *bass_class).unwrap_or(wanted);
+                    // A bass line names its own note; other patterns alternate by chord.
+                    let wanted = if options.pattern == "bass-line" {
+                        wanted
+                    } else {
+                        alternate_bass_class(chord, *bass_class).unwrap_or(wanted)
+                    };
                     let from = options
                         .profile
                         .bass_buttons

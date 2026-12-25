@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Accordion solo: rests inside a melody bar are filled from other parts, a line moving
+  under a held note becomes a second right-hand voice, and the new `bass-line` pattern
+  follows the source's own bass.
+
 ### Changed
 
 - **The learned harmony and cadence models are now optional** (`learned-models` feature of

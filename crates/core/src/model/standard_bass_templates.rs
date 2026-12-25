@@ -20,7 +20,12 @@ enum Role {
     Alternate,
     Chord,
     Rest,
+    /// The bass button of this pitch class, as the source's own bass plays it.
+    Note(u8),
 }
+
+/// For each bar, where the source's lowest line strikes: tick in the bar and pitch class.
+pub(super) type BassLine = Vec<Vec<(u32, u8)>>;
 
 struct Slot {
     start: u32,
@@ -187,6 +192,7 @@ fn notes_for(role: Role, bass_class: u8, ticks: u32) -> Option<Vec<Note>> {
             let midi: &[u8] = match role {
                 Role::Bass => &[36 + bass_class],
                 Role::Alternate => &[36 + (bass_class + 7) % 12],
+                Role::Note(class) => &[36 + class % 12],
                 _ => &[48, 52, 55],
             };
             let mut note = Note::new(Pitch::from_midi(midi[0], false), duration);
@@ -202,12 +208,41 @@ fn notes_for(role: Role, bass_class: u8, ticks: u32) -> Option<Vec<Note>> {
     Some(notes)
 }
 
+/// One bar of `bass-line`: a bass button wherever the source's bass strikes, else a chord
+/// button on each beat while it holds. Without a source bass, the chord's bass starts the
+/// bar.
+fn line_slots(meter: (u8, u8), ticks: u32, attacks: Option<&[(u32, u8)]>) -> Vec<Slot> {
+    let compound = meter.1 == 8 && meter.0 >= 6 && meter.0.is_multiple_of(3);
+    let pulse = if compound {
+        96
+    } else {
+        (256 / u32::from(meter.1.max(1))).max(16)
+    };
+    let attacks = attacks.unwrap_or_default();
+    let mut starts: Vec<u32> = (0..ticks).step_by(pulse as usize).collect();
+    starts.extend(attacks.iter().map(|&(t, _)| t).filter(|&t| t < ticks));
+    starts.sort_unstable();
+    starts.dedup();
+    let mut slots: Vec<Slot> = Vec::new();
+    for (index, &start) in starts.iter().enumerate() {
+        let length = starts.get(index + 1).copied().unwrap_or(ticks) - start;
+        let role = match attacks.iter().find(|&&(t, _)| t == start) {
+            Some(&(_, class)) => Role::Note(class),
+            None if start == 0 => Role::Bass,
+            None => Role::Chord,
+        };
+        slots.push(slot(start, length, role));
+    }
+    slots
+}
+
 /// Build the two-staff score of `pattern` for a melody and its chords.
 pub(super) fn meter_template(
     score: &Score,
     chords: &[PositionedAccordionChord],
     pattern: &str,
     lead_rest: bool,
+    bass_line: Option<&BassLine>,
 ) -> Result<Template, TemplateError> {
     let unsupported =
         |message: &str, measure| ("unsupported-source".into(), message.to_string(), measure);
@@ -273,13 +308,26 @@ pub(super) fn meter_template(
             meter = (time.numerator, time.denominator);
         }
         let ticks = (score.playback_measure_beats(index) * GRID).round() as u32;
-        let slots = bar_slots(pattern, meter, &mut basses).ok_or_else(|| {
-            (
-                "unsupported-meter".into(),
-                format!("{pattern} does not support this meter"),
-                Some(index),
+        let own_bass = (pattern == "bass-line").then(|| {
+            line_slots(
+                meter,
+                ticks,
+                bass_line
+                    .and_then(|bars| bars.get(index))
+                    .map(Vec::as_slice),
             )
-        })?;
+        });
+        // Its slots are measured from the start of this bar, pickup or not.
+        let follows = own_bass.is_some();
+        let slots = own_bass
+            .or_else(|| bar_slots(pattern, meter, &mut basses))
+            .ok_or_else(|| {
+                (
+                    "unsupported-meter".into(),
+                    format!("{pattern} does not support this meter"),
+                    Some(index),
+                )
+            })?;
         let nominal: u32 = slots.iter().map(|s| s.length).sum();
         // A bar written longer than its meter repeats the pattern until it is full.
         let mut covered = nominal;
@@ -295,7 +343,7 @@ pub(super) fn meter_template(
             covered += nominal;
         }
         // A short first bar is a pickup: it takes the end of a full bar.
-        let skipped = if index == 0 {
+        let skipped = if index == 0 && !follows {
             nominal.saturating_sub(ticks)
         } else {
             0
@@ -335,7 +383,7 @@ pub(super) fn meter_template(
                     .filter(|&&(m, t, _)| m == index && t < end)
                     .map_or(end, |&(_, t, _)| t);
                 let changed_within = from > start && slot.role != Role::Rest;
-                let role = if changed_within && pattern != "offbeat-chords" {
+                let role = if changed_within && !follows && pattern != "offbeat-chords" {
                     Role::Bass
                 } else {
                     slot.role
