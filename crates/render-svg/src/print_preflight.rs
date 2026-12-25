@@ -10,6 +10,31 @@ mod place;
 
 const SPACE: f32 = 1.8 * 4.0;
 const CLEARANCE: f32 = 0.45 * SPACE;
+/// A map keyed by a measure or row number. These are looked up once per drawn
+/// mark, where the default hasher's flooding resistance, which indices do not
+/// need, was a measurable share of measured print.
+type IndexMap<V> = std::collections::HashMap<usize, V, std::hash::BuildHasherDefault<IndexHasher>>;
+
+/// Spreads an index over the hash bits with one multiplication.
+#[derive(Default)]
+struct IndexHasher(u64);
+
+impl std::hash::Hasher for IndexHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for &byte in bytes {
+            self.write_usize(usize::from(byte));
+        }
+    }
+
+    fn write_usize(&mut self, index: usize) {
+        self.0 = (self.0.rotate_left(5) ^ index as u64).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+}
+
 /// A line of words reads as one line: a mark from another part's staff below
 /// may not stand in it closer than this beside a syllable, hyphen or extender
 /// (Fauré's "C'est l'extase" set a piano triplet's digit after "dor-man",
@@ -241,7 +266,7 @@ pub(crate) fn resolve(
     let old = geometry.to_vec();
     let mut tops = vec![Vec::new(); old.len()];
     let mut bottoms = tops.clone();
-    let mut row_for_measure = std::collections::HashMap::new();
+    let mut row_for_measure = IndexMap::default();
     let mut row_widths = vec![0.0; old.len()];
     let mut page_offset = 0.0;
     for page in &layout.pages {

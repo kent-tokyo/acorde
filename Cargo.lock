@@ -786,15 +786,17 @@ dependencies = [
 
 [[package]]
 name = "harumi"
-version = "1.33.1"
+version = "1.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac3d4a95ad2f33759a23f22159f835f5a053d9c5a0e48628917e1628714966ba"
+checksum = "19a43aaa766985ef61a0f3c7a84e67acb8245a2fbc2acd719651c20510577381"
 dependencies = [
  "aes",
  "encoding_rs",
+ "flate2",
  "getrandom",
  "lopdf",
  "miniz_oxide 0.9.1",
+ "rayon",
  "roxmltree 0.20.0",
  "skrifa",
 ]

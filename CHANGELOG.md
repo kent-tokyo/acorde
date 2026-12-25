@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Byte-identical output, less time: SVG-to-PDF export is about 17% faster (harumi 1.34.0,
+  and outlined text formats each shared point once), SF2 WAV rendering and engraving the
+  longest print pages are somewhat faster.
+
 - Engraving print pages of long scores is a further 10 to 20% faster with byte-identical
   pages: the ink of a page is gathered once, slur sides are looked up in an index, and
   pagination no longer lays out the whole score to count its columns.
