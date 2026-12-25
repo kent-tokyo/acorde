@@ -1105,6 +1105,9 @@ impl MscxReader {
         if !self.measure.cur_tempo_hidden && !words.is_empty() && !words.starts_with('=') {
             let mut text = StyledText::new(TextStyle::Generic, words.to_string());
             text.position_beats = later.then_some(position);
+            if !later && self.measure.tempo_symbols.is_empty() {
+                self.measure.cur_tempo_text = Some(words.to_string());
+            }
             self.measure.cur_texts.push(text);
         }
         let symbols = &self.measure.tempo_symbols;

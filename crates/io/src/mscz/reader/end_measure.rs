@@ -157,6 +157,9 @@ impl MscxReader {
             value.mid_clefs = mid_clefs;
             value.tempo = self.measure.cur_tempo;
             value.metronome_mark = self.measure.cur_metronome.take();
+            if value.metronome_mark.is_none() {
+                value.tempo_text = self.measure.cur_tempo_text.take();
+            }
             value.tempo_changes = std::mem::take(&mut self.measure.cur_tempo_changes);
             value.barline_left = self.measure.cur_barline_left.clone();
             value.barline_right = self.measure.cur_barline_right.clone();

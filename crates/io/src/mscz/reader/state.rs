@@ -274,6 +274,8 @@ pub(super) struct MeasureState {
     pub(super) pending_next_clefs: HashMap<usize, Clef>,
     pub(super) cur_tempo: Option<u16>,
     pub(super) cur_tempo_hidden: bool,
+    /// Wording of an opening tempo that prints no metronome equation.
+    pub(super) cur_tempo_text: Option<String>,
     /// Where the open `<Tempo>` stands, and the note symbols and text it prints.
     pub(super) tempo_position: f64,
     pub(super) tempo_qpm: Option<f64>,
@@ -411,6 +413,7 @@ impl MscxReader {
         let pending_next_clefs: HashMap<usize, Clef> = HashMap::new();
         let cur_tempo: Option<u16> = None;
         let cur_tempo_hidden = false;
+        let cur_tempo_text = None;
         let tempo_position = 0.0;
         let tempo_qpm = None;
         let tempo_symbols = Vec::new();
@@ -896,6 +899,7 @@ impl MscxReader {
                 pending_next_clefs,
                 cur_tempo,
                 cur_tempo_hidden,
+                cur_tempo_text,
                 tempo_position,
                 tempo_qpm,
                 tempo_symbols,
