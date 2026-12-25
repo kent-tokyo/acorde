@@ -432,7 +432,7 @@ fn serialize_node(
     match node.node_type() {
         NodeType::Root => serialize_children(node, output, flatten_paths),
         NodeType::Text => {
-            output.push_str(&escape_xml(node.text().unwrap_or_default()));
+            push_escaped(output, node.text().unwrap_or_default());
             Ok(())
         }
         NodeType::Element => match node.tag_name().name() {
@@ -497,18 +497,29 @@ fn serialize_outlined_text_path(node: Node<'_, '_>, output: &mut String) -> Resu
     output.push_str(" stroke=\"none\"");
     if let Some(style) = node.attribute("style") {
         output.push_str(" style=\"");
-        output.push_str(&escape_xml(style));
+        push_escaped(output, style);
         output.push_str(";stroke:none\"");
     }
     output.push('>');
+    // Triangles share vertices, so each point is formatted once.
+    let mut points = String::new();
+    let ends = mesh
+        .vertices
+        .iter()
+        .map(|p| {
+            points.push_str(&format_number(p.x));
+            points.push(',');
+            points.push_str(&format_number(p.y));
+            points.push(' ');
+            points.len()
+        })
+        .collect::<Vec<_>>();
     for triangle in mesh.indices.as_chunks::<3>().0 {
         output.push_str("<polygon points=\"");
         for index in triangle {
-            let p = mesh.vertices[*index as usize];
-            output.push_str(&format_number(p.x));
-            output.push(',');
-            output.push_str(&format_number(p.y));
-            output.push(' ');
+            let index = *index as usize;
+            let start = index.checked_sub(1).map_or(0, |previous| ends[previous]);
+            output.push_str(&points[start..ends[index]]);
         }
         output.push_str("\"/>");
     }
@@ -520,7 +531,7 @@ fn serialize_outlined_text_path(node: Node<'_, '_>, output: &mut String) -> Resu
         output.push_str(" fill=\"none\"");
         if let Some(style) = node.attribute("style") {
             output.push_str(" style=\"");
-            output.push_str(&escape_xml(style));
+            push_escaped(output, style);
             output.push_str(";fill:none\"");
         }
         output.push_str("/>");
@@ -644,17 +655,25 @@ fn serialize_attributes(node: Node<'_, '_>, ignored: &[&str], output: &mut Strin
         } else {
             attribute.value()
         };
-        output.push_str(&escape_xml(value));
+        push_escaped(output, value);
         output.push('"');
     }
 }
 
-fn escape_xml(value: &str) -> String {
-    value
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
+/// Append `value` to `output` with XML's markup characters escaped.
+fn push_escaped(output: &mut String, value: &str) {
+    let mut rest = value;
+    while let Some(index) = rest.find(['&', '<', '>', '"']) {
+        output.push_str(&rest[..index]);
+        output.push_str(match rest.as_bytes()[index] {
+            b'&' => "&amp;",
+            b'<' => "&lt;",
+            b'>' => "&gt;",
+            _ => "&quot;",
+        });
+        rest = &rest[index + 1..];
+    }
+    output.push_str(rest);
 }
 
 #[derive(Debug, Clone)]

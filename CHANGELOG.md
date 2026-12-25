@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Byte-identical output, less time: SVG-to-PDF export is about 17% faster (harumi 1.34.0,
+  and outlined text formats each shared point once), SF2 WAV rendering and engraving the
+  longest print pages are somewhat faster.
+
 - MusicXML import now reads the tempo of a `<sound>` element that has child elements
   (such as `<swing>`); it was ignored.
 

@@ -1,8 +1,8 @@
 //! Places marks against the final curves of one page, after the ink is collected.
 use super::Curve;
+use super::IndexMap;
 use super::collect::{PageInk, Rows};
 use super::*;
-use std::collections::HashMap;
 
 /// The marks placed on one page so far, and the edits to make to its SVG.
 pub(super) struct PageMarks {
@@ -597,9 +597,8 @@ struct RowInk {
 }
 
 impl RowInk {
-    fn gather(acc: &PageInk, rows: &[usize]) -> HashMap<usize, Self> {
-        let mut by_row: HashMap<usize, Self> =
-            rows.iter().map(|&row| (row, Self::default())).collect();
+    fn gather(acc: &PageInk, rows: &[usize]) -> IndexMap<Self> {
+        let mut by_row: IndexMap<Self> = rows.iter().map(|&row| (row, Self::default())).collect();
         macro_rules! gather {
             ($($field:ident: |$ink:ident| $row:expr),*) => {
                 $(for $ink in &acc.$field {
@@ -619,7 +618,7 @@ impl RowInk {
 /// The ink of the systems a page's marks are checked against, gathered once so
 /// that neither every mark nor every page passes over the whole score's.
 pub(super) struct PageRowInk {
-    by_row: HashMap<usize, RowInk>,
+    by_row: IndexMap<RowInk>,
     rows: usize,
 }
 

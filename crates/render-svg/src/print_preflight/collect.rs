@@ -7,7 +7,7 @@ pub(super) struct Rows<'a> {
     pub(super) refs: &'a [(usize, usize)],
     pub(super) tops: &'a [Vec<f32>],
     pub(super) bottoms: &'a [Vec<f32>],
-    pub(super) row_for_measure: &'a std::collections::HashMap<usize, usize>,
+    pub(super) row_for_measure: &'a super::IndexMap<usize>,
     pub(super) old: &'a [MeasuredRowGeometry],
     pub(super) font: &'a TextFont<'a>,
     pub(super) system_insets_mm: &'a [f32],

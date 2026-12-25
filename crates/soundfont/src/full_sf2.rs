@@ -116,26 +116,46 @@ pub fn render_offline_wav_full_sf2(
     wav.extend_from_slice(&(pcm_bytes as u32).to_le_bytes());
     let mut left = [0.0_f32; 4096];
     let mut right = [0.0_f32; 4096];
+    let mut block = [0_u8; 4096 * 4];
     loop {
         let count = player.render(&mut left, &mut right);
         if count == 0 {
             break;
         }
-        for index in 0..count {
-            if !left[index].is_finite() || !right[index].is_finite() {
-                return Err(Error::Decode("non-finite SF2 synthesis output".into()));
+        let (left, right) = (&left[..count], &right[..count]);
+        // Folded rather than short-circuited, so the check is vectorized.
+        let finite = left
+            .iter()
+            .chain(right)
+            .fold(true, |finite, sample| finite & sample.is_finite());
+        if !finite {
+            return Err(Error::Decode("non-finite SF2 synthesis output".into()));
+        }
+        // One write per block: converting and appending sample by sample cost as much
+        // as a sixth of the whole render.
+        let samples = left.iter().zip(right);
+        if channels == 1 {
+            for (out, (&l, &r)) in block.as_chunks_mut::<2>().0.iter_mut().zip(samples) {
+                *out = to_pcm((l + r) * 0.5).to_le_bytes();
             }
-            let to_pcm = |sample: f32| (sample * 32767.0).round().clamp(-32768.0, 32767.0) as i16;
-            let mono = (left[index] + right[index]) * 0.5;
-            wav.extend_from_slice(
-                &to_pcm(if channels == 1 { mono } else { left[index] }).to_le_bytes(),
-            );
-            if channels == 2 {
-                wav.extend_from_slice(&to_pcm(right[index]).to_le_bytes());
+        } else {
+            for (out, (&l, &r)) in block.as_chunks_mut::<4>().0.iter_mut().zip(samples) {
+                let ([a, b], [c, d]) = (to_pcm(l).to_le_bytes(), to_pcm(r).to_le_bytes());
+                *out = [a, b, c, d];
             }
         }
+        wav.extend_from_slice(&block[..count * channels * 2]);
     }
     Ok(wav)
+}
+
+/// Scale a finite sample to 16-bit PCM, rounding half away from zero like
+/// [`f32::round`] but without its libm call.
+fn to_pcm(sample: f32) -> i16 {
+    let scaled = (sample * 32767.0).clamp(-32768.0, 32767.0);
+    let whole = scaled as i32;
+    let rest = scaled - whole as f32;
+    (whole + i32::from(rest >= 0.5) - i32::from(rest <= -0.5)) as i16
 }
 
 /// A full-SF2 synthesizer driven by an offline render schedule, rendered block by block.
