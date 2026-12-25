@@ -802,11 +802,11 @@ fn cli_reads_kern_and_pae_and_runs_remaining_analyses() {
     ] {
         invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
     }
+    invoke(&["analyze-harmony", kern]).unwrap_or_else(|error| panic!("analyze-harmony: {error}"));
     // Without the learned models these report how to build with them.
     for args in [
         vec!["analyze-cadences", kern, "--method", "learned"],
         vec!["analyze-cadences", kern, "--method", "features"],
-        vec!["analyze-harmony", kern],
         vec!["analyze-selection", kern, "--analyses", "learned-cadences"],
     ] {
         let result = invoke(&args);

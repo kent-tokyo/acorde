@@ -559,7 +559,6 @@ pub(super) fn local_keys_report(
     Ok(report)
 }
 
-#[cfg(feature = "learned-models")]
 pub(super) fn cmd_analyze_harmony(input: &Path, features_out: Option<&Path>) -> Result<(), String> {
     let score = parse_score(input)?;
     let Some(out) = features_out else {
@@ -583,15 +582,9 @@ pub(super) fn cmd_analyze_harmony(input: &Path, features_out: Option<&Path>) -> 
 }
 
 #[cfg(not(feature = "learned-models"))]
-pub(super) fn cmd_analyze_harmony(_: &Path, _: Option<&Path>) -> Result<(), String> {
-    Err(NO_LEARNED_MODELS.into())
-}
-
-#[cfg(not(feature = "learned-models"))]
 pub(super) const NO_LEARNED_MODELS: &str =
     "this build has no learned models; rebuild with --features learned-models";
 
-#[cfg(feature = "learned-models")]
 pub(super) fn harmony_report(score: &Score) -> serde_json::Value {
     let analysis = acorde_analysis::analyze_harmony(score);
     serde_json::json!({

@@ -1,25 +1,38 @@
-//! A learned harmony reading (`dcml-harmony-v1`): chords, inversions, local
-//! keys and Roman numerals.
+//! A learned harmony reading: chords, inversions, local keys and Roman
+//! numerals.
 //!
 //! A small network reads the inputs of [`crate::harmony_features`] at every
 //! sounding slice, once for each of the twelve possible roots, with the same
 //! weights. It gives the chord's root and quality, its inversion and whether
-//! the candidate is the tonic of a major or minor key. Local keys are then
-//! chosen as a path through the piece that pays for every change. It was
-//! trained on the development split of DCML harmony protocol v1
-//! (`docs/archive/analysis-dcml-harmony-protocol-v1.json`); the model file is
-//! `harmony_model_v1.bin` and `scripts/train_dcml_harmony_model.py` rebuilds
-//! it.
+//! the candidate is the tonic of a major or minor key.
+//!
+//! Two models share this code, told apart by [`HarmonyAnalysis::model_id`]:
+//!
+//! - `free-harmony-v1`, the default (`harmony_model_free_v1.bin`), trained by
+//!   `scripts/train_free_harmony_model.py` on public domain and CC0 scores and
+//!   generated progressions. Local keys come from
+//!   [`crate::estimate_local_key_regions`].
+//! - `dcml-harmony-v1`, with the `learned-models` feature
+//!   (`harmony_model_v1.bin`, see `MODELS.md` for its licence), which also
+//!   reads local keys, as a path through the piece that pays for every change.
 
-use crate::agreed_concert_key_at_measure;
 use crate::chordify::SoundingSlice;
 use crate::harmony_features::{INPUTS, ROWS, harmony_inputs};
+use crate::{agreed_concert_key_at_measure, estimate_local_key_regions};
 use acorde_core::{KeySignature, NoteAddr, Score};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
+/// Whether the model in this build also reads local keys.
+const READS_KEYS: bool = cfg!(feature = "learned-models");
+#[cfg(feature = "learned-models")]
 const MODEL_ID: &str = "dcml-harmony-v1";
+#[cfg(feature = "learned-models")]
 const MODEL_BYTES: &[u8] = include_bytes!("harmony_model_v1.bin");
+#[cfg(not(feature = "learned-models"))]
+const MODEL_ID: &str = "free-harmony-v1";
+#[cfg(not(feature = "learned-models"))]
+const MODEL_BYTES: &[u8] = include_bytes!("harmony_model_free_v1.bin");
 /// Log-probability a key change has to earn.
 const KEY_CHANGE_COST: f32 = 2.0;
 const QUALITIES: usize = 12;
@@ -290,6 +303,23 @@ fn key_path(readings: &[Reading], slices: &[SoundingSlice]) -> Vec<usize> {
     path
 }
 
+/// The path state of every slice from the key-profile regions of its bar.
+fn region_path(score: &Score, slices: &[SoundingSlice]) -> Vec<usize> {
+    let regions = estimate_local_key_regions(score);
+    let mut state = 0;
+    slices
+        .iter()
+        .map(|slice| {
+            if let Some(region) = regions.iter().find(|r| r.measure == slice.measure) {
+                let minor = region.key.mode == "minor";
+                let tonic = i32::from(region.key.fifths) + if minor { 3 } else { 0 };
+                state = (tonic * 7).rem_euclid(12) as usize * 2 + usize::from(minor);
+            }
+            state
+        })
+        .collect()
+}
+
 /// Spellings are positions on the line of fifths with C = 0.
 fn tpc_name(tpc: i32) -> String {
     const LETTERS: [char; 7] = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
@@ -432,7 +462,11 @@ pub fn analyze_harmony(score: &Score) -> HarmonyAnalysis {
             segments,
         };
     }
-    let path = key_path(&readings, &slices);
+    let path = if READS_KEYS {
+        key_path(&readings, &slices)
+    } else {
+        region_path(score, &slices)
+    };
     let mut signature = 0;
     let mut last_measure = None;
     let mut start = 0;
