@@ -40,7 +40,7 @@ pub(crate) struct CadenceCandidate {
     pub features: Vec<f64>,
 }
 
-fn tonic_pitch_class(key: &KeySignature) -> u8 {
+pub(crate) fn tonic_pitch_class(key: &KeySignature) -> u8 {
     let major = (i32::from(key.fifths) * 7).rem_euclid(12);
     let tonic = if key.mode == "minor" {
         major + 9

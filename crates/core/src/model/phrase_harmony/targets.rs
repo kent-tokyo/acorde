@@ -1,4 +1,5 @@
 //! Applied dominants and explicit destination-key cadences.
+use crate::model::reharmonization::name;
 use crate::model::{
     arrange_presets::input_fingerprint,
     chord_plan::{ChordPlan, ChordPlanOrigin, ChordPlanSource},
@@ -190,14 +191,6 @@ fn index(step: &Step) -> usize {
         Step::A => 5,
         Step::B => 6,
     }
-}
-fn name(pitch: &HarmonyPitchClass) -> String {
-    let accidental = if pitch.alter < 0 { "b" } else { "#" };
-    format!(
-        "{}{}",
-        pitch.step.to_char(),
-        accidental.repeat(usize::from(pitch.alter.unsigned_abs()))
-    )
 }
 fn chord(root: String, kind: &str) -> ChordSymbol {
     ChordSymbol {

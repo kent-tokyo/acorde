@@ -1,5 +1,6 @@
 mod voice_grouping;
 
+use crate::note_is_beamable as abc_note_is_beamable;
 use crate::{Diagnostic, DiagnosticSeverity, Error, MAX_ABC_LINE_BYTES, MAX_INPUT_BYTES};
 /// Parse ABC notation (.abc) into a Score.
 ///
@@ -775,18 +776,6 @@ struct AbcBeamRun {
 fn clear_abc_beam_run(run: &mut AbcBeamRun) {
     run.measure = None;
     run.note_indices.clear();
-}
-
-fn abc_note_is_beamable(note: &Note) -> bool {
-    !note.is_rest
-        && matches!(
-            note.duration,
-            Duration::Eighth
-                | Duration::Sixteenth
-                | Duration::ThirtySecond
-                | Duration::SixtyFourth
-                | Duration::HundredTwentyEighth
-        )
 }
 
 /// Extend the active explicit ABC beam group with the last note in voice zero, or close it when

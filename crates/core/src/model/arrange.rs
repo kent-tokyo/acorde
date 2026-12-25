@@ -10,6 +10,8 @@
 //! target. A single-part score (already a 2-staff piano-style reduction, or
 //! a lone melodic line) skips the multi-part ranking entirely.
 
+mod schedule;
+
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -692,120 +694,16 @@ fn arrange_with_pattern_schedule_impl(
     patterns: Option<&[Option<AccordionPattern>]>,
     reset_phase_at_change: bool,
 ) -> GuidedAccordionResult {
-    if score.parts.len() != 1 || score.parts[0].staves.len() != 1 {
-        return guided_error(
-            options,
-            "unsupported-source",
-            "expected one melody part and one staff",
-            None,
-        );
+    if let Err(failure) = schedule::check_source(score, &options, patterns, reset_phase_at_change) {
+        return failure.into_result(options);
     }
     let source_staff = &score.parts[0].staves[0];
-    if patterns.is_some_and(|patterns| patterns.len() != source_staff.measures.len()) {
-        return guided_error(
-            options,
-            if reset_phase_at_change {
-                "invalid-pattern-schedule"
-            } else {
-                "invalid-plan"
-            },
-            if reset_phase_at_change {
-                "expected one pattern per measure"
-            } else {
-                "pattern count must match the score"
-            },
-            None,
-        );
-    }
-    if source_staff.measures.is_empty() || source_staff.measures.len() > 2048 {
-        return guided_error(
-            options,
-            "unsupported-source",
-            "measure count is empty or exceeds 2048",
-            None,
-        );
-    }
-    if options.chords.is_empty() || options.chords.len() > 8192 {
-        return guided_error(
-            options,
-            "missing-chords",
-            "provide 1 to 8192 positioned chords",
-            None,
-        );
-    }
-    for (index, measure) in source_staff.measures.iter().enumerate() {
-        if measure.voices.iter().skip(1).any(|voice| !voice.is_empty())
-            || measure.voices[0]
-                .iter()
-                .any(|note| !note.is_rest && note.pitches.len() != 1)
-            || measure.multi_rest_count.is_some()
-        {
-            return guided_error(
-                options,
-                "unsupported-source",
-                "expected a monophonic melody without measure repeats",
-                Some(index),
-            );
+    let (mut regions, length_ticks) = match schedule::chord_regions(score, &options) {
+        Ok(value) => value,
+        Err(failure) => {
+            return failure.into_result(options);
         }
-    }
-    let validation = super::validate::validate(score);
-    if !validation.is_valid() {
-        return guided_error(
-            options,
-            "invalid-source",
-            format!("source validation failed: {:?}", validation.errors[0]),
-            None,
-        );
-    }
-    let mut regions: Vec<Vec<(u32, RealizedAccordionChord)>> =
-        vec![Vec::new(); source_staff.measures.len()];
-    let mut length_ticks = Vec::with_capacity(source_staff.measures.len());
-    for index in 0..source_staff.measures.len() {
-        let beats = score.playback_measure_beats(index);
-        let ticks = (beats * GRID).round();
-        if !ticks.is_finite() || ticks <= 0.0 || (ticks / GRID - beats).abs() > 1e-9 {
-            return guided_error(
-                options,
-                "unsupported-rhythm",
-                "measure length must be on a 1/64-beat grid",
-                Some(index),
-            );
-        }
-        length_ticks.push(ticks as u32);
-    }
-    for placed in &options.chords {
-        let index = placed.measure_index;
-        let Some(&length) = length_ticks.get(index) else {
-            return guided_error(
-                options,
-                "chord-position",
-                "chord measure is outside the score",
-                Some(index),
-            );
-        };
-        let offset = (placed.offset_beats * GRID).round();
-        if !offset.is_finite()
-            || offset < 0.0
-            || offset >= f64::from(length)
-            || (offset / GRID - placed.offset_beats).abs() > 1e-9
-        {
-            return guided_error(
-                options,
-                "chord-position",
-                "chord offset must be inside the measure on a 1/64-beat grid",
-                Some(index),
-            );
-        }
-        let Some(chord) = realize_accordion_chord(&placed.chord) else {
-            return guided_error(
-                options.clone(),
-                "unsupported-chord",
-                format!("cannot realize chord {}", placed.chord.display_text()),
-                Some(index),
-            );
-        };
-        regions[index].push((offset as u32, chord));
-    }
+    };
     let mut left = Staff::new(Clef::Bass);
     let mut generated_notes = Vec::new();
     let mut current_chord: Option<RealizedAccordionChord> = None;
@@ -821,107 +719,26 @@ fn arrange_with_pattern_schedule_impl(
             pattern_start = index;
         }
         let pattern = active_pattern.unwrap_or(AccordionPattern::HeldBassChord);
-        let is_waltz = matches!(
-            pattern,
-            AccordionPattern::WaltzBassChord | AccordionPattern::WaltzAlternatingBassChord
-        );
+        let is_waltz = schedule::is_waltz_pattern(pattern);
         let has_waltz_pickup = is_waltz
             && pattern_start == 0
             && length_ticks.first().is_some_and(|length| *length < 3 * 64);
-        let is_two_four_pattern = matches!(
-            pattern,
-            AccordionPattern::FineBassChord | AccordionPattern::Habanera
-        );
-        let is_driving = matches!(
-            pattern,
-            AccordionPattern::DrivingBassChord | AccordionPattern::DrivingBassChordLight
-        );
         if let Some(meter) = source_measure.time_sig.as_ref() {
             running_meter = meter.clone();
         }
-        if is_driving && (running_meter.numerator != 4 || running_meter.denominator != 4) {
-            return guided_error(
-                options,
-                "unsupported-meter",
-                "driving accompaniment requires 4/4",
-                Some(index),
-            );
+        if let Err(failure) = schedule::check_meter(pattern, &running_meter, &length_ticks, index) {
+            return failure.into_result(options);
         }
-        if is_driving
-            && (length_ticks[index] > 256
-                || !length_ticks[index].is_multiple_of(32)
-                || (index > 0 && index + 1 < length_ticks.len() && length_ticks[index] < 256))
-        {
-            return guided_error(
-                options,
-                "unsupported-rhythm",
-                "driving accompaniment requires eighth-note-aligned first pickups, final bars and chord changes",
-                Some(index),
-            );
-        }
-        if is_two_four_pattern && (running_meter.numerator != 2 || running_meter.denominator != 4) {
-            return guided_error(
-                options,
-                "unsupported-meter",
-                "fine bass and habanera accompaniment require 2/4",
-                Some(index),
-            );
-        }
-        if is_two_four_pattern
-            && (length_ticks[index] > 128
-                || !length_ticks[index].is_multiple_of(16)
-                || (index > 0 && index + 1 < length_ticks.len() && length_ticks[index] < 128))
-        {
-            return guided_error(
-                options,
-                "unsupported-rhythm",
-                "2/4 accompaniment supports a short first pickup and short final bar on sixteenth-note boundaries",
-                Some(index),
-            );
-        }
-        if is_waltz && (running_meter.numerator != 3 || running_meter.denominator != 4) {
-            return guided_error(
-                options,
-                "unsupported-meter",
-                "waltz accompaniment requires 3/4",
-                Some(index),
-            );
-        }
-        if is_waltz
-            && (length_ticks[index] > 3 * 64
-                || !length_ticks[index].is_multiple_of(32)
-                || (index > 0 && index + 1 < length_ticks.len() && length_ticks[index] < 3 * 64))
-        {
-            return guided_error(
-                options,
-                "unsupported-rhythm",
-                "waltz accompaniment supports a short first pickup and short final bar on half-beat boundaries",
-                Some(index),
-            );
-        }
-        // A fractional first pickup occupies the end of its nominal meter. Whole-beat
-        // pickups retain the established measure-start phase for preset compatibility.
         let nine_eight = running_meter.numerator == 9 && running_meter.denominator == 8;
-        let pickup_phase_tick = if is_driving && index == 0 && length_ticks[index] < 256 {
-            256 - length_ticks[index]
-        } else if is_two_four_pattern && index == 0 && length_ticks[index] < 128 {
-            128 - length_ticks[index]
-        } else if nine_eight && index == 0 && length_ticks[index] < 9 * 32 {
-            9 * 32 - length_ticks[index]
-        } else if is_waltz && index == 0 && has_waltz_pickup {
-            3 * 64 - length_ticks[index]
-        } else if index == 0 && !length_ticks[index].is_multiple_of(64) {
-            let meter = source_measure
-                .time_sig
-                .as_ref()
-                .unwrap_or(&score.settings.time_signature);
-            let meter_ticks = (f64::from(meter.numerator) * 4.0 / f64::from(meter.denominator)
-                * GRID)
-                .round() as u32;
-            meter_ticks.saturating_sub(length_ticks[index])
-        } else {
-            0
-        };
+        let pickup_phase_tick = schedule::pickup_phase_tick(
+            score,
+            source_measure,
+            &running_meter,
+            pattern,
+            &length_ticks,
+            index,
+            has_waltz_pickup,
+        );
         // The pickup fills the end of an implied bar but does not advance the
         // root/fifth alternation. The first complete bar always starts on root bass.
         let waltz_fifth_bass =
@@ -1015,32 +832,11 @@ fn arrange_with_pattern_schedule_impl(
             generated.append(&mut notes);
             current_chord = Some(chord.clone());
         }
-        let mut measure = Measure::empty(
-            source_measure
-                .time_sig
-                .as_ref()
-                .map_or(score.settings.time_signature.numerator, |ts| ts.numerator),
-            source_measure
-                .time_sig
-                .as_ref()
-                .map_or(score.settings.time_signature.denominator, |ts| {
-                    ts.denominator
-                }),
-        );
-        measure.number = source_measure.number;
-        measure.time_sig = source_measure.time_sig.clone();
-        measure.key_sig = source_measure.key_sig.clone();
-        measure.tempo = source_measure.tempo;
-        measure.tempo_ramp_to = source_measure.tempo_ramp_to;
-        measure.barline_left = source_measure.barline_left.clone();
-        measure.barline_right = source_measure.barline_right.clone();
-        measure.volta = source_measure.volta.clone();
-        measure.system_break = source_measure.system_break;
-        measure.page_break = source_measure.page_break;
-        measure.section_break = source_measure.section_break;
-        measure.actual_length = source_measure.actual_length;
-        measure.voices[0] = generated;
-        left.measures.push(measure);
+        left.measures.push(schedule::accompaniment_measure(
+            score,
+            source_measure,
+            generated,
+        ));
     }
     let mut output = score.clone();
     output.id = uuid::Uuid::new_v4().to_string();
@@ -1050,28 +846,8 @@ fn arrange_with_pattern_schedule_impl(
     output.parts = vec![part];
     output.part_groups.clear();
     output.views.clear();
-    for (staff_index, staff) in output.parts[0].staves.iter().enumerate() {
-        let (min_midi, max_midi) = if staff_index == 0 {
-            GUIDED_RIGHT_HAND_RANGE
-        } else {
-            GUIDED_LEFT_HAND_RANGE
-        };
-        for (measure_index, measure) in staff.measures.iter().enumerate() {
-            for note in &measure.voices[0] {
-                if note
-                    .pitches
-                    .iter()
-                    .any(|pitch| pitch.to_midi() < min_midi || pitch.to_midi() > max_midi)
-                {
-                    return guided_error(
-                        options,
-                        "out-of-range",
-                        format!("hand {staff_index} requires MIDI range {min_midi}..={max_midi}"),
-                        Some(measure_index),
-                    );
-                }
-            }
-        }
+    if let Err(failure) = schedule::check_hand_ranges(&output.parts[0]) {
+        return failure.into_result(options);
     }
     let output_validation = super::validate::validate(&output);
     if !output_validation.is_valid() {

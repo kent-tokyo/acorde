@@ -2,6 +2,9 @@
 //! `I[add6]`) in a key as pitches, as music21's `roman.RomanNumeral(figure,
 //! key).pitches` does with its default settings.
 
+mod adjust;
+mod parse;
+
 use crate::chord_identity::{
     STEPS, SpelledChord, SpelledKey, diatonic_number, pitch_name, semitone, step_index,
 };
@@ -658,83 +661,9 @@ fn realize(
     if working == "Cad64" {
         working = if scale.minor { "i64" } else { "I64" }.to_string();
     }
-
-    // `(\[(no[1-9]+)+]\s*)+`: the first run supplies the steps; every run is removed.
-    let mut omitted = Vec::new();
-    let mut first_run = true;
-    let mut kept = String::new();
-    let chars_now: Vec<char> = working.chars().collect();
-    let mut i = 0;
-    while i < chars_now.len() {
-        let mut j = i;
-        let mut steps = Vec::new();
-        while let Some((len, numbers)) = omitted_group_at(&chars_now[j..]) {
-            j += len;
-            steps.extend(numbers);
-        }
-        if j > i {
-            if first_run {
-                omitted = steps;
-                first_run = false;
-            }
-            i = j;
-        } else {
-            kept.push(chars_now[i]);
-            i += 1;
-        }
-    }
-    working = kept;
-
-    // [addN] with an optional alteration.
-    let mut added = Vec::new();
-    while let Some(start) = working.find("[add") {
-        let tail = &working[start + 4..];
-        let accidental: String = match tail.chars().next() {
-            Some(c @ ('b' | '-' | '#')) => tail.chars().take_while(|&x| x == c).collect(),
-            _ => String::new(),
-        };
-        let after = &tail[accidental.len()..];
-        let digits: String = after.chars().take_while(char::is_ascii_digit).collect();
-        if digits.is_empty() || !after[digits.len()..].starts_with(']') {
-            break;
-        }
-        let alteration = if accidental.contains('#') {
-            accidental.len() as i32
-        } else {
-            -(accidental.len() as i32)
-        };
-        added.push((alteration, digits.parse::<i32>().unwrap_or(0)));
-        let end = start + 4 + accidental.len() + digits.len() + 1;
-        working = format!("{}{}", &working[..start], &working[end..]);
-    }
-
-    // [#5], [b3] alterations of chord steps.
-    let mut bracketed: Vec<(i32, i32)> = Vec::new();
-    let mut search = 0;
-    while let Some(found) = working[search..].find('[') {
-        let start = search + found;
-        let tail = &working[start + 1..];
-        let accidental: String = match tail.chars().next() {
-            Some(c @ ('b' | '-' | '#')) => tail.chars().take_while(|&x| x == c).collect(),
-            _ => String::new(),
-        };
-        let after = &tail[accidental.len()..];
-        let digits: String = after.chars().take_while(char::is_ascii_digit).collect();
-        if accidental.is_empty() || digits.is_empty() || !after[digits.len()..].starts_with(']') {
-            search = start + 1;
-            continue;
-        }
-        let alteration = if accidental.contains('#') {
-            accidental.len() as i32
-        } else {
-            -(accidental.len() as i32)
-        };
-        bracketed.push((alteration, digits.parse::<i32>().unwrap_or(0)));
-        let end = start + 1 + accidental.len() + digits.len() + 1;
-        working = format!("{}{}", &working[..start], &working[end..]);
-        search = start;
-    }
-
+    let omitted = parse::take_omitted(&mut working);
+    let added = parse::take_added(&mut working);
+    let mut bracketed = parse::take_bracketed(&mut working);
     if let Some(rest) = working.strip_prefix("N6") {
         working = format!("bII6{rest}");
     } else if let Some(rest) = working.strip_prefix("N53") {
@@ -743,164 +672,25 @@ fn realize(
         working = format!("bII6{rest}");
     }
 
-    // Front alteration: `^(b+|-+|#+)`.
-    let mut front_transpose = 0;
-    let mut front_alter = 0;
-    if let Some(c) = working
-        .chars()
-        .next()
-        .filter(|c| matches!(c, 'b' | '-' | '#'))
-    {
-        let count = working.chars().take_while(|&x| x == c).count();
-        let alteration = if c == '#' {
-            count as i32
-        } else {
-            -(count as i32)
-        };
-        if count > 4 {
-            return Err(RomanFigureError::UnsupportedModifier);
-        }
-        front_transpose = alteration;
-        front_alter = alteration;
-        working = working[count..].to_string();
-    }
-
-    let working_chars: Vec<char> = working.chars().collect();
-    let scale_degree;
-    let alone;
-    if let Some((aug6, _)) = aug6_at(&working_chars) {
-        if !scale.minor {
-            scale.minor = true;
-            if let Some(secondary) = secondary_key.as_mut() {
-                secondary.minor = true;
-            }
-        }
-        scale_degree = if matches!(aug6, "It" | "Ger") { 4 } else { 2 };
-        if matches!(aug6, "It" | "Ger" | "Sw") {
-            front_alter = 1;
-        }
-        working = remove_all(&working, |s| aug6_at(s).map(|(_, len)| len));
-        // `(\d)/(\d)` → `\1\2`
-        let c: Vec<char> = working.chars().collect();
-        let mut joined = String::new();
-        for (i, &ch) in c.iter().enumerate() {
-            let between_digits = ch == '/'
-                && i > 0
-                && c[i - 1].is_ascii_digit()
-                && c.get(i + 1).is_some_and(char::is_ascii_digit);
-            if !between_digits {
-                joined.push(ch);
-            }
-        }
-        working = joined;
-        let default = match aug6 {
-            "It" => "6",
-            "Fr" => "43",
-            "Ger" => "65",
-            _ => "43",
-        };
-        let first = working.chars().next();
-        if !first.is_some_and(|c| c.is_ascii_digit()) {
-            working = format!("{default}{working}");
-        } else if aug6 != "It"
-            && first == Some('6')
-            && !working.chars().nth(1).is_some_and(|c| c.is_ascii_digit())
-        {
-            working = format!("{default}{}", &working[1..]);
-        }
-        alone = aug6.to_string();
-        if aug6 != "Fr" {
-            bracketed.push((1, 1));
-        }
-        if matches!(aug6, "Fr" | "Sw") {
-            bracketed.push((1, 3));
-        }
-    } else {
-        let len = roman_alone_at(&working_chars).ok_or(RomanFigureError::NoRomanNumeral)?;
-        alone = working_chars[..len].iter().collect::<String>();
-        scale_degree = from_roman(&alone);
-        if scale_degree == 0 {
-            // An `N` after an alteration (`bN6`) is not read as the Neapolitan.
-            return Err(RomanFigureError::NoRomanNumeral);
-        }
-        working = remove_all(&working, roman_alone_at);
-    }
-
-    // Implied quality.
-    let mut quality = Quality::Unspecified;
-    if let Some(rest) = working
-        .strip_prefix('o')
-        .or_else(|| working.strip_prefix('°'))
-    {
-        working = rest.to_string();
-        quality = Quality::Diminished;
-    } else if let Some(rest) = working.strip_prefix("/o") {
-        working = rest.to_string();
-        quality = Quality::HalfDiminished;
-    } else if let Some(rest) = working.strip_prefix('ø') {
-        working = rest.to_string();
-        quality = Quality::HalfDiminished;
-    } else if let Some(rest) = working.strip_prefix('+') {
-        working = rest.to_string();
-        quality = Quality::Augmented;
-    } else if working.contains('d') {
-        let found = working.rmatch_indices('d').find_map(|(i, _)| {
-            let tail = &working[i + 1..];
-            ["7", "65", "6/5", "43", "4/3", "42", "4/2", "2"]
-                .contains(&tail)
-                .then(|| format!("{}{tail}", &working[..i]))
-        });
-        working = found.ok_or(RomanFigureError::InvalidDominantSeventh)?;
-        quality = Quality::DominantSeventh;
-    } else if alone.to_uppercase() == alone {
-        quality = Quality::Major;
-    } else if alone.to_lowercase() == alone {
-        quality = Quality::Minor;
-    }
-
-    // Minor-key sixth and seventh degrees (music21 `Minor67Default`).
-    let normally_raised = matches!(
+    let mut front_transpose = parse::take_front_alteration(&mut working)?;
+    let mut front_alter = front_transpose;
+    let (scale_degree, alone) = parse::take_numeral(
+        &mut working,
+        &mut scale,
+        &mut secondary_key,
+        &mut front_alter,
+        &mut bracketed,
+    )?;
+    let quality = parse::take_quality(&mut working, &alone)?;
+    adjust::apply_minor67(
+        &mut working,
+        &scale,
+        scale_degree,
         quality,
-        Quality::Minor | Quality::Diminished | Quality::HalfDiminished
-    );
-    let rule = if scale_degree == 6 {
-        minor67.0
-    } else {
-        minor67.1
-    };
-    let sharpen = match rule {
-        Minor67Default::Flat => false,
-        Minor67Default::Sharp => true,
-        Minor67Default::Quality => normally_raised,
-        Minor67Default::Cautionary if front_alter == 0 => normally_raised,
-        Minor67Default::Cautionary => front_alter <= -1,
-    };
-    if scale.minor && matches!(scale_degree, 6 | 7) && sharpen {
-        if front_transpose != 0 {
-            if front_transpose >= 4 {
-                return Err(RomanFigureError::UnsupportedModifier);
-            }
-            front_transpose += 1;
-            front_alter += 1;
-            if front_alter == 0 {
-                front_transpose = 0;
-            }
-        } else {
-            front_transpose = 1;
-            front_alter = 1;
-        }
-        working = if working.contains("##") {
-            working.replace("##8", "#8")
-        } else if working.contains("#2") {
-            working.replace("#2", "2")
-        } else if working.contains("#4") {
-            working.replace("#4", "4")
-        } else if working.contains("#6") {
-            working.replace("#6", "6")
-        } else {
-            working.replace("#8", "")
-        };
-    }
+        minor67,
+        &mut front_transpose,
+        &mut front_alter,
+    )?;
 
     // A re-keyed numeral keeps every reading above and takes its pitches
     // from the new key as it is, so an augmented sixth set in a major key
@@ -910,184 +700,24 @@ fn realize(
     }
 
     let (numbers, modifiers) = notation(&expand_shorthand(&working))?;
-    let skip = |step: i32| {
-        numbers
-            .iter()
-            .zip(&modifiers)
-            .any(|(&n, m)| n == step && m.is_some_and(|a| a != 0))
-    };
     let implies_root = FIGURES_IMPLYING_ROOT.contains(&numbers.as_slice());
-
-    // Pitches from the bass up.
-    let bass_degree = if implies_root {
-        let mut white = vec![Pitch::new(acorde_core::Step::C, 3)];
-        for &n in &numbers {
-            let number = 21 + n - 1;
-            white.push(Pitch::new(
-                STEPS[number.rem_euclid(7) as usize].clone(),
-                number.div_euclid(7) as i8,
-            ));
-        }
-        let chord = SpelledChord::new(white);
-        let root = chord.root().map_or(22, diatonic_number);
-        let degree = (scale_degree - (root - 22)).rem_euclid(7);
-        if degree == 0 { 7 } else { degree }
-    } else {
-        scale_degree
-    };
-    let bass = scale_pitch(&scale, bass_degree);
-    let mut pitches = vec![bass.clone()];
-    let mut last = bass;
-    for i in (0..numbers.len()).rev() {
-        let mut pitch = scale_pitch(&scale, bass_degree + numbers[i] - 1);
-        match modifiers[i] {
-            Some(0) => pitch.alter = 0,
-            Some(a) => add_alter(&mut pitch, a)?,
-            None => {}
-        }
-        if semitone(&pitch) < semitone(&last) {
-            pitch.octave += 1;
-        }
-        pitches.push(pitch.clone());
-        last = pitch;
-    }
-
+    let mut pitches =
+        adjust::pitches_from_bass(&scale, scale_degree, &numbers, &modifiers, implies_root)?;
     if front_transpose != 0 {
-        let root = root_of(&pitches, None).ok_or(RomanFigureError::NoPitches)?;
-        let mut first_of_step: [Option<Pitch>; 8] = Default::default();
-        for p in &pitches {
-            let step = ((diatonic_number(p) - diatonic_number(&root)).rem_euclid(7) + 1) as usize;
-            if first_of_step[step].is_none() {
-                first_of_step[step] = Some(p.clone());
-            }
-        }
-        let keep: Vec<Pitch> = [7, 2, 4, 6]
-            .iter()
-            .filter_map(|&s| first_of_step[s].clone())
-            .collect();
-        for p in &mut pitches {
-            if !keep.iter().any(|k| same_pitch(k, p)) {
-                transpose_unison(p, front_transpose);
-            }
-        }
+        adjust::transpose_front(&mut pitches, front_transpose)?;
     }
-
-    // From here music21 keeps pitch objects: the root it fixes is the bass
-    // object itself, so later alterations of that pitch move the root too.
-    let mut arena = pitches;
-    let mut order: Vec<usize> = (0..arena.len()).collect();
-    let current = |arena: &[Pitch], order: &[usize]| -> Vec<Pitch> {
-        order.iter().map(|&i| arena[i].clone()).collect()
-    };
-    let computed_root = |arena: &[Pitch], order: &[usize]| -> Option<usize> {
-        let chord = SpelledChord::new(current(arena, order));
-        let root = chord.root()?;
-        let index = chord.pitches().iter().position(|p| std::ptr::eq(p, root))?;
-        Some(order[index])
-    };
-    let bass_id = {
-        let chord = SpelledChord::new(current(&arena, &order));
-        chord
-            .bass()
-            .and_then(|b| chord.pitches().iter().position(|p| std::ptr::eq(p, b)))
-            .map(|i| order[i])
-    };
-    let mut root_override: Option<usize> = if implies_root { None } else { bass_id };
-    let root_id = |arena: &[Pitch], order: &[usize], over: Option<usize>| -> Option<usize> {
-        over.or_else(|| computed_root(arena, order))
-    };
-    let step_id = |arena: &[Pitch], order: &[usize], root: usize, step: i32| -> Option<usize> {
-        chord_step_index(&current(arena, order), &arena[root], step).map(|i| order[i])
-    };
-
-    // Whether a pitch carries an explicit natural (music21 compares
-    // accidental objects, so a natural differs from no accidental).
-    let mut natural = vec![false; arena.len()];
-    // Match the third, fifth and seventh to the implied quality.
-    let correct = |pitch: &mut Pitch, natural: &mut bool, semitones: i32| {
-        let had_accidental = pitch.alter != 0 || *natural;
-        let alter = normalize_semitones(normalize_semitones(semitones) + i32::from(pitch.alter));
-        pitch.alter = alter as i8;
-        *natural = had_accidental && alter == 0;
-    };
-    for (&step, &target) in [3, 5, 7].iter().zip(quality.semitones()) {
-        if skip(step) {
-            continue;
-        }
-        let root = root_id(&arena, &order, root_override).ok_or(RomanFigureError::NoPitches)?;
-        let pitches = current(&arena, &order);
-        let Some(semis) = semitones_from_chord_step(&pitches, &arena[root], step)? else {
-            continue;
-        };
-        if semis != target {
-            let id = step_id(&arena, &order, root, step).expect("step was found");
-            correct(&mut arena[id], &mut natural[id], target - semis);
-        }
-    }
-    if quality == Quality::Minor && numbers.len() >= 3 {
-        let root = root_id(&arena, &order, root_override).ok_or(RomanFigureError::NoPitches)?;
-        let pitches = current(&arena, &order);
-        if semitones_from_chord_step(&pitches, &arena[root], 7)? == Some(11) && !skip(7) {
-            let id = step_id(&arena, &order, root, 7).expect("step was found");
-            correct(&mut arena[id], &mut natural[id], -1);
-        }
-    }
-
-    for &(alteration, step) in &bracketed {
-        let Some(root) = root_id(&arena, &order, root_override) else {
-            continue;
-        };
-        if let Some(id) = step_id(&arena, &order, root, step) {
-            let had_accidental = arena[id].alter != 0 || natural[id];
-            add_alter(&mut arena[id], alteration)?;
-            natural[id] = had_accidental && arena[id].alter == 0;
-        }
-    }
-
-    let bass_value = arena[0].clone();
-    if !omitted.is_empty() || !added.is_empty() {
-        root_override = root_id(&arena, &order, root_override);
-    }
-    if !omitted.is_empty() {
-        let root = root_override.ok_or(RomanFigureError::NoPitches)?;
-        let names: Vec<String> = omitted
-            .iter()
-            .filter_map(|&s| step_id(&arena, &order, root, s))
-            .map(|id| pitch_name(&arena[id]))
-            .collect();
-        order.retain(|&id| !names.contains(&pitch_name(&arena[id])));
-    }
-    for &(alteration, step) in &added {
-        let mut pitch = scale_pitch(&scale, scale_degree + step - 1);
-        add_alter(&mut pitch, alteration)?;
-        while semitone(&pitch) < semitone(&bass_value) {
-            pitch.octave += 1;
-        }
-        if semitone(&pitch) == semitone(&bass_value)
-            && diatonic_number(&pitch) < diatonic_number(&bass_value)
-        {
-            pitch.octave += 1;
-        }
-        // The added pitch always carries an accidental object.
-        let present = order
-            .iter()
-            .any(|&id| same_pitch(&arena[id], &pitch) && (arena[id].alter != 0 || natural[id]));
-        if !present {
-            arena.push(pitch);
-            // It carries an accidental, so a later equal [addN] is not added again.
-            natural.push(true);
-            order.push(arena.len() - 1);
-            order.sort_by_key(|&id| (diatonic_number(&arena[id]), semitone(&arena[id])));
-        }
-    }
-    if order.is_empty() {
-        return Err(RomanFigureError::NoPitches);
-    }
-    let pitches = current(&arena, &order);
-    for p in &pitches {
-        check_alter(p)?;
-    }
-    let root_override = root_override.map(|id| arena[id].clone());
+    let (pitches, root_override) = adjust::adjust_steps(
+        pitches,
+        &scale,
+        scale_degree,
+        quality,
+        &numbers,
+        &modifiers,
+        implies_root,
+        &bracketed,
+        &omitted,
+        &added,
+    )?;
     Ok(Realized {
         scale_degree,
         alone,
