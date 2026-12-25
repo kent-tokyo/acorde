@@ -39,6 +39,12 @@ impl MeiReader {
                 attr(event, "lines").and_then(|value| value.parse::<u8>().ok());
             self.layout.staff_def_tuning.clear();
         }
+        if parse_clef(event, "clef.") == Some(Clef::Percussion)
+            && let Some(line) = attr(event, "clef.line").and_then(|value| value.parse::<u8>().ok())
+            && line != 3
+        {
+            self.percussion_clef_lines.push((staff_index, line));
+        }
         if let Some(clef) = parse_clef(event, "clef.") {
             if self.in_section {
                 self.pending_clef_changes.push((staff_index, clef));

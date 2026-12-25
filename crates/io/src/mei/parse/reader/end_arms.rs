@@ -308,6 +308,11 @@ impl MeiReader {
         ) && let Some(staff) = self.score.parts[0].staves.first_mut()
         {
             let passes = std::mem::take(&mut self.open_ending_passes);
+            if std::mem::take(&mut self.open_ending_discontinue)
+                && let Some(measure) = staff.measures.get_mut(last)
+            {
+                measure.volta_discontinue = true;
+            }
             let kind = |value: &str| acorde_core::VoltaBracket {
                 number,
                 kind: value.to_string(),

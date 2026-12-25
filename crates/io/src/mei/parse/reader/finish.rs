@@ -64,11 +64,22 @@ impl MeiReader {
                 note.arpeggiate = Some(up);
             }
         }
-        for (anchor, mark) in self.control.pending_marks {
+        for &(staff_index, line) in &self.percussion_clef_lines {
+            if let Some(measure) = self.score.parts[0]
+                .staves
+                .get_mut(staff_index)
+                .and_then(|staff| staff.measures.first_mut())
+            {
+                measure.clef_display =
+                    Some(acorde_core::ClefDisplay::new("percussion", Some(line)));
+            }
+        }
+        for (anchor, mark, inverted) in self.control.pending_marks {
             if let Some(location) = anchor.start(&self.score, &self.note.note_ids)
                 && let Some(note) = mei_note_mut(&mut self.score, location)
             {
                 push_articulation(note, mark);
+                note.fermata_inverted |= inverted;
             }
         }
         // A common or cut meter sign is read once per bar but printed on every staff.

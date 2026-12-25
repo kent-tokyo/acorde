@@ -89,7 +89,7 @@ pub(super) struct ControlState {
     pub(super) dynam_anchor: Option<PendingMeiAnchor>,
     pub(super) pending_dynams: Vec<(PendingMeiAnchor, Dynamic)>,
     pub(super) pending_hairpins: Vec<(PendingMeiAnchor, HairpinKind, Option<bool>)>,
-    pub(super) pending_marks: Vec<(PendingMeiAnchor, Articulation)>,
+    pub(super) pending_marks: Vec<(PendingMeiAnchor, Articulation, bool)>,
     pub(super) pending_arpeggios: Vec<(PendingMeiAnchor, bool)>,
 }
 
@@ -101,6 +101,7 @@ pub(crate) struct MeiReader {
     pub(super) open_ending: Option<u8>,
     /// An ending played on several passes (`@label="1., 2."`, `@n="1-2"`).
     pub(super) open_ending_passes: Vec<u8>,
+    pub(super) open_ending_discontinue: bool,
     pub(super) ending_first_measure: Option<usize>,
     pub(super) ending_last_measure: Option<usize>,
     pub(super) current_staff: usize,
@@ -120,6 +121,8 @@ pub(crate) struct MeiReader {
     /// Keys a `<staffDef>` gives one staff (from its next measure on), and the bars where one
     /// staff's key differs from the others' (not copied from the first staff).
     pub(super) pending_staff_keys: HashMap<usize, KeySignature>,
+    /// The line each percussion clef was drawn on, where it is not the middle one.
+    pub(super) percussion_clef_lines: Vec<(usize, u8)>,
     pub(super) staff_key_measures: HashSet<usize>,
     /// The same for meters a `<staffDef>` gives one staff (a part in another meter).
     pub(super) pending_staff_times: HashMap<usize, TimeSignature>,
@@ -141,6 +144,7 @@ impl MeiReader {
         let open_ending: Option<u8> = None;
         // An ending played on several passes (`@label="1., 2."`, `@n="1-2"`).
         let open_ending_passes: Vec<u8> = Vec::new();
+        let open_ending_discontinue = false;
         let ending_first_measure: Option<usize> = None;
         let ending_last_measure: Option<usize> = None;
         let current_staff: usize = 0;
@@ -229,6 +233,7 @@ impl MeiReader {
         // Keys a `<staffDef>` gives one staff (from its next measure on), and the bars where one
         // staff's key differs from the others' (not copied from the first staff).
         let pending_staff_keys: HashMap<usize, KeySignature> = HashMap::new();
+        let percussion_clef_lines = Vec::new();
         let staff_key_measures: HashSet<usize> = HashSet::new();
         // The same for meters a `<staffDef>` gives one staff (a part in another meter).
         let pending_staff_times: HashMap<usize, TimeSignature> = HashMap::new();
@@ -238,7 +243,7 @@ impl MeiReader {
         let dynam_anchor: Option<PendingMeiAnchor> = None;
         let pending_dynams: Vec<(PendingMeiAnchor, Dynamic)> = Vec::new();
         let pending_hairpins: Vec<(PendingMeiAnchor, HairpinKind, Option<bool>)> = Vec::new();
-        let pending_marks: Vec<(PendingMeiAnchor, Articulation)> = Vec::new();
+        let pending_marks: Vec<(PendingMeiAnchor, Articulation, bool)> = Vec::new();
         let pending_arpeggios: Vec<(PendingMeiAnchor, bool)> = Vec::new();
         let beam_starts: Vec<usize> = Vec::new();
         let current_chord_definition: Option<ChordDefinition> = None;
@@ -250,6 +255,7 @@ impl MeiReader {
             current_measure,
             open_ending,
             open_ending_passes,
+            open_ending_discontinue,
             ending_first_measure,
             ending_last_measure,
             current_staff,
@@ -267,6 +273,7 @@ impl MeiReader {
             pending_key_change,
             pending_time_symbol,
             pending_staff_keys,
+            percussion_clef_lines,
             staff_key_measures,
             pending_staff_times,
             staff_time_measures,

@@ -326,6 +326,11 @@ pub(super) fn append_mei_control_events(
                 }
                 for (element, form) in note.articulations.iter().filter_map(mei_mark_element) {
                     out.push_str(&format!("<{element} staff=\"{n}\" startid=\"#{start_id}\""));
+                    let form = if element == "fermata" && note.fermata_inverted {
+                        Some("inv")
+                    } else {
+                        form
+                    };
                     if let Some(form) = form {
                         out.push_str(&format!(" form=\"{form}\""));
                     }
@@ -525,7 +530,16 @@ pub(super) fn append_mei_staff_defs_at(
                 }
             ));
         }
-        let clef_attrs = mei_clef(&staves[staff_index].clef, "clef.");
+        let mut clef_attrs = mei_clef(&staves[staff_index].clef, "clef.");
+        if staves[staff_index].clef == Clef::Percussion
+            && let Some(line) = staves[staff_index]
+                .measures
+                .first()
+                .and_then(|measure| measure.clef_display.as_ref())
+                .and_then(|display| display.line)
+        {
+            clef_attrs = clef_attrs.replace("clef.line=\"3\"", &format!("clef.line=\"{line}\""));
+        }
         let tablature = staves[staff_index].tablature.as_ref();
         match tablature {
             Some(tab) => out.push_str(&format!(
@@ -1361,7 +1375,13 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
                 .map(|pass| format!("{pass}."))
                 .collect::<Vec<_>>()
                 .join(", ");
-            out.push_str(&format!("<ending n=\"{n}\" label=\"{label}\">"));
+            let discontinue = volta_spans
+                .iter()
+                .find(|(first, _, _)| *first == start)
+                .and_then(|(_, last, _)| staves.first()?.measures.get(*last))
+                .is_some_and(|measure| measure.volta_discontinue);
+            let lend = if discontinue { " lendsym=\"none\"" } else { "" };
+            out.push_str(&format!("<ending n=\"{n}\" label=\"{label}\"{lend}>"));
         }
         out.push_str(&format!("<measure n=\"{number}\""));
         if let Some(first) = staves
@@ -1545,7 +1565,14 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
                 out.push_str(&escape(rehearsal));
                 out.push_str("</reh>");
             }
-            if let Some(expression) = measure.expression_text.as_deref() {
+            // A styled text with the same words carries them, run by run.
+            if let Some(expression) = measure.expression_text.as_deref()
+                && !measure.texts.iter().any(|text| {
+                    text.style == TextStyle::Expression
+                        && text.metronome.is_none()
+                        && text.text == expression
+                })
+            {
                 out.push_str("<dir>");
                 out.push_str(&escape(expression));
                 out.push_str("</dir>");

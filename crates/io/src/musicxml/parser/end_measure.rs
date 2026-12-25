@@ -42,8 +42,13 @@ impl MusicXmlReader<'_> {
                 Some(TimeSymbol::Common)
             }
             Some("cut")
-                if self.attrs.current_time.numerator == 2
-                    && self.attrs.current_time.denominator == 2 =>
+                if matches!(
+                    (
+                        self.attrs.current_time.numerator,
+                        self.attrs.current_time.denominator
+                    ),
+                    (2, 2) | (4, 2)
+                ) =>
             {
                 Some(TimeSymbol::Cut)
             }
