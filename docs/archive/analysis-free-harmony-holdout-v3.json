@@ -1,0 +1,310 @@
+{
+ "schema_version": 1,
+ "protocol": "analysis-free-harmony-protocol-v3.json",
+ "outcome": "Gate missed: root +0.003 and root+type +0.016 against a required +0.02 each. free-harmony-v1 stays. The holdout is spent.",
+ "candidate": "128,96 hidden units; PDMX chord-labelled scores, 6,000 generated and 5,000 ornamented progressions, self-training on 7,528 unlabelled PDMX and OpenScore Lieder scores (confidence 0.75)",
+ "free-harmony-v1": {
+  "schema_version": 1,
+  "split": "holdout",
+  "acorde_sha256": "d761a60b483218ce568d2cc5a2ff2ac135ca1b0c8820e563120fee2d51f3785f",
+  "summary": {
+   "beethoven_piano_sonatas": {
+    "pieces": 64,
+    "labels": 21677,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7033,
+       "root+type": 0.6227,
+       "key": 0.7818,
+       "all": 0.501
+      },
+      "weighted": {
+       "root": 0.7198,
+       "root+type": 0.6435,
+       "key": 0.7707,
+       "all": 0.5135
+      }
+     }
+    }
+   },
+   "c_schumann_lieder": {
+    "pieces": 12,
+    "labels": 1310,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7267,
+       "root+type": 0.684,
+       "key": 0.9351,
+       "all": 0.6366
+      },
+      "weighted": {
+       "root": 0.7545,
+       "root+type": 0.7165,
+       "key": 0.9345,
+       "all": 0.6688
+      }
+     }
+    }
+   },
+   "couperin_concerts": {
+    "pieces": 84,
+    "labels": 8404,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.6987,
+       "root+type": 0.5087,
+       "key": 0.6495,
+       "all": 0.3464
+      },
+      "weighted": {
+       "root": 0.736,
+       "root+type": 0.5425,
+       "key": 0.652,
+       "all": 0.3695
+      }
+     }
+    }
+   },
+   "cpe_bach_keyboard": {
+    "pieces": 66,
+    "labels": 10900,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.6795,
+       "root+type": 0.5502,
+       "key": 0.8282,
+       "all": 0.4584
+      },
+      "weighted": {
+       "root": 0.6941,
+       "root+type": 0.5716,
+       "key": 0.8247,
+       "all": 0.4735
+      }
+     }
+    }
+   },
+   "jc_bach_sonatas": {
+    "pieces": 29,
+    "labels": 4976,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7404,
+       "root+type": 0.6469,
+       "key": 0.9106,
+       "all": 0.5878
+      },
+      "weighted": {
+       "root": 0.7563,
+       "root+type": 0.6692,
+       "key": 0.908,
+       "all": 0.6072
+      }
+     }
+    }
+   },
+   "schumann_kinderszenen": {
+    "pieces": 13,
+    "labels": 919,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.79,
+       "root+type": 0.7388,
+       "key": 0.6834,
+       "all": 0.5408
+      },
+      "weighted": {
+       "root": 0.7969,
+       "root+type": 0.7547,
+       "key": 0.6757,
+       "all": 0.5474
+      }
+     }
+    }
+   },
+   "ALL": {
+    "pieces": 268,
+    "labels": 48186,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7033,
+       "root+type": 0.5928,
+       "key": 0.7848,
+       "all": 0.4778
+      },
+      "weighted": {
+       "root": 0.7232,
+       "root+type": 0.6177,
+       "key": 0.7809,
+       "all": 0.496
+      }
+     }
+    }
+   }
+  },
+  "errors": {
+   "beethoven_piano_sonatas/02-2": {
+    "acorde": "CalledProcessError"
+   }
+  }
+ },
+ "candidate_model": {
+  "schema_version": 1,
+  "split": "holdout",
+  "acorde_sha256": "c3cb7ebed489daa4cc69b6d7b318d60db1e850c40c46edafe62ef98a577c6344",
+  "summary": {
+   "beethoven_piano_sonatas": {
+    "pieces": 64,
+    "labels": 21677,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7047,
+       "root+type": 0.6336,
+       "key": 0.7818,
+       "all": 0.5111
+      },
+      "weighted": {
+       "root": 0.721,
+       "root+type": 0.6546,
+       "key": 0.7707,
+       "all": 0.5238
+      }
+     }
+    }
+   },
+   "c_schumann_lieder": {
+    "pieces": 12,
+    "labels": 1310,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.726,
+       "root+type": 0.6786,
+       "key": 0.9351,
+       "all": 0.6313
+      },
+      "weighted": {
+       "root": 0.7528,
+       "root+type": 0.7103,
+       "key": 0.9345,
+       "all": 0.6625
+      }
+     }
+    }
+   },
+   "couperin_concerts": {
+    "pieces": 84,
+    "labels": 8404,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7049,
+       "root+type": 0.5359,
+       "key": 0.6495,
+       "all": 0.3607
+      },
+      "weighted": {
+       "root": 0.7414,
+       "root+type": 0.5719,
+       "key": 0.652,
+       "all": 0.3858
+      }
+     }
+    }
+   },
+   "cpe_bach_keyboard": {
+    "pieces": 66,
+    "labels": 10900,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.68,
+       "root+type": 0.5669,
+       "key": 0.8282,
+       "all": 0.4735
+      },
+      "weighted": {
+       "root": 0.6929,
+       "root+type": 0.585,
+       "key": 0.8247,
+       "all": 0.4869
+      }
+     }
+    }
+   },
+   "jc_bach_sonatas": {
+    "pieces": 29,
+    "labels": 4976,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7532,
+       "root+type": 0.672,
+       "key": 0.9106,
+       "all": 0.6099
+      },
+      "weighted": {
+       "root": 0.7687,
+       "root+type": 0.6921,
+       "key": 0.908,
+       "all": 0.627
+      }
+     }
+    }
+   },
+   "schumann_kinderszenen": {
+    "pieces": 13,
+    "labels": 919,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7987,
+       "root+type": 0.7454,
+       "key": 0.6834,
+       "all": 0.5343
+      },
+      "weighted": {
+       "root": 0.8007,
+       "root+type": 0.7582,
+       "key": 0.6757,
+       "all": 0.5396
+      }
+     }
+    }
+   },
+   "ALL": {
+    "pieces": 268,
+    "labels": 48186,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7065,
+       "root+type": 0.6088,
+       "key": 0.7848,
+       "all": 0.4903
+      },
+      "weighted": {
+       "root": 0.7259,
+       "root+type": 0.6331,
+       "key": 0.7809,
+       "all": 0.5083
+      }
+     }
+    }
+   }
+  },
+  "errors": {
+   "beethoven_piano_sonatas/02-2": {
+    "acorde": "CalledProcessError"
+   }
+  }
+ }
+}
