@@ -6,6 +6,9 @@
   and outlined text formats each shared point once), SF2 WAV rendering and engraving the
   longest print pages are somewhat faster.
 
+- MusicXML import now reads the tempo of a `<sound>` element that has child elements
+  (such as `<swing>`); it was ignored.
+
 - A MusicXML round trip no longer adds `<sound tempo="120"/>` to a score that has no
   tempo, and no longer moves a dynamic into the previous bar when another part has a longer
   bar.
