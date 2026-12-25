@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- MuseScore import reads voice offsets written as whole numbers (`<fractions>-2</fractions>`,
+  whole notes without a denominator); files using them failed with "invalid MSCX voice
+  location fraction".
+
 - `analyze_harmony` (default model) names chords by three more conventions of harmonic
   analysis: a seventh chord needs its seventh to sound, a second-inversion triad before the
   chord on its bass is read as that dominant's six-four, and a dominant seventh whose root

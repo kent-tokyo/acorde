@@ -1787,9 +1787,28 @@ fn tremolo_subtypes_give_their_beam_count() {
 }
 
 #[test]
+fn a_voice_location_without_a_denominator_counts_whole_notes() {
+    let note = "<Chord><durationType>whole</durationType><Note><pitch>60</pitch><tpc>14</tpc>\
+                </Note></Chord>";
+    let read = |fraction: &str| {
+        let location = format!("<location><fractions>{fraction}</fractions></location>");
+        let xml = simple_mscx(&format!(
+            "<Measure number=\"1\"><voice>{note}{location}{note}</voice></Measure>"
+        ));
+        parse_mscx(&xml).expect("score").parts[0].staves[0].measures[0]
+            .voices
+            .clone()
+    };
+    let lengths = |fraction: &str| read(fraction).map(|voice| voice.len());
+    assert_eq!(lengths("0"), lengths("0/1"));
+    assert_eq!(lengths("1"), lengths("1/1"));
+    assert_eq!(lengths("-1"), lengths("-1/1"));
+}
+
+#[test]
 fn malformed_voice_locations_are_rejected_with_their_defect() {
     for (fraction, message) in [
-        ("1", "invalid MSCX voice location fraction"),
+        ("whole", "invalid MSCX voice location fraction"),
         ("a/4", "unsupported MSCX voice location offset"),
         ("1/b", "invalid MSCX voice location denominator"),
         ("1/0", "invalid MSCX voice location denominator"),
