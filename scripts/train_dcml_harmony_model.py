@@ -213,9 +213,11 @@ def train(net, x, targets, epochs, batch=256, rate=2e-3, decay=1e-2, log=None):
             inv = softmax(out[has, y[has, 0], Q:Q + INV].copy())
             inv[np.arange(len(has)), y[has, 2]] -= 1
             delta[has, y[has, 0], Q:Q + INV] = inv * 0.3
-            key = softmax(out[:, :, Q + INV:].reshape(batch, 24).copy())
-            key[arange, y[:, 3] * 2 + y[:, 4]] -= 1
-            delta[:, :, Q + INV:] = key.reshape(batch, 12, 2)
+            keyed = np.flatnonzero(y[:, 3] >= 0)  # some corpora label no keys
+            if len(keyed):
+                key = softmax(out[keyed, :, Q + INV:].reshape(len(keyed), 24).copy())
+                key[np.arange(len(keyed)), y[keyed, 3] * 2 + y[keyed, 4]] -= 1
+                delta[keyed, :, Q + INV:] = key.reshape(len(keyed), 12, 2)
             now = rate * min(1.0, (done + 1) / 200) * (1 - done / steps)
             net.step(layers, delta.reshape(batch * 12, -1) / batch, now, decay)
             done += 1
