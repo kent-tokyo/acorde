@@ -49,6 +49,32 @@ twelve common switch names and the written register symbol. `Musette` is three 8
 playback events of a staff with register marks and detunes extra 8' reeds by 12 cents.
 Events on staves without marks do not change.
 
+## Solo from any score
+
+`arrange_accordion_solo(score, options)` (also in WASM, and `acorde accordion-solo` in the
+CLI) needs no settings:
+
+```bash
+acorde accordion-solo quartet.mxl solo.musicxml --level full --bass 96
+```
+
+| Level | Right hand | Left hand |
+| --- | --- | --- |
+| `easy` | The melody | Bass and chord |
+| `standard` (default) | One note under the melody | Alternating bass |
+| `full` | Two notes and moving lines | The source's own bass (`bass-line`) |
+
+A piece in 3/4 throughout takes `waltz-bass` at every level but `full`, and a single line
+takes `alternating-bass` at `full`. The melody is the first staff with lyrics, or the first
+that plays in at least half as many bars as the busiest one. All chords and keys are read
+as in the edition below.
+
+When the instrument lacks a button, chords lose their inversions, then the accompaniment
+becomes a plain pulse, and then the whole piece moves to the nearest playable key
+(`transpose_to_fit: false` turns this off). The result says which melody staff and pattern
+were used and how far the piece moved. A small instrument still cannot play a piece whose
+chords span more columns than it has; that is reported.
+
 ## One call
 
 `arrange_accordion_edition(score, options)` takes a monophonic melody and positioned
