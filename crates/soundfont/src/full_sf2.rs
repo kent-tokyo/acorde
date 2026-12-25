@@ -135,8 +135,8 @@ pub fn render_offline_wav_full_sf2(
         // as a sixth of the whole render.
         let samples = left.iter().zip(right);
         if channels == 1 {
-            for (out, (&l, &r)) in block.chunks_exact_mut(2).zip(samples) {
-                out.copy_from_slice(&to_pcm((l + r) * 0.5).to_le_bytes());
+            for (out, (&l, &r)) in block.as_chunks_mut::<2>().0.iter_mut().zip(samples) {
+                *out = to_pcm((l + r) * 0.5).to_le_bytes();
             }
         } else {
             for (out, (&l, &r)) in block.as_chunks_mut::<4>().0.iter_mut().zip(samples) {
