@@ -7,6 +7,70 @@ pub(super) struct PrintBody {
     pub(super) staff_offsets: Vec<(usize, f32, f32)>,
     pub(super) row_tops_px: Vec<f32>,
     pub(super) space_px: f32,
+    /// Stretches of `body` whose elements are already read, in order.
+    pub(super) placed: Vec<(std::ops::Range<usize>, std::rc::Rc<[Fragment]>)>,
+}
+
+/// A top-level element of the body and what decides which pages it reaches.
+pub(crate) struct Fragment {
+    range: std::ops::Range<usize>,
+    /// The system row that owns it, read before its vertical extent.
+    row: Option<usize>,
+    extent: Option<(f32, f32)>,
+}
+
+fn owner_row(fragment: &str) -> Option<usize> {
+    fragment
+        .split('>')
+        .next()
+        .and_then(|tag| tag.split_once(" data-row=\""))
+        .and_then(|(_, tail)| tail.split('"').next())
+        .and_then(|v| v.parse::<usize>().ok())
+}
+
+/// The top-level elements of `body`, or `None` when its tags do not balance.
+pub(crate) fn read_fragments(body: &str) -> Option<Vec<Fragment>> {
+    Some(
+        top_level_fragments(body)?
+            .into_iter()
+            .map(|fragment| {
+                let start = fragment.as_ptr() as usize - body.as_ptr() as usize;
+                let row = owner_row(fragment);
+                Fragment {
+                    range: start..start + fragment.len(),
+                    row,
+                    extent: match row {
+                        None => fragment_y_extent(fragment),
+                        Some(_) => None,
+                    },
+                }
+            })
+            .collect(),
+    )
+}
+
+/// [`read_fragments`] of the whole body, reading only what lies between the `placed`
+/// stretches. Each of those is made of whole elements.
+fn body_fragments(
+    body: &str,
+    placed: &[(std::ops::Range<usize>, std::rc::Rc<[Fragment]>)],
+) -> Option<Vec<Fragment>> {
+    let mut fragments = Vec::new();
+    let mut cursor = 0;
+    let shift = |fragment: &Fragment, by: usize| Fragment {
+        range: fragment.range.start + by..fragment.range.end + by,
+        row: fragment.row,
+        extent: fragment.extent,
+    };
+    for (range, read) in placed {
+        let between = read_fragments(&body[cursor..range.start])?;
+        fragments.extend(between.iter().map(|fragment| shift(fragment, cursor)));
+        fragments.extend(read.iter().map(|fragment| shift(fragment, range.start)));
+        cursor = range.end;
+    }
+    let rest = read_fragments(&body[cursor..])?;
+    fragments.extend(rest.iter().map(|fragment| shift(fragment, cursor)));
+    Some(fragments)
 }
 
 /// Cut the canvas into one SVG document per page.
@@ -21,31 +85,14 @@ pub(super) fn assemble_pages(
 ) -> Result<Vec<String>, PrintRenderError> {
     let body = print.body.as_str();
     // A fragment owned by a system row goes to that row's page; any other fragment
-    // goes to each page its vertical extent reaches. Both are read once per fragment.
-    let fragment_row = |fragment: &str| {
-        fragment
-            .split('>')
-            .next()
-            .and_then(|tag| tag.split_once(" data-row=\""))
-            .and_then(|(_, tail)| tail.split('"').next())
-            .and_then(|v| v.parse::<usize>().ok())
-    };
-    let fragments = top_level_fragments(body)
-        .map(|fragments| {
-            fragments
-                .into_iter()
-                .map(|fragment| {
-                    let owned_row = fragment_row(fragment);
-                    let extent = if owned_row.is_none() {
-                        fragment_y_extent(fragment)
-                    } else {
-                        None
-                    };
-                    (fragment, owned_row, extent)
-                })
-                .collect::<Vec<_>>()
-        })
-        .unwrap_or_else(|| vec![(body, fragment_row(body), None)]);
+    // goes to each page its vertical extent reaches.
+    let fragments = body_fragments(body, &print.placed).unwrap_or_else(|| {
+        vec![Fragment {
+            range: 0..body.len(),
+            row: owner_row(body),
+            extent: None,
+        }]
+    });
     let mut pages = Vec::with_capacity(layout.pages.len());
     for (page, offset) in layout.pages.iter().zip(offsets) {
         check_page_margins(page)?;
@@ -68,12 +115,16 @@ pub(super) fn assemble_pages(
         // Each page carries only the notation that reaches it, not every other page's
         // content hidden outside its viewBox.
         let (page_top, page_bottom) = (offset * PX_PER_MM, (offset + page.height_mm) * PX_PER_MM);
-        for (fragment, owned_row, extent) in &fragments {
-            if owned_row.map_or_else(
-                || extent.is_none_or(|(top, bottom)| bottom >= page_top && top <= page_bottom),
+        for fragment in &fragments {
+            if fragment.row.map_or_else(
+                || {
+                    fragment
+                        .extent
+                        .is_none_or(|(top, bottom)| bottom >= page_top && top <= page_bottom)
+                },
                 |row| page.systems.iter().any(|system| system.system_index == row),
             ) {
-                svg.push_str(fragment);
+                svg.push_str(&body[fragment.range.clone()]);
             }
         }
         svg.push_str("</g>");

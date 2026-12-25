@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Engraving print pages is faster with byte-identical pages, about 20% on the longest
+  scores and less on short ones: a system that comes out the same as in an earlier reflow
+  pass is not drawn or split into pages again, and a bar's columns are planned once per
+  drawing instead of once per staff.
+
 - MuseScore import reads voice offsets written as whole numbers (`<fractions>-2</fractions>`,
   whole notes without a denominator); files using them failed with "invalid MSCX voice
   location fraction".

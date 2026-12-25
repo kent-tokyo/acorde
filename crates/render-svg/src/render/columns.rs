@@ -1,4 +1,6 @@
 use super::*;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 /// Beat-to-offset knots for a bar column with lyrics: every onset in any staff gets a column
 /// position, each gap between consecutive onsets keeps the lyric clearance its events need, and
@@ -195,7 +197,59 @@ impl MeasuredColumns {
     }
 }
 
+/// Column plans by bar number and length.
+type ColumnPlans = HashMap<(usize, u64), Rc<MeasuredColumns>>;
+
+thread_local! {
+    static COLUMN_PLANS: RefCell<Option<ColumnPlans>> = const { RefCell::new(None) };
+}
+
+/// While alive, each bar's columns are planned once: every staff of a system, and the
+/// system's widths, ask for the same plan. Holds for one score, its accidentals and one
+/// set of measured-print settings, that is, one drawing.
+pub(super) struct ColumnPlansScope(Option<ColumnPlans>);
+
+impl ColumnPlansScope {
+    pub(super) fn new() -> Self {
+        Self(COLUMN_PLANS.with(|plans| plans.replace(Some(HashMap::new()))))
+    }
+}
+
+impl Drop for ColumnPlansScope {
+    fn drop(&mut self) {
+        COLUMN_PLANS.with(|plans| plans.replace(self.0.take()));
+    }
+}
+
 pub(super) fn measured_columns(
+    score: &Score,
+    measure_idx: usize,
+    total_beats: f64,
+    mandatory: &HashMap<AccKey, i8>,
+    courtesy: &HashMap<AccKey, i8>,
+) -> Rc<MeasuredColumns> {
+    let key = (measure_idx, total_beats.to_bits());
+    let kept =
+        COLUMN_PLANS.with(|plans| plans.borrow().as_ref().and_then(|p| p.get(&key).cloned()));
+    if let Some(plan) = kept {
+        return plan;
+    }
+    let plan = Rc::new(plan_columns(
+        score,
+        measure_idx,
+        total_beats,
+        mandatory,
+        courtesy,
+    ));
+    COLUMN_PLANS.with(|plans| {
+        if let Some(plans) = plans.borrow_mut().as_mut() {
+            plans.insert(key, Rc::clone(&plan));
+        }
+    });
+    plan
+}
+
+fn plan_columns(
     score: &Score,
     measure_idx: usize,
     total_beats: f64,
