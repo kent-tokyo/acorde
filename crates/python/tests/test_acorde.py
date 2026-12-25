@@ -51,8 +51,10 @@ def test_analysis():
     assert isinstance(score.analyze_roman_numerals(key="C major"), list)
     assert isinstance(score.analyze_melody(), list)
     assert isinstance(score.estimate_keys(), list)
-    assert isinstance(score.analyze_cadences(), list)
-    assert score.analyze_harmony()[0]["roman_numeral"]
+    # The default build ships without the learned models (see crates/analysis/MODELS.md).
+    for learned in (score.analyze_cadences, score.analyze_harmony):
+        with pytest.raises(RuntimeError, match="learned-models"):
+            learned()
     assert score.chordify().is_valid()
     assert acorde.realize_roman_numeral("V7", "C major")["pitches"][0].startswith("G")
     assert acorde.scale_pitches("major", "D4")[:3] == ["D4", "E4", "F#4"]

@@ -322,6 +322,7 @@ fn run(cli: &Cli) -> Result<(), String> {
         } => match method {
             CadenceMethod::Vertical => cmd_analyze_cadences(input, *infer_key),
             CadenceMethod::Phrase => cmd_analyze_phrase_cadences(input, *infer_key),
+            #[cfg(feature = "learned-models")]
             CadenceMethod::Learned => {
                 if *infer_key {
                     return Err("--infer-key applies only to --method vertical".into());
@@ -340,6 +341,7 @@ fn run(cli: &Cli) -> Result<(), String> {
                 println!("{json}");
                 Ok(())
             }
+            #[cfg(feature = "learned-models")]
             CadenceMethod::Features => {
                 let score = parse_score(input)?;
                 for (measure, beat, offset, features) in
@@ -353,6 +355,8 @@ fn run(cli: &Cli) -> Result<(), String> {
                 }
                 Ok(())
             }
+            #[cfg(not(feature = "learned-models"))]
+            CadenceMethod::Learned | CadenceMethod::Features => Err(NO_LEARNED_MODELS.into()),
         },
         Commands::AnalyzeVoiceLeading { input } => cmd_analyze_voice_leading(input),
         Commands::AnalyzeSetClasses { input } => cmd_analyze_set_classes(input),

@@ -36,10 +36,12 @@ pub use chord_identity::{
 };
 mod cadence_features;
 mod features;
+#[cfg(feature = "learned-models")]
 mod learned_cadences;
 mod neo_riemannian;
 mod phrase_cadences;
 mod view;
+#[cfg(feature = "learned-models")]
 pub use learned_cadences::{
     LEARNED_CADENCE_THRESHOLD, LearnedCadence, analyze_learned_cadences,
     learned_cadence_probabilities,
@@ -107,9 +109,11 @@ mod scale;
 pub use scale::{
     ConcreteScale, PitchComparison, ScaleDirection, ScaleError, ScaleKind, parse_pitch_name,
 };
+#[cfg(feature = "learned-models")]
 mod harmony;
 mod harmony_features;
 mod set_theory;
+#[cfg(feature = "learned-models")]
 pub use harmony::{HarmonyAnalysis, HarmonyQuality, HarmonySegment, analyze_harmony};
 /// Model inputs of every sounding slice, for the training script.
 #[doc(hidden)]

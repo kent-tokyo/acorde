@@ -215,6 +215,8 @@ impl MscxReader {
             rest.fermata_inverted = self.chord.fermata_inverted;
         }
         rest.hidden = self.chord.rest_hidden;
+        // A dynamic stands at its own position, also when a rest stands there.
+        rest.dynamic = self.marks.pending_dynamic.take();
         // Treble-relative here; `complete_staff_marks` moves it into the staff's clef.
         rest.rest_display = self
             .chord

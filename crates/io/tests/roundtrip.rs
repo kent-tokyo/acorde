@@ -9002,3 +9002,25 @@ fn accordion_registrations_and_bellows_marks_survive_musicxml_roundtrip() {
     );
     assert_eq!(marks(again), marks(measure));
 }
+
+/// Two bars in 3/4: the second changes only the clef and opens with a dynamic on a rest.
+const CLEF_ONLY_BAR: &str = r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>A</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>2</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>4</octave></pitch><duration>3</duration><type>half</type><dot/></note></measure><measure number="2"><attributes><clef><sign>F</sign><line>4</line></clef></attributes><direction><direction-type><dynamics><p/></dynamics></direction-type></direction><note><rest/><duration>1</duration><type>quarter</type></note><note><pitch><step>D</step><octave>3</octave></pitch><duration>2</duration><type>half</type></note></measure></part></score-partwise>"#;
+
+#[test]
+fn a_clef_only_attributes_block_restates_no_key_or_meter() {
+    let score = parse_musicxml(CLEF_ONLY_BAR).unwrap();
+    let second = &score.parts[0].staves[0].measures[1];
+    assert!(second.key_sig.is_none() && second.time_sig.is_none());
+    let written = serialize_musicxml(&score).unwrap();
+    assert_eq!(written.matches("<key>").count(), 1);
+    assert_eq!(written.matches("<time").count(), 1);
+}
+
+#[cfg(feature = "mscz")]
+#[test]
+fn mscx_keeps_a_dynamic_that_stands_on_a_rest() {
+    let score = parse_musicxml(CLEF_ONLY_BAR).unwrap();
+    let back = acorde_io::parse_mscx(&acorde_io::serialize_mscx(&score).unwrap()).unwrap();
+    let rest = &back.parts[0].staves[0].measures[1].voices[0][0];
+    assert!(rest.is_rest && rest.dynamic.is_some());
+}

@@ -174,33 +174,57 @@ pub fn chordify_score(score_json: &str) -> Result<String, JsValue> {
 
 /// Authentic and half cadence arrivals from the learned DCML detector, with
 /// the same fields as `acorde analyze-cadences --method learned`.
+///
+/// Throws in builds without the `learned-models` feature (the default).
 #[wasm_bindgen]
 pub fn analyze_learned_cadences(score_json: &str) -> Result<String, JsValue> {
-    let score = validated_score_from_json(score_json)?;
-    let report = serde_json::json!({
-        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
-        "method": "learned",
-        "threshold": acorde_analysis::LEARNED_CADENCE_THRESHOLD,
-        "learned_cadences": acorde_analysis::analyze_learned_cadences(&score),
-    });
-    serde_json::to_string(&report)
-        .map_err(|error| js_err(format!("cadence serialization failed: {error}")))
+    #[cfg(feature = "learned-models")]
+    {
+        let score = validated_score_from_json(score_json)?;
+        let report = serde_json::json!({
+            "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+            "method": "learned",
+            "threshold": acorde_analysis::LEARNED_CADENCE_THRESHOLD,
+            "learned_cadences": acorde_analysis::analyze_learned_cadences(&score),
+        });
+        serde_json::to_string(&report)
+            .map_err(|error| js_err(format!("cadence serialization failed: {error}")))
+    }
+    #[cfg(not(feature = "learned-models"))]
+    {
+        let _ = score_json;
+        Err(js_err(NO_LEARNED_MODELS))
+    }
 }
 
 /// Chords, inversions, local keys and Roman numerals from the learned harmony
 /// model, with the same fields as `acorde analyze-harmony`.
+///
+/// Throws in builds without the `learned-models` feature (the default).
 #[wasm_bindgen]
 pub fn analyze_harmony(score_json: &str) -> Result<String, JsValue> {
-    let score = validated_score_from_json(score_json)?;
-    let analysis = acorde_analysis::analyze_harmony(&score);
-    let report = serde_json::json!({
-        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
-        "model_id": analysis.model_id,
-        "segments": analysis.segments,
-    });
-    serde_json::to_string(&report)
-        .map_err(|error| js_err(format!("harmony serialization failed: {error}")))
+    #[cfg(feature = "learned-models")]
+    {
+        let score = validated_score_from_json(score_json)?;
+        let analysis = acorde_analysis::analyze_harmony(&score);
+        let report = serde_json::json!({
+            "score_fingerprint": acorde_analysis::score_fingerprint(&score),
+            "model_id": analysis.model_id,
+            "segments": analysis.segments,
+        });
+        serde_json::to_string(&report)
+            .map_err(|error| js_err(format!("harmony serialization failed: {error}")))
+    }
+    #[cfg(not(feature = "learned-models"))]
+    {
+        let _ = score_json;
+        Err(js_err(NO_LEARNED_MODELS))
+    }
 }
+
+#[cfg(not(feature = "learned-models"))]
+const NO_LEARNED_MODELS: &str =
+    "this build has no learned models; rebuild with --features learned-models";
 
 /// Rank all major/minor keys in a score by the Aarden-Essen profile.
 ///

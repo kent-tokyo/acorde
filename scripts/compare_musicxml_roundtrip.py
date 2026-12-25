@@ -103,6 +103,12 @@ def items(root):
                 elif e.tag == "note":
                     ch = e.find("chord") is not None
                     on = last if ch else cur
+                    if e.find("rest") is not None and e.get("print-object") == "no":
+                        # a hidden rest is the same silence as <forward>
+                        if not ch:
+                            last = cur
+                            cur += dur
+                        continue
                     p = e.find("pitch")
                     u = e.find("unpitched")
                     r = e.find("rest")
@@ -161,6 +167,12 @@ def items(root):
                                             else y.tag
                                         ),
                                     )
+                            elif (
+                                x.tag == "tuplet"
+                                and x.get("bracket") == "no"
+                                and x.get("show-number") == "none"
+                            ):
+                                pass  # prints nothing; <time-modification> carries the ratio
                             elif x.tag in (
                                 "slur",
                                 "tied",
@@ -306,6 +318,13 @@ def compare(src, out):
     return res, (b - a if b is not None else None)
 
 
+def score(kept, total, extra):
+    recall = kept / total if total else 1.0
+    precision = kept / (kept + extra) if kept + extra else 1.0
+    f1 = 2 * recall * precision / (recall + precision) if recall + precision else 0.0
+    return recall, precision, f1
+
+
 def inputs(paths):
     for path in map(pathlib.Path, paths):
         if path.is_dir():
@@ -324,7 +343,8 @@ def main():
     parser.add_argument("paths", nargs="+")
     args = parser.parse_args()
     totals = collections.defaultdict(lambda: [0, 0, 0])
-    full = count = 0
+    full = exact = count = extra_count = 0
+    extras = collections.defaultdict(lambda: [0, 0])
     failed = []
     with tempfile.TemporaryDirectory() as scratch:
         for path in inputs(args.paths):
@@ -347,22 +367,37 @@ def main():
                     failed.append(path.name)
             else:
                 out = pathlib.Path(args.converted, f"{path.name}.musicxml")
-            result, _ = compare(path, out)
+            result, extra = compare(path, out)
             complete = out.exists() and all(
                 kept == total for kept, total, _ in result.values()
             )
             full += complete
+            exact += complete and not extra
+            added = collections.Counter()
+            for key_, n in (extra or {}).items():
+                added[key_[0]] += n
+            extra_count += sum(added.values())
+            for kind, n in added.items():
+                extras[kind][0] += n
+                extras[kind][1] += 1
             for kind, (kept, total, _) in result.items():
                 totals[kind][0] += kept
                 totals[kind][1] += total
                 totals[kind][2] += kept < total
     print(
-        f"{full} of {count} files keep every compared element; {len(failed)} failed to convert"
+        f"{full} of {count} files keep every compared element "
+        f"({exact} with nothing added either); {len(failed)} failed to convert"
     )
+    recall, precision, f1 = score(
+        sum(v[0] for v in totals.values()), sum(v[1] for v in totals.values()), extra_count
+    )
+    print(f"recall {recall:.5f} precision {precision:.5f} F1 {f1:.5f}")
     for kind, (kept, total, files) in sorted(
         totals.items(), key=lambda item: -item[1][2]
     ):
         print(f"{kind:12} {kept:>8}/{total:<8} files with losses: {files}")
+    for kind, (n, files) in sorted(extras.items(), key=lambda item: -item[1][1]):
+        print(f"{kind:12} {n:>8} added      files with additions: {files}")
 
 
 if __name__ == "__main__":

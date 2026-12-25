@@ -740,8 +740,6 @@ fn cli_reads_kern_and_pae_and_runs_remaining_analyses() {
         vec!["analyze-cadences", kern],
         vec!["analyze-cadences", kern, "--infer-key"],
         vec!["analyze-cadences", kern, "--method", "phrase"],
-        vec!["analyze-cadences", kern, "--method", "learned"],
-        vec!["analyze-cadences", kern, "--method", "features"],
         vec![
             "analyze-selection",
             kern,
@@ -754,7 +752,7 @@ fn cli_reads_kern_and_pae_and_runs_remaining_analyses() {
             "--measures",
             "0-1",
             "--analyses",
-            "summary,slices,set-classes,key,local-keys,roman,cadences,learned-cadences,melody,voice-leading,features",
+            "summary,slices,set-classes,key,local-keys,roman,cadences,melody,voice-leading,features",
         ],
         vec!["analyze-selection", kern, "--chordify", "--measures", "1"],
         vec!["analyze-local-keys", kern, "--method", "path"],
@@ -804,6 +802,21 @@ fn cli_reads_kern_and_pae_and_runs_remaining_analyses() {
     ] {
         invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
     }
+    // Without the learned models these report how to build with them.
+    for args in [
+        vec!["analyze-cadences", kern, "--method", "learned"],
+        vec!["analyze-cadences", kern, "--method", "features"],
+        vec!["analyze-harmony", kern],
+        vec!["analyze-selection", kern, "--analyses", "learned-cadences"],
+    ] {
+        let result = invoke(&args);
+        if cfg!(feature = "learned-models") {
+            assert!(result.is_ok(), "{args:?}: {result:?}");
+        } else {
+            let error = result.unwrap_err();
+            assert!(error.contains("learned-models"), "{args:?}: {error}");
+        }
+    }
     for args in [
         vec!["realize-chord-symbol", "Bb"],
         vec!["realize-figured-bass", "C3:x"],
@@ -838,6 +851,7 @@ fn cli_reads_kern_and_pae_and_runs_remaining_analyses() {
         .unwrap_err()
         .contains("--infer-key")
     );
+    #[cfg(feature = "learned-models")]
     assert!(
         invoke(&[
             "analyze-cadences",

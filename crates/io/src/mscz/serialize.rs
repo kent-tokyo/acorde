@@ -1108,12 +1108,24 @@ fn write_staff(
             .metronome_mark
             .as_ref()
             .filter(|mark| mark.position_beats.is_none_or(|at| at <= 1e-9));
+        // Words with only a playback tempo print as words (the StaffText below), not as a
+        // metronome mark: the tempo stays hidden, as MusicXML's words with `<sound tempo>`.
+        let words_only = opening_mark.is_none() && measure.tempo_text.is_some();
         if let Some(bpm) = measure
             .tempo
             .map(f64::from)
             .or_else(|| opening_mark.map(metronome_qpm))
         {
-            write_tempo(xml, bpm, opening_mark)?;
+            if words_only {
+                write!(
+                    xml,
+                    "<Tempo><tempo>{:.6}</tempo><visible>0</visible></Tempo>",
+                    bpm / 60.0
+                )
+                .map_err(fmt_error)?;
+            } else {
+                write_tempo(xml, bpm, opening_mark)?;
+            }
         }
         // Without a first-bar tempo, the score tempo opens the first staff hidden, as
         // MusicXML's bare `<sound tempo>`; the parser restores it to the settings only.

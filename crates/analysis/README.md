@@ -132,6 +132,11 @@ it still trails music21, 2,548 versus 2,576 exact labels.
 
 ## Harmony
 
+`analyze_harmony` and `analyze_learned_cadences` need the `learned-models` feature, off by
+default: their models were trained on CC BY-NC-SA 4.0 data (see [MODELS.md](MODELS.md)). The
+released CLI binaries, npm package and Python wheels are built without them. To build with
+them: `cargo install acorde-cli --features learned-models`.
+
 `analyze_harmony(score)` (CLI `analyze-harmony`, MCP kind `harmony`, WASM and
 Python `analyze_harmony`) reads chords, inversions, local keys and Roman
 numerals with a small network trained on the Distant Listening Corpus. It

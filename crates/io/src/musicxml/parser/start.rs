@@ -123,8 +123,16 @@ impl MusicXmlReader<'_> {
             }
             "senza-misura" => self.attrs.pending_senza_misura = true,
             // A key without `<mode>` does not inherit the previous key's.
-            "key" => self.attrs.current_key.mode = KeySignature::default().mode,
+            "key" => {
+                self.attrs.key_written = true;
+                self.attrs.current_key.mode = KeySignature::default().mode;
+            }
+            "attributes" => {
+                self.attrs.key_written = false;
+                self.attrs.time_written = false;
+            }
             "time" => {
+                self.attrs.time_written = true;
                 self.attrs.pending_time_symbol = attr_str(e, "symbol");
                 self.attrs.pending_time_text.clear();
                 self.attrs.pending_senza_misura = false;
