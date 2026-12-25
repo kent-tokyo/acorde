@@ -132,15 +132,11 @@ it still trails music21, 2,548 versus 2,576 exact labels.
 
 ## Harmony
 
-`analyze_harmony` and `analyze_learned_cadences` need the `learned-models` feature, off by
-default: their models were trained on CC BY-NC-SA 4.0 data (see [MODELS.md](MODELS.md)). The
-released CLI binaries, npm package and Python wheels are built without them. To build with
-them: `cargo install acorde-cli --features learned-models`.
-
 `analyze_harmony(score)` (CLI `analyze-harmony`, MCP kind `harmony`, WASM and
 Python `analyze_harmony`) reads chords, inversions, local keys and Roman
-numerals with a small network trained on the Distant Listening Corpus. It
-reads each sounding slice in its context, so a chord need not sound all at
+numerals. By default its chords come from a small network trained on public
+domain and CC0 scores and on generated progressions, and its local keys from
+the key profiles (`model_id` `free-harmony-v1`). It reads each sounding slice in its context, so a chord need not sound all at
 once. Numerals follow the DCML convention (degrees of the natural scale,
 `#viio7` in minor); applied chords are written only when they resolve.
 
@@ -198,3 +194,9 @@ Applications can register deterministic extensions with `AnalysisPass` and execu
 on registration order; empty or duplicate IDs return `AnalysisPassError`.
 
 Analysis resource-budget ownership is documented in the [security contract](../../docs/security/threat-model.md).
+
+The `learned-models` feature (off by default) replaces that model with a more accurate one that
+also reads keys (`dcml-harmony-v1`), and adds `analyze_learned_cadences`. Both were trained on
+CC BY-NC-SA 4.0 data (see [MODELS.md](MODELS.md)) and are not in the released CLI binaries,
+npm package or Python wheels. To build with them: `cargo install acorde-cli --features
+learned-models`.

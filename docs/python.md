@@ -86,10 +86,11 @@ acorde.realize_roman_numeral("V65/V", "C major")["pitches"]   # ['F#5', 'A5', 'C
 acorde.scale_pitches("harmonic minor", "A4")
 ```
 
-`analyze_cadences()` (learned cadence detector) and `analyze_harmony()` (chords, local keys and
-Roman numerals) use models trained on CC BY-NC-SA 4.0 data
-([licence](../crates/analysis/MODELS.md)). The released wheels do not include them and raise
-`RuntimeError`; build from source with `maturin develop --features learned-models`.
+`analyze_harmony()` reads chords, inversions, local keys and Roman numerals. `analyze_cadences()`
+(learned cadence detector) needs a model trained on CC BY-NC-SA 4.0 data
+([licence](../crates/analysis/MODELS.md)): the released wheels do not include it and raise
+`RuntimeError`; build from source with `maturin develop --features learned-models`, which also
+switches `analyze_harmony()` to the model trained on that data.
 
 Analysis needs a structurally valid score; `score.validate()` returns the errors and warnings.
 

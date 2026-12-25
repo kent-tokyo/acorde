@@ -180,7 +180,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("acorde")
     parser.add_argument("dlc_root", type=Path)
-    parser.add_argument("split", choices=["development", "holdout"])
+    parser.add_argument("split", choices=["development", "holdout", "reference"])
+    parser.add_argument("--protocol", type=Path, default=PROTOCOL)
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--music21", action="store_true")
     parser.add_argument("--corpus", action="append")
@@ -191,7 +192,7 @@ def main():
         import music21
         if music21.__version__ != "10.5.2":
             parser.error(f"requires music21 10.5.2; found {music21.__version__}")
-    cases = [c for c in json.loads(PROTOCOL.read_text())["cases"]
+    cases = [c for c in json.loads(args.protocol.read_text())["cases"]
              if c["split"] == args.split
              and (not args.corpus or c["id"].split("/")[0] in args.corpus)][::args.every]
     acorde = str(Path(args.acorde).resolve())
