@@ -676,24 +676,38 @@ fn resolve_direction_dynamics(
     events: Vec<(usize, usize, usize, f64, PlacedDynamic)>,
     tolerated: &mut Vec<crate::Diagnostic>,
 ) {
-    let max_bars = score
+    // Bar starts are counted per staff: parts of a source may disagree about a
+    // bar's length, and one part's long bar must not move another's dynamics.
+    let default_time = score.settings.time_signature.clone();
+    let starts: HashMap<(usize, usize), Vec<f64>> = score
         .parts
         .iter()
-        .flat_map(|p| &p.staves)
-        .map(|s| s.measures.len())
-        .max()
-        .unwrap_or(0);
-    let mut starts = Vec::with_capacity(max_bars + 1);
-    starts.push(0.0);
-    for i in 0..max_bars {
-        starts.push(starts[i] + score.playback_measure_beats(i));
-    }
+        .enumerate()
+        .flat_map(|(pi, part)| {
+            let default_time = &default_time;
+            part.staves.iter().enumerate().map(move |(si, staff)| {
+                let mut list = Vec::with_capacity(staff.measures.len() + 1);
+                list.push(0.0);
+                for i in 0..staff.measures.len() {
+                    list.push(list[i] + staff.measure_beats(i, default_time));
+                }
+                ((pi, si), list)
+            })
+        })
+        .collect();
+    let start_of = |pi: usize, si: usize, mi: usize| {
+        starts
+            .get(&(pi, si))
+            .and_then(|list| list.get(mi).or_else(|| list.last()))
+            .copied()
+            .unwrap_or(0.0)
+    };
     let mut candidates: HashMap<(usize, usize), Vec<(f64, NoteAddr)>> = HashMap::new();
     for (pi, part) in score.parts.iter().enumerate() {
         for (si, staff) in part.staves.iter().enumerate() {
             for (mi, measure) in staff.measures.iter().enumerate() {
                 for (vi, voice) in measure.voices.iter().enumerate() {
-                    let mut beat = starts[mi];
+                    let mut beat = start_of(pi, si, mi);
                     for (ni, note) in voice.iter().enumerate() {
                         if !note.is_rest && !note.is_grace && !note.is_cue {
                             let physical_staff =
@@ -723,7 +737,7 @@ fn resolve_direction_dynamics(
         .enumerate()
         .map(|(i, (p, s, m, offset, dynamic))| {
             (
-                starts.get(m).copied().unwrap_or(0.0) + offset,
+                start_of(p, s, m) + offset,
                 i,
                 p,
                 s,
@@ -762,8 +776,13 @@ fn resolve_direction_dynamics(
         }
     }
     for (beat, pi, si, dynamic) in timed {
-        let index = starts.partition_point(|start| *start <= beat + 1e-9);
-        let measure_index = index.saturating_sub(1).min(max_bars.saturating_sub(1));
+        let Some(list) = starts.get(&(pi, si)) else {
+            continue;
+        };
+        let index = list.partition_point(|start| *start <= beat + 1e-9);
+        let measure_index = index
+            .saturating_sub(1)
+            .min(list.len().saturating_sub(2));
         let measure = score
             .parts
             .get_mut(pi)
@@ -773,7 +792,7 @@ fn resolve_direction_dynamics(
             measure
                 .timed_dynamics
                 .push(acorde_core::TimedDynamicDirection {
-                    position_beats: (beat - starts[measure_index]).max(0.0),
+                    position_beats: (beat - list[measure_index]).max(0.0),
                     dynamic: dynamic.value,
                     above: dynamic.above,
                     components: dynamic.components,
