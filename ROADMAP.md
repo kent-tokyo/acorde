@@ -42,7 +42,8 @@ development corpus needs a separate, frozen holdout before a general parity clai
 ### Execution order and release gates
 
 1. Freeze the input hashes, competitor tags, A4/audio settings, annotations and
-   per-score reports. Add untouched piano/chamber, expressive-playback and
+   per-score reports. The latest results are collected in the
+   [benchmark summary](docs/benchmarks/README.md). Add untouched piano/chamber, expressive-playback and
    analysis holdouts before changing algorithms. Check parsed score semantics
    first, so an import loss is not counted as an engraving, playback or
    analysis error.
@@ -69,29 +70,14 @@ three gates are independent; an average score cannot substitute for any one.
 
 ### 1. Engraving and print: Verovio 6.4.1
 
-Measurements for the ten-score A4 corpus and its follow-ups are in the
+Status: the maintainer recorded the engraving goal as met on 2026-12-17, on the frozen v114
+cohort ([engraving parity](docs/engraving-parity.md)). Earlier ten-score measurements are in the
 [Verovio engraving baseline](docs/verovio-engraving-baseline.md#roadmap-measurement-notes-moved-2026-11-28).
-On the 6.4.1 corpus Acorde still uses 18 pages to Verovio's 16. After the
-staff-size follow-up its smallest measured staff space was 1.50 mm against 1.8 mm,
-and the lyric follow-up measured 3.08–3.42 mm lyrics on four scores against 4.05 mm.
 
-The next work is to raise the remaining small staff and text sizes without
-introducing overlaps, then address page-use
-and missing-mark cases. Aloha Oe's final page remains sparsely used.
-Compare each revision on the same A4 inputs and verify suspicious collision
-counts in the PDFs, including slurs, beams, lyrics and directions.
-
-The active [print parity protocol](docs/engraving-parity.md) records the user's
-2026-11-15 instruction for the implementing assistant to perform every-page,
-print-size source and output review ([#390](https://github.com/kent-tokyo/acorde/issues/390)).
-Record readability, spacing, typography, collisions, paper use and missing/wrong
-marks per score and page. This replaces the earlier two-human-reviewer requirement
-for this task; it is not independent review evidence. The frozen v114 cohort
-(2026-12-12) passed gates 1-3; every earlier cohort run failed and became development
-data. Its gate 4 evidence (2026-12-17) shows native/WASM agreement and passing
-macOS/Linux/Windows tests; on one host Acorde was a median 2.8 times slower than
-Verovio and used about three times its peak memory. The maintainer recorded the
-engraving goal as met on 2026-12-17; speed and memory are separate work. Page count alone is not a quality score.
+Open work is speed and memory on long scores (a median 2.42 times Verovio's time on the 24-input
+set at 3.4.0; not re-measured since), the `just-for-today` extra page, and independent human
+review, which the recorded gates do not include. Current numbers are in the
+[benchmark summary](docs/benchmarks/README.md).
 
 ### 2. Playback and audio: alphaTab 1.9.0
 
@@ -123,14 +109,16 @@ located notes, but has no independent corpus labels yet. Cadence and
 voice-leading scoring adapters, new untouched holdouts, and the improvements
 below remain necessary before an overall superiority claim.
 
-| Analysis task | Current gate evidence | Status |
+| Analysis task | Latest holdout evidence | Status |
 | --- | --- | --- |
 | Global key | Three-style fixed set: 10/11 exact for each tool, equal coverage | Superiority gate failed |
-| Harmony | Third When in Rome fixed set: 559/2,341 versus 508/2,341 at annotated positions | Narrow aggregate gate passed; six of 12 works favor Acorde |
-| Local key | Disjoint fixed set: 1,921 versus 1,934 exact at 2,903 paired positions | Gate failed |
-| Cadence | Mozart development: 30/333 annotated positions, 29 false positives; no music21 cadence recipe yet | Development only |
-| Voice leading | Six selected quartets: five flags agree with music21 10.5.2; no independent accuracy labels | Semantic comparison only |
+| Harmony | 155 pieces: root 74.3 % (music21 63 %), default model; 180 pieces: 80.9 % (71.2 %) with `learned-models` | Ahead of music21 on these sets; a later convention change missed its root gate |
+| Local key | DCML v2, 10,480 positions: 76.4 % versus 65.5 % (`regions`); older When in Rome set 1,921 versus 1,934 | Ahead on DCML; older gate failed |
+| Cadence | 706 labels F1 0.318 versus 0.048 (default); 512 labels F1 0.393 versus 0.038 (`learned-models`) | Ahead; recall still low |
+| Voice leading | 30,837/30,861 chorale quartets agree with music21; no independent accuracy labels | Semantic comparison only |
 | Final multi-style suite | Not frozen or scored across all tasks | Pending |
+
+Sources are listed in the [benchmark summary](docs/benchmarks/README.md#analysis-against-music21-recorded).
 
 Next analysis gates, in order. Each holdout result is final for its cohort: after
 any algorithm change, score a new disjoint holdout. Measurements and the history behind
@@ -138,26 +126,15 @@ each item are in [analysis evidence](docs/external-analysis-evidence.md#roadmap-
 
 1. **Global key.** The fixed 12-score holdout across chorales, keyboard music, and
    chamber works [fails](docs/archive/analysis-global-key-holdout-v1.md): both tools
-   select 10 of 11 eligible keys with equal coverage. Next, change the key ranker on
-   development data only and record per-genre accuracy and parse exclusions.
+   select 10 of 11 eligible keys. The CLI and MCP now use the Aarden-Essen ranking; no new
+   holdout has been scored for it.
    Done when a new disjoint holdout matches or exceeds music21 with no lower coverage.
-2. **Local key and modulation.** The frozen 12-work holdout
-   [fails](docs/archive/analysis-wir-local-key-holdout-v1.md): 1,921 versus 1,934
-   exact labels on 2,903 positions, two Acorde work wins. Next, add source-beat
-   positions, within-measure transitions, transposition and alternate-bar handling.
-   Done when a new disjoint label holdout matches or exceeds music21.
-3. **Cadence.** 36 Mozart movement pairs are
-   [frozen](docs/archive/analysis-mozart-cadence-preflight-v1.md), 18 reserved and
-   unread. On development data the opt-in rule matches 30/333 with 29 false positives,
-   and only 160/333 cadence onsets have a vertical sonority. Next, improve source-note
-   placement and phrase evidence, map cadence classes to Acorde candidates and a
-   pinned music21 recipe, and count false positives at eligible positions.
-   Done when the reserved movements are scored against music21.
-4. **Voice leading.** Located-quartet Rust, CLI and WASM APIs cover cross-bar,
-   nonadjacent and cross-part pairs, and agree with music21 10.5.2 on six selected
-   [fixture quartets](docs/archive/analysis-voice-leading-quartet-development-v1.md).
-   Next, freeze independently labeled multi-style cases and define eligibility and
-   false-positive positions; browser WASM execution is still unverified.
+2. **Local key and modulation.** Add within-measure transitions, transposition and
+   alternate-bar handling, then score a new disjoint holdout.
+3. **Cadence.** Raise recall: authentic cadences are found about a third of the time with the
+   learned model, and deceptive, evaded and plagal cadences are not reported.
+4. **Voice leading.** Freeze independently labeled multi-style cases and define eligibility
+   and false-positive positions; browser WASM execution is still unverified.
    Done when each work and rule family is scored.
 5. **Final suite.** Run a final untouched, multi-style suite for each task after algorithm
    changes stop. Require no lower import coverage and report both aggregate

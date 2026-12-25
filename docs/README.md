@@ -9,6 +9,7 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 
 | Task | Start here |
 |---|---|
+| See current benchmark results against Verovio, alphaTab and music21 | [Benchmark summary](benchmarks/README.md) |
 | Use acorde from a shell, an AI assistant, or JavaScript without writing Rust | [Using acorde without writing Rust](without-rust.md) |
 | Use acorde from Python (`pip install acorde-py`) | [Using acorde from Python](python.md) |
 | Check supported notation and format loss | [Notation coverage](notation-coverage.md), [interchange evidence](interchange-evidence.md) |
@@ -16,8 +17,9 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 | Upgrade an existing integration | [Migration notes](migrations.md), [changelog](../CHANGELOG.md), [3.0 type extensibility plan](api-extensibility.md) |
 | Embed in a browser or reduce WASM size | [Browser contract](browser-rendering.md), [browser checks](browser-support.md), [viewer](wasm-viewer-profile.md) and [playback-only](wasm-playback-profile.md) profiles |
 | Generate print pages or PDFs | [Print layout](print-layout.md), [page SVG](print-svg-contract.md), [PDF export](pdf-export.md) |
-| Schedule playback or render audio | [Playback evidence](playback-evidence.md), [soundfont crate](../crates/soundfont/README.md) |
-| Work with written or proposed chords | [Authored chords](authored-chords.md), [chord plans](chord-plans.md), [musical position comparison](musical-position-diff.md) |
+| Schedule playback or render audio | [Playback evidence](playback-evidence.md), [performance expression](performance-expression.md), [mix settings](mix-render.md), [soundfont crate](../crates/soundfont/README.md) |
+| Work with written or proposed chords | [Authored chords](authored-chords.md), [chord plans](chord-plans.md), [musical position comparison](musical-position-diff.md), [transposition](score-transposition.md) |
+| Find any arrangement or composition contract | [Arrangement documents](arrangement.md) |
 | Arrange for accordion | [Reduction](accordion-reduction.md), [guided arrangement](accordion-guided-arrangement.md), [layers](accordion-layered-arrangement.md), [performance marks](accordion-performance.md), [preset contract](accordion-preset-contract.md), [measure-range plans](arrangement-plans.md) |
 | Check standard-bass playability | [Exact harmony/groove screen](harmony-groove-standard-bass.md), [button profiles](standard-bass-simplified-arrangement.md), [three-staff migration](migrations.md#v1315-standard-bass-accompaniment-staves) |
 | Generate harmony and groove proposals | [Proposal contract](harmony-groove-proposals.md), [phrase harmony](phrase-harmony.md), [rhythm sections](rhythm-section.md), [automatic reharmonization](reharmonization.md) (`unstable-arrangement`) |
@@ -26,7 +28,8 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 | Insert passing or neighbor notes | [Melodic insertion contract](melodic-insertion.md) |
 | Review an OMR proposal | [Proposal contract](omr-proposal-contract.md), [provider matrix](omr-license-matrix.md), [validation boundary](omr-validation.md) |
 | Inspect, analyze, or rewrite scores from an MCP client or language model | [CLI `mcp` command](../crates/cli/README.md) (note tokens, `set_voice_notes`, `batch`, `analyze_score`; local stdio; read-only unless `--allow-write`), [scorecard](scorecard.md) |
-| Evaluate music analysis against music21 | [Analysis roadmap](../ROADMAP.md#3-music-analysis-music21-1052), [source-positioned evaluation](analysis-evaluation.md), [external evidence](external-analysis-evidence.md) |
+| Compare printed pages with Verovio | [Engraving parity protocol](engraving-parity.md), [dated baselines](verovio-engraving-baseline.md) |
+| Evaluate music analysis against music21 | [Feature parity table](music21-analysis-parity.md), [analysis roadmap](../ROADMAP.md#3-music-analysis-music21-1052), [source-positioned evaluation](analysis-evaluation.md), [external evidence](external-analysis-evidence.md) |
 | Check the TLA+ models and Lean proofs | [Formal verification](formal-verification.md) |
 
 ## Evidence and maintenance
@@ -42,7 +45,7 @@ into [archive files](archive/) and linked from their original headings.
 
 [Performance](performance.md), [visual regression](visual-regression.md),
 [fixture policy](../tests/fixtures/README.md), and [security](security/README.md) describe
-reproducible checks and their boundaries. Keep the changelog for releases, migration notes for
+reproducible checks and their boundaries; fuzzing is recorded in [fuzz evidence](security/fuzz-evidence.md). Keep the changelog for releases, migration notes for
 consumer actions, and evidence files for measurements. A local check does not establish browser,
 audio, publication, or external-format compatibility on its own.
 

@@ -46,22 +46,17 @@ python3 -B scripts/bench_release_print.py --tag vX.Y.Z --cpu-label "<CPU>" \
   --output docs/benchmarks/print-release-vX.Y.Z-<host>.json
 ```
 
-The first recorded result is [v2.0.1 against Verovio 6.4.1](benchmarks/print-release-v2.0.1-xeon.json).
-It ran on a shared cloud VM (Intel Xeon @ 2.10GHz, Node 22, wasm-opt 117), on the four
-OpenScore lieder fixtures, with at most four measures per system:
+Latest records, on a shared cloud VM (Intel Xeon @ 2.30GHz, 4 vCPU, Node 22.24.0, wasm-opt
+116) against Verovio 6.5.0: [v3.5.0](benchmarks/print-release-v3.5.0-xeon.json) and
+[`main` at `89a6add0`](benchmarks/print-release-89a6add0-xeon.json), summarized in the
+[benchmark summary](benchmarks/README.md#print-speed-and-memory-re-measured). On the four
+fixtures Acorde's median total is 290 ms (3.5.0) and 268 ms (`main`) against Verovio's
+290–312 ms, and its peak memory is 131–159 MiB against 211–224 MiB.
 
-| Score | Acorde median / p95 (ms) | Verovio median / p95 (ms) | Peak RSS A/V (MiB) | Pages A/V |
-| --- | ---: | ---: | ---: | ---: |
-| Aloha Oe | 94.2 / 127.3 | 147.3 / 153.3 | 454 / 217 | 4 / 3 |
-| Just for Today | 208.4 / 253.7 | 126.2 / 152.7 | 436 / 210 | 4 / 3 |
-| Quilter Prelude | 37.8 / 105.2 | 53.8 / 59.6 | 385 / 217 | 1 / 1 |
-| Webern | 108.8 / 161.4 | 77.2 / 100.1 | 461 / 219 | 3 / 2 |
-
-The result is mixed. Acorde is faster on two scores and slower on two, uses about twice the peak
-memory, and produces more pages under these settings. Acorde initializes in about 40 ms, against
-about 210 ms for Verovio. The VM had uncontrolled neighbours, so this is a release baseline for the
-same host, not a speed claim. Compare later releases only with runs from the same host and
-settings.
+The first record was [v2.0.1 against Verovio 6.4.1](benchmarks/print-release-v2.0.1-xeon.json)
+on another host: Acorde was faster on two scores and slower on two, peaked at 385–461 MiB
+against 210–219 MiB, and initialized in about 40 ms against 210 ms. Times are not comparable
+across hosts.
 
 ## Measured print speed and memory (2026-12)
 
@@ -86,6 +81,10 @@ remaining cost is spread over the repeated page rendering, the SVG parse of each
 the collision review, and number formatting.
 
 ## Current evidence
+
+On 2026-12-26 `main` at `89a6add0` passed the renderer budgets on a 4 vCPU Xeon VM: medians of
+0.001/0.007/0.030 ms layout and 0.11/0.44/1.9 ms render for the small, medium and large cases.
+The synthetic analysis corpus passed 2/2 cases with a median of 65 µs.
 
 The old single-run renderer values are intentionally not used for revision comparisons. Regenerate
 them with the commands above before making a speed claim, and retain the command output with the

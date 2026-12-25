@@ -122,6 +122,7 @@ acorde omr-apply-report provider-result.json draft.mscz --report application.jso
 [移行メモ](docs/migrations.md)、[ブラウザ契約](docs/browser-rendering.md)、[PDF出力契約](docs/pdf-export.md)です。
 楽曲分析を比較するときは、music21 との優劣を判断する前に[位置付き評価の契約](docs/analysis-evaluation.md)と
 タスク別の証拠を確認してください。
+Verovio、alphaTab、music21 と比べた最新の結果は[ベンチマークのまとめ](docs/benchmarks/README.md)にあります。
 
 [English README](README.md)、[简体中文 README](README_zh.md)、[セキュリティ契約](docs/security/threat-model.md)、
 [貢献ガイド](CONTRIBUTING.md)は独立した入口として維持します。
