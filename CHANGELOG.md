@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Accordion solo output is easier to read: notes are beamed, song words are left out and
+  finger numbers are written only on request (`--fingering`). A small instrument now plays
+  every piece, using a near chord where it has no button (`substitutions`). The `bass-line`
+  pattern strikes a repeated bass once a bar, so the chord button is heard.
+
 - Byte-identical output, less time: SVG-to-PDF export is about 17% faster (harumi 1.34.0,
   and outlined text formats each shared point once), SF2 WAV rendering and engraving the
   longest print pages are somewhat faster.

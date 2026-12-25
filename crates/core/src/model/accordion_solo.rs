@@ -10,7 +10,7 @@ use super::{
     accordion_register::AccordionRegisterName,
     arrange::AccordionBassMode,
     arrange_presets::AccordionPresetSelection,
-    notation::Clef,
+    notation::{BeamState, Clef},
     score::{Score, transpose_checked},
 };
 
@@ -44,6 +44,8 @@ pub struct AccordionSoloOptions {
     pub right_hand_keyboard: AccordionRightHandKeyboard,
     /// Move the piece to the nearest key the instrument has the buttons for.
     pub transpose_to_fit: bool,
+    /// Write finger numbers on both hands.
+    pub fingering: bool,
 }
 
 impl Default for AccordionSoloOptions {
@@ -57,6 +59,7 @@ impl Default for AccordionSoloOptions {
             right_hand_range: None,
             right_hand_keyboard: AccordionRightHandKeyboard::default(),
             transpose_to_fit: true,
+            fingering: false,
         }
     }
 }
@@ -159,7 +162,7 @@ pub fn arrange_accordion_solo(
         register: options.register,
         bellows: Default::default(),
         right_hand_chords: false,
-        right_hand_fingering: true,
+        right_hand_fingering: options.fingering,
         right_hand_keyboard: options.right_hand_keyboard,
         // A single line needs no reduction.
         melody: (!single_line || options.melody.is_some()).then_some(melody),
@@ -170,24 +173,32 @@ pub fn arrange_accordion_solo(
             AccordionSoloLevel::Full => 2,
         }),
     };
-    let attempt = |source: &Score, pattern: &str, no_inversions: bool| {
+    let attempt = |source: &Score, pattern: &str, no_inversions: bool, substitute: bool| {
         let tweaks = Tweaks {
             no_moving_voice: level != AccordionSoloLevel::Full,
             no_inversions,
+            substitute,
         };
         arrange(source, &edition_options(pattern), false, tweaks)
     };
-    let done =
-        |edition, pattern: &str, transposed_semitones, inversions_dropped| AccordionSoloResult {
+    let done = |mut edition: AccordionEditionResult,
+                pattern: &str,
+                transposed_semitones,
+                inversions_dropped| {
+        if let Some(score) = &mut edition.score {
+            tidy(score, options.fingering);
+        }
+        AccordionSoloResult {
             edition,
             level,
             melody,
             pattern: pattern.into(),
             transposed_semitones,
             inversions_dropped,
-        };
+        }
+    };
 
-    let first = attempt(score, &pattern, false);
+    let first = attempt(score, &pattern, false, false);
     if first.score.is_some() || !lacks_a_button(&first) {
         return done(first, &pattern, 0, false);
     }
@@ -215,13 +226,44 @@ pub fn arrange_accordion_solo(
         // In the written key the accompaniment as asked has already failed.
         let as_asked = (shift != 0).then_some((pattern.as_str(), false));
         for (pattern, no_inversions) in as_asked.into_iter().chain(fallbacks.iter().copied()) {
-            let edition = attempt(source, pattern, no_inversions);
+            let edition = attempt(source, pattern, no_inversions, false);
             if edition.score.is_some() {
                 return done(edition, pattern, shift, no_inversions);
             }
         }
     }
+    // No key has every button: keep the written one and play near chords instead.
+    for &(pattern, _) in &fallbacks {
+        let edition = attempt(score, pattern, true, true);
+        if edition.score.is_some() {
+            return done(edition, pattern, 0, true);
+        }
+    }
     done(first, &pattern, 0, false)
+}
+
+/// What makes a solo easy to read: notes beamed by beat, no words to collide with the chord
+/// names, and finger numbers only when asked for.
+fn tidy(score: &mut Score, fingering: bool) {
+    for note in score
+        .parts
+        .iter_mut()
+        .flat_map(|part| &mut part.staves)
+        .flat_map(|staff| &mut staff.measures)
+        .flat_map(|measure| measure.voices.iter_mut().flatten())
+    {
+        // Groups cut apart by the reduction are beamed afresh.
+        note.beam = BeamState::None;
+        note.secondary_beams.clear();
+        note.lyric = None;
+        note.additional_lyrics.clear();
+        if !fingering {
+            note.fingering = None;
+            note.fingerings.clear();
+            note.pitch_fingerings.clear();
+        }
+    }
+    score.apply_auto_beams();
 }
 
 fn lacks_a_button(result: &AccordionEditionResult) -> bool {
