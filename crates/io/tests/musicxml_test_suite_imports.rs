@@ -442,6 +442,11 @@ fn a_round_trip_adds_no_tempo_of_its_own() {
     assert!(!round_trip("").contains("tempo="));
     assert!(round_trip(r#"<sound tempo="120"/>"#).contains(r#"<sound tempo="120"/>"#));
     assert!(round_trip(r#"<sound tempo="90"/>"#).contains(r#"<sound tempo="90"/>"#));
+    // With children, as scores with a swing setting write it.
+    assert!(
+        round_trip(r#"<sound tempo="120"><swing><straight/></swing></sound>"#)
+            .contains(r#"<sound tempo="120"/>"#)
+    );
 }
 
 #[test]

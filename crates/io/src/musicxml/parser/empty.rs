@@ -528,26 +528,7 @@ impl MusicXmlReader<'_> {
             "sound" if self.direction.in_direction => {
                 self.empty_sound(e)?;
             }
-            // A bare `<sound tempo>` in the first bar sets the playback tempo without a
-            // visible metronome mark.
-            "sound" if !self.direction.in_direction && !self.note.in_note => {
-                if let (Some(0), Some(bpm)) = (
-                    self.part_index,
-                    attr_str(e, "tempo").and_then(|s| s.trim().parse::<f64>().ok()),
-                ) && self.score.parts[0].staves[0].measures.len() == 1
-                {
-                    self.score.settings.tempo_bpm = bpm.round().clamp(1.0, 65535.0) as u16;
-                    // Record that the source wrote it: the writer adds no tempo
-                    // to a score that never had one.
-                    let first = &mut self.score.parts[0].staves[0].measures[0];
-                    first
-                        .tempo_changes
-                        .retain(|change| change.position_beats > 1e-9);
-                    first
-                        .tempo_changes
-                        .insert(0, acorde_core::TempoChange::new(0.0, bpm));
-                }
-            }
+            "sound" if !self.direction.in_direction && !self.note.in_note => self.bare_sound(e),
             "repeat" if self.cursor.in_barline => {
                 let dir = attr_str(e, "direction").unwrap_or_default();
                 if let Some(pi) = self.part_index {
@@ -694,6 +675,27 @@ impl MusicXmlReader<'_> {
             _ => {}
         }
         Ok(())
+    }
+
+    /// A bare `<sound tempo>` in the first bar sets the playback tempo without a visible
+    /// metronome mark.
+    pub(super) fn bare_sound(&mut self, e: &BytesStart<'_>) {
+        if let (Some(0), Some(bpm)) = (
+            self.part_index,
+            attr_str(e, "tempo").and_then(|s| s.trim().parse::<f64>().ok()),
+        ) && self.score.parts[0].staves[0].measures.len() == 1
+        {
+            self.score.settings.tempo_bpm = bpm.round().clamp(1.0, 65535.0) as u16;
+            // Record that the source wrote it: the writer adds no tempo to a score
+            // that never had one.
+            let first = &mut self.score.parts[0].staves[0].measures[0];
+            first
+                .tempo_changes
+                .retain(|change| change.position_beats > 1e-9);
+            first
+                .tempo_changes
+                .insert(0, acorde_core::TempoChange::new(0.0, bpm));
+        }
     }
 
     /// `<sound>` self-closed.
