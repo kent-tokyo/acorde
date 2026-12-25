@@ -149,6 +149,8 @@ pub(super) fn fit_print_body(
             row_lyric_baselines_u: row_lyric_baselines.as_deref(),
         };
         let mut needed = staff_gaps.clone();
+        // Systems of an earlier attempt at this body no longer stand anywhere.
+        cache.rows.borrow_mut().take_placed();
         let body = render::build_print_svg_body(
             score,
             score_layout,
@@ -159,6 +161,10 @@ pub(super) fn fit_print_body(
             } else {
                 None
             },
+            measured_geometry
+                .is_some()
+                .then(|| cache.rows.borrow_mut())
+                .as_deref_mut(),
         )?;
         if needed
             .iter()
@@ -166,6 +172,7 @@ pub(super) fn fit_print_body(
             .all(|(need, gap)| need - gap <= 0.01)
         {
             return Ok(PrintBody {
+                placed: cache.rows.borrow_mut().take_placed(),
                 body,
                 staff_offsets,
                 row_tops_px,

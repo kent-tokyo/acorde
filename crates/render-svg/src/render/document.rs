@@ -6,6 +6,8 @@ mod context;
 use context::*;
 mod row;
 use row::*;
+mod row_cache;
+pub(crate) use row_cache::RowCache;
 mod row_plan;
 use row_plan::*;
 
@@ -55,6 +57,7 @@ pub(crate) fn build_svg_with_metadata_placement(
         print_placement,
         lyric_space_after,
         true,
+        None,
     )?;
     Ok((svg, metadata.ok_or(RenderError::EmptyScore)?))
 }
@@ -68,6 +71,7 @@ pub(crate) fn build_print_svg_body(
     config: &SvgRenderConfig,
     print_placement: Option<&PrintRowPlacement<'_>>,
     lyric_space_after: Option<&mut [f32]>,
+    row_cache: Option<&mut RowCache>,
 ) -> Result<String, RenderError> {
     Ok(build_svg_inner(
         score,
@@ -76,6 +80,7 @@ pub(crate) fn build_print_svg_body(
         print_placement,
         lyric_space_after,
         false,
+        row_cache,
     )?
     .0)
 }
@@ -89,6 +94,7 @@ pub(super) fn build_svg_inner(
     print_placement: Option<&PrintRowPlacement<'_>>,
     lyric_space_after: Option<&mut [f32]>,
     document: bool,
+    mut row_cache: Option<&mut RowCache>,
 ) -> Result<(String, Option<RenderMetadata>), RenderError> {
     let options: &SvgRenderOptions = config;
     // Spans authored only as typed spanners are drawn from their endpoint notes' flags.
@@ -98,6 +104,7 @@ pub(super) fn build_svg_inner(
     let _music_font = smufl::scope(config.glyph_source().smufl_family());
     let _beat_grids = PartBeatGridScope::new();
     let _staff_facts = super::staff_facts::StaffFactsScope::new(score);
+    let _column_plans = super::columns::ColumnPlansScope::new();
     let _slur_sides = crate::spans::SlurSidesScope::new(layout);
     let ctx = RenderContext::new(score, layout, config, print_placement)?;
 
@@ -113,7 +120,13 @@ pub(super) fn build_svg_inner(
             plan.left_margin_u * ctx.space + plan.row_content_width,
         );
         record_row_baselines(&ctx, &plan, &mut state);
-        volta = render_row(&ctx, &plan, &mut state, volta)?;
+        volta = match row_cache.as_deref_mut() {
+            // Lyric space is reported by drawing, so it is never taken from the cache.
+            Some(cache) if state.lyric_space_after.is_none() => {
+                cache.render_row(&ctx, &plan, &mut state, volta)?
+            }
+            _ => render_row(&ctx, &plan, &mut state, volta)?,
+        };
     }
     render_connections(&ctx, &mut state);
 

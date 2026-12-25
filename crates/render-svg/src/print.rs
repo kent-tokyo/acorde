@@ -135,6 +135,7 @@ pub fn render_print_page_svgs_with_glyphs(
 mod assemble;
 mod body;
 mod check;
+pub(crate) use assemble::{Fragment, read_fragments};
 use assemble::{PrintBody, assemble_pages};
 use body::{BodyRequest, fit_print_body};
 use check::{Sheets, collect_sheets};
@@ -145,6 +146,8 @@ use check::{Sheets, collect_sheets};
 #[derive(Default)]
 pub(crate) struct PrintScoreCache {
     logical: OnceCell<LayoutResult>,
+    /// Systems already drawn for an earlier pass of the same score.
+    rows: std::cell::RefCell<render::RowCache>,
     #[cfg(feature = "font-metrics")]
     widths: OnceCell<(Vec<acorde_layout::MeasuredSpacing>, Vec<f32>)>,
 }

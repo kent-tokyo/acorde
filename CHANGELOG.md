@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Engraving print pages is faster with byte-identical pages, about 20% on the longest
+  scores and less on short ones: a system that comes out the same as in an earlier reflow
+  pass is not drawn or split into pages again, and a bar's columns are planned once per
+  drawing instead of once per staff.
+
 - Byte-identical output, less time: SVG-to-PDF export is about 17% faster (harumi 1.34.0,
   and outlined text formats each shared point once), SF2 WAV rendering and engraving the
   longest print pages are somewhat faster.
