@@ -222,6 +222,9 @@ impl MscxReader {
         rest.hidden = self.chord.rest_hidden;
         // A dynamic stands at its own position, also when a rest stands there.
         rest.dynamic = self.marks.pending_dynamic.take();
+        rest.chord_symbol = self.marks.pending_chord_symbol.take();
+        rest.slur_start = std::mem::take(&mut self.spanner.chord_slur_start);
+        rest.slur_end = std::mem::take(&mut self.spanner.chord_slur_end);
         // Treble-relative here; `complete_staff_marks` moves it into the staff's clef.
         rest.rest_display = self
             .chord
@@ -254,7 +257,6 @@ impl MscxReader {
         } else {
             self.measure.cur_voices[v].push(rest);
         }
-        self.marks.pending_chord_symbol = None;
         self.chord.in_rest_elem = false;
         Ok(())
     }

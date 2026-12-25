@@ -342,6 +342,9 @@ impl MscxReader {
                 self.chord.in_rest_elem = true;
                 self.chord.rest_depth = self.element_depth;
                 self.chord.rest_hidden = false;
+                self.spanner.chord_slur_start = false;
+                self.spanner.chord_slur_end = false;
+                self.spanner.chord_cross_slurs.clear();
                 self.chord.rest_offset_y = None;
                 self.chord.chord_duration = None;
                 self.chord.chord_dots = 0;
@@ -498,12 +501,15 @@ impl MscxReader {
                         self.spanner.volta_has_body = false;
                         self.spanner.volta_endings.clear();
                     }
-                    Some(kind @ ("HairPin" | "Pedal" | "Slur" | "Ottava" | "Trill")) => {
+                    Some(
+                        kind @ ("HairPin" | "Pedal" | "Slur" | "Ottava" | "Trill" | "TextLine"),
+                    ) => {
                         self.spanner.line_spanner = Some(match kind {
                             "HairPin" => MscxLineKind::HairPin,
                             "Pedal" => MscxLineKind::Pedal,
                             "Ottava" => MscxLineKind::Ottava,
                             "Trill" => MscxLineKind::Trill,
+                            "TextLine" => MscxLineKind::TextLine,
                             _ => MscxLineKind::Slur,
                         });
                         self.spanner.in_line_body = false;
@@ -512,11 +518,14 @@ impl MscxReader {
                         self.spanner.line_hairpin_above = None;
                         self.spanner.line_has_next = false;
                         self.spanner.line_has_prev = false;
+                        self.spanner.line_begin_text.clear();
+                        self.spanner.line_dashed = false;
+                        self.spanner.line_hooked = false;
                     }
                     _ => {}
                 }
             }
-            "HairPin" | "Pedal" | "Slur" | "Ottava" | "Trill"
+            "HairPin" | "Pedal" | "Slur" | "Ottava" | "Trill" | "TextLine"
                 if self.spanner.line_spanner.is_some() =>
             {
                 self.spanner.in_line_body = true;
@@ -554,7 +563,9 @@ impl MscxReader {
                 self.spanner.volta_hooked = false;
             }
             // Feature L: Slur Spanner at Chord level
-            "Spanner" if self.chord.in_chord && !self.note.in_note_elem => {
+            "Spanner"
+                if (self.chord.in_chord || self.chord.in_rest_elem) && !self.note.in_note_elem =>
+            {
                 if attr_str(e, "type").as_deref() == Some("Slur") {
                     self.spanner.in_chord_slur_spanner = true;
                     self.spanner.chord_slur_has_next = false;

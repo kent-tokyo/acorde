@@ -28,6 +28,29 @@ impl MscxReader {
                 MscxLineKind::Pedal => self.spanner.pending_pedal[voice] = true,
                 MscxLineKind::Trill => self.spanner.pending_trill[voice] = true,
                 MscxLineKind::Slur => self.spanner.pending_slur[voice] = true,
+                MscxLineKind::TextLine => {
+                    let staff_id = self.measure.current_staff_id.unwrap_or(1);
+                    let measure = self.staff_measures.get(&staff_id).map_or(0, Vec::len);
+                    let text = self.spanner.line_begin_text.trim();
+                    if !text.is_empty() {
+                        let at = self.measure.cur_voices[voice]
+                            .iter()
+                            .filter(|note| !note.is_grace)
+                            .map(Note::beats)
+                            .sum::<f64>();
+                        let mut value = StyledText::new(TextStyle::Expression, text.to_string());
+                        value.position_beats = (at > 1e-9).then_some(at);
+                        self.measure.cur_texts.push(value);
+                    }
+                    self.spanner.text_lines.push(MscxTextLine {
+                        staff_id,
+                        voice,
+                        start: (measure, self.measure.cur_voices[voice].len()),
+                        end: None,
+                        dashed: self.spanner.line_dashed,
+                        hooked: self.spanner.line_hooked,
+                    });
+                }
                 // MuseScore names ottavas (8va, 8vb, 15ma, 15mb; older files
                 // number them 0–3).
                 MscxLineKind::Ottava => {
@@ -41,7 +64,28 @@ impl MscxReader {
                 }
             }
         }
-        if self.spanner.line_has_prev {
+        if self.spanner.line_has_prev && kind == MscxLineKind::TextLine {
+            // The line closes on the last note already read in this voice.
+            let staff_id = self.measure.current_staff_id.unwrap_or(1);
+            let measures = self.staff_measures.get(&staff_id);
+            let index = measures.map_or(0, Vec::len);
+            let here = self.measure.cur_voices[voice].len();
+            let end = if here > 0 {
+                Some((index, here - 1))
+            } else {
+                measures
+                    .and_then(|measures| measures.last())
+                    .and_then(|measure| measure.voices[voice].len().checked_sub(1))
+                    .map(|note| (index - 1, note))
+            };
+            if let Some(line) =
+                self.spanner.text_lines.iter_mut().rev().find(|line| {
+                    line.end.is_none() && line.staff_id == staff_id && line.voice == voice
+                })
+            {
+                line.end = end;
+            }
+        } else if self.spanner.line_has_prev {
             let previous = self.measure.cur_voices[voice].last_mut().or_else(|| {
                 self.staff_measures
                     .get_mut(&self.measure.current_staff_id.unwrap_or(1))
@@ -55,6 +99,7 @@ impl MscxReader {
                     MscxLineKind::Slur => note.slur_end = true,
                     MscxLineKind::Ottava => note.ottava_end = true,
                     MscxLineKind::Trill => note.trill_line_end = true,
+                    MscxLineKind::TextLine => {}
                 }
             }
         }

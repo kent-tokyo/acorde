@@ -165,7 +165,20 @@ impl MscxReader {
             "Segment" if self.spanner.in_line_segment => {
                 self.spanner.in_line_segment = false;
             }
-            "HairPin" | "Pedal" | "Slur" | "Ottava" | "Trill" if self.spanner.in_line_body => {
+            "beginText" if self.spanner.in_line_body && !self.spanner.in_line_segment => {
+                self.spanner.line_begin_text = t.to_string();
+            }
+            "lineStyle" if self.spanner.in_line_body && !self.spanner.in_line_segment => {
+                self.spanner.line_dashed = matches!(t, "2" | "dashed");
+            }
+            "beginHookType" | "endHookType"
+                if self.spanner.in_line_body && !self.spanner.in_line_segment =>
+            {
+                self.spanner.line_hooked |= t != "0";
+            }
+            "HairPin" | "Pedal" | "Slur" | "Ottava" | "Trill" | "TextLine"
+                if self.spanner.in_line_body =>
+            {
                 self.spanner.in_line_body = false;
             }
             "Spanner" if self.spanner.line_spanner.is_some() && !self.spanner.in_line_body => {

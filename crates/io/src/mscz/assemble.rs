@@ -233,6 +233,51 @@ pub(super) fn assemble_score(
     Ok((score, staff_ids))
 }
 
+/// Dashed text lines without hooks become dashes.
+pub(super) fn resolve_text_lines(score: &mut Score, ids: &[Vec<usize>], lines: Vec<MscxTextLine>) {
+    use acorde_core::{NotationSpanner, NotationSpannerKind, NoteAddr};
+    for (number, line) in lines.into_iter().enumerate() {
+        // Lines with hooks are brackets, which have no spanner kind here.
+        if !line.dashed || line.hooked {
+            continue;
+        }
+        let Some((part, staff)) = ids.iter().enumerate().find_map(|(part, staves)| {
+            staves
+                .iter()
+                .position(|id| *id == line.staff_id)
+                .map(|staff| (part, staff))
+        }) else {
+            continue;
+        };
+        let address = |(measure, note): (usize, usize)| {
+            score
+                .parts
+                .get(part)
+                .and_then(|value| value.staves.get(staff))
+                .and_then(|value| value.measures.get(measure))
+                .and_then(|value| value.voices.get(line.voice))
+                .filter(|voice| note < voice.len())
+                .map(|_| NoteAddr {
+                    part,
+                    staff,
+                    measure,
+                    voice: line.voice,
+                    note,
+                })
+        };
+        let (Some(start), Some(end)) = (address(line.start), line.end.and_then(address)) else {
+            continue;
+        };
+        let value = NotationSpanner::new(
+            format!("mscx-line-{number}"),
+            NotationSpannerKind::Dashes,
+            start,
+            end,
+        );
+        score.spanners.push(value);
+    }
+}
+
 pub(super) fn resolve_cross_voice_slurs(
     score: &mut Score,
     ids: &[Vec<usize>],
@@ -485,7 +530,18 @@ pub(super) fn mscx_chord_symbol(
 /// The parser intentionally recognizes only unambiguous MusicXML-compatible
 /// tokens. Unknown suffixes remain in the kind string instead of being guessed.
 pub(super) fn mscx_harmony_kind_and_degrees(name: &str) -> (String, Vec<ChordDegree>) {
-    crate::chord_label::parse_chord_label(&format!("C{name}"))
+    // MuseScore's own shorthand for some qualities.
+    let written = match name {
+        "o" => "dim",
+        "o7" => "dim7",
+        "0" | "07" | "ø" | "ø7" => "m7b5",
+        "+" => "aug",
+        "^" | "^7" | "t" | "t7" => "maj7",
+        "-" => "m",
+        "-7" => "m7",
+        other => other,
+    };
+    crate::chord_label::parse_chord_label(&format!("C{written}"))
         .map(|symbol| (symbol.kind, symbol.degrees))
         .unwrap_or_else(|| (name.to_string(), Vec::new()))
 }
