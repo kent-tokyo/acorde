@@ -2,6 +2,7 @@
 use super::Curve;
 use super::collect::{PageInk, Rows};
 use super::*;
+use std::collections::HashMap;
 
 /// The marks placed on one page so far, and the edits to make to its SVG.
 pub(super) struct PageMarks {
@@ -219,10 +220,10 @@ pub(super) fn hairpins(
     geometry: &mut [MeasuredRowGeometry],
     acc: &mut PageInk,
     marks: &mut PageMarks,
+    page_ink: &mut PageRowInk,
 ) -> Result<(), Error> {
     // Each wedge is checked against its own system's ink and its start note's dynamic;
     // gathering both once spares every wedge a pass over the whole score.
-    let by_row = RowInk::gather(acc, rows.tops.len());
     let dynamics: Vec<_> = doc
         .descendants()
         .filter(|n| n.attribute("class") == Some("acorde-dynamic"))
@@ -309,7 +310,7 @@ pub(super) fn hairpins(
                 distance(a).total_cmp(&distance(b))
             })
             .ok_or(Error::InvalidGeneratedGeometry)?;
-        let ink = by_row.get(row).ok_or(Error::InvalidGeneratedGeometry)?;
+        let ink = page_ink.row(acc, row)?;
         // The rendered span may be one of several numbered wedges starting on the
         // same note. Its actual side is encoded by the placement geometry; the
         // note's single legacy flag cannot describe every wedge.
@@ -596,12 +597,13 @@ struct RowInk {
 }
 
 impl RowInk {
-    fn gather(acc: &PageInk, rows: usize) -> Vec<Self> {
-        let mut by_row = vec![Self::default(); rows];
+    fn gather(acc: &PageInk, rows: &[usize]) -> HashMap<usize, Self> {
+        let mut by_row: HashMap<usize, Self> =
+            rows.iter().map(|&row| (row, Self::default())).collect();
         macro_rules! gather {
             ($($field:ident: |$ink:ident| $row:expr),*) => {
                 $(for $ink in &acc.$field {
-                    if let Some(target) = by_row.get_mut($row) {
+                    if let Some(target) = by_row.get_mut(&$row) {
                         target.$field.push($ink.clone());
                     }
                 })*
@@ -614,6 +616,34 @@ impl RowInk {
     }
 }
 
+/// The ink of the systems a page's marks are checked against, gathered once so
+/// that neither every mark nor every page passes over the whole score's.
+pub(super) struct PageRowInk {
+    by_row: HashMap<usize, RowInk>,
+    rows: usize,
+}
+
+impl PageRowInk {
+    /// `page_rows` are the systems set on the page, of `rows` in the score.
+    pub(super) fn new(acc: &PageInk, page_rows: &[usize], rows: usize) -> Self {
+        Self {
+            by_row: RowInk::gather(acc, page_rows),
+            rows,
+        }
+    }
+
+    /// The ink of `row`, which may lie on another page when a mark reaches across.
+    fn row(&mut self, acc: &PageInk, row: usize) -> Result<&RowInk, Error> {
+        if row >= self.rows {
+            return Err(Error::InvalidGeneratedGeometry);
+        }
+        if !self.by_row.contains_key(&row) {
+            self.by_row.extend(RowInk::gather(acc, &[row]));
+        }
+        self.by_row.get(&row).ok_or(Error::InvalidGeneratedGeometry)
+    }
+}
+
 pub(super) fn page_text(
     doc: &roxmltree::Document<'_>,
     svg: &str,
@@ -621,10 +651,8 @@ pub(super) fn page_text(
     geometry: &mut [MeasuredRowGeometry],
     acc: &mut PageInk,
     marks: &mut PageMarks,
+    page_ink: &mut PageRowInk,
 ) -> Result<(), Error> {
-    // Each word is checked against its own system's ink only; gathering that once
-    // spares every word a pass over the whole score's.
-    let by_row = RowInk::gather(acc, rows.tops.len());
     for text in doc.descendants().filter(|n| {
         (n.has_tag_name("text") || n.attribute("class") == Some("acorde-dynamic"))
             && n.attribute("class").is_some_and(|c| {
@@ -689,7 +717,8 @@ pub(super) fn page_text(
             .row_for_measure
             .get(&m)
             .ok_or(Error::InvalidGeneratedGeometry)?;
-        let row_ink = by_row.get(row).ok_or(Error::InvalidGeneratedGeometry)?;
+        // Each word is checked against its own system's ink only.
+        let row_ink = page_ink.row(acc, row)?;
         let number = |name: &str| {
             text.attribute(name)
                 .and_then(|v| v.parse::<f32>().ok())

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Engraving print pages of long scores is a further 10 to 20% faster with byte-identical
+  pages: the ink of a page is gathered once, slur sides are looked up in an index, and
+  pagination no longer lays out the whole score to count its columns.
+
 - Accordion solo in one call: `acorde accordion-solo <input> <output>` (also
   `arrange_accordion_solo` in Rust and WASM) needs no request file. It picks the melody,
   the accompaniment pattern for the level (`easy`, `standard`, `full`) and, for a small
