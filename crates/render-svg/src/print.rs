@@ -132,6 +132,13 @@ pub fn render_print_page_svgs_with_glyphs(
     )
 }
 
+mod assemble;
+mod body;
+mod check;
+use assemble::{PrintBody, assemble_pages};
+use body::{BodyRequest, fit_print_body};
+use check::{Sheets, collect_sheets};
+
 /// What page rendering derives from the score alone, so that a caller rendering the same
 /// score again and again (measured print's reflow) derives it once. A cache serves one
 /// score under one set of measured-print settings.
@@ -174,120 +181,13 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             count: layout.pages.len(),
         });
     }
-    let first = &layout.pages[0];
-    let mut offsets = Vec::with_capacity(layout.pages.len());
-    let mut offset_mm = 0.0_f32;
-    let mut row_tops_mm = Vec::new();
-    let mut min_system_height_mm = f32::INFINITY;
-    let mut rows = Vec::new();
-    for page in &layout.pages {
-        if (page.content_width_mm - first.content_width_mm).abs() > 0.001
-            || (page.content_left_mm - first.content_left_mm).abs() > 0.001
-        {
-            return Err(PrintRenderError::InconsistentPageWidth {
-                page_index: page.page_index,
-            });
-        }
-        let resolved = match &page.glyph_resources {
-            GlyphResourcePolicy::BuiltInVector => true,
-            GlyphResourcePolicy::HostProvided(id) => {
-                glyphs.smufl_family().is_some() && *id == glyphs.resource_id()
-            }
-            _ => false,
-        };
-        if !resolved {
-            return Err(PrintRenderError::UnsupportedResource {
-                page_index: page.page_index,
-                kind: "glyph resource",
-            });
-        }
-        if !matches!(page.color_policy, PrintColorPolicy::Monochrome) {
-            return Err(PrintRenderError::UnsupportedResource {
-                page_index: page.page_index,
-                kind: "color preservation",
-            });
-        }
-        if !matches!(page.crop_mark_policy, CropMarkPolicy::None) {
-            return Err(PrintRenderError::UnsupportedResource {
-                page_index: page.page_index,
-                kind: "crop marks",
-            });
-        }
-        if !page.publication.image_resources.is_empty() {
-            return Err(PrintRenderError::UnsupportedResource {
-                page_index: page.page_index,
-                kind: "image resource",
-            });
-        }
-        if !page.publication.frames.is_empty() {
-            return Err(PrintRenderError::UnsupportedResource {
-                page_index: page.page_index,
-                kind: "publication frame",
-            });
-        }
-        if !page.publication.score_texts.is_empty() {
-            return Err(PrintRenderError::UnsupportedResource {
-                page_index: page.page_index,
-                kind: "unpositioned score text",
-            });
-        }
-        if page
-            .publication
-            .text_blocks
-            .iter()
-            .any(|block| block.text.chars().any(|c| !is_valid_xml_char(c)))
-            || page
-                .publication
-                .title
-                .chars()
-                .any(|c| !is_valid_xml_char(c))
-            || page
-                .publication
-                .movement_title
-                .chars()
-                .any(|c| !is_valid_xml_char(c))
-            || page
-                .publication
-                .composer
-                .chars()
-                .any(|c| !is_valid_xml_char(c))
-            || page
-                .publication
-                .lyricist
-                .chars()
-                .any(|c| !is_valid_xml_char(c))
-            || page
-                .publication
-                .dedication
-                .chars()
-                .any(|c| !is_valid_xml_char(c))
-            || page.publication.part_labels.iter().any(|label| {
-                label
-                    .name
-                    .chars()
-                    .chain(label.short_name.chars())
-                    .any(|c| !is_valid_xml_char(c))
-            })
-        {
-            return Err(PrintRenderError::InvalidPublicationText {
-                page_index: page.page_index,
-            });
-        }
-        offsets.push(offset_mm);
-        for system in &page.systems {
-            min_system_height_mm = min_system_height_mm.min(system.height_mm);
-            row_tops_mm.push(offset_mm + system.top_mm);
-            rows.push(RowLayout {
-                measure_indices: system.measure_indices.clone(),
-            });
-        }
-        offset_mm += page.height_mm;
-    }
-    if !offset_mm.is_finite() || offset_mm * PX_PER_MM > 1_000_000.0 {
-        return Err(PrintRenderError::TooManyPages {
-            count: layout.pages.len(),
-        });
-    }
+    let Sheets {
+        offsets,
+        offset_mm,
+        row_tops_mm,
+        min_system_height_mm,
+        rows,
+    } = collect_sheets(layout, glyphs)?;
     let logical = cache
         .logical
         .get_or_init(|| compute_layout(score, &LayoutConfig::default()));
@@ -337,282 +237,32 @@ pub(crate) fn render_print_page_svgs_with_geometry(
             *gap = gap.max(MULTIVERSE_PRINT_STAFF_GAP);
         }
     }
-    let mut pass = 0;
-    let (body, staff_offsets, row_tops_px, space_px) = loop {
-        let (top_u, system_u, bottom_u) =
-            render::print_row_metrics(score, &score_layout, &staff_gaps)?;
-        let required_u = top_u + system_u + bottom_u;
-        let minimum_mm = required_u
-            * if render::measured_print_active() {
-                PREFERRED_STAFF_SPACE_MM
-            } else {
-                MIN_STAFF_SPACE_MM
-            };
-        if measured_geometry.is_none() && min_system_height_mm < minimum_mm {
-            return Err(PrintRenderError::SystemTooShort {
-                height_mm: min_system_height_mm,
-                minimum_mm,
-            });
-        }
-        if let Some(geometry) = &measured_geometry {
-            for (system, row) in layout.pages.iter().flat_map(|p| &p.systems).zip(geometry) {
-                let minimum_mm =
-                    (row.top_u + row.system_u + row.bottom_u) * PREFERRED_STAFF_SPACE_MM;
-                if system.height_mm + 0.001 < minimum_mm {
-                    return Err(PrintRenderError::SystemTooShort {
-                        height_mm: system.height_mm,
-                        minimum_mm,
-                    });
-                }
-            }
-        }
-        let space_mm = if measured_geometry.is_some() {
-            PREFERRED_STAFF_SPACE_MM
-        } else {
-            (min_system_height_mm / required_u).min(PREFERRED_STAFF_SPACE_MM)
-        };
-        let space_px = space_mm * PX_PER_MM;
-        // Measured print hangs the shared system margins (brace, overhang) into the
-        // page margin so the staff lines span exactly the content width.
-        let (side_left_u, side_right_u) = if measured_geometry.is_some() {
-            render::measured_side_margins_u(score, &score_layout)?
-        } else {
-            (0.0, 0.0)
-        };
-        let options = SvgRenderOptions {
-            width: first.content_width_mm * PX_PER_MM + (side_left_u + side_right_u) * space_px,
-            staff_size: space_px,
-            measures_per_system: score_layout
-                .rows
-                .iter()
-                .map(|row| row.measure_indices.len())
-                .max()
-                .unwrap_or(1)
-                .max(1),
-            interactive: false,
-        };
-        let staff_offsets = render::print_staff_offsets(score, &staff_gaps, &[]);
-        let config = SvgRenderConfig::new(options)
-            .with_staff_gap(staff_gap)
-            .with_staff_gaps(staff_gaps.clone())
-            .with_measure_text_scale(3.0)
-            .with_glyph_source(glyphs.clone());
-        let row_tops_px = row_tops_mm
-            .iter()
-            .enumerate()
-            .map(|(index, top)| {
-                top * PX_PER_MM
-                    + measured_geometry
-                        .as_ref()
-                        .map_or(top_u, |rows| rows[index].top_u)
-                        * space_px
-            })
-            .collect::<Vec<_>>();
-        let mut row_width_factors = print_row_width_factors(
+    let print = fit_print_body(
+        &BodyRequest {
             score,
+            layout,
+            score_layout: &score_layout,
             logical,
             cache,
-            &score_layout.rows,
-            first.content_width_mm,
-            space_mm,
-        )?;
-        let mut row_left_offsets_px = vec![-side_left_u * space_px; score_layout.rows.len()];
-        if let Some(insets) = system_insets_mm {
-            if insets.len() != score_layout.rows.len() {
-                return Err(RenderError::InvalidOptions {
-                    reason: "system inset count must match the number of systems".into(),
-                }
-                .into());
-            }
-            for ((factor, offset), inset) in row_width_factors
-                .iter_mut()
-                .zip(&mut row_left_offsets_px)
-                .zip(insets)
-            {
-                *factor = factor.min((first.content_width_mm - inset) / first.content_width_mm);
-                *offset = inset * PX_PER_MM - side_left_u * space_px;
-            }
-        }
-        let row_staff_gaps = measured_geometry
-            .as_ref()
-            .map(|rows| rows.iter().map(|r| r.gaps_u.clone()).collect::<Vec<_>>());
-        let row_lyric_baselines = measured_geometry.as_ref().map(|rows| {
-            rows.iter()
-                .map(|r| r.lyric_baselines_u.clone())
-                .collect::<Vec<_>>()
-        });
-        let placement = PrintRowPlacement {
-            row_tops_px: &row_tops_px,
-            row_width_factors: &row_width_factors,
-            row_left_offsets_px: &row_left_offsets_px,
-            canvas_height_px: offset_mm * PX_PER_MM,
-            row_staff_gaps_u: row_staff_gaps.as_deref(),
-            row_lyric_baselines_u: row_lyric_baselines.as_deref(),
-        };
-        let mut needed = staff_gaps.clone();
-        let body = render::build_print_svg_body(
-            score,
-            &score_layout,
-            &config,
-            Some(&placement),
-            if measured_geometry.is_none() {
-                Some(&mut needed)
-            } else {
-                None
-            },
-        )?;
-        if needed
-            .iter()
-            .zip(&staff_gaps)
-            .all(|(need, gap)| need - gap <= 0.01)
-        {
-            break (body, staff_offsets, row_tops_px, space_px);
-        }
-        if pass >= 3 {
-            return Err(RenderError::InvalidOptions {
-                reason: "resolved lyrics do not fit between adjacent staves".into(),
-            }
-            .into());
-        }
-        staff_gaps = needed;
-        pass += 1;
-    };
-    let body = body.as_str();
-    // A fragment owned by a system row goes to that row's page; any other fragment
-    // goes to each page its vertical extent reaches. Both are read once per fragment.
-    let fragment_row = |fragment: &str| {
-        fragment
-            .split('>')
-            .next()
-            .and_then(|tag| tag.split_once(" data-row=\""))
-            .and_then(|(_, tail)| tail.split('"').next())
-            .and_then(|v| v.parse::<usize>().ok())
-    };
-    let fragments = top_level_fragments(body)
-        .map(|fragments| {
-            fragments
-                .into_iter()
-                .map(|fragment| {
-                    let owned_row = fragment_row(fragment);
-                    let extent = if owned_row.is_none() {
-                        fragment_y_extent(fragment)
-                    } else {
-                        None
-                    };
-                    (fragment, owned_row, extent)
-                })
-                .collect::<Vec<_>>()
-        })
-        .unwrap_or_else(|| vec![(body, fragment_row(body), None)]);
-    let mut pages = Vec::with_capacity(layout.pages.len());
-    for (page, offset) in layout.pages.iter().zip(offsets) {
-        let has_movement_title = !page.publication.movement_title.trim().is_empty()
-            && page.publication.movement_title != page.publication.title;
-        if page.page_index == 0
-            && !page.publication.is_title_page
-            && (!page.publication.title.is_empty() || has_movement_title)
-            && page.systems.first().is_some_and(|system| {
-                let extra_title =
-                    page.publication.title.lines().count().saturating_sub(1) as f32 * 6.0;
-                let extra_subtitle = if has_movement_title {
-                    page.publication
-                        .movement_title
-                        .lines()
-                        .count()
-                        .saturating_sub(1) as f32
-                        * 5.0
-                } else {
-                    0.0
-                };
-                system.top_mm
-                    < (if has_movement_title { 16.0 } else { 10.0 }) + extra_title + extra_subtitle
-            })
-        {
-            return Err(PrintRenderError::UnsupportedResource {
-                page_index: 0,
-                kind: "title margin",
-            });
-        }
-        if !page.publication.part_labels.is_empty() && page.content_left_mm < 8.0 {
-            return Err(PrintRenderError::UnsupportedResource {
-                page_index: page.page_index,
-                kind: "part-label margin",
-            });
-        }
-        let mut svg = String::new();
-        let _ = write!(
-            svg,
-            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{:.3}mm\" height=\"{:.3}mm\" viewBox=\"0 0 {:.3} {:.3}\" role=\"img\"><title>{}</title>",
-            page.width_mm,
-            page.height_mm,
-            page.width_mm * PX_PER_MM,
-            page.height_mm * PX_PER_MM,
-            escape_xml(&page.publication.title)
-        );
-        let _ = write!(
-            svg,
-            "<g class=\"acorde-print-notation acorde-score\" transform=\"translate({:.3} {:.3})\">",
-            page.content_left_mm * PX_PER_MM,
-            -offset * PX_PER_MM
-        );
-        // Each page carries only the notation that reaches it, not every other page's
-        // content hidden outside its viewBox.
-        let (page_top, page_bottom) = (offset * PX_PER_MM, (offset + page.height_mm) * PX_PER_MM);
-        for (fragment, owned_row, extent) in &fragments {
-            if owned_row.map_or_else(
-                || extent.is_none_or(|(top, bottom)| bottom >= page_top && top <= page_bottom),
-                |row| page.systems.iter().any(|system| system.system_index == row),
-            ) {
-                svg.push_str(fragment);
-            }
-        }
-        svg.push_str("</g>");
-        // Part labels stand at the page's first system, or at every system of a
-        // condensed score, beside the staves that system keeps.
-        let labelled = if render::condense_labels_every_system() {
-            page.systems.len()
-        } else {
-            1
-        };
-        let label_rows: Vec<LabelRow> = page
-            .systems
-            .iter()
-            .take(labelled)
-            .map(|system| {
-                let offsets = measured_geometry
-                    .as_ref()
-                    .and_then(|rows| rows.get(system.system_index))
-                    .map_or_else(
-                        || staff_offsets.clone(),
-                        |row| {
-                            render::print_staff_offsets(score, &row.gaps_u, &row.hidden)
-                                .into_iter()
-                                .enumerate()
-                                .filter(|(index, _)| {
-                                    !row.hidden.get(*index).copied().unwrap_or(false)
-                                })
-                                .map(|(_, offset)| offset)
-                                .collect()
-                        },
-                    );
-                (system.system_index, offsets)
-            })
-            .collect();
-        write_publication(
-            &mut svg,
-            page,
-            PX_PER_MM,
-            offset * PX_PER_MM,
-            &row_tops_px,
-            space_px,
-            &label_rows,
-            measured_label_width_mm,
+            glyphs,
+            measured_geometry: measured_geometry.as_deref(),
             system_insets_mm,
-        );
-        svg.push_str("</svg>");
-        pages.push(svg);
-    }
-    Ok(pages)
+            row_tops_mm: &row_tops_mm,
+            offset_mm,
+            min_system_height_mm,
+            staff_gap,
+        },
+        staff_gaps,
+    )?;
+    assemble_pages(
+        score,
+        layout,
+        offsets,
+        &print,
+        measured_geometry.as_deref(),
+        measured_label_width_mm,
+        system_insets_mm,
+    )
 }
 
 /// Leave a short final line ragged according to its notation demand. A single-line

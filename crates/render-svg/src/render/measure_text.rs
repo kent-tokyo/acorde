@@ -1,5 +1,33 @@
 use super::*;
 
+mod draw;
+mod place;
+
+/// What placing and drawing one bar's texts read.
+struct TextContext<'a> {
+    entries: Vec<StyledText>,
+    tempo_owner: Option<usize>,
+    timed_pedal_start: usize,
+    measure: &'a Measure,
+    part: usize,
+    staff: usize,
+    measure_idx: usize,
+    measure_beats: f64,
+    content_x0: f32,
+    x: f32,
+    bottom_y: f32,
+    width: f32,
+    space: f32,
+    text_scale: f32,
+    note_points: &'a NotePointMap,
+    resolved_annotations: &'a [acorde_layout::GlyphPlacement],
+    neighbor_heads: &'a [(f32, f32)],
+    above_escape: Option<(f32, f32)>,
+    slurs: &'a [SlurCurve],
+    expression_below: bool,
+    interactive: bool,
+}
+
 // Pick the nearest horizontal gap in the measure, without walking through another
 // obstacle after a shift. Return None when this lane has no room.
 pub(crate) fn nearest_text_gap(
@@ -154,15 +182,36 @@ pub(super) fn render_measure_text(
     slurs: &[SlurCurve],
     expression_below: bool,
 ) -> Result<bool, RenderError> {
-    let mut text_clear = true;
-    let mut above_texts = 0usize;
-    let mut below_texts = 0usize;
     let entries = measure_text_entries(measure);
     let tempo_owner = tempo_owner_index(measure, &entries);
     let timed_pedal_start = entries
         .len()
         .saturating_sub(pedal_sign_entries(measure).len());
-    let mut text_lanes = Vec::with_capacity(entries.len());
+    let context = TextContext {
+        entries,
+        tempo_owner,
+        timed_pedal_start,
+        measure,
+        part,
+        staff,
+        measure_idx,
+        measure_beats,
+        content_x0,
+        x,
+        bottom_y,
+        width,
+        space,
+        text_scale,
+        note_points,
+        resolved_annotations,
+        neighbor_heads,
+        above_escape,
+        slurs,
+        expression_below,
+        interactive,
+    };
+    let entry_count = context.entries.len();
+    let mut lanes = place::TextLanes::default();
     let mut placements = resolved_annotations.to_vec();
     // Words from earlier bars of this row that run on over this one.
     placements.extend(
@@ -185,387 +234,15 @@ pub(super) fn render_measure_text(
     for placement in &mut placements {
         placement.priority = u8::MAX;
     }
-    placements.reserve(entries.len());
-    classes.reserve(entries.len());
-    directions.reserve(entries.len());
-    for (text_index, styled) in entries.iter().enumerate() {
-        // Older score data may have repeated words without beat positions. Spread those on
-        // print pages; positioned words use their authored beat against the final note spacing.
-        let same_unpositioned = |other: &StyledText| {
-            styled.style == other.style
-                && styled.text == other.text
-                && styled.placement == other.placement
-                && styled.position_beats.is_none()
-                && other.position_beats.is_none()
-                && styled.offset_x.is_none()
-                && styled.relative_x.is_none()
-                && other.offset_x.is_none()
-                && other.relative_x.is_none()
-        };
-        let print_group = text_scale > 1.0 && styled.style == TextStyle::Expression;
-        let previous_same = print_group
-            .then(|| {
-                entries[..text_index].iter().position(|other| {
-                    same_unpositioned(other)
-                        || ((styled.position_beats.is_some() || other.position_beats.is_some())
-                            && styled.style == other.style
-                            && styled.text == other.text
-                            && styled.placement == other.placement)
-                })
-            })
-            .flatten();
-        let placement_below = measure_text_below(styled, expression_below);
-        let previous_pedal = (text_index >= timed_pedal_start)
-            .then(|| {
-                (timed_pedal_start..text_index)
-                    .find(|&index| entries[index].placement == styled.placement)
-            })
-            .flatten();
-        let previous_figure = (styled.style == TextStyle::FiguredBass)
-            .then(|| {
-                entries[..text_index]
-                    .iter()
-                    .position(|other| other.style == TextStyle::FiguredBass)
-            })
-            .flatten();
-        // Accordion signs on one side of the staff read along one line.
-        let previous_sign = is_accordion_sign(&styled.text)
-            .then(|| {
-                entries[..text_index].iter().position(|other| {
-                    other.placement == styled.placement && is_accordion_sign(&other.text)
-                })
-            })
-            .flatten();
-        let stack_index = if let Some(previous) = previous_pedal
-            .or(previous_same)
-            .or(previous_figure)
-            .or(previous_sign)
-        {
-            text_lanes[previous]
-        } else if placement_below {
-            let lane = below_texts;
-            below_texts += 1;
-            lane
-        } else {
-            let lane = above_texts;
-            above_texts += 1;
-            lane
-        };
-        text_lanes.push(stack_index);
-        let default_y = if placement_below {
-            bottom_y + (2.8 + stack_index as f32 * 0.95 * text_scale) * space
-        } else {
-            bottom_y - (6.2 + stack_index as f32 * 0.95 * text_scale) * space
-        };
-        let offset_y = measure_text_offset_y_tenths(styled);
-        let offset_x = styled.offset_x.unwrap_or(0.0) + styled.relative_x.unwrap_or(0.0);
-        let tempo_mark = text_metronome_mark(measure, styled, tempo_owner == Some(text_index));
-        let prefix = tempo_mark.map_or(styled.text.as_str(), |mark| {
-            mark.written
-                .as_ref()
-                .map_or(styled.text.as_str(), |w| w.before.as_str())
-        });
-        let base_text_width = print_text_advance(prefix, 0.78 * space * text_scale);
-        let text_width = base_text_width
-            + tempo_mark.map_or(0.0, |mark| {
-                metronome_mark_width(
-                    mark,
-                    metronome_range_end(measure, mark),
-                    0.78 * space * text_scale,
-                ) + 0.4 * 0.78 * space * text_scale
-            });
-        // The grand-staff lane for below-staff words is constrained by both staves.
-        // Keep its established clearance placement until beat anchoring can fit that lane.
-        let is_timed_pedal = text_index >= timed_pedal_start;
-        let end_anchor =
-            (is_timed_pedal && measure_beats > 0.0).then_some((measure_beats, x + width - space));
-        let beat_x = (is_timed_pedal
-            || is_accordion_sign(&styled.text)
-            || styled.style == TextStyle::FiguredBass
-            || (!placement_below && text_scale > 1.0)
-            || measured_print_active())
-        .then_some(styled.position_beats)
-        .flatten()
-        .and_then(|beats| {
-            measure_text_beat_x(
-                measure,
-                part,
-                staff,
-                measure_idx,
-                beats,
-                note_points,
-                end_anchor,
-            )
-        });
-        let mut text_x = beat_x.unwrap_or(content_x0) + (offset_x as f32 / 10.0) * space;
-        if beat_x.is_some() && text_scale > 1.0 {
-            text_x = text_x.clamp(
-                content_x0,
-                (x + width - text_width - 0.5 * space).max(content_x0),
-            );
-        }
-        let row_end_x = ROW_TEXT_END_X.with(std::cell::Cell::get);
-        if measured_print_active() && text_x + text_width > row_end_x - 0.5 * space {
-            text_x = row_end_x - 0.5 * space - text_width;
-        }
-        if print_group && styled.position_beats.is_none() {
-            let group_size = entries
-                .iter()
-                .filter(|other| same_unpositioned(other))
-                .count();
-            if group_size > 1 {
-                let ordinal = entries[..text_index]
-                    .iter()
-                    .filter(|other| same_unpositioned(other))
-                    .count();
-                let available = (x + width - text_x - text_width - 0.5 * space).max(0.0);
-                text_x += ordinal as f32 * available / (group_size + 2) as f32;
-            }
-        }
-        let collision_y = measure_text_collision_y(&MeasureTextCollisionContext {
-            measure,
-            part,
-            staff,
-            measure_idx,
-            note_points,
-            default_y,
-            space,
-            below: placement_below,
-        });
-        let mut y = collision_y + (offset_y as f32 / 10.0) * space;
-        if text_scale > 1.0 {
-            // Source-engraver default-y is only a hint after print reflow. Do
-            // not let it pull enlarged text into the staff or note lane.
-            y = if placement_below {
-                y.max(collision_y)
-            } else {
-                // Measured print clears this lane against the final ink, so
-                // the word starts on the default lane over the staff instead
-                // of a fixed lane above a dynamic it may never meet.
-                let floor = if measured_print_active() { 6.2 } else { 8.0 };
-                y.min(bottom_y - floor * space)
-            };
-        }
-        if placement_below && text_scale > 1.0 {
-            let mut note_heads = Vec::new();
-            for (voice_index, voice) in measure.voices.iter().enumerate() {
-                for (note_index, note) in voice.iter().enumerate() {
-                    if note.is_rest || (measured_print_active() && note.cross_staff.is_some()) {
-                        continue;
-                    }
-                    let Some(&(note_x, note_y, stem_up, _)) =
-                        note_points.get(&(part, staff, measure_idx, voice_index, note_index))
-                    else {
-                        continue;
-                    };
-                    // A down-stem chord anchors its highest head; text below
-                    // the staff must clear its lowest head as well.
-                    let lowest_head_y = if stem_up {
-                        note_y
-                    } else {
-                        let lowest = note
-                            .pitches
-                            .iter()
-                            .map(|pitch| geometry::staff_position(&pitch.step, pitch.octave, 0))
-                            .min()
-                            .unwrap_or(0);
-                        let highest = note
-                            .pitches
-                            .iter()
-                            .map(|pitch| geometry::staff_position(&pitch.step, pitch.octave, 0))
-                            .max()
-                            .unwrap_or(lowest);
-                        note_y + ((highest - lowest) as f32 * 0.5) * space
-                    };
-                    note_heads.push((note_x, lowest_head_y));
-                    if note_x + 0.5 * space >= text_x && note_x - 0.5 * space <= text_x + text_width
-                    {
-                        y = y.max(lowest_head_y + (0.5 + 0.78 * text_scale) * space + 1.0);
-                    }
-                }
-            }
-            // Moving below-staff text farther down may collide with the next
-            // staff. When it still touches a chord, move it right within the
-            // measure. Sort the anchors to keep this pass deterministic.
-            note_heads.sort_unstable_by(|left, right| left.0.total_cmp(&right.0));
-            let text_top = y - 0.78 * space * text_scale;
-            let text_bottom = y + 0.12 * space * text_scale;
-            let right_limit = x + width - text_width - 0.5 * space;
-            let original_text_x = text_x;
-            for (note_x, note_y) in note_heads {
-                let note_clearance = 0.85 * space + 2.0;
-                if note_y + note_clearance > text_top
-                    && note_y - note_clearance < text_bottom
-                    && note_x + note_clearance > text_x
-                    && note_x - note_clearance < text_x + text_width
-                {
-                    let shifted_x = note_x + 1.5 * space;
-                    if shifted_x - original_text_x > 3.0 * space {
-                        // Keep the authored measure anchor rather than sending
-                        // a long direction to the far side of the bar.
-                        text_x = original_text_x;
-                        break;
-                    }
-                    if shifted_x <= right_limit {
-                        text_x = text_x.max(shifted_x);
-                    }
-                }
-            }
-        }
-        // The signs of one pedal line keep their written order: a sign stays
-        // after the previous sign's ink and before the next sign's beat.
-        let pedal_bounds = if is_timed_pedal {
-            let same_lane = |index: &usize| entries[*index].placement == styled.placement;
-            let after = (timed_pedal_start..text_index)
-                .rev()
-                .find(same_lane)
-                .map(|index| {
-                    let placed = &placements[annotation_count + index];
-                    placed.x_mm + placed.metrics.width_mm + 0.5 * space
-                })
-                .unwrap_or(f32::NEG_INFINITY);
-            let before = (text_index + 1..entries.len())
-                .find(same_lane)
-                .and_then(|index| entries[index].position_beats)
-                .and_then(|beats| {
-                    measure_text_beat_x(
-                        measure,
-                        part,
-                        staff,
-                        measure_idx,
-                        beats,
-                        note_points,
-                        end_anchor,
-                    )
-                })
-                .map_or(f32::INFINITY, |next| next - text_width - 0.5 * space);
-            (after, before)
-        } else {
-            (f32::NEG_INFINITY, f32::INFINITY)
-        };
-        if pedal_bounds.0 <= pedal_bounds.1 {
-            text_x = text_x.clamp(pedal_bounds.0, pedal_bounds.1);
-        }
-        {
-            let text_top = y - 0.78 * space * text_scale;
-            let text_bottom = y + 0.12 * space * text_scale;
-            let clearance = 0.85 * space + 2.0;
-            let mut blocked: Vec<_> = neighbor_heads
-                .iter()
-                .filter_map(|&(head_x, head_y)| {
-                    (head_y + clearance > text_top && head_y - clearance < text_bottom)
-                        .then_some((head_x - clearance - text_width, head_x + clearance))
-                })
-                .collect();
-            for obstacle in resolved_annotations {
-                let top = obstacle.y_mm + obstacle.metrics.top_mm;
-                let bottom = top + obstacle.metrics.height_mm;
-                if bottom > text_top && top < text_bottom {
-                    let left = obstacle.x_mm + obstacle.metrics.left_mm;
-                    blocked.push((
-                        left - text_width - 1.0,
-                        left + obstacle.metrics.width_mm + 1.0,
-                    ));
-                }
-            }
-            if blocked
-                .iter()
-                .any(|&(left, right)| text_x > left && text_x < right)
-                && let Some(candidate) = nearest_text_gap(
-                    text_x,
-                    // A pedal sign keeps between its neighbours: moved left past
-                    // the release it follows, a press read as coming first (Hensel,
-                    // "Nachtwanderer", bar 13: "Ped. Ped. *" for "Ped. * Ped."),
-                    // and moved right onto the next sign's beat, a change read as
-                    // that note's. Without a lane between them it stays, and the
-                    // print pass clears the ink below.
-                    if is_timed_pedal {
-                        pedal_bounds.0.max(x + 0.5 * space)
-                    } else {
-                        x + 0.5 * space
-                    },
-                    if is_timed_pedal {
-                        pedal_bounds.1.min(x + width - text_width - 0.5 * space)
-                    } else {
-                        x + width - text_width - 0.5 * space
-                    },
-                    blocked,
-                )
-            {
-                text_x = candidate;
-            }
-        }
-        // A slur on the text's side of the staff bows toward it: move the text past the curve.
-        for curve in slurs.iter().filter(|curve| curve.3 != placement_below) {
-            let Some((curve_top, curve_bottom)) = slur_y_range(curve, text_x, text_x + text_width)
-            else {
-                continue;
-            };
-            let text_top = y - 0.78 * space * text_scale;
-            let text_bottom = y + 0.12 * space * text_scale;
-            if text_bottom + 0.3 * space > curve_top && text_top - 0.3 * space < curve_bottom {
-                y = if placement_below {
-                    curve_bottom + (0.78 * text_scale + 0.4) * space
-                } else {
-                    curve_top - (0.12 * text_scale + 0.4) * space
-                };
-            }
-        }
-        // Words below a sung staff never sit in the lyric lines, even in a gap
-        // between syllables: they read as part of the text. Set them under the
-        // last line instead.
-        if measured_print_active() && placement_below {
-            let lyric_band = resolved_annotations
-                .iter()
-                .filter(|placement| placement.resource_key.starts_with("lyric:"))
-                .map(|placement| {
-                    let top = placement.y_mm + placement.metrics.top_mm;
-                    (top, top + placement.metrics.height_mm)
-                })
-                .reduce(|(top, bottom), (other_top, other_bottom)| {
-                    (top.min(other_top), bottom.max(other_bottom))
-                });
-            if let Some((band_top, band_bottom)) = lyric_band {
-                let text_top = y - 0.78 * space * text_scale;
-                let text_bottom = y + 0.12 * space * text_scale;
-                if text_bottom > band_top && text_top < band_bottom {
-                    y = band_bottom + (0.78 * text_scale + 0.3) * space;
-                }
-            }
-        }
-        let class = match styled.style {
-            acorde_core::TextStyle::RehearsalMark => acorde_layout::GlyphCollisionClass::Critical,
-            acorde_core::TextStyle::FiguredBass => acorde_layout::GlyphCollisionClass::Spacing,
-            _ => acorde_layout::GlyphCollisionClass::Annotation,
-        };
-        let priority = match styled.style {
-            acorde_core::TextStyle::RehearsalMark => 2,
-            acorde_core::TextStyle::ChordSymbol => 1,
-            _ => 0,
-        };
-        placements.push({
-            let mut value = acorde_layout::GlyphPlacement::default();
-            value.resource_key = format!("measure-text:{part}:{staff}:{measure_idx}:{text_index}");
-            value.metrics = {
-                let mut value = acorde_layout::GlyphMetrics::default();
-                value.advance_mm = 0.0;
-                value.left_mm = 0.0;
-                value.top_mm = -0.78 * space * text_scale;
-                value.width_mm = text_width;
-                value.height_mm = 0.9 * space * text_scale;
-                value
-            };
-            value.x_mm = text_x;
-            value.y_mm = y;
-            value.priority = priority;
-            value
-        });
+    placements.reserve(entry_count);
+    classes.reserve(entry_count);
+    directions.reserve(entry_count);
+    for text_index in 0..entry_count {
+        let (placement, class, direction) =
+            context.place(&mut lanes, text_index, &placements[annotation_count..]);
+        placements.push(placement);
         classes.push(class);
-        directions.push(if placement_below {
-            acorde_layout::GlyphCollisionDirection::Down
-        } else {
-            acorde_layout::GlyphCollisionDirection::Up
-        });
+        directions.push(direction);
     }
     acorde_layout::resolve_glyph_collisions_constrained(
         &mut placements,
@@ -575,64 +252,7 @@ pub(super) fn render_measure_text(
     )
     .map_err(|_| RenderError::InvalidMeasureTextOffset { field: "collision" })?;
 
-    // Lane resolution can move text vertically into a notehead. Re-evaluate the
-    // whole final lane against noteheads and other placed annotations.
-    for index in annotation_count..placements.len() {
-        let text = &placements[index];
-        let top = text.y_mm + text.metrics.top_mm;
-        let bottom = top + text.metrics.height_mm;
-        let text_width = text.metrics.width_mm;
-        let clearance = 0.85 * space + 2.0;
-        let mut blocked: Vec<_> = neighbor_heads
-            .iter()
-            .filter_map(|&(head_x, head_y)| {
-                (head_y + clearance > top && head_y - clearance < bottom)
-                    .then_some((head_x - clearance - text_width, head_x + clearance))
-            })
-            .collect();
-        for (other_index, other) in placements.iter().enumerate() {
-            if index == other_index {
-                continue;
-            }
-            let other_top = other.y_mm + other.metrics.top_mm;
-            if other_top + other.metrics.height_mm > top && other_top < bottom {
-                let left = other.x_mm + other.metrics.left_mm;
-                blocked.push((left - text_width - 1.0, left + other.metrics.width_mm + 1.0));
-            }
-        }
-        if blocked
-            .iter()
-            .any(|&(left, right)| text.x_mm > left && text.x_mm < right)
-        {
-            if let Some(candidate) = nearest_text_gap(
-                text.x_mm,
-                x + 0.5 * space,
-                x + width - text_width - 0.5 * space,
-                blocked,
-            ) {
-                placements[index].x_mm = candidate;
-            } else if let Some((safe_bottom, canvas_width)) = above_escape {
-                let candidate_y = safe_bottom - text.metrics.top_mm - text.metrics.height_mm;
-                let top = candidate_y + text.metrics.top_mm;
-                // The ordinary collision estimate is an average glyph width. At the canvas edge,
-                // budget a full staff space per ASCII character to allow for wider serif glyphs.
-                let conservative_width =
-                    (entries[index - annotation_count].text.len() as f32 * space * text_scale)
-                        .max(text.metrics.width_mm);
-                if top >= 0.0
-                    && candidate_y <= text.y_mm
-                    && text.x_mm >= x + 0.3 * space
-                    && text.x_mm + conservative_width <= canvas_width
-                {
-                    placements[index].y_mm = candidate_y;
-                } else {
-                    text_clear = false;
-                }
-            } else {
-                text_clear = false;
-            }
-        }
-    }
+    let text_clear = context.recheck(&mut placements, annotation_count);
 
     if measured_print_active() {
         ROW_RUN_ON_TEXTS.with(|cell| {
@@ -646,196 +266,10 @@ pub(super) fn render_measure_text(
     }
     let mut used_figured_groups: Vec<Vec<usize>> =
         vec![Vec::new(); measure.figured_bass_groups.len()];
-    for ((text_index, styled), placement) in entries
-        .into_iter()
-        .enumerate()
-        .zip(placements.into_iter().skip(annotation_count))
-    {
-        let text_x = placement.x_mm;
-        let y = placement.y_mm;
-        let class = measure_text_class(styled.style);
-        let italic = matches!(
-            styled.style,
-            acorde_core::TextStyle::Expression | acorde_core::TextStyle::Technique
-        );
-        let attributes = if interactive {
-            format!(
-                " data-acorde-kind=\"measure-text\" data-part=\"{part}\" data-staff=\"{staff}\" data-measure=\"{measure_idx}\" data-text-index=\"{text_index}\""
-            )
-        } else {
-            String::new()
-        };
-        let style = if italic { " font-style=\"italic\"" } else { "" };
-        let mark = text_metronome_mark(measure, &styled, tempo_owner == Some(text_index));
-        let sign = is_navigation_sign(&styled.text) || is_accordion_sign(&styled.text);
-        let displayed = if sign {
-            ""
-        } else {
-            mark.and_then(|m| m.written.as_ref())
-                .map_or(styled.text.as_str(), |w| w.before.as_str())
-        };
-        // MusicXML rehearsal marks default to a square; an explicit "none"
-        // suppresses it. Keep the absent value absent in the score model.
-        let shape = styled
-            .enclosure
-            .as_deref()
-            .or_else(|| (styled.style == TextStyle::RehearsalMark).then_some("square"));
-        let enclosure = if let Some(shape @ ("rectangle" | "square")) = shape {
-            if !measured_print_active() {
-                let size = 0.78 * space * text_scale;
-                let mut width = print_text_advance(displayed, size) + 0.4 * size;
-                let mut height = 1.3 * size;
-                let mut left = text_x - 0.2 * size;
-                let mut top = y - size;
-                if shape == "square" {
-                    let side = width.max(height);
-                    left -= (side - width) / 2.0;
-                    top -= (side - height) / 2.0;
-                    width = side;
-                    height = side;
-                }
-                let _ = write!(
-                    body,
-                    r#"<rect class="acorde-text-enclosure" x="{}" y="{}" width="{}" height="{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                    f(left),
-                    f(top),
-                    f(width),
-                    f(height),
-                    f(0.04 * size)
-                );
-            }
-            format!(" data-acorde-enclosure=\"{shape}\"")
-        } else {
-            String::new()
-        };
-        let _ = write!(
-            body,
-            r#"<text class="{class}" x="{x}" y="{y}" text-anchor="start" font-family="serif" font-size="{size}"{style}{attributes}{enclosure}>{text}</text>"#,
-            class = class,
-            x = f(text_x),
-            y = f(y),
-            size = f(0.78 * space * text_scale),
-            style = style,
-            attributes = attributes,
-            text = escape_xml(displayed),
-        );
-        if sign {
-            if is_accordion_sign(&styled.text) {
-                render_accordion_sign(body, &styled.text, text_x, y, 0.78 * space * text_scale);
-            } else {
-                render_navigation_sign(body, &styled.text, text_x, y, 0.78 * space * text_scale);
-            }
-        }
-        if let Some(mark) = mark {
-            let size = 0.78 * space * text_scale;
-            let text_width = print_text_advance(displayed, size);
-            let mark_x = text_x
-                + text_width
-                + if displayed.is_empty() {
-                    0.0
-                } else {
-                    0.4 * size
-                };
-            render_metronome_mark(body, measure, mark, mark_x, y, size);
-        }
-        // Each figure of a group is its own entry; find the unused figure it shows.
-        let matching_figure = (styled.style == TextStyle::FiguredBass)
-            .then(|| {
-                measure
-                    .figured_bass_groups
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, group)| {
-                        (group.position_beats - styled.position_beats.unwrap_or(0.0)).abs() < 1e-7
-                    })
-                    .find_map(|(group_index, group)| {
-                        group
-                            .figures
-                            .iter()
-                            .enumerate()
-                            .find_map(|(figure_index, figure)| {
-                                (!used_figured_groups[group_index].contains(&figure_index)
-                                    && figured_bass_figures_display_text(std::slice::from_ref(
-                                        figure,
-                                    ))
-                                    .as_deref()
-                                        == Some(styled.text.as_str()))
-                                .then_some((group_index, figure_index))
-                            })
-                    })
-            })
-            .flatten()
-            .map(|(group_index, figure_index)| {
-                used_figured_groups[group_index].push(figure_index);
-                let group = &measure.figured_bass_groups[group_index];
-                (group, &group.figures[figure_index])
-            });
-        let matching_figured_group = matching_figure.map(|(group, _)| group);
-        let figured_extends = matching_figure.map_or_else(
-            || {
-                measure.figured_bass_groups.is_empty()
-                    && measure.figured_bass.iter().any(|figure| {
-                        figure.extender
-                            && figured_bass_figures_display_text(std::slice::from_ref(figure))
-                                .as_deref()
-                                == Some(styled.text.as_str())
-                    })
-            },
-            |(_, figure)| figure.extender,
-        );
-        if styled.style == acorde_core::TextStyle::FiguredBass && figured_extends {
-            let line_start = text_x
-                + styled.text.chars().count() as f32 * 0.42 * space * text_scale
-                + 0.25 * space;
-            let line_end = matching_figured_group
-                .and_then(|group| {
-                    group
-                        .duration_beats
-                        .map(|duration| group.position_beats + duration)
-                })
-                .and_then(|beat| {
-                    measure_text_beat_x(
-                        measure,
-                        part,
-                        staff,
-                        measure_idx,
-                        beat,
-                        note_points,
-                        (measure_beats > 0.0).then_some((measure_beats, x + width - space)),
-                    )
-                })
-                .unwrap_or(x + width - MEASURE_PAD_U * space)
-                .max(line_start);
-            let _ = write!(
-                body,
-                r#"<line class="acorde-figured-bass-extender" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/>"#,
-                f(line_start),
-                f(y - 0.18 * space * text_scale),
-                f(line_end),
-                f(y - 0.18 * space * text_scale),
-                f(0.06 * space)
-            );
-        }
+    for (text_index, placement) in placements.iter().skip(annotation_count).enumerate() {
+        context.draw(body, text_index, placement, &mut used_figured_groups);
     }
-    if measure.tempo_text.is_none()
-        && let Some(mark) = &measure.metronome_mark
-    {
-        let size = 0.78 * space * text_scale;
-        let y = bottom_y - 8.0 * space;
-        let before = mark.written.as_ref().map_or("", |w| w.before.as_str());
-        let _ = write!(
-            body,
-            r#"<text class="acorde-measure-text" x="{}" y="{}" font-family="serif" font-size="{}">{}</text>"#,
-            f(content_x0),
-            f(y),
-            f(size),
-            escape_xml(before)
-        );
-        let mark_x = content_x0
-            + print_text_advance(before, size)
-            + if before.is_empty() { 0.0 } else { 0.4 * size };
-        render_metronome_mark(body, measure, mark, mark_x, y, size);
-    }
+    context.draw_bar_metronome(body);
     Ok(text_clear)
 }
 
