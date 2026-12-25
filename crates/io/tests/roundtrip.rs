@@ -9024,3 +9024,61 @@ fn mscx_keeps_a_dynamic_that_stands_on_a_rest() {
     let rest = &back.parts[0].staves[0].measures[1].voices[0][0];
     assert!(rest.is_rest && rest.dynamic.is_some());
 }
+
+#[test]
+fn musicxml_adds_no_key_meter_or_clef_the_source_never_wrote() {
+    let source = r#"<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>A</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>"#;
+    let written = serialize_musicxml(&parse_musicxml(source).unwrap()).unwrap();
+    assert!(!written.contains("<key>") && !written.contains("<time"));
+    assert!(!written.contains("<clef"));
+}
+
+#[test]
+fn musicxml_keeps_a_cut_sign_on_four_halves() {
+    let source = CLEF_ONLY_BAR.replace(
+        "<time><beats>3</beats><beat-type>4</beat-type></time>",
+        r#"<time symbol="cut"><beats>4</beats><beat-type>2</beat-type></time>"#,
+    );
+    let written = serialize_musicxml(&parse_musicxml(&source).unwrap()).unwrap();
+    assert!(written.contains(r#"<time symbol="cut">"#));
+}
+
+#[cfg(feature = "mei")]
+#[test]
+fn mei_keeps_an_inverted_fermata_and_an_open_ending() {
+    use acorde_core::Articulation;
+    let mut score = parse_musicxml(CLEF_ONLY_BAR).unwrap();
+    let measure = &mut score.parts[0].staves[0].measures[1];
+    measure.volta = Some(acorde_core::VoltaBracket {
+        number: 1,
+        kind: "begin_end".into(),
+        numbers: Vec::new(),
+    });
+    measure.volta_discontinue = true;
+    let note = &mut measure.voices[0][1];
+    note.articulations.push(Articulation::Fermata);
+    note.fermata_inverted = true;
+    let back = acorde_io::parse_mei(&acorde_io::serialize_mei(&score).unwrap()).unwrap();
+    let again = &back.parts[0].staves[0].measures[1];
+    assert!(again.volta_discontinue);
+    assert!(again.voices[0][1].fermata_inverted);
+}
+
+#[cfg(feature = "mscz")]
+#[test]
+fn mscx_keeps_both_dynamics_written_at_one_place() {
+    let score = parse_musicxml(CLEF_ONLY_BAR).unwrap();
+    let written = acorde_io::serialize_mscx(&score).unwrap();
+    let at = written.find("<Dynamic>").unwrap();
+    let end = at + written[at..].find("</Dynamic>").unwrap() + "</Dynamic>".len();
+    let doubled = format!(
+        "{}{}{}",
+        &written[..end],
+        &written[at..end],
+        &written[end..]
+    );
+    let back = acorde_io::parse_mscx(&doubled).unwrap();
+    let measure = &back.parts[0].staves[0].measures[1];
+    assert_eq!(measure.timed_dynamics.len(), 1);
+    assert!(measure.voices[0][0].dynamic.is_some());
+}

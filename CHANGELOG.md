@@ -14,11 +14,18 @@
 
 ### Fixed
 
+- MusicXML export no longer adds a key, time signature or clef that the source never wrote.
+- MusicXML, MSCX and MEI keep a cut-time sign on 4/2.
+- MSCX import reads tempo wording, transposed spellings, formatted and multi-line texts, drum
+  notes, TAB clefs, rehearsal marks inside a bar and several dynamics at one place.
+- MEI keeps a percussion clef's line, inverted fermatas and endings without a closing jog, and
+  no longer writes an expression text twice.
 - MusicXML import keeps a key and time signature only where one is written; an `<attributes>`
   with only a clef no longer makes export print them again.
 - MSCX keeps a sound-only tempo silent and a dynamic that stands on a rest.
 - MEI export writes percussion notes and notehead shapes, so they read back unpitched.
 - The round-trip comparison script also counts added elements and reports precision and F1.
+- Updated quick-xml to 0.43.
 
 ## 3.5.0 - 2026-12-24
 
