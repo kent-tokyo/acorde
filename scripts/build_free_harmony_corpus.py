@@ -365,7 +365,9 @@ NEXT = {
 }
 
 
-def build_generated(seed):
+def build_generated(seed, wander=False):
+    """A progression as (MusicXML, labels); with `wander`, also the key of
+    every bar, from phrases of uneven length in any closely related key."""
     rng = random.Random(seed)
     tonic, minor = rng.randrange(12), rng.random() < 0.4
     length = Fraction(rng.choice([4, 4, 3, 2]))
@@ -373,9 +375,24 @@ def build_generated(seed):
     home = (tonic, minor)
     measures, labels = [], []
     degree = "I"
+    keys, change_at = [], rng.randrange(3, 14) if wander else 0
+    length_in_bars = rng.choice([24, 32, 48]) if wander else 32
     last_upper, melody = None, rng.randrange(67, 79)
-    for bar in range(32):
-        if bar and bar % 8 == 0 and rng.random() < 0.6:
+    for bar in range(length_in_bars):
+        if wander:
+            if bar == change_at:
+                change_at += rng.randrange(2, 14)
+                if (tonic, minor) != home and rng.random() < 0.45:
+                    tonic, minor = home
+                else:
+                    step_up, other = rng.choice(
+                        [(7, False), (7, False), (5, False), (3, True) if minor else (9, True),
+                         (0, True), (5, True) if minor else (2, True), (7, True),
+                         (8, True) if minor else (4, True), (10, True)])
+                    tonic = (home[0] + step_up) % 12
+                    minor = (not home[1]) if other else home[1]
+                degree = "I"
+        elif bar and bar % 8 == 0 and rng.random() < 0.6:
             tonic, minor = rng.choice([home, ((home[0] + 7) % 12, home[1]),
                                        ((home[0] + 5) % 12, home[1]),
                                        ((home[0] + (3 if home[1] else 9)) % 12, not home[1])])
@@ -436,8 +453,13 @@ def build_generated(seed):
                         beat += d
             degree = rng.choice(NEXT[degree].split())
         fifths = ((tonic + (3 if minor else 0)) * 7 + 5) % 12 - 5
+        keys.append((tonic, int(minor)))
+        if wander:
+            # A score keeps its signature while the music modulates.
+            fifths = ((home[0] + (3 if home[1] else 0)) * 7 + 5) % 12 - 5
         measures.append((length, fifths, notes))
-    return score_xml(measures), labels
+    xml = score_xml(measures)
+    return (xml, labels, keys) if wander else (xml, labels)
 
 
 def one(job):
