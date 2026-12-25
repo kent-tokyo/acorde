@@ -16,6 +16,7 @@ impl MscxReader {
             || self.signature.in_tempo_elem)
         {
             self.marks.rich_text.push_str(&self.text);
+            self.marks.rich_breaks.push(self.marks.rich_text.len());
         } else if name == "sym"
             && self.signature.in_tempo_elem
             && self.measure.tempo_symbols.is_empty()
@@ -25,6 +26,7 @@ impl MscxReader {
             self.marks.tempo_words = words;
         } else if name == "text" {
             self.marks.rich_text.clear();
+            self.marks.rich_breaks.clear();
         }
         self.text.clear();
         self.element_depth += 1;

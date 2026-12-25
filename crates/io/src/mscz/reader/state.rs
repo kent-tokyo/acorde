@@ -110,8 +110,12 @@ pub(super) struct MarksState {
     pub(super) mscx_text_is_score_level: bool,
     pub(super) mscx_text_style: TextStyle,
     pub(super) mscx_text_value: String,
+    pub(super) mscx_text_breaks: Vec<usize>,
     /// Character data already read inside an open `<text>` with formatting children.
     pub(super) rich_text: String,
+    /// Where the formatting changes inside `rich_text`: MuseScore exports each stretch as
+    /// its own words.
+    pub(super) rich_breaks: Vec<usize>,
     /// Words of a tempo marking written before its note symbol.
     pub(super) tempo_words: String,
     /// Written by a MuseScore that named the two mordent symbols the other way round.
@@ -566,7 +570,9 @@ impl MscxReader {
         let mscx_text_is_score_level = false;
         let mscx_text_style = TextStyle::Generic;
         let mscx_text_value = String::new();
+        let mscx_text_breaks = Vec::new();
         let rich_text = String::new();
+        let rich_breaks = Vec::new();
         let tempo_words = String::new();
         let legacy_mordents = false;
         let mscx_text_offset_x: Option<f64> = None;
@@ -768,7 +774,9 @@ impl MscxReader {
                 mscx_text_is_score_level,
                 mscx_text_style,
                 mscx_text_value,
+                mscx_text_breaks,
                 rich_text,
+                rich_breaks,
                 tempo_words,
                 legacy_mordents,
                 mscx_text_offset_x,

@@ -1619,7 +1619,9 @@ pub(super) fn text_element(styled: Option<&acorde_core::StyledText>, text: &str)
         );
     }
     let attrs = styled_text_position_attrs(styled);
-    match styled.filter(|styled| styled.runs.join(" ") == text && !styled.runs.is_empty()) {
+    match styled.filter(|styled| {
+        !styled.runs.is_empty() && (styled.runs.join(" ") == text || styled.runs.concat() == text)
+    }) {
         Some(styled) => styled
             .runs
             .iter()

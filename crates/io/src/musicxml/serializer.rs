@@ -398,7 +398,9 @@ fn serialize_musicxml_inner(
                     ));
                     xml.push_str("        </key>\n");
                 }
-                if (i == 0 || measure.time_sig.is_some() || measure.time_symbol.is_some()) && !skip_time {
+                if (i == 0 || measure.time_sig.is_some() || measure.time_symbol.is_some())
+                    && !skip_time
+                {
                     let ts = measure_time;
                     let symbol = match (measure.time_symbol, ts.numerator, ts.denominator) {
                         (Some(acorde_core::TimeSymbol::Common), 4, 4) => " symbol=\"common\"",
@@ -441,10 +443,11 @@ fn serialize_musicxml_inner(
                     };
                     xml.push_str(&format!("        <part-symbol top-staff=\"{}\" bottom-staff=\"{}\">{symbol}</part-symbol>\n", group.first_staff + 1, group.last_staff + 1));
                 }
-                let skip_clef = |clef: &acorde_core::Clef, measure: Option<&acorde_core::Measure>| {
-                    measure.is_some_and(|m| m.clef_unwritten && m.clef_display.is_none())
-                        && *clef == acorde_core::Clef::Treble
-                };
+                let skip_clef =
+                    |clef: &acorde_core::Clef, measure: Option<&acorde_core::Measure>| {
+                        measure.is_some_and(|m| m.clef_unwritten && m.clef_display.is_none())
+                            && *clef == acorde_core::Clef::Treble
+                    };
                 if (i == 0 || measure.clef.is_some())
                     && !(i == 0
                         && skip_clef(measure.clef.as_ref().unwrap_or(&staff.clef), Some(measure)))

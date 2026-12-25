@@ -258,7 +258,7 @@ pub(super) fn append_mei_control_events(
             }
             let tstamp = mei_tstamp(text.position_beats, meter_unit);
             // Words authored as separate elements stay separate.
-            let runs: Vec<&str> = if text.runs.len() > 1 {
+            let runs: Vec<&str> = if text.runs.len() > 1 && text.runs.join(" ") == text.text {
                 text.runs.iter().map(String::as_str).collect()
             } else {
                 vec![text.text.as_str()]

@@ -4,8 +4,8 @@ impl MscxReader {
     /// A closing tag.
     pub(crate) fn on_end(&mut self, e: &quick_xml::events::BytesEnd<'_>) -> Result<(), Error> {
         let name = local_name_str(e.local_name().as_ref());
-        let t = std::mem::take(&mut self.text);
-        let t = t.trim();
+        let raw = std::mem::take(&mut self.text);
+        let t = raw.trim();
         let closing_depth = self.element_depth;
         self.element_depth = self.element_depth.saturating_sub(1);
         if let Some(ignored_depth) = self.ignored_score_depth {
@@ -31,12 +31,14 @@ impl MscxReader {
                 "b" | "i" | "u" | "s" | "sub" | "sup" | "font"
             )
         {
-            self.marks.rich_text.push_str(t);
+            // Untrimmed: the space between two differently formatted words belongs to one.
+            self.marks.rich_text.push_str(&raw);
+            self.marks.rich_breaks.push(self.marks.rich_text.len());
         }
-        let rich;
+        let mut rich_whole = None;
         let t = if name == "text" && !self.marks.rich_text.is_empty() {
-            rich = format!("{}{t}", std::mem::take(&mut self.marks.rich_text));
-            rich.trim()
+            let rich = format!("{}{raw}", std::mem::take(&mut self.marks.rich_text));
+            rich_whole.insert(rich).as_str().trim()
         } else {
             t
         };
@@ -564,6 +566,16 @@ impl MscxReader {
             }
             "text" if self.marks.in_text_element => {
                 self.marks.mscx_text_value = t.to_string();
+                // Where the formatting changes, counted within the trimmed text.
+                let lead = rich_whole
+                    .as_deref()
+                    .map_or(0, |whole| whole.len() - whole.trim_start().len());
+                self.marks.mscx_text_breaks = self
+                    .marks
+                    .rich_breaks
+                    .drain(..)
+                    .filter_map(|at| at.checked_sub(lead))
+                    .collect();
             }
             "Text" if self.marks.in_text_element => {
                 if !self.marks.mscx_text_value.trim().is_empty() {
@@ -591,6 +603,7 @@ impl MscxReader {
                         value.position_beats = (self.marks.mscx_text_position > 1e-9)
                             .then_some(self.marks.mscx_text_position);
                         value.offset_y = self.marks.mscx_text_offset_y;
+                        value.runs = text_runs(&value.text, &self.marks.mscx_text_breaks);
                         value
                     };
                     if self.marks.mscx_text_is_score_level {
@@ -1150,4 +1163,33 @@ impl MscxReader {
             self.measure.cur_tempo = Some(qpm.round() as u16);
         }
     }
+}
+
+/// The stretches of a text MuseScore exports as separate `<words>`: one per formatting
+/// change and per line. Together they are exactly `text`; a single stretch is no run.
+fn text_runs(text: &str, breaks: &[usize]) -> Vec<String> {
+    let mut ends: Vec<usize> = breaks
+        .iter()
+        .copied()
+        .chain(text.match_indices('\n').map(|(at, _)| at + 1))
+        .filter(|&at| at > 0 && at < text.len() && text.is_char_boundary(at))
+        .collect();
+    ends.push(text.len());
+    ends.sort_unstable();
+    ends.dedup();
+    let mut runs: Vec<String> = Vec::new();
+    let mut from = 0;
+    for end in ends {
+        let run = &text[from..end];
+        // A stretch of blanks belongs to the words before it.
+        match runs.last_mut() {
+            Some(last) if run.trim().is_empty() => last.push_str(run),
+            _ => runs.push(run.to_string()),
+        }
+        from = end;
+    }
+    if runs.len() < 2 {
+        runs.clear();
+    }
+    runs
 }
