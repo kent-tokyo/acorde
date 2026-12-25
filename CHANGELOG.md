@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Accordion solo in one call: `acorde accordion-solo <input> <output>` (also
+  `arrange_accordion_solo` in Rust and WASM) needs no request file. It picks the melody,
+  the accompaniment pattern for the level (`easy`, `standard`, `full`) and, for a small
+  instrument, a playable key. A bar whose length is off the 64th-note grid no longer stops
+  an accordion accompaniment.
+
 - Accordion solo: rests inside a melody bar are filled from other parts, a line moving
   under a held note becomes a second right-hand voice, and the new `bass-line` pattern
   follows the source's own bass.

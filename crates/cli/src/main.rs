@@ -498,6 +498,12 @@ fn run(cli: &Cli) -> Result<(), String> {
             request,
             output,
         } => cmd_accordion_edition(input, request, output),
+        Commands::AccordionSolo {
+            input,
+            output,
+            level,
+            bass,
+        } => cmd_accordion_solo(input, output, level, *bass),
         Commands::Extract {
             input,
             output,

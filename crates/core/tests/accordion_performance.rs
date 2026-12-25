@@ -841,3 +841,74 @@ fn the_bass_line_pattern_follows_the_lowest_part() {
         .collect();
     assert_eq!(basses, [0, 2, 4, 4]);
 }
+
+#[test]
+fn a_solo_needs_no_settings_and_grows_with_the_level() {
+    let attacks = |level| {
+        let options = AccordionSoloOptions {
+            level,
+            ..Default::default()
+        };
+        let result = arrange_accordion_solo(&trio(), &options);
+        assert!(
+            result.edition.diagnostics.is_empty(),
+            "{:?}",
+            result.edition.diagnostics
+        );
+        assert_eq!(result.transposed_semitones, 0);
+        let score = result.edition.score.unwrap();
+        let notes = right_hand(&score, 0).len();
+        (result.pattern, notes)
+    };
+    let (easy_pattern, easy) = attacks(AccordionSoloLevel::Easy);
+    let (standard_pattern, standard) = attacks(AccordionSoloLevel::Standard);
+    let (full_pattern, full) = attacks(AccordionSoloLevel::Full);
+    assert_eq!(
+        [easy_pattern, standard_pattern, full_pattern],
+        ["bass-pulse", "alternating-bass", "bass-line"]
+    );
+    assert!(
+        easy < standard && standard <= full,
+        "{easy} {standard} {full}"
+    );
+}
+
+#[test]
+fn a_solo_takes_the_sung_line_as_its_melody() {
+    let mut score = trio();
+    score.parts[1].staves[0].measures[0].voices[0][0].lyric =
+        Some(serde_json::from_str(r#"{"text":"la","syllabic":"single"}"#).unwrap());
+    let result = arrange_accordion_solo(&score, &AccordionSoloOptions::default());
+    assert_eq!(result.melody, AccordionMelodySource { part: 1, staff: 0 });
+    let options: AccordionSoloOptions = serde_json::from_str("{}").unwrap();
+    assert_eq!(options.bass_buttons, 120);
+    assert!(options.transpose_to_fit);
+}
+
+#[test]
+fn a_solo_moves_to_a_key_the_small_instrument_has() {
+    // B minor is past the last column of a 48-bass instrument.
+    let mut score = Score::new("melody", 120, 4, 4, 2, 2);
+    for measure in &mut score.parts[0].staves[0].measures {
+        measure.voices[0] = vec![
+            Note::new(Pitch::new(Step::B, 4), Duration::Half),
+            Note::new(Pitch::new(Step::D, 5), Duration::Half),
+        ];
+        measure.voices[0][0].chord_symbol = Some(chord("B", "minor"));
+    }
+    let mut options = AccordionSoloOptions {
+        bass_buttons: 48,
+        ..Default::default()
+    };
+    let result = arrange_accordion_solo(&score, &options);
+    assert!(
+        result.edition.score.is_some(),
+        "{:?}",
+        result.edition.diagnostics
+    );
+    assert_ne!(result.transposed_semitones, 0);
+    options.transpose_to_fit = false;
+    let refused = arrange_accordion_solo(&score, &options);
+    assert!(refused.edition.score.is_none());
+    assert_eq!(refused.transposed_semitones, 0);
+}
