@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- A MusicXML round trip no longer adds `<sound tempo="120"/>` to a score that has no
+  tempo, and no longer moves a dynamic into the previous bar when another part has a longer
+  bar.
+
 - Engraving print pages of long scores is a further 10 to 20% faster with byte-identical
   pages: the ink of a page is gathered once, slur sides are looked up in an index, and
   pagination no longer lays out the whole score to count its columns.
