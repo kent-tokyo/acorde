@@ -31,6 +31,7 @@ from the parent so public paths do not change (`render.rs` and `render/`, `comma
 | Print layout | `crates/layout/src/print/` |
 | CLI subcommands | `crates/cli/src/*_commands.rs` |
 | MusicXML reader | `crates/io/src/musicxml/parser/` (`start.rs`, `empty.rs`, `end*.rs` handle events) |
+| MusicXML writer | `crates/io/src/musicxml/serializer/` (`measures.rs`, `attributes.rs`, `directions.rs`, `note*.rs`) |
 | MuseScore and MEI readers | `crates/io/src/mscz/reader/`, `crates/io/src/mei/parse/reader/` |
 | WASM bindings | `crates/wasm/src/full_api/` (one module per area) |
 
