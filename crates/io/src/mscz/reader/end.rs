@@ -507,9 +507,14 @@ impl MscxReader {
                     (true, until) if until.contains("coda") => "DalSegnoAlCoda",
                     (true, _) => "DalSegno",
                 };
-                self.measure
-                    .cur_navigation
-                    .get_or_insert_with(|| mark.to_string());
+                if self.measure.cur_navigation.is_none() {
+                    self.measure.cur_navigation = Some(mark.to_string());
+                } else {
+                    // A bar holds one navigation mark; a jump beside a segno or
+                    // coda stays as its printed words.
+                    let words = if from_segno { "D.S." } else { "D.C." };
+                    self.measure.jump_words = Some(words);
+                }
                 self.marks.in_jump = false;
             }
             "symbol" if self.marks.in_breath => {
@@ -1165,8 +1170,16 @@ impl MscxReader {
         let later = position > 1e-9;
         // Without a note symbol the whole text is wording; with one, what stands
         // before it. A bare "= 90" is not.
+        // "Allegro (♩ = 112)": the parentheses belong to the metronome equation.
+        let tail = self.measure.tempo_tail.trim();
+        let parenthesised = !self.measure.tempo_symbols.is_empty()
+            && self.marks.tempo_words.trim_end().ends_with('(')
+            && tail.ends_with(')');
         let words = if self.measure.tempo_symbols.is_empty() {
-            self.measure.tempo_tail.trim()
+            tail
+        } else if parenthesised {
+            let words = self.marks.tempo_words.trim();
+            words[..words.len() - 1].trim_end()
         } else {
             self.marks.tempo_words.trim()
         };
@@ -1187,10 +1200,12 @@ impl MscxReader {
             "metNote16thUp" => Some(Duration::Sixteenth),
             _ => None,
         });
-        let per_minute = self
-            .measure
-            .tempo_tail
-            .trim()
+        let tail = if parenthesised {
+            tail[..tail.len() - 1].trim_end()
+        } else {
+            tail
+        };
+        let per_minute = tail
             .strip_prefix('=')
             .and_then(|value| value.trim().parse::<u16>().ok());
         if let (Some(beat_unit), Some(per_minute)) = (beat_unit, per_minute) {
@@ -1201,6 +1216,7 @@ impl MscxReader {
                 .count()
                 .min(4) as u8;
             mark.position_beats = later.then_some(position);
+            mark.parentheses = parenthesised;
             if self.measure.cur_metronome.is_none() {
                 self.measure.cur_metronome = Some(mark);
             } else {

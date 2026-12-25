@@ -232,6 +232,18 @@ impl MscxReader {
             }
             .filter(|position: &f64| *position > 1e-9);
             value.texts = std::mem::take(&mut self.measure.cur_texts);
+            if let Some(words) = self.measure.jump_words.take() {
+                let mut text = StyledText::new(TextStyle::Generic, words.to_string());
+                // Printed where the jump is taken: at the end of the bar.
+                text.position_beats = Some(
+                    self.measure.cur_voices[0]
+                        .iter()
+                        .filter(|note| !note.is_grace)
+                        .map(Note::beats)
+                        .sum(),
+                );
+                value.texts.push(text);
+            }
             value.timed_dynamics = std::mem::take(&mut self.measure.cur_timed_dynamics);
             value.figured_bass = std::mem::take(&mut self.measure.cur_figured_bass);
             value.channel_switches = std::mem::take(&mut self.measure.cur_channel_switches);

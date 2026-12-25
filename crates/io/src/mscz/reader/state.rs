@@ -304,6 +304,7 @@ pub(super) struct MeasureState {
     /// Rehearsal marks, markers and jumps of the bar being read, and a breath mark's symbol.
     pub(super) cur_rehearsal: Option<String>,
     pub(super) cur_navigation: Option<String>,
+    pub(super) jump_words: Option<&'static str>,
     pub(super) cur_figured_bass: Vec<FiguredBassFigure>,
     /// Feature M: MuseScore 4.x voice wrapper container
     pub(super) in_measure_voice_wrapper: bool,
@@ -444,6 +445,7 @@ impl MscxReader {
         let cur_timed_dynamics = Vec::new();
         // Rehearsal marks, markers and jumps of the bar being read, and a breath mark's symbol.
         let cur_rehearsal: Option<String> = None;
+        let jump_words = None;
         let cur_navigation: Option<String> = None;
         let in_rehearsal = false;
         let in_marker = false;
@@ -942,6 +944,7 @@ impl MscxReader {
                 cur_timed_dynamics,
                 cur_rehearsal,
                 cur_navigation,
+                jump_words,
                 cur_figured_bass,
                 in_measure_voice_wrapper,
                 measure_voice_index,
