@@ -1,0 +1,6765 @@
+{
+ "schema_version": 1,
+ "protocol": "analysis-free-harmony-protocol-v4.json",
+ "outcome": "root+1.83pt (gate 2.00, missed), root+type+4.46pt (gate 3.00, met), model unchanged at 57,889 bytes; share of labels, 145 pieces, 28,467 labels, no errors",
+ "current": {
+  "schema_version": 1,
+  "split": "holdout",
+  "acorde_sha256": "8b451578d946340828ba46dfe9b4e892fad2dec8a055107a61446f5fb6d64e01",
+  "summary": {
+   "couperin_clavecin": {
+    "pieces": 9,
+    "labels": 707,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7284,
+       "root+type": 0.5743,
+       "key": 0.6832,
+       "all": 0.4059
+      },
+      "weighted": {
+       "root": 0.7472,
+       "root+type": 0.5924,
+       "key": 0.707,
+       "all": 0.4309
+      }
+     }
+    }
+   },
+   "kleine_geistliche_konzerte": {
+    "pieces": 55,
+    "labels": 11708,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7856,
+       "root+type": 0.641,
+       "key": 0.5204,
+       "all": 0.3373
+      },
+      "weighted": {
+       "root": 0.8024,
+       "root+type": 0.6619,
+       "key": 0.5178,
+       "all": 0.3468
+      }
+     }
+    }
+   },
+   "liszt_pelerinage": {
+    "pieces": 19,
+    "labels": 5031,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.6369,
+       "root+type": 0.5691,
+       "key": 0.6134,
+       "all": 0.3838
+      },
+      "weighted": {
+       "root": 0.6564,
+       "root+type": 0.5887,
+       "key": 0.622,
+       "all": 0.3977
+      }
+     }
+    }
+   },
+   "mahler_kindertotenlieder": {
+    "pieces": 5,
+    "labels": 572,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.5559,
+       "root+type": 0.4755,
+       "key": 0.6766,
+       "all": 0.3217
+      },
+      "weighted": {
+       "root": 0.5623,
+       "root+type": 0.4877,
+       "key": 0.7071,
+       "all": 0.35
+      }
+     }
+    }
+   },
+   "medtner_tales": {
+    "pieces": 19,
+    "labels": 6448,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.6255,
+       "root+type": 0.5324,
+       "key": 0.6895,
+       "all": 0.3762
+      },
+      "weighted": {
+       "root": 0.6531,
+       "root+type": 0.5633,
+       "key": 0.68,
+       "all": 0.3914
+      }
+     }
+    }
+   },
+   "pergolesi_stabat_mater": {
+    "pieces": 7,
+    "labels": 1175,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7421,
+       "root+type": 0.6655,
+       "key": 0.8817,
+       "all": 0.5872
+      },
+      "weighted": {
+       "root": 0.7753,
+       "root+type": 0.7011,
+       "key": 0.8785,
+       "all": 0.6181
+      }
+     }
+    }
+   },
+   "rachmaninoff_piano": {
+    "pieces": 22,
+    "labels": 1093,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.6679,
+       "root+type": 0.5389,
+       "key": 0.8188,
+       "all": 0.4675
+      },
+      "weighted": {
+       "root": 0.6954,
+       "root+type": 0.5562,
+       "key": 0.8067,
+       "all": 0.4911
+      }
+     }
+    }
+   },
+   "wf_bach_sonatas": {
+    "pieces": 9,
+    "labels": 1733,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7051,
+       "root+type": 0.5886,
+       "key": 0.8298,
+       "all": 0.4968
+      },
+      "weighted": {
+       "root": 0.7206,
+       "root+type": 0.613,
+       "key": 0.8405,
+       "all": 0.5226
+      }
+     }
+    }
+   },
+   "ALL": {
+    "pieces": 145,
+    "labels": 28467,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7058,
+       "root+type": 0.5926,
+       "key": 0.6275,
+       "all": 0.3808
+      },
+      "weighted": {
+       "root": 0.7345,
+       "root+type": 0.6208,
+       "key": 0.6128,
+       "all": 0.3888
+      }
+     }
+    }
+   }
+  },
+  "errors": {},
+  "pieces": [
+   {
+    "id": "couperin_clavecin/00_allemande",
+    "labels": 64,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 47,
+       "root+type": 34,
+       "key": 49,
+       "all": 27
+      },
+      "weighted": {
+       "root": 42.25,
+       "root+type": 31.5,
+       "key": 41.5,
+       "all": 25.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 53.0
+   },
+   {
+    "id": "couperin_clavecin/01_premier_prelude",
+    "labels": 39,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 25,
+       "root+type": 21,
+       "key": 39,
+       "all": 21
+      },
+      "weighted": {
+       "root": 32.0,
+       "root+type": 27.0,
+       "key": 54.0,
+       "all": 27.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 54.0
+   },
+   {
+    "id": "couperin_clavecin/02_second_prelude",
+    "labels": 46,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 37,
+       "root+type": 30,
+       "key": 46,
+       "all": 30
+      },
+      "weighted": {
+       "root": 42.75,
+       "root+type": 34.75,
+       "key": 53.25,
+       "all": 34.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 53.25
+   },
+   {
+    "id": "couperin_clavecin/03_troisieme_prelude",
+    "labels": 80,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 66,
+       "root+type": 49,
+       "key": 56,
+       "all": 35
+      },
+      "weighted": {
+       "root": 72.0,
+       "root+type": 53.0,
+       "key": 65.5,
+       "all": 39.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 88.5
+   },
+   {
+    "id": "couperin_clavecin/04_quatrieme_prelude",
+    "labels": 70,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 55,
+       "root+type": 46,
+       "key": 37,
+       "all": 26
+      },
+      "weighted": {
+       "root": 65.0,
+       "root+type": 55.0,
+       "key": 44.0,
+       "all": 32.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 81.0
+   },
+   {
+    "id": "couperin_clavecin/05_cinquieme_prelude",
+    "labels": 93,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 62,
+       "root+type": 53,
+       "key": 49,
+       "all": 30
+      },
+      "weighted": {
+       "root": 66.5,
+       "root+type": 56.0,
+       "key": 47.5,
+       "all": 31.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 92.5
+   },
+   {
+    "id": "couperin_clavecin/06_sixieme_prelude",
+    "labels": 108,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 72,
+       "root+type": 54,
+       "key": 98,
+       "all": 47
+      },
+      "weighted": {
+       "root": 61.75,
+       "root+type": 46.5,
+       "key": 82.0,
+       "all": 41.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 90.0
+   },
+   {
+    "id": "couperin_clavecin/07_septieme_prelude",
+    "labels": 85,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 55,
+       "root+type": 49,
+       "key": 43,
+       "all": 29
+      },
+      "weighted": {
+       "root": 56.0,
+       "root+type": 50.0,
+       "key": 44.0,
+       "all": 31.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 80.875
+   },
+   {
+    "id": "couperin_clavecin/08_huitieme_prelude",
+    "labels": 122,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 96,
+       "root+type": 70,
+       "key": 66,
+       "all": 42
+      },
+      "weighted": {
+       "root": 78.5,
+       "root+type": 56.0,
+       "key": 57.25,
+       "all": 35.25
+      }
+     }
+    },
+    "errors": {},
+    "weight": 98.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n01swv282_Eile_mich,_Gott,_zu_erretten",
+    "labels": 84,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 71,
+       "root+type": 42,
+       "key": 81,
+       "all": 40
+      },
+      "weighted": {
+       "root": 85.0,
+       "root+type": 51.5,
+       "key": 96.0,
+       "all": 49.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 99.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n02swv283_Bringt_her_dem_Herren",
+    "labels": 176,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 125,
+       "root+type": 94,
+       "key": 176,
+       "all": 94
+      },
+      "weighted": {
+       "root": 165.0,
+       "root+type": 125.0,
+       "key": 232.5,
+       "all": 125.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 232.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n03swv284_Ich_danke_dem_Herrn_von_ganzem_Herzen",
+    "labels": 237,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 201,
+       "root+type": 134,
+       "key": 83,
+       "all": 46
+      },
+      "weighted": {
+       "root": 248.0,
+       "root+type": 165.0,
+       "key": 105.0,
+       "all": 62.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 290.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n04swv285_O_s\u00fcsser,_o_freundlicher",
+    "labels": 193,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 145,
+       "root+type": 97,
+       "key": 31,
+       "all": 12
+      },
+      "weighted": {
+       "root": 176.0,
+       "root+type": 110.5,
+       "key": 37.0,
+       "all": 13.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 232.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n05swv286_Der_Herr_ist_gross",
+    "labels": 139,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 121,
+       "root+type": 97,
+       "key": 139,
+       "all": 97
+      },
+      "weighted": {
+       "root": 130.5,
+       "root+type": 102.75,
+       "key": 148.5,
+       "all": 102.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 148.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n06swv287_O_lieber_Herre_Gott",
+    "labels": 199,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 163,
+       "root+type": 141,
+       "key": 40,
+       "all": 25
+      },
+      "weighted": {
+       "root": 212.5,
+       "root+type": 184.5,
+       "key": 56.0,
+       "all": 34.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 247.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n07swv288_Ihr_Heiligen,_lobsinget_dem_Herren",
+    "labels": 145,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 118,
+       "root+type": 90,
+       "key": 73,
+       "all": 45
+      },
+      "weighted": {
+       "root": 154.0,
+       "root+type": 122.0,
+       "key": 94.0,
+       "all": 62.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 184.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n08swv289_Erh\u00f6re_mich,_wenn_ich_rufe",
+    "labels": 128,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 94,
+       "root+type": 79,
+       "key": 11,
+       "all": 6
+      },
+      "weighted": {
+       "root": 123.5,
+       "root+type": 103.5,
+       "key": 15.0,
+       "all": 8.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 163.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n09swv290_Wohl_dem,_der_nicht_wandelt_im_Rat_der_Gottlosen",
+    "labels": 242,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 214,
+       "root+type": 186,
+       "key": 118,
+       "all": 87
+      },
+      "weighted": {
+       "root": 352.0,
+       "root+type": 302.0,
+       "key": 197.0,
+       "all": 149.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 386.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n10swv291_Schaffe_in_mir,_Gott,_ein_reines_Herz",
+    "labels": 104,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 82,
+       "root+type": 67,
+       "key": 104,
+       "all": 67
+      },
+      "weighted": {
+       "root": 153.0,
+       "root+type": 123.0,
+       "key": 187.0,
+       "all": 123.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 187.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n11swv292_Der_Herr_schauet_vom_Himmel_auf_der_Menschen_Kinder",
+    "labels": 135,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 110,
+       "root+type": 73,
+       "key": 38,
+       "all": 17
+      },
+      "weighted": {
+       "root": 154.0,
+       "root+type": 104.0,
+       "key": 46.0,
+       "all": 20.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 188.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n12swv293_Lobet_den_Herren,_der_zu_Zion_wohnet",
+    "labels": 137,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 112,
+       "root+type": 96,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 149.0,
+       "root+type": 127.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 183.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n13swv294_Eins_bitte_ich_vom_Herren",
+    "labels": 165,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 128,
+       "root+type": 111,
+       "key": 146,
+       "all": 96
+      },
+      "weighted": {
+       "root": 162.0,
+       "root+type": 143.0,
+       "key": 181.0,
+       "all": 124.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 205.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n14swv295_O_hilf,_Christe_Gottes_Sohn",
+    "labels": 121,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 98,
+       "root+type": 88,
+       "key": 106,
+       "all": 80
+      },
+      "weighted": {
+       "root": 118.0,
+       "root+type": 107.0,
+       "key": 132.0,
+       "all": 98.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 153.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n15swv296_F\u00fcrchte_dich_nicht",
+    "labels": 167,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 121,
+       "root+type": 78,
+       "key": 127,
+       "all": 55
+      },
+      "weighted": {
+       "root": 157.0,
+       "root+type": 105.0,
+       "key": 152.0,
+       "all": 72.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 209.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n16swv297_O_Herr_hilf",
+    "labels": 170,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 138,
+       "root+type": 105,
+       "key": 112,
+       "all": 70
+      },
+      "weighted": {
+       "root": 181.0,
+       "root+type": 144.0,
+       "key": 158.0,
+       "all": 105.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 220.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n18swv299_Die_Gottseligkeit_ist_zu_allen_Dingen_n\u00fctz",
+    "labels": 73,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 57,
+       "root+type": 56,
+       "key": 46,
+       "all": 35
+      },
+      "weighted": {
+       "root": 68.0,
+       "root+type": 66.0,
+       "key": 56.0,
+       "all": 42.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 87.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n19swv300_Himmel_und_Erde_vergehen",
+    "labels": 91,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 78,
+       "root+type": 73,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 108.0,
+       "root+type": 103.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 124.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n20swv301_Nun_komm_der_Heiden_Heiland",
+    "labels": 165,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 132,
+       "root+type": 113,
+       "key": 78,
+       "all": 57
+      },
+      "weighted": {
+       "root": 183.0,
+       "root+type": 155.0,
+       "key": 104.0,
+       "all": 76.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 221.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n21swv302_Ein_Kind_ist_uns_geboren",
+    "labels": 276,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 228,
+       "root+type": 214,
+       "key": 241,
+       "all": 188
+      },
+      "weighted": {
+       "root": 311.5,
+       "root+type": 294.0,
+       "key": 323.0,
+       "all": 257.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 374.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n22swv303_Wir_glauben_all_an_einen_Gott",
+    "labels": 281,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 223,
+       "root+type": 189,
+       "key": 138,
+       "all": 92
+      },
+      "weighted": {
+       "root": 286.0,
+       "root+type": 245.0,
+       "key": 164.0,
+       "all": 114.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 353.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n23swv304_Siehe,_mein_F\u00fcrsprecher_im_Himmel",
+    "labels": 172,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 134,
+       "root+type": 103,
+       "key": 54,
+       "all": 21
+      },
+      "weighted": {
+       "root": 171.0,
+       "root+type": 134.0,
+       "key": 67.0,
+       "all": 29.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 217.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n24swv305_Ich_hab_mein_Sach_Gott_heimgestellt",
+    "labels": 573,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 494,
+       "root+type": 429,
+       "key": 573,
+       "all": 429
+      },
+      "weighted": {
+       "root": 564.5,
+       "root+type": 501.0,
+       "key": 649.0,
+       "all": 501.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 649.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n01swv306_Ich_will_den_Herren_loben_allezeit",
+    "labels": 218,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 159,
+       "root+type": 122,
+       "key": 218,
+       "all": 122
+      },
+      "weighted": {
+       "root": 194.5,
+       "root+type": 152.5,
+       "key": 271.5,
+       "all": 152.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 271.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n02swv307_Was_hast_du_verwirket",
+    "labels": 184,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 126,
+       "root+type": 91,
+       "key": 37,
+       "all": 20
+      },
+      "weighted": {
+       "root": 155.5,
+       "root+type": 111.5,
+       "key": 43.5,
+       "all": 23.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 224.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n03swv308_O_Jesu,_nomen_dulce",
+    "labels": 149,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 115,
+       "root+type": 80,
+       "key": 149,
+       "all": 80
+      },
+      "weighted": {
+       "root": 148.5,
+       "root+type": 101.0,
+       "key": 187.5,
+       "all": 101.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 187.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n04swv309_O_misericordissime_Jesu",
+    "labels": 181,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 142,
+       "root+type": 89,
+       "key": 18,
+       "all": 7
+      },
+      "weighted": {
+       "root": 176.5,
+       "root+type": 113.5,
+       "key": 20.5,
+       "all": 8.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 219.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n05swv310_Ich_liege_und_schlafe",
+    "labels": 179,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 124,
+       "root+type": 82,
+       "key": 46,
+       "all": 22
+      },
+      "weighted": {
+       "root": 172.0,
+       "root+type": 120.0,
+       "key": 67.0,
+       "all": 38.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 234.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n06swv311_Habe_deine_Lust_an_dem_Herren",
+    "labels": 351,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 272,
+       "root+type": 229,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 332.5,
+       "root+type": 286.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 416.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n07swv312_Herr,_ich_hoffe_darauf",
+    "labels": 167,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 135,
+       "root+type": 114,
+       "key": 121,
+       "all": 84
+      },
+      "weighted": {
+       "root": 157.0,
+       "root+type": 133.0,
+       "key": 142.0,
+       "all": 101.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 192.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n08swv313_Bone_Jesu,_verbum_Patris",
+    "labels": 268,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 222,
+       "root+type": 200,
+       "key": 42,
+       "all": 33
+      },
+      "weighted": {
+       "root": 299.5,
+       "root+type": 273.5,
+       "key": 68.5,
+       "all": 60.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 352.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n09swv314_Verbum_caro_factum",
+    "labels": 260,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 217,
+       "root+type": 179,
+       "key": 65,
+       "all": 42
+      },
+      "weighted": {
+       "root": 323.0,
+       "root+type": 269.0,
+       "key": 98.0,
+       "all": 65.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 379.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n10swv315_Hodie_Christus_natus_est",
+    "labels": 241,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 200,
+       "root+type": 153,
+       "key": 104,
+       "all": 65
+      },
+      "weighted": {
+       "root": 239.75,
+       "root+type": 182.0,
+       "key": 129.0,
+       "all": 79.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 281.75
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n11swv316_Wann_unsre_Augen_schlafen_ein",
+    "labels": 170,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 117,
+       "root+type": 89,
+       "key": 49,
+       "all": 23
+      },
+      "weighted": {
+       "root": 156.0,
+       "root+type": 117.5,
+       "key": 69.0,
+       "all": 33.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 222.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n12swv317_Meister,_wir_haben_die_ganze_Nacht_gearbeitet",
+    "labels": 86,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 65,
+       "root+type": 49,
+       "key": 53,
+       "all": 26
+      },
+      "weighted": {
+       "root": 82.0,
+       "root+type": 64.5,
+       "key": 65.0,
+       "all": 34.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 106.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n13swv318_Die_Furcht_des_Herren",
+    "labels": 118,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 102,
+       "root+type": 89,
+       "key": 84,
+       "all": 61
+      },
+      "weighted": {
+       "root": 164.0,
+       "root+type": 144.0,
+       "key": 123.0,
+       "all": 87.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 186.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n14swv319_Ich_beuge_meine_Knie_gegen_dem_Vater",
+    "labels": 215,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 139,
+       "root+type": 102,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 188.0,
+       "root+type": 145.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 279.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n15swv320_Ich_bin_jung_gewesen_und_bin_alt_worden",
+    "labels": 150,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 112,
+       "root+type": 75,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 123.5,
+       "root+type": 78.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 165.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n16swv321_Herr,_wenn_ich_nur_dich",
+    "labels": 187,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 167,
+       "root+type": 137,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 206.5,
+       "root+type": 175.5,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 224.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n17swv322_Rorate,_rorate_coeli",
+    "labels": 190,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 146,
+       "root+type": 119,
+       "key": 190,
+       "all": 119
+      },
+      "weighted": {
+       "root": 162.5,
+       "root+type": 135.5,
+       "key": 207.0,
+       "all": 135.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 207.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n18swv323_Joseph,_du_Sohn_David",
+    "labels": 170,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 119,
+       "root+type": 102,
+       "key": 119,
+       "all": 69
+      },
+      "weighted": {
+       "root": 158.5,
+       "root+type": 136.5,
+       "key": 153.0,
+       "all": 94.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 214.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n19swv324_Ich_bin_die_Auferstehung",
+    "labels": 234,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 174,
+       "root+type": 142,
+       "key": 73,
+       "all": 46
+      },
+      "weighted": {
+       "root": 209.5,
+       "root+type": 171.0,
+       "key": 84.5,
+       "all": 53.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 272.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n20swv325_Die_Seele_Christi_heilige_mich",
+    "labels": 217,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 90,
+       "root+type": 50,
+       "key": 115,
+       "all": 25
+      },
+      "weighted": {
+       "root": 134.0,
+       "root+type": 66.5,
+       "key": 147.5,
+       "all": 34.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 309.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n21swv326_Ich_ruf_zu_dir,_Herr_Jesu_Christ",
+    "labels": 180,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 138,
+       "root+type": 126,
+       "key": 180,
+       "all": 126
+      },
+      "weighted": {
+       "root": 197.0,
+       "root+type": 180.0,
+       "key": 252.0,
+       "all": 180.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 252.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n22swv327_Allein_Gott_in_der_H\u00f6h",
+    "labels": 352,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 268,
+       "root+type": 244,
+       "key": 352,
+       "all": 244
+      },
+      "weighted": {
+       "root": 538.5,
+       "root+type": 507.5,
+       "key": 665.5,
+       "all": 507.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 665.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n23swv328_Veni,_Sancte_Spiritus",
+    "labels": 259,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 219,
+       "root+type": 203,
+       "key": 259,
+       "all": 203
+      },
+      "weighted": {
+       "root": 255.0,
+       "root+type": 239.0,
+       "key": 296.5,
+       "all": 239.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 296.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n24swv329_Ist_Gott_f\u00fcr_uns",
+    "labels": 192,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 158,
+       "root+type": 146,
+       "key": 166,
+       "all": 127
+      },
+      "weighted": {
+       "root": 171.0,
+       "root+type": 155.5,
+       "key": 182.0,
+       "all": 136.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 209.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n25swv330_Wer_will_uns_scheiden_von_der_Liebe_Gottes",
+    "labels": 178,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 142,
+       "root+type": 128,
+       "key": 85,
+       "all": 49
+      },
+      "weighted": {
+       "root": 167.5,
+       "root+type": 150.5,
+       "key": 96.0,
+       "all": 55.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 206.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n26swv331_Die_Stimm_des_Herren_gehet_auf_den_Wassern",
+    "labels": 237,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 189,
+       "root+type": 154,
+       "key": 174,
+       "all": 105
+      },
+      "weighted": {
+       "root": 254.5,
+       "root+type": 204.5,
+       "key": 226.0,
+       "all": 141.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 303.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n27swv332_Jubilate_Deo_omnis_terra",
+    "labels": 351,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 266,
+       "root+type": 242,
+       "key": 242,
+       "all": 171
+      },
+      "weighted": {
+       "root": 324.25,
+       "root+type": 296.0,
+       "key": 279.0,
+       "all": 207.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 413.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n28swv333_Sei_gegr\u00fc\u00dfet,_Maria",
+    "labels": 376,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 306,
+       "root+type": 242,
+       "key": 41,
+       "all": 17
+      },
+      "weighted": {
+       "root": 551.0,
+       "root+type": 450.0,
+       "key": 70.0,
+       "all": 28.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 671.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n29swv334_Ave_Maria,_qualis_est",
+    "labels": 376,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 305,
+       "root+type": 250,
+       "key": 110,
+       "all": 87
+      },
+      "weighted": {
+       "root": 557.0,
+       "root+type": 476.0,
+       "key": 189.0,
+       "all": 153.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 680.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n30swv335_Was_betr\u00fcbst_du_dich,_meine_Seele",
+    "labels": 194,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 151,
+       "root+type": 139,
+       "key": 190,
+       "all": 136
+      },
+      "weighted": {
+       "root": 178.5,
+       "root+type": 165.5,
+       "key": 217.0,
+       "all": 160.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 223.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n31swv336_Quemadmodum_desiderat_cervus",
+    "labels": 478,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 392,
+       "root+type": 311,
+       "key": 251,
+       "all": 147
+      },
+      "weighted": {
+       "root": 445.0,
+       "root+type": 352.0,
+       "key": 283.0,
+       "all": 166.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 535.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n32swv337_Aufer_immensam",
+    "labels": 427,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 334,
+       "root+type": 272,
+       "key": 45,
+       "all": 34
+      },
+      "weighted": {
+       "root": 384.5,
+       "root+type": 310.0,
+       "key": 52.0,
+       "all": 39.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 475.5
+   },
+   {
+    "id": "liszt_pelerinage/160.01_Chapelle_de_Guillaume_Tell",
+    "labels": 172,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 136,
+       "root+type": 126,
+       "key": 89,
+       "all": 72
+      },
+      "weighted": {
+       "root": 174.04166666666669,
+       "root+type": 161.79166666666669,
+       "key": 121.54166666666667,
+       "all": 98.125
+      }
+     }
+    },
+    "errors": {},
+    "weight": 217.125
+   },
+   {
+    "id": "liszt_pelerinage/160.02_Au_Lac_de_Wallenstadt",
+    "labels": 84,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 59,
+       "root+type": 58,
+       "key": 64,
+       "all": 47
+      },
+      "weighted": {
+       "root": 51.5,
+       "root+type": 50.5,
+       "key": 56.0,
+       "all": 39.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 76.0
+   },
+   {
+    "id": "liszt_pelerinage/160.03_Pastorale",
+    "labels": 196,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 143,
+       "root+type": 140,
+       "key": 127,
+       "all": 85
+      },
+      "weighted": {
+       "root": 146.5,
+       "root+type": 142.5,
+       "key": 117.0,
+       "all": 89.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 184.0
+   },
+   {
+    "id": "liszt_pelerinage/160.04_Au_Bord_dUne_Source",
+    "labels": 465,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 235,
+       "root+type": 222,
+       "key": 230,
+       "all": 137
+      },
+      "weighted": {
+       "root": 184.75,
+       "root+type": 175.25,
+       "key": 169.75,
+       "all": 106.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 335.5
+   },
+   {
+    "id": "liszt_pelerinage/160.05_Orage",
+    "labels": 305,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 181,
+       "root+type": 141,
+       "key": 143,
+       "all": 66
+      },
+      "weighted": {
+       "root": 196.0,
+       "root+type": 158.5,
+       "key": 158.0,
+       "all": 77.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 320.5
+   },
+   {
+    "id": "liszt_pelerinage/160.06_Vallee_dObermann",
+    "labels": 631,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 393,
+       "root+type": 328,
+       "key": 286,
+       "all": 178
+      },
+      "weighted": {
+       "root": 407.1666666666667,
+       "root+type": 339.1666666666667,
+       "key": 297.0,
+       "all": 181.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 658.5416666666666
+   },
+   {
+    "id": "liszt_pelerinage/160.07_Eglogue",
+    "labels": 214,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 163,
+       "root+type": 153,
+       "key": 167,
+       "all": 121
+      },
+      "weighted": {
+       "root": 249.50000000000003,
+       "root+type": 238.50000000000003,
+       "key": 244.5,
+       "all": 181.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 316.5
+   },
+   {
+    "id": "liszt_pelerinage/160.08_Le_Mal_du_Pays_(Heimweh)",
+    "labels": 199,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 139,
+       "root+type": 133,
+       "key": 176,
+       "all": 120
+      },
+      "weighted": {
+       "root": 123.16666666666667,
+       "root+type": 116.41666666666667,
+       "key": 147.0,
+       "all": 102.91666666666667
+      }
+     }
+    },
+    "errors": {},
+    "weight": 168.5
+   },
+   {
+    "id": "liszt_pelerinage/160.09_Les_Cloches_de_Geneve_(Nocturne)",
+    "labels": 205,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 129,
+       "root+type": 118,
+       "key": 133,
+       "all": 75
+      },
+      "weighted": {
+       "root": 133.3125,
+       "root+type": 122.8125,
+       "key": 140.5625,
+       "all": 77.8125
+      }
+     }
+    },
+    "errors": {},
+    "weight": 215.0625
+   },
+   {
+    "id": "liszt_pelerinage/161.01_Sposalizio",
+    "labels": 237,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 161,
+       "root+type": 139,
+       "key": 185,
+       "all": 107
+      },
+      "weighted": {
+       "root": 233.0,
+       "root+type": 203.0,
+       "key": 263.5,
+       "all": 158.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 335.0
+   },
+   {
+    "id": "liszt_pelerinage/161.02_Il_Pensieroso",
+    "labels": 83,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 72,
+       "root+type": 67,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 79.75,
+       "root+type": 73.75,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 93.0
+   },
+   {
+    "id": "liszt_pelerinage/161.03_Canzonetta_del_Salvator_Rosa",
+    "labels": 269,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 215,
+       "root+type": 186,
+       "key": 269,
+       "all": 186
+      },
+      "weighted": {
+       "root": 218.5,
+       "root+type": 191.0,
+       "key": 270.75,
+       "all": 191.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 270.75
+   },
+   {
+    "id": "liszt_pelerinage/161.04_Sonetto_47_del_Petrarca",
+    "labels": 152,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 87,
+       "root+type": 75,
+       "key": 79,
+       "all": 46
+      },
+      "weighted": {
+       "root": 126.0,
+       "root+type": 111.0,
+       "key": 113.0,
+       "all": 70.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 224.0
+   },
+   {
+    "id": "liszt_pelerinage/161.05_Sonetto_104_del_Petrarca",
+    "labels": 121,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 80,
+       "root+type": 72,
+       "key": 86,
+       "all": 58
+      },
+      "weighted": {
+       "root": 106.66666666666667,
+       "root+type": 95.5,
+       "key": 109.0,
+       "all": 75.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 156.66666666666666
+   },
+   {
+    "id": "liszt_pelerinage/161.06_Sonetto_123_del_Petrarca",
+    "labels": 145,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 100,
+       "root+type": 83,
+       "key": 105,
+       "all": 62
+      },
+      "weighted": {
+       "root": 124.66666666666667,
+       "root+type": 103.66666666666666,
+       "key": 128.83333333333331,
+       "all": 78.66666666666667
+      }
+     }
+    },
+    "errors": {},
+    "weight": 179.83333333333334
+   },
+   {
+    "id": "liszt_pelerinage/161.07_Apres_une_lecture_du_Dante",
+    "labels": 632,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 367,
+       "root+type": 318,
+       "key": 354,
+       "all": 181
+      },
+      "weighted": {
+       "root": 404.2916666666668,
+       "root+type": 351.6250000000001,
+       "key": 390.25000000000006,
+       "all": 198.24999999999997
+      }
+     }
+    },
+    "errors": {},
+    "weight": 706.9583333333334
+   },
+   {
+    "id": "liszt_pelerinage/162.01_Gondoliera",
+    "labels": 116,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 88,
+       "root+type": 84,
+       "key": 113,
+       "all": 83
+      },
+      "weighted": {
+       "root": 92.0,
+       "root+type": 88.0,
+       "key": 117.0,
+       "all": 87.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 120.0
+   },
+   {
+    "id": "liszt_pelerinage/162.02_Canzone",
+    "labels": 98,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 56,
+       "root+type": 54,
+       "key": 98,
+       "all": 54
+      },
+      "weighted": {
+       "root": 48.875,
+       "root+type": 47.375,
+       "key": 91.5,
+       "all": 47.375
+      }
+     }
+    },
+    "errors": {},
+    "weight": 91.5
+   },
+   {
+    "id": "liszt_pelerinage/162.03_Tarantella_da_Guillaume_Louis_Cottrau._Presto_e_canzone_napolitana",
+    "labels": 707,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 400,
+       "root+type": 366,
+       "key": 382,
+       "all": 253
+      },
+      "weighted": {
+       "root": 423.5000000000003,
+       "root+type": 389.33333333333354,
+       "key": 403.4166666666669,
+       "all": 276.58333333333326
+      }
+     }
+    },
+    "errors": {},
+    "weight": 697.9773809523809
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_01_nun_will_die_sonn",
+    "labels": 166,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 78,
+       "root+type": 65,
+       "key": 142,
+       "all": 57
+      },
+      "weighted": {
+       "root": 105.0,
+       "root+type": 92.5,
+       "key": 195.5,
+       "all": 79.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 225.0
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_02_nun_seh_ich_wohl",
+    "labels": 91,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 43,
+       "root+type": 36,
+       "key": 32,
+       "all": 9
+      },
+      "weighted": {
+       "root": 52.0,
+       "root+type": 41.0,
+       "key": 43.0,
+       "all": 11.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 121.0
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_03_wenn_dein_mutterlein",
+    "labels": 115,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 73,
+       "root+type": 57,
+       "key": 115,
+       "all": 57
+      },
+      "weighted": {
+       "root": 126.0,
+       "root+type": 105.0,
+       "key": 180.0,
+       "all": 105.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 180.0
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_04_oft_denk_ich",
+    "labels": 53,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 34,
+       "root+type": 34,
+       "key": 9,
+       "all": 6
+      },
+      "weighted": {
+       "root": 34.0,
+       "root+type": 34.0,
+       "key": 9.0,
+       "all": 6.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 53.0
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_05_in_diesem_wetter",
+    "labels": 147,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 90,
+       "root+type": 80,
+       "key": 89,
+       "all": 55
+      },
+      "weighted": {
+       "root": 116.0,
+       "root+type": 103.0,
+       "key": 117.0,
+       "all": 68.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 191.0
+   },
+   {
+    "id": "medtner_tales/op08n01",
+    "labels": 206,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 131,
+       "root+type": 99,
+       "key": 159,
+       "all": 81
+      },
+      "weighted": {
+       "root": 107.75,
+       "root+type": 81.5,
+       "key": 135.75,
+       "all": 68.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 168.25
+   },
+   {
+    "id": "medtner_tales/op14n01",
+    "labels": 262,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 168,
+       "root+type": 157,
+       "key": 187,
+       "all": 111
+      },
+      "weighted": {
+       "root": 123.0,
+       "root+type": 114.0,
+       "key": 136.0,
+       "all": 84.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 185.5
+   },
+   {
+    "id": "medtner_tales/op26n01",
+    "labels": 180,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 118,
+       "root+type": 107,
+       "key": 114,
+       "all": 66
+      },
+      "weighted": {
+       "root": 123.0,
+       "root+type": 112.5,
+       "key": 105.0,
+       "all": 66.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 174.5
+   },
+   {
+    "id": "medtner_tales/op26n02",
+    "labels": 162,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 99,
+       "root+type": 81,
+       "key": 97,
+       "all": 54
+      },
+      "weighted": {
+       "root": 72.0,
+       "root+type": 59.166666666666664,
+       "key": 75.66666666666666,
+       "all": 40.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 122.83333333333333
+   },
+   {
+    "id": "medtner_tales/op26n03",
+    "labels": 113,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 66,
+       "root+type": 54,
+       "key": 86,
+       "all": 43
+      },
+      "weighted": {
+       "root": 72.0,
+       "root+type": 59.0,
+       "key": 94.5,
+       "all": 48.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 121.5
+   },
+   {
+    "id": "medtner_tales/op26n04",
+    "labels": 294,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 178,
+       "root+type": 143,
+       "key": 208,
+       "all": 95
+      },
+      "weighted": {
+       "root": 149.25,
+       "root+type": 121.5,
+       "key": 142.25,
+       "all": 69.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 229.0
+   },
+   {
+    "id": "medtner_tales/op34n01",
+    "labels": 668,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 419,
+       "root+type": 377,
+       "key": 277,
+       "all": 167
+      },
+      "weighted": {
+       "root": 479.0,
+       "root+type": 432.5,
+       "key": 306.0,
+       "all": 189.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 737.5
+   },
+   {
+    "id": "medtner_tales/op34n02",
+    "labels": 195,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 101,
+       "root+type": 85,
+       "key": 153,
+       "all": 70
+      },
+      "weighted": {
+       "root": 99.33333333333334,
+       "root+type": 84.33333333333334,
+       "key": 139.0,
+       "all": 71.33333333333334
+      }
+     }
+    },
+    "errors": {},
+    "weight": 170.5
+   },
+   {
+    "id": "medtner_tales/op34n03",
+    "labels": 404,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 219,
+       "root+type": 172,
+       "key": 169,
+       "all": 71
+      },
+      "weighted": {
+       "root": 162.05,
+       "root+type": 126.05,
+       "key": 128.25,
+       "all": 52.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 299.8
+   },
+   {
+    "id": "medtner_tales/op34n04",
+    "labels": 317,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 211,
+       "root+type": 182,
+       "key": 220,
+       "all": 125
+      },
+      "weighted": {
+       "root": 165.25,
+       "root+type": 145.5,
+       "key": 163.5,
+       "all": 96.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 238.0
+   },
+   {
+    "id": "medtner_tales/op35n01",
+    "labels": 270,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 143,
+       "root+type": 117,
+       "key": 223,
+       "all": 100
+      },
+      "weighted": {
+       "root": 101.5,
+       "root+type": 86.0,
+       "key": 150.0,
+       "all": 75.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 180.5
+   },
+   {
+    "id": "medtner_tales/op35n02",
+    "labels": 420,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 229,
+       "root+type": 177,
+       "key": 237,
+       "all": 103
+      },
+      "weighted": {
+       "root": 155.5,
+       "root+type": 123.25,
+       "key": 146.0,
+       "all": 66.25
+      }
+     }
+    },
+    "errors": {},
+    "weight": 282.25
+   },
+   {
+    "id": "medtner_tales/op35n03",
+    "labels": 316,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 208,
+       "root+type": 182,
+       "key": 282,
+       "all": 161
+      },
+      "weighted": {
+       "root": 200.41666666666663,
+       "root+type": 178.74999999999997,
+       "key": 261.41666666666663,
+       "all": 158.24999999999997
+      }
+     }
+    },
+    "errors": {},
+    "weight": 292.9166666666667
+   },
+   {
+    "id": "medtner_tales/op35n04",
+    "labels": 345,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 210,
+       "root+type": 174,
+       "key": 200,
+       "all": 97
+      },
+      "weighted": {
+       "root": 225.5,
+       "root+type": 188.5,
+       "key": 200.0,
+       "all": 99.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 364.0
+   },
+   {
+    "id": "medtner_tales/op42n01",
+    "labels": 477,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 323,
+       "root+type": 290,
+       "key": 372,
+       "all": 245
+      },
+      "weighted": {
+       "root": 338.0,
+       "root+type": 304.5,
+       "key": 376.5,
+       "all": 257.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 474.5
+   },
+   {
+    "id": "medtner_tales/op42n02",
+    "labels": 178,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 113,
+       "root+type": 97,
+       "key": 79,
+       "all": 41
+      },
+      "weighted": {
+       "root": 126.0,
+       "root+type": 112.0,
+       "key": 83.5,
+       "all": 46.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 193.0
+   },
+   {
+    "id": "medtner_tales/op42n03",
+    "labels": 502,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 327,
+       "root+type": 286,
+       "key": 361,
+       "all": 213
+      },
+      "weighted": {
+       "root": 327.25,
+       "root+type": 292.75,
+       "key": 334.75,
+       "all": 215.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 467.75
+   },
+   {
+    "id": "medtner_tales/op48n01",
+    "labels": 859,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 561,
+       "root+type": 482,
+       "key": 783,
+       "all": 437
+      },
+      "weighted": {
+       "root": 489.75,
+       "root+type": 421.0,
+       "key": 660.75,
+       "all": 379.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 729.75
+   },
+   {
+    "id": "medtner_tales/op48n02",
+    "labels": 280,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 209,
+       "root+type": 171,
+       "key": 239,
+       "all": 146
+      },
+      "weighted": {
+       "root": 237.0,
+       "root+type": 195.0,
+       "key": 269.5,
+       "all": 166.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 315.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/01. Stabat Mater dolorosa",
+    "labels": 172,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 124,
+       "root+type": 110,
+       "key": 172,
+       "all": 110
+      },
+      "weighted": {
+       "root": 126.5,
+       "root+type": 111.5,
+       "key": 170.0,
+       "all": 111.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 170.0
+   },
+   {
+    "id": "pergolesi_stabat_mater/02. Cujus animam gementem",
+    "labels": 228,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 192,
+       "root+type": 176,
+       "key": 219,
+       "all": 170
+      },
+      "weighted": {
+       "root": 158.5,
+       "root+type": 143.5,
+       "key": 173.0,
+       "all": 138.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 180.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/03. O quam tristis et afflicta",
+    "labels": 82,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 54,
+       "root+type": 52,
+       "key": 48,
+       "all": 28
+      },
+      "weighted": {
+       "root": 57.0,
+       "root+type": 55.5,
+       "key": 50.0,
+       "all": 32.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 82.0
+   },
+   {
+    "id": "pergolesi_stabat_mater/04. Quae moerebat et dolebat",
+    "labels": 214,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 180,
+       "root+type": 148,
+       "key": 142,
+       "all": 99
+      },
+      "weighted": {
+       "root": 168.5,
+       "root+type": 141.0,
+       "key": 131.5,
+       "all": 93.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 201.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/05. Quis est homo qui non fleret",
+    "labels": 120,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 98,
+       "root+type": 89,
+       "key": 120,
+       "all": 89
+      },
+      "weighted": {
+       "root": 112.5,
+       "root+type": 104.5,
+       "key": 132.5,
+       "all": 104.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 132.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/06. Vidit suum dulcem natum",
+    "labels": 151,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 102,
+       "root+type": 94,
+       "key": 143,
+       "all": 91
+      },
+      "weighted": {
+       "root": 108.5,
+       "root+type": 101.5,
+       "key": 142.0,
+       "all": 98.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 149.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/07. Eja, Mater fons amois",
+    "labels": 208,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 122,
+       "root+type": 113,
+       "key": 192,
+       "all": 103
+      },
+      "weighted": {
+       "root": 94.75,
+       "root+type": 89.75,
+       "key": 137.25,
+       "all": 81.25
+      }
+     }
+    },
+    "errors": {},
+    "weight": 149.75
+   },
+   {
+    "id": "rachmaninoff_piano/op42_01a",
+    "labels": 28,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 23,
+       "root+type": 20,
+       "key": 28,
+       "all": 20
+      },
+      "weighted": {
+       "root": 27.0,
+       "root+type": 24.0,
+       "key": 33.0,
+       "all": 24.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 33.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_01b",
+    "labels": 35,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 27,
+       "root+type": 25,
+       "key": 35,
+       "all": 25
+      },
+      "weighted": {
+       "root": 28.0,
+       "root+type": 26.0,
+       "key": 36.5,
+       "all": 26.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 36.5
+   },
+   {
+    "id": "rachmaninoff_piano/op42_02",
+    "labels": 24,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 19,
+       "root+type": 15,
+       "key": 24,
+       "all": 15
+      },
+      "weighted": {
+       "root": 32.25,
+       "root+type": 28.25,
+       "key": 37.25,
+       "all": 28.25
+      }
+     }
+    },
+    "errors": {},
+    "weight": 37.25
+   },
+   {
+    "id": "rachmaninoff_piano/op42_03",
+    "labels": 52,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 29,
+       "root+type": 26,
+       "key": 52,
+       "all": 26
+      },
+      "weighted": {
+       "root": 25.5,
+       "root+type": 22.5,
+       "key": 40.0,
+       "all": 22.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 40.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_04",
+    "labels": 22,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 21,
+       "root+type": 19,
+       "key": 22,
+       "all": 19
+      },
+      "weighted": {
+       "root": 26.0,
+       "root+type": 24.0,
+       "key": 27.0,
+       "all": 24.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 27.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_05",
+    "labels": 17,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 13,
+       "root+type": 11,
+       "key": 10,
+       "all": 8
+      },
+      "weighted": {
+       "root": 14.0,
+       "root+type": 12.0,
+       "key": 11.0,
+       "all": 9.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 18.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_06",
+    "labels": 82,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 64,
+       "root+type": 52,
+       "key": 82,
+       "all": 52
+      },
+      "weighted": {
+       "root": 42.33333333333333,
+       "root+type": 38.0,
+       "key": 50.33333333333334,
+       "all": 38.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 50.33333333333333
+   },
+   {
+    "id": "rachmaninoff_piano/op42_07",
+    "labels": 50,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 22,
+       "root+type": 15,
+       "key": 50,
+       "all": 15
+      },
+      "weighted": {
+       "root": 21.0,
+       "root+type": 14.5,
+       "key": 46.5,
+       "all": 14.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 46.5
+   },
+   {
+    "id": "rachmaninoff_piano/op42_08",
+    "labels": 45,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 23,
+       "root+type": 16,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 23.0,
+       "root+type": 16.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 45.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_09",
+    "labels": 51,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 40,
+       "root+type": 31,
+       "key": 51,
+       "all": 31
+      },
+      "weighted": {
+       "root": 45.0,
+       "root+type": 35.0,
+       "key": 56.0,
+       "all": 35.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 56.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_10",
+    "labels": 44,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 30,
+       "root+type": 21,
+       "key": 44,
+       "all": 21
+      },
+      "weighted": {
+       "root": 33.5,
+       "root+type": 25.5,
+       "key": 46.0,
+       "all": 25.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 46.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_11",
+    "labels": 54,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 47,
+       "root+type": 45,
+       "key": 54,
+       "all": 45
+      },
+      "weighted": {
+       "root": 34.0,
+       "root+type": 32.0,
+       "key": 40.0,
+       "all": 32.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 40.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_12",
+    "labels": 68,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 41,
+       "root+type": 34,
+       "key": 50,
+       "all": 25
+      },
+      "weighted": {
+       "root": 36.5,
+       "root+type": 31.0,
+       "key": 46.5,
+       "all": 23.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 63.5
+   },
+   {
+    "id": "rachmaninoff_piano/op42_13a",
+    "labels": 55,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 24,
+       "root+type": 20,
+       "key": 55,
+       "all": 20
+      },
+      "weighted": {
+       "root": 24.25,
+       "root+type": 20.75,
+       "key": 60.0,
+       "all": 20.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 60.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_13b",
+    "labels": 41,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 20,
+       "root+type": 14,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 50.0,
+       "root+type": 18.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 84.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_14",
+    "labels": 33,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 30,
+       "root+type": 28,
+       "key": 33,
+       "all": 28
+      },
+      "weighted": {
+       "root": 40.0,
+       "root+type": 38.0,
+       "key": 43.0,
+       "all": 38.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 43.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_15",
+    "labels": 65,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 36,
+       "root+type": 20,
+       "key": 65,
+       "all": 20
+      },
+      "weighted": {
+       "root": 48.0,
+       "root+type": 27.5,
+       "key": 85.0,
+       "all": 27.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 85.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_16",
+    "labels": 51,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 33,
+       "root+type": 29,
+       "key": 51,
+       "all": 29
+      },
+      "weighted": {
+       "root": 41.5,
+       "root+type": 37.0,
+       "key": 57.5,
+       "all": 37.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 57.5
+   },
+   {
+    "id": "rachmaninoff_piano/op42_17",
+    "labels": 34,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 22,
+       "root+type": 15,
+       "key": 28,
+       "all": 12
+      },
+      "weighted": {
+       "root": 30.0,
+       "root+type": 21.0,
+       "key": 36.0,
+       "all": 17.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 43.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_18",
+    "labels": 49,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 32,
+       "root+type": 29,
+       "key": 49,
+       "all": 29
+      },
+      "weighted": {
+       "root": 46.0,
+       "root+type": 43.0,
+       "key": 57.0,
+       "all": 43.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 57.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_19",
+    "labels": 99,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 59,
+       "root+type": 44,
+       "key": 18,
+       "all": 11
+      },
+      "weighted": {
+       "root": 46.75,
+       "root+type": 36.75,
+       "key": 15.0,
+       "all": 10.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 77.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_20",
+    "labels": 94,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 75,
+       "root+type": 60,
+       "key": 94,
+       "all": 60
+      },
+      "weighted": {
+       "root": 84.0,
+       "root+type": 68.0,
+       "key": 102.75,
+       "all": 68.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 102.75
+   },
+   {
+    "id": "wf_bach_sonatas/F001_n08a",
+    "labels": 202,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 137,
+       "root+type": 126,
+       "key": 122,
+       "all": 73
+      },
+      "weighted": {
+       "root": 149.25,
+       "root+type": 138.75,
+       "key": 136.5,
+       "all": 87.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 210.75
+   },
+   {
+    "id": "wf_bach_sonatas/F001_n08b",
+    "labels": 77,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 46,
+       "root+type": 34,
+       "key": 58,
+       "all": 30
+      },
+      "weighted": {
+       "root": 55.0,
+       "root+type": 42.0,
+       "key": 69.0,
+       "all": 37.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 91.0
+   },
+   {
+    "id": "wf_bach_sonatas/F001_n08c",
+    "labels": 215,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 158,
+       "root+type": 117,
+       "key": 213,
+       "all": 117
+      },
+      "weighted": {
+       "root": 129.08333333333331,
+       "root+type": 97.83333333333334,
+       "key": 174.41666666666669,
+       "all": 97.83333333333334
+      }
+     }
+    },
+    "errors": {},
+    "weight": 176.41666666666666
+   },
+   {
+    "id": "wf_bach_sonatas/F002_n07a",
+    "labels": 140,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 111,
+       "root+type": 98,
+       "key": 130,
+       "all": 91
+      },
+      "weighted": {
+       "root": 136.75,
+       "root+type": 116.75,
+       "key": 160.75,
+       "all": 105.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 176.75
+   },
+   {
+    "id": "wf_bach_sonatas/F002_n07b",
+    "labels": 117,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 75,
+       "root+type": 66,
+       "key": 105,
+       "all": 60
+      },
+      "weighted": {
+       "root": 70.5,
+       "root+type": 63.0,
+       "key": 96.125,
+       "all": 56.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 108.625
+   },
+   {
+    "id": "wf_bach_sonatas/F002_n07c",
+    "labels": 166,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 125,
+       "root+type": 104,
+       "key": 164,
+       "all": 103
+      },
+      "weighted": {
+       "root": 112.0,
+       "root+type": 96.75,
+       "key": 142.25,
+       "all": 95.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 144.25
+   },
+   {
+    "id": "wf_bach_sonatas/F003_n04a",
+    "labels": 309,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 182,
+       "root+type": 148,
+       "key": 197,
+       "all": 91
+      },
+      "weighted": {
+       "root": 118.625,
+       "root+type": 97.75,
+       "key": 123.54166666666666,
+       "all": 60.16666666666667
+      }
+     }
+    },
+    "errors": {},
+    "weight": 191.79166666666666
+   },
+   {
+    "id": "wf_bach_sonatas/F003_n04b",
+    "labels": 223,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 171,
+       "root+type": 140,
+       "key": 198,
+       "all": 128
+      },
+      "weighted": {
+       "root": 146.66666666666669,
+       "root+type": 122.29166666666667,
+       "key": 174.5,
+       "all": 113.29166666666667
+      }
+     }
+    },
+    "errors": {},
+    "weight": 195.0
+   },
+   {
+    "id": "wf_bach_sonatas/F003_n04c",
+    "labels": 284,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 217,
+       "root+type": 187,
+       "key": 251,
+       "all": 168
+      },
+      "weighted": {
+       "root": 248.49999999999997,
+       "root+type": 217.16666666666663,
+       "key": 283.3333333333332,
+       "all": 192.66666666666663
+      }
+     }
+    },
+    "errors": {},
+    "weight": 324.0833333333333
+   }
+  ]
+ },
+ "candidate": {
+  "schema_version": 1,
+  "split": "holdout",
+  "acorde_sha256": "b12172037d87a0b6d7f5740da9e83fcd257ba5136df8468bdbec8699ce86722f",
+  "summary": {
+   "couperin_clavecin": {
+    "pieces": 9,
+    "labels": 707,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7638,
+       "root+type": 0.6492,
+       "key": 0.6832,
+       "all": 0.4554
+      },
+      "weighted": {
+       "root": 0.7772,
+       "root+type": 0.6676,
+       "key": 0.707,
+       "all": 0.4808
+      }
+     }
+    }
+   },
+   "kleine_geistliche_konzerte": {
+    "pieces": 55,
+    "labels": 11708,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.8168,
+       "root+type": 0.7464,
+       "key": 0.5204,
+       "all": 0.3913
+      },
+      "weighted": {
+       "root": 0.832,
+       "root+type": 0.763,
+       "key": 0.5178,
+       "all": 0.3981
+      }
+     }
+    }
+   },
+   "liszt_pelerinage": {
+    "pieces": 19,
+    "labels": 5031,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.642,
+       "root+type": 0.5546,
+       "key": 0.6134,
+       "all": 0.3737
+      },
+      "weighted": {
+       "root": 0.6621,
+       "root+type": 0.5731,
+       "key": 0.622,
+       "all": 0.3855
+      }
+     }
+    }
+   },
+   "mahler_kindertotenlieder": {
+    "pieces": 5,
+    "labels": 572,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.5559,
+       "root+type": 0.4633,
+       "key": 0.6766,
+       "all": 0.3129
+      },
+      "weighted": {
+       "root": 0.5688,
+       "root+type": 0.4818,
+       "key": 0.7071,
+       "all": 0.3474
+      }
+     }
+    }
+   },
+   "medtner_tales": {
+    "pieces": 19,
+    "labels": 6448,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.6307,
+       "root+type": 0.5237,
+       "key": 0.6895,
+       "all": 0.3679
+      },
+      "weighted": {
+       "root": 0.6604,
+       "root+type": 0.551,
+       "key": 0.68,
+       "all": 0.3806
+      }
+     }
+    }
+   },
+   "pergolesi_stabat_mater": {
+    "pieces": 7,
+    "labels": 1175,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7889,
+       "root+type": 0.726,
+       "key": 0.8817,
+       "all": 0.6443
+      },
+      "weighted": {
+       "root": 0.8076,
+       "root+type": 0.7429,
+       "key": 0.8785,
+       "all": 0.6589
+      }
+     }
+    }
+   },
+   "rachmaninoff_piano": {
+    "pieces": 22,
+    "labels": 1093,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.6661,
+       "root+type": 0.5252,
+       "key": 0.8188,
+       "all": 0.4584
+      },
+      "weighted": {
+       "root": 0.694,
+       "root+type": 0.5382,
+       "key": 0.8067,
+       "all": 0.479
+      }
+     }
+    }
+   },
+   "wf_bach_sonatas": {
+    "pieces": 9,
+    "labels": 1733,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7149,
+       "root+type": 0.6238,
+       "key": 0.8298,
+       "all": 0.5257
+      },
+      "weighted": {
+       "root": 0.7343,
+       "root+type": 0.642,
+       "key": 0.8405,
+       "all": 0.5468
+      }
+     }
+    }
+   },
+   "ALL": {
+    "pieces": 145,
+    "labels": 28467,
+    "systems": {
+     "acorde": {
+      "share": {
+       "root": 0.7241,
+       "root+type": 0.6372,
+       "key": 0.6275,
+       "all": 0.4041
+      },
+      "weighted": {
+       "root": 0.7536,
+       "root+type": 0.6683,
+       "key": 0.6128,
+       "all": 0.4127
+      }
+     }
+    }
+   }
+  },
+  "errors": {},
+  "pieces": [
+   {
+    "id": "couperin_clavecin/00_allemande",
+    "labels": 64,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 48,
+       "root+type": 37,
+       "key": 49,
+       "all": 30
+      },
+      "weighted": {
+       "root": 43.0,
+       "root+type": 32.25,
+       "key": 41.5,
+       "all": 26.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 53.0
+   },
+   {
+    "id": "couperin_clavecin/01_premier_prelude",
+    "labels": 39,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 29,
+       "root+type": 23,
+       "key": 39,
+       "all": 23
+      },
+      "weighted": {
+       "root": 39.0,
+       "root+type": 31.0,
+       "key": 54.0,
+       "all": 31.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 54.0
+   },
+   {
+    "id": "couperin_clavecin/02_second_prelude",
+    "labels": 46,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 39,
+       "root+type": 33,
+       "key": 46,
+       "all": 33
+      },
+      "weighted": {
+       "root": 44.25,
+       "root+type": 38.25,
+       "key": 53.25,
+       "all": 38.25
+      }
+     }
+    },
+    "errors": {},
+    "weight": 53.25
+   },
+   {
+    "id": "couperin_clavecin/03_troisieme_prelude",
+    "labels": 80,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 68,
+       "root+type": 63,
+       "key": 56,
+       "all": 45
+      },
+      "weighted": {
+       "root": 75.0,
+       "root+type": 69.0,
+       "key": 65.5,
+       "all": 51.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 88.5
+   },
+   {
+    "id": "couperin_clavecin/04_quatrieme_prelude",
+    "labels": 70,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 57,
+       "root+type": 50,
+       "key": 37,
+       "all": 27
+      },
+      "weighted": {
+       "root": 66.5,
+       "root+type": 60.0,
+       "key": 44.0,
+       "all": 33.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 81.0
+   },
+   {
+    "id": "couperin_clavecin/05_cinquieme_prelude",
+    "labels": 93,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 63,
+       "root+type": 50,
+       "key": 49,
+       "all": 25
+      },
+      "weighted": {
+       "root": 66.75,
+       "root+type": 55.0,
+       "key": 47.5,
+       "all": 27.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 92.5
+   },
+   {
+    "id": "couperin_clavecin/06_sixieme_prelude",
+    "labels": 108,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 79,
+       "root+type": 71,
+       "key": 98,
+       "all": 64
+      },
+      "weighted": {
+       "root": 66.0,
+       "root+type": 59.75,
+       "key": 82.0,
+       "all": 54.25
+      }
+     }
+    },
+    "errors": {},
+    "weight": 90.0
+   },
+   {
+    "id": "couperin_clavecin/07_septieme_prelude",
+    "labels": 85,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 58,
+       "root+type": 54,
+       "key": 43,
+       "all": 32
+      },
+      "weighted": {
+       "root": 57.0,
+       "root+type": 53.0,
+       "key": 44.0,
+       "all": 33.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 80.875
+   },
+   {
+    "id": "couperin_clavecin/08_huitieme_prelude",
+    "labels": 122,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 99,
+       "root+type": 78,
+       "key": 66,
+       "all": 43
+      },
+      "weighted": {
+       "root": 80.0,
+       "root+type": 63.5,
+       "key": 57.25,
+       "all": 36.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 98.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n01swv282_Eile_mich,_Gott,_zu_erretten",
+    "labels": 84,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 72,
+       "root+type": 51,
+       "key": 81,
+       "all": 49
+      },
+      "weighted": {
+       "root": 86.0,
+       "root+type": 61.0,
+       "key": 96.0,
+       "all": 59.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 99.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n02swv283_Bringt_her_dem_Herren",
+    "labels": 176,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 135,
+       "root+type": 120,
+       "key": 176,
+       "all": 120
+      },
+      "weighted": {
+       "root": 181.5,
+       "root+type": 163.5,
+       "key": 232.5,
+       "all": 163.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 232.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n03swv284_Ich_danke_dem_Herrn_von_ganzem_Herzen",
+    "labels": 237,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 203,
+       "root+type": 159,
+       "key": 83,
+       "all": 51
+      },
+      "weighted": {
+       "root": 251.0,
+       "root+type": 196.0,
+       "key": 105.0,
+       "all": 67.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 290.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n04swv285_O_s\u00fcsser,_o_freundlicher",
+    "labels": 193,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 147,
+       "root+type": 119,
+       "key": 31,
+       "all": 16
+      },
+      "weighted": {
+       "root": 179.0,
+       "root+type": 144.0,
+       "key": 37.0,
+       "all": 18.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 232.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n05swv286_Der_Herr_ist_gross",
+    "labels": 139,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 124,
+       "root+type": 121,
+       "key": 139,
+       "all": 121
+      },
+      "weighted": {
+       "root": 133.5,
+       "root+type": 130.5,
+       "key": 148.5,
+       "all": 130.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 148.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n06swv287_O_lieber_Herre_Gott",
+    "labels": 199,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 169,
+       "root+type": 161,
+       "key": 40,
+       "all": 36
+      },
+      "weighted": {
+       "root": 219.0,
+       "root+type": 209.0,
+       "key": 56.0,
+       "all": 50.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 247.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n07swv288_Ihr_Heiligen,_lobsinget_dem_Herren",
+    "labels": 145,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 124,
+       "root+type": 116,
+       "key": 73,
+       "all": 56
+      },
+      "weighted": {
+       "root": 161.0,
+       "root+type": 149.0,
+       "key": 94.0,
+       "all": 73.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 184.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n08swv289_Erh\u00f6re_mich,_wenn_ich_rufe",
+    "labels": 128,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 104,
+       "root+type": 100,
+       "key": 11,
+       "all": 10
+      },
+      "weighted": {
+       "root": 135.5,
+       "root+type": 130.5,
+       "key": 15.0,
+       "all": 14.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 163.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n09swv290_Wohl_dem,_der_nicht_wandelt_im_Rat_der_Gottlosen",
+    "labels": 242,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 217,
+       "root+type": 208,
+       "key": 118,
+       "all": 100
+      },
+      "weighted": {
+       "root": 355.0,
+       "root+type": 335.0,
+       "key": 197.0,
+       "all": 172.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 386.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n10swv291_Schaffe_in_mir,_Gott,_ein_reines_Herz",
+    "labels": 104,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 84,
+       "root+type": 78,
+       "key": 104,
+       "all": 78
+      },
+      "weighted": {
+       "root": 159.0,
+       "root+type": 146.0,
+       "key": 187.0,
+       "all": 146.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 187.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n11swv292_Der_Herr_schauet_vom_Himmel_auf_der_Menschen_Kinder",
+    "labels": 135,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 113,
+       "root+type": 105,
+       "key": 38,
+       "all": 25
+      },
+      "weighted": {
+       "root": 159.0,
+       "root+type": 146.0,
+       "key": 46.0,
+       "all": 29.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 188.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n12swv293_Lobet_den_Herren,_der_zu_Zion_wohnet",
+    "labels": 137,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 118,
+       "root+type": 107,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 158.0,
+       "root+type": 142.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 183.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n13swv294_Eins_bitte_ich_vom_Herren",
+    "labels": 165,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 134,
+       "root+type": 124,
+       "key": 146,
+       "all": 109
+      },
+      "weighted": {
+       "root": 168.0,
+       "root+type": 157.0,
+       "key": 181.0,
+       "all": 138.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 205.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n14swv295_O_hilf,_Christe_Gottes_Sohn",
+    "labels": 121,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 109,
+       "root+type": 104,
+       "key": 106,
+       "all": 90
+      },
+      "weighted": {
+       "root": 136.0,
+       "root+type": 130.0,
+       "key": 132.0,
+       "all": 111.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 153.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n15swv296_F\u00fcrchte_dich_nicht",
+    "labels": 167,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 127,
+       "root+type": 107,
+       "key": 127,
+       "all": 74
+      },
+      "weighted": {
+       "root": 165.0,
+       "root+type": 144.0,
+       "key": 152.0,
+       "all": 95.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 209.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n16swv297_O_Herr_hilf",
+    "labels": 170,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 143,
+       "root+type": 117,
+       "key": 112,
+       "all": 79
+      },
+      "weighted": {
+       "root": 186.0,
+       "root+type": 158.0,
+       "key": 158.0,
+       "all": 116.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 220.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n18swv299_Die_Gottseligkeit_ist_zu_allen_Dingen_n\u00fctz",
+    "labels": 73,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 57,
+       "root+type": 56,
+       "key": 46,
+       "all": 35
+      },
+      "weighted": {
+       "root": 68.0,
+       "root+type": 66.0,
+       "key": 56.0,
+       "all": 42.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 87.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n19swv300_Himmel_und_Erde_vergehen",
+    "labels": 91,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 80,
+       "root+type": 77,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 110.0,
+       "root+type": 107.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 124.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n20swv301_Nun_komm_der_Heiden_Heiland",
+    "labels": 165,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 134,
+       "root+type": 126,
+       "key": 78,
+       "all": 61
+      },
+      "weighted": {
+       "root": 185.0,
+       "root+type": 171.0,
+       "key": 104.0,
+       "all": 81.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 221.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n21swv302_Ein_Kind_ist_uns_geboren",
+    "labels": 276,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 237,
+       "root+type": 228,
+       "key": 241,
+       "all": 196
+      },
+      "weighted": {
+       "root": 323.5,
+       "root+type": 311.0,
+       "key": 323.0,
+       "all": 266.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 374.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n22swv303_Wir_glauben_all_an_einen_Gott",
+    "labels": 281,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 234,
+       "root+type": 221,
+       "key": 138,
+       "all": 108
+      },
+      "weighted": {
+       "root": 302.0,
+       "root+type": 283.0,
+       "key": 164.0,
+       "all": 132.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 353.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n23swv304_Siehe,_mein_F\u00fcrsprecher_im_Himmel",
+    "labels": 172,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 144,
+       "root+type": 131,
+       "key": 54,
+       "all": 35
+      },
+      "weighted": {
+       "root": 182.0,
+       "root+type": 165.0,
+       "key": 67.0,
+       "all": 45.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 217.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op08n24swv305_Ich_hab_mein_Sach_Gott_heimgestellt",
+    "labels": 573,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 517,
+       "root+type": 483,
+       "key": 573,
+       "all": 483
+      },
+      "weighted": {
+       "root": 589.5,
+       "root+type": 554.0,
+       "key": 649.0,
+       "all": 554.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 649.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n01swv306_Ich_will_den_Herren_loben_allezeit",
+    "labels": 218,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 162,
+       "root+type": 140,
+       "key": 218,
+       "all": 140
+      },
+      "weighted": {
+       "root": 201.5,
+       "root+type": 176.5,
+       "key": 271.5,
+       "all": 176.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 271.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n02swv307_Was_hast_du_verwirket",
+    "labels": 184,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 129,
+       "root+type": 112,
+       "key": 37,
+       "all": 23
+      },
+      "weighted": {
+       "root": 159.5,
+       "root+type": 136.5,
+       "key": 43.5,
+       "all": 27.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 224.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n03swv308_O_Jesu,_nomen_dulce",
+    "labels": 149,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 118,
+       "root+type": 99,
+       "key": 149,
+       "all": 99
+      },
+      "weighted": {
+       "root": 153.5,
+       "root+type": 126.5,
+       "key": 187.5,
+       "all": 126.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 187.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n04swv309_O_misericordissime_Jesu",
+    "labels": 181,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 146,
+       "root+type": 123,
+       "key": 18,
+       "all": 12
+      },
+      "weighted": {
+       "root": 180.0,
+       "root+type": 153.5,
+       "key": 20.5,
+       "all": 14.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 219.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n05swv310_Ich_liege_und_schlafe",
+    "labels": 179,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 130,
+       "root+type": 116,
+       "key": 46,
+       "all": 33
+      },
+      "weighted": {
+       "root": 181.0,
+       "root+type": 165.0,
+       "key": 67.0,
+       "all": 52.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 234.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n06swv311_Habe_deine_Lust_an_dem_Herren",
+    "labels": 351,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 273,
+       "root+type": 255,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 333.5,
+       "root+type": 312.5,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 416.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n07swv312_Herr,_ich_hoffe_darauf",
+    "labels": 167,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 139,
+       "root+type": 126,
+       "key": 121,
+       "all": 93
+      },
+      "weighted": {
+       "root": 163.0,
+       "root+type": 149.0,
+       "key": 142.0,
+       "all": 112.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 192.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n08swv313_Bone_Jesu,_verbum_Patris",
+    "labels": 268,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 228,
+       "root+type": 222,
+       "key": 42,
+       "all": 35
+      },
+      "weighted": {
+       "root": 306.0,
+       "root+type": 299.5,
+       "key": 68.5,
+       "all": 62.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 352.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n09swv314_Verbum_caro_factum",
+    "labels": 260,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 226,
+       "root+type": 205,
+       "key": 65,
+       "all": 47
+      },
+      "weighted": {
+       "root": 333.0,
+       "root+type": 309.0,
+       "key": 98.0,
+       "all": 73.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 379.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n10swv315_Hodie_Christus_natus_est",
+    "labels": 241,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 204,
+       "root+type": 173,
+       "key": 104,
+       "all": 78
+      },
+      "weighted": {
+       "root": 243.75,
+       "root+type": 206.0,
+       "key": 129.0,
+       "all": 98.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 281.75
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n11swv316_Wann_unsre_Augen_schlafen_ein",
+    "labels": 170,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 123,
+       "root+type": 110,
+       "key": 49,
+       "all": 29
+      },
+      "weighted": {
+       "root": 166.0,
+       "root+type": 149.5,
+       "key": 69.0,
+       "all": 43.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 222.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n12swv317_Meister,_wir_haben_die_ganze_Nacht_gearbeitet",
+    "labels": 86,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 71,
+       "root+type": 64,
+       "key": 53,
+       "all": 36
+      },
+      "weighted": {
+       "root": 88.0,
+       "root+type": 79.5,
+       "key": 65.0,
+       "all": 44.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 106.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n13swv318_Die_Furcht_des_Herren",
+    "labels": 118,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 105,
+       "root+type": 92,
+       "key": 84,
+       "all": 64
+      },
+      "weighted": {
+       "root": 167.0,
+       "root+type": 150.0,
+       "key": 123.0,
+       "all": 93.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 186.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n14swv319_Ich_beuge_meine_Knie_gegen_dem_Vater",
+    "labels": 215,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 149,
+       "root+type": 145,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 198.0,
+       "root+type": 194.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 279.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n15swv320_Ich_bin_jung_gewesen_und_bin_alt_worden",
+    "labels": 150,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 120,
+       "root+type": 108,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 132.5,
+       "root+type": 120.5,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 165.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n16swv321_Herr,_wenn_ich_nur_dich",
+    "labels": 187,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 168,
+       "root+type": 139,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 207.5,
+       "root+type": 177.5,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 224.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n17swv322_Rorate,_rorate_coeli",
+    "labels": 190,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 154,
+       "root+type": 148,
+       "key": 190,
+       "all": 148
+      },
+      "weighted": {
+       "root": 170.5,
+       "root+type": 164.5,
+       "key": 207.0,
+       "all": 164.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 207.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n18swv323_Joseph,_du_Sohn_David",
+    "labels": 170,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 138,
+       "root+type": 131,
+       "key": 119,
+       "all": 88
+      },
+      "weighted": {
+       "root": 180.5,
+       "root+type": 172.5,
+       "key": 153.0,
+       "all": 120.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 214.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n19swv324_Ich_bin_die_Auferstehung",
+    "labels": 234,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 182,
+       "root+type": 171,
+       "key": 73,
+       "all": 51
+      },
+      "weighted": {
+       "root": 222.5,
+       "root+type": 207.5,
+       "key": 84.5,
+       "all": 59.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 272.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n20swv325_Die_Seele_Christi_heilige_mich",
+    "labels": 217,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 88,
+       "root+type": 62,
+       "key": 115,
+       "all": 28
+      },
+      "weighted": {
+       "root": 128.5,
+       "root+type": 77.5,
+       "key": 147.5,
+       "all": 36.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 309.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n21swv326_Ich_ruf_zu_dir,_Herr_Jesu_Christ",
+    "labels": 180,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 150,
+       "root+type": 142,
+       "key": 180,
+       "all": 142
+      },
+      "weighted": {
+       "root": 214.0,
+       "root+type": 202.0,
+       "key": 252.0,
+       "all": 202.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 252.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n22swv327_Allein_Gott_in_der_H\u00f6h",
+    "labels": 352,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 274,
+       "root+type": 263,
+       "key": 352,
+       "all": 263
+      },
+      "weighted": {
+       "root": 545.5,
+       "root+type": 529.5,
+       "key": 665.5,
+       "all": 529.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 665.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n23swv328_Veni,_Sancte_Spiritus",
+    "labels": 259,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 233,
+       "root+type": 229,
+       "key": 259,
+       "all": 229
+      },
+      "weighted": {
+       "root": 268.5,
+       "root+type": 264.5,
+       "key": 296.5,
+       "all": 264.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 296.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n24swv329_Ist_Gott_f\u00fcr_uns",
+    "labels": 192,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 170,
+       "root+type": 165,
+       "key": 166,
+       "all": 141
+      },
+      "weighted": {
+       "root": 185.0,
+       "root+type": 178.5,
+       "key": 182.0,
+       "all": 153.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 209.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n25swv330_Wer_will_uns_scheiden_von_der_Liebe_Gottes",
+    "labels": 178,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 155,
+       "root+type": 145,
+       "key": 85,
+       "all": 59
+      },
+      "weighted": {
+       "root": 181.5,
+       "root+type": 168.5,
+       "key": 96.0,
+       "all": 65.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 206.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n26swv331_Die_Stimm_des_Herren_gehet_auf_den_Wassern",
+    "labels": 237,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 191,
+       "root+type": 176,
+       "key": 174,
+       "all": 125
+      },
+      "weighted": {
+       "root": 256.5,
+       "root+type": 232.5,
+       "key": 226.0,
+       "all": 166.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 303.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n27swv332_Jubilate_Deo_omnis_terra",
+    "labels": 351,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 274,
+       "root+type": 260,
+       "key": 242,
+       "all": 184
+      },
+      "weighted": {
+       "root": 334.5,
+       "root+type": 319.75,
+       "key": 279.0,
+       "all": 225.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 413.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n28swv333_Sei_gegr\u00fc\u00dfet,_Maria",
+    "labels": 376,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 308,
+       "root+type": 274,
+       "key": 41,
+       "all": 26
+      },
+      "weighted": {
+       "root": 557.0,
+       "root+type": 509.0,
+       "key": 70.0,
+       "all": 49.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 671.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n29swv334_Ave_Maria,_qualis_est",
+    "labels": 376,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 309,
+       "root+type": 277,
+       "key": 110,
+       "all": 92
+      },
+      "weighted": {
+       "root": 565.0,
+       "root+type": 522.0,
+       "key": 189.0,
+       "all": 164.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 680.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n30swv335_Was_betr\u00fcbst_du_dich,_meine_Seele",
+    "labels": 194,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 164,
+       "root+type": 157,
+       "key": 190,
+       "all": 154
+      },
+      "weighted": {
+       "root": 191.5,
+       "root+type": 183.5,
+       "key": 217.0,
+       "all": 178.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 223.0
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n31swv336_Quemadmodum_desiderat_cervus",
+    "labels": 478,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 412,
+       "root+type": 380,
+       "key": 251,
+       "all": 194
+      },
+      "weighted": {
+       "root": 468.5,
+       "root+type": 426.5,
+       "key": 283.0,
+       "all": 217.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 535.5
+   },
+   {
+    "id": "kleine_geistliche_konzerte/op09n32swv337_Aufer_immensam",
+    "labels": 427,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 344,
+       "root+type": 311,
+       "key": 45,
+       "all": 36
+      },
+      "weighted": {
+       "root": 394.5,
+       "root+type": 357.0,
+       "key": 52.0,
+       "all": 42.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 475.5
+   },
+   {
+    "id": "liszt_pelerinage/160.01_Chapelle_de_Guillaume_Tell",
+    "labels": 172,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 142,
+       "root+type": 130,
+       "key": 89,
+       "all": 74
+      },
+      "weighted": {
+       "root": 181.54166666666669,
+       "root+type": 167.79166666666669,
+       "key": 121.54166666666667,
+       "all": 102.125
+      }
+     }
+    },
+    "errors": {},
+    "weight": 217.125
+   },
+   {
+    "id": "liszt_pelerinage/160.02_Au_Lac_de_Wallenstadt",
+    "labels": 84,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 59,
+       "root+type": 53,
+       "key": 64,
+       "all": 46
+      },
+      "weighted": {
+       "root": 51.5,
+       "root+type": 45.5,
+       "key": 56.0,
+       "all": 38.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 76.0
+   },
+   {
+    "id": "liszt_pelerinage/160.03_Pastorale",
+    "labels": 196,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 127,
+       "root+type": 127,
+       "key": 127,
+       "all": 72
+      },
+      "weighted": {
+       "root": 122.5,
+       "root+type": 122.5,
+       "key": 117.0,
+       "all": 69.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 184.0
+   },
+   {
+    "id": "liszt_pelerinage/160.04_Au_Bord_dUne_Source",
+    "labels": 465,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 225,
+       "root+type": 196,
+       "key": 230,
+       "all": 122
+      },
+      "weighted": {
+       "root": 175.0,
+       "root+type": 151.0,
+       "key": 169.75,
+       "all": 91.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 335.5
+   },
+   {
+    "id": "liszt_pelerinage/160.05_Orage",
+    "labels": 305,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 184,
+       "root+type": 158,
+       "key": 143,
+       "all": 74
+      },
+      "weighted": {
+       "root": 199.0,
+       "root+type": 172.5,
+       "key": 158.0,
+       "all": 83.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 320.5
+   },
+   {
+    "id": "liszt_pelerinage/160.06_Vallee_dObermann",
+    "labels": 631,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 399,
+       "root+type": 335,
+       "key": 286,
+       "all": 176
+      },
+      "weighted": {
+       "root": 413.6666666666667,
+       "root+type": 345.9166666666667,
+       "key": 297.0,
+       "all": 180.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 658.5416666666666
+   },
+   {
+    "id": "liszt_pelerinage/160.07_Eglogue",
+    "labels": 214,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 155,
+       "root+type": 146,
+       "key": 167,
+       "all": 118
+      },
+      "weighted": {
+       "root": 240.83333333333337,
+       "root+type": 227.83333333333334,
+       "key": 244.5,
+       "all": 174.83333333333331
+      }
+     }
+    },
+    "errors": {},
+    "weight": 316.5
+   },
+   {
+    "id": "liszt_pelerinage/160.08_Le_Mal_du_Pays_(Heimweh)",
+    "labels": 199,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 143,
+       "root+type": 133,
+       "key": 176,
+       "all": 119
+      },
+      "weighted": {
+       "root": 127.83333333333333,
+       "root+type": 117.33333333333331,
+       "key": 147.0,
+       "all": 103.58333333333331
+      }
+     }
+    },
+    "errors": {},
+    "weight": 168.5
+   },
+   {
+    "id": "liszt_pelerinage/160.09_Les_Cloches_de_Geneve_(Nocturne)",
+    "labels": 205,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 130,
+       "root+type": 96,
+       "key": 133,
+       "all": 64
+      },
+      "weighted": {
+       "root": 134.5625,
+       "root+type": 99.8125,
+       "key": 140.5625,
+       "all": 65.3125
+      }
+     }
+    },
+    "errors": {},
+    "weight": 215.0625
+   },
+   {
+    "id": "liszt_pelerinage/161.01_Sposalizio",
+    "labels": 237,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 160,
+       "root+type": 137,
+       "key": 185,
+       "all": 108
+      },
+      "weighted": {
+       "root": 234.0,
+       "root+type": 199.0,
+       "key": 263.5,
+       "all": 159.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 335.0
+   },
+   {
+    "id": "liszt_pelerinage/161.02_Il_Pensieroso",
+    "labels": 83,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 71,
+       "root+type": 64,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 78.75,
+       "root+type": 71.75,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 93.0
+   },
+   {
+    "id": "liszt_pelerinage/161.03_Canzonetta_del_Salvator_Rosa",
+    "labels": 269,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 225,
+       "root+type": 209,
+       "key": 269,
+       "all": 209
+      },
+      "weighted": {
+       "root": 231.0,
+       "root+type": 214.5,
+       "key": 270.75,
+       "all": 214.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 270.75
+   },
+   {
+    "id": "liszt_pelerinage/161.04_Sonetto_47_del_Petrarca",
+    "labels": 152,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 89,
+       "root+type": 76,
+       "key": 79,
+       "all": 47
+      },
+      "weighted": {
+       "root": 129.0,
+       "root+type": 114.0,
+       "key": 113.0,
+       "all": 71.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 224.0
+   },
+   {
+    "id": "liszt_pelerinage/161.05_Sonetto_104_del_Petrarca",
+    "labels": 121,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 82,
+       "root+type": 68,
+       "key": 86,
+       "all": 55
+      },
+      "weighted": {
+       "root": 109.66666666666667,
+       "root+type": 92.5,
+       "key": 109.0,
+       "all": 73.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 156.66666666666666
+   },
+   {
+    "id": "liszt_pelerinage/161.06_Sonetto_123_del_Petrarca",
+    "labels": 145,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 96,
+       "root+type": 63,
+       "key": 105,
+       "all": 49
+      },
+      "weighted": {
+       "root": 122.66666666666667,
+       "root+type": 80.16666666666666,
+       "key": 128.83333333333331,
+       "all": 63.16666666666667
+      }
+     }
+    },
+    "errors": {},
+    "weight": 179.83333333333334
+   },
+   {
+    "id": "liszt_pelerinage/161.07_Apres_une_lecture_du_Dante",
+    "labels": 632,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 391,
+       "root+type": 321,
+       "key": 354,
+       "all": 174
+      },
+      "weighted": {
+       "root": 429.1250000000001,
+       "root+type": 358.20833333333337,
+       "key": 390.25000000000006,
+       "all": 192.33333333333331
+      }
+     }
+    },
+    "errors": {},
+    "weight": 706.9583333333334
+   },
+   {
+    "id": "liszt_pelerinage/162.01_Gondoliera",
+    "labels": 116,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 87,
+       "root+type": 76,
+       "key": 113,
+       "all": 74
+      },
+      "weighted": {
+       "root": 90.0,
+       "root+type": 79.0,
+       "key": 117.0,
+       "all": 77.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 120.0
+   },
+   {
+    "id": "liszt_pelerinage/162.02_Canzone",
+    "labels": 98,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 57,
+       "root+type": 55,
+       "key": 98,
+       "all": 55
+      },
+      "weighted": {
+       "root": 49.875,
+       "root+type": 47.875,
+       "key": 91.5,
+       "all": 47.875
+      }
+     }
+    },
+    "errors": {},
+    "weight": 91.5
+   },
+   {
+    "id": "liszt_pelerinage/162.03_Tarantella_da_Guillaume_Louis_Cottrau._Presto_e_canzone_napolitana",
+    "labels": 707,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 408,
+       "root+type": 347,
+       "key": 382,
+       "all": 244
+      },
+      "weighted": {
+       "root": 433.0000000000003,
+       "root+type": 369.0833333333336,
+       "key": 403.4166666666669,
+       "all": 262.4999999999999
+      }
+     }
+    },
+    "errors": {},
+    "weight": 697.9773809523809
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_01_nun_will_die_sonn",
+    "labels": 166,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 72,
+       "root+type": 65,
+       "key": 142,
+       "all": 54
+      },
+      "weighted": {
+       "root": 97.0,
+       "root+type": 90.0,
+       "key": 195.5,
+       "all": 74.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 225.0
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_02_nun_seh_ich_wohl",
+    "labels": 91,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 41,
+       "root+type": 34,
+       "key": 32,
+       "all": 9
+      },
+      "weighted": {
+       "root": 50.0,
+       "root+type": 39.0,
+       "key": 43.0,
+       "all": 11.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 121.0
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_03_wenn_dein_mutterlein",
+    "labels": 115,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 80,
+       "root+type": 57,
+       "key": 115,
+       "all": 57
+      },
+      "weighted": {
+       "root": 139.0,
+       "root+type": 109.0,
+       "key": 180.0,
+       "all": 109.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 180.0
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_04_oft_denk_ich",
+    "labels": 53,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 33,
+       "root+type": 30,
+       "key": 9,
+       "all": 5
+      },
+      "weighted": {
+       "root": 33.0,
+       "root+type": 30.0,
+       "key": 9.0,
+       "all": 5.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 53.0
+   },
+   {
+    "id": "mahler_kindertotenlieder/kindertotenlieder_05_in_diesem_wetter",
+    "labels": 147,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 92,
+       "root+type": 79,
+       "key": 89,
+       "all": 54
+      },
+      "weighted": {
+       "root": 119.0,
+       "root+type": 103.0,
+       "key": 117.0,
+       "all": 68.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 191.0
+   },
+   {
+    "id": "medtner_tales/op08n01",
+    "labels": 206,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 132,
+       "root+type": 97,
+       "key": 159,
+       "all": 80
+      },
+      "weighted": {
+       "root": 109.25,
+       "root+type": 79.75,
+       "key": 135.75,
+       "all": 66.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 168.25
+   },
+   {
+    "id": "medtner_tales/op14n01",
+    "labels": 262,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 178,
+       "root+type": 167,
+       "key": 187,
+       "all": 116
+      },
+      "weighted": {
+       "root": 130.0,
+       "root+type": 121.5,
+       "key": 136.0,
+       "all": 89.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 185.5
+   },
+   {
+    "id": "medtner_tales/op26n01",
+    "labels": 180,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 114,
+       "root+type": 96,
+       "key": 114,
+       "all": 54
+      },
+      "weighted": {
+       "root": 121.0,
+       "root+type": 103.5,
+       "key": 105.0,
+       "all": 56.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 174.5
+   },
+   {
+    "id": "medtner_tales/op26n02",
+    "labels": 162,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 101,
+       "root+type": 83,
+       "key": 97,
+       "all": 57
+      },
+      "weighted": {
+       "root": 73.0,
+       "root+type": 58.666666666666664,
+       "key": 75.66666666666666,
+       "all": 40.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 122.83333333333333
+   },
+   {
+    "id": "medtner_tales/op26n03",
+    "labels": 113,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 67,
+       "root+type": 41,
+       "key": 86,
+       "all": 36
+      },
+      "weighted": {
+       "root": 73.0,
+       "root+type": 46.0,
+       "key": 94.5,
+       "all": 41.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 121.5
+   },
+   {
+    "id": "medtner_tales/op26n04",
+    "labels": 294,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 181,
+       "root+type": 148,
+       "key": 208,
+       "all": 91
+      },
+      "weighted": {
+       "root": 152.5,
+       "root+type": 127.5,
+       "key": 142.25,
+       "all": 67.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 229.0
+   },
+   {
+    "id": "medtner_tales/op34n01",
+    "labels": 668,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 420,
+       "root+type": 381,
+       "key": 277,
+       "all": 169
+      },
+      "weighted": {
+       "root": 482.0,
+       "root+type": 436.5,
+       "key": 306.0,
+       "all": 191.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 737.5
+   },
+   {
+    "id": "medtner_tales/op34n02",
+    "labels": 195,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 102,
+       "root+type": 92,
+       "key": 153,
+       "all": 74
+      },
+      "weighted": {
+       "root": 99.33333333333334,
+       "root+type": 89.33333333333334,
+       "key": 139.0,
+       "all": 74.83333333333334
+      }
+     }
+    },
+    "errors": {},
+    "weight": 170.5
+   },
+   {
+    "id": "medtner_tales/op34n03",
+    "labels": 404,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 224,
+       "root+type": 171,
+       "key": 169,
+       "all": 66
+      },
+      "weighted": {
+       "root": 167.55,
+       "root+type": 121.55,
+       "key": 128.25,
+       "all": 46.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 299.8
+   },
+   {
+    "id": "medtner_tales/op34n04",
+    "labels": 317,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 212,
+       "root+type": 192,
+       "key": 220,
+       "all": 129
+      },
+      "weighted": {
+       "root": 166.75,
+       "root+type": 154.5,
+       "key": 163.5,
+       "all": 100.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 238.0
+   },
+   {
+    "id": "medtner_tales/op35n01",
+    "labels": 270,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 151,
+       "root+type": 113,
+       "key": 223,
+       "all": 96
+      },
+      "weighted": {
+       "root": 107.5,
+       "root+type": 78.0,
+       "key": 150.0,
+       "all": 68.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 180.5
+   },
+   {
+    "id": "medtner_tales/op35n02",
+    "labels": 420,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 225,
+       "root+type": 173,
+       "key": 237,
+       "all": 101
+      },
+      "weighted": {
+       "root": 154.5,
+       "root+type": 117.25,
+       "key": 146.0,
+       "all": 63.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 282.25
+   },
+   {
+    "id": "medtner_tales/op35n03",
+    "labels": 316,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 210,
+       "root+type": 180,
+       "key": 282,
+       "all": 161
+      },
+      "weighted": {
+       "root": 202.91666666666663,
+       "root+type": 175.91666666666663,
+       "key": 261.41666666666663,
+       "all": 157.41666666666663
+      }
+     }
+    },
+    "errors": {},
+    "weight": 292.9166666666667
+   },
+   {
+    "id": "medtner_tales/op35n04",
+    "labels": 345,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 213,
+       "root+type": 158,
+       "key": 200,
+       "all": 92
+      },
+      "weighted": {
+       "root": 228.5,
+       "root+type": 174.0,
+       "key": 200.0,
+       "all": 94.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 364.0
+   },
+   {
+    "id": "medtner_tales/op42n01",
+    "labels": 477,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 319,
+       "root+type": 280,
+       "key": 372,
+       "all": 229
+      },
+      "weighted": {
+       "root": 338.5,
+       "root+type": 300.5,
+       "key": 376.5,
+       "all": 244.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 474.5
+   },
+   {
+    "id": "medtner_tales/op42n02",
+    "labels": 178,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 115,
+       "root+type": 92,
+       "key": 79,
+       "all": 38
+      },
+      "weighted": {
+       "root": 127.5,
+       "root+type": 107.5,
+       "key": 83.5,
+       "all": 45.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 193.0
+   },
+   {
+    "id": "medtner_tales/op42n03",
+    "labels": 502,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 332,
+       "root+type": 255,
+       "key": 361,
+       "all": 190
+      },
+      "weighted": {
+       "root": 333.75,
+       "root+type": 265.0,
+       "key": 334.75,
+       "all": 196.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 467.75
+   },
+   {
+    "id": "medtner_tales/op48n01",
+    "labels": 859,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 561,
+       "root+type": 501,
+       "key": 783,
+       "all": 456
+      },
+      "weighted": {
+       "root": 489.0,
+       "root+type": 431.0,
+       "key": 660.75,
+       "all": 390.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 729.75
+   },
+   {
+    "id": "medtner_tales/op48n02",
+    "labels": 280,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 210,
+       "root+type": 157,
+       "key": 239,
+       "all": 137
+      },
+      "weighted": {
+       "root": 239.0,
+       "root+type": 179.0,
+       "key": 269.5,
+       "all": 155.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 315.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/01. Stabat Mater dolorosa",
+    "labels": 172,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 136,
+       "root+type": 123,
+       "key": 172,
+       "all": 123
+      },
+      "weighted": {
+       "root": 137.0,
+       "root+type": 124.0,
+       "key": 170.0,
+       "all": 124.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 170.0
+   },
+   {
+    "id": "pergolesi_stabat_mater/02. Cujus animam gementem",
+    "labels": 228,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 202,
+       "root+type": 194,
+       "key": 219,
+       "all": 188
+      },
+      "weighted": {
+       "root": 161.5,
+       "root+type": 154.5,
+       "key": 173.0,
+       "all": 149.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 180.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/03. O quam tristis et afflicta",
+    "labels": 82,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 59,
+       "root+type": 57,
+       "key": 48,
+       "all": 34
+      },
+      "weighted": {
+       "root": 60.0,
+       "root+type": 58.5,
+       "key": 50.0,
+       "all": 37.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 82.0
+   },
+   {
+    "id": "pergolesi_stabat_mater/04. Quae moerebat et dolebat",
+    "labels": 214,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 186,
+       "root+type": 155,
+       "key": 142,
+       "all": 104
+      },
+      "weighted": {
+       "root": 173.5,
+       "root+type": 143.5,
+       "key": 131.5,
+       "all": 94.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 201.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/05. Quis est homo qui non fleret",
+    "labels": 120,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 98,
+       "root+type": 91,
+       "key": 120,
+       "all": 91
+      },
+      "weighted": {
+       "root": 113.0,
+       "root+type": 106.5,
+       "key": 132.5,
+       "all": 106.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 132.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/06. Vidit suum dulcem natum",
+    "labels": 151,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 114,
+       "root+type": 104,
+       "key": 143,
+       "all": 100
+      },
+      "weighted": {
+       "root": 116.5,
+       "root+type": 107.5,
+       "key": 142.0,
+       "all": 102.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 149.5
+   },
+   {
+    "id": "pergolesi_stabat_mater/07. Eja, Mater fons amois",
+    "labels": 208,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 132,
+       "root+type": 129,
+       "key": 192,
+       "all": 117
+      },
+      "weighted": {
+       "root": 99.25,
+       "root+type": 97.25,
+       "key": 137.25,
+       "all": 87.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 149.75
+   },
+   {
+    "id": "rachmaninoff_piano/op42_01a",
+    "labels": 28,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 23,
+       "root+type": 21,
+       "key": 28,
+       "all": 21
+      },
+      "weighted": {
+       "root": 27.0,
+       "root+type": 25.0,
+       "key": 33.0,
+       "all": 25.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 33.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_01b",
+    "labels": 35,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 27,
+       "root+type": 26,
+       "key": 35,
+       "all": 26
+      },
+      "weighted": {
+       "root": 28.0,
+       "root+type": 27.0,
+       "key": 36.5,
+       "all": 27.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 36.5
+   },
+   {
+    "id": "rachmaninoff_piano/op42_02",
+    "labels": 24,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 20,
+       "root+type": 14,
+       "key": 24,
+       "all": 14
+      },
+      "weighted": {
+       "root": 33.25,
+       "root+type": 23.75,
+       "key": 37.25,
+       "all": 23.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 37.25
+   },
+   {
+    "id": "rachmaninoff_piano/op42_03",
+    "labels": 52,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 28,
+       "root+type": 24,
+       "key": 52,
+       "all": 24
+      },
+      "weighted": {
+       "root": 25.0,
+       "root+type": 21.0,
+       "key": 40.0,
+       "all": 21.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 40.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_04",
+    "labels": 22,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 21,
+       "root+type": 19,
+       "key": 22,
+       "all": 19
+      },
+      "weighted": {
+       "root": 26.0,
+       "root+type": 24.0,
+       "key": 27.0,
+       "all": 24.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 27.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_05",
+    "labels": 17,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 13,
+       "root+type": 11,
+       "key": 10,
+       "all": 8
+      },
+      "weighted": {
+       "root": 14.0,
+       "root+type": 12.0,
+       "key": 11.0,
+       "all": 9.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 18.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_06",
+    "labels": 82,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 63,
+       "root+type": 53,
+       "key": 82,
+       "all": 53
+      },
+      "weighted": {
+       "root": 41.666666666666664,
+       "root+type": 38.333333333333336,
+       "key": 50.33333333333334,
+       "all": 38.333333333333336
+      }
+     }
+    },
+    "errors": {},
+    "weight": 50.33333333333333
+   },
+   {
+    "id": "rachmaninoff_piano/op42_07",
+    "labels": 50,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 21,
+       "root+type": 17,
+       "key": 50,
+       "all": 17
+      },
+      "weighted": {
+       "root": 20.0,
+       "root+type": 16.0,
+       "key": 46.5,
+       "all": 16.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 46.5
+   },
+   {
+    "id": "rachmaninoff_piano/op42_08",
+    "labels": 45,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 23,
+       "root+type": 16,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 23.0,
+       "root+type": 16.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 45.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_09",
+    "labels": 51,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 38,
+       "root+type": 26,
+       "key": 51,
+       "all": 26
+      },
+      "weighted": {
+       "root": 43.0,
+       "root+type": 30.0,
+       "key": 56.0,
+       "all": 30.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 56.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_10",
+    "labels": 44,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 27,
+       "root+type": 20,
+       "key": 44,
+       "all": 20
+      },
+      "weighted": {
+       "root": 30.5,
+       "root+type": 24.5,
+       "key": 46.0,
+       "all": 24.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 46.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_11",
+    "labels": 54,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 45,
+       "root+type": 43,
+       "key": 54,
+       "all": 43
+      },
+      "weighted": {
+       "root": 32.0,
+       "root+type": 30.0,
+       "key": 40.0,
+       "all": 30.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 40.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_12",
+    "labels": 68,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 42,
+       "root+type": 24,
+       "key": 50,
+       "all": 18
+      },
+      "weighted": {
+       "root": 37.5,
+       "root+type": 21.0,
+       "key": 46.5,
+       "all": 16.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 63.5
+   },
+   {
+    "id": "rachmaninoff_piano/op42_13a",
+    "labels": 55,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 28,
+       "root+type": 24,
+       "key": 55,
+       "all": 24
+      },
+      "weighted": {
+       "root": 29.25,
+       "root+type": 25.75,
+       "key": 60.0,
+       "all": 25.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 60.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_13b",
+    "labels": 41,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 20,
+       "root+type": 11,
+       "key": 0,
+       "all": 0
+      },
+      "weighted": {
+       "root": 50.0,
+       "root+type": 13.0,
+       "key": 0.0,
+       "all": 0.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 84.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_14",
+    "labels": 33,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 30,
+       "root+type": 28,
+       "key": 33,
+       "all": 28
+      },
+      "weighted": {
+       "root": 40.0,
+       "root+type": 38.0,
+       "key": 43.0,
+       "all": 38.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 43.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_15",
+    "labels": 65,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 35,
+       "root+type": 16,
+       "key": 65,
+       "all": 16
+      },
+      "weighted": {
+       "root": 46.5,
+       "root+type": 23.5,
+       "key": 85.0,
+       "all": 23.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 85.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_16",
+    "labels": 51,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 33,
+       "root+type": 29,
+       "key": 51,
+       "all": 29
+      },
+      "weighted": {
+       "root": 41.5,
+       "root+type": 37.0,
+       "key": 57.5,
+       "all": 37.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 57.5
+   },
+   {
+    "id": "rachmaninoff_piano/op42_17",
+    "labels": 34,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 22,
+       "root+type": 15,
+       "key": 28,
+       "all": 12
+      },
+      "weighted": {
+       "root": 30.0,
+       "root+type": 21.0,
+       "key": 36.0,
+       "all": 17.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 43.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_18",
+    "labels": 49,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 34,
+       "root+type": 31,
+       "key": 49,
+       "all": 31
+      },
+      "weighted": {
+       "root": 46.75,
+       "root+type": 43.75,
+       "key": 57.0,
+       "all": 43.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 57.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_19",
+    "labels": 99,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 60,
+       "root+type": 45,
+       "key": 18,
+       "all": 11
+      },
+      "weighted": {
+       "root": 47.0,
+       "root+type": 38.0,
+       "key": 15.0,
+       "all": 10.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 77.0
+   },
+   {
+    "id": "rachmaninoff_piano/op42_20",
+    "labels": 94,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 75,
+       "root+type": 61,
+       "key": 94,
+       "all": 61
+      },
+      "weighted": {
+       "root": 85.0,
+       "root+type": 69.5,
+       "key": 102.75,
+       "all": 69.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 102.75
+   },
+   {
+    "id": "wf_bach_sonatas/F001_n08a",
+    "labels": 202,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 138,
+       "root+type": 125,
+       "key": 122,
+       "all": 69
+      },
+      "weighted": {
+       "root": 149.25,
+       "root+type": 132.75,
+       "key": 136.5,
+       "all": 77.5
+      }
+     }
+    },
+    "errors": {},
+    "weight": 210.75
+   },
+   {
+    "id": "wf_bach_sonatas/F001_n08b",
+    "labels": 77,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 48,
+       "root+type": 40,
+       "key": 58,
+       "all": 34
+      },
+      "weighted": {
+       "root": 57.0,
+       "root+type": 47.0,
+       "key": 69.0,
+       "all": 40.0
+      }
+     }
+    },
+    "errors": {},
+    "weight": 91.0
+   },
+   {
+    "id": "wf_bach_sonatas/F001_n08c",
+    "labels": 215,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 160,
+       "root+type": 142,
+       "key": 213,
+       "all": 140
+      },
+      "weighted": {
+       "root": 132.08333333333331,
+       "root+type": 116.58333333333334,
+       "key": 174.41666666666669,
+       "all": 114.58333333333334
+      }
+     }
+    },
+    "errors": {},
+    "weight": 176.41666666666666
+   },
+   {
+    "id": "wf_bach_sonatas/F002_n07a",
+    "labels": 140,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 112,
+       "root+type": 91,
+       "key": 130,
+       "all": 87
+      },
+      "weighted": {
+       "root": 138.75,
+       "root+type": 115.75,
+       "key": 160.75,
+       "all": 109.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 176.75
+   },
+   {
+    "id": "wf_bach_sonatas/F002_n07b",
+    "labels": 117,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 80,
+       "root+type": 75,
+       "key": 105,
+       "all": 68
+      },
+      "weighted": {
+       "root": 76.25,
+       "root+type": 72.75,
+       "key": 96.125,
+       "all": 64.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 108.625
+   },
+   {
+    "id": "wf_bach_sonatas/F002_n07c",
+    "labels": 166,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 129,
+       "root+type": 119,
+       "key": 164,
+       "all": 117
+      },
+      "weighted": {
+       "root": 116.0,
+       "root+type": 106.75,
+       "key": 142.25,
+       "all": 104.75
+      }
+     }
+    },
+    "errors": {},
+    "weight": 144.25
+   },
+   {
+    "id": "wf_bach_sonatas/F003_n04a",
+    "labels": 309,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 183,
+       "root+type": 158,
+       "key": 197,
+       "all": 97
+      },
+      "weighted": {
+       "root": 120.875,
+       "root+type": 105.125,
+       "key": 123.54166666666666,
+       "all": 64.375
+      }
+     }
+    },
+    "errors": {},
+    "weight": 191.79166666666666
+   },
+   {
+    "id": "wf_bach_sonatas/F003_n04b",
+    "labels": 223,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 173,
+       "root+type": 144,
+       "key": 198,
+       "all": 132
+      },
+      "weighted": {
+       "root": 148.58333333333334,
+       "root+type": 123.95833333333333,
+       "key": 174.5,
+       "all": 115.45833333333333
+      }
+     }
+    },
+    "errors": {},
+    "weight": 195.0
+   },
+   {
+    "id": "wf_bach_sonatas/F003_n04c",
+    "labels": 284,
+    "systems": {
+     "acorde": {
+      "counts": {
+       "root": 216,
+       "root+type": 187,
+       "key": 251,
+       "all": 167
+      },
+      "weighted": {
+       "root": 249.8333333333333,
+       "root+type": 218.49999999999994,
+       "key": 283.3333333333332,
+       "all": 193.99999999999994
+      }
+     }
+    },
+    "errors": {},
+    "weight": 324.0833333333333
+   }
+  ]
+ }
+}

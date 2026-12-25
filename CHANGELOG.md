@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- `analyze_harmony` (default model) names chords by three more conventions of harmonic
+  analysis: a seventh chord needs its seventh to sound, a second-inversion triad before the
+  chord on its bass is read as that dominant's six-four, and a dominant seventh whose root
+  sounds neither there nor next to it is the diminished chord on its third. On a holdout of
+  145 pieces (protocol v4) root and quality rise from 59.3% to 63.7% of labels and roots from
+  70.6% to 72.4% (short of the 2-point gate set beforehand). Baroque pieces gain most; Liszt,
+  Mahler, Medtner and Rachmaninoff lose about one point on root and quality.
+
 - Byte-identical output, less time: SVG-to-PDF export is about 17% faster (harumi 1.34.0,
   and outlined text formats each shared point once), SF2 WAV rendering and engraving the
   longest print pages are somewhat faster.
