@@ -2077,3 +2077,15 @@ fn mscx_volta_without_a_hook_stays_open_ended() {
     let again = parse_mscx(&serialize_mscx(&score).unwrap()).unwrap();
     assert!(again.parts[0].staves[0].measures[0].volta_discontinue);
 }
+
+#[test]
+fn mscx_multi_measure_rest_is_not_an_extra_bar() {
+    let rest = "<Rest><durationType>measure</durationType></Rest>";
+    let measures = format!(
+        "<Measure number=\"1\">{rest}</Measure><Measure number=\"1\" len=\"8/4\"><multiMeasureRest>2</multiMeasureRest>{rest}</Measure><Measure number=\"2\">{rest}</Measure>"
+    );
+    let score = parse_mscx(&simple_mscx(&measures)).unwrap();
+    let bars = &score.parts[0].staves[0].measures;
+    assert_eq!(bars.len(), 2);
+    assert_eq!(bars[1].number, 2);
+}

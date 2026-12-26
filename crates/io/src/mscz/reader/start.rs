@@ -132,6 +132,9 @@ impl MscxReader {
             "Measure" if self.measure.current_staff_id.is_some() && !self.measure.in_measure => {
                 self.start_measure(e)?;
             }
+            "multiMeasureRest" if self.measure.in_measure => {
+                self.measure.is_multi_measure_rest = true;
+            }
             "KeySig" if self.measure.in_measure => {
                 self.signature.in_keysig = true;
                 self.signature.keysig_accidental = 0;

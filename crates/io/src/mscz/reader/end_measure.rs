@@ -142,6 +142,16 @@ impl MscxReader {
     /// `"Measure" if self.measure.in_measure`
     pub(super) fn end_measure(&mut self) -> Result<(), Error> {
         let sid = self.measure.current_staff_id.unwrap_or(1);
+        if self.measure.is_multi_measure_rest {
+            self.measure.backward_events.clear();
+            self.measure.cur_measure_num = self
+                .staff_measures
+                .get(&sid)
+                .and_then(|measures| measures.last())
+                .map_or(0, |measure| measure.number);
+            self.measure.in_measure = false;
+            return Ok(());
+        }
         place_mscx_backward_events(
             &mut self.measure.cur_voices,
             std::mem::take(&mut self.measure.backward_events),

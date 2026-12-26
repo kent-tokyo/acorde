@@ -46,6 +46,7 @@ impl MscxReader {
             .unwrap_or(sequential_number);
         self.measure.cur_measure_len =
             attr_str(e, "len").and_then(|value| parse_mscx_measure_len(&value));
+        self.measure.is_multi_measure_rest = false;
         self.measure.cur_key = None;
         self.measure.cur_time = None;
         self.measure.cur_time_symbol = None;

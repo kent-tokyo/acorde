@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- MuseScore files with multi-measure rests no longer gain an extra long bar (which made a MusicXML
+  export that could not be read back), and Guitar Pro 6 notes written as a tone and octave
+  (instruments without strings) are no longer dropped.
 - A rest without a written type that fills the bar reads as a full-measure rest, and an untyped
   right-aligned first-page credit is read as the composer.
 
