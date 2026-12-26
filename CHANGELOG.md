@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- A MusicXML round trip keeps a hairpin that starts between two notes (the new
+  `NotationSpanner::start_offset`), and no longer moves the stop of a hairpin over a
+  full-measure rest into an earlier beat. A gap of one and a half note values is filled with
+  a hidden dotted rest instead of a hidden tuplet, so it adds no tuplet mark.
+- Accordion accompaniment presets play a diminished seventh chord (the diminished button in
+  standard bass); they rejected it as a chord that could not be realized.
+
 ### Changed
 
 - Measured print is about 5% faster: coordinates are formatted without a heap allocation, flags and noteheads build fewer temporary strings, and page edits after layout are applied in one pass. Output is unchanged.

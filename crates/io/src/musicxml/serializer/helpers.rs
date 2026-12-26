@@ -366,9 +366,12 @@ pub(super) fn serialize_typed_direction_spanners(
                     "          <wedge type=\"{wedge_type}\" number=\"{number}\"/>\n"
                 ));
                 xml.push_str("        </direction-type>\n");
-                if endpoint == "stop"
-                    && let Some(offset) = spanner.end_offset
-                {
+                let offset = if endpoint == "stop" {
+                    spanner.end_offset
+                } else {
+                    spanner.start_offset
+                };
+                if let Some(offset) = offset {
                     xml.push_str(&format!("        <offset>{offset}</offset>\n"));
                 }
                 xml.push_str(&format!("        <staff>{}</staff>\n", address.staff + 1));

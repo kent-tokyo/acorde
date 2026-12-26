@@ -351,6 +351,7 @@ fn extract_and_merge_remap_typed_spanner_part_addresses() {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_offset: None,
         start_type: None,
         end_type: None,
     });
@@ -378,6 +379,7 @@ fn extract_and_merge_remap_typed_spanner_part_addresses() {
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_offset: None,
         start_type: None,
         end_type: None,
     });

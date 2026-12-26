@@ -365,7 +365,7 @@ impl MusicXmlReader<'_> {
                 // stop: begin it on the first note written after it on another
                 // staff of the part.
                 if let Some((kind, above)) = self.spans.staff_hairpin_starts.remove(&key) {
-                    self.spans.staff_hairpin_start_positions.remove(&key);
+                    let written = self.spans.staff_hairpin_start_positions.remove(&key);
                     if let (Some(pi), Some(start)) = (
                         self.part_index,
                         self.spans.staff_hairpin_fallbacks.remove(&key),
@@ -391,6 +391,7 @@ impl MusicXmlReader<'_> {
                         }
                         self.spans.hairpin_records.push(HairpinRecord {
                             stop: Some(position),
+                            written,
                             start,
                             end: latest,
                             kind,

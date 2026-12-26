@@ -1299,3 +1299,16 @@ fn drone_requests_it_cannot_honor_are_refused_with_a_code() {
         .is_some()
     );
 }
+
+#[test]
+fn diminished_seventh_chords_can_be_realized() {
+    let symbol: ChordSymbol = serde_json::from_value(serde_json::json!({
+        "root": "C", "kind": "diminished-seventh", "bass": null, "degrees": [],
+    }))
+    .unwrap();
+    assert!(preset_chord_supported(
+        &symbol,
+        AccordionBassMode::StandardBass
+    ));
+    assert!(preset_chord_supported(&symbol, AccordionBassMode::FreeBass));
+}
