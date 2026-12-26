@@ -112,6 +112,23 @@ pub fn serialize_kern_report(score_json: &str) -> Result<String, JsValue> {
     serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
 }
 
+/// Parse an MNX document (experimental) and return the score as a JSON string.
+#[cfg(feature = "mnx")]
+#[wasm_bindgen]
+pub fn parse_mnx(text: &str) -> Result<String, JsValue> {
+    let score = acorde_io::parse_mnx(text).map_err(js_err)?;
+    score_to_json(&score)
+}
+
+/// Serialize a score to MNX (experimental) and return an ExportReport JSON string.
+#[cfg(feature = "mnx")]
+#[wasm_bindgen]
+pub fn serialize_mnx_report(score_json: &str) -> Result<String, JsValue> {
+    let score = score_from_json(score_json)?;
+    let report = acorde_io::serialize_mnx_with_report(&score).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
 // ── MEI ──────────────────────────────────────────────────────────────────────
 
 /// Parse the documented MEI subset and return the score as a JSON string.

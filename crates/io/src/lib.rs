@@ -7,7 +7,7 @@ pub mod abc;
 #[cfg(any(feature = "mei", feature = "gp", feature = "mscz"))]
 mod chord_label;
 mod error;
-#[cfg(any(feature = "lilypond", feature = "humdrum"))]
+#[cfg(any(feature = "lilypond", feature = "humdrum", feature = "mnx"))]
 mod fraction;
 #[cfg(any(feature = "musicxml", feature = "mscz"))]
 mod gap;
@@ -21,6 +21,8 @@ pub mod lilypond;
 pub mod mei;
 #[cfg(feature = "midi")]
 pub mod midi;
+#[cfg(feature = "mnx")]
+pub mod mnx;
 #[cfg(feature = "mscz")]
 pub mod mscz;
 #[cfg(feature = "musicxml")]
@@ -244,6 +246,22 @@ pub fn serialize_mxl_with_report(
         format: "mxl".to_string(),
         output: serialize_mxl(score)?,
         diagnostics: report.diagnostics,
+    })
+}
+
+#[cfg(feature = "mnx")]
+pub use mnx::{parse_mnx, parse_mnx_with_report, serialize_mnx};
+
+#[cfg(feature = "mnx")]
+pub fn serialize_mnx_with_report(
+    score: &acorde_core::Score,
+) -> Result<ExportReport<String>, Error> {
+    let (output, diagnostics) = mnx::write_score(score)?;
+    Ok(ExportReport {
+        schema_version: REPORT_SCHEMA_VERSION,
+        format: "mnx".to_string(),
+        output,
+        diagnostics,
     })
 }
 

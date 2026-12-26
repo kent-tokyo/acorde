@@ -4,6 +4,10 @@
 
 ### Added
 
+- MNX (`.mnx`) import and export behind the new `mnx` feature. MNX is the JSON format the W3C
+  Music Notation Community Group is drafting as a successor to MusicXML, so support is
+  experimental and may change with the draft. `acorde convert`, Python (`from_mnx`, `to_mnx`)
+  and `acorde-wasm` (opt-in `mnx` feature) read and write it.
 - Export to LilyPond (`.ly`, the new `lilypond` feature, `serialize_lilypond`), Humdrum
   `**kern` (`serialize_kern`, the `humdrum` feature) and compressed MusicXML (`.mxl`,
   `serialize_mxl`). `acorde convert` writes all three by file extension, Python has

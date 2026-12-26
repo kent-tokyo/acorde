@@ -13,6 +13,7 @@ or bytes; this crate never opens files. The CLI owns paths and file handles.
 | `gp` | no | Guitar Pro 3–8 import only |
 | `humdrum` | no | Humdrum `**kern` import (`parse_kern`) and export (`serialize_kern`), bounded subset |
 | `lilypond` | no | LilyPond `.ly` export only (`serialize_lilypond`), bounded subset |
+| `mnx` | no | MNX import and export (`parse_mnx`, `serialize_mnx`). Experimental: the W3C draft may change |
 | `pae` | no | Plaine & Easie incipit import only (`parse_pae`), bounded subset |
 
 The default calls are `parse_musicxml`, `parse_mxl`, `serialize_musicxml`, `parse_midi`,

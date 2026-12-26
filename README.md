@@ -82,7 +82,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 MusicXML/MXL is the broadest supported interchange path. MIDI, ABC, MEI, MSCZ/MSCX, and Guitar
 Pro 3–8 (`.gp3`/`.gp4`/`.gp5`/`.gpx`/`.gp`, import only), Humdrum `**kern` (`.krn`),
-LilyPond (`.ly`, export only), and Plaine & Easie (`.pae`, import only) are documented subsets, not lossless-compatibility promises. Use typed `ImportReport`, `ExportReport`,
+LilyPond (`.ly`, export only), MNX (`.mnx`, experimental), and Plaine & Easie (`.pae`, import only) are documented subsets, not lossless-compatibility promises. Use typed `ImportReport`, `ExportReport`,
 or `compatibility-report` when a workflow must inspect omission, normalization, or semantic
 difference.
 

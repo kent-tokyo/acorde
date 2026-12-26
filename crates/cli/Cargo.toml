@@ -19,7 +19,7 @@ path = "src/main.rs"
 [dependencies]
 # The CLI binary has no Rust API, so it always ships the experimental arrangement commands.
 acorde-core = { path = "../core", version = "3.6.0", features = ["unstable-arrangement"] }
-acorde-io   = { path = "../io", version = "3.6.0", features = ["abc", "gp", "humdrum", "lilypond", "mei", "mscz", "pae"] }
+acorde-io   = { path = "../io", version = "3.6.0", features = ["abc", "gp", "humdrum", "lilypond", "mei", "mnx", "mscz", "pae"] }
 acorde-analysis = { path = "../analysis", version = "3.6.0" }
 acorde-layout = { path = "../layout", version = "3.6.0" }
 acorde-render-svg = { path = "../render-svg", version = "3.6.0" }

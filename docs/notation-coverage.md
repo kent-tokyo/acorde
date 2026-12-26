@@ -33,6 +33,12 @@ the note, and tablature, cue notes, figured bass and clefs inside a bar are repo
 Humdrum `**kern` export writes one spine per staff and no lyrics, dynamics or endings. Use the
 `*_with_report` functions to see what was left out.
 
+MNX (`mnx` feature, experimental) reads and writes `version: 1` documents of the W3C draft:
+parts, staves, four voices, tuplets, grace notes, ties, slurs, beams, clefs, keys, meters,
+barlines, repeats, endings, navigation, tempo, dynamics, hairpins, ottavas, lyrics, transposing
+parts and common markings. The draft has no title or composer, so those are lost. Layouts,
+percussion kits, chord symbols, tablature and text directions are not carried.
+
 ## What callers must do
 
 - Keep original source material when format-specific placement, vendor extensions, exact typography,

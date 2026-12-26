@@ -44,6 +44,7 @@ _TEXT_READERS = {
     ".mscx": Score.from_mscx,
     ".mei": Score.from_mei,
     ".krn": Score.from_kern,
+    ".mnx": Score.from_mnx,
     ".pae": Score.from_pae,
     ".json": Score.from_json,
 }
@@ -71,7 +72,7 @@ def load(path: PathLike) -> Score:
     """Read a score file, choosing the format from its extension.
 
     Supported: ``.musicxml``/``.xml``, ``.mxl``, ``.mid``/``.midi``, ``.abc``, ``.mscz``,
-    ``.mscx``, ``.mei``, ``.gp``/``.gpx``/``.gp3``/``.gp4``/``.gp5``, ``.krn``, ``.pae``,
+    ``.mscx``, ``.mei``, ``.gp``/``.gpx``/``.gp3``/``.gp4``/``.gp5``, ``.krn``, ``.pae``, ``.mnx``,
     ``.json`` (acorde's score model).
     """
     path = Path(path)
@@ -88,7 +89,7 @@ def save(score: Score, path: PathLike, **options: object) -> None:
 
     Supported: ``.svg`` (``options`` are passed to :meth:`Score.render_svg`),
     ``.musicxml``/``.xml``, ``.mid``/``.midi``, ``.abc``, ``.mscz``, ``.mscx``, ``.mei``,
-    ``.mxl``, ``.ly`` (LilyPond), ``.krn``, ``.json``.
+    ``.mxl``, ``.ly`` (LilyPond), ``.krn``, ``.mnx``, ``.json``.
     """
     path = Path(path)
     ext = path.suffix.lower()
@@ -103,6 +104,7 @@ def save(score: Score, path: PathLike, **options: object) -> None:
         ".mei": score.to_mei,
         ".ly": score.to_lilypond,
         ".krn": score.to_kern,
+        ".mnx": score.to_mnx,
         ".json": score.to_json,
     }
     binary_writers = {

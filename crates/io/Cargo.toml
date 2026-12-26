@@ -22,6 +22,8 @@ abc = ["dep:serde_json"]
 humdrum = []
 # LilyPond (.ly) export.
 lilypond = []
+# MNX (W3C draft) import and export; experimental.
+mnx = ["dep:serde_json"]
 # Plaine & Easie (RISM incipit) import (subset).
 pae = []
 mscz = ["dep:quick-xml", "dep:zip", "dep:flate2"]
