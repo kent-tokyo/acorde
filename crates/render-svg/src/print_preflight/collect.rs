@@ -955,6 +955,12 @@ pub(super) fn note_ink(
         let (x, y, rx, ry) = if mark.has_tag_name("ellipse") {
             let radius = num("rx")?.max(num("ry")?);
             (num("cx")?, num("cy")?, radius, radius)
+        } else if let Some(d) = mark.attribute("d") {
+            // Open noteheads are outlines.
+            let Some([l, t, r, b]) = crate::system_skyline::path_box(d) else {
+                continue;
+            };
+            ((l + r) / 2.0, (t + b) / 2.0, (r - l) / 2.0, (b - t) / 2.0)
         } else if mark.has_tag_name("line") {
             // A ledger line reaches past its notehead on both sides: text set
             // beside the note keeps clear of it too (a label ran into the ledger

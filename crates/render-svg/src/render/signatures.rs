@@ -164,21 +164,21 @@ pub(super) fn header_width_u(
     time_symbol: Option<TimeSymbol>,
 ) -> f32 {
     let clef_w = match clef.without_octave() {
-        Clef::Treble => 2.2,
-        Clef::Bass => 2.6,
-        Clef::Percussion => 1.6,
-        _ => 2.1,
+        Clef::Treble => 2.75,
+        Clef::Bass => 2.85,
+        Clef::Percussion => 1.8,
+        _ => 2.65,
     };
     let key_count = key_fifths.unsigned_abs().min(7) as f32;
     let key_w = if key_count > 0.0 {
-        key_count * key_signature_step_u(key_fifths.signum()) + HEADER_GAP_U
+        key_count * key_signature_step_u(key_fifths.signum()) + HEADER_GAP_U + KEY_TIME_GAP_U
     } else {
         0.0
     };
     let time_w = time_sig
         .map(|time| time_signature_width_u(time, time_symbol))
         .unwrap_or(0.0);
-    clef_w + key_w + time_w
+    CLEF_INSET_U + clef_w + key_w + time_w
 }
 
 pub(super) fn time_signature_width_u(time: &TimeSignature, symbol: Option<TimeSymbol>) -> f32 {
@@ -252,36 +252,36 @@ pub(super) fn write_clef(
             Ok(advance)
         }
         Clef::Soprano => {
-            body.push_str(&glyphs::clef_c(x, bottom_y, space, 0.0));
-            Ok(1.95 * space)
+            body.push_str(&smufl::clef_c(x, bottom_y, space, 0.0).unwrap_or_default());
+            Ok(2.5 * space)
         }
         Clef::MezzoSoprano => {
-            body.push_str(&glyphs::clef_c(x, bottom_y, space, 1.0));
-            Ok(1.95 * space)
+            body.push_str(&smufl::clef_c(x, bottom_y, space, 1.0).unwrap_or_default());
+            Ok(2.5 * space)
         }
         Clef::Baritone => {
-            body.push_str(&glyphs::clef_c(x, bottom_y, space, 4.0));
-            Ok(1.95 * space)
+            body.push_str(&smufl::clef_c(x, bottom_y, space, 4.0).unwrap_or_default());
+            Ok(2.5 * space)
         }
         Clef::Treble => {
-            body.push_str(&glyphs::clef_treble(x, bottom_y, space));
-            Ok(2.0 * space)
+            body.push_str(&smufl::clef_treble(x, bottom_y, space).unwrap_or_default());
+            Ok(2.55 * space)
         }
         Clef::Bass => {
-            body.push_str(&glyphs::clef_bass(x, bottom_y, space));
-            Ok(2.4 * space)
+            body.push_str(&smufl::clef_bass(x, bottom_y, space).unwrap_or_default());
+            Ok(2.65 * space)
         }
         Clef::Alto => {
-            body.push_str(&glyphs::clef_c(x, bottom_y, space, 2.0));
-            Ok(1.95 * space)
+            body.push_str(&smufl::clef_c(x, bottom_y, space, 2.0).unwrap_or_default());
+            Ok(2.5 * space)
         }
         Clef::Tenor => {
-            body.push_str(&glyphs::clef_c(x, bottom_y, space, 3.0));
-            Ok(1.95 * space)
+            body.push_str(&smufl::clef_c(x, bottom_y, space, 3.0).unwrap_or_default());
+            Ok(2.5 * space)
         }
         Clef::Percussion => {
-            body.push_str(&glyphs::clef_percussion(x, bottom_y, space));
-            Ok(1.2 * space)
+            body.push_str(&smufl::clef_percussion(x, bottom_y, space).unwrap_or_default());
+            Ok(1.4 * space)
         }
         _ => write_clef(body, &Clef::Treble, x, bottom_y, space),
     }
@@ -363,7 +363,7 @@ pub(super) fn write_key_signature(
 
 /// Horizontal advance of one key-signature accidental (u).
 pub(super) fn key_signature_step_u(alter: i8) -> f32 {
-    glyphs::accidental_width_u(alter) + 0.2
+    if alter > 0 { 1.0 } else { 0.85 }
 }
 
 /// Staff positions (0 = bottom line) of the seven key-signature sharps or flats, in order.
@@ -413,58 +413,12 @@ pub(super) fn write_time_signature(
         (Some(TimeSymbol::Common), 4, 4) | (Some(TimeSymbol::Cut), 2, 2)
     ) {
         let cut = symbol == Some(TimeSymbol::Cut);
-        if let Some(glyph) = smufl::time_symbol(cut, x, top_y + 2.0 * space, space) {
-            let _ = write!(
-                body,
-                r#"<g class="acorde-time-sig acorde-time-symbol" data-symbol="{}">{glyph}</g>"#,
-                if cut { "cut" } else { "common" }
-            );
-            return;
-        }
+        let glyph = smufl::time_symbol(cut, x, top_y + 2.0 * space, space).unwrap_or_default();
         let _ = write!(
             body,
-            r#"<g class="acorde-time-sig acorde-time-symbol" data-symbol="{}"><path d="M {} {} C {} {} {} {} {} {} C {} {} {} {} {} {} C {} {} {} {} {} {} C {} {} {} {} {} {}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round"/>"#,
-            if cut { "cut" } else { "common" },
-            f(x + 1.45 * space),
-            f(top_y + 0.95 * space),
-            f(x + 1.25 * space),
-            f(top_y + 0.65 * space),
-            f(x + 0.95 * space),
-            f(top_y + 0.5 * space),
-            f(x + 0.7 * space),
-            f(top_y + 0.6 * space),
-            f(x + 0.15 * space),
-            f(top_y + 0.85 * space),
-            f(x + 0.08 * space),
-            f(top_y + 1.35 * space),
-            f(x + 0.08 * space),
-            f(top_y + 2.0 * space),
-            f(x + 0.08 * space),
-            f(top_y + 2.65 * space),
-            f(x + 0.15 * space),
-            f(top_y + 3.15 * space),
-            f(x + 0.7 * space),
-            f(top_y + 3.4 * space),
-            f(x + 0.95 * space),
-            f(top_y + 3.5 * space),
-            f(x + 1.25 * space),
-            f(top_y + 3.35 * space),
-            f(x + 1.45 * space),
-            f(top_y + 3.05 * space),
-            f(0.24 * space),
+            r#"<g class="acorde-time-sig acorde-time-symbol" data-symbol="{}">{glyph}</g>"#,
+            if cut { "cut" } else { "common" }
         );
-        if cut {
-            let _ = write!(
-                body,
-                r#"<line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/>"#,
-                f(x + 0.82 * space),
-                f(top_y + 0.15 * space),
-                f(x + 0.82 * space),
-                f(top_y + 3.85 * space),
-                f(0.15 * space),
-            );
-        }
-        body.push_str("</g>");
         return;
     }
     // Numerator and denominator each fill half the staff, centred on the wider of the two.
@@ -507,10 +461,7 @@ pub(super) fn write_number(body: &mut String, n: u8, x: f32, top_y: f32, space: 
     };
     let mut dx = x;
     for d in digits {
-        body.push_str(
-            &smufl::time_digit(d, dx, top_y, space)
-                .unwrap_or_else(|| glyphs::digit(d, dx, top_y, space)),
-        );
+        body.push_str(&smufl::time_digit(d, dx, top_y, space).unwrap_or_default());
         dx += glyphs::DIGIT_WIDTH_U * space;
     }
 }

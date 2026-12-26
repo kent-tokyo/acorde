@@ -198,30 +198,36 @@ fn path_points(d: &str) -> Vec<(f32, f32, f32)> {
     points
 }
 
+fn from_points(points: &[(f32, f32, f32)]) -> Option<[f32; 4]> {
+    if points.is_empty() {
+        return None;
+    }
+    let mut b = [
+        f32::INFINITY,
+        f32::INFINITY,
+        f32::NEG_INFINITY,
+        f32::NEG_INFINITY,
+    ];
+    for &(x, y, r) in points {
+        b[0] = b[0].min(x - r);
+        b[1] = b[1].min(y - r);
+        b[2] = b[2].max(x + r);
+        b[3] = b[3].max(y + r);
+    }
+    Some(b)
+}
+
+/// Bounding box `(left, top, right, bottom)` of path data.
+pub(crate) fn path_box(d: &str) -> Option<[f32; 4]> {
+    from_points(&path_points(d))
+}
+
 /// Untransformed bounding box `(left, top, right, bottom)` of one drawing element.
 fn local_box(node: roxmltree::Node<'_, '_>) -> Option<[f32; 4]> {
     let f = |name: &str| {
         node.attribute(name)
             .and_then(|v| numbers(v).first().copied())
             .unwrap_or(0.0)
-    };
-    let from_points = |points: &[(f32, f32, f32)]| {
-        if points.is_empty() {
-            return None;
-        }
-        let mut b = [
-            f32::INFINITY,
-            f32::INFINITY,
-            f32::NEG_INFINITY,
-            f32::NEG_INFINITY,
-        ];
-        for &(x, y, r) in points {
-            b[0] = b[0].min(x - r);
-            b[1] = b[1].min(y - r);
-            b[2] = b[2].max(x + r);
-            b[3] = b[3].max(y + r);
-        }
-        Some(b)
     };
     let mut b = match node.tag_name().name() {
         "line" => {
@@ -250,7 +256,7 @@ fn local_box(node: roxmltree::Node<'_, '_>) -> Option<[f32; 4]> {
                 .collect();
             from_points(&points)?
         }
-        "path" => from_points(&path_points(node.attribute("d").unwrap_or("")))?,
+        "path" => path_box(node.attribute("d").unwrap_or(""))?,
         "text" => {
             // Outlined pages contain no text; keep a generous box if one remains.
             let size = f("font-size").max(1.0);

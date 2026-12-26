@@ -30,7 +30,7 @@ fn example_score() -> Score {
 
 fn options() -> SvgRenderOptions {
     SvgRenderOptions {
-        width: 400.0,
+        width: 430.0,
         interactive: true,
         ..Default::default()
     }

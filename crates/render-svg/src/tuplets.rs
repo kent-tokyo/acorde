@@ -155,17 +155,19 @@ pub(crate) fn plan_tuplet_with_display(
         _ => {}
     }
 
-    // digit() has a 2-space control-point box and a 0.34-space stroke.
+    // Room above and below the number, a little more than its ink.
     let digit_space = 0.65 * space;
     let shown = match show_number {
         acorde_core::TupletNumberDisplay::Written(number) => number,
         _ => actual_notes,
     };
     let mut half_width =
-        f32::from(shown.max(1).ilog10() as u8 + 1) * glyphs::DIGIT_WIDTH_U * digit_space / 2.0;
+        f32::from(shown.max(1).ilog10() as u8 + 1) * glyphs::TUPLET_DIGIT_WIDTH_U * space / 2.0;
     if show_number == acorde_core::TupletNumberDisplay::Both {
         half_width = half_width.max(
-            f32::from(normal_notes.max(1).ilog10() as u8 + 1) * glyphs::DIGIT_WIDTH_U * digit_space
+            f32::from(normal_notes.max(1).ilog10() as u8 + 1)
+                * glyphs::TUPLET_DIGIT_WIDTH_U
+                * space
                 / 2.0,
         ) + 0.9 * space;
     }

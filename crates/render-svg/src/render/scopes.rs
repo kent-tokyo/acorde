@@ -232,10 +232,14 @@ pub(super) const BOTTOM_MARGIN_U: f32 = 7.0;
 pub(super) const SYSTEM_GAP_U: f32 = 9.0; // extra gap between the last staff of a system and the next
 pub(super) const STAFF_HEIGHT_U: f32 = 4.0; // top line to bottom line
 pub(super) const HEADER_GAP_U: f32 = 0.4;
+/// Room between a key signature and the meter, beyond the usual gap.
+pub(super) const KEY_TIME_GAP_U: f32 = 0.2;
+/// Room between the start of the staff and its clef.
+pub(super) const CLEF_INSET_U: f32 = 0.25;
 pub(super) const MEASURE_PAD_U: f32 = 0.85; // padding at each end of a measure's content area (clears a notehead)
 /// How much farther right than its notehead an unbeamed up-stem flag reaches at a rest's
 /// height, beyond the white the column plan already keeps between neighbouring ink.
-pub(super) const FLAG_REACH_U: f32 = 0.3;
+pub(super) const FLAG_REACH_U: f32 = 0.75;
 pub(super) const VOICE_SEPARATION_U: f32 = 0.65; // minimum center-to-center separation for simultaneous voices
 // A second in a chord puts one head on the other side of the stem: one head width, less the
 // shared stem line.

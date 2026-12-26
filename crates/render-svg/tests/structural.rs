@@ -1404,7 +1404,7 @@ fn short_rests_custom_noteheads_and_small_notes_are_rendered() {
 
     let score = common::single_staff_score(acorde_core::Clef::Treble, 0, 4, 4, notes, vec![]);
     let svg = render_svg(&score, &opts()).unwrap();
-    assert!(svg.contains("acorde-rest-flag"));
+    assert!(svg.contains("acorde-rest-short"));
     assert!(svg.contains("acorde-notehead-diamond"));
     assert!(svg.contains("acorde-notehead-x"));
     assert!(svg.contains("acorde-notehead-triangle"));
@@ -1453,8 +1453,8 @@ fn piano_grand_staff_and_explicit_staff_groups_have_braces() {
         .split('"')
         .next()
         .unwrap();
-    for point in brace.replace(['M', 'C'], "").split_whitespace() {
-        let x = point.split_once(',').unwrap().0.parse::<f32>().unwrap();
+    for (x, _) in brace.split_whitespace().filter_map(|p| p.split_once(',')) {
+        let x = x.parse::<f32>().unwrap();
         assert!(
             x >= 0.0,
             "grand-staff brace clips the SVG left edge: {brace}"

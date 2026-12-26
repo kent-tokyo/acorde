@@ -4,6 +4,16 @@
 
 ### Changed
 
+- Scores look much closer to MuseScore. Clefs, accidentals, flags, rests, open noteheads, time
+  signatures, dynamics, tuplet numbers, fermatas, turns, mordents and braces are now drawn with
+  the outlines of Leland, MuseScore's music font, instead of simple strokes; staff lines,
+  barlines, ledger lines, ties, slurs and dots are heavier to match. Output stays plain SVG paths
+  and needs no font. The start of a system is about one staff space wider, and SVG files are about
+  30% larger. The outlines are under the SIL Open Font License 1.1, included with every package.
+- SVG markup: open noteheads are `<path>` elements that keep the `cx`, `cy`, `rx` and `ry`
+  attributes of the black ones, all flags of a note are one `acorde-flag` path, and a short rest
+  is one `acorde-rest-short` path (`acorde-rest-flag` is gone).
+
 - Measured print is about 5% faster: coordinates are formatted without a heap allocation, flags and noteheads build fewer temporary strings, and page edits after layout are applied in one pass. Output is unchanged.
 
 ## 3.6.0 - 2026-12-26
