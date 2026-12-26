@@ -31,3 +31,5 @@ acorde's JSON score model.
 
 Full guide: [docs/python.md](https://github.com/kent-tokyo/acorde/blob/main/docs/python.md).
 Licensed under MIT OR Apache-2.0.
+The built-in music symbols are outlines of the Leland font (© MuseScore BVBA, SIL Open Font
+License 1.1, see `LICENSE-LELAND-OFL`); scores you render are not affected by it.

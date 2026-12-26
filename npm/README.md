@@ -110,3 +110,5 @@ For lower-level control, the `ScoreSynth` class renders the same audio block by 
 - TypeScript declarations are included.
 
 Licensed under MIT or Apache-2.0, at your option.
+The built-in music symbols are outlines of the Leland font (© MuseScore BVBA, SIL Open Font
+License 1.1, see `LICENSE-LELAND-OFL`); scores you render are not affected by it.

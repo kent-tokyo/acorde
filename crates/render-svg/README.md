@@ -56,12 +56,22 @@ let preview = render_preview_svg(&Score::default(), &PreviewOptions::new(4).with
 # Ok::<(), acorde_render_svg::RenderError>(())
 ```
 
+## Built-in symbols
+
+Clefs, accidentals, flags, rests, open noteheads, time signatures, dynamics, tuplet numbers,
+fermatas, turns, mordents and braces are outlines of [Leland](https://github.com/MuseScoreFonts/Leland),
+MuseScore's music font, written as plain `<path>` elements: no font file is loaded and none has to
+be installed. The outlines ([`src/outlines.rs`](src/outlines.rs)) are © MuseScore BVBA under the
+SIL Open Font License 1.1 ([license](fonts/leland-outlines/LICENSE.txt)), which asks that its
+notice travel with software that contains them. Scores you render are not affected by it.
+`scripts/generate_glyph_outlines.py` regenerates the file.
+
 ## SMuFL music fonts (opt-in)
 
 `SvgRenderConfig::new(options).with_smufl_font("Bravura")` draws music symbols as SMuFL code
 points in `<text font-family="Bravura" font-size="…">` elements instead of vector paths. This API
 requires the host to load the family (for example with CSS `@font-face`). Without the setting the
-output is byte-identical to the vector renderer.
+built-in outlines are used.
 
 - Mapped: G/F/C/percussion clefs; black, half, whole and breve noteheads plus X, plus, diamond,
   triangle and slash heads; whole to 128th and breve rests; flats, naturals, sharps, double sharps

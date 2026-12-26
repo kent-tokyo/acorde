@@ -919,6 +919,11 @@ pub(crate) fn measured_print_widths(
             };
             inline = inline.max(key_width + meter_width);
         }
+        header += header_repeat_gap_u(
+            staff_refs
+                .iter()
+                .filter_map(|&(p, s)| score.parts[p].staves[s].measures.get(measure)),
+        );
         let spacing =
             measured_measure_spacing_with_room_u(score, measure, &mandatory, &courtesy, inline);
         widths.push(acorde_layout::MeasuredSpacing {

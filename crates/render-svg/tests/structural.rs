@@ -1404,7 +1404,7 @@ fn short_rests_custom_noteheads_and_small_notes_are_rendered() {
 
     let score = common::single_staff_score(acorde_core::Clef::Treble, 0, 4, 4, notes, vec![]);
     let svg = render_svg(&score, &opts()).unwrap();
-    assert!(svg.contains("acorde-rest-flag"));
+    assert!(svg.contains("acorde-rest-short"));
     assert!(svg.contains("acorde-notehead-diamond"));
     assert!(svg.contains("acorde-notehead-x"));
     assert!(svg.contains("acorde-notehead-triangle"));
@@ -1453,8 +1453,8 @@ fn piano_grand_staff_and_explicit_staff_groups_have_braces() {
         .split('"')
         .next()
         .unwrap();
-    for point in brace.replace(['M', 'C'], "").split_whitespace() {
-        let x = point.split_once(',').unwrap().0.parse::<f32>().unwrap();
+    for (x, _) in brace.split_whitespace().filter_map(|p| p.split_once(',')) {
+        let x = x.parse::<f32>().unwrap();
         assert!(
             x >= 0.0,
             "grand-staff brace clips the SVG left edge: {brace}"
@@ -6955,6 +6955,31 @@ fn accordion_registration_and_bellows_marks_are_drawn() {
     assert!(svg.contains(r#"data-sign="accordion-registration""#));
     assert!(svg.contains(r#"data-sign="bellows-open""#));
     assert!(!svg.contains('\u{E8CC}'));
+}
+
+#[test]
+fn opening_time_signature_stays_clear_of_a_forward_repeat() {
+    let score = acorde_io::parse_abc("X:1\nT:t\nM:4/4\nL:1/4\nK:C\n|:CDEF|GABc:|\n").expect("abc");
+    let svg = render_svg(&score, &opts()).expect("render");
+    let space = opts().staff_size;
+    let digit = svg
+        .split(r#"<path class="acorde-digit" d=""#)
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .expect("time signature digit");
+    let digit_right = digit
+        .split_whitespace()
+        .filter_map(|token| token.split_once(',')?.0.parse::<f32>().ok())
+        .fold(f32::MIN, f32::max);
+    let repeat_x = svg
+        .split(r#"<line class="acorde-barline" x1=""#)
+        .skip(1)
+        .filter_map(|rest| rest.split('"').next()?.parse::<f32>().ok())
+        .fold(f32::MAX, f32::min);
+    assert!(
+        repeat_x - 0.225 * space - digit_right > 0.3 * space,
+        "digit ends at {digit_right}, repeat line is centred on {repeat_x}"
+    );
 }
 
 #[test]

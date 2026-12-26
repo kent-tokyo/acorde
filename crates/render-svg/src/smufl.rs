@@ -1,17 +1,22 @@
-//! Opt-in SMuFL glyphs: music symbols emitted as `<text>` code points in a host-supplied font
-//! (Bravura, Leipzig, Petaluma, …) instead of the built-in vector paths.
+//! Music symbols, addressed by SMuFL code point.
 //!
-//! Every SMuFL code point the renderer uses lives in this file. Each emitter returns `None` when
-//! no SMuFL font is selected or the symbol has no mapping, and the caller then draws the vector
-//! glyph unchanged — so default output stays byte-identical. Glyphs are placed at their SMuFL
-//! origin (baseline at the staff-line / pitch anchor; font size = 4 staff spaces, the SMuFL em).
-//! Horizontal advances still come from the vector metrics: layout never reflows for a font.
+//! Every SMuFL code point the renderer uses lives in this file. By default a symbol is a filled
+//! `<path>` from the built-in outlines ([`crate::outlines`]), so output needs no font. When the
+//! host selects a SMuFL font (Bravura, Leipzig, Petaluma, …) the same symbol is a `<text>` code
+//! point in that family. Glyphs are placed at their SMuFL origin (baseline at the staff-line /
+//! pitch anchor; font size = 4 staff spaces, the SMuFL em). Horizontal advances come from the
+//! built-in metrics either way: layout never reflows for a font.
+//!
+//! An emitter returns `None` when the symbol has no mapping (or no built-in outline while no font
+//! is selected); the caller then draws its simple vector shape.
 
 use std::cell::RefCell;
+use std::fmt::Write as _;
 
 use acorde_core::{Articulation, Duration, NoteHead};
 
-use crate::glyphs::{STEM_WIDTH_U, f};
+use crate::glyphs::{DIGIT_WIDTH_U, NOTEHEAD_OVAL_RX_U, NOTEHEAD_OVAL_RY_U, STEM_WIDTH_U, f};
+use crate::outlines::{Outline, UNITS, outline};
 
 thread_local! {
     /// The XML-escaped font family selected for the render in progress on this thread.
@@ -36,8 +41,9 @@ impl Drop for Scope {
     }
 }
 
-/// One `<text>` element holding `glyphs` with its SMuFL origin at `(x, y)`.
-/// `centered` anchors the glyph's advance on `x` instead of its left edge.
+/// `glyphs` with their SMuFL origin at `(x, y)`: one `<text>` element in the selected font, or
+/// one `<path>` of built-in outlines. `centered` anchors the advance on `x` instead of the left
+/// edge.
 fn glyph_run(
     class: &str,
     glyphs: &[char],
@@ -48,7 +54,9 @@ fn glyph_run(
 ) -> Option<String> {
     FAMILY.with(|cell| {
         let family = cell.borrow();
-        let family = family.as_deref()?;
+        let Some(family) = family.as_deref() else {
+            return outline_run(class, glyphs, x, y, em / 4.0, centered);
+        };
         let class = if class.is_empty() {
             String::new()
         } else {
@@ -72,6 +80,91 @@ fn glyph_run(
     })
 }
 
+/// Outlines with the advance to the next one, in outline units. A letter after a dynamic `f`
+/// tucks under its hook, as in the font's own `ff`, `fp` and `sfz`.
+fn spaced_outlines(glyphs: &[char]) -> Option<Vec<(&'static Outline, f32)>> {
+    glyphs
+        .iter()
+        .enumerate()
+        .map(|(index, &glyph)| {
+            let outline = outline(glyph)?;
+            let kern = if glyph == '\u{E522}' && index + 1 < glyphs.len() {
+                -0.45 * UNITS
+            } else {
+                0.0
+            };
+            Some((outline, f32::from(outline.advance) + kern))
+        })
+        .collect()
+}
+
+fn outline_run(
+    class: &str,
+    glyphs: &[char],
+    x: f32,
+    y: f32,
+    space: f32,
+    centered: bool,
+) -> Option<String> {
+    let outlines = spaced_outlines(glyphs)?;
+    let unit = space / UNITS;
+    let mut left = x;
+    if centered {
+        left -= outlines.iter().map(|(_, advance)| advance).sum::<f32>() * unit / 2.0;
+    }
+    let mut svg = String::from("<path");
+    if !class.is_empty() {
+        let _ = write!(svg, r#" class="{class}""#);
+    }
+    svg.push_str(r#" d=""#);
+    for (index, (glyph, advance)) in outlines.iter().enumerate() {
+        if index > 0 {
+            svg.push(' ');
+        }
+        write_outline(&mut svg, glyph, |px, py| (left + px * unit, y + py * unit));
+        left += advance * unit;
+    }
+    svg.push_str(r#"" fill="black"/>"#);
+    Some(svg)
+}
+
+/// Path data of an outline with absolute coordinates: print preflight and the PDF writer read
+/// the ink of a symbol from them.
+fn write_outline(d: &mut String, glyph: &Outline, place: impl Fn(f32, f32) -> (f32, f32)) {
+    let mut points = glyph.points.iter();
+    for (index, command) in glyph.commands.chars().enumerate() {
+        if index > 0 {
+            d.push(' ');
+        }
+        d.push(command);
+        let count = match command {
+            'C' => 3,
+            'Z' => 0,
+            _ => 1,
+        };
+        for &(px, py) in points.by_ref().take(count) {
+            let (px, py) = place(f32::from(px), f32::from(py));
+            let _ = write!(d, " {},{}", f(px), f(py));
+        }
+    }
+}
+
+/// Path data of a brace from `top` to `bottom` with its point `width` left of `right`. A brace
+/// is always the built-in outline: a font glyph cannot be stretched to the staves it joins.
+pub(crate) fn brace_path(right: f32, width: f32, top: f32, bottom: f32) -> String {
+    let mut d = String::new();
+    if let Some(glyph) = outline('\u{E000}') {
+        let ys = || glyph.points.iter().map(|p| f32::from(p.1));
+        let (ink_top, ink_bottom) = (ys().fold(0.0, f32::min), ys().fold(f32::MIN, f32::max));
+        let x_scale = width / f32::from(glyph.advance);
+        let y_scale = (bottom - top) / (ink_bottom - ink_top);
+        write_outline(&mut d, glyph, |px, py| {
+            (right - width + px * x_scale, top + (py - ink_top) * y_scale)
+        });
+    }
+    d
+}
+
 /// A glyph at the staff size: one SMuFL em is four staff spaces.
 fn glyph(class: &str, cp: char, x: f32, y: f32, space: f32, centered: bool) -> Option<String> {
     glyph_run(class, &[cp], x, y, 4.0 * space, centered)
@@ -79,28 +172,37 @@ fn glyph(class: &str, cp: char, x: f32, y: f32, space: f32, centered: bool) -> O
 
 // ── clefs: origin at the left edge, baseline on the clef's reference line ─────────────
 
+/// A clef, its outline wrapped in the group that print preflight reads clef ink from.
+fn clef(class: &str, cp: char, x: f32, y: f32, space: f32) -> Option<String> {
+    if FAMILY.with(|cell| cell.borrow().is_some()) {
+        return glyph(class, cp, x, y, space, false);
+    }
+    let path = glyph("", cp, x, y, space, false)?;
+    Some(format!(r#"<g class="{class}">{path}</g>"#))
+}
+
 /// `gClef`, baseline on the G line (one space above the bottom line).
 pub(crate) fn clef_treble(ox: f32, oy: f32, space: f32) -> Option<String> {
     let class = "acorde-clef acorde-clef-treble";
-    glyph(class, '\u{E050}', ox, oy - space, space, false)
+    clef(class, '\u{E050}', ox, oy - space, space)
 }
 
 /// `fClef`, baseline on the F line (the fourth line).
 pub(crate) fn clef_bass(ox: f32, oy: f32, space: f32) -> Option<String> {
     let class = "acorde-clef acorde-clef-bass";
-    glyph(class, '\u{E062}', ox, oy - 3.0 * space, space, false)
+    clef(class, '\u{E062}', ox, oy - 3.0 * space, space)
 }
 
 /// `cClef`, centred on its reference line.
 pub(crate) fn clef_c(ox: f32, oy: f32, space: f32, mid_position_u: f32) -> Option<String> {
     let y = oy - mid_position_u * space;
-    glyph("acorde-clef acorde-clef-c", '\u{E05C}', ox, y, space, false)
+    clef("acorde-clef acorde-clef-c", '\u{E05C}', ox, y, space)
 }
 
 /// `unpitchedPercussionClef1`, centred on the middle line.
 pub(crate) fn clef_percussion(ox: f32, oy: f32, space: f32) -> Option<String> {
     let class = "acorde-clef acorde-clef-percussion";
-    glyph(class, '\u{E069}', ox, oy - 2.0 * space, space, false)
+    clef(class, '\u{E069}', ox, oy - 2.0 * space, space)
 }
 
 // ── noteheads, flags ────────────────────────────────────────────────────────────────
@@ -140,10 +242,23 @@ pub(crate) fn notehead(
         NoteHead::Slash => ("acorde-notehead acorde-notehead-slash", '\u{E101}'), // noteheadSlashHorizontalEnds,
         _ => return None,
     };
-    glyph(class, cp, cx, cy, space, true)
+    let svg = glyph(class, cp, cx, cy, space, true)?;
+    // An open head is an outline, a black one an ellipse. Both name their oval alike, so a host
+    // finds the notes the same way whatever their duration.
+    Some(match svg.split_once(" d=") {
+        Some((head, d)) => format!(
+            r#"{head} cx="{}" cy="{}" rx="{}" ry="{}" d={d}"#,
+            f(cx),
+            f(cy),
+            f(NOTEHEAD_OVAL_RX_U * space),
+            f(NOTEHEAD_OVAL_RY_U * space)
+        ),
+        None => svg,
+    })
 }
 
 /// One combined `flagNth{Up,Down}` glyph for `count` flags, origin at the stem end's left edge.
+/// The built-in outlines hang every flag from the stem's end; fonts grow past it by design.
 pub(crate) fn flags(stem_x: f32, tip_y: f32, space: f32, up: bool, count: usize) -> Option<String> {
     let index = u32::try_from(count.checked_sub(1)?)
         .ok()
@@ -189,14 +304,14 @@ pub(crate) fn accidental(alter: i8, cx: f32, cy: f32, space: f32) -> Option<Stri
 
 // ── time signatures ─────────────────────────────────────────────────────────────────
 
-/// `timeSigN` in the vector digit's 1.2 × 2 space box (top-left `ox, oy`); SMuFL time-signature
-/// digits are centred on their baseline.
+/// `timeSigN` in a [`DIGIT_WIDTH_U`] × 2 space box (top-left `ox, oy`): the numerator fills the top
+/// half of the staff. SMuFL time-signature digits are centred on their baseline.
 pub(crate) fn time_digit(d: u8, ox: f32, oy: f32, space: f32) -> Option<String> {
     let cp = char::from_u32(0xE080 + u32::from(d.min(9)))?;
     glyph(
         "acorde-digit",
         cp,
-        ox + 0.6 * space,
+        ox + DIGIT_WIDTH_U / 2.0 * space,
         oy + space,
         space,
         true,
@@ -211,24 +326,66 @@ pub(crate) fn time_symbol(cut: bool, x: f32, middle_y: f32, space: f32) -> Optio
 
 // ── dynamics ────────────────────────────────────────────────────────────────────────
 
+fn dynamic_glyph(letter: char) -> Option<char> {
+    Some(match letter {
+        'p' => '\u{E520}',
+        'm' => '\u{E521}',
+        'f' => '\u{E522}',
+        'r' => '\u{E523}',
+        's' => '\u{E524}',
+        'z' => '\u{E525}',
+        'n' => '\u{E526}',
+        _ => return None,
+    })
+}
+
 /// Dynamic letters as one run of `dynamic*` glyphs centred on `cx`.
 pub(crate) fn dynamic_letters(text: &str, cx: f32, baseline: f32, space: f32) -> Option<String> {
     let glyphs = text
         .chars()
-        .map(|letter| match letter {
-            'p' => Some('\u{E520}'),
-            'm' => Some('\u{E521}'),
-            'f' => Some('\u{E522}'),
-            'r' => Some('\u{E523}'),
-            's' => Some('\u{E524}'),
-            'z' => Some('\u{E525}'),
-            'n' => Some('\u{E526}'),
-            _ => None,
-        })
+        .map(dynamic_glyph)
         .collect::<Option<Vec<_>>>()?;
     let class = "acorde-dynamic-letter";
     glyph_run(class, &glyphs, cx, baseline, 4.0 * space, true)
 }
+
+/// Ink box `(left, top, right, bottom)` of a dynamic drawn with the built-in outlines, in staff
+/// spaces around its centre and baseline (curve control points included).
+pub(crate) fn dynamic_ink(text: &str) -> Option<[f32; 4]> {
+    let letters: Vec<char> = text.chars().map(dynamic_glyph).collect::<Option<_>>()?;
+    let outlines = spaced_outlines(&letters)?;
+    let mut x = -outlines.iter().map(|(_, advance)| advance).sum::<f32>() / 2.0;
+    let mut ink = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+    for (glyph, advance) in &outlines {
+        for &(px, py) in glyph.points {
+            let (px, py) = (x + f32::from(px), f32::from(py));
+            ink = [
+                ink[0].min(px),
+                ink[1].min(py),
+                ink[2].max(px),
+                ink[3].max(py),
+            ];
+        }
+        x += advance;
+    }
+    (!outlines.is_empty()).then(|| ink.map(|v| v / UNITS))
+}
+
+// ── tuplet numbers ──────────────────────────────────────────────────────────────────
+
+/// A tuplet number centred on `(cx, cy)`, always in the built-in outlines.
+pub(crate) fn tuplet_number(n: u8, cx: f32, cy: f32, space: f32) -> Option<String> {
+    let digits: Vec<char> = n
+        .to_string()
+        .bytes()
+        .map(|digit| char::from_u32(0xE880 + u32::from(digit - b'0')))
+        .collect::<Option<_>>()?;
+    let baseline = cy + TUPLET_DIGIT_HEIGHT_U / 2.0 * space;
+    outline_run("acorde-digit", &digits, cx, baseline, space, true)
+}
+
+/// Height of the built-in tuplet digits.
+const TUPLET_DIGIT_HEIGHT_U: f32 = 1.23;
 
 // ── articulations and ornaments ─────────────────────────────────────────────────────
 
@@ -277,12 +434,18 @@ pub(crate) fn articulation(
         ), // ornamentShortTrill
         _ => return None,
     };
+    let class = format!("acorde-articulation {class}");
+    if FAMILY.with(|cell| cell.borrow().is_none()) {
+        let cp = if dir < 0.0 { above } else { below };
+        let ys = || outline(cp).into_iter().flat_map(|o| o.points).map(|p| p.1);
+        let middle = f32::from(ys().min()? + ys().max()?) / 2.0;
+        return glyph(&class, cp, x, y - middle / UNITS * space, space, true);
+    }
     // An "above" glyph sits on its baseline; a "below" glyph hangs from it.
     let (cp, baseline) = if dir < 0.0 || above == below {
         (above, y + centre * space)
     } else {
         (below, y - centre * space)
     };
-    let class = format!("acorde-articulation {class}");
     glyph(&class, cp, x, baseline, space, true)
 }

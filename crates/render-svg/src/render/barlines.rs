@@ -2,6 +2,9 @@ use super::*;
 
 // ── staff lines / barlines ───────────────────────────────────────────────────────
 
+/// Stroke width of a staff line, in staff spaces.
+const STAFF_LINE_WIDTH_U: f32 = 0.09;
+
 pub(super) fn write_staff_lines(
     body: &mut String,
     x1: f32,
@@ -20,7 +23,7 @@ pub(super) fn write_staff_lines(
             x1 = f(x1),
             x2 = f(x2),
             y = f(y),
-            sw = f(0.06 * space)
+            sw = f(STAFF_LINE_WIDTH_U * space)
         );
     }
     body.push_str("</g>");
@@ -135,14 +138,14 @@ pub(super) fn write_barline(
         Barline::Normal => body.push_str(&glyphs::barline(x, top_y, bottom_y, space, false)),
         Barline::Double => {
             body.push_str(&glyphs::barline(
-                x - 0.15 * space,
+                x - 0.22 * space,
                 top_y,
                 bottom_y,
                 space,
                 false,
             ));
             body.push_str(&glyphs::barline(
-                x + 0.1 * space,
+                x + 0.18 * space,
                 top_y,
                 bottom_y,
                 space,
@@ -151,19 +154,13 @@ pub(super) fn write_barline(
         }
         Barline::Final => {
             body.push_str(&glyphs::barline(
-                x - 0.2 * space,
+                x - 0.53 * space,
                 top_y,
                 bottom_y,
                 space,
                 false,
             ));
-            body.push_str(&glyphs::barline(
-                x + 0.05 * space,
-                top_y,
-                bottom_y,
-                space,
-                true,
-            ));
+            body.push_str(&glyphs::barline(x, top_y, bottom_y, space, true));
         }
         Barline::Dashed | Barline::Dotted => {
             let dash = if matches!(kind, Barline::Dashed) {
@@ -177,24 +174,24 @@ pub(super) fn write_barline(
                 x = f(x),
                 y1 = f(top_y),
                 y2 = f(bottom_y),
-                sw = f(0.09 * space)
+                sw = f(glyphs::THIN_BARLINE_U * space)
             );
         }
         Barline::RepeatStart => {
             body.push_str(&glyphs::barline(x, top_y, bottom_y, space, true));
             body.push_str(&glyphs::barline(
-                x + 0.4 * space,
+                x + 0.53 * space,
                 top_y,
                 bottom_y,
                 space,
                 false,
             ));
-            write_repeat_dots(body, x + 0.8 * space, repeat_dot_ranges, space);
+            write_repeat_dots(body, x + space, repeat_dot_ranges, space);
         }
         Barline::RepeatEnd => {
-            write_repeat_dots(body, x - 0.8 * space, repeat_dot_ranges, space);
+            write_repeat_dots(body, x - space, repeat_dot_ranges, space);
             body.push_str(&glyphs::barline(
-                x - 0.4 * space,
+                x - 0.53 * space,
                 top_y,
                 bottom_y,
                 space,
@@ -203,9 +200,9 @@ pub(super) fn write_barline(
             body.push_str(&glyphs::barline(x, top_y, bottom_y, space, true));
         }
         Barline::RepeatBoth => {
-            write_repeat_dots(body, x - 0.8 * space, repeat_dot_ranges, space);
+            write_repeat_dots(body, x - space, repeat_dot_ranges, space);
             body.push_str(&glyphs::barline(
-                x - 0.4 * space,
+                x - 0.53 * space,
                 top_y,
                 bottom_y,
                 space,
@@ -213,13 +210,13 @@ pub(super) fn write_barline(
             ));
             body.push_str(&glyphs::barline(x, top_y, bottom_y, space, true));
             body.push_str(&glyphs::barline(
-                x + 0.4 * space,
+                x + 0.53 * space,
                 top_y,
                 bottom_y,
                 space,
                 false,
             ));
-            write_repeat_dots(body, x + 0.8 * space, repeat_dot_ranges, space);
+            write_repeat_dots(body, x + space, repeat_dot_ranges, space);
         }
         _ => {}
     }
@@ -236,8 +233,8 @@ pub(super) fn write_repeat_dots(
         body.push_str(r#"<g class="acorde-repeat-dots">"#);
         // A repeat dot must remain distinct from the neighbouring thin line at
         // print size. Its diameter is larger than a duration augmentation dot.
-        body.push_str(&glyphs::augmentation_dot(x, mid - 0.5 * space, 1.5 * space));
-        body.push_str(&glyphs::augmentation_dot(x, mid + 0.5 * space, 1.5 * space));
+        body.push_str(&glyphs::augmentation_dot(x, mid - 0.5 * space, space));
+        body.push_str(&glyphs::augmentation_dot(x, mid + 0.5 * space, space));
         body.push_str("</g>");
     }
 }

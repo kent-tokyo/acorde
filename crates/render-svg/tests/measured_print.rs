@@ -5203,7 +5203,7 @@ fn tie_and_slur_resume_after_the_next_systems_clef() {
         .descendants()
         .rfind(|n| n.attribute("class") == Some("acorde-clef acorde-clef-treble"))
         .expect("the second system draws its clef");
-    let points = numbers(clef.attribute("d").unwrap());
+    let points = numbers(clef.children().find_map(|n| n.attribute("d")).unwrap());
     // Notation shares the staff's frame, so the drawn coordinates compare directly.
     let clef_right = points.iter().step_by(2).copied().fold(f32::MIN, f32::max);
     let ys: Vec<f32> = points.iter().skip(1).step_by(2).copied().collect();
@@ -6115,8 +6115,9 @@ fn an_incipit_bar_without_a_meter_prints_no_time_signature_and_a_soprano_clef_on
         .expect("C clef");
     let bar_bottom = clef
         .children()
-        .filter(|n| n.has_tag_name("line"))
-        .filter_map(|n| n.attribute("y2")?.parse::<f32>().ok())
+        .filter_map(|n| n.attribute("d"))
+        .flat_map(str::split_whitespace)
+        .filter_map(|point| point.split_once(',')?.1.parse::<f32>().ok())
         .fold(f32::NEG_INFINITY, f32::max);
     assert!(
         bar_bottom > bottom_line + 1.0,
@@ -9048,7 +9049,7 @@ fn an_unbeamed_flag_clears_the_rest_after_it() {
     let mut checked = 0;
     for n in doc
         .descendants()
-        .filter(|n| n.attribute("class") == Some("acorde-rest-flag"))
+        .filter(|n| n.attribute("class") == Some("acorde-rest-short"))
     {
         let (bar, note) = address(n).unwrap();
         let left = xs(n.attribute("d").unwrap())

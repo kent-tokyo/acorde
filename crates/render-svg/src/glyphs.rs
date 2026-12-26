@@ -1,15 +1,11 @@
-//! Original, hand-authored minimal vector glyphs — no vendored font, no system-font
-//! dependency. Everything here is plain SVG (`<path>`, `<ellipse>`, `<circle>`, `<line>`,
-//! `<rect>`) generated from parametric math (arcs sampled with `sin`/`cos`, straight
-//! segments), so native Rust and WASM/browser output are byte-identical.
+//! Vector glyphs: plain SVG elements that need no notation font. Clefs, accidentals, flags,
+//! rests, numerals and dynamics come from the outlines in [`crate::smufl`]; the simple shapes
+//! here (black noteheads, stems, beams, barlines, dots) are generated from parametric math, so
+//! native Rust and WASM/browser output are byte-identical.
 //!
-//! All shapes are authored in "u" units — multiples of one staff space — with a local
-//! origin, then placed via `ox`/`oy` (px) and scaled by `space` (px per staff space, i.e.
-//! `SvgRenderOptions::staff_size`). Coordinates are formatted to 2 decimal places
-//! everywhere (see [`f`]) to keep output stable across platforms despite using
-//! floating-point trig.
-
-use std::fmt::Write as _;
+//! Shapes are placed via `ox`/`oy` (px) and scaled by `space` (px per staff space, i.e.
+//! `SvgRenderOptions::staff_size`). Coordinates are formatted to 2 decimal places everywhere
+//! (see [`f`]) to keep output stable across platforms.
 
 use acorde_core::NoteHead;
 
@@ -77,196 +73,6 @@ pub(crate) fn f(v: f32) -> Num {
     Num { buf, start: at }
 }
 
-// ── clefs ─────────────────────────────────────────────────────────────────────
-
-/// Stroke a path given in u units (x right, y down from the staff's bottom line) at `(ox, oy)`.
-fn stroked(
-    class: &str,
-    d_units: &[(char, &[(f32, f32)])],
-    ox: f32,
-    oy: f32,
-    space: f32,
-    width_u: f32,
-) -> String {
-    let d = unit_path_d(d_units, ox, oy, space);
-    format!(
-        r#"<path class="{class}" d="{}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round"/>"#,
-        d,
-        f(width_u * space)
-    )
-}
-
-/// Treble (G) clef, after the engraved shape: a spiral round the G4 line (two spaces above
-/// the bottom line), a spine rising to a loop above the staff, and a tail ending in a ball
-/// below it. `ox,oy` = the staff's bottom-line origin (px); `space` = staff_size.
-pub(crate) fn clef_treble(ox: f32, oy: f32, space: f32) -> String {
-    if let Some(svg) = smufl::clef_treble(ox, oy, space) {
-        return svg;
-    }
-    let path = stroked(
-        "acorde-clef acorde-clef-treble",
-        &[
-            ('M', &[(1.05_f32, -1.55_f32)][..]),
-            (
-                'C',
-                &[
-                    (0.55, -1.6),
-                    (0.5, -2.4),
-                    (1.05, -2.45),
-                    (1.75, -2.5),
-                    (1.85, -1.05),
-                    (1.0, -0.95),
-                    (0.15, -0.9),
-                    (-0.1, -2.2),
-                    (0.55, -3.05),
-                    (1.0, -3.65),
-                    (1.5, -4.25),
-                    (1.38, -5.05),
-                    (1.3, -5.7),
-                    (0.8, -5.6),
-                    (0.72, -5.0),
-                    (0.58, -4.1),
-                    (0.85, -1.8),
-                    (1.1, 0.6),
-                    (1.15, 1.25),
-                    (0.75, 1.5),
-                    (0.5, 1.3),
-                ],
-            ),
-        ],
-        ox,
-        oy,
-        space,
-        0.19,
-    );
-    let ball = dot_at(0.62, 1.12, ox, oy, space).replace(
-        &format!(r#"r="{}""#, f(0.13 * space)),
-        &format!(r#"r="{}""#, f(0.27 * space)),
-    );
-    format!(r#"<g class="acorde-clef acorde-clef-treble">{path}{ball}</g>"#)
-}
-
-/// Bass (F) clef: a ball on the F3 line (the fourth line), a hook sweeping right and down,
-/// and two dots either side of the F line.
-pub(crate) fn clef_bass(ox: f32, oy: f32, space: f32) -> String {
-    if let Some(svg) = smufl::clef_bass(ox, oy, space) {
-        return svg;
-    }
-    let path = stroked(
-        "acorde-clef-bass-hook",
-        &[
-            ('M', &[(0.25_f32, -3.05_f32)][..]),
-            (
-                'C',
-                &[
-                    (0.3, -4.0),
-                    (1.75, -4.25),
-                    (1.8, -3.0),
-                    (1.85, -1.9),
-                    (1.05, -0.85),
-                    (0.1, -0.35),
-                ],
-            ),
-        ],
-        ox,
-        oy,
-        space,
-        0.24,
-    );
-    let ball = format!(
-        r#"<circle cx="{}" cy="{}" r="{}" fill="black"/>"#,
-        f(ox + 0.42 * space),
-        f(oy - 3.05 * space),
-        f(0.3 * space)
-    );
-    let dot1 = dot_at(2.2, -3.5, ox, oy, space);
-    let dot2 = dot_at(2.2, -2.5, ox, oy, space);
-    format!(r#"<g class="acorde-clef acorde-clef-bass">{ball}{path}{dot1}{dot2}</g>"#)
-}
-
-/// C clef (alto/tenor): a thick and a thin bar spanning the staff, and two curled brackets
-/// meeting at the reference line. `mid_position_u` is that line's height in staff spaces
-/// above the bottom line (2.0 alto, 3.0 tenor).
-pub(crate) fn clef_c(ox: f32, oy: f32, space: f32, mid_position_u: f32) -> String {
-    if let Some(svg) = smufl::clef_c(ox, oy, space, mid_position_u) {
-        return svg;
-    }
-    let m = -mid_position_u;
-    let upper = [
-        (0.62, m),
-        (1.0, m - 0.45),
-        (1.75, m - 0.55),
-        (1.75, m - 1.3),
-        (1.75, m - 2.05),
-        (1.05, m - 2.1),
-        (0.95, m - 1.6),
-    ];
-    let lower = [
-        (0.62, m),
-        (1.0, m + 0.45),
-        (1.75, m + 0.55),
-        (1.75, m + 1.3),
-        (1.75, m + 2.05),
-        (1.05, m + 2.1),
-        (0.95, m + 1.6),
-    ];
-    let brackets = stroked(
-        "acorde-clef-c-brackets",
-        &[
-            ('M', &upper[..1]),
-            ('C', &upper[1..]),
-            ('M', &lower[..1]),
-            ('C', &lower[1..]),
-        ],
-        ox,
-        oy,
-        space,
-        0.2,
-    );
-    // The bars span four spaces centred on the reference line, as the engraved
-    // glyph does: inside the staff for the alto clef, one space above it for the
-    // tenor clef and two spaces below it for the soprano clef.
-    let top_y = oy - (mid_position_u + 2.0) * space;
-    let bottom_y = oy - (mid_position_u - 2.0) * space;
-    format!(
-        r#"<g class="acorde-clef acorde-clef-c"><line x1="{x1}" y1="{ty}" x2="{x1}" y2="{by}" stroke="black" stroke-width="{w1}"/><line x1="{x2}" y1="{ty}" x2="{x2}" y2="{by}" stroke="black" stroke-width="{w2}"/>{brackets}</g>"#,
-        x1 = f(ox + 0.18 * space),
-        x2 = f(ox + 0.52 * space),
-        ty = f(top_y),
-        by = f(bottom_y),
-        w1 = f(0.34 * space),
-        w2 = f(0.11 * space),
-    )
-}
-
-/// Percussion clef: two deterministic vertical bars spanning the five-line staff.
-pub(crate) fn clef_percussion(ox: f32, oy: f32, space: f32) -> String {
-    if let Some(svg) = smufl::clef_percussion(ox, oy, space) {
-        return svg;
-    }
-    let top_y = oy - 4.0 * space;
-    let x1 = ox + 0.35 * space;
-    let x2 = ox + 0.85 * space;
-    let sw = f(0.18 * space);
-    format!(
-        r#"<g class="acorde-clef acorde-clef-percussion"><line x1="{x1}" y1="{top_y}" x2="{x1}" y2="{oy}" stroke="black" stroke-width="{sw}"/><line x1="{x2}" y1="{top_y}" x2="{x2}" y2="{oy}" stroke="black" stroke-width="{sw}"/></g>"#,
-        x1 = f(x1),
-        x2 = f(x2),
-        top_y = f(top_y),
-        oy = f(oy),
-        sw = sw,
-    )
-}
-
-fn dot_at(cx: f32, cy: f32, ox: f32, oy: f32, space: f32) -> String {
-    format!(
-        r#"<circle cx="{x}" cy="{y}" r="{r}" fill="black"/>"#,
-        x = f(ox + cx * space),
-        y = f(oy + cy * space),
-        r = f(0.13 * space)
-    )
-}
-
 // ── noteheads / stems / flags ───────────────────────────────────────────────────
 
 /// Notehead ellipse centered at `(cx, cy)` px. `filled` = quarter/eighth (solid); otherwise
@@ -295,8 +101,8 @@ pub(crate) fn notehead(cx: f32, cy: f32, space: f32, filled: bool) -> String {
 }
 
 /// Semi-axes of the (untilted) notehead oval, in staff spaces.
-const NOTEHEAD_OVAL_RX_U: f32 = 0.56;
-const NOTEHEAD_OVAL_RY_U: f32 = 0.4;
+pub(crate) const NOTEHEAD_OVAL_RX_U: f32 = 0.56;
+pub(crate) const NOTEHEAD_OVAL_RY_U: f32 = 0.4;
 
 /// Render the model-selected notehead without relying on a notation font.
 pub(crate) fn notehead_shape(
@@ -413,41 +219,12 @@ pub(crate) fn stem_to(cx: f32, cy: f32, tip_y: f32, space: f32, up: bool) -> Str
     )
 }
 
-/// Eighth-note flag at the stem tip: an S-shaped hook that leaves the stem on its right and
-/// sweeps back toward the notehead (down from an up-stem, up from a down-stem), after the
-/// engraved `flag8thUp`/`flag8thDown` shapes.
-pub(crate) fn flag(stem_x: f32, tip_y: f32, space: f32, up: bool) -> String {
-    let d = if up { 1.0 } else { -1.0 };
-    let p = |dx: f32, dy: f32| Point(f(stem_x + dx * space), f(tip_y + dy * d * space));
-    format!(
-        r#"<path class="acorde-flag" d="M {} C {} {} {} C {} {} {} Z" fill="black" stroke="none"/>"#,
-        p(0.0, 0.0),
-        p(0.05, 0.9),
-        p(1.05, 1.25),
-        p(0.8, 2.7),
-        p(0.9, 1.7),
-        p(0.35, 1.45),
-        p(0.0, 1.2),
-    )
-}
-
-/// An `x,y` pair of path data.
-struct Point(Num, Num);
-
-impl std::fmt::Display for Point {
-    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        out.write_str(&self.0)?;
-        out.write_str(",")?;
-        out.write_str(&self.1)
-    }
-}
-
 // ── ledger lines / barlines ─────────────────────────────────────────────────────
 
 pub(crate) fn ledger_line(cx: f32, y: f32, space: f32) -> String {
     // A ledger line extends a little beyond the notehead on both sides.
     let half_w = (NOTEHEAD_RX_U + 0.22) * space;
-    let sw = f(0.1 * space);
+    let sw = f(0.15 * space);
     format!(
         r#"<line class="acorde-ledger" x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="black" stroke-width="{sw}"/>"#,
         x1 = f(cx - half_w),
@@ -456,8 +233,16 @@ pub(crate) fn ledger_line(cx: f32, y: f32, space: f32) -> String {
     )
 }
 
+/// Widths of the two kinds of barline, in staff spaces.
+pub(crate) const THIN_BARLINE_U: f32 = 0.15;
+const THICK_BARLINE_U: f32 = 0.45;
+
 pub(crate) fn barline(x: f32, top_y: f32, bottom_y: f32, space: f32, thick: bool) -> String {
-    let sw = f(if thick { 0.3 * space } else { 0.09 * space });
+    let sw = f(if thick {
+        THICK_BARLINE_U
+    } else {
+        THIN_BARLINE_U
+    } * space);
     format!(
         r#"<line class="acorde-barline" x1="{x}" y1="{y1}" x2="{x}" y2="{y2}" stroke="black" stroke-width="{sw}"/>"#,
         x = f(x),
@@ -505,177 +290,18 @@ pub(crate) fn accidental(alter: i8, cx: f32, cy: f32, space: f32) -> String {
             f(cy)
         );
     }
-    match alter {
-        1 => sharp(cx, cy, space),
-        -1 => flat(cx, cy, space),
-        0 => natural(cx, cy, space),
-        2 => double_sharp(cx, cy, space),
-        -2 => double_flat(cx, cy, space),
-        _ => String::new(), // unreachable: callers validate range before calling
-    }
+    String::new()
 }
 
 /// Horizontal footprint an accidental glyph occupies (u-units), for layout spacing.
 pub(crate) fn accidental_width_u(alter: i8) -> f32 {
     match alter {
-        -2 => 1.25,
-        1 | 2 => 0.8,
-        _ => 0.65,
+        -2 => 1.48,
+        2 => 1.1,
+        1 => 0.98,
+        -1 => 0.8,
+        _ => 0.68,
     }
-}
-
-type UnitPath<'a> = [(char, &'a [(f32, f32)])];
-
-/// SVG path data for a shape given in staff-space units relative to `(ox, oy)`.
-fn unit_path_d(d_units: &UnitPath<'_>, ox: f32, oy: f32, space: f32) -> String {
-    let mut d = String::new();
-    for (command, points) in d_units {
-        d.push(*command);
-        for &(x, y) in points.iter() {
-            let _ = write!(d, " {},{}", f(ox + x * space), f(oy + y * space));
-        }
-        d.push(' ');
-    }
-    d.trim_end().to_string()
-}
-
-/// Thin vertical bar (a filled rectangle) from `y1` to `y2` at `x`, `w` wide (units).
-fn bar_units(x: f32, y1: f32, y2: f32, w: f32) -> [(f32, f32); 4] {
-    [
-        (x - w / 2.0, y1),
-        (x + w / 2.0, y1),
-        (x + w / 2.0, y2),
-        (x - w / 2.0, y2),
-    ]
-}
-
-/// Slanted thick bar (a parallelogram) centered at `y`, from `x1` to `x2`, rising `rise`
-/// to the right, `t` thick (units).
-fn slab_units(x1: f32, x2: f32, y: f32, rise: f32, t: f32) -> [(f32, f32); 4] {
-    let h = t / 2.0;
-    let (yl, yr) = (y + rise / 2.0, y - rise / 2.0);
-    [(x1, yl - h), (x2, yr - h), (x2, yr + h), (x1, yl + h)]
-}
-
-fn polygons_d(polys: &[[(f32, f32); 4]], ox: f32, oy: f32, space: f32) -> String {
-    let mut d = String::new();
-    for poly in polys {
-        d.push_str(&unit_path_d(
-            &[('M', &poly[..1]), ('L', &poly[1..])],
-            ox,
-            oy,
-            space,
-        ));
-        d.push_str(" Z ");
-    }
-    d.trim_end().to_string()
-}
-
-fn accidental_group(kind: &str, cx: f32, cy: f32, d: &str) -> String {
-    format!(
-        r#"<g class="acorde-accidental acorde-{kind}" data-x="{}" data-y="{}"><path d="{d}" fill="black" stroke="none"/></g>"#,
-        f(cx),
-        f(cy)
-    )
-}
-
-/// Engraved sharp: two thin stems, the left one set lower, crossed by two thick bars that
-/// rise to the right.
-fn sharp(cx: f32, cy: f32, space: f32) -> String {
-    let d = polygons_d(
-        &[
-            bar_units(-0.19, -1.05, 1.35, 0.1),
-            bar_units(0.19, -1.35, 1.05, 0.1),
-            slab_units(-0.38, 0.38, -0.42, 0.24, 0.24),
-            slab_units(-0.38, 0.38, 0.42, 0.24, 0.24),
-        ],
-        cx,
-        cy,
-        space,
-    );
-    accidental_group("sharp", cx, cy, &d)
-}
-
-/// Engraved flat: a thin stem rising well above the note and a filled bowl that swells to
-/// the right and tapers into the stem at its foot.
-fn flat(cx: f32, cy: f32, space: f32) -> String {
-    let x = -0.22;
-    let stem = polygons_d(&[bar_units(x, -1.65, 0.52, 0.11)], cx, cy, space);
-    let bowl = unit_path_d(
-        &[
-            ('M', &[(x, -0.12)]),
-            ('C', &[(x + 0.35, -0.55), (x + 0.95, -0.25), (x, 0.52)]),
-            ('L', &[(x, 0.34)]),
-            ('C', &[(x + 0.4, 0.02), (x + 0.26, -0.28), (x, 0.04)]),
-            ('Z', &[]),
-        ],
-        cx,
-        cy,
-        space,
-    );
-    accidental_group("flat", cx, cy, &format!("{stem} {bowl}"))
-}
-
-/// Engraved natural: the left stem rises above the note, the right one hangs below it, and
-/// two thick bars rising to the right join them.
-fn natural(cx: f32, cy: f32, space: f32) -> String {
-    let d = polygons_d(
-        &[
-            bar_units(-0.24, -1.3, 0.5, 0.1),
-            bar_units(0.24, -0.5, 1.3, 0.1),
-            slab_units(-0.29, 0.29, -0.38, 0.18, 0.22),
-            slab_units(-0.29, 0.29, 0.38, 0.18, 0.22),
-        ],
-        cx,
-        cy,
-        space,
-    );
-    accidental_group("natural", cx, cy, &d)
-}
-
-/// Engraved double sharp: a small X whose four arms end in square blocks.
-fn double_sharp(cx: f32, cy: f32, space: f32) -> String {
-    let (o, a, i) = (0.42, 0.17, 0.11);
-    let d = unit_path_d(
-        &[
-            ('M', &[(-o, -o)]),
-            (
-                'L',
-                &[
-                    (-a, -o),
-                    (0.0, -i),
-                    (a, -o),
-                    (o, -o),
-                    (o, -a),
-                    (i, 0.0),
-                    (o, a),
-                    (o, o),
-                    (a, o),
-                    (0.0, i),
-                    (-a, o),
-                    (-o, o),
-                    (-o, a),
-                    (-i, 0.0),
-                    (-o, -a),
-                ],
-            ),
-            ('Z', &[]),
-        ],
-        cx,
-        cy,
-        space,
-    );
-    accidental_group("double-sharp", cx, cy, &d)
-}
-
-fn double_flat(cx: f32, cy: f32, space: f32) -> String {
-    let left = flat(cx - 0.3 * space, cy, space);
-    let right = flat(cx + 0.3 * space, cy, space);
-    format!(
-        r#"<g class="acorde-accidental acorde-double-flat" data-x="{}" data-y="{}">{left}{right}</g>"#,
-        f(cx),
-        f(cy)
-    )
 }
 
 // ── rests ────────────────────────────────────────────────────────────────────────
@@ -707,226 +333,21 @@ fn rest_block(cx: f32, line_y: f32, space: f32, hangs_below: bool) -> String {
     )
 }
 
-pub(crate) fn rest_quarter(cx: f32, staff_mid_y: f32, space: f32) -> String {
-    // Engraved quarter rest: a zigzag of two thick strokes with a curled foot, about three
-    // spaces tall and centred on the middle line.
-    let p = |x: f32, y: f32| Point(f(cx + x * space), f(staff_mid_y + y * space));
-    format!(
-        r#"<path class="acorde-rest-quarter" d="M {} L {} C {} {} {} L {} C {} {} {}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round"/>"#,
-        p(-0.08, -1.45),
-        p(0.38, -0.82),
-        p(0.14, -0.56),
-        p(0.04, -0.36),
-        p(0.0, -0.24),
-        p(0.42, 0.38),
-        p(0.02, 0.24),
-        p(-0.32, 0.56),
-        p(0.12, 1.18),
-        f(0.21 * space)
-    )
-}
-
-/// Eighth, sixteenth, … rests: a slanted stem with one ball-ended hook per flag, the hooks
-/// stepping down the stem (engraved `restEighth`/`rest16th` shapes).
-pub(crate) fn rest_short(cx: f32, staff_mid_y: f32, space: f32, flags: usize) -> String {
-    let flags = flags.max(1);
-    let slant = 0.27; // horizontal run per space of fall
-    let top = (0.4, -0.62);
-    let fall = 1.55 + 0.85 * (flags - 1) as f32;
-    let foot = (top.0 - slant * fall, top.1 + fall);
-    let p = |x: f32, y: f32| Point(f(cx + x * space), f(staff_mid_y + y * space));
-    let mut out = format!(
-        r#"<g class="acorde-rest-short"><path d="M {} L {}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round"/>"#,
-        p(top.0, top.1),
-        p(foot.0, foot.1),
-        f(0.13 * space)
-    );
-    for index in 0..flags {
-        let drop = 0.85 * index as f32;
-        let (sx, sy) = (top.0 - slant * drop, top.1 + drop);
-        let _ = write!(
-            out,
-            r#"<path class="acorde-rest-flag" d="M {} C {} {} {}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round"/><circle cx="{}" cy="{}" r="{}" fill="black"/>"#,
-            p(sx, sy),
-            p(sx - 0.2, sy + 0.32),
-            p(sx - 0.45, sy + 0.3),
-            p(sx - 0.62, sy + 0.12),
-            f(0.12 * space),
-            f(cx + (sx - 0.6) * space),
-            f(staff_mid_y + (sy + 0.05) * space),
-            f(0.19 * space)
-        );
-    }
-    out.push_str("</g>");
-    out
-}
-
 /// Augmentation dot.
 pub(crate) fn augmentation_dot(cx: f32, cy: f32, space: f32) -> String {
     format!(
         r#"<circle cx="{x}" cy="{y}" r="{r}" fill="black"/>"#,
         x = f(cx),
         y = f(cy),
-        r = f(0.11 * space)
+        r = f(0.17 * space)
     )
 }
 
-// ── digits (for time signatures) ────────────────────────────────────────────────
+/// Width (u) of one time-signature digit's box.
+pub(crate) const DIGIT_WIDTH_U: f32 = 1.55;
 
-/// Centre-line strokes of the digits 0–9 in a box 1.2 spaces wide and 2 spaces tall (origin
-/// top-left), drawn bold with round ends like engraved time-signature numerals.
-fn digit_strokes(d: u8) -> Strokes {
-    let seg = |command: char, points: &[(f32, f32)]| (command, points.to_vec());
-    match d {
-        0 => vec![
-            seg('M', &[(0.6, 0.2)]),
-            seg(
-                'C',
-                &[
-                    (0.12, 0.2),
-                    (0.12, 1.8),
-                    (0.6, 1.8),
-                    (1.08, 1.8),
-                    (1.08, 0.2),
-                    (0.6, 0.2),
-                ],
-            ),
-        ],
-        1 => vec![
-            seg('M', &[(0.3, 0.55)]),
-            seg('L', &[(0.72, 0.2), (0.72, 1.8)]),
-            seg('M', &[(0.35, 1.8)]),
-            seg('L', &[(1.05, 1.8)]),
-        ],
-        2 => vec![
-            seg('M', &[(0.2, 0.6)]),
-            seg(
-                'C',
-                &[
-                    (0.22, 0.1),
-                    (1.0, 0.08),
-                    (1.0, 0.62),
-                    (1.0, 1.05),
-                    (0.3, 1.3),
-                    (0.2, 1.8),
-                ],
-            ),
-            seg('L', &[(1.05, 1.8)]),
-        ],
-        3 => vec![
-            seg('M', &[(0.22, 0.42)]),
-            seg(
-                'C',
-                &[
-                    (0.4, 0.08),
-                    (1.0, 0.1),
-                    (0.95, 0.5),
-                    (0.92, 0.85),
-                    (0.62, 0.95),
-                    (0.5, 0.95),
-                    (0.72, 0.95),
-                    (1.02, 1.1),
-                    (0.98, 1.42),
-                    (0.95, 1.92),
-                    (0.32, 1.9),
-                    (0.18, 1.58),
-                ],
-            ),
-        ],
-        4 => vec![
-            seg('M', &[(0.82, 1.85)]),
-            seg('L', &[(0.82, 0.2), (0.15, 1.3), (1.12, 1.3)]),
-        ],
-        5 => vec![
-            seg('M', &[(1.0, 0.2)]),
-            seg('L', &[(0.3, 0.2), (0.25, 0.9)]),
-            seg(
-                'C',
-                &[
-                    (0.5, 0.72),
-                    (1.04, 0.8),
-                    (1.0, 1.3),
-                    (0.98, 1.92),
-                    (0.32, 1.9),
-                    (0.18, 1.6),
-                ],
-            ),
-        ],
-        6 => vec![
-            seg('M', &[(0.95, 0.35)]),
-            seg(
-                'C',
-                &[
-                    (0.75, 0.08),
-                    (0.18, 0.2),
-                    (0.2, 1.1),
-                    (0.2, 1.92),
-                    (1.02, 1.9),
-                    (1.0, 1.3),
-                    (0.98, 0.78),
-                    (0.32, 0.8),
-                    (0.22, 1.2),
-                ],
-            ),
-        ],
-        7 => vec![
-            seg('M', &[(0.18, 0.2)]),
-            seg('L', &[(1.05, 0.2)]),
-            seg('C', &[(0.7, 0.7), (0.5, 1.2), (0.5, 1.82)]),
-        ],
-        8 => vec![
-            seg('M', &[(0.6, 0.95)]),
-            seg(
-                'C',
-                &[
-                    (0.2, 0.85),
-                    (0.25, 0.2),
-                    (0.6, 0.2),
-                    (0.95, 0.2),
-                    (1.0, 0.85),
-                    (0.6, 0.95),
-                    (0.14, 1.05),
-                    (0.14, 1.8),
-                    (0.6, 1.8),
-                    (1.06, 1.8),
-                    (1.06, 1.05),
-                    (0.6, 0.95),
-                ],
-            ),
-        ],
-        _ => vec![
-            seg('M', &[(0.25, 1.65)]),
-            seg(
-                'C',
-                &[
-                    (0.45, 1.92),
-                    (1.02, 1.8),
-                    (1.0, 0.9),
-                    (1.0, 0.08),
-                    (0.18, 0.1),
-                    (0.2, 0.7),
-                    (0.22, 1.22),
-                    (0.88, 1.2),
-                    (0.98, 0.8),
-                ],
-            ),
-        ],
-    }
-}
-
-/// Digit glyph in a 1.2 × 2 space box (a staff half: the numerator fills the top two spaces),
-/// with `ox,oy` at its top-left corner; plain vector strokes, no font.
-pub(crate) fn digit(d: u8, ox: f32, oy: f32, space: f32) -> String {
-    let strokes = digit_strokes(d.min(9));
-    let borrowed: Vec<(char, &[(f32, f32)])> = strokes
-        .iter()
-        .map(|(command, points)| (*command, points.as_slice()))
-        .collect();
-    stroked("acorde-digit", &borrowed, ox, oy, space, 0.34)
-}
-
-/// Width (u) a single digit occupies, including trailing gap.
-pub(crate) const DIGIT_WIDTH_U: f32 = 1.35;
+/// Width (u) of one tuplet digit, for the clearance of its bracket.
+pub(crate) const TUPLET_DIGIT_WIDTH_U: f32 = 0.95;
 
 // ── tuplets ──────────────────────────────────────────────────────────────────────
 
@@ -944,168 +365,23 @@ pub(crate) fn tuplet_line(x1: f32, y1: f32, x2: f32, y2: f32, space: f32) -> Str
 
 /// Tuplet ratio number (just `actual_notes` — e.g. "3" for a triplet — matching standard
 /// notation practice; the full N:M ratio is implied by context and not printed), centered
-/// horizontally on `cx` and vertically on `cy`. Reuses the same 7-segment `digit()` glyphs
-/// as the time signature, at a smaller scale.
+/// horizontally on `cx` and vertically on `cy`.
 pub(crate) fn tuplet_number(n: u8, cx: f32, cy: f32, space: f32) -> String {
-    let digit_space = 0.65 * space;
-    let digits: Vec<u8> = if n == 0 {
-        vec![0]
-    } else {
-        let mut d = Vec::new();
-        let mut v = n;
-        while v > 0 {
-            d.push(v % 10);
-            v /= 10;
-        }
-        d.reverse();
-        d
-    };
-    let total_w = digits.len() as f32 * DIGIT_WIDTH_U * digit_space;
-    let mut ox = cx - total_w / 2.0;
-    let oy = cy - 0.75 * digit_space;
-    let mut out = String::from(r#"<g class="acorde-tuplet-number">"#);
-    for d in digits {
-        out.push_str(&digit(d, ox, oy, digit_space));
-        ox += DIGIT_WIDTH_U * digit_space;
-    }
-    out.push_str("</g>");
-    out
+    let digits = smufl::tuplet_number(n, cx, cy, space).unwrap_or_default();
+    format!(r#"<g class="acorde-tuplet-number">{digits}</g>"#)
 }
 
 // ── dynamics ─────────────────────────────────────────────────────────────────────
 
-/// Path commands with their points, in staff spaces.
-type Strokes = Vec<(char, Vec<(f32, f32)>)>;
-
-/// Centre-line strokes of a dynamic letter, in spaces from its baseline-left origin (y down,
-/// x-height 1 space), slanted like engraved bold-italic dynamics, and its advance width.
-fn dynamic_letter(letter: char) -> Option<(Strokes, f32)> {
-    let seg = |command: char, points: &[(f32, f32)]| (command, points.to_vec());
-    Some(match letter {
-        'p' => (
-            vec![
-                seg('M', &[(0.36, -1.0)]),
-                seg('L', &[(0.02, 0.62)]),
-                seg('M', &[(-0.14, 0.62)]),
-                seg('L', &[(0.26, 0.62)]),
-                seg('M', &[(0.3, -0.72)]),
-                seg(
-                    'C',
-                    &[
-                        (0.62, -1.08),
-                        (1.08, -1.0),
-                        (0.98, -0.6),
-                        (0.88, -0.14),
-                        (0.44, 0.06),
-                        (0.18, -0.12),
-                    ],
-                ),
-            ],
-            1.1,
-        ),
-        'f' => (
-            vec![
-                seg('M', &[(1.05, -1.62)]),
-                seg('C', &[(0.85, -1.84), (0.56, -1.7), (0.5, -1.3)]),
-                seg('L', &[(0.24, 0.32)]),
-                seg('C', &[(0.18, 0.64), (-0.08, 0.72), (-0.22, 0.52)]),
-                seg('M', &[(0.14, -0.95)]),
-                seg('L', &[(0.82, -0.95)]),
-            ],
-            0.95,
-        ),
-        'm' => (
-            vec![
-                seg('M', &[(0.0, 0.0)]),
-                seg('L', &[(0.22, -1.0)]),
-                seg('M', &[(0.18, -0.78)]),
-                seg('C', &[(0.36, -1.06), (0.68, -1.06), (0.62, -0.7)]),
-                seg('L', &[(0.46, 0.0)]),
-                seg('M', &[(0.6, -0.78)]),
-                seg('C', &[(0.78, -1.06), (1.1, -1.06), (1.04, -0.7)]),
-                seg('L', &[(0.9, -0.14)]),
-                seg('C', &[(0.87, 0.02), (0.98, 0.03), (1.1, -0.1)]),
-            ],
-            1.3,
-        ),
-        'n' => (
-            vec![
-                seg('M', &[(0.0, 0.0)]),
-                seg('L', &[(0.22, -1.0)]),
-                seg('M', &[(0.18, -0.78)]),
-                seg('C', &[(0.36, -1.06), (0.78, -1.06), (0.72, -0.7)]),
-                seg('L', &[(0.58, -0.14)]),
-                seg('C', &[(0.55, 0.02), (0.66, 0.03), (0.78, -0.1)]),
-            ],
-            0.95,
-        ),
-        'r' => (
-            vec![
-                seg('M', &[(0.04, 0.0)]),
-                seg('L', &[(0.25, -1.0)]),
-                seg('M', &[(0.2, -0.7)]),
-                seg('C', &[(0.36, -0.96), (0.66, -1.06), (0.82, -0.86)]),
-            ],
-            0.85,
-        ),
-        's' => (
-            vec![
-                seg('M', &[(0.86, -0.86)]),
-                seg(
-                    'C',
-                    &[
-                        (0.76, -1.06),
-                        (0.3, -1.06),
-                        (0.3, -0.75),
-                        (0.3, -0.45),
-                        (0.8, -0.5),
-                        (0.75, -0.2),
-                        (0.7, 0.06),
-                        (0.2, 0.06),
-                        (0.08, -0.16),
-                    ],
-                ),
-            ],
-            0.95,
-        ),
-        'z' => (
-            vec![
-                seg('M', &[(0.22, -1.0)]),
-                seg('L', &[(0.98, -1.0), (0.04, 0.0), (0.82, 0.0)]),
-            ],
-            1.0,
-        ),
-        _ => return None,
-    })
-}
-
-/// Bounding box of the same vector strokes used by dynamic_mark, including
-/// half of the stroke width. The control-point hull also bounds the curves.
+/// Bounding box `(left, top, width, height)` of the symbol [`dynamic_mark`] draws, in staff
+/// spaces around its centre and baseline.
 pub(crate) fn dynamic_extents(text: &str) -> Option<(f32, f32, f32, f32)> {
-    let mut advance = 0.0;
-    let (mut left, mut top, mut right, mut bottom) = (
-        f32::INFINITY,
-        f32::INFINITY,
-        f32::NEG_INFINITY,
-        f32::NEG_INFINITY,
-    );
-    for ch in text.chars() {
-        let (strokes, width) = dynamic_letter(ch)?;
-        for (_, points) in strokes {
-            for (x, y) in points {
-                left = left.min(advance + x - 0.1);
-                right = right.max(advance + x + 0.1);
-                top = top.min(y - 0.1);
-                bottom = bottom.max(y + 0.1);
-            }
-        }
-        advance += width;
-    }
-    (advance > 0.).then_some((left - advance / 2., top, right - left, bottom - top))
+    let [left, top, right, bottom] = smufl::dynamic_ink(text)?;
+    Some((left, top, right - left, bottom - top))
 }
 
-/// A dynamic mark (`p`, `mf`, `sfz`, …) drawn as bold slanted letter strokes centred on `cx`
-/// with its baseline at `baseline`, or `None` when it has a letter outside p, m, f, n, r, s, z.
+/// A dynamic mark (`p`, `mf`, `sfz`, …) centred on `cx` with its baseline at `baseline`, or
+/// `None` when it has a letter outside p, m, f, n, r, s, z.
 pub(crate) fn dynamic_mark(
     class: &str,
     text: &str,
@@ -1113,61 +389,17 @@ pub(crate) fn dynamic_mark(
     baseline: f32,
     space: f32,
 ) -> Option<String> {
-    let letters: Vec<_> = text
-        .chars()
-        .map(dynamic_letter)
-        .collect::<Option<Vec<_>>>()?;
-    if letters.is_empty() {
-        return None;
-    }
-    let total: f32 = letters.iter().map(|(_, advance)| advance).sum();
-    let mut cursor = -total / 2.0;
-    let (mut left, mut right, mut top, mut bottom) = (
-        f32::INFINITY,
-        f32::NEG_INFINITY,
-        f32::INFINITY,
-        f32::NEG_INFINITY,
-    );
-    for (strokes, advance) in &letters {
-        for &(x, y) in strokes.iter().flat_map(|(_, points)| points) {
-            left = left.min(cursor + x);
-            right = right.max(cursor + x);
-            top = top.min(y);
-            bottom = bottom.max(y);
-        }
-        cursor += advance;
-    }
-    let open = format!(
-        r#"<g class="{class}" data-text="{text}" data-x="{}" data-baseline="{}" data-print-left="{}" data-print-right="{}" data-print-top="{}" data-print-bottom="{}">"#,
+    let [left, top, right, bottom] = smufl::dynamic_ink(text)?;
+    let letters = smufl::dynamic_letters(text, cx, baseline, space)?;
+    Some(format!(
+        r#"<g class="{class}" data-text="{text}" data-x="{}" data-baseline="{}" data-print-left="{}" data-print-right="{}" data-print-top="{}" data-print-bottom="{}">{letters}</g>"#,
         f(cx),
         f(baseline),
-        f(cx + (left - 0.1) * space),
-        f(cx + (right + 0.1) * space),
-        f(baseline + (top - 0.1) * space),
-        f(baseline + (bottom + 0.1) * space)
-    );
-    if let Some(glyphs) = smufl::dynamic_letters(text, cx, baseline, space) {
-        return Some(format!("{open}{glyphs}</g>"));
-    }
-    let mut x = cx - total * space / 2.0;
-    let mut out = open;
-    for (strokes, advance) in &letters {
-        let borrowed: Vec<(char, &[(f32, f32)])> = strokes
-            .iter()
-            .map(|(command, points)| (*command, points.as_slice()))
-            .collect();
-        out.push_str(&stroked(
-            "acorde-dynamic-letter",
-            &borrowed,
-            x,
-            baseline,
-            space,
-            0.2,
-        ));
-        x += advance * space;
-    }
-    out.push_str("</g>");
-    Some(out)
+        f(cx + left * space),
+        f(cx + right * space),
+        f(baseline + top * space),
+        f(baseline + bottom * space)
+    ))
 }
 
 #[cfg(test)]
@@ -1181,17 +413,26 @@ mod tests {
     }
 
     #[test]
-    fn clef_treble_is_stable_across_calls() {
-        assert_eq!(clef_treble(0.0, 0.0, 24.0), clef_treble(0.0, 0.0, 24.0));
-    }
-
-    #[test]
-    fn digit_glyphs_nonempty_for_all_digits() {
+    fn every_built_in_symbol_has_an_outline() {
         for d in 0..=9u8 {
+            assert!(smufl::time_digit(d, 0.0, 0.0, 20.0).is_some(), "digit {d}");
             assert!(
-                !digit(d, 0.0, 0.0, 20.0).is_empty(),
-                "digit {d} produced no segments"
+                smufl::tuplet_number(d, 0.0, 0.0, 20.0).is_some(),
+                "tuplet {d}"
             );
+        }
+        for flags in 1..=5 {
+            for up in [true, false] {
+                assert!(smufl::flags(0.0, 0.0, 20.0, up, flags).is_some());
+            }
+        }
+        for clef in [
+            smufl::clef_treble(0.0, 0.0, 20.0),
+            smufl::clef_bass(0.0, 0.0, 20.0),
+            smufl::clef_c(0.0, 0.0, 20.0, 2.0),
+            smufl::clef_percussion(0.0, 0.0, 20.0),
+        ] {
+            assert!(clef.unwrap().contains("<path"));
         }
     }
 

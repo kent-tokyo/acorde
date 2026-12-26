@@ -90,6 +90,7 @@ jobs:
           name="acorde-${version}-${{ matrix.target }}"
           mkdir -p "dist/$name"
           cp README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
+          cp crates/render-svg/fonts/leland-outlines/LICENSE.txt "dist/$name/LICENSE-LELAND-OFL"
           cp crates/cli/README.md "dist/$name/CLI-README.md"
           cd dist
           if test "$RUNNER_OS" = "Windows"; then
