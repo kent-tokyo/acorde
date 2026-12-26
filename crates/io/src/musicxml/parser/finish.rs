@@ -6,6 +6,9 @@ impl MusicXmlReader<'_> {
         if self.score.parts.is_empty() {
             return Err(Error::Empty);
         }
+        if self.score.metadata.composer.trim().is_empty() {
+            self.score.metadata.composer = std::mem::take(&mut self.header.untyped_composer);
+        }
         apply_untyped_title_credits(&mut self.score.metadata, self.header.untyped_title_credits);
         self.spans
             .slur_events
