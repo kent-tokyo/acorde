@@ -7,12 +7,16 @@ pub mod abc;
 #[cfg(any(feature = "mei", feature = "gp", feature = "mscz"))]
 mod chord_label;
 mod error;
+#[cfg(any(feature = "lilypond", feature = "humdrum"))]
+mod fraction;
 #[cfg(any(feature = "musicxml", feature = "mscz"))]
 mod gap;
 #[cfg(feature = "gp")]
 pub mod gp;
 #[cfg(feature = "humdrum")]
 pub mod humdrum;
+#[cfg(feature = "lilypond")]
+pub mod lilypond;
 #[cfg(feature = "mei")]
 pub mod mei;
 #[cfg(feature = "midi")]
@@ -84,6 +88,7 @@ pub use report::{
 #[cfg(feature = "musicxml")]
 pub use musicxml::{
     parse_musicxml, parse_mxl, serialize_musicxml, serialize_musicxml_with_auto_beams,
+    serialize_mxl,
 };
 
 #[cfg(feature = "musicxml")]
@@ -214,7 +219,49 @@ pub fn serialize_abc_with_report(
 }
 
 #[cfg(feature = "humdrum")]
-pub use humdrum::{parse_kern, parse_kern_with_report};
+pub use humdrum::{parse_kern, parse_kern_with_report, serialize_kern};
+
+#[cfg(feature = "humdrum")]
+pub fn serialize_kern_with_report(
+    score: &acorde_core::Score,
+) -> Result<ExportReport<String>, Error> {
+    let (output, diagnostics) = humdrum::export::write_score(score)?;
+    Ok(ExportReport {
+        schema_version: REPORT_SCHEMA_VERSION,
+        format: "humdrum".to_string(),
+        output,
+        diagnostics,
+    })
+}
+
+#[cfg(feature = "musicxml")]
+pub fn serialize_mxl_with_report(
+    score: &acorde_core::Score,
+) -> Result<ExportReport<Vec<u8>>, Error> {
+    let report = serialize_musicxml_with_report(score)?;
+    Ok(ExportReport {
+        schema_version: REPORT_SCHEMA_VERSION,
+        format: "mxl".to_string(),
+        output: serialize_mxl(score)?,
+        diagnostics: report.diagnostics,
+    })
+}
+
+#[cfg(feature = "lilypond")]
+pub use lilypond::serialize_lilypond;
+
+#[cfg(feature = "lilypond")]
+pub fn serialize_lilypond_with_report(
+    score: &acorde_core::Score,
+) -> Result<ExportReport<String>, Error> {
+    let (output, diagnostics) = lilypond::write_score(score)?;
+    Ok(ExportReport {
+        schema_version: REPORT_SCHEMA_VERSION,
+        format: "lilypond".to_string(),
+        output,
+        diagnostics,
+    })
+}
 
 #[cfg(feature = "pae")]
 pub use pae::{parse_pae, parse_pae_with_report};

@@ -86,6 +86,32 @@ pub fn serialize_musicxml_report(score_json: &str) -> Result<String, JsValue> {
     serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
 }
 
+/// Serialize a score (JSON string) to a compressed MusicXML (`.mxl`) archive.
+#[cfg(feature = "export-formats")]
+#[wasm_bindgen]
+pub fn serialize_mxl(score_json: &str) -> Result<Vec<u8>, JsValue> {
+    let score = score_from_json(score_json)?;
+    acorde_io::serialize_mxl(&score).map_err(js_err)
+}
+
+/// Serialize a score to LilyPond source and return an ExportReport JSON string.
+#[cfg(feature = "export-formats")]
+#[wasm_bindgen]
+pub fn serialize_lilypond_report(score_json: &str) -> Result<String, JsValue> {
+    let score = score_from_json(score_json)?;
+    let report = acorde_io::serialize_lilypond_with_report(&score).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
+/// Serialize a score to Humdrum `**kern` and return an ExportReport JSON string.
+#[cfg(feature = "export-formats")]
+#[wasm_bindgen]
+pub fn serialize_kern_report(score_json: &str) -> Result<String, JsValue> {
+    let score = score_from_json(score_json)?;
+    let report = acorde_io::serialize_kern_with_report(&score).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
 // ── MEI ──────────────────────────────────────────────────────────────────────
 
 /// Parse the documented MEI subset and return the score as a JSON string.

@@ -38,6 +38,8 @@ midi = ["acorde-io/midi"]
 gp = ["acorde-io/gp"]
 mei = ["acorde-io/mei"]
 soundfont = ["dep:acorde-soundfont", "acorde-soundfont/full-sf2"]
+# Opt-in writers for compressed MusicXML, LilyPond and Humdrum; not in the default binary.
+export-formats = ["musicxml", "acorde-io/lilypond", "acorde-io/humdrum"]
 # Keep PNG decoding and OMR proposal generation out of the browser-score baseline.
 # Hosts that need it build explicitly with `--features omr`.
 omr = ["dep:acorde-omr"]

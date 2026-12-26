@@ -37,7 +37,7 @@ input bytes/text → acorde-io → Score → acorde-layout → LayoutResult
 | Crate | Responsibility |
 |---|---|
 | `acorde-core` | Score model, commands, validation, playback, theory helpers |
-| `acorde-io` | MusicXML/MXL and MIDI; optional ABC, MEI, MSCZ/MSCX, Guitar Pro 3–8, Humdrum `**kern` and Plaine & Easie import |
+| `acorde-io` | MusicXML/MXL and MIDI; optional ABC, MEI, MSCZ/MSCX, Humdrum `**kern`, Guitar Pro 3–8 and Plaine & Easie import, LilyPond export |
 | `acorde-layout` | Pixel-free logical layout and print-page metadata |
 | `acorde-render-svg` | Deterministic Rust/WASM SVG renderer |
 | `acorde-pdf` | Optional vector PDF export through Harumi (Rust 1.89+) |
@@ -81,8 +81,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ## Format and host boundaries
 
 MusicXML/MXL is the broadest supported interchange path. MIDI, ABC, MEI, MSCZ/MSCX, and Guitar
-Pro 3–8 (`.gp3`/`.gp4`/`.gp5`/`.gpx`/`.gp`, import only), Humdrum `**kern` (`.krn`, import only), and
-Plaine & Easie (`.pae`, import only) are documented subsets, not lossless-compatibility promises. Use typed `ImportReport`, `ExportReport`,
+Pro 3–8 (`.gp3`/`.gp4`/`.gp5`/`.gpx`/`.gp`, import only), Humdrum `**kern` (`.krn`),
+LilyPond (`.ly`, export only), and Plaine & Easie (`.pae`, import only) are documented subsets, not lossless-compatibility promises. Use typed `ImportReport`, `ExportReport`,
 or `compatibility-report` when a workflow must inspect omission, normalization, or semantic
 difference.
 

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Export to LilyPond (`.ly`, the new `lilypond` feature, `serialize_lilypond`), Humdrum
+  `**kern` (`serialize_kern`, the `humdrum` feature) and compressed MusicXML (`.mxl`,
+  `serialize_mxl`). `acorde convert` writes all three by file extension, Python has
+  `to_lilypond`, `to_kern` and `to_mxl`, and `acorde-wasm` has them behind the opt-in
+  `export-formats` feature.
+
 - Measured print reuses a reflow pass it has already drawn and checked, with byte-identical
   pages: a dense four-staff song engraves in about half the time (native release build).
 

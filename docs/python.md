@@ -37,7 +37,7 @@ acorde.save(score.transpose(-3), "tune-in-a.musicxml")
 `load` reads `.musicxml`/`.xml`, `.mxl`, `.mid`/`.midi`, `.abc`, `.mscz`, `.mscx`, `.mei`,
 `.gp`/`.gpx`/`.gp3`/`.gp4`/`.gp5`, `.krn` (Humdrum `**kern`), `.pae` (Plaine & Easie) and
 `.json` (acorde's score model). `save` writes `.svg`, `.musicxml`/`.xml`, `.mid`/`.midi`,
-`.abc`, `.mscz`, `.mscx`, `.mei` and `.json`.
+`.mxl`, `.abc`, `.mscz`, `.mscx`, `.mei`, `.ly` (LilyPond), `.krn` and `.json`.
 
 To work with strings or bytes instead of files, use the constructors and `to_*` methods:
 

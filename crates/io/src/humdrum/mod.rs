@@ -1,4 +1,4 @@
-//! Humdrum `**kern` import (a documented common subset).
+//! Humdrum `**kern` import (a documented common subset) and export (see [`serialize_kern`]).
 //!
 //! Supported:
 //!   - Records: exclusive interpretations, tandem interpretations, barlines, data, comments
@@ -26,6 +26,9 @@
 //! fields and ambiguous spine operations remain errors.
 //!
 //! Reference: <https://www.humdrum.org/rep/kern/>
+
+pub(crate) mod export;
+pub use export::serialize_kern;
 
 use crate::{
     Diagnostic, Error, ImportReport, MAX_INPUT_BYTES, REPORT_SCHEMA_VERSION, blank_measure,

@@ -30,7 +30,8 @@ export/compatibility reports.
 
 Input accepts MusicXML/MXL, MIDI, ABC, MEI, MSCX/MSCZ, Guitar Pro 3–8, Humdrum `**kern` (`.krn`),
 and Plaine & Easie (`.pae`). Conversion writes
-MusicXML, MIDI, ABC, MEI, and the documented canonical MSCX/MSCZ subset; it does not promise full
+MusicXML (also compressed `.mxl`), MIDI, ABC, MEI, the documented canonical MSCX/MSCZ subset,
+LilyPond (`.ly`) and Humdrum `**kern` (`.krn`); it does not promise full
 MuseScore parity. `render` writes deterministic SVG with optional interactive score-address hooks.
 `render --auto-beams` adds meter-aware display beams for unmarked short notes without editing
 the input score. The default render keeps authored beam state.

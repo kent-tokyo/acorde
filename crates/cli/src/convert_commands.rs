@@ -55,6 +55,25 @@ pub(super) fn write_score_with_report(
                 .map_err(|e| format!("cannot write '{}': {e}", output.display()))?;
             Ok(report.diagnostics)
         }
+        "mxl" => {
+            let report = acorde_io::serialize_mxl_with_report(score).map_err(|e| e.to_string())?;
+            std::fs::write(output, report.output)
+                .map_err(|e| format!("cannot write '{}': {e}", output.display()))?;
+            Ok(report.diagnostics)
+        }
+        "ly" => {
+            let report =
+                acorde_io::serialize_lilypond_with_report(score).map_err(|e| e.to_string())?;
+            std::fs::write(output, report.output)
+                .map_err(|e| format!("cannot write '{}': {e}", output.display()))?;
+            Ok(report.diagnostics)
+        }
+        "krn" => {
+            let report = acorde_io::serialize_kern_with_report(score).map_err(|e| e.to_string())?;
+            std::fs::write(output, report.output)
+                .map_err(|e| format!("cannot write '{}': {e}", output.display()))?;
+            Ok(report.diagnostics)
+        }
         other => Err(format!("unsupported output format: '.{other}'")),
     }
 }

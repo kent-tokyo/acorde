@@ -87,7 +87,7 @@ def test_load_fixtures(name):
 
 def test_save(tmp_path):
     score = acorde.Score.from_abc(ABC)
-    for ext in ["svg", "musicxml", "mid", "abc", "mscz", "mscx", "mei", "json"]:
+    for ext in ["svg", "musicxml", "mid", "abc", "mscz", "mscx", "mei", "json", "mxl", "ly", "krn"]:
         out = tmp_path / f"out.{ext}"
         acorde.save(score, out)
         assert out.stat().st_size > 0
