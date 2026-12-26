@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Measured print is about 5% faster: coordinates are formatted without a heap allocation, flags and noteheads build fewer temporary strings, and page edits after layout are applied in one pass. Output is unchanged.
+
 ## 3.6.0 - 2026-12-26
 
 **One source-breaking change, an exception to the minor-release policy:** `acorde-analysis` no

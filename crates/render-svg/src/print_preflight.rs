@@ -643,11 +643,8 @@ pub(crate) fn resolve(
         page_replacements.push(marks.replacements);
     }
     drop(docs);
-    for (svg, mut replacements) in pages.iter_mut().zip(page_replacements) {
-        replacements.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
-        for (range, replacement) in replacements {
-            svg.replace_range(range, &replacement);
-        }
+    for (svg, replacements) in pages.iter_mut().zip(page_replacements) {
+        replace_ranges(svg, replacements);
     }
     let collect::PageInk {
         barlines: _,
@@ -755,6 +752,32 @@ fn note_scale(node: roxmltree::Node<'_, '_>) -> Option<(f32, f32, f32)> {
     let factor = factor.trim().parse::<f32>().ok()?;
     (cx.is_finite() && cy.is_finite() && factor.is_finite() && factor > 0.0)
         .then_some((cx, cy, factor))
+}
+
+/// Apply the replacements from the end of the page back to its start.
+fn replace_ranges(svg: &mut String, mut replacements: Vec<(std::ops::Range<usize>, String)>) {
+    replacements.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
+    // Separate stretches can be copied into place in one pass instead of moving
+    // the rest of the page once per replacement.
+    let separate = replacements
+        .windows(2)
+        .all(|pair| pair[1].0.start < pair[0].0.start && pair[1].0.end <= pair[0].0.start);
+    if !separate {
+        for (range, replacement) in replacements {
+            svg.replace_range(range, &replacement);
+        }
+        return;
+    }
+    let added: usize = replacements.iter().map(|(_, text)| text.len()).sum();
+    let mut out = String::with_capacity(svg.len() + added);
+    let mut cursor = 0;
+    for (range, replacement) in replacements.iter().rev() {
+        out.push_str(&svg[cursor..range.start]);
+        out.push_str(replacement);
+        cursor = range.end;
+    }
+    out.push_str(&svg[cursor..]);
+    *svg = out;
 }
 
 #[cfg(test)]
