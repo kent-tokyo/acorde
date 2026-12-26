@@ -76,10 +76,12 @@ built-in outlines are used.
 - Mapped: G/F/C/percussion clefs; black, half, whole and breve noteheads plus X, plus, diamond,
   triangle and slash heads; whole to 128th and breve rests; flats, naturals, sharps, double sharps
   and double flats; combined 8th–128th flags; time-signature digits and common/cut time; dynamic
-  letters; staccato, accent, tenuto, marcato, fermata; trill, mordent, inverted mordent, turn and
-  inverted turn.
+  letters; staccato, accent, tenuto, marcato, staccatissimo, fermata, breath mark, caesura; bows,
+  harmonic, open string, stopped and snap pizzicato; trill, mordent, inverted mordent, shake, turn
+  and inverted turn.
 - Everything else stays vector: stems, beams, barlines, ledger lines, slurs, ties, the longa,
-  longa rests, microtone markers, tuplet numbers and the remaining articulations.
+  longa rests, microtone markers, tuplet numbers, trill lines, segno and coda signs and the
+  remaining articulations.
 - Each glyph sits on its SMuFL origin: baseline on the staff line or pitch, one em equal to four
   staff spaces. Articulations and ornaments are centred on the vector anchor using Bravura's
   bounding boxes, so other fonts may sit slightly higher or lower.

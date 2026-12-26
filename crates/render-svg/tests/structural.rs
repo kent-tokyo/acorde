@@ -47,19 +47,37 @@ fn notehead_centers(svg: &str) -> Vec<(f32, f32)> {
         .collect()
 }
 
+/// Per marcato, `[left foot, apex, right foot]` as x, y pairs. The apex is the end of the wedge
+/// where its ink is narrowest.
 fn marcato_paths(svg: &str) -> Vec<[f32; 6]> {
     svg.split(r#"class="acorde-articulation acorde-accent acorde-marcato" d=""#)
         .skip(1)
         .map(|fragment| {
-            fragment
+            let points: Vec<(f32, f32)> = fragment
                 .split('"')
                 .next()
                 .unwrap()
-                .split(['M', 'L', ',', ' '])
-                .filter_map(|value| value.parse::<f32>().ok())
-                .collect::<Vec<_>>()
-                .try_into()
-                .expect("three-point marcato path")
+                .split_whitespace()
+                .filter_map(|token| token.split_once(','))
+                .map(|(x, y)| (x.parse().unwrap(), y.parse().unwrap()))
+                .collect();
+            let edge = |f: fn(f32, f32) -> f32| points.iter().map(|p| p.1).reduce(f).unwrap();
+            let span = |y: f32| {
+                let xs = || points.iter().filter(|p| (p.1 - y).abs() < 2.0).map(|p| p.0);
+                (
+                    xs().reduce(f32::min).unwrap(),
+                    xs().reduce(f32::max).unwrap(),
+                )
+            };
+            let (top, bottom) = (edge(f32::min), edge(f32::max));
+            let width = |y| span(y).1 - span(y).0;
+            let (apex, foot) = if width(top) < width(bottom) {
+                (top, bottom)
+            } else {
+                (bottom, top)
+            };
+            let ((left, right), (a, b)) = (span(foot), span(apex));
+            [left, foot, (a + b) / 2.0, apex, right, foot]
         })
         .collect()
 }
@@ -1332,14 +1350,20 @@ fn mixed_note_annotations_use_distinct_vertical_lanes() {
     note.articulations = vec![Articulation::Trill];
 
     let svg = render_svg(&score, &opts()).unwrap();
+    // Words name their baseline `y`, drawn marks `data-baseline`.
     let ys: Vec<&str> = svg
-        .split("<text ")
-        .filter(|text| {
-            text.contains("acorde-dynamic")
-                || text.contains("acorde-lyric")
-                || text.contains("acorde-trill")
+        .split('<')
+        .filter(|element| {
+            ["acorde-dynamic\"", "acorde-lyric", "acorde-trill"]
+                .iter()
+                .any(|class| element.contains(class))
         })
-        .filter_map(|text| text.split("y=\"").nth(1))
+        .filter_map(|element| {
+            element
+                .split(" y=\"")
+                .nth(1)
+                .or_else(|| element.split("data-baseline=\"").nth(1))
+        })
         .filter_map(|text| text.split('\"').next())
         .collect();
     assert_eq!(ys.len(), 3);

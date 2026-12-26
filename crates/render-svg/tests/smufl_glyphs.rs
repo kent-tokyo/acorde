@@ -203,6 +203,10 @@ fn smufl_font_emits_code_points_for_every_mapped_glyph_family() {
         "acorde-articulation acorde-ornament acorde-inverted-turn",
         "&#xE568;",
     );
+    expect(
+        "acorde-articulation acorde-ornament acorde-shake",
+        "&#xE56E;",
+    );
     // One SMuFL em is four staff spaces.
     let em = 4.0 * SvgRenderOptions::default().staff_size;
     assert!(svg.contains(&format!(r#"font-family="Bravura" font-size="{em:.2}""#)));
@@ -240,8 +244,7 @@ fn smufl_breve_and_whole_heads_replace_vector_bars() {
 #[test]
 fn unmapped_glyphs_fall_back_to_vector() {
     let svg = smufl_svg(&showcase(Clef::Treble), "Petaluma");
-    // Shake has no SMuFL mapping here and a longa rest has no single-glyph mapping.
-    assert!(svg.contains(r#"<path class="acorde-articulation acorde-ornament acorde-shake""#));
+    // A longa rest has no single-glyph mapping.
     assert!(svg.contains(r#"<rect class="acorde-rest-longa""#));
     // Stems and barlines are never font glyphs.
     assert!(svg.contains(r#"<line class="acorde-stem""#));

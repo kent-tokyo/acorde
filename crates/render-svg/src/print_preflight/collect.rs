@@ -222,6 +222,11 @@ pub(super) fn volta_brackets(
     Ok(())
 }
 
+/// A trill drawn as an outline: a group with its own ink box, placed like a word.
+pub(super) fn is_drawn_trill(node: &roxmltree::Node<'_, '_>) -> bool {
+    node.has_tag_name("g") && node.attribute("class") == Some("acorde-articulation acorde-trill")
+}
+
 pub(super) fn measure_marks(
     doc: &roxmltree::Document<'_>,
     rows: &Rows<'_>,
@@ -234,7 +239,10 @@ pub(super) fn measure_marks(
     {
         // Text ornaments are moved by the text pass; do not make their own
         // original boxes into obstacles against that same text.
-        if mark.descendants().any(|n| n.has_tag_name("text")) {
+        if mark
+            .descendants()
+            .any(|n| n.has_tag_name("text") || is_drawn_trill(&n))
+        {
             continue;
         }
         let row = *rows

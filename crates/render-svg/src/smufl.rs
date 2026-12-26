@@ -149,6 +149,54 @@ fn write_outline(d: &mut String, glyph: &Outline, place: impl Fn(f32, f32) -> (f
     }
 }
 
+/// Ink box `[left, top, right, bottom]` of a built-in outline around its origin, in staff spaces
+/// (curve control points included).
+fn ink(cp: char) -> Option<[f32; 4]> {
+    let xs = || outline(cp).into_iter().flat_map(|o| o.points).map(|p| p.0);
+    let ys = || outline(cp).into_iter().flat_map(|o| o.points).map(|p| p.1);
+    Some([xs().min()?, ys().min()?, xs().max()?, ys().max()?].map(|v| f32::from(v) / UNITS))
+}
+
+/// A segno or coda filling the box around `(cx, cy)`, always the built-in outline: words are
+/// placed against that box.
+pub(crate) fn navigation_sign(
+    segno: bool,
+    (cx, cy): (f32, f32),
+    (width, height): (f32, f32),
+) -> String {
+    let cp = if segno { '\u{E047}' } else { '\u{E048}' };
+    let mut svg = String::new();
+    if let (Some(glyph), Some([left, top, right, bottom])) = (outline(cp), ink(cp)) {
+        let scale = (width / (right - left)).min(height / (bottom - top));
+        svg.push_str(r#"<path d=""#);
+        write_outline(&mut svg, glyph, |px, py| {
+            (
+                cx + (px / UNITS - (left + right) / 2.0) * scale,
+                cy + (py / UNITS - (top + bottom) / 2.0) * scale,
+            )
+        });
+        svg.push_str(r#"" fill="black"/>"#);
+    }
+    svg
+}
+
+/// A trill's wavy line from `left` to `right`, centred on `y`: whole waves of `wiggleTrill`.
+pub(crate) fn trill_line(left: f32, right: f32, y: f32, space: f32) -> Option<String> {
+    let cp = '\u{EAA4}';
+    let [_, top, _, bottom] = ink(cp)?;
+    let advance = f32::from(outline(cp)?.advance) / UNITS * space;
+    let waves = ((right - left) / advance).floor().max(1.0) as usize;
+    let baseline = y - (top + bottom) / 2.0 * space;
+    outline_run(
+        "acorde-trill-line",
+        &vec![cp; waves],
+        left,
+        baseline,
+        space,
+        false,
+    )
+}
+
 /// Path data of a brace from `top` to `bottom` with its point `width` left of `right`. A brace
 /// is always the built-in outline: a font glyph cannot be stretched to the staves it joins.
 pub(crate) fn brace_path(right: f32, width: f32, top: f32, bottom: f32) -> String {
@@ -432,14 +480,54 @@ pub(crate) fn articulation(
             '\u{E56C}',
             0.49,
         ), // ornamentShortTrill
+        Articulation::Shake => (
+            "acorde-ornament acorde-shake",
+            '\u{E56E}',
+            '\u{E56E}',
+            0.488,
+        ), // ornamentTremblement
+        Articulation::Staccatissimo => ("acorde-staccatissimo", '\u{E4A6}', '\u{E4A7}', 0.586), // articStaccatissimoAbove/Below
+        Articulation::BreathMark => ("acorde-breath-mark", '\u{E4CE}', '\u{E4CE}', 0.506), // breathMarkComma
+        Articulation::Caesura => ("acorde-caesura", '\u{E4D1}', '\u{E4D1}', 1.062), // caesura
+        Articulation::DownBow => ("acorde-down-bow", '\u{E610}', '\u{E610}', 0.636), // stringsDownBow
+        Articulation::UpBow => ("acorde-up-bow", '\u{E612}', '\u{E612}', 0.992),     // stringsUpBow
+        Articulation::Harmonic => ("acorde-harmonic", '\u{E614}', '\u{E614}', 0.4), // stringsHarmonic
+        Articulation::OpenString => ("acorde-open-string", '\u{E5E7}', '\u{E5E7}', 0.608), // brassMuteOpen
+        Articulation::Stopped => ("acorde-stopped", '\u{E5E5}', '\u{E5E5}', 0.544), // brassMuteClosed
+        Articulation::SnapPizzicato => ("acorde-snap-pizzicato", '\u{E631}', '\u{E630}', 0.6), // pluckedSnapPizzicatoAbove/Below
         _ => return None,
     };
     let class = format!("acorde-articulation {class}");
     if FAMILY.with(|cell| cell.borrow().is_none()) {
         let cp = if dir < 0.0 { above } else { below };
-        let ys = || outline(cp).into_iter().flat_map(|o| o.points).map(|p| p.1);
-        let middle = f32::from(ys().min()? + ys().max()?) / 2.0;
-        return glyph(&class, cp, x, y - middle / UNITS * space, space, true);
+        let [left, top, right, bottom] = ink(cp)?;
+        if !matches!(articulation, Articulation::Trill) {
+            return glyph(&class, cp, x, y - (top + bottom) / 2.0 * space, space, true);
+        }
+        // Taller than the lane of a mark: it stands in the lane and reaches away from the staff.
+        // Its box lets print preflight move it like the words and dynamics around it.
+        let baseline = if dir < 0.0 {
+            y + (0.48 - bottom) * space
+        } else {
+            y - (0.48 + top) * space
+        };
+        let path = glyph(
+            "",
+            cp,
+            x - (left + right) / 2.0 * space,
+            baseline,
+            space,
+            false,
+        )?;
+        return Some(format!(
+            r#"<g class="{class}" data-x="{}" data-baseline="{}" data-print-left="{}" data-print-right="{}" data-print-top="{}" data-print-bottom="{}">{path}</g>"#,
+            f(x),
+            f(baseline),
+            f(x + (left - right) / 2.0 * space),
+            f(x + (right - left) / 2.0 * space),
+            f(baseline + top * space),
+            f(baseline + bottom * space)
+        ));
     }
     // An "above" glyph sits on its baseline; a "below" glyph hangs from it.
     let (cp, baseline) = if dir < 0.0 || above == below {

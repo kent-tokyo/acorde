@@ -64,7 +64,10 @@ pub(super) fn render_same_row_span(
                 body, start_x, start_y, control_x, control_y, end_x, end_y, above, space,
             );
         }
-        SpanMark::TrillLine { .. } | SpanMark::Glissando { .. } => {
+        SpanMark::TrillLine { .. } => {
+            body.push_str(&smufl::trill_line(left, right, y1, space).unwrap_or_default());
+        }
+        SpanMark::Glissando { .. } => {
             let y = if up1 || up2 {
                 y1.min(y2) - 1.0 * space
             } else {
@@ -75,15 +78,9 @@ pub(super) fn render_same_row_span(
             } else {
                 0.8 * space
             };
-            let class = if matches!(span, SpanMark::Glissando { .. }) {
-                "acorde-glissando"
-            } else {
-                "acorde-trill-line"
-            };
             let _ = write!(
                 body,
-                r#"<path class="{}" d="M {},{} Q {},{} {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                class,
+                r#"<path class="acorde-glissando" d="M {},{} Q {},{} {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
                 f(x1),
                 f(y1),
                 f((x1 + x2) / 2.0),
@@ -779,7 +776,7 @@ pub(super) fn render_span_segment(
             );
         }
         SpanMark::TrillLine { .. } => {
-            render_curve(body, "acorde-trill-line", x1, y1, x2, y1, up, space)
+            body.push_str(&smufl::trill_line(x1, x2, y1, space).unwrap_or_default());
         }
         SpanMark::Glissando { .. } => {
             render_curve(body, "acorde-glissando", x1, y1, x2, y1, up, space)

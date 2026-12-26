@@ -202,15 +202,7 @@ impl<'a> BarAnnotations<'a> {
                             value.resource_key = format!(
                                 "articulation:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}:{articulation_idx}"
                             );
-                            value.metrics = {
-                                let mut value = GlyphMetrics::default();
-                                value.advance_mm = 0.0;
-                                value.left_mm = -0.48 * space;
-                                value.top_mm = -0.48 * space;
-                                value.width_mm = 0.96 * space;
-                                value.height_mm = 0.96 * space;
-                                value
-                            };
+                            value.metrics = crate::render::articulation_metrics(articulation, above, space);
                             value.x_mm = x;
                             value.y_mm = y;
                             // In print a mark at the notehead keeps its place over the
