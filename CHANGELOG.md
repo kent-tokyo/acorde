@@ -13,6 +13,8 @@
 
 ### Changed
 
+- Screen rendering (`render_svg`) builds note groups and rest glyphs with fewer temporary
+  strings: about 16% fewer instructions to render a 1,000-measure score. Output is unchanged.
 - Measured print is about 5% faster: coordinates are formatted without a heap allocation, flags and noteheads build fewer temporary strings, and page edits after layout are applied in one pass. Output is unchanged.
 
 ## 3.6.0 - 2026-12-26
