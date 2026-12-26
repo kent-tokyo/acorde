@@ -6956,3 +6956,28 @@ fn accordion_registration_and_bellows_marks_are_drawn() {
     assert!(svg.contains(r#"data-sign="bellows-open""#));
     assert!(!svg.contains('\u{E8CC}'));
 }
+
+#[test]
+fn opening_time_signature_stays_clear_of_a_forward_repeat() {
+    let score = acorde_io::parse_abc("X:1\nT:t\nM:4/4\nL:1/4\nK:C\n|:CDEF|GABc:|\n").expect("abc");
+    let svg = render_svg(&score, &opts()).expect("render");
+    let space = opts().staff_size;
+    let digit = svg
+        .split(r#"<path class="acorde-digit" d=""#)
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .expect("time signature digit");
+    let digit_right = digit
+        .split_whitespace()
+        .filter_map(|token| token.split_once(',')?.0.parse::<f32>().ok())
+        .fold(f32::MIN, f32::max);
+    let repeat_x = svg
+        .split(r#"<line class="acorde-barline" x1=""#)
+        .skip(1)
+        .filter_map(|rest| rest.split('"').next()?.parse::<f32>().ok())
+        .fold(f32::MAX, f32::min);
+    assert!(
+        repeat_x - 0.225 * space - digit_right > 0.3 * space,
+        "digit ends at {digit_right}, repeat line is centred on {repeat_x}"
+    );
+}

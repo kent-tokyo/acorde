@@ -127,7 +127,12 @@ pub(super) fn plan_row<'a>(
                 s.time_symbol,
             ) + cancellation_count(previous_keys[i], s.key_fifths) as f32 * key_signature_step_u(0)
         })
-        .fold(0.0_f32, f32::max);
+        .fold(0.0_f32, f32::max)
+        + header_repeat_gap_u(
+            staff_refs
+                .iter()
+                .filter_map(|&(pi, si)| score.parts[pi].staves[si].measures.get(row_start_measure)),
+        );
 
     // Reserve a shared column before the notes whenever a staff changes meter inside
     // this system. All staves use the widest changed signature so their notes stay aligned.

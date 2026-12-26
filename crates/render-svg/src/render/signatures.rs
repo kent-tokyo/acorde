@@ -181,6 +181,16 @@ pub(super) fn header_width_u(
     CLEF_INSET_U + clef_w + key_w + time_w
 }
 
+/// Extra header width when the system opens with a forward repeat, whose thick line would
+/// otherwise touch the time signature.
+pub(super) fn header_repeat_gap_u<'a>(mut bars: impl Iterator<Item = &'a Measure>) -> f32 {
+    if bars.any(|bar| matches!(bar.barline_left, Barline::RepeatStart | Barline::RepeatBoth)) {
+        0.5
+    } else {
+        0.0
+    }
+}
+
 pub(super) fn time_signature_width_u(time: &TimeSignature, symbol: Option<TimeSymbol>) -> f32 {
     if matches!(
         (symbol, time.numerator, time.denominator),
