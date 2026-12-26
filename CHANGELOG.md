@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Measured print reuses a reflow pass it has already drawn and checked, with byte-identical
+  pages: a dense four-staff song engraves in about half the time (native release build).
+
 ### Fixed
 
 - Screen rendering (`render_svg`) keeps lyric verses on their own lines: a system holds fewer
