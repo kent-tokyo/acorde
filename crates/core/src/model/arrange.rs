@@ -188,6 +188,7 @@ fn realize_accordion_chord(symbol: &ChordSymbol) -> Option<RealizedAccordionChor
         "major-add9" => &[0, 4, 7, 14],
         "minor-add9" => &[0, 3, 7, 14],
         "half-diminished" => &[0, 3, 6, 10],
+        "diminished-seventh" => &[0, 3, 6, 9],
         _ => return None,
     };
     Some(RealizedAccordionChord {

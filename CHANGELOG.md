@@ -8,6 +8,8 @@
   `NotationSpanner::start_offset`), and no longer moves the stop of a hairpin over a
   full-measure rest into an earlier beat. A gap of one and a half note values is filled with
   a hidden dotted rest instead of a hidden tuplet, so it adds no tuplet mark.
+- Accordion accompaniment presets play a diminished seventh chord (the diminished button in
+  standard bass); they rejected it as a chord that could not be realized.
 
 ### Changed
 
