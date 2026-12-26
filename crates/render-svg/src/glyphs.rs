@@ -15,17 +15,49 @@ use acorde_core::NoteHead;
 
 use crate::smufl;
 
+const NUM_CAPACITY: usize = 48;
+
+/// A coordinate written by [`f`], held on the stack.
+#[derive(Clone, Copy)]
+pub(crate) struct Num {
+    buf: [u8; NUM_CAPACITY],
+    start: usize,
+}
+
+impl std::ops::Deref for Num {
+    type Target = str;
+
+    fn deref(&self) -> &str {
+        std::str::from_utf8(&self.buf[self.start..]).unwrap_or_default()
+    }
+}
+
+impl std::fmt::Display for Num {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        out.write_str(self)
+    }
+}
+
 /// Format a coordinate/length with fixed precision — keeps `sin`/`cos`-derived glyph
 /// geometry stable across platforms (ULP-level differences vanish at 2 decimals).
 /// A coordinate with two decimals: the text of `format!("{v:.2}")`, written without the
 /// general float formatter, which was a tenth of engraving a long score.
-pub(crate) fn f(v: f32) -> String {
+pub(crate) fn f(v: f32) -> Num {
+    let mut buf = [0u8; NUM_CAPACITY];
     if !v.is_finite() || v.abs() >= 1e9 {
-        return format!("{v:.2}");
+        use std::io::Write;
+        let mut rest = &mut buf[..];
+        // The longest `f32` is 39 digits, a sign and two decimals.
+        let _ = write!(rest, "{v:.2}");
+        let len = NUM_CAPACITY - rest.len();
+        buf.copy_within(..len, NUM_CAPACITY - len);
+        return Num {
+            buf,
+            start: NUM_CAPACITY - len,
+        };
     }
     // `f32 * 100` is exact in `f64`, so this rounds the exact value, ties to even, as `{:.2}` does.
     let mut rest = (f64::from(v) * 100.0).round_ties_even().abs() as u64;
-    let mut buf = [0u8; 24];
     let mut at = buf.len();
     let mut digits = 0;
     while rest > 0 || digits < 3 {
@@ -42,7 +74,7 @@ pub(crate) fn f(v: f32) -> String {
         at -= 1;
         buf[at] = b'-';
     }
-    String::from_utf8_lossy(&buf[at..]).into_owned()
+    Num { buf, start: at }
 }
 
 // ── clefs ─────────────────────────────────────────────────────────────────────
@@ -245,17 +277,17 @@ fn dot_at(cx: f32, cy: f32, ox: f32, oy: f32, space: f32) -> String {
 pub(crate) fn notehead(cx: f32, cy: f32, space: f32, filled: bool) -> String {
     let rx = f(NOTEHEAD_OVAL_RX_U * space);
     let ry = f(NOTEHEAD_OVAL_RY_U * space);
-    let tilt = format!("rotate(-20 {} {})", f(cx), f(cy));
+    let (tx, ty) = (f(cx), f(cy));
     if filled {
         format!(
-            r#"<ellipse class="acorde-notehead" cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" transform="{tilt}" fill="black"/>"#,
+            r#"<ellipse class="acorde-notehead" cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" transform="rotate(-20 {tx} {ty})" fill="black"/>"#,
             x = f(cx),
             y = f(cy)
         )
     } else {
         let sw = f(0.13 * space);
         format!(
-            r#"<ellipse class="acorde-notehead" cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" transform="{tilt}" fill="none" stroke="black" stroke-width="{sw}"/>"#,
+            r#"<ellipse class="acorde-notehead" cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" transform="rotate(-20 {tx} {ty})" fill="none" stroke="black" stroke-width="{sw}"/>"#,
             x = f(cx),
             y = f(cy)
         )
@@ -386,9 +418,9 @@ pub(crate) fn stem_to(cx: f32, cy: f32, tip_y: f32, space: f32, up: bool) -> Str
 /// engraved `flag8thUp`/`flag8thDown` shapes.
 pub(crate) fn flag(stem_x: f32, tip_y: f32, space: f32, up: bool) -> String {
     let d = if up { 1.0 } else { -1.0 };
-    let p = |dx: f32, dy: f32| format!("{},{}", f(stem_x + dx * space), f(tip_y + dy * d * space));
-    let path = format!(
-        "M {} C {} {} {} C {} {} {} Z",
+    let p = |dx: f32, dy: f32| Point(f(stem_x + dx * space), f(tip_y + dy * d * space));
+    format!(
+        r#"<path class="acorde-flag" d="M {} C {} {} {} C {} {} {} Z" fill="black" stroke="none"/>"#,
         p(0.0, 0.0),
         p(0.05, 0.9),
         p(1.05, 1.25),
@@ -396,8 +428,18 @@ pub(crate) fn flag(stem_x: f32, tip_y: f32, space: f32, up: bool) -> String {
         p(0.9, 1.7),
         p(0.35, 1.45),
         p(0.0, 1.2),
-    );
-    format!(r#"<path class="acorde-flag" d="{path}" fill="black" stroke="none"/>"#)
+    )
+}
+
+/// An `x,y` pair of path data.
+struct Point(Num, Num);
+
+impl std::fmt::Display for Point {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        out.write_str(&self.0)?;
+        out.write_str(",")?;
+        out.write_str(&self.1)
+    }
 }
 
 // ── ledger lines / barlines ─────────────────────────────────────────────────────
@@ -1137,8 +1179,8 @@ mod tests {
 
     #[test]
     fn f_formats_two_decimals() {
-        assert_eq!(f(1.0), "1.00");
-        assert_eq!(f(1.005), "1.00"); // ties-to-even at f32 precision, just check length/format
+        assert_eq!(&*f(1.0), "1.00");
+        assert_eq!(&*f(1.005), "1.00"); // ties-to-even at f32 precision, just check length/format
     }
 
     #[test]
@@ -1188,7 +1230,7 @@ mod coordinate_tests {
         // A spread of bit patterns; all of them were compared once when this was written.
         let spread = (0..200_000_u32).map(|i| f32::from_bits(i.wrapping_mul(21_401)));
         for v in edges.into_iter().chain(special).chain(spread) {
-            assert_eq!(super::f(v), format!("{v:.2}"), "{v:?}");
+            assert_eq!(&*super::f(v), format!("{v:.2}"), "{v:?}");
         }
     }
 }
