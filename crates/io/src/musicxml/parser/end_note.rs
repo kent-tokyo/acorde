@@ -545,7 +545,7 @@ fn apply_note_state(
     target_staff_index: usize,
     cross_target: Option<usize>,
     tab_lines: Option<u8>,
-) -> Vec<(usize, u16, HairpinKind, Option<bool>)> {
+) -> Vec<StartedHairpin> {
     let NoteTiming {
         tuplet_nested,
         duration_ticks,
@@ -600,7 +600,7 @@ fn apply_note_state(
                 .staff_hairpin_starts
                 .remove(&(direction_staff, number))
             {
-                spans
+                let written = spans
                     .staff_hairpin_start_positions
                     .remove(&(direction_staff, number));
                 spans
@@ -610,7 +610,7 @@ fn apply_note_state(
                     note.hairpin_start = Some(kind);
                     note.hairpin_above = above;
                 }
-                started_hairpins.push((direction_staff, number, kind, above));
+                started_hairpins.push((direction_staff, number, kind, above, written));
             }
         }
     }
@@ -694,6 +694,9 @@ fn apply_note_state(
     started_hairpins
 }
 
+/// A hairpin that begins on a note: staff, number, kind, side and where it was written.
+type StartedHairpin = (usize, u16, HairpinKind, Option<bool>, Option<(usize, f64)>);
+
 /// Where a note was just placed, for the bookkeeping that follows it.
 struct PlacedNote<'a> {
     address: &'a NoteAddr,
@@ -708,7 +711,7 @@ struct PlacedNote<'a> {
     detached_measure_rest: bool,
     cross_home: Option<usize>,
     can_fallback_start: bool,
-    started_hairpins: Vec<(usize, u16, HairpinKind, Option<bool>)>,
+    started_hairpins: Vec<StartedHairpin>,
 }
 
 impl PlacedNote<'_> {
@@ -784,7 +787,7 @@ impl PlacedNote<'_> {
             cursor.last_note_start = Some((target_staff_index, voice_index, note_start));
         }
         cursor.last_note_cross_home = cross_home;
-        for (direction_staff, number, kind, above) in started_hairpins {
+        for (direction_staff, number, kind, above, written) in started_hairpins {
             let record = spans.hairpin_records.len();
             let start_position = (
                 address.measure,
@@ -806,6 +809,7 @@ impl PlacedNote<'_> {
                 kind,
                 number,
                 above,
+                written,
                 stop: early.map(|index| spans.early_hairpin_stops.remove(index).2),
             });
             if early.is_none() {

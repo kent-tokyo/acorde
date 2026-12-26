@@ -318,6 +318,8 @@ struct HairpinRecord {
     above: Option<bool>,
     /// (measure index, quarter-note offset) of the stop, when it is placed by time.
     stop: Option<(usize, f64)>,
+    /// Where the start was written, as (measure index, quarter-note offset).
+    written: Option<(usize, f64)>,
 }
 
 fn position_after(a: (usize, f64), b: (usize, f64)) -> bool {
@@ -396,21 +398,52 @@ fn end_hairpin_by_time(
     }
 }
 
-/// Distance from the end of the `end` note to a written stop in the same measure, in the
-/// serializer's 1/480 quarter notes. `None` when they coincide or the measures differ.
-fn hairpin_end_offset(part: &acorde_core::Part, end: &NoteAddr, stop: (usize, f64)) -> Option<i32> {
-    if end.measure != stop.0 {
+/// Quarter notes into its voice where the note at `address` starts (`through`: ends). A
+/// lone whole rest is a full-measure rest, which lasts as long as its measure.
+fn voice_beats(
+    part: &acorde_core::Part,
+    address: &NoteAddr,
+    through: bool,
+    score_time: &acorde_core::TimeSignature,
+) -> Option<f64> {
+    let measures = &part.staves.get(address.staff)?.measures;
+    let measure = measures.get(address.measure)?;
+    let voice = measure.voices.get(address.voice)?;
+    let count = address.note + usize::from(through);
+    if let [rest] = voice.as_slice()
+        && rest.is_rest
+        && matches!(rest.duration, Duration::Whole)
+        && rest.dot_count == 0
+        && rest.tuplet.is_none()
+    {
+        let time = measures[..=address.measure]
+            .iter()
+            .rev()
+            .find_map(|m| m.time_sig.as_ref())
+            .unwrap_or(score_time);
+        return Some(if count == 0 {
+            0.0
+        } else {
+            measure.duration_beats(time)
+        });
+    }
+    Some(voice.get(..count)?.iter().map(Note::beats).sum())
+}
+
+/// Distance from `from` to a written position in the same measure, in the serializer's
+/// 1/480 quarter notes. `None` when they coincide or the measures differ.
+fn hairpin_offset(
+    part: &acorde_core::Part,
+    address: &NoteAddr,
+    through: bool,
+    written: (usize, f64),
+    score_time: &acorde_core::TimeSignature,
+) -> Option<i32> {
+    if address.measure != written.0 {
         return None;
     }
-    let voice = part
-        .staves
-        .get(end.staff)?
-        .measures
-        .get(end.measure)?
-        .voices
-        .get(end.voice)?;
-    let end_beat: f64 = voice.get(..=end.note)?.iter().map(Note::beats).sum();
-    let ticks = ((stop.1 - end_beat) * 480.0).round() as i32;
+    let beat = voice_beats(part, address, through, score_time)?;
+    let ticks = ((written.1 - beat) * 480.0).round() as i32;
     (ticks != 0).then_some(ticks)
 }
 

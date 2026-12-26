@@ -48,6 +48,7 @@ fn a_view_keeps_only_spanners_and_groups_inside_its_parts_in_view_order() {
             ottava_size: None,
             ottava_type: None,
             end_offset: None,
+            start_offset: None,
             start_type: None,
             end_type: None,
         });

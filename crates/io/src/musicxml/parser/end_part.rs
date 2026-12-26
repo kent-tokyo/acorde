@@ -21,9 +21,14 @@ impl MusicXmlReader<'_> {
                     })
                 });
                 if let Some(end) = end {
+                    let time = &self.score.settings.time_signature;
+                    let part = &self.score.parts[pi];
                     let end_offset = record
                         .stop
-                        .and_then(|stop| hairpin_end_offset(&self.score.parts[pi], &end, stop));
+                        .and_then(|stop| hairpin_offset(part, &end, true, stop, time));
+                    let start_offset = record.written.and_then(|written| {
+                        hairpin_offset(part, &record.start, false, written, time)
+                    });
                     self.score.spanners.push({
                         let mut value = NotationSpanner::new(
                             format!("musicxml-hairpin-{}", self.score.spanners.len()),
@@ -36,6 +41,7 @@ impl MusicXmlReader<'_> {
                         );
                         value.number = Some(record.number);
                         value.end_offset = end_offset;
+                        value.start_offset = start_offset;
                         value.placement = record
                             .above
                             .map(|above| if above { "above" } else { "below" }.to_string());

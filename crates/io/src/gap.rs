@@ -56,6 +56,21 @@ pub(crate) fn append_gap_rests(
             voice.push(rest);
             break;
         }
+        // A gap of one and a half values is a dotted rest, which needs no tuplet.
+        let dotted = candidates.iter().find_map(|(duration, base_ticks)| {
+            let base = (*base_ticks)?;
+            (u64::from(base) * 3 == u64::from(ticks) * 2).then(|| duration.clone())
+        });
+        if let Some(duration) = dotted {
+            if voice.len() >= MAX_NOTES_PER_VOICE {
+                return Err(Error::Xml("too many notes in voice".into()));
+            }
+            let mut rest = Note::rest(duration);
+            rest.hidden = true;
+            rest.dot_count = 1;
+            voice.push(rest);
+            break;
+        }
         // Preserve other exactly representable fractional gaps using a hidden
         // tuplet rest. Choose the shortest usable base and never round ticks.
         let exact_canonical = candidates.iter().any(|(_, base)| *base == Some(ticks));
