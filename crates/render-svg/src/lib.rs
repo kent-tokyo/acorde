@@ -44,6 +44,7 @@ mod outlines;
 mod pass_cache;
 mod preview;
 mod print;
+#[cfg(feature = "font-metrics")]
 mod print_preflight;
 #[cfg(feature = "font-metrics")]
 mod print_scale;
