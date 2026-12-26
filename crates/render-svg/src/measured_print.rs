@@ -533,6 +533,7 @@ fn engrave_print_pages_with(
     let mut cached_bytes = 0_usize;
     let row_source = crate::render::RowGeometrySource::new(render_score);
     let print_cache = crate::print::PrintScoreCache::default();
+    let mut pass_cache = crate::pass_cache::PassCache::default();
     for _ in 0..=measurements.measures.len() {
         let mut breaking_measurements = measurements.clone();
         if let Some(first_header) = breaking_measurements.headers_mm.first_mut() {
@@ -687,24 +688,48 @@ fn engrave_print_pages_with(
                 } else {
                     &layout
                 };
-            let mut pages = crate::print::render_print_page_svgs_with_geometry(
-                render_score,
-                render_layout,
-                &crate::SvgGlyphSource::Vector,
-                Some(&render_geometry),
-                label_width,
-                Some(&system_insets_mm),
-                &print_cache,
-            )?;
+            let key =
+                crate::pass_cache::PassKey::new(&layout, &geometry, &applied_u, &system_insets_mm);
             let before = geometry.clone();
-            let (mut changed, observed_gaps) = crate::print_preflight::resolve(
-                render_score,
-                &layout,
-                &mut geometry,
-                &mut pages,
-                &font,
-                &system_insets_mm,
-            )?;
+            let pass = match pass_cache.get(&key) {
+                Some(pass) => {
+                    geometry.clone_from(&pass.geometry);
+                    pass
+                }
+                None => {
+                    let mut pages = crate::print::render_print_page_svgs_with_geometry(
+                        render_score,
+                        render_layout,
+                        &crate::SvgGlyphSource::Vector,
+                        Some(&render_geometry),
+                        label_width,
+                        Some(&system_insets_mm),
+                        &print_cache,
+                    )?;
+                    let (changed, observed_gaps) = crate::print_preflight::resolve(
+                        render_score,
+                        &layout,
+                        &mut geometry,
+                        &mut pages,
+                        &font,
+                        &system_insets_mm,
+                    )?;
+                    if changed {
+                        pages = Vec::new();
+                    }
+                    let pass = crate::pass_cache::Pass {
+                        geometry: geometry.clone(),
+                        changed,
+                        observed_gaps,
+                        pages: pages.into(),
+                        skylines: None,
+                    };
+                    pass_cache.insert(key.clone(), pass.clone());
+                    pass
+                }
+            };
+            let mut changed = pass.changed;
+            let observed_gaps = pass.observed_gaps;
             if changed {
                 // Ink that follows the gap it sits in (a mark placed against
                 // notes drawn on the other staff) asks for a little more room
@@ -761,16 +786,29 @@ fn engrave_print_pages_with(
                     continue;
                 }
             }
-            let pages = pages
-                .iter()
-                .map(|svg| crate::outline_text::outline_page_text(svg, &font))
-                .collect::<Result<Vec<_>, _>>()?;
-            let skylines = crate::system_skyline::row_skylines(
-                render_score,
-                render_layout,
-                &geometry,
-                &pages,
-            )?;
+            let outline = || {
+                pass.pages
+                    .iter()
+                    .map(|svg| crate::outline_text::outline_page_text(svg, &font))
+                    .collect::<Result<Vec<_>, _>>()
+            };
+            let mut outlined = None;
+            let skylines = match pass.skylines.clone() {
+                Some(skylines) => skylines,
+                None => {
+                    let pages = outline()?;
+                    let skylines: std::rc::Rc<[_]> = crate::system_skyline::row_skylines(
+                        render_score,
+                        render_layout,
+                        &geometry,
+                        &pages,
+                    )?
+                    .into();
+                    outlined = Some(pages);
+                    pass_cache.set_skylines(&key, std::rc::Rc::clone(&skylines));
+                    skylines
+                }
+            };
             let target_u = (0..rows.len())
                 .map(|row| {
                     let (Some(upper), Some(lower)) = (geometry.get(row), geometry.get(row + 1))
@@ -819,7 +857,10 @@ fn engrave_print_pages_with(
             return Ok((
                 MeasuredPrintOutput {
                     layout,
-                    pages,
+                    pages: match outlined {
+                        Some(pages) => pages,
+                        None => outline()?,
+                    },
                     staff_space_mm: 1.8,
                     first_system_inset_mm: first_row_inset_mm,
                     system_insets_mm,

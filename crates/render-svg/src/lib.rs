@@ -40,6 +40,8 @@ mod measured_print;
 #[cfg(feature = "font-metrics")]
 mod outline_text;
 mod outlines;
+#[cfg(feature = "font-metrics")]
+mod pass_cache;
 mod preview;
 mod print;
 #[cfg(feature = "font-metrics")]
