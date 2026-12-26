@@ -710,9 +710,9 @@ fn rest_block(cx: f32, line_y: f32, space: f32, hangs_below: bool) -> String {
 pub(crate) fn rest_quarter(cx: f32, staff_mid_y: f32, space: f32) -> String {
     // Engraved quarter rest: a zigzag of two thick strokes with a curled foot, about three
     // spaces tall and centred on the middle line.
-    let p = |x: f32, y: f32| format!("{},{}", f(cx + x * space), f(staff_mid_y + y * space));
-    let d = format!(
-        "M {} L {} C {} {} {} L {} C {} {} {}",
+    let p = |x: f32, y: f32| Point(f(cx + x * space), f(staff_mid_y + y * space));
+    format!(
+        r#"<path class="acorde-rest-quarter" d="M {} L {} C {} {} {} L {} C {} {} {}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round"/>"#,
         p(-0.08, -1.45),
         p(0.38, -0.82),
         p(0.14, -0.56),
@@ -722,9 +722,6 @@ pub(crate) fn rest_quarter(cx: f32, staff_mid_y: f32, space: f32) -> String {
         p(0.02, 0.24),
         p(-0.32, 0.56),
         p(0.12, 1.18),
-    );
-    format!(
-        r#"<path class="acorde-rest-quarter" d="{d}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round"/>"#,
         f(0.21 * space)
     )
 }
@@ -737,7 +734,7 @@ pub(crate) fn rest_short(cx: f32, staff_mid_y: f32, space: f32, flags: usize) ->
     let top = (0.4, -0.62);
     let fall = 1.55 + 0.85 * (flags - 1) as f32;
     let foot = (top.0 - slant * fall, top.1 + fall);
-    let p = |x: f32, y: f32| format!("{},{}", f(cx + x * space), f(staff_mid_y + y * space));
+    let p = |x: f32, y: f32| Point(f(cx + x * space), f(staff_mid_y + y * space));
     let mut out = format!(
         r#"<g class="acorde-rest-short"><path d="M {} L {}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round"/>"#,
         p(top.0, top.1),
