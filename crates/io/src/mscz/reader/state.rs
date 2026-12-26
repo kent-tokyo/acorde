@@ -271,6 +271,9 @@ pub(super) struct MeasureState {
     pub(super) cur_measure_num: u32,
     /// MuseScore `<Measure len="n/d">`: authored length of a pickup or irregular bar.
     pub(super) cur_measure_len: Option<acorde_core::MeasureLength>,
+    /// The bar is the multi-measure rest MuseScore draws in place of the empty
+    /// bars it also writes, so it is not one of the score's bars.
+    pub(super) is_multi_measure_rest: bool,
     /// Per-measure state
     pub(super) cur_key: Option<KeySignature>,
     pub(super) cur_time: Option<TimeSignature>,
@@ -415,6 +418,7 @@ impl MscxReader {
         let cur_measure_num = 0u32;
         // MuseScore `<Measure len="n/d">`: authored length of a pickup or irregular bar.
         let cur_measure_len: Option<acorde_core::MeasureLength> = None;
+        let is_multi_measure_rest = false;
         // Per-measure state
         let cur_key: Option<KeySignature> = None;
         let cur_time: Option<TimeSignature> = None;
@@ -920,6 +924,7 @@ impl MscxReader {
                 in_measure,
                 cur_measure_num,
                 cur_measure_len,
+                is_multi_measure_rest,
                 cur_key,
                 cur_time,
                 cur_time_symbol,
