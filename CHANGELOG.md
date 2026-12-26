@@ -4,6 +4,9 @@
 
 ### Added
 
+- Import of Capella (`.capx`, the `capella` feature, `parse_capx`) and NoteWorthy Composer text
+  (`.nwctxt`, the `nwc` feature, `parse_nwctxt`). `acorde convert`, Python and `acorde-wasm`
+  (opt-in features of the same names) read them. The binary `.nwc` and `.cap` formats are not read.
 - MNX (`.mnx`) import and export behind the new `mnx` feature. MNX is the JSON format the W3C
   Music Notation Community Group is drafting as a successor to MusicXML, so support is
   experimental and may change with the draft. `acorde convert`, Python (`from_mnx`, `to_mnx`)

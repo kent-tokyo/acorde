@@ -85,6 +85,12 @@ def test_load_fixtures(name):
     assert "<svg" in score.render_svg()
 
 
+def test_load_nwctxt(tmp_path):
+    path = tmp_path / "song.nwctxt"
+    path.write_text("!NoteWorthyComposer(2.0)\n|AddStaff|Name:\"A\"\n|Note|Dur:4th|Pos:0\n")
+    assert "<step>B</step>" in acorde.load(path).to_musicxml()
+
+
 def test_save(tmp_path):
     score = acorde.Score.from_abc(ABC)
     for ext in ["svg", "musicxml", "mid", "abc", "mscz", "mscx", "mei", "json", "mxl", "ly", "krn", "mnx"]:

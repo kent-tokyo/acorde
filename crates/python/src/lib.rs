@@ -129,6 +129,22 @@ impl Score {
             .map_err(err)
     }
 
+    /// Parse a Capella `.capx` file.
+    #[staticmethod]
+    fn from_capx(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
+        py.detach(|| acorde_io::parse_capx(data))
+            .map(Self::wrap)
+            .map_err(err)
+    }
+
+    /// Parse a NoteWorthy Composer text file (`.nwctxt`).
+    #[staticmethod]
+    fn from_nwctxt(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
+        py.detach(|| acorde_io::parse_nwctxt(data))
+            .map(Self::wrap)
+            .map_err(err)
+    }
+
     /// Parse a Standard MIDI File.
     #[staticmethod]
     fn from_midi(py: Python<'_>, data: &[u8]) -> PyResult<Self> {

@@ -24,6 +24,10 @@ humdrum = []
 lilypond = []
 # MNX (W3C draft) import and export; experimental.
 mnx = ["dep:serde_json"]
+# Capella (.capx) import.
+capella = ["dep:quick-xml", "dep:zip", "dep:flate2"]
+# NoteWorthy Composer text (.nwctxt) import.
+nwc = []
 # Plaine & Easie (RISM incipit) import (subset).
 pae = []
 mscz = ["dep:quick-xml", "dep:zip", "dep:flate2"]

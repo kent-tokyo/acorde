@@ -39,6 +39,12 @@ barlines, repeats, endings, navigation, tempo, dynamics, hairpins, ottavas, lyri
 parts and common markings. The draft has no title or composer, so those are lost. Layouts,
 percussion kits, chord symbols, tablature and text directions are not carried.
 
+Capella (`capella` feature, `.capx`) and NoteWorthy Composer (`nwc` feature, `.nwctxt`) are
+read only: staves, up to four voices, clefs, keys, meters, barlines, repeats, endings, tuplets,
+ties, slurs and lyrics. Capella writes no ordinary bar lines, so bars are cut by the meter. Drawn
+texts, hairpins and similar objects are not imported, and the report says so. The binary `.nwc`
+and the older `.cap` are not read.
+
 ## What callers must do
 
 - Keep original source material when format-specific placement, vendor extensions, exact typography,

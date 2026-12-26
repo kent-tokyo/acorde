@@ -50,6 +50,8 @@ _TEXT_READERS = {
 }
 _BINARY_READERS = {
     ".mxl": Score.from_mxl,
+    ".capx": Score.from_capx,
+    ".nwctxt": Score.from_nwctxt,
     ".mid": Score.from_midi,
     ".midi": Score.from_midi,
     ".mscz": Score.from_mscz,
@@ -73,6 +75,7 @@ def load(path: PathLike) -> Score:
 
     Supported: ``.musicxml``/``.xml``, ``.mxl``, ``.mid``/``.midi``, ``.abc``, ``.mscz``,
     ``.mscx``, ``.mei``, ``.gp``/``.gpx``/``.gp3``/``.gp4``/``.gp5``, ``.krn``, ``.pae``, ``.mnx``,
+    ``.capx``, ``.nwctxt``,
     ``.json`` (acorde's score model).
     """
     path = Path(path)

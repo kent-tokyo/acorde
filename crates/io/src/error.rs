@@ -22,6 +22,10 @@ pub enum Error {
     Strict(Vec<crate::Diagnostic>),
     #[error("MNX error: {0}")]
     Mnx(String),
+    #[error("Capella error: {0}")]
+    Capella(String),
+    #[error("NoteWorthy error: {0}")]
+    Nwc(String),
 }
 
 fn strict_message(diagnostics: &[crate::Diagnostic]) -> String {

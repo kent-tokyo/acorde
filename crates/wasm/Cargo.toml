@@ -42,6 +42,9 @@ soundfont = ["dep:acorde-soundfont", "acorde-soundfont/full-sf2"]
 export-formats = ["musicxml", "acorde-io/lilypond", "acorde-io/humdrum"]
 # Opt-in MNX (W3C draft) import and export; experimental.
 mnx = ["acorde-io/mnx"]
+# Opt-in Capella (.capx) and NoteWorthy Composer (.nwctxt) import.
+capella = ["acorde-io/capella"]
+nwc = ["acorde-io/nwc"]
 # Keep PNG decoding and OMR proposal generation out of the browser-score baseline.
 # Hosts that need it build explicitly with `--features omr`.
 omr = ["dep:acorde-omr"]

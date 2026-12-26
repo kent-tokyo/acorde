@@ -14,7 +14,7 @@ pub(super) struct Cli {
 pub(super) enum Commands {
     /// Convert a score file between formats
     Convert {
-        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx)
+        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx, .capx, .nwctxt)
         input: PathBuf,
         /// Output file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .ly, .krn, .mnx)
         output: PathBuf,
@@ -95,7 +95,7 @@ pub(super) enum Commands {
     },
     /// Render a score file to deterministic SVG
     Render {
-        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx)
+        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx, .capx, .nwctxt)
         input: PathBuf,
         /// Output SVG file
         output: PathBuf,
@@ -117,7 +117,7 @@ pub(super) enum Commands {
     },
     /// Render the first measures of a score file as a small, single-system SVG preview
     Preview {
-        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx)
+        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx, .capx, .nwctxt)
         input: PathBuf,
         /// Output SVG file
         output: PathBuf,
@@ -142,7 +142,7 @@ pub(super) enum Commands {
     },
     /// Render a score file to SVG and print import/renderer diagnostics as JSON
     RenderReport {
-        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx)
+        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx, .capx, .nwctxt)
         input: PathBuf,
         /// Output SVG file
         output: PathBuf,
@@ -234,7 +234,7 @@ pub(super) enum Commands {
     },
     /// Print a structured import report as JSON
     Report {
-        /// Input file (.musicxml, .mxl, .mid, .abc, .mscz, .mscx, .mei, .krn, .pae, .mnx)
+        /// Input file (.musicxml, .mxl, .mid, .abc, .mscz, .mscx, .mei, .krn, .pae, .mnx, .capx, .nwctxt)
         input: PathBuf,
     },
     /// Print renderer capability preflight issues as JSON
@@ -247,7 +247,7 @@ pub(super) enum Commands {
     },
     /// Analyze chords, melodic intervals, and key candidates as JSON
     Analyze {
-        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx)
+        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx, .capx, .nwctxt)
         input: PathBuf,
         /// Rank tied key candidates by a duration-weighted tonal profile
         #[arg(long, conflicts_with = "aarden_essen_keys")]
@@ -591,7 +591,7 @@ pub(super) enum Commands {
     },
     /// Transpose every pitched note and key signature by semitones
     Transpose {
-        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx)
+        /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae, .mnx, .capx, .nwctxt)
         input: PathBuf,
         /// Output file (.musicxml, .mid, .midi)
         output: PathBuf,
