@@ -418,6 +418,11 @@ pub struct NotationSpanner {
     /// note boundaries; `None` stops with the note.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub end_offset: Option<i32>,
+    /// Where the span really starts, relative to the onset of the `start` note, in 1/480
+    /// quarter notes (negative: before the note sounds). Kept for MusicXML hairpins written
+    /// between note boundaries; `None` starts with the note.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_offset: Option<i32>,
     /// MusicXML pedal `type` of the start when it is not plain `start`: `resume` or `change`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_type: Option<String>,
@@ -446,6 +451,7 @@ impl NotationSpanner {
             ottava_size: None,
             ottava_type: None,
             end_offset: None,
+            start_offset: None,
             start_type: None,
             end_type: None,
         }

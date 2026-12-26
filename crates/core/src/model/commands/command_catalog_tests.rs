@@ -594,6 +594,7 @@ fn nested_commands(score: &Score) -> Vec<(Command, &'static str, &'static str)> 
         ottava_size: None,
         ottava_type: None,
         end_offset: None,
+        start_offset: None,
         start_type: None,
         end_type: None,
     };
