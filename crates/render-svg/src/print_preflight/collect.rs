@@ -222,11 +222,6 @@ pub(super) fn volta_brackets(
     Ok(())
 }
 
-/// A trill drawn as an outline: a group with its own ink box, placed like a word.
-pub(super) fn is_drawn_trill(node: &roxmltree::Node<'_, '_>) -> bool {
-    node.has_tag_name("g") && node.attribute("class") == Some("acorde-articulation acorde-trill")
-}
-
 pub(super) fn measure_marks(
     doc: &roxmltree::Document<'_>,
     rows: &Rows<'_>,
@@ -239,10 +234,7 @@ pub(super) fn measure_marks(
     {
         // Text ornaments are moved by the text pass; do not make their own
         // original boxes into obstacles against that same text.
-        if mark
-            .descendants()
-            .any(|n| n.has_tag_name("text") || is_drawn_trill(&n))
-        {
+        if mark.descendants().any(|n| n.has_tag_name("text")) {
             continue;
         }
         let row = *rows
@@ -963,12 +955,6 @@ pub(super) fn note_ink(
         let (x, y, rx, ry) = if mark.has_tag_name("ellipse") {
             let radius = num("rx")?.max(num("ry")?);
             (num("cx")?, num("cy")?, radius, radius)
-        } else if let Some(d) = mark.attribute("d") {
-            // Open noteheads are outlines.
-            let Some([l, t, r, b]) = crate::system_skyline::path_box(d) else {
-                continue;
-            };
-            ((l + r) / 2.0, (t + b) / 2.0, (r - l) / 2.0, (b - t) / 2.0)
         } else if mark.has_tag_name("line") {
             // A ledger line reaches past its notehead on both sides: text set
             // beside the note keeps clear of it too (a label ran into the ledger

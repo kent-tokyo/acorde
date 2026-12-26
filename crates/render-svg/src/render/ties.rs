@@ -64,10 +64,7 @@ pub(super) fn render_same_row_span(
                 body, start_x, start_y, control_x, control_y, end_x, end_y, above, space,
             );
         }
-        SpanMark::TrillLine { .. } => {
-            body.push_str(&smufl::trill_line(left, right, y1, space).unwrap_or_default());
-        }
-        SpanMark::Glissando { .. } => {
+        SpanMark::TrillLine { .. } | SpanMark::Glissando { .. } => {
             let y = if up1 || up2 {
                 y1.min(y2) - 1.0 * space
             } else {
@@ -78,9 +75,15 @@ pub(super) fn render_same_row_span(
             } else {
                 0.8 * space
             };
+            let class = if matches!(span, SpanMark::Glissando { .. }) {
+                "acorde-glissando"
+            } else {
+                "acorde-trill-line"
+            };
             let _ = write!(
                 body,
-                r#"<path class="acorde-glissando" d="M {},{} Q {},{} {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
+                r#"<path class="{}" d="M {},{} Q {},{} {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
+                class,
                 f(x1),
                 f(y1),
                 f((x1 + x2) / 2.0),
@@ -194,9 +197,6 @@ pub(crate) fn span_label_advance_u(label: &str) -> f32 {
     label.chars().count() as f32 * 0.5 * SPAN_LABEL_FONT_U + 0.4
 }
 
-/// Thickness of a tie or slur at its two ends, in staff spaces.
-const CURVE_TIP_U: f32 = 0.05;
-
 /// A tie arc from `(x1, y1)` to `(x2, y2)`: a filled crescent, thicker in the middle, whose
 /// height grows a little with its length.
 pub(super) fn write_tie_curve(
@@ -214,7 +214,7 @@ pub(super) fn write_tie_curve(
     let length_u = (x2 - x1) / space;
     let height = (0.35 + 0.03 * length_u).min(0.8) * space;
     let dir = if above { -1.0 } else { 1.0 };
-    let thickness = 0.2 * space;
+    let thickness = 0.14 * space;
     let (c1x, c2x) = (x1 + (x2 - x1) * 0.25, x1 + (x2 - x1) * 0.75);
     let (c1y, c2y) = (y1 + dir * height * 1.33, y2 + dir * height * 1.33);
     let _ = write!(
@@ -234,7 +234,7 @@ pub(super) fn write_tie_curve(
         f(c1y - dir * thickness),
         f(x1),
         f(y1),
-        f(CURVE_TIP_U * space)
+        f(0.03 * space)
     );
 }
 
@@ -776,7 +776,7 @@ pub(super) fn render_span_segment(
             );
         }
         SpanMark::TrillLine { .. } => {
-            body.push_str(&smufl::trill_line(x1, x2, y1, space).unwrap_or_default());
+            render_curve(body, "acorde-trill-line", x1, y1, x2, y1, up, space)
         }
         SpanMark::Glissando { .. } => {
             render_curve(body, "acorde-glissando", x1, y1, x2, y1, up, space)
@@ -905,7 +905,7 @@ pub(super) fn render_slur_ribbon(
     let inner_y = control_y + 0.36 * space * ny;
     let _ = write!(
         body,
-        r#"<path class="acorde-slur" d="M {},{} Q {},{} {},{} Q {},{} {},{} Z" fill="black" stroke="black" stroke-width="{}" stroke-linejoin="round"/>"#,
+        r#"<path class="acorde-slur" d="M {},{} Q {},{} {},{} Q {},{} {},{} Z" fill="black"/>"#,
         f(x1),
         f(y1),
         f(control_x),
@@ -916,6 +916,5 @@ pub(super) fn render_slur_ribbon(
         f(inner_y),
         f(x1),
         f(y1),
-        f(CURVE_TIP_U * space),
     );
 }

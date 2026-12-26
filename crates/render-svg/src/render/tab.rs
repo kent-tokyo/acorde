@@ -83,6 +83,7 @@ pub(super) fn render_tab_rhythm(
     };
     if flag_count > 0 {
         body.push_str(r#"<g class="acorde-tab-rhythm-flag">"#);
+        let direction = if stem_up { 1.0 } else { -1.0 };
         let stem_x_offset = if stem_up {
             glyphs::NOTEHEAD_RX_U * space * 0.92
         } else {
@@ -90,6 +91,15 @@ pub(super) fn render_tab_rhythm(
         };
         if let Some(glyph) = smufl::flags(x + stem_x_offset, tip_y, space, stem_up, flag_count) {
             body.push_str(&glyph);
+        } else {
+            for flag in 0..flag_count {
+                body.push_str(&glyphs::flag(
+                    x + stem_x_offset,
+                    tip_y + direction * flag as f32 * 0.45 * space,
+                    space,
+                    stem_up,
+                ));
+            }
         }
         body.push_str("</g>");
     }

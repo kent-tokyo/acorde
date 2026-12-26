@@ -106,7 +106,7 @@ fn chord_lyric_and_dynamic_clear_their_neighboring_ink() {
     };
     let forte = element("dynamic-letter");
     let wedge = element("hairpin");
-    let forte_bottom = path_y_bounds(forte).1;
+    let forte_bottom = path_y_bounds(forte).1 + 0.5 * svg_attribute_f32(forte, "stroke-width");
     let wedge_top = path_y_bounds(wedge).0 - 0.5 * svg_attribute_f32(wedge, "stroke-width");
     assert!(forte_bottom < wedge_top);
 }
@@ -797,6 +797,7 @@ fn dense_piano_opening_gets_room_for_clef_key_and_meter() {
         .expect("grand-staff brace")
         .1;
     assert!(brace.split_once(r#"d=""#).unwrap().1.contains(" C "));
+    assert!(svg_attribute_f32(brace, "stroke-width") >= 0.85);
 }
 
 #[test]

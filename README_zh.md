@@ -157,5 +157,3 @@ CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=thin \
 ## 许可证
 
 可任选 MIT 或 Apache-2.0 许可证。
-
-内置音乐符号取自 Leland 字体（© MuseScore BVBA）的轮廓，遵循 [SIL Open Font License 1.1](crates/render-svg/fonts/leland-outlines/LICENSE.txt)；渲染出的乐谱不受其影响。

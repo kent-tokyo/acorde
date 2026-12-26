@@ -179,7 +179,7 @@ pub(super) fn fit_print_body(
                 space_px,
             });
         }
-        if pass >= 8 {
+        if pass >= 3 {
             return Err(RenderError::InvalidOptions {
                 reason: "resolved lyrics do not fit between adjacent staves".into(),
             }

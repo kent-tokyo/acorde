@@ -47,37 +47,19 @@ fn notehead_centers(svg: &str) -> Vec<(f32, f32)> {
         .collect()
 }
 
-/// Per marcato, `[left foot, apex, right foot]` as x, y pairs. The apex is the end of the wedge
-/// where its ink is narrowest.
 fn marcato_paths(svg: &str) -> Vec<[f32; 6]> {
     svg.split(r#"class="acorde-articulation acorde-accent acorde-marcato" d=""#)
         .skip(1)
         .map(|fragment| {
-            let points: Vec<(f32, f32)> = fragment
+            fragment
                 .split('"')
                 .next()
                 .unwrap()
-                .split_whitespace()
-                .filter_map(|token| token.split_once(','))
-                .map(|(x, y)| (x.parse().unwrap(), y.parse().unwrap()))
-                .collect();
-            let edge = |f: fn(f32, f32) -> f32| points.iter().map(|p| p.1).reduce(f).unwrap();
-            let span = |y: f32| {
-                let xs = || points.iter().filter(|p| (p.1 - y).abs() < 2.0).map(|p| p.0);
-                (
-                    xs().reduce(f32::min).unwrap(),
-                    xs().reduce(f32::max).unwrap(),
-                )
-            };
-            let (top, bottom) = (edge(f32::min), edge(f32::max));
-            let width = |y| span(y).1 - span(y).0;
-            let (apex, foot) = if width(top) < width(bottom) {
-                (top, bottom)
-            } else {
-                (bottom, top)
-            };
-            let ((left, right), (a, b)) = (span(foot), span(apex));
-            [left, foot, (a + b) / 2.0, apex, right, foot]
+                .split(['M', 'L', ',', ' '])
+                .filter_map(|value| value.parse::<f32>().ok())
+                .collect::<Vec<_>>()
+                .try_into()
+                .expect("three-point marcato path")
         })
         .collect()
 }
@@ -1350,20 +1332,14 @@ fn mixed_note_annotations_use_distinct_vertical_lanes() {
     note.articulations = vec![Articulation::Trill];
 
     let svg = render_svg(&score, &opts()).unwrap();
-    // Words name their baseline `y`, drawn marks `data-baseline`.
     let ys: Vec<&str> = svg
-        .split('<')
-        .filter(|element| {
-            ["acorde-dynamic\"", "acorde-lyric", "acorde-trill"]
-                .iter()
-                .any(|class| element.contains(class))
+        .split("<text ")
+        .filter(|text| {
+            text.contains("acorde-dynamic")
+                || text.contains("acorde-lyric")
+                || text.contains("acorde-trill")
         })
-        .filter_map(|element| {
-            element
-                .split(" y=\"")
-                .nth(1)
-                .or_else(|| element.split("data-baseline=\"").nth(1))
-        })
+        .filter_map(|text| text.split("y=\"").nth(1))
         .filter_map(|text| text.split('\"').next())
         .collect();
     assert_eq!(ys.len(), 3);
@@ -1428,7 +1404,7 @@ fn short_rests_custom_noteheads_and_small_notes_are_rendered() {
 
     let score = common::single_staff_score(acorde_core::Clef::Treble, 0, 4, 4, notes, vec![]);
     let svg = render_svg(&score, &opts()).unwrap();
-    assert!(svg.contains("acorde-rest-short"));
+    assert!(svg.contains("acorde-rest-flag"));
     assert!(svg.contains("acorde-notehead-diamond"));
     assert!(svg.contains("acorde-notehead-x"));
     assert!(svg.contains("acorde-notehead-triangle"));
@@ -1477,8 +1453,8 @@ fn piano_grand_staff_and_explicit_staff_groups_have_braces() {
         .split('"')
         .next()
         .unwrap();
-    for (x, _) in brace.split_whitespace().filter_map(|p| p.split_once(',')) {
-        let x = x.parse::<f32>().unwrap();
+    for point in brace.replace(['M', 'C'], "").split_whitespace() {
+        let x = point.split_once(',').unwrap().0.parse::<f32>().unwrap();
         assert!(
             x >= 0.0,
             "grand-staff brace clips the SVG left edge: {brace}"
@@ -6979,31 +6955,6 @@ fn accordion_registration_and_bellows_marks_are_drawn() {
     assert!(svg.contains(r#"data-sign="accordion-registration""#));
     assert!(svg.contains(r#"data-sign="bellows-open""#));
     assert!(!svg.contains('\u{E8CC}'));
-}
-
-#[test]
-fn opening_time_signature_stays_clear_of_a_forward_repeat() {
-    let score = acorde_io::parse_abc("X:1\nT:t\nM:4/4\nL:1/4\nK:C\n|:CDEF|GABc:|\n").expect("abc");
-    let svg = render_svg(&score, &opts()).expect("render");
-    let space = opts().staff_size;
-    let digit = svg
-        .split(r#"<path class="acorde-digit" d=""#)
-        .nth(1)
-        .and_then(|rest| rest.split('"').next())
-        .expect("time signature digit");
-    let digit_right = digit
-        .split_whitespace()
-        .filter_map(|token| token.split_once(',')?.0.parse::<f32>().ok())
-        .fold(f32::MIN, f32::max);
-    let repeat_x = svg
-        .split(r#"<line class="acorde-barline" x1=""#)
-        .skip(1)
-        .filter_map(|rest| rest.split('"').next()?.parse::<f32>().ok())
-        .fold(f32::MAX, f32::min);
-    assert!(
-        repeat_x - 0.225 * space - digit_right > 0.3 * space,
-        "digit ends at {digit_right}, repeat line is centred on {repeat_x}"
-    );
 }
 
 #[test]

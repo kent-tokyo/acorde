@@ -148,17 +148,24 @@ pub(super) fn write_group_connector(
         acorde_core::PartGroupSymbol::Line => "line",
         _ => "none",
     };
-    if symbol == acorde_core::PartGroupSymbol::Brace {
-        // Wider with its height, between a single staff and a grand staff.
-        let width = (0.07 * (bottom - top)).clamp(0.6 * space, 1.2 * space);
-        let _ = write!(
-            body,
-            r#"<path class="acorde-{kind}-{class}" d="{}" fill="black"/>"#,
-            smufl::brace_path(x + 0.1 * space, width, top, bottom)
-        );
-        return;
-    }
     let path = match symbol {
+        acorde_core::PartGroupSymbol::Brace => format!(
+            "M {},{} C {},{} {},{} {},{} C {},{} {},{} {},{}",
+            f(x),
+            f(top),
+            f(x - 1.8 * space),
+            f(top + 1.0 * space),
+            f(x - 1.8 * space),
+            f((top + bottom) / 2.0 - 1.0 * space),
+            f(x + 0.25 * space),
+            f((top + bottom) / 2.0),
+            f(x - 1.8 * space),
+            f((top + bottom) / 2.0 + 1.0 * space),
+            f(x - 1.8 * space),
+            f(bottom - 1.0 * space),
+            f(x),
+            f(bottom)
+        ),
         acorde_core::PartGroupSymbol::Bracket => format!(
             "M {},{} Q {},{} {},{} L {},{} Q {},{} {},{}",
             f(x + 0.3 * space),
@@ -197,6 +204,7 @@ pub(super) fn write_group_connector(
             acorde_core::PartGroupSymbol::None => return,
             acorde_core::PartGroupSymbol::Bracket => 0.16 * space,
             acorde_core::PartGroupSymbol::Square => 0.16 * space,
+            acorde_core::PartGroupSymbol::Brace => 0.15 * space,
             acorde_core::PartGroupSymbol::Line => 0.1 * space,
             _ => 0.1 * space,
         })

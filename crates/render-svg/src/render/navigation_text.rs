@@ -67,11 +67,55 @@ pub(super) fn render_navigation_sign(
         f(top),
         f(bottom)
     );
-    body.push_str(&smufl::navigation_sign(
-        text == SEGNO,
-        (cx, cy),
-        (width, bottom - top),
-    ));
+    let p = |dx: f32, dy: f32| format!("{},{}", f(cx + dx * s), f(cy + dy * s));
+    if text == SEGNO {
+        let _ = write!(
+            body,
+            r#"<path d="M {} C {} {} {} C {} {} {} C {} {} {}" fill="none" stroke="black" stroke-width="{}" stroke-linecap="round"/><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/><circle cx="{}" cy="{}" r="{}"/><circle cx="{}" cy="{}" r="{}"/>"#,
+            p(0.85, -1.25),
+            p(0.5, -2.0),
+            p(-1.0, -1.8),
+            p(-0.8, -0.8),
+            p(-0.6, 0.0),
+            p(0.8, 0.0),
+            p(0.8, 0.9),
+            p(0.85, 1.85),
+            p(-0.6, 2.0),
+            p(-0.85, 1.25),
+            f(0.32 * s),
+            f(cx - 1.2 * s),
+            f(cy + 2.0 * s),
+            f(cx + 1.2 * s),
+            f(cy - 2.0 * s),
+            f(0.16 * s),
+            f(cx - 1.05 * s),
+            f(cy + 0.45 * s),
+            f(0.24 * s),
+            f(cx + 1.05 * s),
+            f(cy - 0.45 * s),
+            f(0.24 * s),
+        );
+    } else {
+        let _ = write!(
+            body,
+            r#"<ellipse cx="{}" cy="{}" rx="{}" ry="{}" fill="none" stroke="black" stroke-width="{}"/><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/><line x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/>"#,
+            f(cx),
+            f(cy),
+            f(0.95 * s),
+            f(1.3 * s),
+            f(0.3 * s),
+            f(cx),
+            f(cy - 2.2 * s),
+            f(cx),
+            f(cy + 2.2 * s),
+            f(0.16 * s),
+            f(cx - 1.3 * s),
+            f(cy),
+            f(cx + 1.3 * s),
+            f(cy),
+            f(0.16 * s),
+        );
+    }
     body.push_str("</g>");
 }
 

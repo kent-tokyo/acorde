@@ -109,7 +109,7 @@ const manifest = {
     "./acorde_wasm_bg.wasm": "./web/acorde_wasm_bg.wasm",
     "./package.json": "./package.json",
   },
-  files: ["web", "node", "player.js", "player.d.ts", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "LICENSE-LELAND-OFL"],
+  files: ["web", "node", "player.js", "player.d.ts", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
   engines: { node: ">=18" },
 };
 
@@ -121,9 +121,4 @@ for (const file of ["player.js", "player.d.ts"]) {
 }
 copyFileSync(join(root, "LICENSE-MIT"), join(out, "LICENSE-MIT"));
 copyFileSync(join(root, "LICENSE-APACHE"), join(out, "LICENSE-APACHE"));
-// The built-in music symbols are outlines of the Leland font.
-copyFileSync(
-  join(root, "crates/render-svg/fonts/leland-outlines/LICENSE.txt"),
-  join(out, "LICENSE-LELAND-OFL"),
-);
 console.log(`acorde-wasm ${version} package ready in ${out}`);

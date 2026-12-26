@@ -20,11 +20,10 @@ impl SpanContext<'_> {
             span,
             start,
             end,
-            from: (_, y1, up1, row1),
+            from: (x1, y1, up1, row1),
             to: (x2, y2, up2, _row2),
             slur_above,
         } = placed;
-        let x1 = self.start_x(placed);
         let offset = self.lane_offset(placed, row1);
         let slur_geometry = slur_above.map(|above| {
             let geometry = |offset: f32| {

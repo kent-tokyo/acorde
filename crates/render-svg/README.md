@@ -56,32 +56,20 @@ let preview = render_preview_svg(&Score::default(), &PreviewOptions::new(4).with
 # Ok::<(), acorde_render_svg::RenderError>(())
 ```
 
-## Built-in symbols
-
-Clefs, accidentals, flags, rests, open noteheads, time signatures, dynamics, tuplet numbers,
-fermatas, turns, mordents and braces are outlines of [Leland](https://github.com/MuseScoreFonts/Leland),
-MuseScore's music font, written as plain `<path>` elements: no font file is loaded and none has to
-be installed. The outlines ([`src/outlines.rs`](src/outlines.rs)) are © MuseScore BVBA under the
-SIL Open Font License 1.1 ([license](fonts/leland-outlines/LICENSE.txt)), which asks that its
-notice travel with software that contains them. Scores you render are not affected by it.
-`scripts/generate_glyph_outlines.py` regenerates the file.
-
 ## SMuFL music fonts (opt-in)
 
 `SvgRenderConfig::new(options).with_smufl_font("Bravura")` draws music symbols as SMuFL code
 points in `<text font-family="Bravura" font-size="…">` elements instead of vector paths. This API
 requires the host to load the family (for example with CSS `@font-face`). Without the setting the
-built-in outlines are used.
+output is byte-identical to the vector renderer.
 
 - Mapped: G/F/C/percussion clefs; black, half, whole and breve noteheads plus X, plus, diamond,
   triangle and slash heads; whole to 128th and breve rests; flats, naturals, sharps, double sharps
   and double flats; combined 8th–128th flags; time-signature digits and common/cut time; dynamic
-  letters; staccato, accent, tenuto, marcato, staccatissimo, fermata, breath mark, caesura; bows,
-  harmonic, open string, stopped and snap pizzicato; trill, mordent, inverted mordent, shake, turn
-  and inverted turn.
+  letters; staccato, accent, tenuto, marcato, fermata; trill, mordent, inverted mordent, turn and
+  inverted turn.
 - Everything else stays vector: stems, beams, barlines, ledger lines, slurs, ties, the longa,
-  longa rests, microtone markers, tuplet numbers, trill lines, segno and coda signs and the
-  remaining articulations.
+  longa rests, microtone markers, tuplet numbers and the remaining articulations.
 - Each glyph sits on its SMuFL origin: baseline on the staff line or pitch, one em equal to four
   staff spaces. Articulations and ornaments are centred on the vector anchor using Bravura's
   bounding boxes, so other fonts may sit slightly higher or lower.

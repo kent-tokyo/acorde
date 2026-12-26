@@ -15,15 +15,20 @@ pub(super) fn render_rest(
     let lines = lines.max(2);
     let top_y = staff_bottom_y - f32::from(lines - 1) * space;
     let mid_y = top_y + f32::from((lines - 2) / 2 + 1) * space;
-    let glyph = match smufl::rest(duration, x, mid_y, space) {
-        Some(glyph) => glyph,
-        None => match duration {
-            Duration::Whole => glyphs::rest_whole(x, mid_y, space),
-            Duration::Half => glyphs::rest_half(x, mid_y, space),
-            // Long rests fill the space above the middle line. The class keeps their semantic
-            // value available to CSS-capable hosts even though this minimal glyph uses the same
-            // block shape.
-            Duration::Breve | Duration::Longa => format!(
+    let (flags, glyph) = match duration {
+        Duration::Whole => (0, glyphs::rest_whole(x, mid_y, space)),
+        Duration::Half => (0, glyphs::rest_half(x, mid_y, space)),
+        Duration::Quarter => (0, glyphs::rest_quarter(x, mid_y, space)),
+        Duration::Eighth => (1, glyphs::rest_short(x, mid_y, space, 1)),
+        Duration::Sixteenth => (2, glyphs::rest_short(x, mid_y, space, 2)),
+        Duration::ThirtySecond => (3, glyphs::rest_short(x, mid_y, space, 3)),
+        Duration::SixtyFourth => (4, glyphs::rest_short(x, mid_y, space, 4)),
+        Duration::HundredTwentyEighth => (5, glyphs::rest_short(x, mid_y, space, 5)),
+        // Long rests fill the space above the middle line. The class keeps their semantic value
+        // available to CSS-capable hosts even though this minimal glyph uses the same block shape.
+        Duration::Breve | Duration::Longa => (
+            0,
+            format!(
                 r#"<rect class="acorde-rest-{}" x="{}" y="{}" width="{}" height="{}" fill="black"/>"#,
                 if matches!(duration, Duration::Longa) {
                     "longa"
@@ -35,21 +40,18 @@ pub(super) fn render_rest(
                 f(0.5 * space),
                 f(space)
             ),
-            _ => smufl::rest(&Duration::Quarter, x, mid_y, space).unwrap_or_default(),
-        },
+        ),
+        _ => (0, glyphs::rest_quarter(x, mid_y, space)),
     };
-    body.push_str(&glyph);
-    // The hooks of the shorter rests lean further right.
-    let dot_x = match duration {
-        Duration::Eighth => 0.8,
-        Duration::Sixteenth => 0.94,
-        Duration::ThirtySecond | Duration::SixtyFourth | Duration::HundredTwentyEighth => 1.05,
-        _ => 0.72,
-    };
+    let _ = flags;
+    match smufl::rest(duration, x, mid_y, space) {
+        Some(smufl_glyph) => body.push_str(&smufl_glyph),
+        None => body.push_str(&glyph),
+    }
     for d in 0..dot_count {
         body.push_str(&glyphs::augmentation_dot(
-            x + (dot_x + 0.5 * d as f32) * space,
-            mid_y - 0.5 * space,
+            x + (0.55 + 0.25 * d as f32) * space,
+            mid_y - 0.25 * space,
             space,
         ));
     }
@@ -256,6 +258,24 @@ pub(super) fn render_pitched_note_stem_and_flags(context: &mut PitchedNoteStemCo
         usize::from(context.flag_count),
     ) {
         context.body.push_str(&glyph);
+        return;
+    }
+    for i in 0..context.flag_count {
+        let fy = tip_y
+            + if context.stem_up {
+                i as f32 * 0.75 * context.space
+            } else {
+                -(i as f32) * 0.75 * context.space
+            };
+        let x_off = glyphs::NOTEHEAD_RX_U * context.space * 0.92;
+        let stem_x = if context.stem_up {
+            context.x + x_off
+        } else {
+            context.x - x_off
+        };
+        context
+            .body
+            .push_str(&glyphs::flag(stem_x, fy, context.space, context.stem_up));
     }
 }
 
@@ -282,7 +302,7 @@ pub(super) fn render_pitched_note_dots(
         };
         for dot_index in 0..dot_count {
             body.push_str(&glyphs::augmentation_dot(
-                dot_x + dot_index as f32 * 0.5 * space,
+                dot_x + dot_index as f32 * 0.3 * space,
                 dot_y,
                 space,
             ));
@@ -347,9 +367,7 @@ pub(super) fn render_pitched_note_heads(
                 + head_left_u
                 + accidental_offsets[pitch_idx]
                 // Clear a ghost note's left parenthesis.
-                + if note.is_parenthesized(pitch_idx) { 0.4 } else { 0.0 }
-                // A whole note is wider than the other heads.
-                + if note.duration == Duration::Whole { 0.1 } else { 0.0 })
+                + if note.is_parenthesized(pitch_idx) { 0.4 } else { 0.0 })
                 * space;
         if let Some(&alter) = mandatory.get(&key) {
             if alter.unsigned_abs() > 2 {

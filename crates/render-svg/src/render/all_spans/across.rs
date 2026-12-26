@@ -245,12 +245,10 @@ impl SpanContext<'_> {
             span,
             start: _,
             end: _,
-            from: (_, y1, up1, row1),
+            from: (x1, y1, up1, row1),
             to: (x2, y2, up2, row2),
             slur_above,
         } = placed;
-        let x1 = self.start_x(placed);
-        let row2_left = self.continuation_x(placed, row2);
         let start_offset = self.lane_offset(placed, row1);
         let end_offset = self.lane_offset(placed, row2);
         // In measured print an ottava continuing on a later system clears
@@ -283,7 +281,7 @@ impl SpanContext<'_> {
             spans::label_extent_right(span, x1, row_edges[row1].1, space),
             y1,
         );
-        let end_y2 = anchored(row2, row2_left, x2, y2);
+        let end_y2 = anchored(row2, row_edges[row2].0, x2, y2);
         if let Some(staff) = labelled_staff {
             let _ = write!(body, r#"<g data-print-anchor-staff="{staff}">"#);
         }
@@ -310,8 +308,8 @@ impl SpanContext<'_> {
         render_span_segment(
             body,
             span,
-            row2_left,
-            self.baseline_y(placed, row2, row2_left, x2, end_y2) + end_offset,
+            row_edges[row2].0,
+            self.baseline_y(placed, row2, row_edges[row2].0, x2, end_y2) + end_offset,
             up2,
             slur_above,
             x2,
@@ -323,13 +321,18 @@ impl SpanContext<'_> {
             body.push_str("</g>");
         }
         for middle_row in row1.saturating_add(1)..row2 {
-            let middle_left = self.continuation_x(placed, middle_row);
             let y = y1 + row_tops[middle_row] - row_tops[row1];
             render_span_segment(
                 body,
                 span,
-                middle_left,
-                self.baseline_y(placed, middle_row, middle_left, row_edges[middle_row].1, y),
+                row_edges[middle_row].0,
+                self.baseline_y(
+                    placed,
+                    middle_row,
+                    row_edges[middle_row].0,
+                    row_edges[middle_row].1,
+                    y,
+                ),
                 up1,
                 slur_above,
                 row_edges[middle_row].1,

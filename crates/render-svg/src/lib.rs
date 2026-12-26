@@ -11,9 +11,8 @@
 //! tuplet grouping, courtesy accidentals, and row breaks all stay in `acorde-layout`. This
 //! crate places glyphs at pixel coordinates and nothing more.
 //!
-//! Glyphs (clefs, noteheads, accidentals, rests) are SVG paths built into the crate, most of them
-//! outlines of the Leland music font — no font file or system font is needed. See the crate
-//! README for their license.
+//! Glyphs (clefs, noteheads, accidentals, rests) are original hand-authored SVG paths — no
+//! vendored font, no system-font dependency. See the crate README for the rationale.
 //!
 //! # Example
 //!
@@ -39,7 +38,6 @@ mod lyric_connections;
 mod measured_print;
 #[cfg(feature = "font-metrics")]
 mod outline_text;
-mod outlines;
 mod preview;
 mod print;
 #[cfg(feature = "font-metrics")]
@@ -173,7 +171,7 @@ pub struct SvgRenderConfig {
 /// Where music symbols (clefs, noteheads, rests, accidentals, flags, time-signature digits,
 /// dynamics, articulations, ornaments) come from.
 ///
-/// [`Vector`](Self::Vector) is the default set of built-in outlines, which needs no font. [`Smufl`](Self::Smufl)
+/// [`Vector`](Self::Vector) is the default, font-independent glyph set. [`Smufl`](Self::Smufl)
 /// emits SMuFL code points as `<text font-family="…">` so a host-supplied music font (Bravura,
 /// Leipzig, Petaluma, …) draws them. No font is bundled: the host must make the family available
 /// (CSS `@font-face` in a browser). Symbols without a SMuFL mapping, plus stems, beams, barlines,

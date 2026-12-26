@@ -9,7 +9,7 @@ description = "Python bindings for acorde: parse, render (SVG), convert and anal
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE", "LICENSE-LELAND-OFL"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 authors = [{ name = "kent-tokyo" }]
 keywords = ["music", "musicxml", "midi", "abc", "notation", "sheet-music", "svg", "music-analysis"]
 classifiers = [

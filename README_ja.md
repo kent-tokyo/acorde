@@ -157,6 +157,3 @@ Cargo の既定のリリース設定を使うため、成果物が大きくな�
 ## ライセンス
 
 MIT または Apache-2.0（選択可）。
-
-内蔵の音楽記号はLelandフォント（© MuseScore BVBA）の輪郭で、[SIL Open Font License 1.1](crates/render-svg/fonts/leland-outlines/LICENSE.txt)に従います。
-描画した楽譜には影響しません。

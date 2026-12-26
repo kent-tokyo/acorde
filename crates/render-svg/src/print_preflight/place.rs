@@ -1,7 +1,7 @@
 //! Places marks against the final curves of one page, after the ink is collected.
 use super::Curve;
 use super::IndexMap;
-use super::collect::{PageInk, Rows, is_drawn_trill};
+use super::collect::{PageInk, Rows};
 use super::*;
 
 /// The marks placed on one page so far, and the edits to make to its SVG.
@@ -653,9 +653,7 @@ pub(super) fn page_text(
     page_ink: &mut PageRowInk,
 ) -> Result<(), Error> {
     for text in doc.descendants().filter(|n| {
-        (n.has_tag_name("text")
-            || n.attribute("class") == Some("acorde-dynamic")
-            || is_drawn_trill(n))
+        (n.has_tag_name("text") || n.attribute("class") == Some("acorde-dynamic"))
             && n.attribute("class").is_some_and(|c| {
                 c.starts_with("acorde-measure-text")
                     || c.starts_with("acorde-articulation")
@@ -946,8 +944,6 @@ pub(super) fn page_text(
         // later ("Ped." set two beats late and stacked under the next one in
         // Hensel's "Nachtwanderer", bar 13). It moves aside a little at most,
         // and otherwise clears the ink vertically.
-        // A trill stays over its note likewise.
-        let drawn_trill = is_drawn_trill(&text);
         let pedal_sign = text
             .attribute("class")
             .is_some_and(|c| c.contains("acorde-measure-text-technique"))
@@ -1119,10 +1115,7 @@ pub(super) fn page_text(
                     unbarred_blocked,
                 )
             });
-            let next = next.filter(|&next| {
-                let shift = (next - left).abs();
-                (!pedal_sign || shift <= 1.5 * SPACE) && (!drawn_trill || shift <= 0.5 * SPACE)
-            });
+            let next = next.filter(|&next| !pedal_sign || (next - left).abs() <= 1.5 * SPACE);
             if let Some(next) = next {
                 shift_x += next - left;
                 left = next;

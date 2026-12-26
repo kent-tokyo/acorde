@@ -167,6 +167,4 @@ the size-oriented build can be slower for some operations.
 The two optional learned models of `acorde-analysis` are not covered by the licence below;
 see [crates/analysis/MODELS.md](crates/analysis/MODELS.md).
 
-MIT OR Apache-2.0, at your option. The built-in music symbols are outlines of the Leland font,
-© MuseScore BVBA, under the [SIL Open Font License 1.1](crates/render-svg/fonts/leland-outlines/LICENSE.txt);
-scores you render are not affected by it.
+MIT OR Apache-2.0, at your option.

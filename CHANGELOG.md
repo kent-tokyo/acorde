@@ -23,22 +23,6 @@
 
 ### Changed
 
-- Scores look much closer to MuseScore. Clefs, accidentals, flags, rests, open noteheads, time
-  signatures, dynamics, tuplet numbers, fermatas, turns, mordents and braces are now drawn with
-  the outlines of Leland, MuseScore's music font, instead of simple strokes; staff lines,
-  barlines, ledger lines, ties, slurs and dots are heavier to match. Output stays plain SVG paths
-  and needs no font. The start of a system is about one staff space wider, and SVG files are about
-  30% larger. The outlines are under the SIL Open Font License 1.1, included with every package.
-- Accents, marcatos, tenutos, staccatissimos, trills, shakes, breath marks, caesuras, bowing and
-  other playing signs, segnos and codas use the Leland outlines too. A trill's extension is a
-  level wavy line after its "tr", over the staff and the notes it covers; it was a thin curve
-  from notehead to notehead. An accent and a trill on one note no longer overlap on screen.
-- SVG markup: a drawn trill is a `<g class="acorde-articulation acorde-trill">` with
-  `data-x`/`data-baseline` instead of a `<text>`, tenuto and the marks above are filled paths,
-  and `acorde-trill-line` is a filled outline.
-- SVG markup: open noteheads are `<path>` elements that keep the `cx`, `cy`, `rx` and `ry`
-  attributes of the black ones, all flags of a note are one `acorde-flag` path, and a short rest
-  is one `acorde-rest-short` path (`acorde-rest-flag` is gone).
 - Screen rendering (`render_svg`) builds note groups and rest glyphs with fewer temporary
   strings: about 16% fewer instructions to render a 1,000-measure score. Output is unchanged.
 - Measured print is about 5% faster: coordinates are formatted without a heap allocation, flags and noteheads build fewer temporary strings, and page edits after layout are applied in one pass. Output is unchanged.

@@ -5203,7 +5203,7 @@ fn tie_and_slur_resume_after_the_next_systems_clef() {
         .descendants()
         .rfind(|n| n.attribute("class") == Some("acorde-clef acorde-clef-treble"))
         .expect("the second system draws its clef");
-    let points = numbers(clef.children().find_map(|n| n.attribute("d")).unwrap());
+    let points = numbers(clef.attribute("d").unwrap());
     // Notation shares the staff's frame, so the drawn coordinates compare directly.
     let clef_right = points.iter().step_by(2).copied().fold(f32::MIN, f32::max);
     let ys: Vec<f32> = points.iter().skip(1).step_by(2).copied().collect();
@@ -6115,9 +6115,8 @@ fn an_incipit_bar_without_a_meter_prints_no_time_signature_and_a_soprano_clef_on
         .expect("C clef");
     let bar_bottom = clef
         .children()
-        .filter_map(|n| n.attribute("d"))
-        .flat_map(str::split_whitespace)
-        .filter_map(|point| point.split_once(',')?.1.parse::<f32>().ok())
+        .filter(|n| n.has_tag_name("line"))
+        .filter_map(|n| n.attribute("y2")?.parse::<f32>().ok())
         .fold(f32::NEG_INFINITY, f32::max);
     assert!(
         bar_bottom > bottom_line + 1.0,
@@ -6964,14 +6963,9 @@ fn a_lower_voice_trill_keeps_to_its_staff_in_a_narrow_gap() {
     let doc = roxmltree::Document::parse(&page).unwrap();
     let trill = doc
         .descendants()
-        .find(|n| n.attribute("class") == Some("acorde-articulation acorde-trill"))
+        .find(|n| n.attribute("data-text") == Some("tr"))
         .unwrap();
-    let baseline = trill
-        .attribute("data-baseline")
-        .unwrap()
-        .parse::<f32>()
-        .unwrap()
-        + translated_y(trill);
+    let (_, baseline) = outlined_text_origin(trill);
     assert!(
         baseline > *staves[0].last().unwrap() && baseline < staves[1][0],
         "the trill's baseline {baseline} is not between the staves {:?}",
@@ -8492,25 +8486,23 @@ fn breath_mark_is_a_comma_over_the_staff_after_its_note() {
         .filter(|n| n.attribute("class") == Some("acorde-articulation acorde-breath-mark"))
         .collect();
     assert_eq!(marks.len(), 1);
-    assert_eq!(marks[0].attribute("fill"), Some("black"));
+    let head = marks[0]
+        .descendants()
+        .find(|n| n.has_tag_name("circle"))
+        .expect("the comma has a round head");
+    assert!(
+        marks[0]
+            .descendants()
+            .any(|n| n.has_tag_name("path") && n.attribute("fill") == Some("black")),
+        "the comma has a filled tail"
+    );
     let value =
         |n: roxmltree::Node<'_, '_>, a: &str| n.attribute(a).unwrap().parse::<f32>().unwrap();
-    let points: Vec<(f32, f32)> = marks[0]
-        .attribute("d")
-        .unwrap()
-        .split_whitespace()
-        .filter_map(|token| token.split_once(','))
-        .map(|(x, y)| (x.parse().unwrap(), y.parse().unwrap()))
-        .collect();
-    let bounds = |axis: fn(&(f32, f32)) -> f32, shift: f32| {
-        let values = || points.iter().map(axis);
-        let low = values().fold(f32::MAX, f32::min);
-        let high = values().fold(f32::MIN, f32::max);
-        ((low + high) / 2.0 + shift, (high - low) / 2.0)
-    };
-    let (cx, r) = bounds(|p| p.0, translated_x(marks[0]));
-    let (cy, half_height) = bounds(|p| p.1, translated_y(marks[0]));
-    assert!(half_height > r, "a comma is taller than wide");
+    let (cx, cy, r) = (
+        value(head, "cx") + translated_x(head),
+        value(head, "cy") + translated_y(head),
+        value(head, "r"),
+    );
     let heads: Vec<(f32, f32)> = doc
         .descendants()
         .filter(|n| n.attribute("class") == Some("acorde-notehead"))
@@ -8528,8 +8520,8 @@ fn breath_mark_is_a_comma_over_the_staff_after_its_note() {
         .map(|n| value(n, "y1") + translated_y(n))
         .fold(f32::MAX, f32::min);
     assert!(
-        cy + half_height < staff_top,
-        "comma at {cy} is not over the staff top {staff_top}"
+        cy + r < staff_top,
+        "comma head at {cy} is not over the staff top {staff_top}"
     );
 }
 
@@ -9056,7 +9048,7 @@ fn an_unbeamed_flag_clears_the_rest_after_it() {
     let mut checked = 0;
     for n in doc
         .descendants()
-        .filter(|n| n.attribute("class") == Some("acorde-rest-short"))
+        .filter(|n| n.attribute("class") == Some("acorde-rest-flag"))
     {
         let (bar, note) = address(n).unwrap();
         let left = xs(n.attribute("d").unwrap())

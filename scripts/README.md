@@ -40,7 +40,6 @@ them with the `wasm-pack` commands in the `wasm` job of
 | `check-wasm-arrangement-plan-shuffle.mjs` | **CI.** Check seeded arrangement-plan selection through WASM. |
 | `check_release_consistency.py` | **CI** and publish. Check that version markers agree with the workspace version. |
 | `build-npm-package.mjs`, `check-npm-package.mjs` | Build the `acorde-wasm` npm package and use it as a consumer would (npm workflow). |
-| `generate_glyph_outlines.py` | Regenerate the built-in music symbols from the pinned Leland font (needs `fonttools`). |
 | `api_extensibility_inventory.py` | List public structs and enums with a 3.0 extensibility decision. |
 | `build-wasm-profiles.sh` | Build the size-oriented WASM profiles into `target/wasm-profiles/`. |
 | `report-wasm-profile-sizes.mjs` | Report WASM and declaration sizes for each built profile. |

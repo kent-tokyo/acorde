@@ -110,7 +110,6 @@ fn render_system_start(
             hx += write_tab_clef(body, hx, bottom_y, space, tab.lines);
             hx += HEADER_GAP_U * space;
         } else {
-            hx += CLEF_INSET_U * space;
             hx += write_clef(body, &state.clef, hx, bottom_y, space)?;
             hx += HEADER_GAP_U * space;
             hx += write_key_cancellations(
@@ -123,9 +122,6 @@ fn render_system_start(
                 space,
             );
             hx += write_key_signature(body, &state.clef, state.key_fifths, hx, bottom_y, space)?;
-            if state.key_fifths != 0 {
-                hx += KEY_TIME_GAP_U * space;
-            }
         }
         hx += HEADER_GAP_U * space;
         if draw_time && !state.time_sig_hidden {
@@ -162,7 +158,7 @@ fn render_system_start(
             x = f(left_margin_u * space),
             y1 = f(first.0),
             y2 = f(last.1),
-            sw = f(glyphs::THIN_BARLINE_U * space)
+            sw = f(0.09 * space)
         );
     }
     if !score.part_groups.is_empty()
