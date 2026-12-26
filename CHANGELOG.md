@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Screen rendering (`render_svg`) keeps lyric verses on their own lines: a system holds fewer
+  bars than requested when the syllables would not fit side by side, further verses add room
+  between systems, and CJK syllables are measured as full width.
 - A MusicXML round trip keeps a hairpin that starts between two notes (the new
   `NotationSpanner::start_offset`), and no longer moves the stop of a hairpin over a
   full-measure rest into an earlier beat. A gap of one and a half note values is filled with
