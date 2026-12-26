@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- A rest without a written type that fills the bar reads as a full-measure rest, and an untyped
+  right-aligned first-page credit is read as the composer.
+
 - A MusicXML round trip keeps a dynamic written at the end of a bar in that bar, lyrics on rests,
   the printed form of a navigation mark ("Da Capo", "D.S. al Fine."; the new
   `Measure::navigation_text`), the opening clef of a staff that changes clef later in the same bar,

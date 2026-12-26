@@ -256,16 +256,16 @@ impl MusicXmlReader<'_> {
                 self.header.credit_formatting_lost = false;
                 self.header.credit_word_count = 0;
                 self.header.credit_centered_top = false;
+                self.header.credit_right = false;
                 self.header.credit_font_size = 0.0;
                 self.header.credit_default_y = None;
             }
             "credit-words" if self.header.in_credit => {
                 self.header.credit_word_count += 1;
                 if self.header.credit_word_count == 1 {
-                    let centered = attr_str(e, "justify")
-                        .or_else(|| attr_str(e, "halign"))
-                        .as_deref()
-                        == Some("center");
+                    let align = attr_str(e, "justify").or_else(|| attr_str(e, "halign"));
+                    let centered = align.as_deref() == Some("center");
+                    self.header.credit_right = align.as_deref() == Some("right");
                     self.header.credit_centered_top =
                         centered && attr_str(e, "valign").as_deref() != Some("bottom");
                     self.header.credit_font_size = attr_str(e, "font-size")

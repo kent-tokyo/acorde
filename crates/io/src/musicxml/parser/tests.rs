@@ -1073,3 +1073,17 @@ fn a_rest_without_a_value_filling_nine_eight_is_one_measure_rest() {
     let score = parse_musicxml(xml).expect("imports");
     assert_eq!(score.parts[0].staves[0].measures[0].voices[0].len(), 1);
 }
+
+#[test]
+fn untyped_right_aligned_credit_is_the_composer_and_typeless_full_rest_is_a_measure_rest() {
+    let xml = r#"<score-partwise version="4.0">
+<credit page="1"><credit-words justify="right" valign="bottom">Scott Joplin</credit-words></credit>
+<part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list>
+<part id="P1"><measure number="1"><attributes><divisions>4</divisions>
+<time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+<note><rest/><duration>8</duration></note></measure></part></score-partwise>"#;
+    let score = parse_musicxml(xml).unwrap();
+    assert_eq!(score.metadata.composer, "Scott Joplin");
+    let rest = &score.parts[0].staves[0].measures[0].voices[0][0];
+    assert_eq!(rest.duration, acorde_core::Duration::Whole);
+}

@@ -123,8 +123,7 @@ impl MusicXmlReader<'_> {
                     target_staff_index,
                     self.note.note_voice,
                 )?;
-                // A rest without a written value that fills a bar no single value
-                // has the length of (9/8) is a full-measure rest.
+                // A rest without a written value that fills the bar is a full-measure rest.
                 if self.note.note_rest
                     && self.note.note_type.is_empty()
                     && !self.note.note_is_measure_rest
@@ -132,12 +131,15 @@ impl MusicXmlReader<'_> {
                 {
                     let divisions = self.cursor.current_divisions.max(1);
                     let beats = f64::from(ticks) / f64::from(divisions);
-                    if (beats - self.attrs.current_time.total_beats()).abs() < 1e-9
-                        && musicxml_value_from_ticks(ticks, divisions, None)
-                            .is_none_or(|(value, dots)| (value.beats(dots) - beats).abs() > 1e-9)
-                    {
-                        self.note.note_is_measure_rest = true;
-                    }
+                    // A bar of a whole note or longer keeps the value it can be written with.
+                    self.note.note_is_measure_rest =
+                        (beats - self.attrs.current_time.total_beats()).abs() < 1e-9
+                            && musicxml_value_from_ticks(ticks, divisions, None).is_none_or(
+                                |(value, dots)| {
+                                    let written = value.beats(dots);
+                                    written < 4.0 || (written - beats).abs() > 1e-9
+                                },
+                            );
                 }
                 let detached = placement::detach_measure_rest(
                     m,
