@@ -243,6 +243,16 @@ impl MusicXmlReader<'_> {
             } else if is_subtitle && self.score.metadata.print_subtitle.is_empty() {
                 self.score.metadata.print_subtitle = self.header.credit_text.trim().to_owned();
             }
+            // Older exports print the composer as an untyped, right-aligned credit.
+            let text = self.header.credit_text.trim();
+            if self.header.credit_types.is_empty()
+                && self.header.credit_right
+                && self.header.untyped_composer.is_empty()
+                && !text.contains('©')
+                && !text.to_ascii_lowercase().contains("copyright")
+            {
+                self.header.untyped_composer = text.to_owned();
+            }
             if self.header.credit_types.is_empty() && self.header.credit_centered_top {
                 self.header.untyped_title_credits.push(UntypedCredit {
                     font_size: self.header.credit_font_size,

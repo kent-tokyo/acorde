@@ -648,6 +648,8 @@ pub(super) struct HeaderState {
     pub(super) credit_word_count: usize,
     /// First-page credits without a <credit-type>, centered above the music: (font size, text).
     pub(super) credit_centered_top: bool,
+    pub(super) credit_right: bool,
+    pub(super) untyped_composer: String,
     pub(super) credit_font_size: f32,
     pub(super) credit_default_y: Option<f32>,
     pub(super) untyped_title_credits: Vec<UntypedCredit>,
@@ -666,6 +668,8 @@ impl Default for HeaderState {
             credit_formatting_lost: false,
             credit_word_count: 0usize,
             credit_centered_top: false,
+            credit_right: false,
+            untyped_composer: String::new(),
             credit_font_size: 0.0f32,
             credit_default_y: None,
             untyped_title_credits: Vec::new(),

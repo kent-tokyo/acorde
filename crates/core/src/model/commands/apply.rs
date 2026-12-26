@@ -117,6 +117,7 @@ pub fn apply_command(cmd: &Command, score: &mut Score) -> Result<(), Error> {
         Command::SetNavigationMark(c) => {
             for_each_measure_at(score, c.measure_index, |m| {
                 m.navigation = c.mark.clone();
+                m.navigation_text = None;
             });
             Ok(())
         }

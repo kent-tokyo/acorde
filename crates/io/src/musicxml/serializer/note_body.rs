@@ -108,6 +108,7 @@ impl NoteParts<'_> {
         xml.push_str(&self.staff_element);
         self.push_beams(xml);
         self.push_notations(xml);
+        push_lyrics(xml, note);
         xml.push_str("      </note>\n");
         if note.is_cue {
             xml.push_str(&format!(

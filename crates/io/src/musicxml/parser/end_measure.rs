@@ -123,7 +123,14 @@ impl MusicXmlReader<'_> {
                         .iter()
                         .all(|voice| voice.iter().all(|note| note.is_grace))
                 });
-            let offset = if self.cursor.measure_cursor_ticks == 0 || staff_silent {
+            // A second clef further on in such a bar is a change within it.
+            let opened = (measure_index == 0 && self.attrs.first_bar_clefs.contains(&staff_index))
+                || self.score.parts[pi]
+                    .staves
+                    .get(staff_index)
+                    .and_then(|staff| staff.measures.get(measure_index))
+                    .is_some_and(|measure| measure.clef.is_some());
+            let offset = if self.cursor.measure_cursor_ticks == 0 || (staff_silent && !opened) {
                 0.0
             } else {
                 f64::from(self.cursor.measure_cursor_ticks)

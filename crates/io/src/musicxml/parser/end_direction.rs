@@ -58,8 +58,12 @@ impl MusicXmlReader<'_> {
                     .pending_direction_position_beats
                     .filter(|beats| beats.is_finite() && *beats > 1e-9);
                 if m.navigation.is_none() {
-                    if navigation.is_some() {
+                    if let Some(navigation) = &navigation {
                         m.navigation_position_beats = later;
+                        m.navigation_text = navigation_words.clone().filter(|words| {
+                            !matches!(navigation.as_str(), "Segno" | "Coda")
+                                && *words != navigation_words_for(navigation)
+                        });
                     }
                     m.navigation = navigation;
                 } else if let Some(navigation) = navigation
