@@ -26,7 +26,7 @@ OUT = ROOT / "crates/render-svg/src/outlines.rs"
 # numerals at the height its brackets leave for them.
 HEAD, TUPLET = 0.88, 0.85
 # Marks over and under notes fill the lanes the layout keeps for them.
-FERMATA, ORNAMENT = 0.8, 0.85
+FERMATA, ORNAMENT, ARTICULATION, TECHNIQUE = 0.8, 0.85, 0.9, 0.7
 GLYPHS = [
     ("brace", 0xE000, 1.0),
     ("gClef", 0xE050, 1.0),
@@ -36,6 +36,8 @@ GLYPHS = [
     *((f"timeSig{d}", 0xE080 + d, 1.0) for d in range(10)),
     ("timeSigCommon", 0xE08A, 1.0),
     ("timeSigCutCommon", 0xE08B, 1.0),
+    ("segno", 0xE047, 1.0),
+    ("coda", 0xE048, 1.0),
     ("noteheadWhole", 0xE0A2, HEAD),
     ("noteheadHalf", 0xE0A3, HEAD),
     *(
@@ -48,8 +50,15 @@ GLYPHS = [
     ("accidentalSharp", 0xE262, 1.0),
     ("accidentalDoubleSharp", 0xE263, 1.0),
     ("accidentalDoubleFlat", 0xE264, 1.0),
+    *(
+        (f"artic{name}{way}", 0xE4A0 + 2 * i + j, ARTICULATION)
+        for i, name in [(0, "Accent"), (2, "Tenuto"), (3, "Staccatissimo"), (6, "Marcato")]
+        for j, way in enumerate(["Above", "Below"])
+    ),
     ("fermataAbove", 0xE4C0, FERMATA),
     ("fermataBelow", 0xE4C1, FERMATA),
+    ("breathMarkComma", 0xE4CE, ORNAMENT),
+    ("caesura", 0xE4D1, TECHNIQUE),
     ("restQuarter", 0xE4E5, 1.0),
     *(
         (f"rest{n}", 0xE4E6 + i, 1.0)
@@ -61,11 +70,21 @@ GLYPHS = [
             ["Piano", "Mezzo", "Forte", "Rinforzando", "Sforzando", "Z", "Niente"]
         )
     ),
+    ("ornamentTrill", 0xE566, ORNAMENT),
     ("ornamentTurn", 0xE567, ORNAMENT),
     ("ornamentTurnInverted", 0xE568, ORNAMENT),
     ("ornamentShortTrill", 0xE56C, ORNAMENT),
     ("ornamentMordent", 0xE56D, ORNAMENT),
+    ("ornamentTremblement", 0xE56E, ORNAMENT),
+    ("brassMuteClosed", 0xE5E5, TECHNIQUE),
+    ("brassMuteOpen", 0xE5E7, TECHNIQUE),
+    ("stringsDownBow", 0xE610, TECHNIQUE),
+    ("stringsUpBow", 0xE612, TECHNIQUE),
+    ("stringsHarmonic", 0xE614, TECHNIQUE),
+    ("pluckedSnapPizzicatoBelow", 0xE630, TECHNIQUE),
+    ("pluckedSnapPizzicatoAbove", 0xE631, TECHNIQUE),
     *((f"tuplet{d}", 0xE880 + d, TUPLET) for d in range(10)),
+    ("wiggleTrill", 0xEAA4, ORNAMENT),
 ]
 
 HEADER = '''\

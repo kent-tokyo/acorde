@@ -97,9 +97,95 @@ impl SpanContext<'_> {
                 fallback,
                 space,
             )
+        } else if matches!(span, SpanMark::TrillLine { .. }) {
+            self.trill_line_y(start, row, (left, right), fallback)
         } else {
             fallback
         }
+    }
+
+    /// Middle of a trill's wavy line: level with the "tr" before it, outside the staff and every
+    /// note it covers. A lower voice's trill runs under the staff.
+    fn trill_line_y(
+        &self,
+        start: &acorde_layout::NoteAddr,
+        row: usize,
+        (left, right): (f32, f32),
+        fallback: f32,
+    ) -> f32 {
+        let space = self.space;
+        let voices = self
+            .score
+            .parts
+            .get(start.part)
+            .and_then(|part| part.staves.get(start.staff))
+            .and_then(|staff| staff.measures.get(start.measure))
+            .map_or(1, |bar| bar.voices.iter().filter(|v| !v.is_empty()).count());
+        let below = voices > 1 && start.voice % 2 == 1;
+        let side = if below { 1.0 } else { -1.0 };
+        let clear_of_staff = self
+            .staff_bottoms
+            .get(&(start.part, start.staff, row))
+            .map_or(fallback, |bottom| {
+                bottom - if below { 0.0 } else { 4.0 * space }
+            })
+            + side * 1.4 * space;
+        self.points
+            .iter()
+            .filter(|((part, staff, _, voice, _), (x, .., r))| {
+                *part == start.part
+                    && *staff == start.staff
+                    && (!below || *voice == start.voice)
+                    && *r == row
+                    && *x >= left - 0.5 * space
+                    && *x <= right + 0.5 * space
+            })
+            .map(|(key, &(_, y, stem_up, _))| {
+                let edge = if stem_up == below {
+                    y + side * 0.5 * space
+                } else {
+                    let tip = self.beam_tip_points.get(key).copied();
+                    tip.unwrap_or(y + side * 3.5 * space)
+                };
+                edge + side * space
+            })
+            .fold(clear_of_staff, if below { f32::max } else { f32::min })
+    }
+
+    /// Left end of a span that continues on `row`: a trill's wavy line starts over the first note,
+    /// not over the clef.
+    fn continuation_x(&self, placed: &PlacedSpan<'_>, row: usize) -> f32 {
+        let (edge, start) = (self.row_edges[row].0, placed.start);
+        if !matches!(placed.span, SpanMark::TrillLine { .. }) {
+            return edge;
+        }
+        self.points
+            .iter()
+            .filter(|((part, staff, ..), (.., r))| {
+                *part == start.part && *staff == start.staff && *r == row
+            })
+            .map(|(_, (x, ..))| x - 0.7 * self.space)
+            .reduce(f32::min)
+            .map_or(edge, |x| x.max(edge))
+    }
+
+    /// Where the span starts: a trill's wavy line follows its "tr".
+    fn start_x(&self, placed: &PlacedSpan<'_>) -> f32 {
+        let (x, start) = (placed.from.0, placed.start);
+        let after_trill = matches!(placed.span, SpanMark::TrillLine { .. })
+            && self
+                .score
+                .parts
+                .get(start.part)
+                .and_then(|part| part.staves.get(start.staff))
+                .and_then(|staff| staff.measures.get(start.measure))
+                .and_then(|measure| measure.voices.get(start.voice))
+                .and_then(|voice| voice.get(start.note))
+                .is_some_and(|note| {
+                    note.visible_articulations()
+                        .any(|mark| matches!(mark, acorde_core::Articulation::Trill))
+                });
+        if after_trill { x + 0.8 * self.space } else { x }
     }
 }
 

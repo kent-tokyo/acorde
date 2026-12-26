@@ -6964,9 +6964,14 @@ fn a_lower_voice_trill_keeps_to_its_staff_in_a_narrow_gap() {
     let doc = roxmltree::Document::parse(&page).unwrap();
     let trill = doc
         .descendants()
-        .find(|n| n.attribute("data-text") == Some("tr"))
+        .find(|n| n.attribute("class") == Some("acorde-articulation acorde-trill"))
         .unwrap();
-    let (_, baseline) = outlined_text_origin(trill);
+    let baseline = trill
+        .attribute("data-baseline")
+        .unwrap()
+        .parse::<f32>()
+        .unwrap()
+        + translated_y(trill);
     assert!(
         baseline > *staves[0].last().unwrap() && baseline < staves[1][0],
         "the trill's baseline {baseline} is not between the staves {:?}",
@@ -8487,23 +8492,25 @@ fn breath_mark_is_a_comma_over_the_staff_after_its_note() {
         .filter(|n| n.attribute("class") == Some("acorde-articulation acorde-breath-mark"))
         .collect();
     assert_eq!(marks.len(), 1);
-    let head = marks[0]
-        .descendants()
-        .find(|n| n.has_tag_name("circle"))
-        .expect("the comma has a round head");
-    assert!(
-        marks[0]
-            .descendants()
-            .any(|n| n.has_tag_name("path") && n.attribute("fill") == Some("black")),
-        "the comma has a filled tail"
-    );
+    assert_eq!(marks[0].attribute("fill"), Some("black"));
     let value =
         |n: roxmltree::Node<'_, '_>, a: &str| n.attribute(a).unwrap().parse::<f32>().unwrap();
-    let (cx, cy, r) = (
-        value(head, "cx") + translated_x(head),
-        value(head, "cy") + translated_y(head),
-        value(head, "r"),
-    );
+    let points: Vec<(f32, f32)> = marks[0]
+        .attribute("d")
+        .unwrap()
+        .split_whitespace()
+        .filter_map(|token| token.split_once(','))
+        .map(|(x, y)| (x.parse().unwrap(), y.parse().unwrap()))
+        .collect();
+    let bounds = |axis: fn(&(f32, f32)) -> f32, shift: f32| {
+        let values = || points.iter().map(axis);
+        let low = values().fold(f32::MAX, f32::min);
+        let high = values().fold(f32::MIN, f32::max);
+        ((low + high) / 2.0 + shift, (high - low) / 2.0)
+    };
+    let (cx, r) = bounds(|p| p.0, translated_x(marks[0]));
+    let (cy, half_height) = bounds(|p| p.1, translated_y(marks[0]));
+    assert!(half_height > r, "a comma is taller than wide");
     let heads: Vec<(f32, f32)> = doc
         .descendants()
         .filter(|n| n.attribute("class") == Some("acorde-notehead"))
@@ -8521,8 +8528,8 @@ fn breath_mark_is_a_comma_over_the_staff_after_its_note() {
         .map(|n| value(n, "y1") + translated_y(n))
         .fold(f32::MAX, f32::min);
     assert!(
-        cy + r < staff_top,
-        "comma head at {cy} is not over the staff top {staff_top}"
+        cy + half_height < staff_top,
+        "comma at {cy} is not over the staff top {staff_top}"
     );
 }
 

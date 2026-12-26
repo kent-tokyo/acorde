@@ -225,23 +225,26 @@ fn bowing_signs_remain_upright_above_and_below_the_staff() {
             let mut svg = String::new();
             render_articulation(&mut svg, &mark, 10.0, 20.0, dir, 2.0);
             let doc = roxmltree::Document::parse(&svg).unwrap();
-            let coordinates: Vec<f32> = doc
-                .root_element()
-                .attribute("d")
-                .unwrap()
-                .split(|c: char| c == ',' || c.is_whitespace())
-                .filter_map(|s| s.parse().ok())
-                .collect();
-            if up_bow {
-                assert_eq!(coordinates[1], coordinates[5]);
-                assert!(coordinates[3] > coordinates[1], "up-bow must point down");
-            } else {
-                assert_eq!(coordinates[3], coordinates[5]);
-                assert_eq!(coordinates[1], coordinates[7]);
-                assert!(coordinates[3] < coordinates[1], "down-bow must open down");
-            }
+            let points = path_points(doc.root_element().attribute("d").unwrap());
+            let low = points.iter().map(|p| p.1).fold(f32::MIN, f32::max);
+            // Both signs reach down on their axis (up-bow) or on two legs beside it (down-bow).
+            let on_axis = points
+                .iter()
+                .filter(|p| p.1 > low - 0.2)
+                .all(|p| (p.0 - 10.0).abs() < 0.5);
+            assert_eq!(on_axis, up_bow, "{mark:?} must stay upright: {points:?}");
         }
     }
+}
+
+/// Every coordinate pair of an outline path.
+fn path_points(d: &str) -> Vec<(f32, f32)> {
+    d.split_whitespace()
+        .filter_map(|token| {
+            let (x, y) = token.split_once(',')?;
+            Some((x.parse().ok()?, y.parse().ok()?))
+        })
+        .collect()
 }
 
 #[test]
@@ -493,23 +496,24 @@ fn an_accent_is_a_wedge_opening_to_the_left() {
     for dir in [-1.0, 1.0] {
         let mut svg = String::new();
         render_articulation(&mut svg, &Articulation::Accent, 100.0, 50.0, dir, 10.0);
-        let points: Vec<f32> = svg
-            .split("d=\"")
-            .nth(1)
-            .and_then(|d| d.split('"').next())
-            .expect("the accent is a path")
-            .split([' ', ','])
-            .filter_map(|v| v.parse().ok())
-            .collect();
-        let [x1, y1, x2, y2, x3, y3] = points[..] else {
-            panic!("the accent is not one wedge: {svg}");
+        let d = svg.split("d=\"").nth(1).and_then(|d| d.split('"').next());
+        let points = path_points(d.expect("the accent is a path"));
+        let edge = |f: fn(f32, f32) -> f32| points.iter().map(|p| p.0).reduce(f).unwrap();
+        let (left, right) = (edge(f32::min), edge(f32::max));
+        let near = |x: f32| {
+            let ys = || points.iter().filter(|p| (p.0 - x).abs() < 1.5).map(|p| p.1);
+            (
+                ys().reduce(f32::min).unwrap(),
+                ys().reduce(f32::max).unwrap(),
+            )
         };
+        let ((left_top, left_bottom), (right_top, right_bottom)) = (near(left), near(right));
         assert!(
-            (x1 - x3).abs() < 1e-3 && x2 > x1 + 5.0,
+            left_bottom - left_top > 3.0 * (right_bottom - right_top),
             "the accent's point must face right: {svg}"
         );
         assert!(
-            y1 < y2 && y2 < y3 && (y2 - (y1 + y3) / 2.0).abs() < 1e-3,
+            (left_top + left_bottom - right_top - right_bottom).abs() < 0.5,
             "the accent's arms must open evenly to the left: {svg}"
         );
     }

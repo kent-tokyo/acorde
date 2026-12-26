@@ -159,204 +159,37 @@ pub(crate) fn render_articulation(
                 r#"<circle class="acorde-articulation acorde-staccato" cx="{}" cy="{}" r="{}" fill="black"/>"#,
                 f(x),
                 f(y),
-                f(0.13 * space)
+                f(0.155 * space)
             );
         }
-        acorde_core::Articulation::Staccatissimo => {
-            let _ = write!(
-                body,
-                r#"<path class="acorde-articulation acorde-staccatissimo" d="M {},{} L {},{} L {},{} Z" fill="black"/>"#,
-                f(x - 0.28 * space),
-                f(y - dir * 0.18 * space),
-                f(x + 0.28 * space),
-                f(y - dir * 0.18 * space),
-                f(x),
-                f(y + dir * 0.42 * space)
-            );
-        }
-        acorde_core::Articulation::Accent => {
-            // A horizontal wedge opening to the left (">"), in the box the mark has
-            // always taken. It was drawn as an upright caret, which reads as a
-            // marcato (German, "My Song Is of the Sturdy North", v81 print holdout).
-            let centre = y + dir * 0.05 * space;
-            let _ = write!(
-                body,
-                r#"<path class="acorde-articulation acorde-accent" d="M {},{} L {},{} L {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                f(x - 0.35 * space),
-                f(centre - 0.2 * space),
-                f(x + 0.35 * space),
-                f(centre),
-                f(x - 0.35 * space),
-                f(centre + 0.2 * space),
-                f(0.13 * space)
-            );
-        }
-        acorde_core::Articulation::Marcato => {
-            // The apex points away from the staff: upward above, downward below.
-            let _ = write!(
-                body,
-                r#"<path class="acorde-articulation acorde-accent acorde-marcato" d="M {},{} L {},{} L {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                f(x - 0.35 * space),
-                f(y - dir * 0.15 * space),
-                f(x),
-                f(y + dir * 0.25 * space),
-                f(x + 0.35 * space),
-                f(y - dir * 0.15 * space),
-                f(0.13 * space)
-            );
-        }
-        acorde_core::Articulation::Tenuto => {
-            let _ = write!(
-                body,
-                r#"<line class="acorde-articulation acorde-tenuto" x1="{}" y1="{}" x2="{}" y2="{}" stroke="black" stroke-width="{}"/>"#,
-                f(x - 0.35 * space),
-                f(y),
-                f(x + 0.35 * space),
-                f(y),
-                f(0.13 * space)
-            );
-        }
-        acorde_core::Articulation::BreathMark => {
-            // A comma: a round head with a tail curling down to the left. It was
-            // a thin stroke slanting the other way, read as a tick (Warlock, "My
-            // gostly fader", v87 print holdout).
-            let _ = write!(
-                body,
-                r#"<g class="acorde-articulation acorde-breath-mark"><circle cx="{}" cy="{}" r="{}" fill="black"/><path d="M {},{} C {},{} {},{} {},{} C {},{} {},{} {},{} Z" fill="black"/></g>"#,
-                f(x + 0.06 * space),
-                f(y - 0.2 * space),
-                f(0.21 * space),
-                f(x + 0.27 * space),
-                f(y - 0.22 * space),
-                f(x + 0.3 * space),
-                f(y + 0.15 * space),
-                f(x + 0.1 * space),
-                f(y + 0.38 * space),
-                f(x - 0.18 * space),
-                f(y + 0.5 * space),
-                f(x - 0.02 * space),
-                f(y + 0.3 * space),
-                f(x + 0.08 * space),
-                f(y + 0.12 * space),
-                f(x - 0.05 * space),
-                f(y - 0.05 * space)
-            );
-        }
-        acorde_core::Articulation::Caesura => {
-            let _ = write!(
-                body,
-                r#"<path class="acorde-articulation acorde-caesura" d="M {},{} L {},{} M {},{} L {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                f(x - 0.28 * space),
-                f(y + dir * 0.45 * space),
-                f(x - 0.08 * space),
-                f(y - dir * 0.45 * space),
-                f(x + 0.08 * space),
-                f(y + dir * 0.45 * space),
-                f(x + 0.28 * space),
-                f(y - dir * 0.45 * space),
-                f(0.1 * space)
-            );
-        }
-        acorde_core::Articulation::DownBow => {
-            // Bowing signs keep their orientation on either side of the staff.
-            // A turned sign is a different SMuFL symbol, not a placement rule.
-            let _ = write!(
-                body,
-                r#"<path class="acorde-articulation acorde-down-bow" d="M {},{} L {},{} L {},{} L {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                f(x - 0.3 * space),
-                f(y + 0.3 * space),
-                f(x - 0.3 * space),
-                f(y - 0.25 * space),
-                f(x + 0.3 * space),
-                f(y - 0.25 * space),
-                f(x + 0.3 * space),
-                f(y + 0.3 * space),
-                f(0.12 * space)
-            );
-        }
-        acorde_core::Articulation::UpBow => {
-            let _ = write!(
-                body,
-                r#"<path class="acorde-articulation acorde-up-bow" d="M {},{} L {},{} L {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                f(x - 0.25 * space),
-                f(y - 0.35 * space),
-                f(x),
-                f(y + 0.35 * space),
-                f(x + 0.25 * space),
-                f(y - 0.35 * space),
-                f(0.09 * space)
-            );
-        }
-        acorde_core::Articulation::Harmonic | acorde_core::Articulation::OpenString => {
-            let (class, radius) = if matches!(articulation, acorde_core::Articulation::Harmonic) {
-                ("acorde-harmonic", 0.17)
-            } else {
-                ("acorde-open-string", 0.25)
-            };
-            let _ = write!(
-                body,
-                r#"<circle class="acorde-articulation {class}" cx="{}" cy="{}" r="{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                f(x),
-                f(y),
-                f(radius * space),
-                f(0.08 * space)
-            );
-        }
-        acorde_core::Articulation::Stopped => {
-            let _ = write!(
-                body,
-                r#"<path class="acorde-articulation acorde-stopped" d="M {},{} L {},{} M {},{} L {},{}" fill="none" stroke="black" stroke-width="{}"/>"#,
-                f(x - 0.3 * space),
-                f(y),
-                f(x + 0.3 * space),
-                f(y),
-                f(x),
-                f(y - 0.3 * space),
-                f(x),
-                f(y + 0.3 * space),
-                f(0.1 * space)
-            );
-        }
-        acorde_core::Articulation::SnapPizzicato => {
-            // A circle with a stroke leaving it away from the note.
-            let _ = write!(
-                body,
-                r#"<g class="acorde-articulation acorde-snap-pizzicato"><circle cx="{}" cy="{}" r="{}" fill="none" stroke="black" stroke-width="{}"/><path d="M {},{} L {},{}" stroke="black" stroke-width="{}"/></g>"#,
-                f(x),
-                f(y),
-                f(0.22 * space),
-                f(0.08 * space),
-                f(x),
-                f(y),
-                f(x),
-                f(y - dir * 0.45 * space),
-                f(0.08 * space)
-            );
-        }
-        acorde_core::Articulation::Shake => {
-            // A long zigzag.
-            let step = 0.3 * space;
-            let x0 = x - 3.0 * step;
-            let mut d = format!("M {},{}", f(x0), f(y + 0.15 * space));
-            for index in 1..=6 {
-                let py = if index % 2 == 1 {
-                    y - 0.2 * space
-                } else {
-                    y + 0.15 * space
-                };
-                let _ = write!(d, " L {},{}", f(x0 + step * index as f32), f(py));
-            }
-            let _ = write!(
-                body,
-                r#"<path class="acorde-articulation acorde-ornament acorde-shake" d="{d}" fill="none" stroke="black" stroke-width="{}" stroke-linejoin="round"/>"#,
-                f(0.16 * space)
-            );
-        }
-        acorde_core::Articulation::Trill | acorde_core::Articulation::Tremolo(_) => {
-            render_text_articulation(body, articulation, x, y, dir, space);
-        }
+        acorde_core::Articulation::Tremolo(level) => write_annotation_text(
+            body,
+            "acorde-articulation acorde-ornament acorde-tremolo",
+            &format!("tremolo {level}"),
+            x,
+            y + dir * 0.8 * space,
+            space,
+            true,
+        ),
         _ => {}
     }
+}
+
+/// Collision box of an articulation around its anchor: a trill reaches away from the staff.
+pub(crate) fn articulation_metrics(
+    articulation: &acorde_core::Articulation,
+    above: bool,
+    space: f32,
+) -> acorde_layout::GlyphMetrics {
+    let trill = matches!(articulation, acorde_core::Articulation::Trill);
+    let reach = if trill { 0.84 } else { 0.48 };
+    let mut value = acorde_layout::GlyphMetrics::default();
+    value.advance_mm = 0.0;
+    value.left_mm = -0.48 * space;
+    value.top_mm = -(if above { reach } else { 0.48 }) * space;
+    value.width_mm = 0.96 * space;
+    value.height_mm = (0.48 + reach) * space;
+    value
 }
 
 /// Tremolo strokes across the stem (above or below the head of a stemless note).
@@ -410,26 +243,6 @@ pub(crate) fn write_stem_tremolo(
         r#"<path class="acorde-articulation acorde-tremolo" data-strokes="{strokes}" d="{}" fill="black"/>"#,
         d.trim_end()
     );
-}
-
-pub(super) fn render_text_articulation(
-    body: &mut String,
-    articulation: &acorde_core::Articulation,
-    x: f32,
-    y: f32,
-    dir: f32,
-    space: f32,
-) {
-    // Only the trill and tremolo marks are drawn as text; the caller draws the others.
-    let (class, label) = match articulation {
-        acorde_core::Articulation::Trill => ("acorde-articulation acorde-trill", "tr".to_owned()),
-        acorde_core::Articulation::Tremolo(level) => (
-            "acorde-articulation acorde-ornament acorde-tremolo",
-            format!("tremolo {level}"),
-        ),
-        _ => return,
-    };
-    write_annotation_text(body, class, &label, x, y + dir * 0.8 * space, space, true);
 }
 
 pub(super) fn note_annotation_lane_extents(note: &Note, voice_stem_up: bool) -> (f32, f32) {

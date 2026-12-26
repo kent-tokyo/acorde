@@ -539,15 +539,7 @@ pub(super) fn render_measure_semantic_annotations(
                         value.resource_key = format!(
                             "articulation:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}:{articulation_idx}"
                         );
-                        value.metrics = {
-                            let mut value = acorde_layout::GlyphMetrics::default();
-                            value.advance_mm = 0.0;
-                            value.left_mm = -0.48 * space;
-                            value.top_mm = -0.48 * space;
-                            value.width_mm = 0.96 * space;
-                            value.height_mm = 0.96 * space;
-                            value
-                        };
+                        value.metrics = articulation_metrics(articulation, stem_up, space);
                         value.x_mm = x;
                         value.y_mm = y;
                         value.priority = 1;
