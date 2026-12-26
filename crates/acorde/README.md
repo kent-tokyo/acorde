@@ -12,8 +12,8 @@ import/export diagnostics instead of silently normalizing malformed source value
 
 ~~~toml
 [dependencies]
-acorde = "=3.5.0"
-acorde-render-svg = "=3.5.0"
+acorde = "=4.0.0"
+acorde-render-svg = "=4.0.0"
 ~~~
 
 [API documentation](https://docs.rs/acorde) · [Repository](https://github.com/kent-tokyo/acorde)

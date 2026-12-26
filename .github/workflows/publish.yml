@@ -53,7 +53,10 @@ jobs:
       - name: Check SemVer compatibility with the previous release
         run: |
           cargo install cargo-semver-checks --version 0.51.0 --locked
-          cargo semver-checks --workspace --all-features
+          # Same feature sets as ci.yml: `unstable-*` items carry no SemVer promise.
+          cargo semver-checks --workspace --exclude acorde-wasm
+          cargo semver-checks -p acorde-wasm --only-explicit-features \
+            --features musicxml,midi,gp,mei,soundfont,omr,measured-print
 
       - name: Verify workspace packages
         # Internal crates at the release version are not in crates.io until the

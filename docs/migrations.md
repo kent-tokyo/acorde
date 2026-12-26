@@ -6,6 +6,29 @@ This page lists changes that can require consumer action. Release history is in
 otherwise, so stored score JSON remains readable. Rust consumers that use exhaustive `match` or
 struct literals must still update for added variants and fields.
 
+## v4.0.0: learned models are optional
+
+The models trained on DCML data (CC BY-NC-SA 4.0) are no longer in default builds; see
+[MODELS.md](../crates/analysis/MODELS.md) for their terms. Nothing else in the stable Rust API
+was removed, and stored score JSON stays readable.
+
+- **Rust:** `analyze_learned_cadences`, `learned_cadence_probabilities`, `LearnedCadence` and
+  `LEARNED_CADENCE_THRESHOLD` need the `learned-models` feature:
+
+  ```toml
+  acorde-analysis = { version = "=4.0.0", features = ["learned-models"] }
+  ```
+
+  `analyze_phrase_cadences` needs no feature.
+- **WASM and Python:** the functions remain, but the published packages have no such models. The
+  WASM learned cadence function throws and Python's `Score.analyze_cadences` raises
+  `RuntimeError`. Build from source with the `learned-models` feature to use them.
+- **CLI and MCP:** the release binaries report an error for `analyze-cadences --method learned`
+  and for the `learned_cadences` kind of MCP `analyze_score`. Install with
+  `cargo install acorde-cli --features learned-models` to keep both.
+- `analyze_harmony` stays everywhere with a different default model, so its labels, local keys
+  and `model_id` differ from 3.5.0. The feature selects the 3.5.0 model.
+
 ## v3.0.0: extensible public types and experimental arrangement APIs
 
 Public enums and public structs with five or more public fields are now `#[non_exhaustive]`
