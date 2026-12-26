@@ -702,7 +702,7 @@ struct PlacedDynamic {
 }
 
 type DynamicAddress = (usize, usize, usize, usize, usize);
-type AssignedDynamic = (f64, usize, PlacedDynamic);
+type AssignedDynamic = (f64, usize, Option<usize>, PlacedDynamic);
 
 fn resolve_direction_dynamics(
     score: &mut Score,
@@ -768,44 +768,55 @@ fn resolve_direction_dynamics(
     let mut ordered: Vec<_> = events
         .into_iter()
         .enumerate()
-        .map(|(i, (p, s, m, offset, dynamic))| (start_of(p, s, m) + offset, i, p, s, dynamic))
+        .map(|(i, (p, s, m, offset, dynamic))| (start_of(p, s, m) + offset, i, p, s, m, dynamic))
         .collect();
     ordered.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
     let mut assigned: HashMap<DynamicAddress, AssignedDynamic> = HashMap::new();
     let mut timed = Vec::new();
-    for (beat, _, pi, si, dynamic) in ordered {
+    for (beat, _, pi, si, source, dynamic) in ordered {
+        // A marking written in a bar, at its closing bar line or a little past it
+        // (an `<offset>`), stays there rather than moving on to the next bar.
+        let written = starts.get(&(pi, si)).is_some_and(|list| {
+            list.get(source).is_some_and(|start| beat >= start - 1e-9)
+                && list.get(source + 1).is_some_and(|end| beat <= end + 2.0)
+        });
         let target = candidates.get(&(pi, si)).and_then(|list| {
             let index = list.partition_point(|(onset, _)| *onset < beat - 1e-9);
             list.get(index)
         });
-        if let Some((_, addr)) = target
-            .filter(|(onset, _)| (*onset - beat).abs() < 1e-9 && dynamic.components.is_empty())
-        {
+        if let Some((_, addr)) = target.filter(|(onset, addr)| {
+            (*onset - beat).abs() < 1e-9
+                && dynamic.components.is_empty()
+                && (!written || addr.measure == source)
+        }) {
+            let home = written.then_some(source);
             if let Some(previous) = assigned.insert(
                 (addr.part, addr.staff, addr.measure, addr.voice, addr.note),
-                (beat, si, dynamic),
+                (beat, si, home, dynamic),
             ) {
-                timed.push((previous.0, pi, previous.1, previous.2));
+                timed.push((previous.0, pi, previous.1, previous.2, previous.3));
             }
         } else {
-            timed.push((beat, pi, si, dynamic));
+            timed.push((beat, pi, si, written.then_some(source), dynamic));
         }
     }
-    for ((pi, si, mi, vi, ni), (beat, physical_staff, dynamic)) in assigned {
+    for ((pi, si, mi, vi, ni), (beat, physical_staff, home, dynamic)) in assigned {
         let note = &mut score.parts[pi].staves[si].measures[mi].voices[vi][ni];
         if note.dynamic.is_none() {
             note.dynamic = Some(dynamic.value);
             note.dynamic_above = dynamic.above;
         } else {
-            timed.push((beat, pi, physical_staff, dynamic));
+            timed.push((beat, pi, physical_staff, home, dynamic));
         }
     }
-    for (beat, pi, si, dynamic) in timed {
+    for (beat, pi, si, home, dynamic) in timed {
         let Some(list) = starts.get(&(pi, si)) else {
             continue;
         };
         let index = list.partition_point(|start| *start <= beat + 1e-9);
-        let measure_index = index.saturating_sub(1).min(list.len().saturating_sub(2));
+        let measure_index = home
+            .unwrap_or_else(|| index.saturating_sub(1))
+            .min(list.len().saturating_sub(2));
         let measure = score
             .parts
             .get_mut(pi)
@@ -1485,8 +1496,11 @@ fn navigation_words_for(navigation: &str) -> String {
     .to_owned()
 }
 
+/// The mark the words name. Line breaks and a closing full stop ("D.S. al Fine.")
+/// do not change what they ask for.
 fn words_to_navigation(text: &str) -> Option<String> {
-    match text.trim() {
+    let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let named = |text: &str| match text {
         "D.C." | "Da Capo" => Some("DaCapo".into()),
         "D.C. al Fine" | "Da Capo al Fine" => Some("DaCapoAlFine".into()),
         "D.C. al Coda" | "Da Capo al Coda" => Some("DaCapoAlCoda".into()),
@@ -1496,7 +1510,8 @@ fn words_to_navigation(text: &str) -> Option<String> {
         "Fine" => Some("Fine".into()),
         "To Coda" | "To \u{2295}" => Some("ToCoda".into()),
         _ => None,
-    }
+    };
+    named(&flat).or_else(|| flat.strip_suffix('.').and_then(named))
 }
 
 /// Record a MusicXML `<ending>` on the part's current bar: a start at the left barline

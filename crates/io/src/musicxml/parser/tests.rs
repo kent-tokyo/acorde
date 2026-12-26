@@ -1039,3 +1039,37 @@ fn zero_duration_figured_bass_still_exports() {
     let written = crate::serialize_musicxml(&score).expect("serializes");
     assert!(written.contains("<figure-number>6</figure-number>"));
 }
+
+#[test]
+fn marks_at_a_bar_end_stay_in_their_bar_and_rests_keep_lyrics() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes><note><rest/><duration>4</duration><type>half</type><lyric><syllabic>single</syllabic><text>ah</text></lyric></note><direction><direction-type><dynamics><p/></dynamics></direction-type></direction></measure><measure number="2"><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>half</type></note><direction><direction-type><words>D.S. al Fine.</words></direction-type><sound dalsegno="segno"/></direction></measure></part></score-partwise>"#;
+    let check = |score: &Score| {
+        let measures = &score.parts[0].staves[0].measures;
+        assert_eq!(measures[0].timed_dynamics.len(), 1);
+        assert!(measures[1].voices[0][0].dynamic.is_none());
+        assert!(measures[0].voices[0][0].lyric.is_some());
+        assert_eq!(measures[1].navigation.as_deref(), Some("DalSegnoAlFine"));
+        assert_eq!(
+            measures[1].navigation_text.as_deref(),
+            Some("D.S. al Fine.")
+        );
+    };
+    let score = parse_musicxml(xml).expect("imports");
+    check(&score);
+    let written = crate::serialize_musicxml(&score).expect("serializes");
+    check(&parse_musicxml(&written).expect("reparses"));
+}
+
+#[test]
+fn a_later_clef_on_a_silent_staff_does_not_replace_its_opening_clef() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>2</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><type>half</type><staff>1</staff></note><backup><duration>4</duration></backup><forward><duration>2</duration><staff>2</staff></forward><attributes><clef number="2"><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type><staff>2</staff></note></measure></part></score-partwise>"#;
+    let score = parse_musicxml(xml).expect("imports");
+    assert_eq!(score.parts[0].staves[1].clef, acorde_core::Clef::Bass);
+}
+
+#[test]
+fn a_rest_without_a_value_filling_nine_eight_is_one_measure_rest() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>9</beats><beat-type>8</beat-type></time></attributes><note><rest/><duration>9</duration></note></measure></part></score-partwise>"#;
+    let score = parse_musicxml(xml).expect("imports");
+    assert_eq!(score.parts[0].staves[0].measures[0].voices[0].len(), 1);
+}

@@ -370,6 +370,10 @@ pub struct Measure {
     /// navigation mark (a "Fine" or "D.C." at a bar's end); `None` at its start.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub navigation_position_beats: Option<f64>,
+    /// The navigation mark as the source printed it ("Da Capo", "D.S. al Fine.") when
+    /// that differs from the usual abbreviation; `None` prints the abbreviation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub navigation_text: Option<String>,
     /// Expression / performance text ("dolce", "espressivo", "con fuoco", etc.).
     #[serde(default)]
     pub expression_text: Option<String>,
@@ -497,6 +501,7 @@ impl Measure {
             rehearsal: None,
             navigation: None,
             navigation_position_beats: None,
+            navigation_text: None,
             expression_text: None,
             texts: Vec::new(),
             figured_bass: Vec::new(),

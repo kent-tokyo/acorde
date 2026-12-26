@@ -56,7 +56,12 @@ pub(super) fn push_directions(
 fn push_navigation(xml: &mut String, measure: &acorde_core::Measure) {
     // Navigation mark
     if let Some(nav) = &measure.navigation {
-        let (dtype_xml, sound_attr) = navigation_direction(nav);
+        let (mut dtype_xml, sound_attr) = navigation_direction(nav);
+        if let Some(text) = &measure.navigation_text
+            && dtype_xml.starts_with("<words>")
+        {
+            dtype_xml = format!("<words>{}</words>", escape_xml(text));
+        }
         xml.push_str("      <direction placement=\"above\">\n");
         xml.push_str("        <direction-type>\n");
         xml.push_str(&format!("          {}\n", dtype_xml));
