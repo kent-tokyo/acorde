@@ -6981,3 +6981,31 @@ fn opening_time_signature_stays_clear_of_a_forward_repeat() {
         "digit ends at {digit_right}, repeat line is centred on {repeat_x}"
     );
 }
+
+#[test]
+fn long_lyric_verses_get_fewer_bars_per_system_and_their_own_lines() {
+    let score = acorde_io::parse_abc(
+        "X:1\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c |]\nw: extraordinarily strengths throughout elsewhere extraordinarily strengths throughout elsewhere\n",
+    )
+    .unwrap();
+    let options = SvgRenderOptions {
+        width: 640.0,
+        staff_size: 10.0,
+        measures_per_system: 4,
+        interactive: true,
+    };
+    let svg = render_svg(&score, &options).unwrap();
+    let document = roxmltree::Document::parse(&svg).unwrap();
+    let mut lines: Vec<f32> = document
+        .descendants()
+        .filter(|node| node.attribute("class") == Some("acorde-lyric"))
+        .map(|node| node.attribute("y").unwrap().parse().unwrap())
+        .collect();
+    assert_eq!(lines.len(), 8);
+    lines.dedup();
+    assert_eq!(
+        lines.len(),
+        2,
+        "one bar per system, one line each: {lines:?}"
+    );
+}

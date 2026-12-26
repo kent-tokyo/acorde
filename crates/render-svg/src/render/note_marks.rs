@@ -606,7 +606,23 @@ pub(crate) fn lyric_width_with_char_width_u(text: &str, char_width_u: f32) -> f3
     if let Some(width) = crate::font_metrics::print_text_width(text, print_lyric_font_size_u()) {
         return width + LYRIC_WIDTH_PADDING_U;
     }
-    text.chars().count() as f32 * char_width_u + LYRIC_WIDTH_PADDING_U
+    estimated_chars(text) * char_width_u + LYRIC_WIDTH_PADDING_U
+}
+
+/// Characters of `text` as the width estimate counts them: a CJK or other full-width
+/// character takes about 1.8 Latin ones.
+fn estimated_chars(text: &str) -> f32 {
+    text.chars()
+        .map(|c| {
+            if matches!(c, '\u{1100}'..='\u{115f}' | '\u{2e80}'..='\u{a4cf}' | '\u{ac00}'..='\u{d7a3}'
+                | '\u{f900}'..='\u{faff}' | '\u{fe30}'..='\u{fe4f}' | '\u{ff00}'..='\u{ff60}' | '\u{20000}'..='\u{3fffd}')
+            {
+                1.8
+            } else {
+                1.0
+            }
+        })
+        .sum()
 }
 
 /// A lyric collision box: the glyphs plus a small gap. It is narrower than the
@@ -616,7 +632,7 @@ pub(crate) fn lyric_collision_width_with_char_width_u(text: &str, char_width_u: 
     if let Some(width) = crate::font_metrics::print_text_width(text, print_lyric_font_size_u()) {
         return width + 0.4;
     }
-    text.chars().count() as f32 * char_width_u + 0.4
+    estimated_chars(text) * char_width_u + 0.4
 }
 
 /// Emit an exact, browser-addressable microtone marker while retaining the readable fallback

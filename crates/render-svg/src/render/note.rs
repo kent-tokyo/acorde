@@ -82,7 +82,6 @@ pub(super) fn render_note(
 ) -> Result<(), RenderError> {
     let (_, offset_y) = note_placement_offsets_u(note);
     let placed_staff_bottom_y = staff_bottom_y + offset_y * space;
-    let addr = format!("{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}");
     let kind = if note.is_rest { "rest" } else { "note" };
     let mut special_class = String::new();
     if note.is_grace {
@@ -120,11 +119,10 @@ pub(super) fn render_note(
     } else {
         String::new()
     };
-    let mut g = String::new();
     if interactive || measured_print_active() {
         let _ = write!(
-            g,
-            r#"<g class="acorde-{kind}{special_class}" data-acorde-kind="{kind}" data-part="{part}" data-staff="{staff}" data-measure="{measure_idx}" data-voice="{voice_idx}" data-note="{note_idx}" data-note-addr="{addr}"{unpitched}{instrument_id}{percussion_head}{transform}{hidden}>"#,
+            body,
+            r#"<g class="acorde-{kind}{special_class}" data-acorde-kind="{kind}" data-part="{part}" data-staff="{staff}" data-measure="{measure_idx}" data-voice="{voice_idx}" data-note="{note_idx}" data-note-addr="{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}"{unpitched}{instrument_id}{percussion_head}{transform}{hidden}>"#,
             unpitched = if note.is_unpitched {
                 " data-acorde-unpitched=\"true\""
             } else {
@@ -146,11 +144,10 @@ pub(super) fn render_note(
         );
     } else {
         let _ = write!(
-            g,
+            body,
             r#"<g class="acorde-{kind}{special_class}"{transform}{hidden}>"#
         );
     }
-    body.push_str(&g);
 
     render_note_content(
         body,

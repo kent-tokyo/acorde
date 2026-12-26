@@ -1070,9 +1070,12 @@ impl std::error::Error for RenderError {}
 /// `options.measures_per_system`, then [`render_svg_with_layout`]. Use `render_svg_with_layout`
 /// directly when you already have a [`LayoutResult`] (e.g. computed once and reused, or built
 /// with non-default `LayoutConfig` fields such as `concert_pitch`).
+///
+/// A score with lyrics gets fewer measures per system than requested where the syllables
+/// would not fit side by side.
 pub fn render_svg(score: &Score, options: &SvgRenderOptions) -> Result<String, RenderError> {
     let config = LayoutConfig {
-        measures_per_row: options.measures_per_system.max(1),
+        measures_per_row: render::lyric_fitting_measures_per_system(score, options),
         ..Default::default()
     };
     let layout = compute_layout(score, &config);

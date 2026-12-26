@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Screen rendering (`render_svg`) keeps lyric verses on their own lines: a system holds fewer
+  bars than requested when the syllables would not fit side by side, further verses add room
+  between systems, and CJK syllables are measured as full width.
 - A MusicXML round trip keeps a hairpin that starts between two notes (the new
   `NotationSpanner::start_offset`), and no longer moves the stop of a hairpin over a
   full-measure rest into an earlier beat. A gap of one and a half note values is filled with
@@ -22,7 +25,8 @@
 - SVG markup: open noteheads are `<path>` elements that keep the `cx`, `cy`, `rx` and `ry`
   attributes of the black ones, all flags of a note are one `acorde-flag` path, and a short rest
   is one `acorde-rest-short` path (`acorde-rest-flag` is gone).
-
+- Screen rendering (`render_svg`) builds note groups and rest glyphs with fewer temporary
+  strings: about 16% fewer instructions to render a 1,000-measure score. Output is unchanged.
 - Measured print is about 5% faster: coordinates are formatted without a heap allocation, flags and noteheads build fewer temporary strings, and page edits after layout are applied in one pass. Output is unchanged.
 
 ## 3.6.0 - 2026-12-26
