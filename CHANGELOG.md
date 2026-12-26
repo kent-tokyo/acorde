@@ -2,12 +2,13 @@
 
 ## [Unreleased]
 
-## 4.0.0 - 2026-12-26
+## 3.6.0 - 2026-12-26
 
-A major release for one reason: `acorde-analysis` no longer has `analyze_learned_cadences`,
-`learned_cadence_probabilities`, `LearnedCadence` and `LEARNED_CADENCE_THRESHOLD` in its
-default build (see Changed below and the
-[migration notes](docs/migrations.md#v400-learned-models-are-optional)).
+**One source-breaking change, an exception to the minor-release policy:** `acorde-analysis` no
+longer has `analyze_learned_cadences`, `learned_cadence_probabilities`, `LearnedCadence` and
+`LEARNED_CADENCE_THRESHOLD` in its default build, because of the licence of the models' training
+data (see Changed below). Enable the `learned-models` feature to keep them
+([migration notes](docs/migrations.md#v360-learned-models-are-optional)).
 
 - Accordion solo output is easier to read: notes are beamed, song words are left out and
   finger numbers are written only on request (`--fingering`). A small instrument now plays

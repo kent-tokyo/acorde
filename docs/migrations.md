@@ -6,17 +6,19 @@ This page lists changes that can require consumer action. Release history is in
 otherwise, so stored score JSON remains readable. Rust consumers that use exhaustive `match` or
 struct literals must still update for added variants and fields.
 
-## v4.0.0: learned models are optional
+## v3.6.0: learned models are optional
 
 The models trained on DCML data (CC BY-NC-SA 4.0) are no longer in default builds; see
-[MODELS.md](../crates/analysis/MODELS.md) for their terms. Nothing else in the stable Rust API
-was removed, and stored score JSON stays readable.
+[MODELS.md](../crates/analysis/MODELS.md) for their terms. This breaks
+Rust code that uses the items below, which a minor release normally never does; it is an
+exception made for the licence. Nothing else in the stable Rust API was removed, and stored score
+JSON stays readable.
 
 - **Rust:** `analyze_learned_cadences`, `learned_cadence_probabilities`, `LearnedCadence` and
   `LEARNED_CADENCE_THRESHOLD` need the `learned-models` feature:
 
   ```toml
-  acorde-analysis = { version = "=4.0.0", features = ["learned-models"] }
+  acorde-analysis = { version = "=3.6.0", features = ["learned-models"] }
   ```
 
   `analyze_phrase_cadences` needs no feature.
