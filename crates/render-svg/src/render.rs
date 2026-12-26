@@ -113,3 +113,57 @@ mod tests;
 
 #[cfg(test)]
 mod piano_brace_tests;
+
+/// Room a system needs besides its bars: clef, key and time signatures and margins.
+const LYRIC_FIT_MARGIN_U: f32 = 14.0;
+
+/// The most bars a system of a screen rendering holds, up to the requested number, with
+/// every group's syllables side by side. Scores without lyrics keep the requested number.
+/// A bar too wide for a whole system on its own is not counted: fewer bars cannot help it.
+pub(crate) fn lyric_fitting_measures_per_system(
+    score: &Score,
+    options: &SvgRenderOptions,
+) -> usize {
+    let requested = options.measures_per_system.max(1);
+    let room = options.width / options.staff_size - LYRIC_FIT_MARGIN_U;
+    let demand: Vec<f32> = (0..score.measure_count())
+        .map(|measure| lyric_text_width_u(score, measure))
+        .map(|width| if width > room { 0.0 } else { width })
+        .collect();
+    if demand.iter().all(|&width| width <= 0.0) {
+        return requested;
+    }
+    (2..=requested)
+        .rev()
+        .find(|&count| {
+            demand
+                .chunks(count)
+                .all(|system| system.iter().sum::<f32>() <= room)
+        })
+        .unwrap_or(1)
+}
+
+/// The width of a bar's syllables set side by side, in its widest voice.
+fn lyric_text_width_u(score: &Score, measure: usize) -> f32 {
+    score
+        .parts
+        .iter()
+        .flat_map(|part| &part.staves)
+        .filter_map(|staff| staff.measures.get(measure))
+        .flat_map(|bar| &bar.voices)
+        .map(|voice| {
+            voice
+                .iter()
+                .filter_map(|note| {
+                    note.lyric
+                        .iter()
+                        .chain(note.additional_lyrics.iter().map(|entry| &entry.lyric))
+                        .map(|lyric| {
+                            lyric_collision_width_with_char_width_u(&lyric.text, LYRIC_CHAR_WIDTH_U)
+                        })
+                        .reduce(f32::max)
+                })
+                .sum::<f32>()
+        })
+        .fold(0.0, f32::max)
+}

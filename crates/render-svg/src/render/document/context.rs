@@ -165,6 +165,13 @@ impl<'a> RenderContext<'a> {
                 |gaps| gaps.iter().sum::<f32>(),
             );
 
+        // On screen each further lyric verse takes its own line between systems. Print
+        // places its systems from the measured extents instead.
+        let system_gap_u = if measured_print_active() {
+            SYSTEM_GAP_U
+        } else {
+            SYSTEM_GAP_U + f32::from(last_lyric_verse(score) - 1) * lyric_verse_spacing_u()
+        };
         let content_width = options.width - (left_margin_u + right_margin_u) * space;
         if !content_width.is_finite() || content_width <= 0.0 {
             return Err(RenderError::InvalidOptions {
@@ -173,7 +180,7 @@ impl<'a> RenderContext<'a> {
         }
         let calculated_height = top_margin_u * space
             + layout.rows.len().max(1) as f32 * system_height_u * space
-            + layout.rows.len().saturating_sub(1) as f32 * SYSTEM_GAP_U * space
+            + layout.rows.len().saturating_sub(1) as f32 * system_gap_u * space
             + bottom_margin_u * space;
         let total_height = if let Some(placement) = print_placement {
             if placement.row_tops_px.len() != layout.rows.len()
@@ -227,7 +234,7 @@ impl<'a> RenderContext<'a> {
                 print_placement.map_or(
                     {
                         top_margin_u * space
-                            + row_idx as f32 * (system_height_u + SYSTEM_GAP_U) * space
+                            + row_idx as f32 * (system_height_u + system_gap_u) * space
                     },
                     |placement| placement.row_tops_px[row_idx],
                 )
@@ -299,4 +306,16 @@ impl<'a> RenderState<'a> {
             lyric_space_after,
         }
     }
+}
+
+/// The highest lyric verse number in `score`, at least 1.
+fn last_lyric_verse(score: &Score) -> u8 {
+    score
+        .parts
+        .iter()
+        .flat_map(|part| &part.staves)
+        .flat_map(|staff| &staff.measures)
+        .flat_map(|measure| measure.voices.iter().flatten())
+        .flat_map(|note| note.additional_lyrics.iter().map(|entry| entry.verse))
+        .fold(1, u8::max)
 }
