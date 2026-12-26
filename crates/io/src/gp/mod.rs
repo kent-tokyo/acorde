@@ -386,6 +386,16 @@ fn step_semitone(step: &Step) -> i16 {
 
 /// The note's sounding pitch from its MIDI number, spelled with the GPIF concert-pitch step and
 /// accidental when they agree with it.
+/// Guitar Pro 6 writes the pitch of an instrument without strings as a semitone
+/// (`Tone/Step`, 0 to 11) in an octave whose number is one above scientific pitch.
+fn tone_midi(node: &Node) -> Option<u8> {
+    let step = property_text(node, "Tone", "Step")?.parse::<u8>().ok()?;
+    let octave = property_text(node, "Octave", "Number")?
+        .parse::<u8>()
+        .ok()?;
+    octave.checked_mul(12)?.checked_add(step)
+}
+
 fn gp_pitch(note: &Node, midi: u8) -> Pitch {
     let spelled = note.property("ConcertPitch").and_then(|property| {
         let pitch = property.child("Pitch")?;
@@ -702,6 +712,7 @@ fn convert_beat(
                 .and_then(|index| keys.get(index).copied()),
             None => property_text(node, "Midi", "Number")
                 .and_then(|value| value.parse::<u8>().ok())
+                .or_else(|| tone_midi(node))
                 .or_else(|| {
                     let open = *context.tuning?.get(usize::from(string?))?;
                     u8::try_from(open + i16::from(fret?)).ok()
@@ -1444,6 +1455,29 @@ mod tests {
                 report.diagnostics
             );
         }
+    }
+
+    #[test]
+    fn a_note_written_as_tone_and_octave_keeps_its_pitch() {
+        let input = GPIF.replace(
+            r#"<Property name="Fret"><Fret>5</Fret></Property><Property name="Midi"><Number>55</Number></Property><Property name="String"><String>2</String></Property>"#,
+            r#"<Property name="Tone"><Step>7</Step></Property><Property name="Octave"><Number>5</Number></Property>"#,
+        );
+        assert_ne!(input, GPIF);
+        let report = parse_gp_with_report(&archive(&input)).expect("imports");
+        let pitched_g4 = report.score.parts[0].staves[0]
+            .measures
+            .iter()
+            .flat_map(|m| &m.voices)
+            .flatten()
+            .any(|note| note.pitches.iter().any(|p| p.to_midi_cents() == 6700));
+        assert!(pitched_g4);
+        assert!(
+            !report
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "gp.note-without-pitch")
+        );
     }
 
     #[test]
