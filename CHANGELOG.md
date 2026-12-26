@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- A MusicXML round trip keeps a dynamic written at the end of a bar in that bar, lyrics on rests,
+  the printed form of a navigation mark ("Da Capo", "D.S. al Fine."; the new
+  `Measure::navigation_text`), the opening clef of a staff that changes clef later in the same bar,
+  and a full-measure rest without a written value in 9/8 and similar meters.
 - Screen rendering (`render_svg`) keeps lyric verses on their own lines: a system holds fewer
   bars than requested when the syllables would not fit side by side, further verses add room
   between systems, and CJK syllables are measured as full width.
