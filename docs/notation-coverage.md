@@ -26,6 +26,13 @@ rendering and the broadest implemented export route. It is not a lossless-interc
 | Microtonal cents and quarter-tone subset | partial | no | partial | partial | partial | no | no | partial / partial / format-specific |
 | Print, PDF, and browser presentation | n/a | n/a | n/a | n/a | n/a | n/a | n/a | logical print / SVG / host PDF |
 
+LilyPond (`lilypond` feature) is export only. It writes parts, staves, voices, pitches and
+quarter tones, tuplets, grace notes, ties, slurs, beams, clefs, keys, meters, barlines, endings,
+tempo, common articulations and dynamics, hairpins and lyrics; chord symbols become text above
+the note, and tablature, cue notes, figured bass and clefs inside a bar are reported as losses.
+Humdrum `**kern` export writes one spine per staff and no lyrics, dynamics or endings. Use the
+`*_with_report` functions to see what was left out.
+
 ## What callers must do
 
 - Keep original source material when format-specific placement, vendor extensions, exact typography,

@@ -20,6 +20,8 @@ midi = ["dep:midly"]
 abc = ["dep:serde_json"]
 # Humdrum **kern import (subset).
 humdrum = []
+# LilyPond (.ly) export.
+lilypond = []
 # Plaine & Easie (RISM incipit) import (subset).
 pae = []
 mscz = ["dep:quick-xml", "dep:zip", "dep:flate2"]

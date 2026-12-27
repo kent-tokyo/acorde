@@ -88,7 +88,7 @@ def save(score: Score, path: PathLike, **options: object) -> None:
 
     Supported: ``.svg`` (``options`` are passed to :meth:`Score.render_svg`),
     ``.musicxml``/``.xml``, ``.mid``/``.midi``, ``.abc``, ``.mscz``, ``.mscx``, ``.mei``,
-    ``.json``.
+    ``.mxl``, ``.ly`` (LilyPond), ``.krn``, ``.json``.
     """
     path = Path(path)
     ext = path.suffix.lower()
@@ -101,12 +101,15 @@ def save(score: Score, path: PathLike, **options: object) -> None:
         ".abc": score.to_abc,
         ".mscx": score.to_mscx,
         ".mei": score.to_mei,
+        ".ly": score.to_lilypond,
+        ".krn": score.to_kern,
         ".json": score.to_json,
     }
     binary_writers = {
         ".mid": score.to_midi,
         ".midi": score.to_midi,
         ".mscz": score.to_mscz,
+        ".mxl": score.to_mxl,
     }
     if ext in text_writers:
         path.write_text(text_writers[ext](), encoding="utf-8")

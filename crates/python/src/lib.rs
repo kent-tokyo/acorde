@@ -227,6 +227,22 @@ impl Score {
         acorde_io::serialize_mei(&self.inner).map_err(err)
     }
 
+    /// Serialize to a compressed MusicXML (.mxl) archive.
+    fn to_mxl<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        let bytes = acorde_io::serialize_mxl(&self.inner).map_err(err)?;
+        Ok(PyBytes::new(py, &bytes))
+    }
+
+    /// Serialize to LilyPond source (.ly).
+    fn to_lilypond(&self) -> PyResult<String> {
+        acorde_io::serialize_lilypond(&self.inner).map_err(err)
+    }
+
+    /// Serialize to Humdrum ``**kern``.
+    fn to_kern(&self) -> PyResult<String> {
+        acorde_io::serialize_kern(&self.inner).map_err(err)
+    }
+
     /// Serialize to acorde's JSON score model.
     fn to_json(&self) -> PyResult<String> {
         serde_json::to_string(&self.inner).map_err(|e| err(format!("serialization failed: {e}")))

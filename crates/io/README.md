@@ -5,13 +5,14 @@ or bytes; this crate never opens files. The CLI owns paths and file handles.
 
 | Feature | Default | API boundary |
 |---|---:|---|
-| `musicxml` | yes | MusicXML import/export and compressed MXL import |
+| `musicxml` | yes | MusicXML and compressed MXL import/export |
 | `midi` | yes | Standard MIDI import/export and region export |
 | `abc` | no | Bounded ABC import/export |
 | `mei` | no | Bounded MEI import/export |
 | `mscz` | no | MSCX/MSCZ canonical-subset import/export |
 | `gp` | no | Guitar Pro 3–8 import only |
-| `humdrum` | no | Humdrum `**kern` import only (`parse_kern`), bounded subset |
+| `humdrum` | no | Humdrum `**kern` import (`parse_kern`) and export (`serialize_kern`), bounded subset |
+| `lilypond` | no | LilyPond `.ly` export only (`serialize_lilypond`), bounded subset |
 | `pae` | no | Plaine & Easie incipit import only (`parse_pae`), bounded subset |
 
 The default calls are `parse_musicxml`, `parse_mxl`, `serialize_musicxml`, `parse_midi`,

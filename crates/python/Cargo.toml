@@ -25,7 +25,7 @@ learned-models = ["acorde-analysis/learned-models"]
 
 [dependencies]
 acorde-core = { path = "../core", version = "3.6.0" }
-acorde-io = { path = "../io", version = "3.6.0", default-features = false, features = ["musicxml", "midi", "abc", "mscz", "mei", "gp", "humdrum", "pae"] }
+acorde-io = { path = "../io", version = "3.6.0", default-features = false, features = ["musicxml", "midi", "abc", "mscz", "mei", "gp", "humdrum", "lilypond", "pae"] }
 acorde-render-svg = { path = "../render-svg", version = "3.6.0" }
 acorde-analysis = { path = "../analysis", version = "3.6.0" }
 pyo3 = { version = "0.30", features = ["abi3-py310"] }

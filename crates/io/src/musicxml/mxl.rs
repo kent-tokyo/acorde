@@ -1,12 +1,58 @@
 use crate::Error;
 use acorde_core::Score;
 use std::collections::HashSet;
-use std::io::{Cursor, Read};
-use zip::ZipArchive;
+use std::io::{Cursor, Read, Write};
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 const MAX_MXL_COMPRESSED: usize = 32 * 1024 * 1024; // 32 MB
 const MAX_MXL_DECOMPRESSED: u64 = 32 * 1024 * 1024; // 32 MB (zip-bomb guard)
 const MAX_MXL_ENTRIES: usize = 1024;
+
+const MXL_SCORE_ENTRY: &str = "score.musicxml";
+const MXL_CONTAINER_XML: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<container>
+  <rootfiles>
+    <rootfile full-path="score.musicxml" media-type="application/vnd.recordare.musicxml+xml"/>
+  </rootfiles>
+</container>
+"#;
+
+/// Serialize a score to a compressed MusicXML (`.mxl`) archive holding one `score.musicxml`.
+/// The output is deterministic: the same score gives the same bytes.
+pub fn serialize_mxl(score: &Score) -> Result<Vec<u8>, Error> {
+    let xml = super::serializer::serialize_musicxml(score)?;
+    let mut archive = ZipWriter::new(Cursor::new(Vec::new()));
+    // The format asks for an uncompressed `mimetype` entry first.
+    let entries = [
+        (
+            "mimetype",
+            "application/vnd.recordare.musicxml",
+            CompressionMethod::Stored,
+        ),
+        (
+            "META-INF/container.xml",
+            MXL_CONTAINER_XML,
+            CompressionMethod::Deflated,
+        ),
+        (MXL_SCORE_ENTRY, xml.as_str(), CompressionMethod::Deflated),
+    ];
+    for (name, text, method) in entries {
+        archive
+            .start_file(
+                name,
+                SimpleFileOptions::default().compression_method(method),
+            )
+            .map_err(|e| Error::Zip(e.to_string()))?;
+        archive
+            .write_all(text.as_bytes())
+            .map_err(|e| Error::Zip(e.to_string()))?;
+    }
+    archive
+        .finish()
+        .map(Cursor::into_inner)
+        .map_err(|e| Error::Zip(e.to_string()))
+}
 
 pub fn parse_mxl(data: &[u8]) -> Result<Score, Error> {
     let xml = read_mxl_score(data)?;

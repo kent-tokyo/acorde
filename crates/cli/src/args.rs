@@ -16,7 +16,7 @@ pub(super) enum Commands {
     Convert {
         /// Input file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .gp, .gpx, .gp3, .gp4, .gp5, .krn, .pae)
         input: PathBuf,
-        /// Output file (.musicxml, .mid, .midi, .abc, .mei)
+        /// Output file (.musicxml, .mxl, .mid, .midi, .abc, .mei, .mscz, .mscx, .ly, .krn)
         output: PathBuf,
     },
     /// Write the realized performance as MIDI: ornaments, grace notes and tremolo played out,
