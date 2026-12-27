@@ -17,6 +17,7 @@ mod tests;
 
 const MAX_XML_BYTES: u64 = 64 * 1024 * 1024;
 const MAX_VOICES: usize = 16;
+const MAX_ARCHIVE_ENTRIES: usize = 1_024;
 
 /// Parse a Capella `.capx` file into a Score, discarding diagnostics.
 pub fn parse_capx(data: &[u8]) -> Result<Score, Error> {
@@ -59,6 +60,9 @@ fn read_score(data: &[u8]) -> Result<String, Error> {
         return Err(Error::TooLarge(data.len()));
     }
     let mut archive = zip::ZipArchive::new(Cursor::new(data)).map_err(zip_error)?;
+    if archive.len() > MAX_ARCHIVE_ENTRIES {
+        return Err(Error::Capella("too many entries in the archive".into()));
+    }
     let entry = archive
         .by_name("score.xml")
         .map_err(|_| Error::Capella("no score.xml in the archive".into()))?;
