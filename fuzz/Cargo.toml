@@ -11,7 +11,7 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 serde_json = "1"
 acorde-core = { path = "../crates/core" }
-acorde-io = { path = "../crates/io", features = ["musicxml", "midi", "abc", "mei", "mscz", "gp", "humdrum", "pae", "mnx", "capella", "nwc"] }
+acorde-io = { path = "../crates/io", features = ["musicxml", "midi", "abc", "mei", "mscz", "gp", "humdrum", "pae", "mnx", "capella", "nwc", "musedata", "bww"] }
 acorde-layout = { path = "../crates/layout" }
 acorde-render-svg = { path = "../crates/render-svg" }
 acorde-soundfont = { path = "../crates/soundfont" }
@@ -96,6 +96,20 @@ bench = false
 [[bin]]
 name = "nwc"
 path = "fuzz_targets/nwc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "musedata"
+path = "fuzz_targets/musedata.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bww"
+path = "fuzz_targets/bww.rs"
 test = false
 doc = false
 bench = false

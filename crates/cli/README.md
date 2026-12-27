@@ -30,7 +30,7 @@ export/compatibility reports.
 
 Input accepts MusicXML/MXL, MIDI, ABC, MEI, MSCX/MSCZ, Guitar Pro 3–8, Humdrum `**kern` (`.krn`),
 MNX (`.mnx`, experimental) Plaine & Easie (`.pae`),
-Capella (`.capx`) and NoteWorthy Composer text (`.nwctxt`). Conversion writes
+Capella (`.capx`), NoteWorthy Composer text (`.nwctxt`) and MuseData (`.md`, `.musedata`) and bagpipe tunes (`.bww`). Conversion writes
 MusicXML (also compressed `.mxl`), MIDI, ABC, MEI, the documented canonical MSCX/MSCZ subset,
 LilyPond (`.ly`), Humdrum `**kern` (`.krn`) and MNX (`.mnx`); it does not promise full
 MuseScore parity. `render` writes deterministic SVG with optional interactive score-address hooks.

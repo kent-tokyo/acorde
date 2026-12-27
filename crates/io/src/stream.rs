@@ -10,6 +10,10 @@ use acorde_core::{
 
 pub(crate) const MAX_NOTES: usize = 200_000;
 pub(crate) const MAX_MEASURES: usize = 10_000;
+#[cfg_attr(
+    not(any(feature = "capella", feature = "nwc", feature = "musedata")),
+    allow(dead_code)
+)]
 pub(crate) const MAX_STAVES: usize = 128;
 
 #[cfg_attr(not(feature = "capella"), allow(dead_code))]
@@ -64,8 +68,8 @@ fn lead(items: Vec<Item>, auto_split: bool) -> (Vec<Measure>, Vec<Fraction>) {
     let mut measures = vec![Measure::default()];
     let mut lengths = vec![Fraction::ZERO];
     let mut meter = Some(TimeSignature::default());
-    // Whether the bar before this one ended because it was full, so that a bar line written
-    // there belongs to it instead of closing an empty bar.
+    // Whether the bar before this one is closed, so that a further bar line belongs to it
+    // instead of closing an empty bar.
     let mut filled = false;
     let mut volta: Option<Vec<u8>> = None;
     for item in items {
@@ -111,7 +115,8 @@ fn lead(items: Vec<Item>, auto_split: bool) -> (Vec<Measure>, Vec<Fraction>) {
                 }
                 measures.push(next);
                 lengths.push(Fraction::ZERO);
-                filled = false;
+                // A second bar line here adds its mark to the bar just closed.
+                filled = true;
             }
             Item::Note(note) => {
                 let duration = length(&note);

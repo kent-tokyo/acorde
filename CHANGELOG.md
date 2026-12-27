@@ -4,6 +4,9 @@
 
 ### Added
 
+- Import of MuseData (`.md`/`.musedata`, the `musedata` feature, `parse_musedata`) and bagpipe
+  tunes (`.bww`, the `bww` feature, `parse_bww`), with the same CLI, Python and opt-in
+  `acorde-wasm` support.
 - Import of Capella (`.capx`, the `capella` feature, `parse_capx`) and NoteWorthy Composer text
   (`.nwctxt`, the `nwc` feature, `parse_nwctxt`). `acorde convert`, Python and `acorde-wasm`
   (opt-in features of the same names) read them. The binary `.nwc` and `.cap` formats are not read.

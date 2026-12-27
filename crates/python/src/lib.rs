@@ -145,6 +145,22 @@ impl Score {
             .map_err(err)
     }
 
+    /// Parse a MuseData (CCARH) file.
+    #[staticmethod]
+    fn from_musedata(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
+        py.detach(|| acorde_io::parse_musedata(data))
+            .map(Self::wrap)
+            .map_err(err)
+    }
+
+    /// Parse a bagpipe tune (`.bww`).
+    #[staticmethod]
+    fn from_bww(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
+        py.detach(|| acorde_io::parse_bww(data))
+            .map(Self::wrap)
+            .map_err(err)
+    }
+
     /// Parse a Standard MIDI File.
     #[staticmethod]
     fn from_midi(py: Python<'_>, data: &[u8]) -> PyResult<Self> {

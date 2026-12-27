@@ -27,7 +27,7 @@ acorde.realize_roman_numeral("V65/V", "C major")
 
 Inputs: MusicXML/MXL, MIDI, ABC, MuseScore (.mscz/.mscx), MEI, Guitar Pro 3–8,
 Humdrum `**kern`, Plaine & Easie, MNX,
-Capella (.capx), NoteWorthy Composer (.nwctxt). Outputs: SVG, MusicXML/MXL, MIDI, ABC, MuseScore, MEI, LilyPond,
+Capella (.capx), NoteWorthy Composer (.nwctxt), MuseData, bagpipe tunes (.bww). Outputs: SVG, MusicXML/MXL, MIDI, ABC, MuseScore, MEI, LilyPond,
 Humdrum `**kern`, MNX (experimental) and acorde's JSON score model.
 
 Full guide: [docs/python.md](https://github.com/kent-tokyo/acorde/blob/main/docs/python.md).

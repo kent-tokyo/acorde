@@ -26,6 +26,10 @@ pub enum Error {
     Capella(String),
     #[error("NoteWorthy error: {0}")]
     Nwc(String),
+    #[error("MuseData error: {0}")]
+    MuseData(String),
+    #[error("BWW error: {0}")]
+    Bww(String),
 }
 
 fn strict_message(diagnostics: &[crate::Diagnostic]) -> String {

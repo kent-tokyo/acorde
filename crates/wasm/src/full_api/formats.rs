@@ -144,6 +144,38 @@ pub fn parse_nwctxt_report(data: &[u8]) -> Result<String, JsValue> {
     serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
 }
 
+/// Parse a MuseData file (byte array) and return the score as a JSON string.
+#[cfg(feature = "musedata")]
+#[wasm_bindgen]
+pub fn parse_musedata(data: &[u8]) -> Result<String, JsValue> {
+    let score = acorde_io::parse_musedata(data).map_err(js_err)?;
+    score_to_json(&score)
+}
+
+/// Parse a MuseData file and return an ImportReport JSON string.
+#[cfg(feature = "musedata")]
+#[wasm_bindgen]
+pub fn parse_musedata_report(data: &[u8]) -> Result<String, JsValue> {
+    let report = acorde_io::parse_musedata_with_report(data).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
+/// Parse a bagpipe `.bww` tune (byte array) and return the score as a JSON string.
+#[cfg(feature = "bww")]
+#[wasm_bindgen]
+pub fn parse_bww(data: &[u8]) -> Result<String, JsValue> {
+    let score = acorde_io::parse_bww(data).map_err(js_err)?;
+    score_to_json(&score)
+}
+
+/// Parse a bagpipe `.bww` tune and return an ImportReport JSON string.
+#[cfg(feature = "bww")]
+#[wasm_bindgen]
+pub fn parse_bww_report(data: &[u8]) -> Result<String, JsValue> {
+    let report = acorde_io::parse_bww_with_report(data).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
 /// Parse an MNX document (experimental) and return the score as a JSON string.
 #[cfg(feature = "mnx")]
 #[wasm_bindgen]

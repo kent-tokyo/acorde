@@ -16,6 +16,8 @@ or bytes; this crate never opens files. The CLI owns paths and file handles.
 | `mnx` | no | MNX import and export (`parse_mnx`, `serialize_mnx`). Experimental: the W3C draft may change |
 | `capella` | no | Capella `.capx` import only (`parse_capx`), bounded subset |
 | `nwc` | no | NoteWorthy Composer `.nwctxt` import only (`parse_nwctxt`), bounded subset |
+| `musedata` | no | MuseData stage 2 import only (`parse_musedata`), bounded subset |
+| `bww` | no | Bagpipe `.bww` import only (`parse_bww`), bounded subset |
 | `pae` | no | Plaine & Easie incipit import only (`parse_pae`), bounded subset |
 
 The default calls are `parse_musicxml`, `parse_mxl`, `serialize_musicxml`, `parse_midi`,

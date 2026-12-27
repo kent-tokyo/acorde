@@ -13,6 +13,12 @@ fn gcd(a: u64, b: u64) -> u64 {
     if b == 0 { a } else { gcd(b, a % b) }
 }
 
+impl Default for Fraction {
+    fn default() -> Self {
+        Self::ZERO
+    }
+}
+
 impl Fraction {
     pub const ZERO: Self = Self { num: 0, den: 1 };
 

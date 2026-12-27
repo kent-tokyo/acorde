@@ -28,6 +28,10 @@ mnx = ["dep:serde_json"]
 capella = ["dep:quick-xml", "dep:zip", "dep:flate2"]
 # NoteWorthy Composer text (.nwctxt) import.
 nwc = []
+# MuseData (CCARH) import.
+musedata = []
+# Bagpipe Music Writer (.bww) import.
+bww = []
 # Plaine & Easie (RISM incipit) import (subset).
 pae = []
 mscz = ["dep:quick-xml", "dep:zip", "dep:flate2"]

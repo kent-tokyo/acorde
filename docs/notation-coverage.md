@@ -45,6 +45,13 @@ ties, slurs and lyrics. Capella writes no ordinary bar lines, so bars are cut by
 texts, hairpins and similar objects are not imported, and the report says so. The binary `.nwc`
 and the older `.cap` are not read.
 
+MuseData (`musedata` feature) reads stage 2 files, one part per file (join files, keeping their
+`/END` lines, for a score): voices, chords, keys, meters, clefs, transposition, ties, slurs,
+tuplets, common articulations, dynamics and lyrics. Directions and ornaments are reported.
+
+Bagpipe tunes (`bww` feature) keep melody notes, dots, ties, triplets, repeats, endings and the
+pipe embellishments as grace notes. Other marks are reported.
+
 ## What callers must do
 
 - Keep original source material when format-specific placement, vendor extensions, exact typography,

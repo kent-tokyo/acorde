@@ -35,7 +35,7 @@ acorde.save(score.transpose(-3), "tune-in-a.musicxml")
 ```
 
 `load` reads `.musicxml`/`.xml`, `.mxl`, `.mid`/`.midi`, `.abc`, `.mscz`, `.mscx`, `.mei`,
-`.gp`/`.gpx`/`.gp3`/`.gp4`/`.gp5`, `.krn` (Humdrum `**kern`), `.pae` (Plaine & Easie), `.mnx`, `.capx` (Capella), `.nwctxt` (NoteWorthy Composer) and
+`.gp`/`.gpx`/`.gp3`/`.gp4`/`.gp5`, `.krn` (Humdrum `**kern`), `.pae` (Plaine & Easie), `.mnx`, `.capx` (Capella), `.nwctxt` (NoteWorthy Composer), `.md`/`.musedata` (MuseData), `.bww` (bagpipe) and
 `.json` (acorde's score model). `save` writes `.svg`, `.musicxml`/`.xml`, `.mid`/`.midi`,
 `.mxl`, `.abc`, `.mscz`, `.mscx`, `.mei`, `.ly` (LilyPond), `.krn`, `.mnx` and `.json`.
 
