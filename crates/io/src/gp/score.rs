@@ -60,7 +60,7 @@ pub(super) fn read_tracks(
         let part_index = score.parts.len();
         for staff_node in staff_nodes {
             let tuning = (!drums)
-                .then(|| staff_node.property("Tuning"))
+                .then(|| property(staff_node, "Tuning"))
                 .flatten()
                 .and_then(|property| property.text_at("Pitches"))
                 .map(|pitches| {
@@ -70,8 +70,7 @@ pub(super) fn read_tracks(
                         .collect::<Vec<_>>()
                 })
                 .filter(|tuning| !tuning.is_empty() && tuning.len() <= 16);
-            let capo = staff_node
-                .property("CapoFret")
+            let capo = property(staff_node, "CapoFret")
                 .and_then(|property| property.text_at("Fret"))
                 .and_then(|value| value.parse::<u8>().ok())
                 .unwrap_or(0);

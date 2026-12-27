@@ -29,9 +29,10 @@ score edits (`extract`, `transpose`, `normalize`), tablature, playback, and mach
 export/compatibility reports.
 
 Input accepts MusicXML/MXL, MIDI, ABC, MEI, MSCX/MSCZ, Guitar Pro 3–8, Humdrum `**kern` (`.krn`),
-and Plaine & Easie (`.pae`). Conversion writes
+MNX (`.mnx`, experimental) Plaine & Easie (`.pae`),
+Capella (`.capx`), NoteWorthy Composer text (`.nwctxt`) and MuseData (`.md`, `.musedata`) and bagpipe tunes (`.bww`). Conversion writes
 MusicXML (also compressed `.mxl`), MIDI, ABC, MEI, the documented canonical MSCX/MSCZ subset,
-LilyPond (`.ly`) and Humdrum `**kern` (`.krn`); it does not promise full
+LilyPond (`.ly`), Humdrum `**kern` (`.krn`) and MNX (`.mnx`); it does not promise full
 MuseScore parity. `render` writes deterministic SVG with optional interactive score-address hooks.
 `render --auto-beams` adds meter-aware display beams for unmarked short notes without editing
 the input score. The default render keeps authored beam state.

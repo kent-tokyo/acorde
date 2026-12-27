@@ -33,6 +33,25 @@ the note, and tablature, cue notes, figured bass and clefs inside a bar are repo
 Humdrum `**kern` export writes one spine per staff and no lyrics, dynamics or endings. Use the
 `*_with_report` functions to see what was left out.
 
+MNX (`mnx` feature, experimental) reads and writes `version: 1` documents of the W3C draft:
+parts, staves, four voices, tuplets, grace notes, ties, slurs, beams, clefs, keys, meters,
+barlines, repeats, endings, navigation, tempo, dynamics, hairpins, ottavas, lyrics, transposing
+parts and common markings. The draft has no title or composer, so those are lost. Layouts,
+percussion kits, chord symbols, tablature and text directions are not carried.
+
+Capella (`capella` feature, `.capx`) and NoteWorthy Composer (`nwc` feature, `.nwctxt`) are
+read only: staves, up to four voices, clefs, keys, meters, barlines, repeats, endings, tuplets,
+ties, slurs and lyrics. Capella writes no ordinary bar lines, so bars are cut by the meter. Drawn
+texts, hairpins and similar objects are not imported, and the report says so. The binary `.nwc`
+and the older `.cap` are not read.
+
+MuseData (`musedata` feature) reads stage 2 files, one part per file (join files, keeping their
+`/END` lines, for a score): voices, chords, keys, meters, clefs, transposition, ties, slurs,
+tuplets, common articulations, dynamics and lyrics. Directions and ornaments are reported.
+
+Bagpipe tunes (`bww` feature) keep melody notes, dots, ties, triplets, repeats, endings and the
+pipe embellishments as grace notes. Other marks are reported.
+
 ## What callers must do
 
 - Keep original source material when format-specific placement, vendor extensions, exact typography,

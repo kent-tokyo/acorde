@@ -1,13 +1,33 @@
-//! MusicXML, MIDI, ABC notation, Humdrum **kern, Plaine & Easie, and MuseScore (.mscz/.mscx) parsers and serializer for
+//! MusicXML, MIDI, ABC notation, Humdrum **kern, MNX, Capella, NoteWorthy Composer, Plaine & Easie, and MuseScore (.mscz/.mscx) parsers and serializer for
 //! [`acorde-core`](https://docs.rs/acorde-core) [`Score`](https://docs.rs/acorde-core/latest/acorde_core/struct.Score.html)
 //! values. Feature-gated per format; accepts `&str`/`&[u8]`, never touches the filesystem.
 
 #[cfg(feature = "abc")]
 pub mod abc;
+#[cfg(feature = "bww")]
+pub mod bww;
+#[cfg(feature = "capella")]
+pub mod capella;
 #[cfg(any(feature = "mei", feature = "gp", feature = "mscz"))]
 mod chord_label;
 mod error;
-#[cfg(any(feature = "lilypond", feature = "humdrum"))]
+#[cfg(any(
+    feature = "mnx",
+    feature = "capella",
+    feature = "nwc",
+    feature = "musedata",
+    feature = "bww"
+))]
+mod fit;
+#[cfg(any(
+    feature = "lilypond",
+    feature = "humdrum",
+    feature = "mnx",
+    feature = "capella",
+    feature = "nwc",
+    feature = "musedata",
+    feature = "bww"
+))]
 mod fraction;
 #[cfg(any(feature = "musicxml", feature = "mscz"))]
 mod gap;
@@ -21,13 +41,28 @@ pub mod lilypond;
 pub mod mei;
 #[cfg(feature = "midi")]
 pub mod midi;
+#[cfg(feature = "mnx")]
+pub mod mnx;
 #[cfg(feature = "mscz")]
 pub mod mscz;
+#[cfg(feature = "musedata")]
+pub mod musedata;
 #[cfg(feature = "musicxml")]
 pub mod musicxml;
+#[cfg(feature = "nwc")]
+pub mod nwc;
 #[cfg(feature = "pae")]
 pub mod pae;
 mod report;
+#[cfg(any(
+    feature = "capella",
+    feature = "nwc",
+    feature = "musedata",
+    feature = "bww"
+))]
+mod stream;
+#[cfg(any(feature = "gp", feature = "capella"))]
+mod xml_dom;
 #[cfg(any(feature = "musicxml", feature = "mei", feature = "mscz"))]
 mod xml_events;
 #[cfg(all(test, feature = "musicxml", feature = "mei", feature = "mscz"))]
@@ -244,6 +279,34 @@ pub fn serialize_mxl_with_report(
         format: "mxl".to_string(),
         output: serialize_mxl(score)?,
         diagnostics: report.diagnostics,
+    })
+}
+
+#[cfg(feature = "capella")]
+pub use capella::{parse_capx, parse_capx_with_report};
+
+#[cfg(feature = "nwc")]
+pub use nwc::{parse_nwctxt, parse_nwctxt_with_report};
+
+#[cfg(feature = "musedata")]
+pub use musedata::{parse_musedata, parse_musedata_with_report};
+
+#[cfg(feature = "bww")]
+pub use bww::{parse_bww, parse_bww_with_report};
+
+#[cfg(feature = "mnx")]
+pub use mnx::{parse_mnx, parse_mnx_with_report, serialize_mnx};
+
+#[cfg(feature = "mnx")]
+pub fn serialize_mnx_with_report(
+    score: &acorde_core::Score,
+) -> Result<ExportReport<String>, Error> {
+    let (output, diagnostics) = mnx::write_score(score)?;
+    Ok(ExportReport {
+        schema_version: REPORT_SCHEMA_VERSION,
+        format: "mnx".to_string(),
+        output,
+        diagnostics,
     })
 }
 

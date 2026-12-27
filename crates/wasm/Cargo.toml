@@ -40,6 +40,13 @@ mei = ["acorde-io/mei"]
 soundfont = ["dep:acorde-soundfont", "acorde-soundfont/full-sf2"]
 # Opt-in writers for compressed MusicXML, LilyPond and Humdrum; not in the default binary.
 export-formats = ["musicxml", "acorde-io/lilypond", "acorde-io/humdrum"]
+# Opt-in MNX (W3C draft) import and export; experimental.
+mnx = ["acorde-io/mnx"]
+# Opt-in Capella (.capx) and NoteWorthy Composer (.nwctxt) import.
+capella = ["acorde-io/capella"]
+nwc = ["acorde-io/nwc"]
+musedata = ["acorde-io/musedata"]
+bww = ["acorde-io/bww"]
 # Keep PNG decoding and OMR proposal generation out of the browser-score baseline.
 # Hosts that need it build explicitly with `--features omr`.
 omr = ["dep:acorde-omr"]

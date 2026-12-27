@@ -112,6 +112,87 @@ pub fn serialize_kern_report(score_json: &str) -> Result<String, JsValue> {
     serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
 }
 
+/// Parse a Capella `.capx` file (byte array) and return the score as a JSON string.
+#[cfg(feature = "capella")]
+#[wasm_bindgen]
+pub fn parse_capx(data: &[u8]) -> Result<String, JsValue> {
+    let score = acorde_io::parse_capx(data).map_err(js_err)?;
+    score_to_json(&score)
+}
+
+/// Parse a Capella `.capx` file and return an ImportReport JSON string.
+#[cfg(feature = "capella")]
+#[wasm_bindgen]
+pub fn parse_capx_report(data: &[u8]) -> Result<String, JsValue> {
+    let report = acorde_io::parse_capx_with_report(data).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
+/// Parse a NoteWorthy Composer `.nwctxt` file (byte array) and return the score as a JSON string.
+#[cfg(feature = "nwc")]
+#[wasm_bindgen]
+pub fn parse_nwctxt(data: &[u8]) -> Result<String, JsValue> {
+    let score = acorde_io::parse_nwctxt(data).map_err(js_err)?;
+    score_to_json(&score)
+}
+
+/// Parse a NoteWorthy Composer `.nwctxt` file and return an ImportReport JSON string.
+#[cfg(feature = "nwc")]
+#[wasm_bindgen]
+pub fn parse_nwctxt_report(data: &[u8]) -> Result<String, JsValue> {
+    let report = acorde_io::parse_nwctxt_with_report(data).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
+/// Parse a MuseData file (byte array) and return the score as a JSON string.
+#[cfg(feature = "musedata")]
+#[wasm_bindgen]
+pub fn parse_musedata(data: &[u8]) -> Result<String, JsValue> {
+    let score = acorde_io::parse_musedata(data).map_err(js_err)?;
+    score_to_json(&score)
+}
+
+/// Parse a MuseData file and return an ImportReport JSON string.
+#[cfg(feature = "musedata")]
+#[wasm_bindgen]
+pub fn parse_musedata_report(data: &[u8]) -> Result<String, JsValue> {
+    let report = acorde_io::parse_musedata_with_report(data).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
+/// Parse a bagpipe `.bww` tune (byte array) and return the score as a JSON string.
+#[cfg(feature = "bww")]
+#[wasm_bindgen]
+pub fn parse_bww(data: &[u8]) -> Result<String, JsValue> {
+    let score = acorde_io::parse_bww(data).map_err(js_err)?;
+    score_to_json(&score)
+}
+
+/// Parse a bagpipe `.bww` tune and return an ImportReport JSON string.
+#[cfg(feature = "bww")]
+#[wasm_bindgen]
+pub fn parse_bww_report(data: &[u8]) -> Result<String, JsValue> {
+    let report = acorde_io::parse_bww_with_report(data).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
+/// Parse an MNX document (experimental) and return the score as a JSON string.
+#[cfg(feature = "mnx")]
+#[wasm_bindgen]
+pub fn parse_mnx(text: &str) -> Result<String, JsValue> {
+    let score = acorde_io::parse_mnx(text).map_err(js_err)?;
+    score_to_json(&score)
+}
+
+/// Serialize a score to MNX (experimental) and return an ExportReport JSON string.
+#[cfg(feature = "mnx")]
+#[wasm_bindgen]
+pub fn serialize_mnx_report(score_json: &str) -> Result<String, JsValue> {
+    let score = score_from_json(score_json)?;
+    let report = acorde_io::serialize_mnx_with_report(&score).map_err(js_err)?;
+    serde_json::to_string(&report).map_err(|e| js_err(format!("report serialization failed: {e}")))
+}
+
 // ── MEI ──────────────────────────────────────────────────────────────────────
 
 /// Parse the documented MEI subset and return the score as a JSON string.

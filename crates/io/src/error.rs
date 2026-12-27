@@ -20,6 +20,16 @@ pub enum Error {
     /// known, its 1-based line and column.
     #[error("{}", strict_message(.0))]
     Strict(Vec<crate::Diagnostic>),
+    #[error("MNX error: {0}")]
+    Mnx(String),
+    #[error("Capella error: {0}")]
+    Capella(String),
+    #[error("NoteWorthy error: {0}")]
+    Nwc(String),
+    #[error("MuseData error: {0}")]
+    MuseData(String),
+    #[error("BWW error: {0}")]
+    Bww(String),
 }
 
 fn strict_message(diagnostics: &[crate::Diagnostic]) -> String {

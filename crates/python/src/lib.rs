@@ -129,6 +129,38 @@ impl Score {
             .map_err(err)
     }
 
+    /// Parse a Capella `.capx` file.
+    #[staticmethod]
+    fn from_capx(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
+        py.detach(|| acorde_io::parse_capx(data))
+            .map(Self::wrap)
+            .map_err(err)
+    }
+
+    /// Parse a NoteWorthy Composer text file (`.nwctxt`).
+    #[staticmethod]
+    fn from_nwctxt(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
+        py.detach(|| acorde_io::parse_nwctxt(data))
+            .map(Self::wrap)
+            .map_err(err)
+    }
+
+    /// Parse a MuseData (CCARH) file.
+    #[staticmethod]
+    fn from_musedata(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
+        py.detach(|| acorde_io::parse_musedata(data))
+            .map(Self::wrap)
+            .map_err(err)
+    }
+
+    /// Parse a bagpipe tune (`.bww`).
+    #[staticmethod]
+    fn from_bww(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
+        py.detach(|| acorde_io::parse_bww(data))
+            .map(Self::wrap)
+            .map_err(err)
+    }
+
     /// Parse a Standard MIDI File.
     #[staticmethod]
     fn from_midi(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
@@ -185,6 +217,14 @@ impl Score {
             .map_err(err)
     }
 
+    /// Parse an MNX document (experimental).
+    #[staticmethod]
+    fn from_mnx(py: Python<'_>, text: &str) -> PyResult<Self> {
+        py.detach(|| acorde_io::parse_mnx(text))
+            .map(Self::wrap)
+            .map_err(err)
+    }
+
     /// Load a score from acorde's JSON score model (as produced by :meth:`to_json`).
     #[staticmethod]
     fn from_json(json: &str) -> PyResult<Self> {
@@ -231,6 +271,11 @@ impl Score {
     fn to_mxl<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
         let bytes = acorde_io::serialize_mxl(&self.inner).map_err(err)?;
         Ok(PyBytes::new(py, &bytes))
+    }
+
+    /// Serialize to MNX (experimental).
+    fn to_mnx(&self) -> PyResult<String> {
+        acorde_io::serialize_mnx(&self.inner).map_err(err)
     }
 
     /// Serialize to LilyPond source (.ly).

@@ -13,6 +13,12 @@ fn gcd(a: u64, b: u64) -> u64 {
     if b == 0 { a } else { gcd(b, a % b) }
 }
 
+impl Default for Fraction {
+    fn default() -> Self {
+        Self::ZERO
+    }
+}
+
 impl Fraction {
     pub const ZERO: Self = Self { num: 0, den: 1 };
 
@@ -24,6 +30,10 @@ impl Fraction {
         }
     }
 
+    #[cfg_attr(
+        not(any(feature = "lilypond", feature = "humdrum", feature = "mnx")),
+        allow(dead_code)
+    )]
     /// A length given in quarter-note beats, to the nearest 1/3840 of a beat.
     pub fn from_beats(beats: f64) -> Self {
         let units = (beats.max(0.0) * 3840.0).round().min(u32::MAX.into());
@@ -59,6 +69,10 @@ impl Fraction {
         )
     }
 
+    #[cfg_attr(
+        not(any(feature = "lilypond", feature = "humdrum", feature = "mnx")),
+        allow(dead_code)
+    )]
     /// `self - other`, or zero when `other` is larger.
     pub fn minus(self, other: Self) -> Self {
         let den = self.den / gcd(self.den, other.den) * other.den;

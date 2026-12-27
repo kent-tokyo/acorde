@@ -11,6 +11,7 @@
 
 mod score;
 
+use crate::xml_dom::{Node, parse};
 use crate::{Diagnostic, Error, ImportReport, REPORT_SCHEMA_VERSION};
 use acorde_core::{
     Articulation, Barline, BeamState, Clef, Duration, Dynamic, GuitarBendPoint, GuitarTechnique,
@@ -18,8 +19,6 @@ use acorde_core::{
     StaffKind, Step, StyledText, TabPosition, TablatureConfig, TextStyle, TimeSignature,
     TupletInfo, VoltaBracket, compute_beams,
 };
-use quick_xml::events::Event;
-use quick_xml::reader::Reader;
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Cursor, Read};
 use zip::ZipArchive;
@@ -27,8 +26,6 @@ use zip::ZipArchive;
 const MAX_GP_COMPRESSED: usize = 64 * 1024 * 1024;
 const MAX_GP_ENTRIES: usize = 4096;
 const MAX_GPIF_BYTES: u64 = 64 * 1024 * 1024;
-const MAX_GPIF_ELEMENTS: usize = 4_000_000;
-const MAX_GPIF_DEPTH: usize = 128;
 const MAX_GP_MEASURES: usize = 10_000;
 const GPIF_ENTRY: &str = "Content/score.gpif";
 
@@ -95,134 +92,15 @@ fn read_gpif(data: &[u8]) -> Result<String, Error> {
 mod gp5;
 mod gpx;
 
-// ── Minimal bounded DOM ─────────────────────────────────────────────────────
-
-#[derive(Debug, Default)]
-struct Node {
-    name: String,
-    attrs: Vec<(String, String)>,
-    text: String,
-    children: Vec<Node>,
-}
-
-impl Node {
-    fn child(&self, name: &str) -> Option<&Node> {
-        self.children.iter().find(|child| child.name == name)
-    }
-
-    fn children_named<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a Node> + 'a {
-        self.children.iter().filter(move |child| child.name == name)
-    }
-
-    fn path(&self, path: &str) -> Option<&Node> {
-        path.split('/')
-            .try_fold(self, |node, name| node.child(name))
-    }
-
-    fn text_at(&self, path: &str) -> Option<&str> {
-        self.path(path).map(|node| node.text.trim())
-    }
-
-    fn attr(&self, name: &str) -> Option<&str> {
-        self.attrs
-            .iter()
-            .find(|(key, _)| key == name)
-            .map(|(_, value)| value.as_str())
-    }
-
-    /// `<Properties><Property name="...">` lookup used by GPIF tracks, staves and notes.
-    fn property(&self, name: &str) -> Option<&Node> {
-        self.child("Properties")?
-            .children_named("Property")
-            .find(|property| property.attr("name") == Some(name))
-    }
-}
-
 fn parse_dom(xml: &str) -> Result<Node, Error> {
-    let mut reader = Reader::from_str(xml);
-    reader.config_mut().trim_text(false);
-    let mut stack: Vec<Node> = vec![Node::default()];
-    let mut elements = 0usize;
-    let open = |event: &quick_xml::events::BytesStart<'_>| -> Result<Node, Error> {
-        let mut node = Node {
-            name: event.local_name().as_ref().to_string(),
-            ..Node::default()
-        };
-        for attribute in event.attributes().flatten() {
-            let value = attribute
-                .normalized_value(quick_xml::XmlVersion::Implicit1_0)
-                .map_err(|error| Error::Xml(error.to_string()))?;
-            node.attrs.push((
-                attribute.key.local_name().as_ref().to_string(),
-                value.into_owned(),
-            ));
-        }
-        Ok(node)
-    };
-    loop {
-        match reader.read_event() {
-            Ok(Event::Start(event)) => {
-                elements += 1;
-                if elements > MAX_GPIF_ELEMENTS || stack.len() > MAX_GPIF_DEPTH {
-                    return Err(Error::Xml("GPIF document is too large or too deep".into()));
-                }
-                stack.push(open(&event)?);
-            }
-            Ok(Event::Empty(event)) => {
-                elements += 1;
-                if elements > MAX_GPIF_ELEMENTS {
-                    return Err(Error::Xml("GPIF document is too large".into()));
-                }
-                let node = open(&event)?;
-                if let Some(parent) = stack.last_mut() {
-                    parent.children.push(node);
-                }
-            }
-            Ok(Event::End(_)) => {
-                let node = stack
-                    .pop()
-                    .ok_or_else(|| Error::Xml("unbalanced GPIF".into()))?;
-                match stack.last_mut() {
-                    Some(parent) => parent.children.push(node),
-                    None => return Err(Error::Xml("unbalanced GPIF".into())),
-                }
-            }
-            Ok(Event::Text(text)) => {
-                if let Some(node) = stack.last_mut() {
-                    node.text.push_str(text.as_ref());
-                }
-            }
-            Ok(Event::CData(data)) => {
-                if let Some(node) = stack.last_mut() {
-                    node.text.push_str(data.as_ref());
-                }
-            }
-            Ok(Event::GeneralRef(reference)) => {
-                if let Some(node) = stack.last_mut() {
-                    let reference = format!("&{};", reference.as_ref());
-                    if let Ok(decoded) = quick_xml::escape::unescape(&reference) {
-                        node.text.push_str(&decoded);
-                    }
-                }
-            }
-            Ok(Event::DocType(_)) => {
-                return Err(Error::Xml(
-                    "DOCTYPE declarations are not allowed in GPIF".into(),
-                ));
-            }
-            Ok(Event::Eof) => break,
-            Err(error) => return Err(Error::Xml(error.to_string())),
-            _ => {}
-        }
-    }
-    let mut document = stack
-        .pop()
-        .filter(|_| stack.is_empty())
-        .ok_or_else(|| Error::Xml("unbalanced GPIF".into()))?;
-    document
-        .children
-        .pop()
-        .ok_or_else(|| Error::Xml("empty GPIF document".into()))
+    parse(xml, "GPIF")
+}
+
+/// `<Properties><Property name="...">` lookup used by GPIF tracks, staves and notes.
+fn property<'a>(node: &'a Node, name: &str) -> Option<&'a Node> {
+    node.child("Properties")?
+        .children_named("Property")
+        .find(|property| property.attr("name") == Some(name))
 }
 
 // ── Conversion ──────────────────────────────────────────────────────────────
@@ -261,9 +139,8 @@ fn gp_chord_names(nodes: &[&Node]) -> HashMap<String, String> {
     let mut names = HashMap::new();
     for node in nodes {
         for collection in ["DiagramCollection", "ChordCollection"] {
-            let Some(items) = node
-                .property(collection)
-                .and_then(|property| property.child("Items"))
+            let Some(items) =
+                property(node, collection).and_then(|property| property.child("Items"))
             else {
                 continue;
             };
@@ -397,7 +274,7 @@ fn tone_midi(node: &Node) -> Option<u8> {
 }
 
 fn gp_pitch(note: &Node, midi: u8) -> Pitch {
-    let spelled = note.property("ConcertPitch").and_then(|property| {
+    let spelled = property(note, "ConcertPitch").and_then(|property| {
         let pitch = property.child("Pitch")?;
         let step = pitch
             .text_at("Step")?
@@ -426,7 +303,7 @@ fn gp_pitch(note: &Node, midi: u8) -> Pitch {
 }
 
 fn property_text<'a>(note: &'a Node, name: &str, child: &str) -> Option<&'a str> {
-    note.property(name)?.text_at(child)
+    property(note, name)?.text_at(child)
 }
 
 fn property_float(note: &Node, name: &str) -> Option<f64> {
@@ -868,7 +745,7 @@ fn convert_beat(
         }
     }
     // Guitar Pro 6 stores whammy dives as beat properties instead of a <Whammy> element.
-    if beat.child("Whammy").is_none() && beat.property("WhammyBar").is_some() {
+    if beat.child("Whammy").is_none() && property(beat, "WhammyBar").is_some() {
         losses.add("gp.unsupported-whammy", "whammy-bar dives are not imported");
     }
     if !note.is_rest {
@@ -926,8 +803,7 @@ fn apply_beat_strokes(beat: &Node, note: &mut Note, losses: &mut Losses) {
         }
     }
     let direction = |name: &str| {
-        beat.property(name)
-            .map(|property| property.text_at("Direction").unwrap_or("Down") == "Up")
+        property(beat, name).map(|property| property.text_at("Direction").unwrap_or("Down") == "Up")
     };
     if let Some(up) = direction("PickStroke") {
         push_articulation(
@@ -959,10 +835,10 @@ fn apply_note_effects(node: &Node, note: &mut Note, losses: &mut Losses) {
             note.tie_end = true;
         }
     }
-    if node.property("Muted").is_some() {
+    if property(node, "Muted").is_some() {
         note.note_head = NoteHead::X;
     }
-    if node.property("PalmMuted").is_some() {
+    if property(node, "PalmMuted").is_some() {
         note.technique_text = Some("P.M.".to_string());
     } else if node.child("LetRing").is_some() && note.technique_text.is_none() {
         note.technique_text = Some("let ring".to_string());
@@ -990,7 +866,7 @@ fn apply_note_effects(node: &Node, note: &mut Note, losses: &mut Losses) {
         }
     }
     // Guitar Pro writes `HarmonicType` (and `HarmonicFret`); older files a bare `Harmonic`.
-    if (node.property("Harmonic").is_some() || node.property("HarmonicType").is_some())
+    if (property(node, "Harmonic").is_some() || property(node, "HarmonicType").is_some())
         && !note.articulations.contains(&Articulation::Harmonic)
     {
         note.articulations.push(Articulation::Harmonic);
@@ -1016,7 +892,7 @@ fn apply_note_effects(node: &Node, note: &mut Note, losses: &mut Losses) {
             }
         }
     }
-    if node.property("Bended").is_some() && note.guitar_technique.is_none() {
+    if property(node, "Bended").is_some() && note.guitar_technique.is_none() {
         note.guitar_technique = Some(GuitarTechnique::Bend);
         // GPIF bend values are hundredths of a whole tone (100 = full bend = 200 cents); offsets
         // are percent of the note.
@@ -1039,7 +915,7 @@ fn apply_note_effects(node: &Node, note: &mut Note, losses: &mut Losses) {
         .collect();
         finish_bend_curve(note);
     }
-    if node.property("HopoOrigin").is_some() && note.guitar_technique.is_none() {
+    if property(node, "HopoOrigin").is_some() && note.guitar_technique.is_none() {
         note.guitar_technique = Some(GuitarTechnique::HammerOn);
         if note.technique_text.is_none() {
             note.technique_text = Some(HOPO_MARK.to_string());
@@ -1100,10 +976,10 @@ fn apply_note_effects_rest(node: &Node, note: &mut Note, losses: &mut Losses) {
             );
         }
     }
-    if node.property("Tapped").is_some() && !note.articulations.contains(&Articulation::Tap) {
+    if property(node, "Tapped").is_some() && !note.articulations.contains(&Articulation::Tap) {
         note.articulations.push(Articulation::Tap);
     }
-    if node.property("LeftHandTapped").is_some()
+    if property(node, "LeftHandTapped").is_some()
         && !note.articulations.contains(&Articulation::LeftHandTap)
     {
         note.articulations.push(Articulation::LeftHandTap);
@@ -1139,7 +1015,7 @@ fn apply_note_effects_rest(node: &Node, note: &mut Note, losses: &mut Losses) {
             ),
         }
     }
-    if node.child("LetRing").is_some() && node.property("PalmMuted").is_some() {
+    if node.child("LetRing").is_some() && property(node, "PalmMuted").is_some() {
         losses.add(
             "gp.let-ring-with-palm-mute",
             "a note both palm-muted and let ring keeps only the palm-mute text",

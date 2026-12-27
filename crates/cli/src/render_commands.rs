@@ -17,6 +17,10 @@ pub(super) fn parse_score(path: &Path) -> Result<Score, String> {
             acorde_io::parse_musicxml(&xml).map_err(|e| e.to_string())
         }
         "mxl" => acorde_io::parse_mxl(&data).map_err(|e| e.to_string()),
+        "md" | "musedata" => acorde_io::parse_musedata(&data).map_err(|e| e.to_string()),
+        "bww" => acorde_io::parse_bww(&data).map_err(|e| e.to_string()),
+        "capx" => acorde_io::parse_capx(&data).map_err(|e| e.to_string()),
+        "nwctxt" => acorde_io::parse_nwctxt(&data).map_err(|e| e.to_string()),
         "gp" | "gpx" | "gp3" | "gp4" | "gp5" => {
             acorde_io::parse_gp(&data).map_err(|e| e.to_string())
         }
@@ -41,6 +45,11 @@ pub(super) fn parse_score(path: &Path) -> Result<Score, String> {
                 .map_err(|e| format!("cannot decode '{}': {e}", path.display()))?;
             acorde_io::parse_pae(&text).map_err(|e| e.to_string())
         }
+        "mnx" => {
+            let text = acorde_io::decode_xml_text(&data)
+                .map_err(|e| format!("cannot decode '{}': {e}", path.display()))?;
+            acorde_io::parse_mnx(&text).map_err(|e| e.to_string())
+        }
         "mscz" => acorde_io::parse_mscz(&data).map_err(|e| e.to_string()),
         "mscx" => {
             let xml = acorde_io::decode_xml_text(&data)
@@ -64,6 +73,12 @@ pub(super) fn parse_report(path: &Path) -> Result<ImportReport, String> {
             acorde_io::parse_musicxml_with_report(&text).map_err(|e| e.to_string())
         }
         "mxl" => acorde_io::parse_mxl_with_report(&data).map_err(|e| e.to_string()),
+        "md" | "musedata" => {
+            acorde_io::parse_musedata_with_report(&data).map_err(|e| e.to_string())
+        }
+        "bww" => acorde_io::parse_bww_with_report(&data).map_err(|e| e.to_string()),
+        "capx" => acorde_io::parse_capx_with_report(&data).map_err(|e| e.to_string()),
+        "nwctxt" => acorde_io::parse_nwctxt_with_report(&data).map_err(|e| e.to_string()),
         "gp" | "gpx" | "gp3" | "gp4" | "gp5" => {
             acorde_io::parse_gp_with_report(&data).map_err(|e| e.to_string())
         }
@@ -83,6 +98,10 @@ pub(super) fn parse_report(path: &Path) -> Result<ImportReport, String> {
         "pae" => {
             let text = acorde_io::decode_xml_text(&data).map_err(|e| e.to_string())?;
             acorde_io::parse_pae_with_report(&text).map_err(|e| e.to_string())
+        }
+        "mnx" => {
+            let text = acorde_io::decode_xml_text(&data).map_err(|e| e.to_string())?;
+            acorde_io::parse_mnx_with_report(&text).map_err(|e| e.to_string())
         }
         "mscz" => acorde_io::parse_mscz_with_report(&data).map_err(|e| e.to_string()),
         "mscx" => {
