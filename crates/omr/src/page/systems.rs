@@ -79,14 +79,23 @@ pub(crate) fn barlines(binary: &Binary, staves: &[Trace], system: &[usize]) -> V
             continue;
         }
         let centre = (from + to) / 2;
+        // A line running unbroken through the gaps of a system is a barline,
+        // even with a paper crease or other dark ink beside it.
+        let joined_through = traces.len() > 1
+            && traces.windows(2).all(|pair| {
+                let top = pair[0].top(centre as f32) + 4.0 * pair[0].pitch;
+                let bottom = pair[1].top(centre as f32);
+                (from..=to).any(|x| coverage(binary, x, top, bottom) >= 0.98)
+            });
         // Barlines stop at the outer staff lines; stems usually do not.
-        if overshoots(binary, &traces, from, to) {
+        if !joined_through && overshoots(binary, &traces, from, to) {
             continue;
         }
         // A barline cannot be a stem on every staff of a system at once.
-        if traces
-            .iter()
-            .all(|trace| has_notehead(binary, trace, from, to))
+        if !joined_through
+            && traces
+                .iter()
+                .all(|trace| has_notehead(binary, trace, from, to))
         {
             continue;
         }
