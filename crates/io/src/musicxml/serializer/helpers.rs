@@ -13,7 +13,7 @@ pub(super) fn push_due_mid_clefs<'a>(
         change
             .offset
             .beats()
-            .is_some_and(|beats| (beats * f64::from(DIVISIONS)).round() <= f64::from(tick))
+            .is_some_and(|beats| (beats * f64::from(divisions())).round() <= f64::from(tick))
     }) {
         xml.push_str("      <attributes>\n");
         xml.push_str(&musicxml_clef(Some(staff_number), &change.clef, None));
@@ -48,7 +48,7 @@ fn mid_clef_tick(change: &acorde_core::MidMeasureClef) -> Option<u32> {
     change
         .offset
         .beats()
-        .map(|beats| (beats * f64::from(DIVISIONS)).round() as u32)
+        .map(|beats| (beats * f64::from(divisions())).round() as u32)
 }
 
 /// Write the clef changes no voice has an onset for, moving the measure cursor to each one.
@@ -141,28 +141,29 @@ pub(super) fn serialized_note_timing(
 }
 
 pub(super) fn duration_notation_for_ticks(ticks: u32) -> Option<(&'static str, u8)> {
-    const NOTATIONS: &[(u32, &str, u8)] = &[
-        (DIVISIONS * 4, "whole", 0),
-        (DIVISIONS * 3, "half", 1),
-        (DIVISIONS * 2, "half", 0),
-        (DIVISIONS * 3 / 2, "quarter", 1),
-        (DIVISIONS, "quarter", 0),
-        (DIVISIONS * 3 / 4, "eighth", 1),
-        (DIVISIONS / 2, "eighth", 0),
-        (DIVISIONS * 3 / 8, "16th", 1),
-        (DIVISIONS / 4, "16th", 0),
+    let divisions = divisions();
+    let notations: [(u32, &str, u8); 9] = [
+        (divisions * 4, "whole", 0),
+        (divisions * 3, "half", 1),
+        (divisions * 2, "half", 0),
+        (divisions * 3 / 2, "quarter", 1),
+        (divisions, "quarter", 0),
+        (divisions * 3 / 4, "eighth", 1),
+        (divisions / 2, "eighth", 0),
+        (divisions * 3 / 8, "16th", 1),
+        (divisions / 4, "16th", 0),
     ];
-    NOTATIONS
+    notations
         .iter()
         .find_map(|(candidate, duration_type, dots)| {
             (*candidate == ticks).then_some((*duration_type, *dots))
         })
 }
 
-/// Exact tick length of an authored measure length at [`DIVISIONS`] per quarter note.
+/// Exact tick length of an authored measure length at [`divisions`] per quarter note.
 pub(super) fn measure_length_ticks(length: acorde_core::MeasureLength) -> Option<u32> {
     length.beats()?;
-    let whole_note_ticks = u64::from(length.numerator).checked_mul(u64::from(DIVISIONS) * 4)?;
+    let whole_note_ticks = u64::from(length.numerator).checked_mul(u64::from(divisions()) * 4)?;
     let denominator = u64::from(length.denominator);
     if whole_note_ticks % denominator != 0 {
         return None;
@@ -173,7 +174,7 @@ pub(super) fn measure_length_ticks(length: acorde_core::MeasureLength) -> Option
 pub(super) fn time_signature_ticks(time: &TimeSignature) -> Option<u32> {
     let numerator = u64::from(time.numerator)
         .checked_mul(4)?
-        .checked_mul(u64::from(DIVISIONS))?;
+        .checked_mul(u64::from(divisions()))?;
     let ticks = numerator.checked_div(u64::from(time.denominator))?;
     u32::try_from(ticks).ok()
 }
@@ -185,11 +186,13 @@ pub(super) fn serialized_note_ticks(note: &Note) -> u32 {
     cue_written_ticks(note)
 }
 
-/// Written length of a note at [`DIVISIONS`], ignoring the grace/cue zero-time rule. MusicXML
+/// Written length of a note at [`divisions`], ignoring the grace/cue zero-time rule. MusicXML
 /// cue notes carry this as their `<duration>` (it must be positive); acorde gives them no time,
 /// so the writer follows each cue note with a `<backup>` of the same length.
 pub(super) fn cue_written_ticks(note: &Note) -> u32 {
-    let base = u64::from(note.duration.to_ticks(note.dot_count));
+    // `to_ticks` counts 480 to a quarter; `divisions` is a multiple of that.
+    let base =
+        u64::from(note.duration.to_ticks(note.dot_count)) * u64::from(divisions() / BASE_DIVISIONS);
     let adjusted = if let Some(tuplet) = &note.tuplet {
         if tuplet.actual_notes == 0 {
             return 0;
@@ -423,7 +426,7 @@ pub(super) fn serialize_typed_direction_spanners(
                 if let Some((_, _, beat)) = paired {
                     let cursor =
                         pedal_endpoint_beat(score, address, endpoint == "start").unwrap_or(0.0);
-                    let offset = ((beat - cursor) * f64::from(DIVISIONS)).round() as i64;
+                    let offset = ((beat - cursor) * f64::from(divisions())).round() as i64;
                     xml.push_str(&format!("        <offset>{offset}</offset>\n"));
                 }
                 xml.push_str(&format!("        <staff>{}</staff>\n", address.staff + 1));
@@ -1107,7 +1110,7 @@ pub(super) fn push_tempo_direction(
     {
         xml.push_str(&format!(
             "        <offset>{}</offset>\n",
-            (beats * f64::from(DIVISIONS)).round() as i64
+            (beats * f64::from(divisions())).round() as i64
         ));
     }
     if let Some(bpm) = bpm {
@@ -1279,7 +1282,7 @@ pub(super) fn styled_text_offset_xml(styled: Option<&acorde_core::StyledText>) -
         .map(|beats| {
             format!(
                 "<offset>{}</offset>",
-                (beats * f64::from(DIVISIONS)).round() as i64
+                (beats * f64::from(divisions())).round() as i64
             )
         })
         .unwrap_or_default()
@@ -1397,7 +1400,7 @@ pub(super) fn emit_figured_groups_for_note(
 }
 
 pub(super) fn figured_bass_ticks(beats: f64) -> Result<u32, Error> {
-    let ticks = beats * f64::from(DIVISIONS);
+    let ticks = beats * f64::from(divisions());
     if !ticks.is_finite()
         || ticks < 0.0
         || ticks > f64::from(u32::MAX)

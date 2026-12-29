@@ -22,7 +22,45 @@ use directions::*;
 mod measures;
 use measures::*;
 
-const DIVISIONS: u32 = 480;
+/// Ticks per quarter note, unless a tuplet needs more to be written exactly.
+const BASE_DIVISIONS: u32 = 480;
+/// The largest number of ticks a quarter is split into for unusual tuplets.
+const MAX_DIVISIONS: u32 = BASE_DIVISIONS * 7 * 9 * 11 * 13;
+
+thread_local! {
+    static DIVISIONS: std::cell::Cell<u32> = const { std::cell::Cell::new(BASE_DIVISIONS) };
+}
+
+/// The ticks per quarter note of the export in progress.
+fn divisions() -> u32 {
+    DIVISIONS.get()
+}
+
+/// The ticks per quarter note that write every tuplet of `score` exactly: a septuplet or a
+/// nonuplet does not divide 480.
+fn divisions_for(score: &Score) -> u32 {
+    fn gcd(a: u32, b: u32) -> u32 {
+        if b == 0 { a } else { gcd(b, a % b) }
+    }
+    score
+        .parts
+        .iter()
+        .flat_map(|part| &part.staves)
+        .flat_map(|staff| &staff.measures)
+        .flat_map(|measure| &measure.voices)
+        .flatten()
+        .filter_map(|note| note.tuplet.as_ref())
+        .map(|tuplet| u32::from(tuplet.actual_notes))
+        .filter(|&actual| actual > 0 && BASE_DIVISIONS % actual != 0)
+        .fold(BASE_DIVISIONS, |ticks, actual| {
+            let needed = ticks / gcd(ticks, actual) * actual;
+            if needed > MAX_DIVISIONS {
+                ticks
+            } else {
+                needed
+            }
+        })
+}
 
 /// Export authored beam states without adding default visual grouping.
 pub fn serialize_musicxml(score: &Score) -> Result<String, Error> {
@@ -53,6 +91,7 @@ fn serialize_musicxml_inner(
     score: &Score,
     auto_beam_unmarked_voices: bool,
 ) -> Result<String, Error> {
+    DIVISIONS.set(divisions_for(score));
     let spanner_index = SpannerIndex::new(score);
     check_exportable(score)?;
     let mut xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -89,7 +128,7 @@ fn serialize_musicxml_inner(
                 serial_time = time.clone();
             }
             let measure_time = &serial_time;
-            let bar_ticks = time_signature_ticks(measure_time).unwrap_or(DIVISIONS * 4);
+            let bar_ticks = time_signature_ticks(measure_time).unwrap_or(divisions() * 4);
             let measure_ticks = measure
                 .actual_length
                 .and_then(measure_length_ticks)
@@ -145,7 +184,7 @@ fn serialize_accordion_directions(xml: &mut String, measure: &acorde_core::Measu
             Some(false) => " placement=\"below\"",
             None => "",
         };
-        let offset = (beats * f64::from(DIVISIONS)).round() as u64;
+        let offset = (beats * f64::from(divisions())).round() as u64;
         xml.push_str(&format!(
             "      <direction{placement}><direction-type>{body}</direction-type><offset>{offset}</offset><staff>{staff}</staff></direction>\n"
         ));

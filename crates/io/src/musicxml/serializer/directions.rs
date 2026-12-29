@@ -69,7 +69,7 @@ fn push_navigation(xml: &mut String, measure: &acorde_core::Measure) {
         if let Some(beats) = measure.navigation_position_beats {
             xml.push_str(&format!(
                 "        <offset>{}</offset>\n",
-                (beats * f64::from(DIVISIONS)).round() as i64
+                (beats * f64::from(divisions())).round() as i64
             ));
         }
         if let Some(attr) = sound_attr {
@@ -213,7 +213,7 @@ fn push_timed_dynamics(xml: &mut String, part: &acorde_core::Part, i: usize) {
                     Some(false) => " placement=\"below\"",
                     None => "",
                 };
-                let offset = (direction.position_beats * f64::from(DIVISIONS)).round() as u64;
+                let offset = (direction.position_beats * f64::from(divisions())).round() as u64;
                 xml.push_str(&format!(
                     "      <direction{placement}><direction-type><dynamics>"
                 ));
@@ -291,7 +291,7 @@ fn push_timed_pedals(xml: &mut String, bar: &Bar<'_>) {
         } else {
             ""
         };
-        let offset = (direction.position_beats * f64::from(DIVISIONS)).round() as u64;
+        let offset = (direction.position_beats * f64::from(divisions())).round() as u64;
         xml.push_str(&format!("      <direction{placement}><direction-type><pedal type=\"{kind}\" line=\"no\" number=\"{}\"{sign}/></direction-type><offset>{offset}</offset><staff>{}</staff></direction>\n", direction.number, staff_index + 1));
     }
 }
@@ -398,7 +398,7 @@ fn push_styled_texts(
     for change in later_tempi.drain(..) {
         xml.push_str(&format!(
                     "      <direction><direction-type><words/></direction-type><offset>{}</offset><sound tempo=\"{}\"/></direction>\n",
-                    (change.position_beats * f64::from(DIVISIONS)).round() as i64,
+                    (change.position_beats * f64::from(divisions())).round() as i64,
                     format_tempo(change.bpm)
                 ));
     }

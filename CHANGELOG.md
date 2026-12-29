@@ -25,6 +25,9 @@
 
 ### Fixed
 
+- MusicXML export writes septuplets, nonuplets and other tuplets that do not divide 480 with
+  exact durations, by using a finer `<divisions>` for that file. Their notes used to drift off
+  their beats (#768).
 - A dynamic that stands on a rest now takes effect in playback from the rest's onset, for every
   voice of the staff and for `shared_dynamics`, and MSCX/MSCZ export keeps it (#812).
 - MuseScore files with multi-measure rests no longer gain an extra long bar (which made a MusicXML
