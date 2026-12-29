@@ -144,6 +144,8 @@ pub(super) struct MarksState {
     /// Feature K: Dynamic state
     pub(super) in_dynamic_elem: bool,
     pub(super) pending_dynamic: Option<Dynamic>,
+    pub(super) dynamic_offset: Option<(f64, f64)>,
+    pub(super) pending_dynamic_offset: Option<(f64, f64)>,
     /// Feature K: Lyric state
     pub(super) in_lyrics_elem: bool,
     pub(super) lyrics_text: String,
@@ -209,6 +211,8 @@ pub(super) struct NoteState {
     pub(super) note_tab_string: Option<u8>,
     pub(super) note_tab_fret: Option<u8>,
     pub(super) note_fingerings: Vec<u8>,
+    pub(super) note_fingering_offsets: Vec<Option<(f64, f64)>>,
+    pub(super) fingering_offset: Option<(f64, f64)>,
     pub(super) note_string_number: Option<u8>,
     pub(super) note_technique: Option<GuitarTechnique>,
 }
@@ -237,6 +241,7 @@ pub(super) struct ChordState {
     /// Each chord note's own fingering (MuseScore puts `<Fingering>` in the `<Note>`).
     pub(super) chord_pitch_fingerings: Vec<Option<u8>>,
     pub(super) chord_fingerings: Vec<u8>,
+    pub(super) chord_fingering_offsets: Vec<Option<(f64, f64)>>,
     pub(super) chord_string_number: Option<u8>,
     pub(super) chord_tie_ends: Vec<bool>,
     pub(super) chord_partial_incoming: Vec<bool>,
@@ -543,6 +548,7 @@ impl MscxReader {
         // Each chord note's own fingering (MuseScore puts `<Fingering>` in the `<Note>`).
         let chord_pitch_fingerings: Vec<Option<u8>> = Vec::new();
         let chord_fingerings: Vec<u8> = Vec::new();
+        let chord_fingering_offsets = Vec::new();
         let in_fingering = false;
         let fingering_text = String::new();
         let fingering_is_string = false;
@@ -637,6 +643,8 @@ impl MscxReader {
         let note_tab_string: Option<u8> = None;
         let note_tab_fret: Option<u8> = None;
         let note_fingerings: Vec<u8> = Vec::new();
+        let note_fingering_offsets = Vec::new();
+        let fingering_offset = None;
         let note_technique: Option<GuitarTechnique> = None;
         // Spanner/Tie state (Note level)
         let in_spanner = false;
@@ -704,6 +712,8 @@ impl MscxReader {
         // Feature K: Dynamic state
         let in_dynamic_elem = false;
         let pending_dynamic: Option<Dynamic> = None;
+        let dynamic_offset = None;
+        let pending_dynamic_offset = None;
         // Feature K: Lyric state
         let in_lyrics_elem = false;
         let lyrics_text = String::new();
@@ -847,6 +857,8 @@ impl MscxReader {
                 figured_bass_extender,
                 in_dynamic_elem,
                 pending_dynamic,
+                dynamic_offset,
+                pending_dynamic_offset,
                 in_lyrics_elem,
                 lyrics_text,
                 lyrics_syllabic,
@@ -898,6 +910,8 @@ impl MscxReader {
                 note_tab_string,
                 note_tab_fret,
                 note_fingerings,
+                note_fingering_offsets,
+                fingering_offset,
                 note_string_number,
                 note_technique,
             },
@@ -921,6 +935,7 @@ impl MscxReader {
                 chord_ghosts,
                 chord_pitch_fingerings,
                 chord_fingerings,
+                chord_fingering_offsets,
                 chord_string_number,
                 chord_tie_ends,
                 chord_partial_incoming,

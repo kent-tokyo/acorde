@@ -95,6 +95,14 @@ pub struct Note {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tremolo_pair: Option<String>,
     pub dynamic: Option<Dynamic>,
+    /// Hand-set move of [`Self::dynamic`] from its default place, as (x, y) in staff spaces
+    /// with y downward (MuseScore `<offset>`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dynamic_offset: Option<(f64, f64)>,
+    /// Hand-set moves of the fingerings, parallel to [`Self::fingerings`]; see
+    /// [`Self::dynamic_offset`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fingering_offsets: Vec<Option<(f64, f64)>>,
     /// Authored dynamic side: true is above, false is below, None uses layout policy.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dynamic_above: Option<bool>,
@@ -307,6 +315,8 @@ impl Note {
             hidden_articulations: Vec::new(),
             tremolo_pair: None,
             dynamic: None,
+            dynamic_offset: None,
+            fingering_offsets: Vec::new(),
             dynamic_above: None,
             stem_up: None,
             hairpin_start: None,
@@ -391,6 +401,8 @@ impl Note {
             hidden_articulations: Vec::new(),
             tremolo_pair: None,
             dynamic: None,
+            dynamic_offset: None,
+            fingering_offsets: Vec::new(),
             dynamic_above: None,
             stem_up: None,
             hairpin_start: None,

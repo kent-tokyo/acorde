@@ -420,6 +420,12 @@ pub(super) fn render_measure_semantic_annotations(
                     } else {
                         anchor_y + distance * space
                     };
+                    let (x, y) = match (class, note.dynamic_offset) {
+                        ("acorde-dynamic", Some((dx, dy))) => {
+                            (x + dx as f32 * space, y + dy as f32 * space)
+                        }
+                        _ => (x, y),
+                    };
                     let width = annotation_text_width_u(&text) * space + 0.6 * space;
                     annotations.push(MeasureSemanticAnnotation::Text {
                         class,

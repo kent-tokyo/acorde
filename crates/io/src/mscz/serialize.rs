@@ -1453,7 +1453,8 @@ fn write_note(
     if let Some(dynamic) = &note.dynamic {
         write!(
             xml,
-            "<Dynamic><subtype>{}</subtype><velocity>{}</velocity></Dynamic>",
+            "<Dynamic>{}<subtype>{}</subtype><velocity>{}</velocity></Dynamic>",
+            offset_element(note.dynamic_offset),
             dynamic.to_musicxml_str(),
             dynamic.to_velocity()
         )
@@ -1630,8 +1631,24 @@ fn write_note(
         } else {
             Vec::new()
         };
-        for fingering in own {
-            write!(xml, "<Fingering><text>{fingering}</text></Fingering>").map_err(fmt_error)?;
+        // The offsets run parallel to `fingerings`; find each figure's place in it.
+        let first = if note.pitches.len() > 1 && !note.pitch_fingerings.is_empty() {
+            note.pitch_fingerings
+                .iter()
+                .take(pitch_index)
+                .filter(|fingering| fingering.is_some())
+                .count()
+        } else {
+            0
+        };
+        for (index, fingering) in own.into_iter().enumerate() {
+            let offset = note.fingering_offsets.get(first + index).copied().flatten();
+            write!(
+                xml,
+                "<Fingering>{}<text>{fingering}</text></Fingering>",
+                offset_element(offset)
+            )
+            .map_err(fmt_error)?;
         }
         // A string number stands on the chord member without a fingering of its own.
         if let Some(string) = note.string_number
@@ -2073,6 +2090,12 @@ fn rest_offset(note: &Note, middle_step: i16) -> String {
         return String::new();
     }
     format!("<offset x=\"0\" y=\"{}\"/>", -f64::from(steps) / 2.0)
+}
+
+fn offset_element(offset: Option<(f64, f64)>) -> String {
+    offset.map_or_else(String::new, |(x, y)| {
+        format!("<offset x=\"{x}\" y=\"{y}\"/>")
+    })
 }
 
 #[cfg(test)]

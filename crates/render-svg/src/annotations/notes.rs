@@ -84,6 +84,15 @@ impl<'a> BarAnnotations<'a> {
             } else {
                 (band.top_y - gap).min(top - gap) - drop
             };
+            let (dx, dy) = note
+                .fingering_offsets
+                .get(label.source.unwrap_or(usize::MAX))
+                .copied()
+                .flatten()
+                .map_or((0.0, 0.0), |(dx, dy)| {
+                    (dx as f32 * space, dy as f32 * space)
+                });
+            let (x, y) = (x + dx, y + dy);
             collected
                 .annotations
                 .push(SemanticAnnotation::Fingering { label, x, size_u });
@@ -173,6 +182,13 @@ impl<'a> BarAnnotations<'a> {
                 x.min(self.start_x) - 0.6 * space
             } else {
                 x - 0.6 * space
+            };
+            // A dynamic moved by hand keeps its move from the default place.
+            let (x, y) = match (class, note.dynamic_offset) {
+                ("acorde-dynamic", Some((dx, dy))) => {
+                    (x + dx as f32 * space, y + dy as f32 * space)
+                }
+                _ => (x, y),
             };
             collected.annotations.push(SemanticAnnotation::Text {
                 class,

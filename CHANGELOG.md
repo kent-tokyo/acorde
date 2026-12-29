@@ -54,6 +54,8 @@
 
 ### Fixed
 
+- MSCX import keeps fingerings and dynamics moved by hand (`Note::fingering_offsets`,
+  `Note::dynamic_offset`), MSCX export writes them back, and rendering applies them (#841).
 - A MusicXML round trip also keeps keys that differ between the staves of a part,
   non-traditional keys, note-value equations in metronome marks, the children of `<harmonic>`,
   and the double-tongue, triple-tongue and haydn marks. New fields: `Measure::key_steps` and

@@ -721,6 +721,17 @@ pub(super) fn local_name_str(name: &str) -> String {
     name.to_string()
 }
 
+/// The `x` and `y` of an `<offset>`, when either is set.
+pub(super) fn point_attr(e: &quick_xml::events::BytesStart<'_>) -> Option<(f64, f64)> {
+    let axis = |name| {
+        attr_str(e, name)
+            .and_then(|value| value.parse::<f64>().ok())
+            .filter(|value| value.is_finite())
+    };
+    let (x, y) = (axis("x"), axis("y"));
+    (x.is_some() || y.is_some()).then(|| (x.unwrap_or(0.0), y.unwrap_or(0.0)))
+}
+
 pub(super) fn attr_str(e: &quick_xml::events::BytesStart<'_>, key: &str) -> Option<String> {
     e.attributes()
         .filter_map(|a| a.ok())

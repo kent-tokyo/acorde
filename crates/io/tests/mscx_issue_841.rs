@@ -76,3 +76,23 @@ fn the_last_bar_ends_with_a_final_barline_unless_written() {
     let score = parse_mscx(&mscx("", "", &normal, "")).unwrap();
     assert_eq!(last(&serialize_mscx(&score).unwrap()), Barline::Normal);
 }
+
+#[test]
+fn moved_fingerings_and_dynamics_keep_their_offsets() {
+    let chord = r#"<Dynamic><offset x="0.5" y="-1.5"/><subtype>p</subtype></Dynamic><Chord><durationType>whole</durationType><Note><Fingering><offset x="1" y="2"/><text>3</text></Fingering><pitch>60</pitch><tpc>14</tpc></Note></Chord>"#;
+    let xml = mscx(
+        "",
+        "",
+        &format!("<Measure><voice>{chord}</voice></Measure>"),
+        "",
+    );
+    let kept = |xml: &str| {
+        let score = parse_mscx(xml).unwrap();
+        let note = score.parts[0].staves[0].measures[0].voices[0][0].clone();
+        (note.dynamic_offset, note.fingering_offsets)
+    };
+    let expected = (Some((0.5, -1.5)), vec![Some((1.0, 2.0))]);
+    assert_eq!(kept(&xml), expected);
+    let written = serialize_mscx(&parse_mscx(&xml).unwrap()).unwrap();
+    assert_eq!(kept(&written), expected);
+}

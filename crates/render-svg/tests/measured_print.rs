@@ -9633,3 +9633,35 @@ fn preview_engraving_matches_the_full_one_for_a_single_system() {
     assert_eq!(preview.pages, full.pages);
     assert_eq!(preview.layout, full.layout);
 }
+
+#[test]
+fn a_fingering_and_a_dynamic_moved_by_hand_are_drawn_where_they_were_put() {
+    use acorde_core::{Note, Pitch, Score, Step};
+    let mut score = Score::new("offsets", 100, 4, 4, 0, 1);
+    let mut note = Note::new(Pitch::new(Step::C, 5), Duration::Whole);
+    note.fingering = Some(3);
+    note.fingerings = vec![3];
+    note.dynamic = Some(acorde_core::Dynamic::P);
+    score.parts[0].staves[0].measures[0].voices[0] = vec![note];
+    let positions = |score: &Score| {
+        let page = engrave_print_pages(score, &PrintConfig::default(), FONT)
+            .unwrap()
+            .pages
+            .remove(0);
+        let doc = roxmltree::Document::parse(&page).unwrap();
+        ["acorde-fingering", "acorde-dynamic"].map(|class| {
+            let node = doc
+                .descendants()
+                .find(|n| n.attribute("class") == Some(class))
+                .unwrap();
+            page[node.range()].to_string()
+        })
+    };
+    let before = positions(&score);
+    let note = &mut score.parts[0].staves[0].measures[0].voices[0][0];
+    note.fingering_offsets = vec![Some((2.0, -1.0))];
+    note.dynamic_offset = Some((2.0, 1.0));
+    let after = positions(&score);
+    assert_ne!(before[0], after[0]);
+    assert_ne!(before[1], after[1]);
+}
