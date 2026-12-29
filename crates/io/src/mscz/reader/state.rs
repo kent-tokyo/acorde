@@ -184,6 +184,8 @@ pub(super) struct SignatureState {
 pub(super) struct NoteState {
     pub(super) in_fingering: bool,
     pub(super) fingering_text: String,
+    /// The fingering read is a string number, which MuseScore draws in a circle.
+    pub(super) fingering_is_string: bool,
     pub(super) note_ghost: bool,
     pub(super) note_accidental_display: AccidentalDisplay,
     pub(super) note_tie_source: Option<acorde_core::TieSourceLocation>,
@@ -206,6 +208,7 @@ pub(super) struct NoteState {
     pub(super) note_tab_string: Option<u8>,
     pub(super) note_tab_fret: Option<u8>,
     pub(super) note_fingerings: Vec<u8>,
+    pub(super) note_string_number: Option<u8>,
     pub(super) note_technique: Option<GuitarTechnique>,
 }
 
@@ -233,6 +236,7 @@ pub(super) struct ChordState {
     /// Each chord note's own fingering (MuseScore puts `<Fingering>` in the `<Note>`).
     pub(super) chord_pitch_fingerings: Vec<Option<u8>>,
     pub(super) chord_fingerings: Vec<u8>,
+    pub(super) chord_string_number: Option<u8>,
     pub(super) chord_tie_ends: Vec<bool>,
     pub(super) chord_partial_incoming: Vec<bool>,
     pub(super) chord_tie_sources: Vec<Option<acorde_core::TieSourceLocation>>,
@@ -533,6 +537,9 @@ impl MscxReader {
         let chord_fingerings: Vec<u8> = Vec::new();
         let in_fingering = false;
         let fingering_text = String::new();
+        let fingering_is_string = false;
+        let note_string_number: Option<u8> = None;
+        let chord_string_number: Option<u8> = None;
         let note_ghost = false;
         let note_accidental_display = AccidentalDisplay::Auto;
         let chord_tie_ends: Vec<bool> = Vec::new();
@@ -858,6 +865,7 @@ impl MscxReader {
             note: NoteState {
                 in_fingering,
                 fingering_text,
+                fingering_is_string,
                 note_ghost,
                 note_accidental_display,
                 note_tie_source,
@@ -879,6 +887,7 @@ impl MscxReader {
                 note_tab_string,
                 note_tab_fret,
                 note_fingerings,
+                note_string_number,
                 note_technique,
             },
             chord: ChordState {
@@ -901,6 +910,7 @@ impl MscxReader {
                 chord_ghosts,
                 chord_pitch_fingerings,
                 chord_fingerings,
+                chord_string_number,
                 chord_tie_ends,
                 chord_partial_incoming,
                 chord_tie_sources,

@@ -26,28 +26,6 @@ pub(super) fn render_note_annotations(
             true,
         );
     }
-    if note.fingering.is_some() || !note.fingerings.is_empty() {
-        let fingering = if note.fingerings.is_empty() {
-            note.fingering
-                .map(|value| value.to_string())
-                .unwrap_or_default()
-        } else {
-            note.fingerings
-                .iter()
-                .map(u8::to_string)
-                .collect::<Vec<_>>()
-                .join("/")
-        };
-        write_annotation_text(
-            body,
-            "acorde-fingering",
-            &fingering,
-            x,
-            annotation_y(anchor_y, !stem_up, 5.0, &mut lanes, space),
-            space,
-            false,
-        );
-    }
 }
 
 /// MuseScore-style measure repeat sign: a slanted bar between two dots, centered in the measure
@@ -260,8 +238,10 @@ pub(super) fn note_annotation_lane_extents(note: &Note, voice_stem_up: bool) -> 
     if note.technique_text.is_some() {
         reserve(stem_up, 6.8);
     }
-    if note.fingering.is_some() || !note.fingerings.is_empty() {
-        reserve(!stem_up, 5.0);
+    let fingers = crate::annotations::finger_labels(note).len();
+    if fingers > 0 {
+        let stem = if stem_up { 3.5 } else { 0.0 };
+        reserve(true, stem + 0.5 + 1.5 * fingers as f32);
     }
     if note.lyric.is_some() {
         reserve(
@@ -371,9 +351,15 @@ pub(crate) fn write_annotation_text_sized(
     font_size: f32,
 ) {
     let style = if italic { " font-style=\"italic\"" } else { "" };
+    // A chord symbol starts at its note; every other mark is centred on it.
+    let anchor = if class == "acorde-chord-symbol" {
+        "start"
+    } else {
+        "middle"
+    };
     let _ = write!(
         body,
-        r#"<text class="{}" x="{}" y="{}" text-anchor="middle" font-family="serif" font-size="{}"{}>{}</text>"#,
+        r#"<text class="{}" x="{}" y="{}" text-anchor="{anchor}" font-family="serif" font-size="{}"{}>{}</text>"#,
         class,
         f(x),
         f(y),

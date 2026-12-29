@@ -18,12 +18,28 @@ struct TextSpan<'a> {
     below: bool,
 }
 
+/// Size of rehearsal marks and tempo marks on screen against the other measure text, near
+/// MuseScore's 12 and 14 points on a 5 point space. Printed text is that large already.
+pub(super) const SCREEN_MARK_SCALE: f32 = 2.3;
+
 impl TextContext<'_> {
+    /// How much larger than the bar's other text an entry is set.
+    pub(super) fn emphasis(&self, styled: &StyledText) -> f32 {
+        let mark = styled.style == TextStyle::RehearsalMark
+            || styled.metronome.is_some()
+            || (styled.style == TextStyle::Generic
+                && self.measure.tempo_text.as_deref() == Some(styled.text.as_str()));
+        if mark && !measured_print_active() {
+            SCREEN_MARK_SCALE
+        } else {
+            1.0
+        }
+    }
+
     /// Stack lane of an entry: shared with an earlier entry it continues, else the next free one.
     fn stack_lane(&self, lanes: &mut TextLanes, text_index: usize, below: bool) -> usize {
         let entries = &self.entries;
         let styled = &entries[text_index];
-        let text_scale = self.text_scale;
         let timed_pedal_start = self.timed_pedal_start;
         // Older score data may have repeated words without beat positions. Spread those on
         // print pages; positioned words use their authored beat against the final note spacing.
@@ -38,7 +54,7 @@ impl TextContext<'_> {
                 && other.offset_x.is_none()
                 && other.relative_x.is_none()
         };
-        let print_group = text_scale > 1.0 && styled.style == TextStyle::Expression;
+        let print_group = self.text_scale > 1.0 && styled.style == TextStyle::Expression;
         let previous_same = print_group
             .then(|| {
                 entries[..text_index].iter().position(|other| {
@@ -110,6 +126,7 @@ impl TextContext<'_> {
         } = self;
         let entries = &self.entries;
         let styled = &entries[text_index];
+        let text_scale = text_scale * self.emphasis(styled);
         let placement_below = below;
         let same_unpositioned = |other: &StyledText| {
             styled.style == other.style
@@ -122,7 +139,7 @@ impl TextContext<'_> {
                 && other.offset_x.is_none()
                 && other.relative_x.is_none()
         };
-        let print_group = text_scale > 1.0 && styled.style == TextStyle::Expression;
+        let print_group = self.text_scale > 1.0 && styled.style == TextStyle::Expression;
         let offset_x = styled.offset_x.unwrap_or(0.0) + styled.relative_x.unwrap_or(0.0);
         let tempo_mark = text_metronome_mark(measure, styled, tempo_owner == Some(text_index));
         let prefix = tempo_mark.map_or(styled.text.as_str(), |mark| {
@@ -147,7 +164,7 @@ impl TextContext<'_> {
         let beat_x = (is_timed_pedal
             || is_accordion_sign(&styled.text)
             || styled.style == TextStyle::FiguredBass
-            || (!placement_below && text_scale > 1.0)
+            || (!placement_below && self.text_scale > 1.0)
             || measured_print_active())
         .then_some(styled.position_beats)
         .flatten()
@@ -163,7 +180,7 @@ impl TextContext<'_> {
             )
         });
         let mut text_x = beat_x.unwrap_or(content_x0) + (offset_x as f32 / 10.0) * space;
-        if beat_x.is_some() && text_scale > 1.0 {
+        if beat_x.is_some() && self.text_scale > 1.0 {
             text_x = text_x.clamp(
                 content_x0,
                 (x + width - text_width - 0.5 * space).max(content_x0),
@@ -344,6 +361,7 @@ impl TextContext<'_> {
             resolved_annotations,
             ..
         } = self;
+        let text_scale = text_scale * self.emphasis(span.styled);
         let (text_width, is_timed_pedal) = (span.width, span.timed_pedal);
         let text_top = y - 0.78 * space * text_scale;
         let text_bottom = y + 0.12 * space * text_scale;
@@ -404,6 +422,7 @@ impl TextContext<'_> {
             resolved_annotations,
             ..
         } = self;
+        let text_scale = text_scale * self.emphasis(span.styled);
         let (text_width, placement_below) = (span.width, span.below);
         // A slur on the text's side of the staff bows toward it: move the text past the curve.
         for curve in slurs.iter().filter(|curve| curve.3 != placement_below) {
@@ -469,13 +488,14 @@ impl TextContext<'_> {
             expression_below,
             ..
         } = self;
+        let text_scale = text_scale * self.emphasis(&self.entries[text_index]);
         let styled = &self.entries[text_index];
         let placement_below = measure_text_below(styled, expression_below);
         let stack_index = self.stack_lane(lanes, text_index, placement_below);
         let default_y = if placement_below {
-            bottom_y + (2.8 + stack_index as f32 * 0.95 * text_scale) * space
+            bottom_y + (2.8 + stack_index as f32 * 0.95 * self.text_scale) * space
         } else {
-            bottom_y - (6.2 + stack_index as f32 * 0.95 * text_scale) * space
+            bottom_y - (6.2 + stack_index as f32 * 0.95 * self.text_scale) * space
         };
         let offset_y = measure_text_offset_y_tenths(styled);
         let span = self.text_span(text_index, placement_below);
@@ -491,7 +511,7 @@ impl TextContext<'_> {
             below: placement_below,
         });
         let mut y = collision_y + (offset_y as f32 / 10.0) * space;
-        if text_scale > 1.0 {
+        if self.text_scale > 1.0 {
             // Source-engraver default-y is only a hint after print reflow. Do
             // not let it pull enlarged text into the staff or note lane.
             y = if placement_below {
@@ -504,7 +524,7 @@ impl TextContext<'_> {
                 y.min(bottom_y - floor * space)
             };
         }
-        if placement_below && text_scale > 1.0 {
+        if placement_below && self.text_scale > 1.0 {
             (text_x, y) = self.clear_heads_below(text_x, y, text_width);
         }
         let pedal_bounds = self.pedal_bounds(text_index, &span, placed);
@@ -606,9 +626,11 @@ impl TextContext<'_> {
                     let top = candidate_y + text.metrics.top_mm;
                     // The ordinary collision estimate is an average glyph width. At the canvas edge,
                     // budget a full staff space per ASCII character to allow for wider serif glyphs.
-                    let conservative_width =
-                        (entries[index - annotation_count].text.len() as f32 * space * text_scale)
-                            .max(text.metrics.width_mm);
+                    let conservative_width = (entries[index - annotation_count].text.len() as f32
+                        * space
+                        * text_scale
+                        * self.emphasis(&entries[index - annotation_count]))
+                    .max(text.metrics.width_mm);
                     if top >= 0.0
                         && candidate_y <= text.y_mm
                         && text.x_mm >= x + 0.3 * space

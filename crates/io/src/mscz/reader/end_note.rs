@@ -47,6 +47,9 @@ impl MscxReader {
         self.chord
             .chord_fingerings
             .extend(self.note.note_fingerings.iter().copied());
+        if let Some(string) = self.note.note_string_number.take() {
+            self.chord.chord_string_number = Some(string);
+        }
         self.chord.chord_tie_ends.push(self.note.note_tie_end);
         self.chord
             .chord_partial_incoming
@@ -101,6 +104,10 @@ impl MscxReader {
             }
             note.tab_positions = self.chord.chord_tab_positions.clone();
             note.tab_position = note.tab_positions.first().cloned();
+            // On a tablature staff the string comes with the fret position.
+            if note.tab_positions.is_empty() {
+                note.string_number = self.chord.chord_string_number;
+            }
             note.fingerings = self.chord.chord_fingerings.clone();
             note.fingering = note.fingerings.first().copied();
             if self.chord.chord_pitches.len() > 1
