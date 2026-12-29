@@ -387,6 +387,7 @@ impl MusicXmlReader<'_> {
                     }
                     if first || self.attrs.key_written {
                         m.key_sig = Some(self.attrs.current_key.clone());
+                        m.key_steps = self.attrs.current_key_steps.clone();
                     }
                     if std::mem::take(&mut self.attrs.first_staff_bar_clef_read) {
                         m.clef = Some(self.attrs.current_clef.clone());
@@ -511,6 +512,30 @@ impl MusicXmlReader<'_> {
             }
             "time" => {
                 self.end_time()?;
+            }
+            "key" => {
+                if let Some((staff, previous, written)) = self.attrs.staff_key.take() {
+                    let key = std::mem::replace(&mut self.attrs.current_key, previous);
+                    self.attrs.key_written = written;
+                    if let Some(pi) = self.part_index {
+                        let measure = self.score.parts[pi].staves[0].measures.len();
+                        self.attrs
+                            .staff_keys
+                            .push((staff, measure.saturating_sub(1), key));
+                    }
+                }
+            }
+            "key-step" => {
+                self.attrs.pending_key_step = Some(self.current_text.trim().to_owned());
+            }
+            "key-alter" => {
+                if let Some(step) = self.attrs.pending_key_step.take()
+                    && self.attrs.current_key_steps.len() < 16
+                {
+                    self.attrs
+                        .current_key_steps
+                        .push(acorde_core::KeyStep::new(step, self.current_text.trim()));
+                }
             }
             "fifths" => {
                 self.attrs.current_key.fifths = self.current_text.parse().unwrap_or(0);

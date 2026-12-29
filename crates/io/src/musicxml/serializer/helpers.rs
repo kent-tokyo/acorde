@@ -801,7 +801,18 @@ pub(super) fn serialize_visible_notations(
                 }
                 _ => continue,
             };
-            xml.push_str(&format!("            <{tag}/>\n"));
+            let children: String = note
+                .extra_notations
+                .iter()
+                .filter(|mark| crate::musicxml::parser::EXTRA_NOTATIONS.contains(&mark.as_str()))
+                .filter_map(|mark| mark.strip_prefix("technical/harmonic>"))
+                .map(|child| format!("<{child}/>"))
+                .collect();
+            if tag == "harmonic" && !children.is_empty() {
+                xml.push_str(&format!("            <harmonic>{children}</harmonic>\n"));
+            } else {
+                xml.push_str(&format!("            <{tag}/>\n"));
+            }
         }
         if note.pitches.len() > 1 && !note.pitch_fingerings.is_empty() {
             // Per-member fingerings: this note's own; the others go on their chord notes.
@@ -879,6 +890,7 @@ pub(super) fn serialize_visible_notations(
             .iter()
             .filter(|mark| crate::musicxml::parser::EXTRA_NOTATIONS.contains(&mark.as_str()))
             .filter_map(|mark| mark.strip_prefix(group)?.strip_prefix('/'))
+            .filter(|name| !name.contains('>'))
             .collect();
         if !names.is_empty() {
             xml.push_str(&format!("          <{group}>\n"));

@@ -16,6 +16,28 @@ pub(super) fn push_directions(
 
     push_navigation(xml, measure);
     push_rehearsal(xml, measure);
+    if let Some(equation) = &measure.metronome_equation {
+        let parentheses = if equation.parentheses { "yes" } else { "no" };
+        xml.push_str(&format!(
+            "      <direction><direction-type><metronome parentheses=\"{parentheses}\">"
+        ));
+        for (unit, dots) in [
+            (&equation.left, equation.left_dots),
+            (&equation.right, equation.right_dots),
+        ] {
+            xml.push_str(&format!(
+                "<beat-unit>{}</beat-unit>{}",
+                unit.to_musicxml_type(),
+                "<beat-unit-dot/>".repeat(usize::from(dots.min(4)))
+            ));
+        }
+        xml.push_str("</metronome></direction-type>");
+        if let Some(position) = equation.position_beats.filter(|p| p.is_finite()) {
+            let offset = (position * f64::from(divisions())).round();
+            xml.push_str(&format!("<offset>{offset}</offset>"));
+        }
+        xml.push_str("</direction>\n");
+    }
     // Exact tempi later in the bar, each written as the `<sound tempo>` of the direction
     // at its position (or of a direction of its own) so it keeps its place on import.
     let mut later_tempi: Vec<acorde_core::TempoChange> = measure

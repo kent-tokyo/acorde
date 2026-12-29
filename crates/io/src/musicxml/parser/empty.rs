@@ -196,11 +196,24 @@ impl MusicXmlReader<'_> {
             | "inverted-vertical-turn"
             | "schleifer"
             | "thumb-position"
+            | "double-tongue"
+            | "triple-tongue"
+            | "haydn"
                 if self.note.in_notations =>
             {
                 if let Some(mark) = EXTRA_NOTATIONS
                     .iter()
                     .find(|mark| mark.split_once('/').is_some_and(|(_, name)| name == tag))
+                {
+                    self.note.note_extra_notations.push((*mark).to_string());
+                }
+            }
+            "natural" | "artificial" | "base-pitch" | "touching-pitch" | "sounding-pitch"
+                if self.note.in_technical_block =>
+            {
+                if let Some(mark) = EXTRA_NOTATIONS
+                    .iter()
+                    .find(|mark| mark.strip_prefix("technical/harmonic>") == Some(tag.as_str()))
                 {
                     self.note.note_extra_notations.push((*mark).to_string());
                 }

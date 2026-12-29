@@ -47,6 +47,10 @@
 
 ### Fixed
 
+- A MusicXML round trip also keeps keys that differ between the staves of a part,
+  non-traditional keys, note-value equations in metronome marks, the children of `<harmonic>`,
+  and the double-tongue, triple-tongue and haydn marks. New fields: `Measure::key_steps` and
+  `Measure::metronome_equation` (#834).
 - MSCX/MSCZ import matches more of MuseScore's default layout: locked systems keep their line
   breaks, bracket types are read correctly (0 bracket, 1 brace, 2 square), a lone instrument's
   name is hidden, plain eighths in 4/4 are beamed by the half bar, and a last bar without a
