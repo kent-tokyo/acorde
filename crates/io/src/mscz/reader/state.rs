@@ -119,6 +119,7 @@ pub(super) struct MarksState {
     pub(super) in_title_frame: bool,
     pub(super) title_frame_seen: bool,
     pub(super) title_frame: TitleFrame,
+    pub(super) hide_lone_instrument_name: bool,
     pub(super) mscx_text_value: String,
     pub(super) mscx_text_breaks: Vec<usize>,
     /// Character data already read inside an open `<text>` with formatting children.
@@ -311,6 +312,9 @@ pub(super) struct MeasureState {
     /// Feature J: repeat barlines and volta
     pub(super) cur_barline_left: Barline,
     pub(super) cur_barline_right: Barline,
+    pub(super) cur_barline_written: bool,
+    /// Whether the last bar read for each staff wrote its own `<BarLine>`.
+    pub(super) last_barline_written: HashMap<usize, bool>,
     pub(super) cur_volta: Option<VoltaBracket>,
     pub(super) cur_texts: Vec<StyledText>,
     pub(super) cur_timed_dynamics: Vec<acorde_core::TimedDynamicDirection>,
@@ -352,6 +356,8 @@ pub(crate) struct MscxReader {
     pub(super) metadata: ScoreMetadata,
     /// Staff data: 1-based staff ID → measures
     pub(super) staff_measures: HashMap<usize, Vec<Measure>>,
+    /// Bars that end a system MuseScore has locked.
+    pub(crate) system_lock_breaks: Vec<usize>,
     pub(super) staff_clefs: HashMap<usize, Clef>,
     /// Preserve score Staff order for Part declarations that omit an id.
     pub(super) score_staff_order: Vec<usize>,
@@ -454,6 +460,8 @@ impl MscxReader {
         // Feature J: repeat barlines and volta
         let cur_barline_left = Barline::Normal;
         let cur_barline_right = Barline::Normal;
+        let cur_barline_written = false;
+        let last_barline_written = HashMap::new();
         let cur_volta: Option<VoltaBracket> = None;
         let cur_texts: Vec<StyledText> = Vec::new();
         let cur_timed_dynamics = Vec::new();
@@ -601,6 +609,7 @@ impl MscxReader {
         let in_title_frame = false;
         let title_frame_seen = false;
         let title_frame = TitleFrame::default();
+        let hide_lone_instrument_name = true;
         let mscx_text_value = String::new();
         let mscx_text_breaks = Vec::new();
         let rich_text = String::new();
@@ -710,6 +719,7 @@ impl MscxReader {
             base_score,
             metadata,
             staff_measures,
+            system_lock_breaks: Vec::new(),
             staff_clefs,
             score_staff_order,
             tab_clef_staves,
@@ -818,6 +828,7 @@ impl MscxReader {
                 in_title_frame,
                 title_frame_seen,
                 title_frame,
+                hide_lone_instrument_name,
                 mscx_text_value,
                 mscx_text_breaks,
                 rich_text,
@@ -968,6 +979,8 @@ impl MscxReader {
                 cur_channel_switches,
                 cur_barline_left,
                 cur_barline_right,
+                cur_barline_written,
+                last_barline_written,
                 cur_volta,
                 cur_texts,
                 cur_timed_dynamics,

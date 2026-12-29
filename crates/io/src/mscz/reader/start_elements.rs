@@ -61,6 +61,7 @@ impl MscxReader {
         self.measure.cur_channel_switches.clear();
         self.measure.cur_barline_left = Barline::Normal;
         self.measure.cur_barline_right = Barline::Normal;
+        self.measure.cur_barline_written = false;
         self.measure.cur_system_break = false;
         self.measure.cur_page_break = false;
         self.measure.cur_section_break = false;

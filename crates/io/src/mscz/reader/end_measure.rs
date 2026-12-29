@@ -219,6 +219,9 @@ impl MscxReader {
             value.tempo_changes = std::mem::take(&mut self.measure.cur_tempo_changes);
             value.barline_left = self.measure.cur_barline_left.clone();
             value.barline_right = self.measure.cur_barline_right.clone();
+            self.measure
+                .last_barline_written
+                .insert(sid, self.measure.cur_barline_written);
             value.volta = self.measure.cur_volta.clone();
             value.volta_discontinue = !self.spanner.volta_hooked
                 && value

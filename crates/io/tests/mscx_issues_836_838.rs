@@ -28,9 +28,12 @@ fn beams(xml: &str) -> Vec<BeamState> {
 
 #[test]
 fn unmarked_eighths_are_beamed_and_exceptions_are_kept() {
-    use BeamState::{Begin, End, None};
+    use BeamState::{Begin, Continue, End, None};
     let plain = eighth("").repeat(8);
-    assert_eq!(beams(&mscx("", "", &plain)), [Begin, End].repeat(4));
+    assert_eq!(
+        beams(&mscx("", "", &plain)),
+        [Begin, Continue, Continue, End].repeat(2)
+    );
 
     let no = eighth("<BeamMode>no</BeamMode>");
     let mixed = [

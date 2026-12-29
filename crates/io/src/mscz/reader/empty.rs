@@ -41,7 +41,8 @@ impl MscxReader {
             }
             "bracket" if self.part.in_part => {
                 let symbol = match attr_str(e, "type").as_deref() {
-                    Some("2") | Some("brace") => PartGroupSymbol::Brace,
+                    Some("1") | Some("brace") => PartGroupSymbol::Brace,
+                    Some("2") | Some("square") => PartGroupSymbol::Square,
                     Some("3") | Some("line") => PartGroupSymbol::Line,
                     _ => PartGroupSymbol::Bracket,
                 };
