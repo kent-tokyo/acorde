@@ -296,6 +296,10 @@ pub(super) fn render_measure(args: MeasureArgs<'_>) -> Result<(), RenderError> {
         },
         &cross_bands,
         (total_beats, x + width - space),
+        content_x0,
+        !tablature.is_some()
+            && score.parts[part].staves.len() > 1
+            && staff + 1 == score.parts[part].staves.len(),
     )?;
     resolved_annotation_obstacles.extend(semantic_placements.iter().cloned());
 

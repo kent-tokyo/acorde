@@ -467,7 +467,9 @@ pub(super) fn note_annotation_lane_width_inner_u(
         && above
         && let Some(chord) = &note.chord_symbol
     {
-        width = width.max(annotation_text_width_u(&chord.display_text()));
+        width = width.max(chord_text_width_u(
+            &crate::annotations::engraved_chord_text(&chord.display_text()),
+        ));
     }
     if let Some(dynamic) = &note.dynamic {
         reserve_annotation_lane(
@@ -501,13 +503,9 @@ pub(super) fn note_annotation_lane_width_inner_u(
             width = width.max(annotation_text_width_u(&label));
         }
     }
-    if note.fingering.is_some() || !note.fingerings.is_empty() {
-        let fingering_width = 0.42 * 3.0;
-        if note.tab_positions.is_empty() && note.tab_position.is_none() {
-            reserve_annotation_lane(&mut width, direction, above, fingering_width, false);
-        } else if above {
-            width = width.max(fingering_width);
-        }
+    // Fingerings stack over the staff whichever way the stem points.
+    if above && !crate::annotations::finger_labels(note).is_empty() {
+        width = width.max(0.42 * 3.0);
     }
     for lyric in note
         .lyric
@@ -604,7 +602,9 @@ pub(super) fn note_annotation_width_inner_u(note: &Note, include_lyrics: bool) -
         }
     }
     if let Some(chord) = &note.chord_symbol {
-        width = width.max(annotation_text_width_u(&chord.display_text()));
+        width = width.max(chord_text_width_u(
+            &crate::annotations::engraved_chord_text(&chord.display_text()),
+        ));
     }
     if let Some(dynamic) = &note.dynamic {
         width = width.max(annotation_text_width_u(dynamic.to_musicxml_str()));
