@@ -412,6 +412,14 @@ impl MusicXmlReader<'_> {
                 reader.config_mut().trim_text(true);
                 if !self.current_text.is_empty() {
                     if let Some(previous) = self.direction.pending_rehearsal.as_mut() {
+                        if self.direction.pending_rehearsal_parts.is_empty() {
+                            self.direction
+                                .pending_rehearsal_parts
+                                .push(previous.clone());
+                        }
+                        self.direction
+                            .pending_rehearsal_parts
+                            .push(self.current_text.clone());
                         previous.push_str(&self.current_text);
                         let mut diagnostic = crate::Diagnostic::warning(
                             "musicxml.rehearsal-components-flattened",
@@ -523,6 +531,13 @@ impl MusicXmlReader<'_> {
                             .staff_keys
                             .push((staff, measure.saturating_sub(1), key));
                     }
+                } else if self.attrs.bar_keys.len() < 64 {
+                    let beats = f64::from(self.cursor.measure_cursor_ticks)
+                        / f64::from(self.cursor.current_divisions.max(1));
+                    let mut change =
+                        acorde_core::MidMeasureKey::new(beats, self.attrs.current_key.clone());
+                    change.steps = self.attrs.current_key_steps.clone();
+                    self.attrs.bar_keys.push(change);
                 }
             }
             "key-step" => {

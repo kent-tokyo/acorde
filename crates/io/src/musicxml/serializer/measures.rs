@@ -136,6 +136,13 @@ fn push_staff_voices(
     let changes = clef_changes(measure);
     let mut staff_clefs: Vec<&acorde_core::MidMeasureClef> = changes.iter().collect();
     push_repeated_opening_clefs(xml, measure, staff_index + 1);
+    let mut keys = if staff_index == 0 {
+        written_mid_keys(measure)
+    } else {
+        &[]
+    }
+    .iter()
+    .peekable();
     for (voice_index, voice) in measure.voices.iter().enumerate() {
         if voice.is_empty() {
             continue;
@@ -153,6 +160,9 @@ fn push_staff_voices(
         let mut clefs = hosted.iter().copied().peekable();
         let mut note_tick = 0u32;
         for (note_index, note) in voice.iter().enumerate() {
+            if !emitted_voice {
+                push_due_mid_keys(xml, &mut keys, note_tick);
+            }
             push_due_mid_clefs(xml, &mut clefs, note_tick, staff_index + 1);
             let next_tick = note_tick
                 .saturating_add(serialized_note_timing(note, measure_ticks, voice.len() == 1).0);
@@ -203,6 +213,22 @@ fn push_staff_voices(
         emitted_figured_groups += next_figured_group;
         *cursor_ticks = serialized_voice_ticks(voice, measure_ticks);
         emitted_voice = true;
+    }
+    // A key after the first voice's last onset needs the cursor moved to it.
+    while let Some(change) = keys.peek() {
+        let tick = mid_key_tick(change);
+        let (element, duration) = if tick < *cursor_ticks {
+            ("backup", *cursor_ticks - tick)
+        } else {
+            ("forward", tick - *cursor_ticks)
+        };
+        if duration > 0 {
+            xml.push_str(&format!(
+                "      <{element}>\n        <duration>{duration}</duration>\n      </{element}>\n"
+            ));
+        }
+        *cursor_ticks = tick;
+        push_due_mid_keys(xml, &mut keys, tick);
     }
     push_unhosted_mid_clefs(xml, &mut staff_clefs, cursor_ticks, staff_index + 1);
     if emitted_figured_groups != measure.figured_bass_groups.len() {

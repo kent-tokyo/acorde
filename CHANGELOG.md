@@ -60,6 +60,10 @@
 
 ### Fixed
 
+- A MusicXML round trip keeps key signatures written inside a bar, several `<rehearsal>`
+  components and dynamics beyond the supported range (`ppppp`, `rf`); the latter are now printed
+  as written. New: `Measure::mid_keys`, `Measure::rehearsal_parts`,
+  `DynamicDirectionComponent::Written` (#834).
 - A MusicXML round trip keeps `<accidental-mark>` and the letter of `<pluck>` (#834).
 - MSCX import keeps fingerings and dynamics moved by hand (`Note::fingering_offsets`,
   `Note::dynamic_offset`), MSCX export writes them back, and rendering applies them (#841).

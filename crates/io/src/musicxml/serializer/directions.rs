@@ -107,11 +107,23 @@ fn push_rehearsal(xml: &mut String, measure: &acorde_core::Measure) {
         let attrs = measure_text_direction_attrs(measure, TextStyle::RehearsalMark, reh);
         xml.push_str(&format!("      <direction{}>\n", attrs));
         xml.push_str("        <direction-type>\n");
-        xml.push_str(&format!(
-            "          <rehearsal{}>{}</rehearsal>\n",
-            styled_text_position_attrs(measure_styled_text(measure, TextStyle::RehearsalMark, reh)),
-            escape_xml(reh)
-        ));
+        // Several components stay several while they still spell the mark.
+        let parts = if measure.rehearsal_parts.concat() == *reh {
+            measure.rehearsal_parts.as_slice()
+        } else {
+            std::slice::from_ref(reh)
+        };
+        for part in parts {
+            xml.push_str(&format!(
+                "          <rehearsal{}>{}</rehearsal>\n",
+                styled_text_position_attrs(measure_styled_text(
+                    measure,
+                    TextStyle::RehearsalMark,
+                    reh
+                )),
+                escape_xml(part)
+            ));
+        }
         xml.push_str("        </direction-type>\n");
         xml.push_str(&styled_text_offset_xml(measure_styled_text(
             measure,
@@ -252,6 +264,12 @@ fn push_timed_dynamics(xml: &mut String, part: &acorde_core::Part, i: usize) {
                                     "<other-dynamics>{}</other-dynamics>",
                                     escape_xml(text)
                                 ));
+                            }
+                            // Only names the reader accepts become elements.
+                            acorde_core::DynamicDirectionComponent::Written(name)
+                                if acorde_core::Dynamic::from_musicxml_str(name).is_some() =>
+                            {
+                                xml.push_str(&format!("<{name}/>"));
                             }
                             _ => {}
                         }

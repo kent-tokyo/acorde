@@ -242,6 +242,8 @@ impl MusicXmlReader<'_> {
                 if let Some(reh) = self.direction.pending_rehearsal.take() {
                     if m.rehearsal.is_none() {
                         m.rehearsal = Some(reh.clone());
+                        m.rehearsal_parts =
+                            std::mem::take(&mut self.direction.pending_rehearsal_parts);
                     }
                     m.texts.push({
                         let mut value = StyledText::new(TextStyle::RehearsalMark, reh);
@@ -304,7 +306,11 @@ impl MusicXmlReader<'_> {
                         Some("below") => Some(false),
                         _ => None,
                     },
-                    components: if self.direction.pending_dynamic_components.len() > 1 {
+                    components: if self.direction.pending_dynamic_components.len() > 1
+                        || matches!(
+                            self.direction.pending_dynamic_components.first(),
+                            Some(acorde_core::DynamicDirectionComponent::Written(_))
+                        ) {
                         std::mem::take(&mut self.direction.pending_dynamic_components)
                     } else {
                         self.direction.pending_dynamic_components.clear();
@@ -331,6 +337,7 @@ impl MusicXmlReader<'_> {
         self.direction.pending_tempo_text = None;
         self.direction.pending_expression_text = None;
         self.direction.pending_rehearsal = None;
+        self.direction.pending_rehearsal_parts.clear();
         self.direction.pending_navigation = None;
         self.direction.pending_navigation_words = None;
         self.direction.pending_section_break = false;
