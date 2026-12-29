@@ -111,13 +111,15 @@ acorde playback-report input.musicxml --bpm 120
 acorde audio-render input.musicxml "MS Basic.sf3" output.wav
 acorde performance-midi input.gp output.mid
 acorde omr printed-score.png draft.mscz --report draft.omr.json
+acorde omr scan-1.jpg draft.mscz --draft --next-page scan-2.jpg
 acorde omr-evaluate printed-score.png reference.mscz --report evaluation.json
 acorde omr-apply-report provider-result.json draft.mscz --report application.json
 ```
 
 Additional commands cover inspection, analysis, conversion reports, tablature, and playback;
-run `acorde --help` for the versioned surface. The CLI owns file access. `omr` is deliberately a
-review-first, high-contrast PNG subset; its limits and no-silent-write rule are in the
+run `acorde --help` for the versioned surface. The CLI owns file access. `omr --draft` always
+writes what it read from whole pages and lists measures to check. Without it, `omr` is
+deliberately a review-first, high-contrast PNG subset; its limits and no-silent-write rule are in the
 [proposal contract](docs/omr-proposal-contract.md) and [validation boundary](docs/omr-validation.md).
 
 ## Documentation

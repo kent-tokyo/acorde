@@ -16,7 +16,12 @@
 
 - `acorde_omr::page::analyze_page`: page layout analysis of PNG or JPEG scans. It removes skew,
   copes with stains, shadows and pale lines, and returns the staves, systems and barlines of a
-  page. It does not yet read notes; `recognize_png` is unchanged.
+  page. `recognize_png` is unchanged.
+- `acorde_omr::page::read_pages` and `acorde omr <page> draft.mscz --draft`: a draft score
+  (clefs, key and time signatures, notes, chords, rests) read from page images, with a list of
+  the measures whose lengths did not fit the meter. It uses a small symbol detector trained only
+  on synthetic images. On 40 held-out benchmark scores the note F1 was 0.67 (pitch only 0.77),
+  so a draft needs to be checked against the page.
 - New `SynthOptions`, `PresetSubstitution`, `render_offline_wav_with_options` and
   `ScheduledSynth::with_options` in `acorde-soundfont`; `NoteSwell` and `note_swells` in
   `acorde-core`. Existing functions produce the same audio as before.

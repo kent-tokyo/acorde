@@ -69,8 +69,26 @@ reference measure count is compared with the sum of the measures found on every 
 | Development (39 scores; one 21,000 px tall page excluded) | 0 of 133 | 6 | 23 |
 | Holdout (40 scores) | 0 of 99 | 7 | 19 |
 
-This measures layout only. Note recognition on these images is not implemented yet, and the
-images are augmented renderings, not scans of historical editions. Reproduce with
+This table measures layout only.
+
+## Note reading on augmented scans (2026-12-29)
+
+`acorde_omr::page::read_pages` on the same two sets. A note counts when its staff, measure,
+onset, pitch and length all match the reference; "pitch" ignores onset and length. Measures are
+aligned per staff before comparing.
+
+| Set | Note F1 | Pitch-only F1 | Median per score (note F1) |
+|---|---|---|---|
+| Development (39 scores) | 0.74 | 0.84 | 0.79 |
+| Holdout (40 scores, measured once) | 0.67 | 0.77 | 0.79 |
+
+A page took 1.5 s on average and 2.5 s at most on the holdout set (4-core Linux container).
+The 80% goal set for this work was not reached. Not read: voices with different onsets on one
+staff, tuplets, ties, slurs, dynamics, lyrics, grace notes, repeats and tablature. Accuracy on
+clean renderings, historical editions, photographs and handwriting has not been measured. The
+images are augmented renderings, not scans of historical editions.
+
+Reproduce with
 `cargo run --release -p acorde-omr --example omr_bench -- <pages> <references> <ids>`.
 
 ## Current limitation
