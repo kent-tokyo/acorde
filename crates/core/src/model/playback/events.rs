@@ -88,7 +88,7 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
             .shared_dynamics
             .iter()
             .filter(|address| {
-                selected_note(address).is_some_and(|note| !note.is_rest && note.dynamic.is_some())
+                selected_note(address).is_some_and(|note| note.dynamic.is_some())
             })
             .map(expression_key)
             .collect();

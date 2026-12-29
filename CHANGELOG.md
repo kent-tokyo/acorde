@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- A dynamic that stands on a rest now takes effect in playback from the rest's onset, for every
+  voice of the staff and for `shared_dynamics`, and MSCX/MSCZ export keeps it (#812).
 - MuseScore files with multi-measure rests no longer gain an extra long bar (which made a MusicXML
   export that could not be read back), and Guitar Pro 6 notes written as a tone and octave
   (instruments without strings) are no longer dropped.
