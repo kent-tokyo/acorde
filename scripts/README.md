@@ -118,6 +118,7 @@ See [external interoperability evidence](../docs/external-interoperability-evide
 | `compare_musicxml_events.py` | Compare MusicXML note/rest event projections from two scores. |
 | `compare_musicxml_onsets.py` | Compare attacks and written ends with a MusicXML source oracle. |
 | `compare_musicxml_roundtrip.py` | Count notated elements kept and added by a MusicXML round trip, or by another tool's output. |
+| `check_svg_overlaps.mjs` | Report text that stands on other text or on noteheads in rendered SVG (Playwright). |
 
 ## Arrangement development
 
