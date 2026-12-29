@@ -7034,6 +7034,46 @@ fn long_lyric_verses_get_fewer_bars_per_system_and_their_own_lines() {
     );
 }
 
+#[test]
+fn consecutive_grace_notes_are_beamed() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step};
+    let mut score = Score::new("grace run", 120, 2, 4, 0, 1);
+    let grace = |step| {
+        let mut note = Note::new(Pitch::new(step, 4), Duration::Sixteenth);
+        note.is_grace = true;
+        note
+    };
+    let voice = vec![
+        grace(Step::E),
+        grace(Step::D),
+        Note::new(Pitch::new(Step::E, 4), Duration::Quarter),
+        Note::new(Pitch::new(Step::G, 4), Duration::Quarter),
+    ];
+    score.parts[0].staves[0].measures[0].voices[0] = voice;
+    let svg = render_svg(&score, &opts()).unwrap();
+    assert!(svg.contains("acorde-beam"), "grace run should be beamed");
+    assert!(!svg.contains("acorde-flag"), "beamed graces keep no flags");
+}
+
+#[test]
+fn a_rest_moves_away_from_a_note_of_the_other_voice() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step};
+    let mut score = Score::new("rest beside voice", 120, 4, 4, 0, 1);
+    let measure = &mut score.parts[0].staves[0].measures[0];
+    measure.voices[0] = vec![Note::rest(Duration::Quarter)];
+    let alone = render_svg(&score, &opts()).unwrap();
+    score.parts[0].staves[0].measures[0].voices[1] =
+        vec![Note::new(Pitch::new(Step::B, 4), Duration::Quarter)];
+    let crowded = render_svg(&score, &opts()).unwrap();
+    let rest = |svg: &str| {
+        svg.split(r#"data-note-addr="0:0:0:0:0">"#)
+            .nth(1)
+            .and_then(|tail| tail.split("</g>").next())
+            .map(str::to_owned)
+    };
+    assert_ne!(rest(&alone), rest(&crowded));
+}
+
 fn text_position(svg: &str, class: &str, text: &str) -> (f32, f32) {
     let tag = svg
         .split("<text ")

@@ -30,8 +30,10 @@ pub(super) fn grace_accidental_u(note: &Note) -> f32 {
     note.pitches
         .iter()
         .enumerate()
-        .filter(|(index, _)| {
+        // An altered pitch usually draws its accidental even without an authored one.
+        .filter(|(index, pitch)| {
             note.accidental_display(*index) != acorde_core::AccidentalDisplay::Auto
+                || (!measured_print_active() && pitch.alter != 0)
         })
         .map(|(_, pitch)| glyphs::accidental_width_u(pitch.alter) * GRACE_SCALE + 0.1)
         .fold(0.0, f32::max)
@@ -77,8 +79,7 @@ pub(super) fn shared_print_noteheads(left: &Note, right: &Note) -> bool {
             Duration::Longa | Duration::Breve | Duration::Whole | Duration::Half
         )
     };
-    measured_print_active()
-        && !left.hidden
+    !left.hidden
         && !right.hidden
         && !left.is_rest
         && !right.is_rest
