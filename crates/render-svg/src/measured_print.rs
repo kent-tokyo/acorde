@@ -341,46 +341,12 @@ fn pedal_signs_under_lowest_staff(score: &Score) -> Option<Score> {
     Some(copy)
 }
 
-fn engrave_print_pages_with(
-    score: &Score,
+/// Width the part labels need beside the first system and beside later page starts.
+fn part_label_widths(
+    render_score: &Score,
     config: &PrintConfig,
-    fonts: PrintFonts<'_>,
-    relax: bool,
-    line_factor: f32,
-) -> Result<(MeasuredPrintOutput, bool), MeasuredEngravingError> {
-    let mut relaxed_rows = false;
-    let _line_factor = crate::render::MeasuredLineFactorScope::new(line_factor);
-    if config.scale != 1.0 {
-        return Err(MeasuredEngravingError::UnsupportedScale);
-    }
-    let selected;
-    let render_score = match config.part_layout {
-        PartLayoutPolicy::FullScore => score,
-        PartLayoutPolicy::ExtractedPart { part_index } => {
-            selected = score
-                .extract_part(part_index)
-                .ok_or(MeasuredEngravingError::InvalidPart)?;
-            &selected
-        }
-        _ => score,
-    };
-    let font = TextFont::for_print_with_fallbacks(fonts.text, fonts.fallbacks)?;
-    let printable = drop_unprintable_characters(render_score, &font)?;
-    let render_score = printable.as_ref().unwrap_or(render_score);
-    let wrapped = wrap_long_measure_texts(render_score, &font)?;
-    let render_score = wrapped.as_ref().unwrap_or(render_score);
-    // Staff lines stay inside the configured margins. Ink outside the outer
-    // staves (dynamics, ledger notes, slurs, text) may use part of the margin,
-    // as it does in conventional engraving; systems are paginated against the
-    // narrower ink limits and then checked against the staff limits below.
-    let staff_top_mm = config.margin_top_mm + config.safe_top_mm;
-    let mut ink_config = config.clone();
-    let top_allowance = EXTERIOR_INK_MARGIN_MM.min(config.margin_top_mm);
-    let bottom_allowance = EXTERIOR_INK_MARGIN_MM.min(config.margin_bottom_mm);
-    ink_config.margin_top_mm -= top_allowance;
-    ink_config.margin_bottom_mm -= bottom_allowance;
-    // The first system uses full names. Later page-start systems use authored
-    // short names only, as published scores do.
+    font: &TextFont<'_>,
+) -> Result<(f32, f32), MeasuredEngravingError> {
     let mut first_width = 0.0_f32;
     let mut repeated_width = 0.0_f32;
     if config.publication.show_part_names {
@@ -399,26 +365,26 @@ fn engrave_print_pages_with(
             }
         }
     }
-    // Keep all label ink inside the configured content margin. Only page-start
-    // systems need the label lane, so reserve it through the existing reflow.
-    let _text = crate::font_metrics::PrintTextScope::new(render_score, &font)?;
-    // The shared system margin (brace) hangs into the page margin. A labelled
-    // system is indented by it as well, so the label stays clear of the brace;
-    // the negative label width moves the label anchor back by the same amount.
-    let logical = compute_layout(render_score, &LayoutConfig::default());
-    let side_left_mm = crate::render::measured_side_margins_u(render_score, &logical)?.0 * 1.8;
-    let label_width = config.publication.show_part_names.then_some(-side_left_mm);
-    let inset_for = |width: f32| {
-        if width > 0.0 {
-            width + crate::print::PART_LABEL_GAP_MM + side_left_mm
-        } else {
-            0.0
-        }
-    };
-    let first_row_inset_mm = inset_for(first_width);
-    let repeated_row_inset_mm = inset_for(repeated_width);
+    Ok((first_width, repeated_width))
+}
+
+/// Column widths and system height for breaking, with the measure width limit that
+/// keeps the widest bar inside a system (held for as long as the pages are built).
+fn measure_systems(
+    render_score: &Score,
+    config: &PrintConfig,
+    logical: &acorde_layout::LayoutResult,
+    first_row_inset_mm: f32,
+    repeated_row_inset_mm: f32,
+) -> Result<
+    (
+        PrintMeasurements,
+        Option<crate::render::MeasuredMeasureLimitScope>,
+    ),
+    MeasuredEngravingError,
+> {
     let (mut measures, headers_mm) =
-        crate::render::measured_print_widths(render_score, &logical, 1.8)?;
+        crate::render::measured_print_widths(render_score, logical, 1.8)?;
     // A measure wider than the narrowest system is compressed to fit a system alone.
     let (paper_width, paper_height) = match config.paper_size {
         acorde_layout::PaperSize::Letter => (215.9, 279.4),
@@ -463,7 +429,7 @@ fn engrave_print_pages_with(
         // Restore the previous limit before installing the next one.
         drop(measure_limit.take());
         measure_limit = Some(crate::render::MeasuredMeasureLimitScope::new(limit_u));
-        measures = crate::render::measured_print_widths(render_score, &logical, 1.8)?.0;
+        measures = crate::render::measured_print_widths(render_score, logical, 1.8)?.0;
     }
     let multiverse = render_score
         .parts
@@ -489,14 +455,292 @@ fn engrave_print_pages_with(
     } else {
         6.0
     };
-    let gap = crate::render::required_hairpin_staff_gap(render_score, &logical, base_gap);
+    let gap = crate::render::required_hairpin_staff_gap(render_score, logical, base_gap);
     let gaps = crate::render::required_lyric_staff_gaps(render_score, gap);
-    let (top, system, bottom) = crate::render::print_row_metrics(render_score, &logical, &gaps)?;
-    let mut measurements = PrintMeasurements {
+    let (top, system, bottom) = crate::render::print_row_metrics(render_score, logical, &gaps)?;
+    let measurements = PrintMeasurements {
         measures,
         headers_mm,
         system_height_mm: (top + system + bottom) * 1.8 + 0.001,
     };
+    Ok((measurements, measure_limit))
+}
+
+/// Grows the reservations that would put a page's first or last staff line outside
+/// the margins; `true` when any moved.
+fn keep_staves_inside_margins(
+    layout: &PrintLayoutResult,
+    geometry: &mut [crate::render::MeasuredRowGeometry],
+    config: &PrintConfig,
+    staff_top_mm: f32,
+) -> Result<bool, MeasuredEngravingError> {
+    // Keep the first and last staff lines of every page inside the margins.
+    // Reservations only grow here, so this converges with the other passes.
+    let mut staff_moved = false;
+    for page in &layout.pages {
+        let staff_bottom_mm = page.height_mm - config.margin_bottom_mm - config.safe_bottom_mm;
+        if let Some(first) = page.systems.first() {
+            let g = geometry
+                .get_mut(first.system_index)
+                .ok_or(MeasuredEngravingError::InvalidGeneratedGeometry)?;
+            let staff_top = first.top_mm + g.top_u * 1.8;
+            if staff_top < staff_top_mm - 0.01 {
+                g.top_u += (staff_top_mm - staff_top) / 1.8 + 0.01;
+                staff_moved = true;
+            }
+        }
+        if let Some(last) = page.systems.last() {
+            let g = geometry
+                .get_mut(last.system_index)
+                .ok_or(MeasuredEngravingError::InvalidGeneratedGeometry)?;
+            let staff_bottom = last.top_mm + (g.top_u + g.system_u) * 1.8;
+            if staff_bottom > staff_bottom_mm + 0.01 {
+                g.bottom_u += (staff_bottom - staff_bottom_mm) / 1.8 + 0.01;
+                staff_moved = true;
+            }
+        }
+    }
+    Ok(staff_moved)
+}
+
+/// Undoes a gap that has grown `GAP_GROWTH_LIMIT` times; `true` when the pass still
+/// changed the geometry enough to run another.
+fn limit_gap_growth(
+    geometry: &mut [crate::render::MeasuredRowGeometry],
+    before: &[crate::render::MeasuredRowGeometry],
+    gap_growth: &mut [Vec<u32>],
+    mut changed: bool,
+) -> bool {
+    if changed {
+        // Ink that follows the gap it sits in (a mark placed against
+        // notes drawn on the other staff) asks for a little more room
+        // after every pass. Once a gap has grown this many times, keep
+        // it, leaving that ink to the collision review.
+        changed = false;
+        for ((row, old), grown) in geometry.iter_mut().zip(before).zip(gap_growth) {
+            grown.resize(row.gaps_u.len(), 0);
+            for ((gap, previous), count) in
+                row.gaps_u.iter_mut().zip(&old.gaps_u).zip(grown.iter_mut())
+            {
+                if *gap > previous + 0.01 {
+                    *count += 1;
+                    if *count > GAP_GROWTH_LIMIT {
+                        row.system_u -= *gap - previous;
+                        *gap = *previous;
+                    }
+                }
+            }
+            changed |= (row.top_u - old.top_u).abs() > 0.01
+                || (row.bottom_u - old.bottom_u).abs() > 0.01
+                || (row.system_u - old.system_u).abs() > 0.01
+                || row
+                    .gaps_u
+                    .iter()
+                    .zip(&old.gaps_u)
+                    .any(|(a, b)| (a - b).abs() > 0.01)
+                || row
+                    .lyric_baselines_u
+                    .iter()
+                    .zip(&old.lyric_baselines_u)
+                    .any(|(a, b)| (a - b).abs() > 0.01);
+        }
+    }
+    changed
+}
+
+/// How much of each row's bottom reservation the next system can reuse.
+fn skyline_targets(
+    geometry: &[crate::render::MeasuredRowGeometry],
+    skylines: &[crate::system_skyline::RowSkyline],
+    rows: usize,
+) -> Vec<f32> {
+    (0..rows)
+        .map(|row| {
+            let (Some(upper), Some(lower)) = (geometry.get(row), geometry.get(row + 1)) else {
+                return 0.0;
+            };
+            let reserved = upper.bottom_u + lower.top_u;
+            let required =
+                crate::system_skyline::required_distance_u(&skylines[row], &skylines[row + 1]);
+            (reserved - required).clamp(0.0, upper.bottom_u.max(0.0))
+        })
+        .collect()
+}
+
+/// Takes the savings of a skyline measurement; `true` when a saving changed.
+fn take_savings(
+    savings_u: &mut [f32],
+    shrunk_rows: &mut [bool],
+    target_u: &[f32],
+    first: bool,
+) -> bool {
+    let mut changed = false;
+    for ((saving, target), shrunk) in savings_u.iter_mut().zip(target_u).zip(shrunk_rows) {
+        let mut next = if first { *target } else { saving.min(*target) };
+        if !first && next < *saving - 0.01 {
+            // Ink that moves with the gap (for example a slur
+            // crossing to the next system) can ask for the same
+            // small amount again after every shrink. A row that
+            // needs room a second time keeps its full reservation.
+            if *shrunk {
+                next = 0.0;
+            }
+            *shrunk = true;
+        }
+        changed |= (next - *saving).abs() > 0.01;
+        *saving = next;
+    }
+    changed
+}
+
+/// Geometry depends only on the score and the row's physical measures.
+/// Page-start discovery can revisit the same rows many times.
+#[derive(Default)]
+struct RowGeometryCache {
+    rows: std::collections::HashMap<Vec<usize>, crate::render::MeasuredRowGeometry>,
+    bytes: usize,
+}
+
+impl RowGeometryCache {
+    // Limit both entries and estimated owned bytes; uncached rows are simply
+    // recomputed when an unusually large score exhausts the budget.
+    const MAX_ROWS: usize = 4096;
+    const MAX_BYTES: usize = 2 * 1024 * 1024;
+
+    fn geometry(
+        &mut self,
+        source: &crate::render::RowGeometrySource<'_>,
+        row: &acorde_layout::RowLayout,
+    ) -> Result<crate::render::MeasuredRowGeometry, MeasuredEngravingError> {
+        if let Some(cached) = self.rows.get(&row.measure_indices) {
+            return Ok(cached.clone());
+        }
+        let measured = source.geometry(row)?;
+        let bytes = std::mem::size_of::<crate::render::MeasuredRowGeometry>()
+            .saturating_add(
+                row.measure_indices
+                    .len()
+                    .saturating_mul(std::mem::size_of::<usize>()),
+            )
+            .saturating_add(
+                (measured.gaps_u.len()
+                    + measured.minimum_gaps_u.len()
+                    + measured.lyric_baselines_u.len())
+                .saturating_mul(std::mem::size_of::<f32>()),
+            );
+        if self.rows.len() < Self::MAX_ROWS && self.bytes.saturating_add(bytes) <= Self::MAX_BYTES {
+            self.rows
+                .insert(row.measure_indices.clone(), measured.clone());
+            self.bytes += bytes;
+        }
+        Ok(measured)
+    }
+}
+
+/// The label inset of each system, and whether a newly found page start means the
+/// systems must be broken again.
+fn label_insets(
+    layout: &PrintLayoutResult,
+    rows: &[acorde_layout::RowLayout],
+    condense: bool,
+    first_row_inset_mm: f32,
+    repeated_row_inset_mm: f32,
+    page_starts: &mut std::collections::BTreeSet<usize>,
+) -> Result<(Vec<f32>, bool), MeasuredEngravingError> {
+    let mut needs_new_breaks = false;
+    let mut system_insets_mm = vec![0.0; rows.len()];
+    for page in &layout.pages {
+        let labelled = if condense {
+            &page.systems[..]
+        } else {
+            &page.systems[..page.systems.len().min(1)]
+        };
+        for system in labelled {
+            let row = system.system_index;
+            let inset = if row == 0 {
+                first_row_inset_mm
+            } else {
+                repeated_row_inset_mm
+            };
+            system_insets_mm[row] = inset;
+            if row != 0 && inset > 0.0 {
+                let measure = *rows[row]
+                    .measure_indices
+                    .first()
+                    .ok_or(MeasuredEngravingError::InvalidGeneratedGeometry)?;
+                needs_new_breaks |= page_starts.insert(measure);
+            }
+        }
+    }
+    Ok((system_insets_mm, needs_new_breaks))
+}
+
+fn engrave_print_pages_with(
+    score: &Score,
+    config: &PrintConfig,
+    fonts: PrintFonts<'_>,
+    relax: bool,
+    line_factor: f32,
+) -> Result<(MeasuredPrintOutput, bool), MeasuredEngravingError> {
+    let mut relaxed_rows = false;
+    let _line_factor = crate::render::MeasuredLineFactorScope::new(line_factor);
+    if config.scale != 1.0 {
+        return Err(MeasuredEngravingError::UnsupportedScale);
+    }
+    let selected;
+    let render_score = match config.part_layout {
+        PartLayoutPolicy::FullScore => score,
+        PartLayoutPolicy::ExtractedPart { part_index } => {
+            selected = score
+                .extract_part(part_index)
+                .ok_or(MeasuredEngravingError::InvalidPart)?;
+            &selected
+        }
+        _ => score,
+    };
+    let font = TextFont::for_print_with_fallbacks(fonts.text, fonts.fallbacks)?;
+    let printable = drop_unprintable_characters(render_score, &font)?;
+    let render_score = printable.as_ref().unwrap_or(render_score);
+    let wrapped = wrap_long_measure_texts(render_score, &font)?;
+    let render_score = wrapped.as_ref().unwrap_or(render_score);
+    // Staff lines stay inside the configured margins. Ink outside the outer
+    // staves (dynamics, ledger notes, slurs, text) may use part of the margin,
+    // as it does in conventional engraving; systems are paginated against the
+    // narrower ink limits and then checked against the staff limits below.
+    let staff_top_mm = config.margin_top_mm + config.safe_top_mm;
+    let mut ink_config = config.clone();
+    let top_allowance = EXTERIOR_INK_MARGIN_MM.min(config.margin_top_mm);
+    let bottom_allowance = EXTERIOR_INK_MARGIN_MM.min(config.margin_bottom_mm);
+    ink_config.margin_top_mm -= top_allowance;
+    ink_config.margin_bottom_mm -= bottom_allowance;
+    // The first system uses full names. Later page-start systems use authored
+    // short names only, as published scores do.
+    let (first_width, repeated_width) = part_label_widths(render_score, config, &font)?;
+    // Keep all label ink inside the configured content margin. Only page-start
+    // systems need the label lane, so reserve it through the existing reflow.
+    let _text = crate::font_metrics::PrintTextScope::new(render_score, &font)?;
+    // The shared system margin (brace) hangs into the page margin. A labelled
+    // system is indented by it as well, so the label stays clear of the brace;
+    // the negative label width moves the label anchor back by the same amount.
+    let logical = compute_layout(render_score, &LayoutConfig::default());
+    let side_left_mm = crate::render::measured_side_margins_u(render_score, &logical)?.0 * 1.8;
+    let label_width = config.publication.show_part_names.then_some(-side_left_mm);
+    let inset_for = |width: f32| {
+        if width > 0.0 {
+            width + crate::print::PART_LABEL_GAP_MM + side_left_mm
+        } else {
+            0.0
+        }
+    };
+    let first_row_inset_mm = inset_for(first_width);
+    let repeated_row_inset_mm = inset_for(repeated_width);
+    let (mut measurements, _measure_limit) = measure_systems(
+        render_score,
+        config,
+        &logical,
+        first_row_inset_mm,
+        repeated_row_inset_mm,
+    )?;
     // A system of every staff taller than the page (an opera scene of many roles)
     // is printed condensed: each system leaves out the staves it has nothing for,
     // as such scores are published. Each staff becomes a cutaway staff whose empty
@@ -555,17 +799,7 @@ fn engrave_print_pages_with(
     } else {
         repeated_row_inset_mm
     };
-    // Geometry depends only on the score and the row's physical measures.
-    // Page-start discovery can revisit the same rows many times.
-    let mut geometry_cache: std::collections::HashMap<
-        Vec<usize>,
-        crate::render::MeasuredRowGeometry,
-    > = std::collections::HashMap::new();
-    // Limit both entries and estimated owned bytes; uncached rows are simply
-    // recomputed when an unusually large score exhausts the budget.
-    const MAX_CACHED_ROWS: usize = 4096;
-    const MAX_CACHED_BYTES: usize = 2 * 1024 * 1024;
-    let mut cached_bytes = 0_usize;
+    let mut geometry_cache = RowGeometryCache::default();
     let row_source = crate::render::RowGeometrySource::new(render_score);
     let print_cache = crate::print::PrintScoreCache::default();
     let mut pass_cache = crate::pass_cache::PassCache::default();
@@ -595,31 +829,7 @@ fn engrave_print_pages_with(
         }
         let mut geometry = rows
             .iter()
-            .map(|row| {
-                if let Some(cached) = geometry_cache.get(&row.measure_indices) {
-                    return Ok(cached.clone());
-                }
-                let measured = row_source.geometry(row)?;
-                let bytes = std::mem::size_of::<crate::render::MeasuredRowGeometry>()
-                    .saturating_add(
-                        row.measure_indices
-                            .len()
-                            .saturating_mul(std::mem::size_of::<usize>()),
-                    )
-                    .saturating_add(
-                        (measured.gaps_u.len()
-                            + measured.minimum_gaps_u.len()
-                            + measured.lyric_baselines_u.len())
-                        .saturating_mul(std::mem::size_of::<f32>()),
-                    );
-                if geometry_cache.len() < MAX_CACHED_ROWS
-                    && cached_bytes.saturating_add(bytes) <= MAX_CACHED_BYTES
-                {
-                    geometry_cache.insert(row.measure_indices.clone(), measured.clone());
-                    cached_bytes += bytes;
-                }
-                Ok(measured)
-            })
+            .map(|row| geometry_cache.geometry(&row_source, row))
             .collect::<Result<Vec<_>, MeasuredEngravingError>>()?;
         let mut needs_new_breaks = false;
         let mut relaxation_attempted = false;
@@ -637,33 +847,8 @@ fn engrave_print_pages_with(
         while ink_passes < 32 && margin_passes <= 4 * rows.len() + 32 {
             let (mut layout, applied_u) =
                 paginate_with_savings(score, &ink_config, &rows, &geometry, &savings_u)?;
-            // Keep the first and last staff lines of every page inside the margins.
-            // Reservations only grow here, so this converges with the other passes.
-            let mut staff_moved = false;
-            for page in &layout.pages {
-                let staff_bottom_mm =
-                    page.height_mm - config.margin_bottom_mm - config.safe_bottom_mm;
-                if let Some(first) = page.systems.first() {
-                    let g = geometry
-                        .get_mut(first.system_index)
-                        .ok_or(MeasuredEngravingError::InvalidGeneratedGeometry)?;
-                    let staff_top = first.top_mm + g.top_u * 1.8;
-                    if staff_top < staff_top_mm - 0.01 {
-                        g.top_u += (staff_top_mm - staff_top) / 1.8 + 0.01;
-                        staff_moved = true;
-                    }
-                }
-                if let Some(last) = page.systems.last() {
-                    let g = geometry
-                        .get_mut(last.system_index)
-                        .ok_or(MeasuredEngravingError::InvalidGeneratedGeometry)?;
-                    let staff_bottom = last.top_mm + (g.top_u + g.system_u) * 1.8;
-                    if staff_bottom > staff_bottom_mm + 0.01 {
-                        g.bottom_u += (staff_bottom - staff_bottom_mm) / 1.8 + 0.01;
-                        staff_moved = true;
-                    }
-                }
-            }
+            let staff_moved =
+                keep_staves_inside_margins(&layout, &mut geometry, config, staff_top_mm)?;
             if staff_moved {
                 margin_passes += 1;
                 continue;
@@ -679,30 +864,15 @@ fn engrave_print_pages_with(
                     g
                 })
                 .collect::<Vec<_>>();
-            let mut system_insets_mm = vec![0.0; rows.len()];
-            for page in &layout.pages {
-                let labelled = if condense {
-                    &page.systems[..]
-                } else {
-                    &page.systems[..page.systems.len().min(1)]
-                };
-                for system in labelled {
-                    let row = system.system_index;
-                    let inset = if row == 0 {
-                        first_row_inset_mm
-                    } else {
-                        repeated_row_inset_mm
-                    };
-                    system_insets_mm[row] = inset;
-                    if row != 0 && inset > 0.0 {
-                        let measure = *rows[row]
-                            .measure_indices
-                            .first()
-                            .ok_or(MeasuredEngravingError::InvalidGeneratedGeometry)?;
-                        needs_new_breaks |= page_starts.insert(measure);
-                    }
-                }
-            }
+            let (system_insets_mm, new_starts) = label_insets(
+                &layout,
+                &rows,
+                condense,
+                first_row_inset_mm,
+                repeated_row_inset_mm,
+                &mut page_starts,
+            )?;
+            needs_new_breaks |= new_starts;
             if needs_new_breaks {
                 break;
             }
@@ -772,42 +942,8 @@ fn engrave_print_pages_with(
                     pass
                 }
             };
-            let mut changed = pass.changed;
             let observed_gaps = pass.observed_gaps;
-            if changed {
-                // Ink that follows the gap it sits in (a mark placed against
-                // notes drawn on the other staff) asks for a little more room
-                // after every pass. Once a gap has grown this many times, keep
-                // it, leaving that ink to the collision review.
-                changed = false;
-                for ((row, old), grown) in geometry.iter_mut().zip(&before).zip(&mut gap_growth) {
-                    grown.resize(row.gaps_u.len(), 0);
-                    for ((gap, previous), count) in
-                        row.gaps_u.iter_mut().zip(&old.gaps_u).zip(grown.iter_mut())
-                    {
-                        if *gap > previous + 0.01 {
-                            *count += 1;
-                            if *count > GAP_GROWTH_LIMIT {
-                                row.system_u -= *gap - previous;
-                                *gap = *previous;
-                            }
-                        }
-                    }
-                    changed |= (row.top_u - old.top_u).abs() > 0.01
-                        || (row.bottom_u - old.bottom_u).abs() > 0.01
-                        || (row.system_u - old.system_u).abs() > 0.01
-                        || row
-                            .gaps_u
-                            .iter()
-                            .zip(&old.gaps_u)
-                            .any(|(a, b)| (a - b).abs() > 0.01)
-                        || row
-                            .lyric_baselines_u
-                            .iter()
-                            .zip(&old.lyric_baselines_u)
-                            .any(|(a, b)| (a - b).abs() > 0.01);
-                }
-            }
+            let changed = limit_gap_growth(&mut geometry, &before, &mut gap_growth, pass.changed);
             if changed {
                 continue;
             }
@@ -853,20 +989,7 @@ fn engrave_print_pages_with(
                     skylines
                 }
             };
-            let target_u = (0..rows.len())
-                .map(|row| {
-                    let (Some(upper), Some(lower)) = (geometry.get(row), geometry.get(row + 1))
-                    else {
-                        return 0.0;
-                    };
-                    let reserved = upper.bottom_u + lower.top_u;
-                    let required = crate::system_skyline::required_distance_u(
-                        &skylines[row],
-                        &skylines[row + 1],
-                    );
-                    (reserved - required).clamp(0.0, upper.bottom_u.max(0.0))
-                })
-                .collect::<Vec<_>>();
+            let target_u = skyline_targets(&geometry, &skylines, rows.len());
             // Measure once, then only give back room. Shrinking a saving after
             // the first measurement keeps the pass count bounded.
             let needs_room = target_u
@@ -876,25 +999,7 @@ fn engrave_print_pages_with(
             if !skyline_measured || needs_room {
                 let first = !skyline_measured;
                 skyline_measured = true;
-                let mut changed = false;
-                for ((saving, target), shrunk) in
-                    savings_u.iter_mut().zip(&target_u).zip(&mut shrunk_rows)
-                {
-                    let mut next = if first { *target } else { saving.min(*target) };
-                    if !first && next < *saving - 0.01 {
-                        // Ink that moves with the gap (for example a slur
-                        // crossing to the next system) can ask for the same
-                        // small amount again after every shrink. A row that
-                        // needs room a second time keeps its full reservation.
-                        if *shrunk {
-                            next = 0.0;
-                        }
-                        *shrunk = true;
-                    }
-                    changed |= (next - *saving).abs() > 0.01;
-                    *saving = next;
-                }
-                if changed {
+                if take_savings(&mut savings_u, &mut shrunk_rows, &target_u, first) {
                     continue;
                 }
             }
