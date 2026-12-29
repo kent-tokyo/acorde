@@ -883,21 +883,37 @@ pub(super) fn serialize_visible_notations(
             xml.push_str("          </technical>\n");
         }
     }
-    for group in ["ornaments", "technical", "articulations"] {
+    for group in ["ornaments", "technical", "articulations", "notations"] {
         // Only names the reader itself writes reach the file.
-        let names: Vec<&str> = note
+        let marks: Vec<String> = note
             .extra_notations
             .iter()
-            .filter(|mark| crate::musicxml::parser::EXTRA_NOTATIONS.contains(&mark.as_str()))
-            .filter_map(|mark| mark.strip_prefix(group)?.strip_prefix('/'))
-            .filter(|name| !name.contains('>'))
+            .filter_map(|mark| {
+                use crate::musicxml::parser::{EXTRA_NOTATIONS, VALUED_NOTATIONS};
+                let (key, value) = match mark.split_once('=') {
+                    Some((key, value)) if VALUED_NOTATIONS.contains(&key) => (key, Some(value)),
+                    None if EXTRA_NOTATIONS.contains(&mark.as_str()) => (mark.as_str(), None),
+                    _ => return None,
+                };
+                let name = key.strip_prefix(group)?.strip_prefix('/')?;
+                (!name.contains('>')).then(|| match value {
+                    Some(value) => format!("<{name}>{}</{name}>", escape_xml(value)),
+                    None => format!("<{name}/>"),
+                })
+            })
             .collect();
-        if !names.is_empty() {
-            xml.push_str(&format!("          <{group}>\n"));
-            for name in names {
-                xml.push_str(&format!("            <{name}/>\n"));
+        if !marks.is_empty() {
+            // `<notations>` children need no wrapper of their own.
+            let wrapped = group != "notations";
+            if wrapped {
+                xml.push_str(&format!("          <{group}>\n"));
             }
-            xml.push_str(&format!("          </{group}>\n"));
+            for mark in marks {
+                xml.push_str(&format!("            {mark}\n"));
+            }
+            if wrapped {
+                xml.push_str(&format!("          </{group}>\n"));
+            }
         }
     }
     xml.push_str("        </notations>\n");

@@ -126,3 +126,25 @@ fn harmonic_children_survive() {
     );
     assert!(out.contains("<double-tongue/>"), "{out}");
 }
+
+#[test]
+fn accidental_marks_and_pluck_letters_survive_a_round_trip() {
+    let xml = r#"<score-partwise><part-list><score-part id="P1"><part-name>A</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type><notations><ornaments><trill-mark/><accidental-mark>sharp</accidental-mark></ornaments><technical><pluck>a</pluck></technical><accidental-mark>natural</accidental-mark></notations></note></measure></part></score-partwise>"#;
+    let marks = |xml: &str| {
+        let score = acorde_io::parse_musicxml(xml).unwrap();
+        let mut marks = score.parts[0].staves[0].measures[0].voices[0][0]
+            .extra_notations
+            .clone();
+        marks.sort();
+        marks
+    };
+    let expected = [
+        "notations/accidental-mark=natural",
+        "ornaments/accidental-mark=sharp",
+        "technical/pluck=a",
+    ];
+    assert_eq!(marks(xml), expected);
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let written = acorde_io::serialize_musicxml(&score).unwrap();
+    assert_eq!(marks(&written), expected);
+}
