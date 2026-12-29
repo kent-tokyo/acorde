@@ -883,9 +883,15 @@ pub(super) fn render_measure_voice<'a>(
             beam_tip_points.insert((part, staff, measure_idx, voice_idx, index), tip);
         }
     }
+    let rest_lifts = if tablature.is_none() {
+        rest_lifts_u(measure, notes, voice_idx, clef_bottom, up)
+    } else {
+        HashMap::new()
+    };
     render_measure_voice_notes(
         body,
         &mut VoiceNotesRenderContext {
+            rest_lifts: &rest_lifts,
             part,
             staff,
             measure_idx,
@@ -937,7 +943,58 @@ pub(super) fn render_measure_voice<'a>(
     Ok(())
 }
 
+/// Rests (by note index) that share their time with a note of another voice written where the
+/// rest would stand, with how far (staff spaces, upward positive) each moves out of the way:
+/// up for the stem-up voice, down for the other, as engravers place them.
+fn rest_lifts_u(
+    measure: &Measure,
+    notes: &[Note],
+    voice_idx: usize,
+    clef_bottom: i32,
+    up: bool,
+) -> HashMap<usize, f32> {
+    let mut lifts = HashMap::new();
+    let mut beat = 0.0;
+    for (index, note) in notes.iter().enumerate() {
+        let start = beat;
+        beat += note.beats();
+        if !note.is_rest || note.hidden {
+            continue;
+        }
+        let end = beat;
+        let crowded = measure
+            .voices
+            .iter()
+            .enumerate()
+            .filter(|&(other, _)| other != voice_idx)
+            .any(|(_, voice)| {
+                let mut other_beat = 0.0;
+                voice.iter().any(|other| {
+                    let other_start = other_beat;
+                    other_beat += other.beats();
+                    !other.hidden
+                        && !other.is_rest
+                        && other_start < end - 1e-6
+                        && other_beat > start + 1e-6
+                        && other.pitches.iter().any(|pitch| {
+                            // Within the middle of the staff, where a rest stands.
+                            (2..=6).contains(&geometry::staff_position(
+                                &pitch.step,
+                                pitch.octave,
+                                clef_bottom,
+                            ))
+                        })
+                })
+            });
+        if crowded {
+            lifts.insert(index, if up { 2.0 } else { -2.0 });
+        }
+    }
+    lifts
+}
+
 pub(super) struct VoiceNotesRenderContext<'a> {
+    pub(super) rest_lifts: &'a HashMap<usize, f32>,
     pub(super) part: usize,
     pub(super) staff: usize,
     pub(super) measure_idx: usize,
@@ -967,6 +1024,7 @@ pub(super) fn render_measure_voice_notes(
     context: &mut VoiceNotesRenderContext<'_>,
 ) -> Result<(), RenderError> {
     let VoiceNotesRenderContext {
+        rest_lifts,
         part,
         staff,
         measure_idx,
@@ -1017,6 +1075,7 @@ pub(super) fn render_measure_voice_notes(
             (own_bottoms[note_idx], *bottom_y),
             cross_frames,
         );
+        let bottom_y = bottom_y - rest_lifts.get(&note_idx).copied().unwrap_or(0.0) * *space;
         let (clef_bottom, bottom_y) = (&clef_bottom, &bottom_y);
         let point_y = note_anchor_y(note, *clef_bottom, stem_up, *bottom_y, *space, *tablature);
         note_points.insert(

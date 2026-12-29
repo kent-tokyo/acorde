@@ -35,7 +35,13 @@ impl TextContext<'_> {
         } else {
             String::new()
         };
-        let style = if italic { " font-style=\"italic\"" } else { "" };
+        let style = if italic {
+            " font-style=\"italic\""
+        } else if tempo_owner == Some(text_index) && !measured_print_active() {
+            " font-weight=\"bold\""
+        } else {
+            ""
+        };
         let mark = text_metronome_mark(measure, styled, tempo_owner == Some(text_index));
         let sign = is_navigation_sign(&styled.text) || is_accordion_sign(&styled.text);
         let displayed = if sign {

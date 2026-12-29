@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Engraving closer to MuseScore: tempo words are set larger and bold on screen, runs of grace
+  notes are beamed, rests move away from notes of another voice, unison heads of two voices are
+  shared on screen too, and hairpin lines are heavier.
+
 ### Added
 
 - `engrave_print_preview_pages` (Rust, and `acorde-wasm` with `measured-print`): measured print

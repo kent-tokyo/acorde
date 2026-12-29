@@ -508,7 +508,7 @@ pub(super) fn write_hairpin_wedge(
         f(y + left_half),
         f(x2),
         f(y + right_half),
-        f(0.08 * space)
+        f(0.12 * space)
     );
 }
 

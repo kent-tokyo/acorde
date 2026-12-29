@@ -156,6 +156,9 @@ pub(super) fn simple_above_text_escape(score: &Score, measure: &Measure) -> bool
     })
 }
 
+/// Size of the tempo words on screen, as a multiple of other measure text.
+const TEMPO_SCREEN_SCALE: f32 = 1.8;
+
 /// Render measure-level publication and navigation text after note content has been placed.
 ///
 /// Text stacking is separate from note and beam rendering so collision policies can evolve
@@ -187,7 +190,7 @@ pub(super) fn render_measure_text(
     let timed_pedal_start = entries
         .len()
         .saturating_sub(pedal_sign_entries(measure).len());
-    let context = TextContext {
+    let mut context = TextContext {
         entries,
         tempo_owner,
         timed_pedal_start,
@@ -237,7 +240,17 @@ pub(super) fn render_measure_text(
     placements.reserve(entry_count);
     classes.reserve(entry_count);
     directions.reserve(entry_count);
+    // On screen the tempo words are set at about MuseScore's size; other words keep the size
+    // their collision lanes are planned for, and print sizes all of them itself.
+    let scale_of = |index: usize| {
+        if tempo_owner == Some(index) && !measured_print_active() && text_scale <= 1.0 {
+            TEMPO_SCREEN_SCALE
+        } else {
+            text_scale
+        }
+    };
     for text_index in 0..entry_count {
+        context.text_scale = scale_of(text_index);
         let (placement, class, direction) =
             context.place(&mut lanes, text_index, &placements[annotation_count..]);
         placements.push(placement);
@@ -267,8 +280,10 @@ pub(super) fn render_measure_text(
     let mut used_figured_groups: Vec<Vec<usize>> =
         vec![Vec::new(); measure.figured_bass_groups.len()];
     for (text_index, placement) in placements.iter().skip(annotation_count).enumerate() {
+        context.text_scale = scale_of(text_index);
         context.draw(body, text_index, placement, &mut used_figured_groups);
     }
+    context.text_scale = scale_of(tempo_owner.unwrap_or(0));
     context.draw_bar_metronome(body);
     Ok(text_clear)
 }
