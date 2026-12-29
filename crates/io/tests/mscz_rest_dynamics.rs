@@ -17,8 +17,17 @@ fn a_dynamic_on_a_visible_or_hidden_rest_plays_and_survives_mscx() {
                 .iter()
                 .map(|event| event.velocity)
                 .collect();
-            assert_eq!(velocities, [48, 48, 48], "{visible:?} {:?}", score.parts[0].staves[0].measures[0].timed_dynamics);
-            assert!(score.parts[0].staves[0].measures[0].voices[0][0].dynamic.is_some());
+            assert_eq!(
+                velocities,
+                [48, 48, 48],
+                "{visible:?} {:?}",
+                score.parts[0].staves[0].measures[0].timed_dynamics
+            );
+            assert!(
+                score.parts[0].staves[0].measures[0].voices[0][0]
+                    .dynamic
+                    .is_some()
+            );
         }
     }
 }

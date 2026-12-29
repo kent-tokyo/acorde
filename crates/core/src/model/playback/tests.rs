@@ -2980,10 +2980,8 @@ fn an_accent_on_a_rest_does_not_carry_to_the_next_note() {
     let mut score = Score::new("T", 120, 4, 4, 0, 1);
     let mut rest = Note::rest(Duration::Quarter);
     rest.dynamic = Some(Dynamic::Sf);
-    score.parts[0].staves[0].measures[0].voices[0] = vec![
-        rest,
-        Note::new(Pitch::new(Step::C, 4), Duration::Quarter),
-    ];
+    score.parts[0].staves[0].measures[0].voices[0] =
+        vec![rest, Note::new(Pitch::new(Step::C, 4), Duration::Quarter)];
     let events = to_playback_events(&score, &opts(None));
     assert_eq!(events[0].velocity, DynamicTimeline::DEFAULT_VELOCITY);
 }

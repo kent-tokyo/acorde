@@ -49,6 +49,8 @@
 
 ### Changed
 
+- MusicXML parsing is faster, mostly on piano scores: 13 to 29% less time on the test scores
+  (#744). Only the bars that can hold a voice written off its own staff are read a second time.
 - Scores look much closer to MuseScore. Clefs, accidentals, flags, rests, open noteheads, time
   signatures, dynamics, tuplet numbers, fermatas, turns, mordents and braces are now drawn with
   the outlines of Leland, MuseScore's music font, instead of simple strokes; staff lines,

@@ -8,6 +8,9 @@ fn other_dynamics_after_a_wedge_stop_survive_a_roundtrip() {
         r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes><direction><direction-type><wedge type="crescendo"/></direction-type></direction>{note}<direction><direction-type><wedge type="stop"/></direction-type></direction><direction><direction-type><dynamics><other-dynamics>dolce</other-dynamics></dynamics></direction-type></direction>{note}</measure></part></score-partwise>"#
     );
     let written = serialize_musicxml(&parse_musicxml(&xml).unwrap()).unwrap();
-    assert!(written.contains("<other-dynamics>dolce</other-dynamics>"), "{written}");
+    assert!(
+        written.contains("<other-dynamics>dolce</other-dynamics>"),
+        "{written}"
+    );
     assert_eq!(written.matches("<wedge ").count(), 2, "{written}");
 }
