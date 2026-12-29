@@ -918,41 +918,128 @@ fn clef_in_effect(staff: &acorde_core::Staff, measure_index: usize, beats: f64) 
     clef
 }
 
-/// Whether the document can give [`overfull_staff_voice_homes`] anything to report, so most
-/// are not read a second time: a voice moves only out of a staff holding more than four, or
-/// with a tuplet crossing staves.
-fn may_have_overfull_homes(xml: &str) -> bool {
-    if xml.contains("<tuplet") && xml.contains("<staff>") {
-        return true;
+/// The bars that can give [`overfull_staff_voice_homes`] anything to report, as
+/// `(part, measure, text)`, so the rest of the document is not read a second time: a voice
+/// moves only out of a staff holding more than four voices in one bar, or with a tuplet that
+/// opens off the voice's own staff. This looks at the text only and may name a bar in which
+/// the full read then finds nothing.
+fn overfull_candidate_bars(xml: &str) -> Vec<(usize, usize, &str)> {
+    /// The text of the first `tag` in `text`, up to the next tag, as a number.
+    fn number(text: &str, tag: &str, missing: u32) -> u32 {
+        text.find(tag).map_or(missing, |at| {
+            let text = &text[at + tag.len()..];
+            let text = &text[..text.find('<').unwrap_or(text.len())];
+            text.trim().parse().unwrap_or(missing)
+        })
     }
-    let mut voices = std::collections::HashSet::new();
-    xml.match_indices("<voice>").any(|(at, tag)| {
-        let text = &xml[at + tag.len()..];
-        let text = &text[..text.find('<').unwrap_or(text.len())];
-        voices.insert(text.trim());
-        voices.len() > 4
-    })
+    fn starts_element(text: &str, name: &str) -> bool {
+        text.strip_prefix(name)
+            .is_some_and(|rest| rest.starts_with(['>', '/', ' ', '\t', '\r', '\n']))
+    }
+    /// Whether `text` writes more than four different voices.
+    fn more_than_four_voices(text: &str) -> bool {
+        let mut voices = [""; 4];
+        let mut count = 0;
+        text.match_indices("<voice>").any(|(at, tag)| {
+            let rest = &text[at + tag.len()..];
+            let voice = rest[..rest.find('<').unwrap_or(rest.len())].trim();
+            if voices[..count].contains(&voice) {
+                return false;
+            }
+            if count == voices.len() {
+                return true;
+            }
+            voices[count] = voice;
+            count += 1;
+            false
+        })
+    }
+    let mut bars = Vec::new();
+    // Without a staff every note is on staff 1. A bar cannot hold more voices than the
+    // whole text writes, so most documents are settled without looking at their tags.
+    let crossing = xml.contains("<staff>") && xml.contains("<tuplet");
+    if !crossing && !more_than_four_voices(xml) {
+        return bars;
+    }
+    let (mut part, mut measure) = (0, 0);
+    let (mut bar_start, mut note_start) = (None, None);
+    let mut voices = [""; 4];
+    let mut voice_count = 0;
+    let (mut candidate, mut tuplet) = (false, false);
+    // One pass over the tags of the text.
+    for (at, _) in xml.match_indices('<') {
+        let tag = &xml[at + 1..];
+        match tag.as_bytes().first() {
+            Some(b'v') if !candidate && tag.starts_with("voice>") => {
+                let text = &tag["voice>".len()..];
+                let voice = text[..text.find('<').unwrap_or(text.len())].trim();
+                if !voices[..voice_count].contains(&voice) {
+                    if voice_count == voices.len() {
+                        candidate = true;
+                    } else {
+                        voices[voice_count] = voice;
+                        voice_count += 1;
+                    }
+                }
+            }
+            Some(b'n') if crossing && starts_element(tag, "note") => {
+                note_start = Some(at);
+                tuplet = false;
+            }
+            Some(b't') if crossing && tag.starts_with("tuplet") => tuplet = true,
+            Some(b'm') if starts_element(tag, "measure") => {
+                bar_start = Some(at);
+                (voice_count, candidate, tuplet) = (0, false, false);
+                note_start = None;
+            }
+            Some(b'/') if crossing && tag.starts_with("/note>") => {
+                if std::mem::take(&mut tuplet) && !candidate {
+                    candidate = note_start.is_none_or(|start| {
+                        let note = &xml[start..at];
+                        let staff = number(note, "<staff>", 1).max(1);
+                        let voice = number(note, "<voice>", 1);
+                        voice > 0 && staff - 1 != (voice - 1) / 4
+                    });
+                }
+                note_start = None;
+            }
+            Some(b'/') if tag.starts_with("/measure>") => {
+                if let Some(start) = bar_start.take() {
+                    if candidate {
+                        bars.push((part, measure, &xml[start..at]));
+                    }
+                    measure += 1;
+                }
+            }
+            Some(b'/') if tag.starts_with("/part>") => {
+                part += 1;
+                measure = 0;
+            }
+            _ => {}
+        }
+    }
+    bars
 }
 
-/// Give every declared staff the same measure count as the first staff. MusicXML may declare a
-/// staff that has no notes in some (or any) measures; the canonical model still requires one
-/// measure per staff and bar, so missing bars become empty measures with the bar's number and
-/// running time signature.
-/// Voices sent to their conventional staff as cross-staff notes because the staff they are
-/// written on would otherwise hold more than four voices in that measure: `(part, measure,
-/// voice)` by element order. Bach's keyboard textures write a held inner note as a fifth
-/// voice on the left-hand staff (BWV 806 Allemande, v88 print holdout); a voice numbered for
-/// the other staff (1–4 for staff 1, 5–8 for staff 2) goes home while that staff has room.
 fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, usize, u32)> {
-    use std::collections::{BTreeMap, BTreeSet, HashSet};
-    let mut homes = HashSet::new();
-    if !may_have_overfull_homes(xml) {
-        return homes;
+    let mut homes = std::collections::HashSet::new();
+    for (part, measure, bar) in overfull_candidate_bars(xml) {
+        collect_overfull_homes(bar, part, measure, &mut homes);
     }
-    let mut reader = Reader::from_str(xml);
+    homes
+}
+
+/// Add the voices one bar sends home; `bar` is the bar's text without its end tag.
+fn collect_overfull_homes(
+    bar: &str,
+    part: usize,
+    measure: usize,
+    homes: &mut std::collections::HashSet<(usize, usize, u32)>,
+) {
+    use std::collections::{BTreeMap, BTreeSet};
+    let bar = format!("{bar}</measure>");
+    let mut reader = Reader::from_str(&bar);
     reader.config_mut().trim_text(true);
-    let (mut part, mut measure) = (0usize, 0usize);
-    let mut in_part = false;
     let (mut in_note, mut field) = (false, None::<&'static str>);
     let (mut staff, mut voice) = (1usize, 1u32);
     let mut voices: BTreeMap<usize, BTreeSet<u32>> = BTreeMap::new();
@@ -981,12 +1068,7 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
                 }
             }
             Ok(Event::Start(ref e)) => match e.name().as_ref() {
-                "part" => in_part = true,
-                "measure" if in_part => {
-                    voices.clear();
-                    open_tuplets.clear();
-                }
-                "note" if in_part => {
+                "note" => {
                     (in_note, staff, voice) = (true, 1, 1);
                     (tuplet_start, tuplet_stop) = (false, false);
                     beam.clear();
@@ -1040,7 +1122,7 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
                         }
                     }
                 }
-                "measure" if in_part => {
+                "measure" => {
                     let staves: Vec<usize> = voices.keys().copied().collect();
                     for written in staves {
                         let candidates: Vec<u32> = voices[&written].iter().rev().copied().collect();
@@ -1059,12 +1141,6 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
                             voices.entry(home).or_default().insert(candidate);
                         }
                     }
-                    measure += 1;
-                }
-                "part" if in_part => {
-                    in_part = false;
-                    part += 1;
-                    measure = 0;
                 }
                 _ => {}
             },
@@ -1072,7 +1148,6 @@ fn overfull_staff_voice_homes(xml: &str) -> std::collections::HashSet<(usize, us
             _ => {}
         }
     }
-    homes
 }
 
 /// Staves conventionally own four source voice numbers each (1–4 on staff 1, 5–8 on staff 2, …),

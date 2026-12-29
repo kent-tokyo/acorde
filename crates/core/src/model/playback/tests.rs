@@ -2931,3 +2931,57 @@ fn tone_midi_json_keeps_seconds_at_a_fixed_tempo() {
     assert_eq!(note["ticks"], 960);
     assert_eq!(note["durationTicks"], 960);
 }
+
+#[test]
+fn dynamics_on_rests_apply_from_the_rest_in_every_voice() {
+    use crate::{Dynamic, HairpinKind};
+    let mut score = Score::new("T", 120, 4, 4, 0, 2);
+    let quarter = |pitch| Note::new(Pitch::new(pitch, 4), Duration::Quarter);
+    let rest = |dynamic| {
+        let mut note = Note::rest(Duration::Quarter);
+        note.dynamic = Some(dynamic);
+        note
+    };
+    // Bar 1: p on an opening rest; voice 2 starts a beat later. Bar 2: a crescendo that
+    // ends on a rest carrying f, then an sf on a rest that no note attacks.
+    let first = &mut score.parts[0].staves[0].measures[0];
+    first.voices[0] = vec![
+        rest(Dynamic::P),
+        quarter(Step::C),
+        quarter(Step::C),
+        quarter(Step::C),
+    ];
+    first.voices[1] = vec![Note::rest(Duration::Quarter), quarter(Step::E)];
+    let mut ramp_start = quarter(Step::D);
+    ramp_start.hairpin_start = Some(HairpinKind::Crescendo);
+    let mut ramp_end = quarter(Step::D);
+    ramp_end.hairpin_end = true;
+    score.parts[0].staves[0].measures[1].voices[0] =
+        vec![ramp_start, ramp_end, rest(Dynamic::F), rest(Dynamic::Sf)];
+    let events = to_playback_events(&score, &opts(None));
+    let velocities = |pitch: u8| -> Vec<u8> {
+        events
+            .iter()
+            .filter(|event| event.pitch_midi == pitch)
+            .map(|event| event.velocity)
+            .collect()
+    };
+    let p = Dynamic::P.to_velocity();
+    let f = Dynamic::F.to_velocity();
+    assert_eq!(velocities(60), vec![p, p, p]);
+    assert_eq!(velocities(64), vec![p]);
+    // The ramp runs from p to f over the two quarters before the marked rest.
+    assert_eq!(velocities(62), vec![p, (p + f) / 2]);
+}
+
+#[test]
+fn an_accent_on_a_rest_does_not_carry_to_the_next_note() {
+    use crate::Dynamic;
+    let mut score = Score::new("T", 120, 4, 4, 0, 1);
+    let mut rest = Note::rest(Duration::Quarter);
+    rest.dynamic = Some(Dynamic::Sf);
+    score.parts[0].staves[0].measures[0].voices[0] =
+        vec![rest, Note::new(Pitch::new(Step::C, 4), Duration::Quarter)];
+    let events = to_playback_events(&score, &opts(None));
+    assert_eq!(events[0].velocity, DynamicTimeline::DEFAULT_VELOCITY);
+}

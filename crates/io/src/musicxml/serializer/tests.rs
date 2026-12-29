@@ -571,3 +571,24 @@ fn pedal_change_and_resume_keep_their_types() {
         .collect();
     assert_eq!(types, ["resume", "change", "stop"], "{out}");
 }
+
+#[test]
+fn septuplets_are_written_with_exact_durations() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step, TupletInfo};
+    let mut score = Score::new("T", 120, 1, 4, 0, 1);
+    let mut note = Note::new(Pitch::new(Step::C, 4), Duration::Sixteenth);
+    note.tuplet = Some(TupletInfo {
+        actual_notes: 7,
+        normal_notes: 4,
+    });
+    score.parts[0].staves[0].measures[0].voices[0] = vec![note; 7];
+    let xml = crate::serialize_musicxml(&score).unwrap();
+    assert!(xml.contains("<divisions>3360</divisions>"), "{xml}");
+    assert_eq!(xml.matches("<duration>480</duration>").count(), 7, "{xml}");
+    let restored = crate::parse_musicxml(&xml).unwrap();
+    let beats: f64 = restored.parts[0].staves[0].measures[0].voices[0]
+        .iter()
+        .map(Note::beats)
+        .sum();
+    assert!((beats - 1.0).abs() < 1e-9);
+}

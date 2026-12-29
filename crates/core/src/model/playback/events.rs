@@ -87,9 +87,7 @@ pub fn to_playback_events(score: &Score, options: &PlaybackOptions) -> Vec<Playb
         let shared_dynamic_keys: BTreeSet<ExpressionKey> = options
             .shared_dynamics
             .iter()
-            .filter(|address| {
-                selected_note(address).is_some_and(|note| !note.is_rest && note.dynamic.is_some())
-            })
+            .filter(|address| selected_note(address).is_some_and(|note| note.dynamic.is_some()))
             .map(expression_key)
             .collect();
         let shared_hairpin_keys: BTreeSet<ExpressionKey> = options
