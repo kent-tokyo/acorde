@@ -560,6 +560,7 @@ impl MscxReader {
                 if self.measure.in_measure && !self.chord.in_chord && !self.chord.in_rest_elem =>
             {
                 self.measure.in_barline_elem = true;
+                self.measure.cur_barline_written = true;
             }
             "next" if self.spanner.in_volta_spanner => {
                 self.spanner.volta_has_next = true;

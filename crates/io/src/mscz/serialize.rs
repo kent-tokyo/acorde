@@ -605,14 +605,25 @@ pub fn serialize_mscx(score: &Score) -> Result<String, Error> {
     )
     .expect("writing to a String cannot fail");
     // MuseScore draws multi-measure rests from a style setting rather than per bar.
-    if score
+    let multi_rests = score
         .parts
         .iter()
         .flat_map(|part| part.staves.iter())
         .flat_map(|staff| staff.measures.iter())
-        .any(|measure| measure.multi_rest_count.is_some())
-    {
-        xml.push_str("<Style><createMultiMeasureRests>1</createMultiMeasureRests></Style>");
+        .any(|measure| measure.multi_rest_count.is_some());
+    // MuseScore hides a lone instrument's name unless the style says otherwise.
+    let names_lone_part = matches!(score.parts.as_slice(), [part] if !part.name_hidden);
+    if multi_rests || names_lone_part {
+        xml.push_str("<Style>");
+        if multi_rests {
+            xml.push_str("<createMultiMeasureRests>1</createMultiMeasureRests>");
+        }
+        if names_lone_part {
+            xml.push_str(
+                "<hideInstrumentNameIfOneInstrument>0</hideInstrumentNameIfOneInstrument>",
+            );
+        }
+        xml.push_str("</Style>");
     }
     for (name, value) in [
         ("workTitle", score.metadata.title.as_str()),
@@ -996,7 +1007,8 @@ fn write_staff(
                         .unwrap_or(0),
                 )
         };
-        let first_voice_end = format!("{}</voice>", mscx_barline_markup(measure));
+        let is_last = measure_index + 1 == staff.measures.len();
+        let first_voice_end = format!("{}</voice>", mscx_barline_markup(measure, is_last));
         let mut first_voice_closed = false;
         for (voice_index, voice) in measure.voices.iter().enumerate().take(last_voice + 1) {
             if voice_index > 0 {
@@ -1059,7 +1071,7 @@ fn write_staff(
 }
 
 /// The right barline MuseScore writes at the end of a bar's first voice.
-fn mscx_barline_markup(measure: &acorde_core::Measure) -> String {
+fn mscx_barline_markup(measure: &acorde_core::Measure, is_last: bool) -> String {
     let barline = match measure.barline_right {
         acorde_core::Barline::Double => Some("double"),
         acorde_core::Barline::Final => Some("end"),
@@ -1071,6 +1083,9 @@ fn mscx_barline_markup(measure: &acorde_core::Measure) -> String {
         format!("<BarLine><subtype>{subtype}</subtype></BarLine>")
     } else if matches!(measure.barline_right, acorde_core::Barline::Invisible) {
         "<BarLine><subtype>normal</subtype><visible>0</visible></BarLine>".to_string()
+    } else if is_last {
+        // Without it the reader, like MuseScore, ends the score with a final barline.
+        "<BarLine><subtype>normal</subtype></BarLine>".to_string()
     } else {
         String::new()
     }

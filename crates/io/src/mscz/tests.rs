@@ -475,11 +475,9 @@ fn mscx_multi_measure_rests_round_trip_as_the_style_setting() {
         .collect();
     assert_eq!(counts, vec![None, Some(3), None, None]);
     // Without the setting MuseScore draws every bar.
-    let plain = parse_mscx(&written.replace(
-        "<Style><createMultiMeasureRests>1</createMultiMeasureRests></Style>",
-        "",
-    ))
-    .expect("parses");
+    let plain =
+        parse_mscx(&written.replace("<createMultiMeasureRests>1</createMultiMeasureRests>", ""))
+            .expect("parses");
     assert!(
         plain.parts[0].staves[0]
             .measures
@@ -729,7 +727,8 @@ fn parse_mscx_repeat_start() {
       <Measure number="1">
         <startRepeat/>
         <Rest><durationType>whole</durationType></Rest>
-      </Measure>"#,
+      </Measure>
+      <Measure number="2"><Rest><durationType>whole</durationType></Rest></Measure>"#,
     );
     let score = parse_mscx(&xml).unwrap();
     let m = &score.parts[0].staves[0].measures[0];
@@ -1333,7 +1332,7 @@ fn mscx_report_marks_staff_without_part_ownership() {
 
 #[test]
 fn mscx_part_bracket_maps_to_staff_group() {
-    let xml = r#"<museScore><Score><Part><Staff id="1"/><Staff id="2"/><bracket type="2" span="2"/><barLineSpan>1</barLineSpan></Part><Staff id="1"><Measure><Rest><durationType>whole</durationType></Rest></Measure></Staff><Staff id="2"><Measure><Rest><durationType>whole</durationType></Rest></Measure></Staff></Score></museScore>"#;
+    let xml = r#"<museScore><Score><Part><Staff id="1"/><Staff id="2"/><bracket type="1" span="2"/><barLineSpan>1</barLineSpan></Part><Staff id="1"><Measure><Rest><durationType>whole</durationType></Rest></Measure></Staff><Staff id="2"><Measure><Rest><durationType>whole</durationType></Rest></Measure></Staff></Score></museScore>"#;
     let score = parse_mscx(xml).expect("MSCX staff bracket parses");
     assert_eq!(score.parts.len(), 1);
     assert_eq!(score.parts[0].staves.len(), 2);

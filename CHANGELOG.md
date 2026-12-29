@@ -28,6 +28,10 @@
 
 ### Fixed
 
+- MSCX/MSCZ import matches more of MuseScore's default layout: locked systems keep their line
+  breaks, bracket types are read correctly (0 bracket, 1 brace, 2 square), a lone instrument's
+  name is hidden, plain eighths in 4/4 are beamed by the half bar, and a last bar without a
+  written barline ends with a final barline (#841).
 - MSCX/MSCZ import beams notes by the metre, as MuseScore does, and keeps authored beams and
   `BeamMode` `no`. `Score::apply_auto_beams_to_unmarked` does the same for any score (#838).
 - MSCX import reads the title frame's title, subtitle, composer and lyricist into the score

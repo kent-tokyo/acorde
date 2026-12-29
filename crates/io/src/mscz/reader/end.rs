@@ -754,6 +754,9 @@ impl MscxReader {
             "tpc" if self.note.in_note_elem => {
                 self.note.note_tpc = t.parse().unwrap_or(14);
             }
+            "hideInstrumentNameIfOneInstrument" => {
+                self.marks.hide_lone_instrument_name = t.trim() != "0";
+            }
             "createMultiMeasureRests" => {
                 self.create_multi_measure_rests = t.trim() == "1";
             }

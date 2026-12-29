@@ -128,6 +128,7 @@ fn close_open_mscx_beam_group(voice: &mut [Note], start: usize, last: usize) {
     }
 }
 
+mod locks;
 mod serialize;
 pub use serialize::{export_loss_diagnostics, serialize_mscx, serialize_mscz};
 
@@ -400,6 +401,7 @@ pub fn parse_mscx(xml: &str) -> Result<Score, Error> {
             _ => {}
         }
     }
+    state.system_lock_breaks = locks::system_lock_breaks(xml);
     state.finish()
 }
 
