@@ -82,9 +82,9 @@ fn a_moved_chord_symbol_is_info_and_a_degree_stays_a_warning() {
     assert_eq!(harmony(""), []);
     assert_eq!(
         harmony(r#"<offset x="0.18" y="-2.33"/><minDistance>1</minDistance>"#),
-        [info.clone()]
+        std::slice::from_ref(&info)
     );
-    assert_eq!(harmony("<degree></degree>"), [warning.clone()]);
+    assert_eq!(harmony("<degree></degree>"), std::slice::from_ref(&warning));
     assert_eq!(
         harmony(r#"<degree/><offset x="1" y="1"/>"#),
         [info, warning]
