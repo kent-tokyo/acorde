@@ -594,6 +594,7 @@ impl MscxReader {
             }
             "style" if self.marks.in_text_element => {
                 let style = t.to_ascii_lowercase();
+                self.marks.mscx_text_style_name = t.trim().to_string();
                 self.marks.mscx_text_style = if style.contains("chord") {
                     TextStyle::ChordSymbol
                 } else if style.contains("rehearsal") {
@@ -629,7 +630,12 @@ impl MscxReader {
                         self.marks.mscx_text_style,
                         self.marks.mscx_text_value.trim().to_string(),
                     );
-                    if self.marks.mscx_text_is_score_level {
+                    let slot = (self.marks.mscx_text_is_score_level && self.marks.in_title_frame)
+                        .then_some(&self.marks.mscx_text_style_name)
+                        .and_then(|style| self.marks.title_frame.slot(style));
+                    if let Some(slot) = slot {
+                        slot.push(styled.text);
+                    } else if self.marks.mscx_text_is_score_level {
                         self.marks.score_texts.push(styled);
                     } else {
                         self.measure.cur_texts.push(styled);
@@ -784,6 +790,9 @@ impl MscxReader {
             }
             // MuseScore writes `<Fingering><text>2</text></Fingering>`; older acorde
             // files hold the digit directly.
+            "style" if self.note.in_fingering => {
+                self.note.fingering_is_string = t.trim() == "string_number";
+            }
             "text" if self.note.in_fingering => {
                 self.note.fingering_text = t.to_string();
             }
@@ -794,7 +803,15 @@ impl MscxReader {
                     self.note.fingering_text.trim()
                 };
                 if let Ok(fingering) = value.parse::<u8>() {
-                    self.note.note_fingerings.push(fingering);
+                    // A chord keeps one string number; a further one stays a plain figure.
+                    if self.note.fingering_is_string
+                        && self.note.note_string_number.is_none()
+                        && self.chord.chord_string_number.is_none()
+                    {
+                        self.note.note_string_number = Some(fingering);
+                    } else {
+                        self.note.note_fingerings.push(fingering);
+                    }
                 }
                 self.note.in_fingering = false;
                 self.note.fingering_text.clear();

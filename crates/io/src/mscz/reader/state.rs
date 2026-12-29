@@ -113,6 +113,12 @@ pub(super) struct MarksState {
     pub(super) in_vbox: bool,
     pub(super) mscx_text_is_score_level: bool,
     pub(super) mscx_text_style: TextStyle,
+    /// The `<style>` of the text being read, as written.
+    pub(super) mscx_text_style_name: String,
+    /// The score's first frame, before its first measure, holds the titles.
+    pub(super) in_title_frame: bool,
+    pub(super) title_frame_seen: bool,
+    pub(super) title_frame: TitleFrame,
     pub(super) mscx_text_value: String,
     pub(super) mscx_text_breaks: Vec<usize>,
     /// Character data already read inside an open `<text>` with formatting children.
@@ -178,6 +184,8 @@ pub(super) struct SignatureState {
 pub(super) struct NoteState {
     pub(super) in_fingering: bool,
     pub(super) fingering_text: String,
+    /// The fingering read is a string number, which MuseScore draws in a circle.
+    pub(super) fingering_is_string: bool,
     pub(super) note_ghost: bool,
     pub(super) note_accidental_display: AccidentalDisplay,
     pub(super) note_tie_source: Option<acorde_core::TieSourceLocation>,
@@ -200,6 +208,7 @@ pub(super) struct NoteState {
     pub(super) note_tab_string: Option<u8>,
     pub(super) note_tab_fret: Option<u8>,
     pub(super) note_fingerings: Vec<u8>,
+    pub(super) note_string_number: Option<u8>,
     pub(super) note_technique: Option<GuitarTechnique>,
 }
 
@@ -227,6 +236,7 @@ pub(super) struct ChordState {
     /// Each chord note's own fingering (MuseScore puts `<Fingering>` in the `<Note>`).
     pub(super) chord_pitch_fingerings: Vec<Option<u8>>,
     pub(super) chord_fingerings: Vec<u8>,
+    pub(super) chord_string_number: Option<u8>,
     pub(super) chord_tie_ends: Vec<bool>,
     pub(super) chord_partial_incoming: Vec<bool>,
     pub(super) chord_tie_sources: Vec<Option<acorde_core::TieSourceLocation>>,
@@ -527,6 +537,9 @@ impl MscxReader {
         let chord_fingerings: Vec<u8> = Vec::new();
         let in_fingering = false;
         let fingering_text = String::new();
+        let fingering_is_string = false;
+        let note_string_number: Option<u8> = None;
+        let chord_string_number: Option<u8> = None;
         let note_ghost = false;
         let note_accidental_display = AccidentalDisplay::Auto;
         let chord_tie_ends: Vec<bool> = Vec::new();
@@ -584,6 +597,10 @@ impl MscxReader {
         let in_vbox = false;
         let mscx_text_is_score_level = false;
         let mscx_text_style = TextStyle::Generic;
+        let mscx_text_style_name = String::new();
+        let in_title_frame = false;
+        let title_frame_seen = false;
+        let title_frame = TitleFrame::default();
         let mscx_text_value = String::new();
         let mscx_text_breaks = Vec::new();
         let rich_text = String::new();
@@ -797,6 +814,10 @@ impl MscxReader {
                 in_vbox,
                 mscx_text_is_score_level,
                 mscx_text_style,
+                mscx_text_style_name,
+                in_title_frame,
+                title_frame_seen,
+                title_frame,
                 mscx_text_value,
                 mscx_text_breaks,
                 rich_text,
@@ -844,6 +865,7 @@ impl MscxReader {
             note: NoteState {
                 in_fingering,
                 fingering_text,
+                fingering_is_string,
                 note_ghost,
                 note_accidental_display,
                 note_tie_source,
@@ -865,6 +887,7 @@ impl MscxReader {
                 note_tab_string,
                 note_tab_fret,
                 note_fingerings,
+                note_string_number,
                 note_technique,
             },
             chord: ChordState {
@@ -887,6 +910,7 @@ impl MscxReader {
                 chord_ghosts,
                 chord_pitch_fingerings,
                 chord_fingerings,
+                chord_string_number,
                 chord_tie_ends,
                 chord_partial_incoming,
                 chord_tie_sources,
@@ -969,6 +993,28 @@ impl MscxReader {
                 cur_section_break,
                 in_barline_elem,
             },
+        }
+    }
+}
+
+/// Texts of the title frame, by the role their style gives them.
+#[derive(Default)]
+pub(super) struct TitleFrame {
+    pub(super) title: Vec<String>,
+    pub(super) subtitle: Vec<String>,
+    pub(super) composer: Vec<String>,
+    pub(super) lyricist: Vec<String>,
+}
+
+impl TitleFrame {
+    /// The slot for a frame text style, or `None` for a style without a metadata field.
+    pub(super) fn slot(&mut self, style: &str) -> Option<&mut Vec<String>> {
+        match style.to_ascii_lowercase().as_str() {
+            "title" => Some(&mut self.title),
+            "subtitle" => Some(&mut self.subtitle),
+            "composer" => Some(&mut self.composer),
+            "poet" | "lyricist" => Some(&mut self.lyricist),
+            _ => None,
         }
     }
 }

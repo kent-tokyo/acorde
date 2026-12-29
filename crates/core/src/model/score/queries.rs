@@ -533,6 +533,22 @@ impl Score {
     ///
     /// Returns the number of beam groups written.
     pub fn apply_auto_beams(&mut self) -> usize {
+        self.write_auto_beams(false)
+    }
+
+    /// [`Score::apply_auto_beams`] for scores that author only some of their beams, as an
+    /// imported file that records only exceptions to automatic beaming does.
+    ///
+    /// Every unmarked note is grouped, also in a voice that already has beam states. Authored
+    /// states and notes marked [`Note::explicit_unbeamed`] are kept, and a new group never
+    /// joins across them.
+    ///
+    /// Returns the number of beam groups written.
+    pub fn apply_auto_beams_to_unmarked(&mut self) -> usize {
+        self.write_auto_beams(true)
+    }
+
+    fn write_auto_beams(&mut self, fill_marked_voices: bool) -> usize {
         let mut written = 0;
         let default_meter = self.settings.time_signature.clone();
         for part in &mut self.parts {
@@ -543,7 +559,9 @@ impl Score {
                         meter = change.clone();
                     }
                     for voice in &mut measure.voices {
-                        if voice.iter().any(|note| note.beam != BeamState::None) {
+                        if !fill_marked_voices
+                            && voice.iter().any(|note| note.beam != BeamState::None)
+                        {
                             continue;
                         }
                         for group in auto_beam_groups(voice, &meter) {

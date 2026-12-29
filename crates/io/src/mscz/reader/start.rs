@@ -110,6 +110,9 @@ impl MscxReader {
             }
             "VBox" if self.measure.current_staff_id.is_some() && !self.measure.in_measure => {
                 self.marks.in_vbox = true;
+                self.marks.in_title_frame =
+                    !self.marks.title_frame_seen && self.staff_measures.values().all(Vec::is_empty);
+                self.marks.title_frame_seen = true;
             }
             "Staff" if self.part.in_part => {
                 self.part.cur_part_staff_count += 1;
@@ -237,6 +240,7 @@ impl MscxReader {
                 self.marks.in_text_element = true;
                 self.marks.mscx_text_is_score_level = true;
                 self.marks.mscx_text_style = TextStyle::Generic;
+                self.marks.mscx_text_style_name.clear();
                 self.marks.mscx_text_value.clear();
                 self.marks.mscx_text_offset_x = None;
                 self.marks.mscx_text_offset_y = None;
@@ -310,6 +314,7 @@ impl MscxReader {
                 self.chord.chord_ghosts.clear();
                 self.chord.chord_pitch_fingerings.clear();
                 self.chord.chord_fingerings.clear();
+                self.chord.chord_string_number = None;
                 self.chord.chord_tie_ends.clear();
                 self.chord.chord_partial_incoming.clear();
                 self.chord.chord_tie_sources.clear();
@@ -400,6 +405,7 @@ impl MscxReader {
                 self.note.note_tab_string = None;
                 self.note.note_tab_fret = None;
                 self.note.note_fingerings.clear();
+                self.note.note_string_number = None;
                 self.note.note_technique = None;
             }
             "acciaccatura" | "grace8" | "grace16" | "grace32" | "grace64"
@@ -430,6 +436,7 @@ impl MscxReader {
             "Fingering" if self.note.in_note_elem => {
                 self.note.in_fingering = true;
                 self.note.fingering_text.clear();
+                self.note.fingering_is_string = false;
             }
             "Accidental" if self.note.in_note_elem => {
                 self.note.in_accidental = true;

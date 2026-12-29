@@ -21,6 +21,7 @@ impl TextContext<'_> {
             ..
         } = self;
         let styled = &self.entries[text_index];
+        let text_scale = text_scale * self.emphasis(styled);
         let text_x = placement.x_mm;
         let y = placement.y_mm;
         let class = measure_text_class(styled.style);
@@ -35,12 +36,12 @@ impl TextContext<'_> {
         } else {
             String::new()
         };
-        let style = if italic {
-            " font-style=\"italic\""
-        } else if tempo_owner == Some(text_index) && !measured_print_active() {
-            " font-weight=\"bold\""
-        } else {
-            ""
+        // Rehearsal marks and tempo words are bold, as MuseScore sets them.
+        let bold = styled.style == TextStyle::RehearsalMark || tempo_owner == Some(text_index);
+        let style = match (italic, bold) {
+            (true, _) => " font-style=\"italic\"",
+            (_, true) => " font-weight=\"bold\"",
+            _ => "",
         };
         let mark = text_metronome_mark(measure, styled, tempo_owner == Some(text_index));
         let sign = is_navigation_sign(&styled.text) || is_accordion_sign(&styled.text);
@@ -221,7 +222,11 @@ impl TextContext<'_> {
     }
 
     /// The bar's metronome mark when it has no tempo words to carry it.
-    pub(super) fn draw_bar_metronome(&self, body: &mut String) {
+    pub(super) fn draw_bar_metronome(
+        &self,
+        body: &mut String,
+        placed: &[acorde_layout::GlyphPlacement],
+    ) {
         let &TextContext {
             measure,
             content_x0,
@@ -233,9 +238,36 @@ impl TextContext<'_> {
         if measure.tempo_text.is_none()
             && let Some(mark) = &measure.metronome_mark
         {
-            let size = 0.78 * space * text_scale;
-            let y = bottom_y - 8.0 * space;
+            let scale = if measured_print_active() {
+                1.0
+            } else {
+                super::place::SCREEN_MARK_SCALE
+            };
+            let size = 0.78 * space * text_scale * scale;
+            let mut y = bottom_y - 8.0 * space;
             let before = mark.written.as_ref().map_or("", |w| w.before.as_str());
+            if !measured_print_active() {
+                // Over a rehearsal mark or fingering standing at the same beat; the page
+                // pass clears printed text by its real ink.
+                let right = content_x0
+                    + print_text_advance(before, size)
+                    + 0.4 * size
+                    + metronome_mark_width(mark, metronome_range_end(measure, mark), size);
+                let mut ink: Vec<_> = placed
+                    .iter()
+                    .map(|p| (p, p.y_mm + p.metrics.top_mm))
+                    .filter(|(p, _)| {
+                        let left = p.x_mm + p.metrics.left_mm;
+                        left < right && left + p.metrics.width_mm > content_x0
+                    })
+                    .collect();
+                ink.sort_by(|a, b| b.1.total_cmp(&a.1));
+                for (p, top) in ink {
+                    if top < y + 0.3 * size && top + p.metrics.height_mm > y - 1.12 * size {
+                        y = top - 0.6 * size;
+                    }
+                }
+            }
             let _ = write!(
                 body,
                 r#"<text class="acorde-measure-text" x="{}" y="{}" font-family="serif" font-size="{}">{}</text>"#,

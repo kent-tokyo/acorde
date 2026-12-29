@@ -2089,3 +2089,15 @@ fn mscx_multi_measure_rest_is_not_an_extra_bar() {
     assert_eq!(bars.len(), 2);
     assert_eq!(bars[1].number, 2);
 }
+
+#[test]
+fn mscx_string_number_fingerings_are_string_numbers() {
+    let xml = r#"<museScore version="4.50"><Score><Staff id="1"><Measure><voice><Chord><durationType>whole</durationType><Note><Fingering><style>string_number</style><text>3</text></Fingering><pitch>60</pitch><tpc>14</tpc></Note><Note><Fingering><text>4</text></Fingering><pitch>64</pitch><tpc>18</tpc></Note></Chord></voice></Measure></Staff></Score></museScore>"#;
+    let score = parse_mscx(xml).expect("string number parses");
+    let note = |score: &Score| score.parts[0].staves[0].measures[0].voices[0][0].clone();
+    assert_eq!(note(&score).string_number, Some(3));
+    assert_eq!(note(&score).fingerings, vec![4]);
+    let again = parse_mscx(&serialize_mscx(&score).expect("writes")).expect("reads back");
+    assert_eq!(note(&again).string_number, Some(3));
+    assert_eq!(note(&again).pitch_fingerings, vec![None, Some(4)]);
+}

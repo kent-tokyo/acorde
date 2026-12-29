@@ -915,8 +915,21 @@ fn write_staff(
         }
     }
     write!(xml, "<Staff id=\"{id}\">").map_err(fmt_error)?;
-    if !score_texts.is_empty() {
+    let title_frame = if id == 1 {
+        title_frame_texts(&score.metadata)
+    } else {
+        Vec::new()
+    };
+    if !score_texts.is_empty() || !title_frame.is_empty() {
         xml.push_str("<VBox>");
+        for (style, text) in title_frame {
+            write!(
+                xml,
+                "<Text><style>{style}</style><text>{}</text></Text>",
+                escape(text)
+            )
+            .map_err(fmt_error)?;
+        }
         for styled in score_texts {
             write_styled_text(xml, styled)?;
         }
@@ -1347,6 +1360,23 @@ fn staff_span_marks(
     marks
 }
 
+/// The title frame's texts, written only for a score that authored a printed title.
+fn title_frame_texts(metadata: &acorde_core::ScoreMetadata) -> Vec<(&'static str, &str)> {
+    if metadata.print_title.is_empty() && metadata.print_subtitle.is_empty() {
+        return Vec::new();
+    }
+    [
+        ("title", &metadata.print_title),
+        ("subtitle", &metadata.print_subtitle),
+        ("composer", &metadata.composer),
+        ("poet", &metadata.lyricist),
+    ]
+    .into_iter()
+    .filter(|(_, text)| !text.is_empty())
+    .map(|(style, text)| (style, text.as_str()))
+    .collect()
+}
+
 fn write_styled_text(xml: &mut String, styled: &acorde_core::StyledText) -> Result<(), Error> {
     if !styled.runs.is_empty() && styled.runs.join(" ") == styled.text {
         for run in &styled.runs {
@@ -1587,6 +1617,23 @@ fn write_note(
         };
         for fingering in own {
             write!(xml, "<Fingering><text>{fingering}</text></Fingering>").map_err(fmt_error)?;
+        }
+        // A string number stands on the chord member without a fingering of its own.
+        if let Some(string) = note.string_number
+            && note.tab_position.is_none()
+            && note.tab_positions.is_empty()
+            && pitch_index
+                == note
+                    .pitch_fingerings
+                    .iter()
+                    .position(Option::is_none)
+                    .unwrap_or(0)
+        {
+            write!(
+                xml,
+                "<Fingering><style>string_number</style><text>{string}</text></Fingering>"
+            )
+            .map_err(fmt_error)?;
         }
         match note.guitar_technique {
             Some(acorde_core::GuitarTechnique::Bend) => xml.push_str("<Bend/>"),

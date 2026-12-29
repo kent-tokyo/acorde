@@ -278,7 +278,37 @@ fn render_volta_brackets(
                 })
                 .map(|(_, point)| point.1 - 3.8 * space)
                 .fold(f32::INFINITY, f32::min);
-            let y = (system_top_y - 2.4 * space).min(highest_note);
+            // Fingerings stand between the notes and the bracket; under its start they
+            // clear the ending's number as well.
+            let highest_fingering = note_points
+                .iter()
+                .filter(|(key, point)| {
+                    key.0 == top_part
+                        && key.1 == top_staff
+                        && point.3 == row_idx
+                        && point.0 >= start_x
+                        && point.0 <= end_x
+                })
+                .filter_map(|(key, point)| {
+                    let note = ctx.score.parts[key.0].staves[key.1]
+                        .measures
+                        .get(key.2)?
+                        .voices
+                        .get(key.3)?
+                        .get(key.4)?;
+                    let labels = crate::annotations::finger_labels(note).len();
+                    (labels > 0).then(|| {
+                        let head = point.1 - if point.2 { 3.5 } else { 1.0 } * space;
+                        let under_number = label.is_some() && point.0 < start_x + 3.5 * space;
+                        head.min(system_top_y)
+                            - (0.35 + 1.75 * labels as f32) * space
+                            - if under_number { 2.2 } else { 0.4 } * space
+                    })
+                })
+                .fold(f32::INFINITY, f32::min);
+            let y = (system_top_y - 2.4 * space)
+                .min(highest_note)
+                .min(highest_fingering);
             let hook = 1.8 * space;
             let mut d = if label.is_some() {
                 format!("M {} {} L {} {}", f(start_x), f(y + hook), f(start_x), f(y))

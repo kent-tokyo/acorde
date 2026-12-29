@@ -6567,7 +6567,7 @@ fn metronome_beat_units_draw_their_stems_flags_and_dots() {
         assert_eq!(group.matches("<line ").count(), stems, "{unit}");
         assert_eq!(group.matches("<path ").count(), flags, "{unit}");
         assert_eq!(group.matches("<circle ").count(), 1, "{unit}");
-        assert!(group.contains("=72)"), "{group}");
+        assert!(group.contains("= 72)"), "{group}");
     }
 }
 
@@ -7072,4 +7072,127 @@ fn a_rest_moves_away_from_a_note_of_the_other_voice() {
             .map(str::to_owned)
     };
     assert_ne!(rest(&alone), rest(&crowded));
+}
+
+fn text_position(svg: &str, class: &str, text: &str) -> (f32, f32) {
+    let tag = svg
+        .split("<text ")
+        .find(|tag| {
+            tag.contains(&format!("class=\"{class}\"")) && tag.contains(&format!(">{text}</text>"))
+        })
+        .unwrap_or_else(|| panic!("{class} {text:?} in {svg}"));
+    let number = |name: &str| -> f32 {
+        let value = tag.split(&format!(" {name}=\"")).nth(1).unwrap();
+        value.split('"').next().unwrap().parse().unwrap()
+    };
+    (number("x"), number("y"))
+}
+
+#[test]
+fn fingerings_stack_over_the_staff_and_string_numbers_are_circled() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step};
+    // Stems up and down alike, as MuseScore sets them.
+    for octave in [4, 5] {
+        let mut score = Score::new("fingers", 120, 4, 4, 0, 1);
+        let mut chord = Note::new(Pitch::new(Step::C, octave), Duration::Whole);
+        chord.pitches.push(Pitch::new(Step::E, octave));
+        chord.pitches.push(Pitch::new(Step::G, octave));
+        chord.fingerings = vec![1, 5];
+        chord.pitch_fingerings = vec![Some(1), None, Some(5)];
+        chord.string_number = Some(3);
+        score.parts[0].staves[0].measures[0].voices[0] = vec![chord];
+        let svg = render_svg(&score, &opts()).unwrap();
+        let at = |finger: &str| text_position(&svg, "acorde-fingering", finger);
+        let (low, middle, high) = (at("1"), at("3"), at("5"));
+        assert!(low.0 == middle.0 && middle.0 == high.0);
+        assert!(
+            low.1 > middle.1 && middle.1 > high.1,
+            "{low:?} {middle:?} {high:?}"
+        );
+        let staff_top = svg
+            .split("class=\"acorde-staff-line\"")
+            .skip(1)
+            .map(|line| {
+                let value = line.split(" y1=\"").nth(1).unwrap();
+                value.split('"').next().unwrap().parse::<f32>().unwrap()
+            })
+            .fold(f32::INFINITY, f32::min);
+        assert!(
+            low.1 < staff_top,
+            "{low:?} is not over the staff at {staff_top}"
+        );
+        assert_eq!(svg.matches("acorde-string-number").count(), 1);
+    }
+}
+
+#[test]
+fn chord_symbols_start_at_their_note_with_real_accidentals() {
+    use acorde_core::{ChordSymbol, Duration, Note, Pitch, Score, Step};
+    let mut score = Score::new("names", 120, 4, 4, 0, 1);
+    let mut note = Note::new(Pitch::new(Step::B, 4), Duration::Whole);
+    let mut chord = ChordSymbol::default();
+    chord.root = "Bb".into();
+    chord.kind = "half-diminished".into();
+    note.chord_symbol = Some(chord);
+    score.parts[0].staves[0].measures[0].voices[0] = vec![note];
+    let svg = render_svg(&score, &opts()).unwrap();
+    text_position(&svg, "acorde-chord-symbol", "B♭m7♭5");
+    let tag = svg
+        .split("<text ")
+        .find(|tag| tag.contains("acorde-chord-symbol"))
+        .unwrap();
+    assert!(
+        tag.contains("text-anchor=\"start\"") && !tag.contains("italic"),
+        "{tag}"
+    );
+}
+
+#[test]
+fn a_key_change_after_a_forward_repeat_clears_its_dots() {
+    use acorde_core::{Barline, Duration, KeySignature, Note, Pitch, Score, Step};
+    let mut score = Score::new("repeat key", 120, 4, 4, 0, 2);
+    for measure in &mut score.parts[0].staves[0].measures {
+        measure.voices[0] = vec![Note::new(Pitch::new(Step::C, 5), Duration::Whole)];
+    }
+    let second = &mut score.parts[0].staves[0].measures[1];
+    second.barline_left = Barline::RepeatStart;
+    second.key_sig = Some(KeySignature {
+        fifths: -4,
+        ..Default::default()
+    });
+    let svg = render_svg(&score, &opts()).unwrap();
+    let after = |start: &str, attribute: &str| -> f32 {
+        let rest = svg.split(start).nth(1).unwrap_or_else(|| panic!("{start}"));
+        let value = rest.split(attribute).nth(1).unwrap();
+        value.split('"').next().unwrap().parse().unwrap()
+    };
+    let dots = after("acorde-repeat-dots", "cx=\"");
+    let flat = after("\"acorde-key-sig\"", "data-x=\"");
+    assert!(flat - dots > 6.0, "dots at {dots}, first flat at {flat}");
+}
+
+#[test]
+fn an_ending_bracket_stands_over_the_fingerings_under_it() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step, VoltaBracket};
+    let mut score = Score::new("ending", 120, 4, 4, 0, 1);
+    let measure = &mut score.parts[0].staves[0].measures[0];
+    let mut note = Note::new(Pitch::new(Step::A, 4), Duration::Whole);
+    note.string_number = Some(2);
+    measure.voices[0] = vec![note];
+    measure.volta = Some(VoltaBracket {
+        number: 1,
+        kind: "begin_end".into(),
+        numbers: Vec::new(),
+    });
+    let svg = render_svg(&score, &opts()).unwrap();
+    let ring = svg.split("acorde-string-number").nth(1).unwrap();
+    let read = |name: &str| -> f32 {
+        let value = ring.split(&format!(" {name}=\"")).nth(1).unwrap();
+        value.split('"').next().unwrap().parse().unwrap()
+    };
+    let (_, number) = text_position(&svg, "acorde-volta-number", "1.");
+    assert!(
+        read("cy") - read("r") > number,
+        "ring over the ending's number"
+    );
 }

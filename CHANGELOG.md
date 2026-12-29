@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Engraving closer to MuseScore: tempo words are set larger and bold on screen, runs of grace
+- Engraving closer to MuseScore: runs of grace
   notes are beamed, rests move away from notes of another voice, unison heads of two voices are
   shared on screen too, and hairpin lines are heavier.
 
@@ -34,6 +34,14 @@
 
 ### Fixed
 
+- MSCX/MSCZ import beams notes by the metre, as MuseScore does, and keeps authored beams and
+  `BeamMode` `no`. `Score::apply_auto_beams_to_unmarked` does the same for any score (#838).
+- MSCX import reads the title frame's title, subtitle, composer and lyricist into the score
+  metadata, and export writes a printed title back to the frame. Other frame texts are reported
+  as `mscx.unplaced-frame-text`, and print pages no longer fail on a score with text in
+  `Score::texts` (#836).
+- MSCX import reports a hand-moved or restyled chord symbol as `mscx.harmony-position` (Info)
+  instead of a lost element (#837).
 - A quoted NoteWorthy Composer field that ends in an escaped quote (a title or lyric such as
   `"say \"hi\""`) no longer keeps a stray backslash.
 - A MusicXML round trip keeps quarter-tone accidental names (they were written as natural or
@@ -43,6 +51,17 @@
   their beats (#768).
 - A dynamic that stands on a rest now takes effect in playback from the rest's onset, for every
   voice of the staff and for `shared_dynamics`, and MSCX/MSCZ export keeps it (#812).
+- Measured print no longer fails with `InvalidGeneratedGeometry` when a gap between staves stops
+  growing at its limit.
+- Engraving, screen and measured print:
+  - Fingerings stack over the staff (under it for a lower voice or a keyboard part's last staff)
+    and clear stems, beams, tuplet numbers and staccato dots.
+  - A string number is drawn in a circle, and MuseScore's `string_number` fingerings are read
+    and written as `Note::string_number`.
+  - Chord symbols are upright, start at their note, use ♭ and ♯, and stay by their own staff.
+  - Rehearsal marks and tempo marks are bold, and larger on screen.
+  - A key or time signature after a forward repeat clears the repeat dots, and an ending bracket
+    stands over the fingerings under it.
 - MuseScore files with multi-measure rests no longer gain an extra long bar (which made a MusicXML
   export that could not be read back), and Guitar Pro 6 notes written as a tone and octave
   (instruments without strings) are no longer dropped.
