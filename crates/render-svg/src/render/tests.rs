@@ -239,11 +239,9 @@ fn bowing_signs_remain_upright_above_and_below_the_staff() {
 
 /// Every coordinate pair of an outline path.
 fn path_points(d: &str) -> Vec<(f32, f32)> {
-    d.split_whitespace()
-        .filter_map(|token| {
-            let (x, y) = token.split_once(',')?;
-            Some((x.parse().ok()?, y.parse().ok()?))
-        })
+    crate::smufl::path_tests::absolute_points(d)
+        .into_iter()
+        .map(|(x, y)| (x as f32 / 100.0, y as f32 / 100.0))
         .collect()
 }
 

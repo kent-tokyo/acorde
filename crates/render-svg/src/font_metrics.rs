@@ -279,8 +279,11 @@ impl<'a> TextFont<'a> {
             font.fallback_faces.push(face.face);
         }
         font.music_face = Some(
-            Face::from_slice(include_bytes!("../fonts/bravura-text/AcordeMusicText.otf"), 0)
-                .ok_or(FontMetricsError::InvalidFont { face_index: 0 })?,
+            Face::from_slice(
+                include_bytes!("../fonts/bravura-text/AcordeMusicText.otf"),
+                0,
+            )
+            .ok_or(FontMetricsError::InvalidFont { face_index: 0 })?,
         );
         Ok(font)
     }

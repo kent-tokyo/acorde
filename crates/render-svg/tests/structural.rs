@@ -4,6 +4,9 @@
 
 mod common;
 
+#[path = "support/paths.rs"]
+mod paths;
+
 use acorde_layout::{LayoutConfig, compute_layout};
 use acorde_render_svg::{
     RenderError, RenderPreflightKind, SvgRenderConfig, SvgRenderOptions, render_preflight,
@@ -50,7 +53,8 @@ fn notehead_centers(svg: &str) -> Vec<(f32, f32)> {
 /// Per marcato, `[left foot, apex, right foot]` as x, y pairs. The apex is the end of the wedge
 /// where its ink is narrowest.
 fn marcato_paths(svg: &str) -> Vec<[f32; 6]> {
-    svg.split(r#"class="acorde-articulation acorde-accent acorde-marcato" d=""#)
+    paths::absolute_paths(svg)
+        .split(r#"class="acorde-articulation acorde-accent acorde-marcato" d=""#)
         .skip(1)
         .map(|fragment| {
             let points: Vec<(f32, f32)> = fragment
