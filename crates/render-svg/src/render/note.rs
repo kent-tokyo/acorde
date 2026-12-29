@@ -247,8 +247,8 @@ pub(super) fn write_arpeggio_span(
     let _ = write!(d, " L {} {}", f(line_x), f(bottom));
     let _ = write!(
         body,
-        r#"<path class="acorde-arpeggio" d="{d}" fill="none" stroke="black" stroke-width="{}" stroke-linejoin="round"/>"#,
-        f(0.12 * space)
+        r#"<path class="acorde-arpeggio" d="{d}" fill="none" stroke="black" stroke-width="{}" stroke-linejoin="round" stroke-linecap="round"/>"#,
+        f(0.18 * space)
     );
     if !upward {
         let _ = write!(

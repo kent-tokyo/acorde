@@ -7268,3 +7268,31 @@ fn ties_of_two_voices_curve_away_from_each_other() {
         .collect();
     assert!(numbers[3] < numbers[1], "the upper voice's tie arches up");
 }
+
+#[test]
+fn a_low_default_y_does_not_pull_tempo_words_into_the_staff() {
+    let xml = r#"<?xml version="1.0"?><score-partwise version="4.0">
+<part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list>
+<part id="P1"><measure number="1">
+<attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes>
+<direction placement="above"><direction-type><words default-y="-40">Largo</words></direction-type>
+<sound tempo="50"/></direction>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note>
+</measure></part></score-partwise>"#;
+    let score = acorde_io::parse_musicxml(xml).unwrap();
+    let svg = render_svg(&score, &opts()).unwrap();
+    let (_, baseline) = text_position(
+        &svg,
+        "acorde-measure-text acorde-measure-text-generic",
+        "Largo",
+    );
+    let staff_top = svg
+        .split("class=\"acorde-staff-line\"")
+        .skip(1)
+        .map(|line| {
+            let value = line.split(" y1=\"").nth(1).unwrap();
+            value.split('"').next().unwrap().parse::<f32>().unwrap()
+        })
+        .fold(f32::INFINITY, f32::min);
+    assert!(baseline < staff_top, "{baseline} is under {staff_top}");
+}

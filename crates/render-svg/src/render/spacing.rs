@@ -133,7 +133,7 @@ pub(super) fn voice_separation_u(
     let slurred = |note: &Note| note.slur_start || note.slur_end || note.tie_start || note.tie_end;
     let annotated = notes
         .iter()
-        .filter(|note| note_annotation_width_u(note) > 0.0)
+        .filter(|note| column_annotation_width_u(note) > 0.0)
         .count();
     if allow_shared_alignment
         && notes.len() >= 2
@@ -166,6 +166,17 @@ pub(super) fn voice_separation_u(
                 .map(move |&right| event_pair_clearance_u(left, right))
         })
         .fold(VOICE_SEPARATION_U, f32::max)
+}
+
+/// Width of the annotations that need room in the note column. A dynamic does not: it
+/// stands under or over its note.
+pub(super) fn column_annotation_width_u(note: &Note) -> f32 {
+    if note.dynamic.is_none() {
+        return note_annotation_width_u(note);
+    }
+    let mut bare = note.clone();
+    bare.dynamic = None;
+    note_annotation_width_u(&bare)
 }
 
 /// Resolve collisions between an event in the current voice and already-positioned events in
@@ -203,8 +214,8 @@ pub(super) fn resolve_cross_voice_event_spacing(
             if allow_shared_alignment
                 && simultaneous
                 && heads_separate
-                && note_annotation_width_u(note) == 0.0
-                && note_annotation_width_u(prior_note) == 0.0
+                && column_annotation_width_u(note) == 0.0
+                && column_annotation_width_u(prior_note) == 0.0
             {
                 continue;
             }
