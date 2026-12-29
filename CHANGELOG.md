@@ -4,6 +4,9 @@
 
 ### Added
 
+- `acorde_omr::page::analyze_page`: page layout analysis of PNG or JPEG scans. It removes skew,
+  copes with stains, shadows and pale lines, and returns the staves, systems and barlines of a
+  page. It does not yet read notes; `recognize_png` is unchanged.
 - `engrave_print_preview_pages` (Rust, and `acorde-wasm` with `measured-print`): measured print
   for an editing view. It engraves once, without the search for better breaks, and is about 2.5
   to 4 times faster on long scores (#769).

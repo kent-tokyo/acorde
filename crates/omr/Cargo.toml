@@ -18,9 +18,12 @@ acorde-core = { path = "../core", version = "3.6.0" }
 png = "0.18"
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
+zune-core = "0.5"
+zune-jpeg = "0.5"
 
 [lints]
 workspace = true
 
 [dev-dependencies]
 acorde-io = { path = "../io", version = "3.6.0", features = ["mscz"] }
+serde_json = "1"

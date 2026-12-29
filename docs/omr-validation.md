@@ -57,6 +57,22 @@ status 1, produced a `ready: false` JSON report, and produced no MSCZ file. This
 safe rejection of sources outside the current narrow recognizer; it is not an accuracy result and
 does not measure any accepted score.
 
+## Page layout on augmented scans (2026-12-29)
+
+`acorde_omr::page::analyze_page` was measured on two sets of 40 scores from the pinned benchmark
+revision, all pages, rasterized at the width of the embedded images (2480 px). The sets were
+chosen by hashing the file number; the second was measured once and not used for tuning. The
+reference measure count is compared with the sum of the measures found on every page.
+
+| Set | Pages without a staff | Measure count exact | Within 5% |
+|---|---|---|---|
+| Development (39 scores; one 21,000 px tall page excluded) | 0 of 133 | 6 | 23 |
+| Holdout (40 scores) | 0 of 99 | 7 | 19 |
+
+This measures layout only. Note recognition on these images is not implemented yet, and the
+images are augmented renderings, not scans of historical editions. Reproduce with
+`cargo run --release -p acorde-omr --example omr_bench -- <pages> <references> <ids>`.
+
 ## Current limitation
 
 The local macOS host has MuseScore 4 at
