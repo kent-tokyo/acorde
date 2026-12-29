@@ -594,6 +594,7 @@ impl MscxReader {
             }
             "style" if self.marks.in_text_element => {
                 let style = t.to_ascii_lowercase();
+                self.marks.mscx_text_style_name = t.trim().to_string();
                 self.marks.mscx_text_style = if style.contains("chord") {
                     TextStyle::ChordSymbol
                 } else if style.contains("rehearsal") {
@@ -629,7 +630,12 @@ impl MscxReader {
                         self.marks.mscx_text_style,
                         self.marks.mscx_text_value.trim().to_string(),
                     );
-                    if self.marks.mscx_text_is_score_level {
+                    let slot = (self.marks.mscx_text_is_score_level && self.marks.in_title_frame)
+                        .then_some(&self.marks.mscx_text_style_name)
+                        .and_then(|style| self.marks.title_frame.slot(style));
+                    if let Some(slot) = slot {
+                        slot.push(styled.text);
+                    } else if self.marks.mscx_text_is_score_level {
                         self.marks.score_texts.push(styled);
                     } else {
                         self.measure.cur_texts.push(styled);

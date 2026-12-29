@@ -110,6 +110,9 @@ impl MscxReader {
             }
             "VBox" if self.measure.current_staff_id.is_some() && !self.measure.in_measure => {
                 self.marks.in_vbox = true;
+                self.marks.in_title_frame =
+                    !self.marks.title_frame_seen && self.staff_measures.values().all(Vec::is_empty);
+                self.marks.title_frame_seen = true;
             }
             "Staff" if self.part.in_part => {
                 self.part.cur_part_staff_count += 1;
@@ -237,6 +240,7 @@ impl MscxReader {
                 self.marks.in_text_element = true;
                 self.marks.mscx_text_is_score_level = true;
                 self.marks.mscx_text_style = TextStyle::Generic;
+                self.marks.mscx_text_style_name.clear();
                 self.marks.mscx_text_value.clear();
                 self.marks.mscx_text_offset_x = None;
                 self.marks.mscx_text_offset_y = None;

@@ -113,6 +113,12 @@ pub(super) struct MarksState {
     pub(super) in_vbox: bool,
     pub(super) mscx_text_is_score_level: bool,
     pub(super) mscx_text_style: TextStyle,
+    /// The `<style>` of the text being read, as written.
+    pub(super) mscx_text_style_name: String,
+    /// The score's first frame, before its first measure, holds the titles.
+    pub(super) in_title_frame: bool,
+    pub(super) title_frame_seen: bool,
+    pub(super) title_frame: TitleFrame,
     pub(super) mscx_text_value: String,
     pub(super) mscx_text_breaks: Vec<usize>,
     /// Character data already read inside an open `<text>` with formatting children.
@@ -591,6 +597,10 @@ impl MscxReader {
         let in_vbox = false;
         let mscx_text_is_score_level = false;
         let mscx_text_style = TextStyle::Generic;
+        let mscx_text_style_name = String::new();
+        let in_title_frame = false;
+        let title_frame_seen = false;
+        let title_frame = TitleFrame::default();
         let mscx_text_value = String::new();
         let mscx_text_breaks = Vec::new();
         let rich_text = String::new();
@@ -804,6 +814,10 @@ impl MscxReader {
                 in_vbox,
                 mscx_text_is_score_level,
                 mscx_text_style,
+                mscx_text_style_name,
+                in_title_frame,
+                title_frame_seen,
+                title_frame,
                 mscx_text_value,
                 mscx_text_breaks,
                 rich_text,
@@ -979,6 +993,28 @@ impl MscxReader {
                 cur_section_break,
                 in_barline_elem,
             },
+        }
+    }
+}
+
+/// Texts of the title frame, by the role their style gives them.
+#[derive(Default)]
+pub(super) struct TitleFrame {
+    pub(super) title: Vec<String>,
+    pub(super) subtitle: Vec<String>,
+    pub(super) composer: Vec<String>,
+    pub(super) lyricist: Vec<String>,
+}
+
+impl TitleFrame {
+    /// The slot for a frame text style, or `None` for a style without a metadata field.
+    pub(super) fn slot(&mut self, style: &str) -> Option<&mut Vec<String>> {
+        match style.to_ascii_lowercase().as_str() {
+            "title" => Some(&mut self.title),
+            "subtitle" => Some(&mut self.subtitle),
+            "composer" => Some(&mut self.composer),
+            "poet" | "lyricist" => Some(&mut self.lyricist),
+            _ => None,
         }
     }
 }

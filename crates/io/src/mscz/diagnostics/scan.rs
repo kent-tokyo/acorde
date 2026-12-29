@@ -10,6 +10,11 @@ struct Scan {
     ignored_score_depth: Option<usize>,
     diagnostics: Vec<Diagnostic>,
     harmony_context: Option<(String, bool, bool, bool)>,
+    /// Layout-only children of the harmony in `harmony_context`, such as a hand-moved offset.
+    harmony_layout: Vec<String>,
+    /// The style of the frame text being read.
+    frame_text_style: String,
+    frames_seen: usize,
     harmony_function_path: Option<Vec<String>>,
     harmony_function_text: String,
     figured_bass_context: Option<(String, Option<String>, bool)>,
@@ -82,8 +87,17 @@ impl Scan {
                 }
             }
         }
+        if name == "VBox" && !self.path.iter().any(|element| element == "Measure") {
+            self.frames_seen += 1;
+        }
+        if name == "Text" {
+            self.frame_text_style.clear();
+        }
         if name == "Harmony" {
             self.harmony_context = Some((format!("/{}", self.path.join("/")), false, false, false));
+            self.harmony_layout.clear();
+        } else if self.harmony_context.is_some() && is_harmony_layout(&name) {
+            self.harmony_layout.push(name.clone());
         } else if let Some((_, has_name, has_root, has_unsupported_child)) =
             self.harmony_context.as_mut()
         {
@@ -168,6 +182,8 @@ impl Scan {
             );
             diagnostic.source_location = Some(format!("/{}", element_path.join("/")));
             self.diagnostics.push(diagnostic);
+        } else if self.harmony_context.is_some() && is_harmony_layout(&name) {
+            self.harmony_layout.push(name.clone());
         } else if let Some((_, _, _, has_unsupported_child)) = self.harmony_context.as_mut() {
             *has_unsupported_child = true;
         }
@@ -201,14 +217,33 @@ impl Scan {
         if name == "Harmony"
             && let Some((harmony_path, has_name, has_root, has_unsupported_child)) =
                 self.harmony_context.take()
-            && ((!has_name && !has_root) || has_unsupported_child)
         {
-            let mut diagnostic = Diagnostic::warning(
-                "mscx.unsupported-element.Harmony",
-                "MSCX structured Harmony is outside acorde's display-label subset",
+            if !self.harmony_layout.is_empty() {
+                let mut diagnostic =
+                    Diagnostic::info("mscx.harmony-position", self.harmony_layout.join(","));
+                diagnostic.source_location = Some(harmony_path.clone());
+                self.diagnostics.push(diagnostic);
+            }
+            if (!has_name && !has_root) || has_unsupported_child {
+                let mut diagnostic = Diagnostic::warning(
+                    "mscx.unsupported-element.Harmony",
+                    "MSCX structured Harmony is outside acorde's display-label subset",
+                );
+                diagnostic.source_location = Some(harmony_path);
+                self.diagnostics.push(diagnostic);
+            }
+        }
+        if name == "Text" && self.path.iter().any(|element| element == "VBox") {
+            let role = matches!(
+                self.frame_text_style.to_ascii_lowercase().as_str(),
+                "title" | "subtitle" | "composer" | "poet" | "lyricist"
             );
-            diagnostic.source_location = Some(harmony_path);
-            self.diagnostics.push(diagnostic);
+            if !role || self.frames_seen > 1 {
+                let mut diagnostic =
+                    Diagnostic::info("mscx.unplaced-frame-text", self.frame_text_style.clone());
+                diagnostic.source_location = Some(format!("/{}", self.path.join("/")));
+                self.diagnostics.push(diagnostic);
+            }
         }
         if name == "function" {
             if self.harmony_function_path.take().is_some()
@@ -253,6 +288,9 @@ impl Scan {
         let field = field.as_deref();
         let event_bytes: &str = event.as_ref();
         let value = event_bytes.trim().to_string();
+        if field == Some("style") && self.path.iter().rev().nth(1).is_some_and(|p| p == "Text") {
+            self.frame_text_style.clone_from(&value);
+        }
         self.check_numbers(field, &value);
         self.check_notation_values(event, field, value);
         self.check_spanner_locations(event, field);
@@ -644,4 +682,12 @@ impl Scan {
         }
         self.diagnostics
     }
+}
+
+/// `Harmony` children that only move or restyle the symbol.
+fn is_harmony_layout(name: &str) -> bool {
+    matches!(
+        name,
+        "offset" | "minDistance" | "autoplace" | "align" | "size" | "color"
+    )
 }
