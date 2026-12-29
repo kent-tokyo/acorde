@@ -45,6 +45,8 @@
   their beats (#768).
 - A dynamic that stands on a rest now takes effect in playback from the rest's onset, for every
   voice of the staff and for `shared_dynamics`, and MSCX/MSCZ export keeps it (#812).
+- Where two voices share a staff, ties curve to the stem side of their own voice, for every note
+  of a chord, instead of towards the other voice.
 - Measured print no longer fails with `InvalidGeneratedGeometry` when a gap between staves stops
   growing at its limit.
 - Engraving, screen and measured print:
