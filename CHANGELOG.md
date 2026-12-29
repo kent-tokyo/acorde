@@ -7,6 +7,7 @@
 - Engraving closer to MuseScore: runs of grace
   notes are beamed, rests move away from notes of another voice, unison heads of two voices are
   shared on screen too, and hairpin lines are heavier.
+- Dynamics no longer push the voices of a chord apart, and rolled-chord lines are heavier.
 - Playback sounds richer. `AcordePlayer` and `acorde audio-render` now add a room reverb,
   oversample the SoundFont's samples, limit peaks, swell held notes under hairpins on
   sustaining instruments, apply the SoundFont's velocity and key modulators, substitute
