@@ -5,6 +5,8 @@
 //! whole and quarter notes in a high-contrast printed 4/4 treble staff. The result is a reviewable
 //! [`OmrProposal`], never a silently accepted score.
 
+pub mod page;
+
 use acorde_core::{
     Clef, Duration, Measure, OmrCommandPlan, OmrMeasureProposal, OmrMeasureTarget, OmrPage,
     OmrProposal, OmrRegion, OmrRhythmicEvent, OmrUnresolvedItem, Pitch, Score, Staff, Step,
@@ -40,6 +42,8 @@ pub enum Error {
     InvalidConfiguration(&'static str),
     #[error("no five-line staff was detected")]
     NoStaff,
+    #[error("cannot decode JPEG: {0}")]
+    Jpeg(String),
 }
 
 /// Tunables for the deliberately narrow first-pass recognizer.

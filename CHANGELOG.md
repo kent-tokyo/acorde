@@ -14,6 +14,9 @@
 
 ### Added
 
+- `acorde_omr::page::analyze_page`: page layout analysis of PNG or JPEG scans. It removes skew,
+  copes with stains, shadows and pale lines, and returns the staves, systems and barlines of a
+  page. It does not yet read notes; `recognize_png` is unchanged.
 - New `SynthOptions`, `PresetSubstitution`, `render_offline_wav_with_options` and
   `ScheduledSynth::with_options` in `acorde-soundfont`; `NoteSwell` and `note_swells` in
   `acorde-core`. Existing functions produce the same audio as before.

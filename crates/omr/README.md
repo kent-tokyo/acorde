@@ -16,5 +16,8 @@ can form two voices; mixed or unclassified voice geometry is withheld for review
 detects staff and bar geometry from pixels, converts only complete measures into ordinary score
 commands, and reports every unsupported or uncertain result for host review.
 
+`page::analyze_page` additionally analyzes the layout of real scans (PNG or JPEG): skew,
+staves, systems and barlines. It does not read notes yet.
+
 Use a host or `acorde-cli` for file access and MSCZ output. See
 [`docs/omr-proposal-contract.md`](../../docs/omr-proposal-contract.md) for the trust boundary.

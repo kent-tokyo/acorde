@@ -7,6 +7,7 @@ quality or of compatibility with every scanned score.
 |---|---|---|---|
 | `acorde-omr` | workspace crate | repository dual license | optional local PNG analysis |
 | `png` | 0.18.1 from crates.io | package manifest: `MIT OR Apache-2.0` | in-memory PNG decoding/encoding in tests |
+| `zune-jpeg` / `zune-core` | 0.5.19 / 0.5.6 from crates.io | package manifests: `MIT OR Apache-2.0 OR Zlib` | in-memory JPEG decoding |
 | `bitflags` | 2.13.2, transitive from `png` | package manifest: `MIT/Apache-2.0` | PNG decoder dependency |
 | `fdeflate` | 0.3.7, transitive from `png` | package manifest: `MIT OR Apache-2.0` | PNG decoder dependency |
 | external OMR / AI provider | none | not applicable | not bundled or contacted |
