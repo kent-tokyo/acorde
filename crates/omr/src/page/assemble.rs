@@ -303,6 +303,29 @@ fn note_of(event: &Event, clef: &Clef) -> Note {
     note
 }
 
+/// When the lengths miss the bar by exactly one misread value, give that event
+/// the length its neighbour has.
+fn mend(events: &mut [Event], beats: f64) {
+    let total: f64 = events.iter().map(|e| e.duration.beats(e.dots)).sum();
+    if (total - beats).abs() < 1e-9 {
+        return;
+    }
+    let found = (0..events.len()).find_map(|i| {
+        let before = i.checked_sub(1).map(|j| &events[j]);
+        let after = events.get(i + 1);
+        [before, after].into_iter().flatten().find_map(|near| {
+            let own = &events[i];
+            let change = near.duration.beats(near.dots) - own.duration.beats(own.dots);
+            (near.rest == own.rest && (total + change - beats).abs() < 1e-9)
+                .then(|| (i, near.duration.clone(), near.dots))
+        })
+    });
+    if let Some((i, duration, dots)) = found {
+        events[i].duration = duration;
+        events[i].dots = dots;
+    }
+}
+
 /// Keep the events that fit the bar and fill what remains with rests.
 fn fit(events: &[Event], clef: &Clef, beats: f64) -> Vec<Note> {
     let mut used = 0.0;
@@ -460,7 +483,7 @@ fn staff_slots(system: &SystemInput<'_>, states: &[StaffState]) -> Vec<usize> {
                 .symbols
                 .iter()
                 .find(|s| (G_CLEF..=C_CLEF).contains(&s.class) && s.score > 0.7)
-                .map(|s| clef_of(s))
+                .map(clef_of)
         })
         .collect();
     let mut slot = 0;
@@ -596,7 +619,8 @@ pub(crate) fn score(pages: &[PageInput<'_>]) -> Score {
                                 });
                             }
                         }
-                        let found = events(staff, &inside, state);
+                        let mut found = events(staff, &inside, state);
+                        mend(&mut found, beats);
                         let notes = fit(&found, &state.clef, beats);
                         if !found.is_empty() {
                             measure.voices[0] = notes;
