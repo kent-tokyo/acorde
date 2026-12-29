@@ -1305,87 +1305,8 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
             .iter()
             .find_map(|staff| staff.measures.get(measure_index))
             .map_or((measure_index + 1) as u32, |measure| measure.number);
-        // Key changes are score-wide unless the staves changing key disagree (a part with a
-        // different signature): then every staff gets its own `<staffDef keysig>`.
-        let key_changes: Vec<&KeySignature> = staves
-            .iter()
-            .filter_map(|staff| staff.measures.get(measure_index)?.key_sig.as_ref())
-            .collect();
-        let per_staff_keys = key_changes.windows(2).any(|pair| pair[0] != pair[1]);
-        // Likewise meters: a part in another meter gets its own `<staffDef meter.count>`.
-        let time_changes: Vec<&TimeSignature> = staves
-            .iter()
-            .filter_map(|staff| staff.measures.get(measure_index)?.time_sig.as_ref())
-            .collect();
-        let per_staff_times = time_changes.windows(2).any(|pair| pair[0] != pair[1])
-            || (!time_changes.is_empty() && staff_times.windows(2).any(|pair| pair[0] != pair[1]));
-        if let Some(first) = staves
-            .iter()
-            .find_map(|staff| staff.measures.get(measure_index))
-            && (first.time_sig.is_some() || !key_changes.is_empty() || !time_changes.is_empty())
-        {
-            out.push_str("<scoreDef");
-            if let Some(time) = first.time_sig.as_ref().filter(|_| !per_staff_times) {
-                out.push_str(&format!(
-                    " meter.count=\"{}\" meter.unit=\"{}\"",
-                    time.numerator, time.denominator
-                ));
-                out.push_str(mei_meter_symbol(Some(first)));
-            }
-            if per_staff_keys || per_staff_times {
-                if !per_staff_keys && let Some(key) = key_changes.first() {
-                    out.push_str(&mei_key_attrs(key));
-                }
-                out.push_str("><staffGrp>");
-                for (staff_index, (key, time)) in staff_keys.iter().zip(&staff_times).enumerate() {
-                    out.push_str(&format!("<staffDef n=\"{}\"", staff_index + 1));
-                    if per_staff_keys {
-                        out.push_str(&mei_key_attrs(key));
-                    }
-                    if per_staff_times {
-                        out.push_str(&format!(
-                            " meter.count=\"{}\" meter.unit=\"{}\"",
-                            time.numerator, time.denominator
-                        ));
-                    }
-                    out.push_str("/>");
-                }
-                out.push_str("</staffGrp></scoreDef>");
-            } else {
-                if let Some(key) = key_changes.first() {
-                    out.push_str(&mei_key_attrs(key));
-                }
-                out.push_str("/>");
-            }
-        }
-        if let Some(&(start, _, ending)) = volta_spans
-            .iter()
-            .find(|(start, _, _)| *start == measure_index)
-        {
-            // Several passes: `@n="1-2"` (a token) and `@label="1., 2."`.
-            let passes = staves
-                .first()
-                .and_then(|staff| staff.measures.get(start))
-                .and_then(|measure| measure.volta.as_ref())
-                .map_or_else(|| vec![ending], acorde_core::VoltaBracket::passes);
-            let consecutive = passes.windows(2).all(|pair| pair[1] == pair[0] + 1);
-            let n = match passes.as_slice() {
-                [first, .., last] if consecutive => format!("{first}-{last}"),
-                _ => ending.to_string(),
-            };
-            let label = passes
-                .iter()
-                .map(|pass| format!("{pass}."))
-                .collect::<Vec<_>>()
-                .join(", ");
-            let discontinue = volta_spans
-                .iter()
-                .find(|(first, _, _)| *first == start)
-                .and_then(|(_, last, _)| staves.first()?.measures.get(*last))
-                .is_some_and(|measure| measure.volta_discontinue);
-            let lend = if discontinue { " lendsym=\"none\"" } else { "" };
-            out.push_str(&format!("<ending n=\"{n}\" label=\"{label}\"{lend}>"));
-        }
+        write_score_def_change(&mut out, staves, measure_index, &staff_keys, &staff_times);
+        open_ending(&mut out, staves, &volta_spans, measure_index);
         out.push_str(&format!("<measure n=\"{number}\""));
         if let Some(first) = staves
             .iter()
@@ -1402,119 +1323,8 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
             }
         }
         out.push('>');
-        let bpm = staves
-            .iter()
-            .find_map(|staff| staff.measures.get(measure_index).and_then(|m| m.tempo));
-        let tempo_text = staves.iter().find_map(|staff| {
-            staff
-                .measures
-                .get(measure_index)
-                .and_then(|m| m.tempo_text.as_deref())
-        });
-        let mark = staves.iter().find_map(|staff| {
-            staff
-                .measures
-                .get(measure_index)
-                .and_then(|m| m.metronome_mark.as_ref())
-                .filter(|mark| mark.position_beats.is_none())
-        });
-        // Later tempos inside the bar, each with the metronome equation it prints.
-        if let Some(measure) = staves
-            .first()
-            .and_then(|staff| staff.measures.get(measure_index))
-        {
-            for change in &measure.tempo_changes {
-                if change.position_beats <= 1e-9 {
-                    continue;
-                }
-                let later = measure
-                    .metronome_mark
-                    .iter()
-                    .chain(measure.texts.iter().filter_map(|t| t.metronome.as_ref()))
-                    .find(|mark| {
-                        mark.position_beats
-                            .is_some_and(|at| (at - change.position_beats).abs() < 1e-6)
-                    });
-                out.push_str(&format!(
-                    "<tempo staff=\"1\" tstamp=\"{}\"{}/>",
-                    mei_tstamp(Some(change.position_beats), running_time.denominator),
-                    mei_tempo_attrs(later, change.bpm)
-                ));
-            }
-        }
-        // A tempo mark on the first staff at the bar's start: its words and metronome value.
-        match (bpm, tempo_text) {
-            (Some(bpm), Some(text)) => out.push_str(&format!(
-                "<tempo staff=\"1\" tstamp=\"1\"{}>{}</tempo>",
-                mei_tempo_attrs(mark, f64::from(bpm)),
-                escape(text)
-            )),
-            (Some(bpm), None) => match mark {
-                Some(mark) => out.push_str(&format!(
-                    "<tempo{}/>",
-                    mei_tempo_attrs(Some(mark), f64::from(bpm))
-                )),
-                None => out.push_str(&format!("<tempo mm=\"{bpm}\"/>")),
-            },
-            (None, Some(text)) => out.push_str(&format!(
-                "<tempo staff=\"1\" tstamp=\"1\">{}</tempo>",
-                escape(text)
-            )),
-            (None, None) => {}
-        }
-        for text in staves
-            .iter()
-            .find_map(|staff| staff.measures.get(measure_index))
-            .into_iter()
-            .flat_map(|measure| measure.texts.iter())
-            .filter(|text| text.style == TextStyle::ChordSymbol)
-        {
-            out.push_str("<harm>");
-            out.push_str(&escape(&text.text));
-            out.push_str("</harm>");
-        }
-        if let Some(measure) = staves
-            .iter()
-            .find_map(|staff| staff.measures.get(measure_index))
-        {
-            if !measure.figured_bass.is_empty() {
-                out.push_str("<fb>");
-                for figure in &measure.figured_bass {
-                    if figure.extender {
-                        out.push_str("<f extender=\"true\">");
-                    } else {
-                        out.push_str("<f>");
-                    }
-                    if let Some(prefix) = &figure.prefix {
-                        out.push_str(&escape(prefix));
-                    }
-                    if let Some(alter) = &figure.alter {
-                        out.push_str(&escape(match alter.as_str() {
-                            "1" => "#",
-                            "-1" => "b",
-                            "0" => "♮",
-                            _ => alter.as_str(),
-                        }));
-                    }
-                    out.push_str(&escape(&figure.number));
-                    if let Some(suffix) = &figure.suffix {
-                        out.push_str(&escape(suffix));
-                    }
-                    out.push_str("</f>");
-                }
-                out.push_str("</fb>");
-            } else {
-                for text in measure
-                    .texts
-                    .iter()
-                    .filter(|text| text.style == TextStyle::FiguredBass)
-                {
-                    out.push_str("<fb><f>");
-                    out.push_str(&escape(&text.text));
-                    out.push_str("</f></fb>");
-                }
-            }
-        }
+        write_tempos(&mut out, staves, measure_index, &running_time);
+        write_harmony_and_figures(&mut out, staves, measure_index);
         for (staff_index, staff) in staves.iter().enumerate() {
             let Some(measure) = staff.measures.get(measure_index) else {
                 continue;
@@ -1678,5 +1488,230 @@ fn mei_tempo_attrs(mark: Option<&acorde_core::MetronomeMark>, qpm: f64) -> Strin
             )
         }
         None => format!(" mm=\"{}\" mm.unit=\"4\"", qpm.round()),
+    }
+}
+
+/// A `<scoreDef>` before a bar that changes key or meter.
+fn write_score_def_change(
+    out: &mut String,
+    staves: &[Staff],
+    measure_index: usize,
+    staff_keys: &[KeySignature],
+    staff_times: &[TimeSignature],
+) {
+    // Key changes are score-wide unless the staves changing key disagree (a part with a
+    // different signature): then every staff gets its own `<staffDef keysig>`.
+    let key_changes: Vec<&KeySignature> = staves
+        .iter()
+        .filter_map(|staff| staff.measures.get(measure_index)?.key_sig.as_ref())
+        .collect();
+    let per_staff_keys = key_changes.windows(2).any(|pair| pair[0] != pair[1]);
+    // Likewise meters: a part in another meter gets its own `<staffDef meter.count>`.
+    let time_changes: Vec<&TimeSignature> = staves
+        .iter()
+        .filter_map(|staff| staff.measures.get(measure_index)?.time_sig.as_ref())
+        .collect();
+    let per_staff_times = time_changes.windows(2).any(|pair| pair[0] != pair[1])
+        || (!time_changes.is_empty() && staff_times.windows(2).any(|pair| pair[0] != pair[1]));
+    if let Some(first) = staves
+        .iter()
+        .find_map(|staff| staff.measures.get(measure_index))
+        && (first.time_sig.is_some() || !key_changes.is_empty() || !time_changes.is_empty())
+    {
+        out.push_str("<scoreDef");
+        if let Some(time) = first.time_sig.as_ref().filter(|_| !per_staff_times) {
+            out.push_str(&format!(
+                " meter.count=\"{}\" meter.unit=\"{}\"",
+                time.numerator, time.denominator
+            ));
+            out.push_str(mei_meter_symbol(Some(first)));
+        }
+        if per_staff_keys || per_staff_times {
+            if !per_staff_keys && let Some(key) = key_changes.first() {
+                out.push_str(&mei_key_attrs(key));
+            }
+            out.push_str("><staffGrp>");
+            for (staff_index, (key, time)) in staff_keys.iter().zip(staff_times).enumerate() {
+                out.push_str(&format!("<staffDef n=\"{}\"", staff_index + 1));
+                if per_staff_keys {
+                    out.push_str(&mei_key_attrs(key));
+                }
+                if per_staff_times {
+                    out.push_str(&format!(
+                        " meter.count=\"{}\" meter.unit=\"{}\"",
+                        time.numerator, time.denominator
+                    ));
+                }
+                out.push_str("/>");
+            }
+            out.push_str("</staffGrp></scoreDef>");
+        } else {
+            if let Some(key) = key_changes.first() {
+                out.push_str(&mei_key_attrs(key));
+            }
+            out.push_str("/>");
+        }
+    }
+}
+
+/// The `<ending>` element of a volta starting at this bar.
+fn open_ending(
+    out: &mut String,
+    staves: &[Staff],
+    volta_spans: &[(usize, usize, u8)],
+    measure_index: usize,
+) {
+    if let Some(&(start, _, ending)) = volta_spans
+        .iter()
+        .find(|(start, _, _)| *start == measure_index)
+    {
+        // Several passes: `@n="1-2"` (a token) and `@label="1., 2."`.
+        let passes = staves
+            .first()
+            .and_then(|staff| staff.measures.get(start))
+            .and_then(|measure| measure.volta.as_ref())
+            .map_or_else(|| vec![ending], acorde_core::VoltaBracket::passes);
+        let consecutive = passes.windows(2).all(|pair| pair[1] == pair[0] + 1);
+        let n = match passes.as_slice() {
+            [first, .., last] if consecutive => format!("{first}-{last}"),
+            _ => ending.to_string(),
+        };
+        let label = passes
+            .iter()
+            .map(|pass| format!("{pass}."))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let discontinue = volta_spans
+            .iter()
+            .find(|(first, _, _)| *first == start)
+            .and_then(|(_, last, _)| staves.first()?.measures.get(*last))
+            .is_some_and(|measure| measure.volta_discontinue);
+        let lend = if discontinue { " lendsym=\"none\"" } else { "" };
+        out.push_str(&format!("<ending n=\"{n}\" label=\"{label}\"{lend}>"));
+    }
+}
+
+/// The bar's tempo marks and their metronome equations.
+fn write_tempos(
+    out: &mut String,
+    staves: &[Staff],
+    measure_index: usize,
+    running_time: &TimeSignature,
+) {
+    let bpm = staves
+        .iter()
+        .find_map(|staff| staff.measures.get(measure_index).and_then(|m| m.tempo));
+    let tempo_text = staves.iter().find_map(|staff| {
+        staff
+            .measures
+            .get(measure_index)
+            .and_then(|m| m.tempo_text.as_deref())
+    });
+    let mark = staves.iter().find_map(|staff| {
+        staff
+            .measures
+            .get(measure_index)
+            .and_then(|m| m.metronome_mark.as_ref())
+            .filter(|mark| mark.position_beats.is_none())
+    });
+    // Later tempos inside the bar, each with the metronome equation it prints.
+    if let Some(measure) = staves
+        .first()
+        .and_then(|staff| staff.measures.get(measure_index))
+    {
+        for change in &measure.tempo_changes {
+            if change.position_beats <= 1e-9 {
+                continue;
+            }
+            let later = measure
+                .metronome_mark
+                .iter()
+                .chain(measure.texts.iter().filter_map(|t| t.metronome.as_ref()))
+                .find(|mark| {
+                    mark.position_beats
+                        .is_some_and(|at| (at - change.position_beats).abs() < 1e-6)
+                });
+            out.push_str(&format!(
+                "<tempo staff=\"1\" tstamp=\"{}\"{}/>",
+                mei_tstamp(Some(change.position_beats), running_time.denominator),
+                mei_tempo_attrs(later, change.bpm)
+            ));
+        }
+    }
+    // A tempo mark on the first staff at the bar's start: its words and metronome value.
+    match (bpm, tempo_text) {
+        (Some(bpm), Some(text)) => out.push_str(&format!(
+            "<tempo staff=\"1\" tstamp=\"1\"{}>{}</tempo>",
+            mei_tempo_attrs(mark, f64::from(bpm)),
+            escape(text)
+        )),
+        (Some(bpm), None) => match mark {
+            Some(mark) => out.push_str(&format!(
+                "<tempo{}/>",
+                mei_tempo_attrs(Some(mark), f64::from(bpm))
+            )),
+            None => out.push_str(&format!("<tempo mm=\"{bpm}\"/>")),
+        },
+        (None, Some(text)) => out.push_str(&format!(
+            "<tempo staff=\"1\" tstamp=\"1\">{}</tempo>",
+            escape(text)
+        )),
+        (None, None) => {}
+    }
+}
+
+fn write_harmony_and_figures(out: &mut String, staves: &[Staff], measure_index: usize) {
+    for text in staves
+        .iter()
+        .find_map(|staff| staff.measures.get(measure_index))
+        .into_iter()
+        .flat_map(|measure| measure.texts.iter())
+        .filter(|text| text.style == TextStyle::ChordSymbol)
+    {
+        out.push_str("<harm>");
+        out.push_str(&escape(&text.text));
+        out.push_str("</harm>");
+    }
+    if let Some(measure) = staves
+        .iter()
+        .find_map(|staff| staff.measures.get(measure_index))
+    {
+        if !measure.figured_bass.is_empty() {
+            out.push_str("<fb>");
+            for figure in &measure.figured_bass {
+                if figure.extender {
+                    out.push_str("<f extender=\"true\">");
+                } else {
+                    out.push_str("<f>");
+                }
+                if let Some(prefix) = &figure.prefix {
+                    out.push_str(&escape(prefix));
+                }
+                if let Some(alter) = &figure.alter {
+                    out.push_str(&escape(match alter.as_str() {
+                        "1" => "#",
+                        "-1" => "b",
+                        "0" => "♮",
+                        _ => alter.as_str(),
+                    }));
+                }
+                out.push_str(&escape(&figure.number));
+                if let Some(suffix) = &figure.suffix {
+                    out.push_str(&escape(suffix));
+                }
+                out.push_str("</f>");
+            }
+            out.push_str("</fb>");
+        } else {
+            for text in measure
+                .texts
+                .iter()
+                .filter(|text| text.style == TextStyle::FiguredBass)
+            {
+                out.push_str("<fb><f>");
+                out.push_str(&escape(&text.text));
+                out.push_str("</f></fb>");
+            }
+        }
     }
 }
