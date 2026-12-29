@@ -145,7 +145,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let read = acorde_omr::page::read_pages(&slices);
         let seconds = started.elapsed().as_secs_f32() / images.len().max(1) as f32;
         let expected = notes(&truth);
-        let found = read.as_ref().map(notes).unwrap_or_default();
+        let found = read.as_ref().map(|d| notes(&d.score)).unwrap_or_default();
         let count = |s: &[Vec<Vec<NoteKey>>]| -> usize { s.iter().flatten().map(Vec::len).sum() };
         let (mut exact, mut pitch) = (0, 0);
         // Staves that are empty in the print may be hidden, so match staves in order.

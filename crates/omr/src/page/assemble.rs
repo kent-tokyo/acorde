@@ -2,6 +2,7 @@
 
 use super::detect::Symbol;
 use super::staff::Trace;
+use super::{Doubt, DoubtReason, Draft};
 use acorde_core::{
     Clef, Duration, KeySignature, Measure, Note, Part, Pitch, Score, Staff, Step, TimeSignature,
 };
@@ -305,10 +306,10 @@ fn note_of(event: &Event, clef: &Clef) -> Note {
 
 /// When the lengths miss the bar by exactly one misread value, give that event
 /// the length its neighbour has.
-fn mend(events: &mut [Event], beats: f64) {
+fn mend(events: &mut [Event], beats: f64) -> Option<DoubtReason> {
     let total: f64 = events.iter().map(|e| e.duration.beats(e.dots)).sum();
-    if (total - beats).abs() < 1e-9 {
-        return;
+    if events.is_empty() || (total - beats).abs() < 1e-9 || events[0].whole_measure {
+        return None;
     }
     let found = (0..events.len()).find_map(|i| {
         let before = i.checked_sub(1).map(|j| &events[j]);
@@ -323,7 +324,13 @@ fn mend(events: &mut [Event], beats: f64) {
     if let Some((i, duration, dots)) = found {
         events[i].duration = duration;
         events[i].dots = dots;
+        return Some(DoubtReason::Changed);
     }
+    Some(if total < beats {
+        DoubtReason::Short
+    } else {
+        DoubtReason::Long
+    })
 }
 
 /// Keep the events that fit the bar and fill what remains with rests.
@@ -501,7 +508,8 @@ fn staff_slots(system: &SystemInput<'_>, states: &[StaffState]) -> Vec<usize> {
 }
 
 /// Build one score from the pages in reading order.
-pub(crate) fn score(pages: &[PageInput<'_>]) -> Score {
+pub(crate) fn score(pages: &[PageInput<'_>]) -> Draft {
+    let mut doubts = Vec::new();
     let mut counts = std::collections::BTreeMap::new();
     for system in pages.iter().flat_map(|p| &p.systems) {
         *counts.entry(system.staves.len()).or_insert(0usize) += system.measures.len();
@@ -620,7 +628,13 @@ pub(crate) fn score(pages: &[PageInput<'_>]) -> Score {
                             }
                         }
                         let mut found = events(staff, &inside, state);
-                        mend(&mut found, beats);
+                        if let Some(reason) = mend(&mut found, beats) {
+                            doubts.push(Doubt {
+                                staff: staff_index,
+                                measure: number,
+                                reason,
+                            });
+                        }
                         let notes = fit(&found, &state.clef, beats);
                         if !found.is_empty() {
                             measure.voices[0] = notes;
@@ -656,5 +670,34 @@ pub(crate) fn score(pages: &[PageInput<'_>]) -> Score {
     if !parts.is_empty() {
         score.parts = parts;
     }
-    score
+    Draft { score, doubts }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn note(duration: Duration) -> Event {
+        Event {
+            x: 0.0,
+            positions: vec![(4, 0)],
+            duration,
+            dots: 0,
+            rest: false,
+            whole_measure: false,
+            stem_up: None,
+        }
+    }
+
+    #[test]
+    fn a_bar_is_mended_only_by_one_neighbouring_length() {
+        let mut events = vec![note(Duration::Quarter), note(Duration::Eighth)];
+        assert_eq!(mend(&mut events, 2.0), Some(DoubtReason::Changed));
+        assert_eq!(events[1].duration, Duration::Quarter);
+        let mut short = vec![note(Duration::Quarter)];
+        assert_eq!(mend(&mut short, 4.0), Some(DoubtReason::Short));
+        let mut long = vec![note(Duration::Whole), note(Duration::Whole)];
+        assert_eq!(mend(&mut long, 2.0), Some(DoubtReason::Long));
+        assert_eq!(mend(&mut [], 4.0), None);
+    }
 }

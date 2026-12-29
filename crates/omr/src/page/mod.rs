@@ -94,10 +94,39 @@ pub fn analyze_page(data: &[u8]) -> Result<PageLayout, Error> {
     Ok(analyze(data)?.layout)
 }
 
+/// A score read from page images, with the measures that need a look first.
+#[derive(Debug, Clone)]
+pub struct Draft {
+    pub score: Score,
+    pub doubts: Vec<Doubt>,
+}
+
+/// A measure whose reading did not agree with its meter.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Doubt {
+    /// Staff, counted from the top starting at 0.
+    pub staff: usize,
+    /// Measure number as written in the draft.
+    pub measure: u32,
+    pub reason: DoubtReason,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DoubtReason {
+    /// The lengths read were short of the bar; rests fill it.
+    Short,
+    /// The lengths read were longer than the bar; the end was cut.
+    Long,
+    /// One length was changed to fit the bar.
+    Changed,
+}
+
 /// Read the notes of a score from page images (PNG or JPEG) in reading order.
 ///
-/// The result is a draft: check it before relying on it.
-pub fn read_pages(pages: &[&[u8]]) -> Result<Score, Error> {
+/// The result is a draft: check it before relying on it. Measures that are not
+/// listed in `doubts` can still be wrong.
+pub fn read_pages(pages: &[&[u8]]) -> Result<Draft, Error> {
     let net = net::Net::load();
     let mut analyses = Vec::with_capacity(pages.len());
     for data in pages {

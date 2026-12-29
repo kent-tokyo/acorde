@@ -1677,3 +1677,20 @@ fn cli_report_gates_fail_with_the_count_they_found() {
     assert!(error.contains("semantic difference(s)"), "{error}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn omr_draft_writes_the_pages_it_was_given() {
+    let stem = format!("acorde-cli-omr-draft-{}", std::process::id());
+    let input = std::env::temp_dir().join(format!("{stem}.png"));
+    let output = std::env::temp_dir().join(format!("{stem}.mscz"));
+    let report = std::env::temp_dir().join(format!("{stem}.json"));
+    write_synthetic_omr_png(&input);
+    cmd_omr_draft(&input, std::slice::from_ref(&input), &output, Some(&report))
+        .expect("draft is written");
+    acorde_io::parse_mscz(&std::fs::read(&output).expect("MSCZ exists")).expect("draft reparses");
+    let report_json = std::fs::read_to_string(&report).expect("report exists");
+    assert!(report_json.contains("\"pages\": 2"));
+    std::fs::remove_file(input).expect("temporary PNG is removable");
+    std::fs::remove_file(output).expect("temporary MSCZ is removable");
+    std::fs::remove_file(report).expect("temporary report is removable");
+}

@@ -68,6 +68,61 @@ pub(super) fn write_omr_failure_report(
         .map_err(|error| format!("cannot write '{}': {error}", path.display()))
 }
 
+#[derive(serde::Serialize)]
+struct OmrDraftReport<'a> {
+    output_path: String,
+    pages: usize,
+    measures_to_check: &'a [acorde_omr::page::Doubt],
+}
+
+/// Write whatever the page reader got, and say which measures to check.
+pub(super) fn cmd_omr_draft(
+    input: &Path,
+    next_pages: &[std::path::PathBuf],
+    output: &Path,
+    report_path: Option<&Path>,
+) -> Result<(), String> {
+    let output_is_mscz = output
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("mscz"));
+    if !output_is_mscz {
+        return Err("OMR output must use the .mscz extension".to_string());
+    }
+    let mut images = Vec::new();
+    for path in std::iter::once(input).chain(next_pages.iter().map(|p| p.as_path())) {
+        let size = std::fs::metadata(path)
+            .map_err(|error| format!("cannot inspect '{}': {error}", path.display()))?
+            .len();
+        if size > acorde_omr::MAX_PNG_BYTES as u64 {
+            return Err(format!(
+                "image exceeds the {}-byte OMR input limit",
+                acorde_omr::MAX_PNG_BYTES
+            ));
+        }
+        images.push(
+            std::fs::read(path)
+                .map_err(|error| format!("cannot read '{}': {error}", path.display()))?,
+        );
+    }
+    let pages: Vec<&[u8]> = images.iter().map(Vec::as_slice).collect();
+    let draft = acorde_omr::page::read_pages(&pages)
+        .map_err(|error| format!("cannot read the score: {error}"))?;
+    let report = OmrDraftReport {
+        output_path: output.display().to_string(),
+        pages: pages.len(),
+        measures_to_check: &draft.doubts,
+    };
+    let report_json = serde_json::to_string_pretty(&report)
+        .map_err(|error| format!("cannot serialize OMR report: {error}"))?;
+    if let Some(path) = report_path {
+        std::fs::write(path, &report_json)
+            .map_err(|error| format!("cannot write '{}': {error}", path.display()))?;
+    }
+    println!("{report_json}");
+    write_score(&draft.score, output)
+}
+
 pub(super) fn cmd_omr(
     input: &Path,
     output: &Path,
