@@ -523,6 +523,13 @@ impl TextContext<'_> {
                 let floor = if measured_print_active() { 6.2 } else { 8.0 };
                 y.min(bottom_y - floor * space)
             };
+        } else if !placement_below
+            && styled.style != acorde_core::TextStyle::RehearsalMark
+            && self.emphasis(styled) > 1.0
+        {
+            // Tempo words are enlarged on screen as in print, so the
+            // source's default-y must not pull them into the staff either.
+            y = y.min(bottom_y - 9.0 * space);
         }
         if placement_below && self.text_scale > 1.0 {
             (text_x, y) = self.clear_heads_below(text_x, y, text_width);
