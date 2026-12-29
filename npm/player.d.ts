@@ -1,9 +1,12 @@
 export interface AcordePlayerConfig {
   /** Score JSON, for example from `parse_musicxml`. */
   scoreJson: string;
-  /** SF2 SoundFont bytes. */
+  /** SF2 or SF3 SoundFont bytes. */
   soundfont: ArrayBuffer | Uint8Array;
-  /** Partial PlaybackOptions (tempo override, metronome, realization profile, …). */
+  /**
+   * Partial PlaybackOptions (tempo override, metronome, realization profile, …), plus the
+   * synthesizer's `sound` ("rich", the default, or "dry") and `reverb` level (0 to 1).
+   */
   options?: Record<string, unknown>;
   /** Context to play into; one is created if omitted. */
   audioContext?: AudioContext;
@@ -19,7 +22,7 @@ export declare class AcordePlayer {
   onposition: ((seconds: number, notes: string[]) => void) | null;
   /** Called once when playback reaches the end. */
   onend: (() => void) | null;
-  /** Length in seconds, including a one-second release tail. */
+  /** Length in seconds, including the release and reverb tails. */
   readonly duration: number;
   readonly playing: boolean;
   /** Playback position in seconds. */

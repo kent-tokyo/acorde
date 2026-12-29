@@ -169,9 +169,8 @@ mod tests {
         left[0] = 1.0;
         right[0] = 1.0;
         reverb.process(&mut left, &mut right);
-        let energy = |range: std::ops::Range<usize>| -> f32 {
-            left[range].iter().map(|v| v * v).sum()
-        };
+        let energy =
+            |range: std::ops::Range<usize>| -> f32 { left[range].iter().map(|v| v * v).sum() };
         assert!(energy(2_000..14_000) > 0.0);
         assert!(energy(96_000..108_000) < energy(2_000..14_000) * 0.001);
         assert!(left.iter().all(|v| v.is_finite()));

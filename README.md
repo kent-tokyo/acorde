@@ -108,7 +108,7 @@ acorde validate input.musicxml --strict
 acorde mcp --root ./scores
 acorde compatibility-report source.musicxml candidate.musicxml --fail-on-differences
 acorde playback-report input.musicxml --bpm 120
-acorde audio-render input.musicxml licensed.sf2 output.wav --full-sf2
+acorde audio-render input.musicxml "MS Basic.sf3" output.wav
 acorde performance-midi input.gp output.mid
 acorde omr printed-score.png draft.mscz --report draft.omr.json
 acorde omr-evaluate printed-score.png reference.mscz --report evaluation.json

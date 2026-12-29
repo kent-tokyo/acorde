@@ -56,6 +56,20 @@ dynamics, and reports any samples already at the PCM rail. It operates after PCM
 quantization, so it cannot recover pre-existing clipping or add bit depth. The default
 rendering output is unchanged when the option is omitted.
 
+### Rich sound
+
+`render_offline_wav_with_options` and `ScheduledSynth::with_options` take `SynthOptions`.
+The default reads SF2 and SF3 (with `sf3-vorbis`), decodes only the samples the notes use,
+oversamples them by two, adds a room reverb and a peak limiter, plays a missing instrument
+with a relative (reported as a `PresetSubstitution`), uses more than 16 channels when needed,
+and applies `acorde_core::note_swells` hairpins to sustaining instruments when they are passed
+in `SynthOptions::swells`. `SynthOptions::dry()` is the bare synthesis described above, and the
+functions without options keep producing it byte for byte.
+
+`acorde audio-render score.musicxml "MS Basic.sf3" output.wav` uses the rich sound.
+`--reverb 0.1` sets the room, `--full-sf2` renders dry, and `--basic` uses the native sampler
+(also chosen below 16 kHz). MuseScore's `MS Basic.sf3` is MIT licensed and not bundled.
+
 It does not require an asset or audio device. Applications may provide their own licensed assets
 and renderer; the bounded native renderer is optional. The checksum is path-independent FNV-1a
 64-bit over the asset bytes.

@@ -653,8 +653,7 @@ fn prepare(
     if soundfont_bytes.len() > MAX_ASSET_BYTES {
         return Err(Error::TooLarge(soundfont_bytes.len()));
     }
-    if load(soundfont_bytes, "acorde-full-sf2-v1")?.format != SoundFontFormat::Sf2 && !options.sf3
-    {
+    if load(soundfont_bytes, "acorde-full-sf2-v1")?.format != SoundFontFormat::Sf2 && !options.sf3 {
         return Err(Error::UnsupportedOfflineFeature("SF3 sample decoding"));
     }
     for action in &manifest.semantic_events {
@@ -941,9 +940,9 @@ fn prepare(
         let program = presets.resolve(bank, program)?;
         let mut velocity = event.velocity;
         let mut channel = channel;
-        let swell = swells.get(&event_index).filter(|_| {
-            !lent && bank == 0 && !authored_expression && sustains(program)
-        });
+        let swell = swells
+            .get(&event_index)
+            .filter(|_| !lent && bank == 0 && !authored_expression && sustains(program));
         if let Some(swell) = swell {
             let key = (
                 event.part_index,
@@ -983,22 +982,20 @@ fn prepare(
                         (level / f64::from(peak) * 127.0).round().clamp(1.0, 127.0) as u8
                     };
                     let span = (end - start) as f64;
-                    let (from, to) = (
-                        f64::from(swell.from_velocity),
-                        f64::from(swell.to_velocity),
-                    );
+                    let (from, to) = (f64::from(swell.from_velocity), f64::from(swell.to_velocity));
                     let mut last = None;
                     for offset in (0..end - start).step_by(bend_step) {
                         let value = ratio(from + (to - from) * offset as f64 / span);
                         if last != Some(value) {
                             last = Some(value);
-                            actions.entry(start + offset).or_default().push(
-                                Action::Controller {
+                            actions
+                                .entry(start + offset)
+                                .or_default()
+                                .push(Action::Controller {
                                     channel,
                                     controller: 11,
                                     value,
-                                },
-                            );
+                                });
                         }
                     }
                     // The release keeps the final level; the next note restores it.
@@ -1053,7 +1050,13 @@ fn prepare(
             OfflineRenderSemanticEventKind::ProgramChange { channel, program } => {
                 let bank = if channel == 9 { 128 } else { 0 };
                 let program = presets.resolve(bank, program)?;
-                (channel, Action::ProgramChange { channel: 0, program })
+                (
+                    channel,
+                    Action::ProgramChange {
+                        channel: 0,
+                        program,
+                    },
+                )
             }
             _ => continue,
         };
@@ -1266,6 +1269,16 @@ mod tests {
         synth.set_looping(false);
         synth.seek(0);
         assert_eq!(peak(&mut synth).0, synth.frames());
+    }
+
+    /// `voices` parts each playing one note.
+    fn scale_of(voices: usize) -> Score {
+        let mut score = Score::new("Voices", 120, 4, 4, 0, 1);
+        score.parts[0].staves[0].measures[0].voices[0] =
+            vec![Note::new(Pitch::new(Step::C, 4), Duration::Quarter)];
+        let part = score.parts[0].clone();
+        score.parts = vec![part; voices];
+        score
     }
 
     #[test]
@@ -1810,5 +1823,82 @@ mod tests {
                 .sum()
         };
         assert!(energy(&controlled) > energy(&dry) * 9 / 10);
+    }
+
+    const SF3: &[u8] = include_bytes!("../../../tests/fixtures/FluidR3Mono_GM.sf3");
+
+    fn rich() -> SynthOptions {
+        SynthOptions::default()
+    }
+
+    #[test]
+    fn rich_sound_reads_sf3_adds_a_tail_and_stays_below_the_ceiling() {
+        let score = scale_of(1);
+        let schedule = manifest(&score);
+        assert!(render_offline_wav_full_sf2(&schedule, SF3).is_err());
+        let (wav, substitutions) =
+            render_offline_wav_with_options(&schedule, SF3, &rich()).expect("SF3 WAV");
+        assert!(substitutions.is_empty());
+        let tail = (rich().reverb_time_secs * schedule.sample_rate_hz as f32) as usize;
+        assert_eq!(
+            wav.len(),
+            44 + (schedule.duration_frames as usize + tail) * 2
+        );
+        let ceiling = (crate::effects::CEILING * 32767.0) as i16 + 1;
+        let samples = wav[44..]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|pair| i16::from_le_bytes(*pair).unsigned_abs());
+        let peak = samples.max().unwrap();
+        assert!(peak > 100 && peak <= ceiling as u16, "{peak}");
+    }
+
+    #[test]
+    fn rich_sound_substitutes_a_missing_instrument() {
+        let mut score = scale_of(1);
+        score.parts[0].midi_program = 40;
+        let schedule = manifest(&score);
+        assert!(render_offline_wav_full_sf2(&schedule, PIANO).is_err());
+        let (_, substitutions) =
+            render_offline_wav_with_options(&schedule, PIANO, &rich()).expect("substituted");
+        assert_eq!(substitutions.len(), 1);
+        assert_eq!(substitutions[0].requested, (0, 40));
+    }
+
+    #[test]
+    fn rich_sound_plays_more_than_sixteen_voices() {
+        let score = scale_of(20);
+        let schedule = manifest(&score);
+        assert!(render_offline_wav_full_sf2(&schedule, PIANO).is_err());
+        assert!(render_offline_wav_with_options(&schedule, PIANO, &rich()).is_ok());
+    }
+
+    #[test]
+    fn a_swell_raises_the_level_of_a_held_note() {
+        let mut score = Score::new("Swell", 60, 4, 4, 0, 1);
+        score.parts[0].midi_program = 48;
+        score.parts[0].staves[0].measures[0].voices[0] =
+            vec![Note::new(Pitch::new(Step::C, 4), Duration::Whole)];
+        let schedule = manifest(&score);
+        let mut options = SynthOptions::dry();
+        options.sf3 = true;
+        let level = |options: &SynthOptions| -> (f64, f64) {
+            let (wav, _) = render_offline_wav_with_options(&schedule, SF3, options).unwrap();
+            let rms = |from: usize| {
+                let sum: f64 = wav[44 + from * 2..44 + (from + 8_000) * 2]
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|pair| f64::from(i16::from_le_bytes(*pair)).powi(2))
+                    .sum();
+                (sum / 8_000.0).sqrt()
+            };
+            (rms(8_000), rms(48_000))
+        };
+        let (early, late) = level(&options);
+        options.swells = vec![NoteSwell::new(0, 40, 100)];
+        let (swell_early, swell_late) = level(&options);
+        assert!(swell_late / swell_early > 2.0 * late / early);
     }
 }

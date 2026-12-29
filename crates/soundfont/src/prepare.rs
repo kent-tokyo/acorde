@@ -184,6 +184,19 @@ fn global_offsets(bags: &[u8], generators: &[u8], from: usize, to: usize) -> Res
 /// Keys each `(bank, program)` has to sound.
 pub(crate) type Wanted = BTreeMap<(u16, u16), BTreeSet<u8>>;
 
+/// Reject index columns that run backwards: walking them would take quadratic time.
+fn ordered(table: &[u8], record: usize, field: usize) -> Result<(), Error> {
+    let mut previous = 0;
+    for at in (field..table.len()).step_by(record) {
+        let value = u16_at(table, at)?;
+        if value < previous {
+            return Err(Error::InvalidZone("preset table order"));
+        }
+        previous = value;
+    }
+    Ok(())
+}
+
 /// Instruments and samples the notes in `wanted` reach.
 fn used(chunks: &Chunks<'_>, wanted: &Wanted) -> Result<(BTreeSet<usize>, BTreeSet<usize>), Error> {
     let phdr = chunks.table(b"phdr", PHDR)?;
@@ -192,6 +205,10 @@ fn used(chunks: &Chunks<'_>, wanted: &Wanted) -> Result<(BTreeSet<usize>, BTreeS
     let inst = chunks.table(b"inst", INST)?;
     let ibag = chunks.table(b"ibag", BAG)?;
     let igen = chunks.table(b"igen", GEN)?;
+    ordered(phdr, PHDR, 24)?;
+    ordered(pbag, BAG, 0)?;
+    ordered(inst, INST, 20)?;
+    ordered(ibag, BAG, 0)?;
     let mut instruments = BTreeMap::<usize, BTreeSet<u8>>::new();
     for preset in 0..(phdr.len() / PHDR).saturating_sub(1) {
         let at = preset * PHDR;
@@ -275,8 +292,8 @@ fn decode(chunks: &Chunks<'_>, shdr: &[u8], at: usize) -> Result<Sample, Error> 
 #[cfg(feature = "sf3-vorbis")]
 fn decode_vorbis(stream: &[u8]) -> Result<Vec<i16>, Error> {
     let error = |_| Error::Decode("invalid SF3 Vorbis stream".to_string());
-    let mut reader = lewton::inside_ogg::OggStreamReader::new(std::io::Cursor::new(stream))
-        .map_err(error)?;
+    let mut reader =
+        lewton::inside_ogg::OggStreamReader::new(std::io::Cursor::new(stream)).map_err(error)?;
     if reader.ident_hdr.audio_channels != 1 {
         return Err(Error::InvalidSample);
     }
@@ -292,7 +309,9 @@ fn decode_vorbis(stream: &[u8]) -> Result<Vec<i16>, Error> {
 
 #[cfg(not(feature = "sf3-vorbis"))]
 fn decode_vorbis(_stream: &[u8]) -> Result<Vec<i16>, Error> {
-    Err(Error::UnsupportedCompression(crate::SampleCompression::Vorbis))
+    Err(Error::UnsupportedCompression(
+        crate::SampleCompression::Vorbis,
+    ))
 }
 
 /// Taps on each side of an interpolated point.
@@ -332,7 +351,9 @@ fn oversample(sample: &Sample) -> Sample {
         pcm.push(original);
         let mut between = 0.0_f32;
         for (i, tap) in taps.iter().enumerate() {
-            let before = centre.checked_sub(i).map_or(0.0, |index| read(index, centre));
+            let before = centre
+                .checked_sub(i)
+                .map_or(0.0, |index| read(index, centre));
             between += tap * (before + read(centre + 1 + i, centre));
         }
         pcm.push(between.round().clamp(-32768.0, 32767.0) as i16);
@@ -388,8 +409,7 @@ fn rewrite_offsets(
                     continue;
                 }
                 let value = i32::from(u16_at(&igen, at + 2)? as i16);
-                let value =
-                    (value * scale).clamp(i32::from(i16::MIN), i32::from(i16::MAX)) as i16;
+                let value = (value * scale).clamp(i32::from(i16::MIN), i32::from(i16::MAX)) as i16;
                 igen[at + 2..at + 4].copy_from_slice(&value.to_le_bytes());
             }
         }
@@ -399,11 +419,7 @@ fn rewrite_offsets(
 
 /// An SF2 holding the samples the `wanted` notes use, decoded and, with `high_quality`,
 /// oversampled. Everything else stays listed but plays silence.
-pub(crate) fn prepare(
-    data: &[u8],
-    wanted: &Wanted,
-    high_quality: bool,
-) -> Result<Vec<u8>, Error> {
+pub(crate) fn prepare(data: &[u8], wanted: &Wanted, high_quality: bool) -> Result<Vec<u8>, Error> {
     let chunks = parse(data)?;
     let (instruments, samples) = used(&chunks, wanted)?;
     let factor = if high_quality { 2 } else { 1 };
@@ -492,9 +508,7 @@ mod tests {
         // A loop of exactly one period: the point before its end must see the loop start.
         let period = 20;
         let pcm: Vec<i16> = (0..60)
-            .map(|i| {
-                (10_000.0 * (std::f64::consts::TAU * i as f64 / period as f64).sin()) as i16
-            })
+            .map(|i| (10_000.0 * (std::f64::consts::TAU * i as f64 / period as f64).sin()) as i16)
             .collect();
         let out = oversample(&Sample {
             pcm: pcm[..40].to_vec(),

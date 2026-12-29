@@ -12,6 +12,17 @@ pub struct NoteSwell {
     pub to_velocity: u8,
 }
 
+impl NoteSwell {
+    /// A swell from one level to another on the event at `event_index`.
+    pub fn new(event_index: usize, from_velocity: u8, to_velocity: u8) -> Self {
+        Self {
+            event_index,
+            from_velocity,
+            to_velocity,
+        }
+    }
+}
+
 /// A note under a hairpin: its source address and the part of the hairpin it covers.
 struct Covered {
     address: (usize, usize, usize, usize, usize),

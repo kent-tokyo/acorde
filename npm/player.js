@@ -20,8 +20,9 @@ export class AcordePlayer {
   /**
    * @param {object} config
    * @param {string} config.scoreJson Score JSON, for example from `parse_musicxml`.
-   * @param {ArrayBuffer|Uint8Array} config.soundfont SF2 SoundFont bytes.
-   * @param {object} [config.options] Partial PlaybackOptions (tempo override, metronome, …).
+   * @param {ArrayBuffer|Uint8Array} config.soundfont SF2 or SF3 SoundFont bytes.
+   * @param {object} [config.options] Partial PlaybackOptions (tempo override, metronome, …),
+   *   plus `sound` ("rich", the default, or "dry") and `reverb` (0 to 1).
    * @param {AudioContext} [config.audioContext] Context to play into; one is created if omitted.
    * @param {AudioNode} [config.destination] Output node; defaults to the context destination.
    */
@@ -64,7 +65,7 @@ export class AcordePlayer {
     this.countIn = false;
   }
 
-  /** Length in seconds, including a one-second release tail. */
+  /** Length in seconds, including the release and reverb tails. */
   get duration() {
     return this.synth.duration_secs();
   }

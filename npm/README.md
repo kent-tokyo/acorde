@@ -65,8 +65,7 @@ MusicXML (`parse_musicxml_preview_svg`, `parse_mxl_preview_svg`), MIDI
 ## Playing a score
 
 `acorde-wasm/player` plays a score in the browser with acorde's built-in SF2 synthesizer on
-Web Audio. Bring your own SF2 SoundFont (for example a General MIDI set whose licence allows
-your use). Dynamics, articulations, pedal and tempo changes are played; ornaments are played
+Web Audio. Bring your own SF2 or SF3 SoundFont (see [SoundFonts](#soundfonts)). Dynamics, articulations, pedal and tempo changes are played; ornaments are played
 out in the key; bends, slides, glissandi and vibrato move the pitch.
 
 ```js
@@ -97,6 +96,17 @@ player.metronomeVolume = 0.5;                // with options: { metronome: {} }
 ```
 
 Part volume scales note velocity, so it applies from the next note.
+
+The sound has a room reverb, oversampled samples, a peak limiter and, on sustaining
+instruments, level changes during held notes under a hairpin. Pass `options: { reverb: 0.1 }`
+for a drier room, or `options: { sound: "dry" }` for the bare synthesis of earlier releases.
+
+### SoundFonts
+
+No SoundFont is bundled. For a sound close to MuseScore's default playback, use its
+[MS Basic.sf3](https://github.com/musescore/MuseScore/tree/master/share/sound) (about 51 MB,
+MIT licence; keep the acknowledgements in `MS Basic_License.md` if you redistribute it).
+Only the samples a score uses are decoded.
 
 `create` also accepts `options` (partial `PlaybackOptions`, for example
 `{ bpm_override: 90, metronome: {} }`), an existing `audioContext`, and a `destination` node.
