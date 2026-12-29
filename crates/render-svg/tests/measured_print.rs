@@ -6465,6 +6465,33 @@ fn a_system_ending_before_a_clef_change_shows_a_courtesy_clef() {
 }
 
 #[test]
+fn a_system_ending_before_a_key_change_shows_a_courtesy_key() {
+    let note = r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>"#;
+    let bar = note.repeat(2);
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><key><fifths>2</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>{bar}</measure><measure number="2"><print new-system="yes"/><attributes><key><fifths>-1</fifths></key></attributes>{bar}</measure></part></score-partwise>"#
+    );
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let page = output.pages.concat();
+    assert_eq!(page.matches("acorde-courtesy-key").count(), 1);
+    // The signature follows the first system's last barline.
+    let doc = roxmltree::Document::parse(&output.pages[0]).unwrap();
+    let courtesy = doc
+        .descendants()
+        .find(|n| n.attribute("class") == Some("acorde-courtesy-key"))
+        .unwrap();
+    assert_eq!(
+        courtesy
+            .descendants()
+            .filter(|n| n.attribute("class") == Some("acorde-key-sig acorde-key-cancellation"))
+            .count(),
+        1,
+        "the two sharps are cancelled"
+    );
+}
+
+#[test]
 fn words_level_with_a_chord_symbol_keep_a_gap_from_it() {
     // Grieg, Valse melancolique, bar 16 (v61 print holdout): "cresc." below the
     // upper staff was set on the line of the analysis label "V/VII" and touched it,

@@ -32,6 +32,7 @@ pub(super) fn render_column(
         ref row_staff_visible,
         ref courtesy_clefs,
         courtesy_clef_width_u,
+        courtesy_key_width_u,
         ref measure_widths,
         row_idx,
         ..
@@ -60,7 +61,7 @@ pub(super) fn render_column(
     };
     // The bar's notes stop short of a clef before its barline.
     let notes_width = if col + 1 == row.measure_indices.len() {
-        mwidth - courtesy_clef_width_u * space
+        mwidth - (courtesy_clef_width_u + courtesy_key_width_u) * space
     } else if barline_clefs.iter().any(Option::is_some) {
         mwidth - courtesy_clef_reserve_u(score, measure_idx) * space
     } else {
@@ -565,15 +566,26 @@ fn render_column_barlines(
         ref row_staff_visible,
         ref staff_y,
         ref staff_line_ranges,
+        ref courtesy_keys,
+        courtesy_key_width_u,
+        row,
         ..
     } = *plan;
     let &Column {
+        col,
         measure_idx,
         width: mwidth,
         notes_width,
         ..
     } = column;
-    let bar_x = cursor.mx + mwidth;
+    // A courtesy key signature follows the system's last barline.
+    let ends_system = col + 1 == row.measure_indices.len();
+    let key_room = if ends_system {
+        courtesy_key_width_u * space
+    } else {
+        0.0
+    };
+    let bar_x = cursor.mx + mwidth - key_room;
     {
         for (si_idx, change) in barline_clefs.iter().enumerate() {
             let Some(change) = change else { continue };
@@ -589,6 +601,18 @@ fn render_column_barlines(
                 nx = f(-clef_x),
                 ny = f(-bottom_y)
             );
+        }
+    }
+    if ends_system {
+        for (si_idx, change) in courtesy_keys.iter().enumerate() {
+            let Some((old, new)) = *change else { continue };
+            let bottom_y = staff_y[si_idx] + staff_heights_u[si_idx] * space;
+            let clef = &cursor.row_clefs[si_idx];
+            let key_x = bar_x + 0.3 * space;
+            body.push_str(r#"<g class="acorde-courtesy-key">"#);
+            let width = write_key_cancellations(body, clef, old, new, key_x, bottom_y, space);
+            write_key_signature(body, clef, new, key_x + width, bottom_y, space)?;
+            body.push_str("</g>");
         }
     }
     write_grouped_barlines(

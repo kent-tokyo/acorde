@@ -717,6 +717,39 @@ pub(super) fn courtesy_clef_reserve_u(score: &Score, measure: usize) -> f32 {
         .fold(0.0, f32::max)
 }
 
+/// The key change at the start of the bar after `measure`, as (old, new) fifths: a
+/// system ending at `measure` repeats it after its last barline.
+pub(super) fn courtesy_key_after(
+    score: &Score,
+    part: usize,
+    staff: usize,
+    measure: usize,
+) -> Option<(i8, i8)> {
+    let staff_ref = &score.parts[part].staves[staff];
+    let change = staff_ref.measures.get(measure + 1)?.key_sig.as_ref()?;
+    if staff_facts::tablature_at(staff_ref, measure + 1).is_some() {
+        return None;
+    }
+    let old = effective_state(score, part, staff, measure)
+        .ok()?
+        .key_fifths;
+    (old != change.fifths).then_some((old, change.fifths))
+}
+
+/// Width (staff spaces) a courtesy key signature takes after the last barline of a
+/// system ending at `measure`, or zero when no staff changes key after it.
+pub(super) fn courtesy_key_reserve_u(score: &Score, measure: usize) -> f32 {
+    collect_staff_refs(score)
+        .into_iter()
+        .filter_map(|(part, staff)| courtesy_key_after(score, part, staff, measure))
+        .map(|(old, new)| {
+            cancellation_count(old, new) as f32 * key_signature_step_u(0)
+                + new.unsigned_abs().min(7) as f32 * key_signature_step_u(new.signum())
+                + 0.6
+        })
+        .fold(0.0, f32::max)
+}
+
 /// Measured spacing (u) of bar `measure` whose notes follow `room_u` of inline
 /// signatures or a system header, under which its first syllable may reach back.
 pub(crate) fn measured_measure_spacing_with_room_u(
@@ -752,8 +785,9 @@ pub(crate) fn measured_measure_spacing_with_room_u(
         spacing.minimum_mm += extra;
         spacing.preferred_mm += extra;
     }
-    // Room for a courtesy clef, should a system end here before a clef change.
-    let reserve = courtesy_clef_reserve_u(score, measure);
+    // Room for a courtesy clef or key signature, should a system end here before a
+    // clef or key change.
+    let reserve = courtesy_clef_reserve_u(score, measure) + courtesy_key_reserve_u(score, measure);
     spacing.minimum_mm += reserve;
     spacing.preferred_mm += reserve;
     // The opening tempo, and any other heading written above the first bar's top
@@ -904,14 +938,17 @@ pub(crate) fn measured_print_widths(
                 ) + cancellation,
             );
             let bar = &score.parts[p].staves[s].measures[measure];
-            let key_width = if bar.key_sig.is_some() && previous.key_fifths != state.key_fifths {
-                cancellation
-                    + state.key_fifths.unsigned_abs().min(7) as f32
-                        * key_signature_step_u(state.key_fifths.signum())
-                    + 0.4
-            } else {
-                0.0
-            };
+            // The bar before already reserves this room as a courtesy signature.
+            let reserved = measure > 0 && courtesy_key_reserve_u(score, measure - 1) > 0.0;
+            let key_width =
+                if !reserved && bar.key_sig.is_some() && previous.key_fifths != state.key_fifths {
+                    cancellation
+                        + state.key_fifths.unsigned_abs().min(7) as f32
+                            * key_signature_step_u(state.key_fifths.signum())
+                        + 0.4
+                } else {
+                    0.0
+                };
             let meter_width = if measure > 0 && draw_time {
                 time_signature_width_u(&state.time_sig, state.time_symbol) + 0.4
             } else {
