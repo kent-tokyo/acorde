@@ -1,8 +1,10 @@
 //! Turn detected symbols into a score draft.
 
+use super::NoteConfidence;
 use super::detect::Symbol;
 use super::staff::Trace;
 use super::{Doubt, DoubtReason, Draft};
+use acorde_core::NoteAddr;
 use acorde_core::{
     Clef, Duration, KeySignature, Measure, Note, Part, Pitch, Score, Staff, Step, TimeSignature,
 };
@@ -53,6 +55,8 @@ struct Event {
     rest: bool,
     whole_measure: bool,
     stem_up: Option<bool>,
+    /// The detector's score of the least certain head, or of the rest.
+    confidence: f32,
 }
 
 /// State carried from one system to the next on the same staff.
@@ -252,6 +256,7 @@ fn events(staff: &StaffInput<'_>, symbols: &[&Symbol], state: &StaffState) -> Ve
             rest: false,
             whole_measure: false,
             stem_up: tip.map(|t| t.up),
+            confidence: chord.iter().map(|h| h.score).fold(1.0, f32::min),
         });
     }
     for symbol in symbols {
@@ -275,6 +280,7 @@ fn events(staff: &StaffInput<'_>, symbols: &[&Symbol], state: &StaffState) -> Ve
             rest: true,
             whole_measure,
             stem_up: None,
+            confidence: symbol.score,
         });
     }
     found.sort_by(|a, b| a.x.total_cmp(&b.x));
@@ -334,9 +340,12 @@ fn mend(events: &mut [Event], beats: f64) -> Option<DoubtReason> {
 }
 
 /// Keep the events that fit the bar and fill what remains with rests.
-fn fit(events: &[Event], clef: &Clef, beats: f64) -> Vec<Note> {
+/// Also returns, for each note, the confidence of the symbols it was read from; rests that
+/// only fill the bar have none.
+fn fit(events: &[Event], clef: &Clef, beats: f64) -> (Vec<Note>, Vec<Option<f32>>) {
     let mut used = 0.0;
     let mut notes = Vec::new();
+    let mut confidences = Vec::new();
     for event in events {
         if event.whole_measure && events.len() == 1 {
             break;
@@ -355,14 +364,16 @@ fn fit(events: &[Event], clef: &Clef, beats: f64) -> Vec<Note> {
         }
         used += length;
         notes.push(note_of(&event, clef));
+        confidences.push(Some(event.confidence));
     }
     let mut left = beats - used;
     while left > 0.06 {
         let duration = Duration::whole_filling_beats(left);
         left -= duration.beats(0);
         notes.push(Note::rest(duration));
+        confidences.push(None);
     }
-    notes
+    (notes, confidences)
 }
 
 /// Sharps or flats that follow the clef and precede the first note.
@@ -508,8 +519,9 @@ fn staff_slots(system: &SystemInput<'_>, states: &[StaffState]) -> Vec<usize> {
 }
 
 /// Build one score from the pages in reading order.
-pub(crate) fn score(pages: &[PageInput<'_>]) -> Draft {
+pub(crate) fn score(pages: &[PageInput<'_>]) -> (Draft, Vec<NoteConfidence>) {
     let mut doubts = Vec::new();
+    let mut confidences = Vec::new();
     let mut counts = std::collections::BTreeMap::new();
     for system in pages.iter().flat_map(|p| &p.systems) {
         *counts.entry(system.staves.len()).or_insert(0usize) += system.measures.len();
@@ -635,8 +647,28 @@ pub(crate) fn score(pages: &[PageInput<'_>]) -> Draft {
                                 reason,
                             });
                         }
-                        let notes = fit(&found, &state.clef, beats);
+                        let (notes, scores) = fit(&found, &state.clef, beats);
                         if !found.is_empty() {
+                            confidences.extend(scores.into_iter().enumerate().filter_map(
+                                |(note, confidence)| {
+                                    // Two staves make one part; otherwise each is a part.
+                                    let (part, staff) = if staff_count == 2 {
+                                        (0, staff_index)
+                                    } else {
+                                        (staff_index, 0)
+                                    };
+                                    Some(NoteConfidence {
+                                        note: NoteAddr {
+                                            part,
+                                            staff,
+                                            measure: number as usize - 1,
+                                            voice: 0,
+                                            note,
+                                        },
+                                        confidence: confidence?,
+                                    })
+                                },
+                            ));
                             measure.voices[0] = notes;
                         }
                     }
@@ -670,7 +702,7 @@ pub(crate) fn score(pages: &[PageInput<'_>]) -> Draft {
     if !parts.is_empty() {
         score.parts = parts;
     }
-    Draft { score, doubts }
+    (Draft { score, doubts }, confidences)
 }
 
 #[cfg(test)]
@@ -686,6 +718,7 @@ mod tests {
             rest: false,
             whole_measure: false,
             stem_up: None,
+            confidence: 1.0,
         }
     }
 
@@ -699,5 +732,15 @@ mod tests {
         let mut long = vec![note(Duration::Whole), note(Duration::Whole)];
         assert_eq!(mend(&mut long, 2.0), Some(DoubtReason::Long));
         assert_eq!(mend(&mut [], 4.0), None);
+    }
+
+    #[test]
+    fn only_notes_read_from_symbols_carry_a_confidence() {
+        let mut low = note(Duration::Quarter);
+        low.confidence = 0.6;
+        let (notes, confidences) = fit(&[note(Duration::Quarter), low], &Clef::Treble, 4.0);
+        assert_eq!(notes.len(), confidences.len());
+        assert_eq!(confidences[..2], [Some(1.0), Some(0.6)]);
+        assert!(confidences[2..].iter().all(Option::is_none));
     }
 }
