@@ -62,6 +62,12 @@ impl MscxReader {
             "Bend" if self.note.in_note_elem => {
                 self.note.note_technique = Some(GuitarTechnique::Bend);
             }
+            "offset" if self.note.in_fingering => {
+                self.note.fingering_offset = point_attr(e);
+            }
+            "offset" if self.marks.in_dynamic_elem => {
+                self.marks.dynamic_offset = point_attr(e);
+            }
             "offset" if self.chord.in_rest_elem && !self.chord.in_chord => {
                 self.chord.rest_offset_y = attr_str(e, "y").and_then(|value| value.parse().ok());
             }

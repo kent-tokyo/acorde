@@ -47,6 +47,9 @@ impl MscxReader {
         self.chord
             .chord_fingerings
             .extend(self.note.note_fingerings.iter().copied());
+        self.chord
+            .chord_fingering_offsets
+            .extend(self.note.note_fingering_offsets.iter().copied());
         if let Some(string) = self.note.note_string_number.take() {
             self.chord.chord_string_number = Some(string);
         }
@@ -109,6 +112,14 @@ impl MscxReader {
                 note.string_number = self.chord.chord_string_number;
             }
             note.fingerings = self.chord.chord_fingerings.clone();
+            if self
+                .chord
+                .chord_fingering_offsets
+                .iter()
+                .any(Option::is_some)
+            {
+                note.fingering_offsets = self.chord.chord_fingering_offsets.clone();
+            }
             note.fingering = note.fingerings.first().copied();
             if self.chord.chord_pitches.len() > 1
                 && self
@@ -153,6 +164,7 @@ impl MscxReader {
                 .extend(self.chord.chord_articulations.iter().cloned());
             if let Some(dyn_val) = self.marks.pending_dynamic.take() {
                 note.dynamic = Some(dyn_val);
+                note.dynamic_offset = self.marks.pending_dynamic_offset.take();
             }
             crate::assign_note_verses(&mut note, std::mem::take(&mut self.marks.chord_lyrics));
             let v = self.chord.chord_voice.min(3);
@@ -229,6 +241,7 @@ impl MscxReader {
         rest.hidden = self.chord.rest_hidden;
         // A dynamic stands at its own position, also when a rest stands there.
         rest.dynamic = self.marks.pending_dynamic.take();
+        rest.dynamic_offset = self.marks.pending_dynamic_offset.take();
         rest.chord_symbol = self.marks.pending_chord_symbol.take();
         rest.slur_start = std::mem::take(&mut self.spanner.chord_slur_start);
         rest.slur_end = std::mem::take(&mut self.spanner.chord_slur_end);

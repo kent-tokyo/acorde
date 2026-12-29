@@ -814,6 +814,9 @@ impl MscxReader {
                         self.note.note_string_number = Some(fingering);
                     } else {
                         self.note.note_fingerings.push(fingering);
+                        self.note
+                            .note_fingering_offsets
+                            .push(self.note.fingering_offset.take());
                     }
                 }
                 self.note.in_fingering = false;
@@ -993,6 +996,7 @@ impl MscxReader {
             }
             "Dynamic" if self.marks.in_dynamic_elem => {
                 self.marks.in_dynamic_elem = false;
+                self.marks.pending_dynamic_offset = self.marks.dynamic_offset.take();
             }
 
             // Feature K: Lyrics

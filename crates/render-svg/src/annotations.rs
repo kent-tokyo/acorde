@@ -72,6 +72,8 @@ const STRING_RING_CENTRE_EM: f32 = 0.36;
 pub(crate) struct FingerLabel {
     pub(crate) number: u8,
     pub(crate) circled: bool,
+    /// Index into the note's `fingerings`; none for a string number.
+    pub(crate) source: Option<usize>,
 }
 
 /// The figures a note carries, from its lowest pitch to its highest.
@@ -79,12 +81,16 @@ pub(crate) fn finger_labels(note: &acorde_core::Note) -> Vec<FingerLabel> {
     let plain = |number: u8| FingerLabel {
         number,
         circled: false,
+        source: None,
     };
     let mut labels: Vec<_> = if note.fingerings.is_empty() {
         note.fingering.into_iter().map(plain).collect()
     } else {
         note.fingerings.iter().copied().map(plain).collect()
     };
+    for (index, label) in labels.iter_mut().enumerate() {
+        label.source = Some(index);
+    }
     // On a tablature staff the string is already shown by the line of the fret.
     if let Some(number) = note.string_number
         && note.tab_position.is_none()
@@ -102,6 +108,7 @@ pub(crate) fn finger_labels(note: &acorde_core::Note) -> Vec<FingerLabel> {
             FingerLabel {
                 number,
                 circled: true,
+                source: None,
             },
         );
     }

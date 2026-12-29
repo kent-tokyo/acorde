@@ -314,6 +314,7 @@ impl MscxReader {
                 self.chord.chord_ghosts.clear();
                 self.chord.chord_pitch_fingerings.clear();
                 self.chord.chord_fingerings.clear();
+                self.chord.chord_fingering_offsets.clear();
                 self.chord.chord_string_number = None;
                 self.chord.chord_tie_ends.clear();
                 self.chord.chord_partial_incoming.clear();
@@ -405,6 +406,7 @@ impl MscxReader {
                 self.note.note_tab_string = None;
                 self.note.note_tab_fret = None;
                 self.note.note_fingerings.clear();
+                self.note.note_fingering_offsets.clear();
                 self.note.note_string_number = None;
                 self.note.note_technique = None;
             }
@@ -437,6 +439,7 @@ impl MscxReader {
                 self.note.in_fingering = true;
                 self.note.fingering_text.clear();
                 self.note.fingering_is_string = false;
+                self.note.fingering_offset = None;
             }
             "Accidental" if self.note.in_note_elem => {
                 self.note.in_accidental = true;
@@ -596,6 +599,7 @@ impl MscxReader {
             // Feature K: Dynamic at Measure level
             "Dynamic" if self.measure.in_measure && !self.chord.in_chord => {
                 self.marks.in_dynamic_elem = true;
+                self.marks.dynamic_offset = None;
             }
             // Feature K: Lyrics inside Chord
             "Lyrics" if self.chord.in_chord => {
