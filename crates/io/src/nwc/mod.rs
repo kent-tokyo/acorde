@@ -70,8 +70,11 @@ fn field<'a>(fields: &Fields<'a>, key: &str) -> Option<&'a str> {
 }
 
 fn unquote(value: &str) -> String {
+    // Only the quotes around the field go: a text may itself end in an escaped quote.
+    let value = value.strip_prefix('"').unwrap_or(value);
     value
-        .trim_matches('"')
+        .strip_suffix('"')
+        .unwrap_or(value)
         .replace("\\r", "")
         .replace("\\n", "\n")
         .replace("\\\"", "\"")
