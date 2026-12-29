@@ -8,6 +8,12 @@ export interface AcordePlayerConfig {
    * synthesizer's `sound` ("rich", the default, or "dry") and `reverb` level (0 to 1).
    */
   options?: Record<string, unknown>;
+  /**
+   * Where the recorded accordion reeds come from: a URL or the bytes of `reeds.bin`. The
+   * packaged file is fetched when omitted, only for scores with an accordion, bandoneon or
+   * concertina; `false` synthesizes those instead.
+   */
+  reeds?: string | URL | ArrayBuffer | Uint8Array | false;
   /** Context to play into; one is created if omitted. */
   audioContext?: AudioContext;
   /** Output node; defaults to the context destination. */

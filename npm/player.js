@@ -10,11 +10,41 @@
 // Audio is rendered on the main thread in short blocks and queued a little ahead of the
 // audio clock, so no worklet or cross-origin isolation is needed.
 
-import { ScoreSynth } from "./web/acorde_wasm.js";
+import * as wasm from "./web/acorde_wasm.js";
 
 const BLOCK_FRAMES = 4096;
 const LOOKAHEAD_SECS = 0.3;
 const TICK_MS = 25;
+
+/** The load of the default reeds, shared by every player. */
+let defaultReeds = null;
+
+// The recorded accordion reeds are a separate file so that apps which only show scores do not
+// download them. They are fetched the first time a score with a free-reed part is played.
+async function loadReeds(reeds, scoreJson) {
+  if (reeds === false || typeof wasm.load_reed_recordings !== "function") return;
+  if (!wasm.score_uses_free_reeds(scoreJson)) return;
+  const load = async (source) => {
+    const bytes =
+      source instanceof ArrayBuffer || ArrayBuffer.isView(source)
+        ? source
+        : await (await fetchOk(source)).arrayBuffer();
+    wasm.load_reed_recordings(new Uint8Array(bytes.buffer ?? bytes, bytes.byteOffset ?? 0, bytes.byteLength));
+  };
+  try {
+    if (reeds !== undefined) await load(reeds);
+    else await (defaultReeds ??= load(new URL("./reeds.bin", import.meta.url)));
+  } catch (error) {
+    defaultReeds = null;
+    console.warn("acorde: could not load the reed recordings; free reeds are synthesized.", error);
+  }
+}
+
+async function fetchOk(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}: ${url}`);
+  return response;
+}
 
 export class AcordePlayer {
   /**
@@ -23,13 +53,16 @@ export class AcordePlayer {
    * @param {ArrayBuffer|Uint8Array} config.soundfont SF2 or SF3 SoundFont bytes.
    * @param {object} [config.options] Partial PlaybackOptions (tempo override, metronome, …),
    *   plus `sound` ("rich", the default, or "dry") and `reverb` (0 to 1).
+   * @param {string|URL|ArrayBuffer|Uint8Array|false} [config.reeds] Where the recorded
+   *   accordion reeds come from; the packaged `reeds.bin` if omitted, `false` to synthesize.
    * @param {AudioContext} [config.audioContext] Context to play into; one is created if omitted.
    * @param {AudioNode} [config.destination] Output node; defaults to the context destination.
    */
-  static async create({ scoreJson, soundfont, options = {}, audioContext, destination } = {}) {
+  static async create({ scoreJson, soundfont, options = {}, reeds, audioContext, destination } = {}) {
     const context = audioContext ?? new AudioContext();
+    if (options.sound !== "dry") await loadReeds(reeds, scoreJson);
     const bytes = soundfont instanceof Uint8Array ? soundfont : new Uint8Array(soundfont);
-    const synth = new ScoreSynth(scoreJson, JSON.stringify(options), bytes, context.sampleRate);
+    const synth = new wasm.ScoreSynth(scoreJson, JSON.stringify(options), bytes, context.sampleRate);
     return new AcordePlayer(context, synth, destination ?? context.destination);
   }
 

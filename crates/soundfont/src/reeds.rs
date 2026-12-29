@@ -1,7 +1,8 @@
 //! Free-reed samples for accordion, bandoneon and concertina.
 //!
-//! With the `recorded-reeds` feature they are recordings of single accordion reeds (see
-//! [`recorded`]); without it they are synthesized as described below.
+//! With the `recorded-reeds` feature, or `loadable-reeds` once the recordings are loaded, they
+//! are recordings of single accordion reeds (see [`recorded`]); otherwise they are synthesized
+//! as described below.
 //!
 //! General MIDI banks either lack these instruments or reuse one detuned accordion for them.
 //! Each key gets one period-exact loop built from its harmonics, so it sustains without a
@@ -15,8 +16,8 @@ use acorde_core::FreeReedKind;
 
 use crate::Error;
 
-#[cfg(feature = "recorded-reeds")]
-mod recorded;
+#[cfg(any(feature = "recorded-reeds", feature = "loadable-reeds"))]
+pub(crate) mod recorded;
 
 /// The reeds of one instrument register, as a generated preset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -102,7 +103,6 @@ fn beat_hz(key: u8) -> f64 {
 }
 
 /// One generated loop and the rate that puts it on pitch.
-#[cfg_attr(feature = "recorded-reeds", allow(dead_code))]
 struct Loop {
     pcm: Vec<i16>,
     rate: u32,
@@ -111,9 +111,12 @@ struct Loop {
 /// What a sample of the rebuilt SoundFont is made from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Source {
-    #[cfg(not(feature = "recorded-reeds"))]
+    #[cfg_attr(
+        all(feature = "recorded-reeds", not(feature = "loadable-reeds")),
+        allow(dead_code)
+    )]
     Synthesized { patch: Patch, key: u8 },
-    #[cfg(feature = "recorded-reeds")]
+    #[cfg(any(feature = "recorded-reeds", feature = "loadable-reeds"))]
     Recorded {
         recording: usize,
         instrument: FreeReedKind,
@@ -138,27 +141,23 @@ pub(crate) struct Reed {
 
 /// The zones that sound `key` of `patch`.
 pub(crate) fn zones(patch: Patch, key: u8) -> Vec<ReedZone> {
-    #[cfg(feature = "recorded-reeds")]
-    {
-        recorded::zones(patch, key)
+    #[cfg(any(feature = "recorded-reeds", feature = "loadable-reeds"))]
+    if recorded::available() {
+        return recorded::zones(patch, key);
     }
-    #[cfg(not(feature = "recorded-reeds"))]
-    {
-        synthesized_zones(key)
-            .into_iter()
-            .map(|(velocities, generators)| ReedZone {
-                velocities,
-                source: Source::Synthesized { patch, key },
-                generators,
-            })
-            .collect()
-    }
+    synthesized_zones(key)
+        .into_iter()
+        .map(|(velocities, generators)| ReedZone {
+            velocities,
+            source: Source::Synthesized { patch, key },
+            generators,
+        })
+        .collect()
 }
 
 /// Make the sample of `source`; with `high_quality` it is meant to be oversampled.
 pub(crate) fn sample(source: Source, high_quality: bool) -> Result<Reed, Error> {
     match source {
-        #[cfg(not(feature = "recorded-reeds"))]
         Source::Synthesized { patch, key } => {
             let reed = synthesize(patch, key, high_quality);
             Ok(Reed {
@@ -169,7 +168,7 @@ pub(crate) fn sample(source: Source, high_quality: bool) -> Result<Reed, Error> 
                 root: key,
             })
         }
-        #[cfg(feature = "recorded-reeds")]
+        #[cfg(any(feature = "recorded-reeds", feature = "loadable-reeds"))]
         Source::Recorded {
             recording,
             instrument,
@@ -178,7 +177,6 @@ pub(crate) fn sample(source: Source, high_quality: bool) -> Result<Reed, Error> 
 }
 
 /// Build the loop of `key` for `patch`.
-#[cfg_attr(feature = "recorded-reeds", allow(dead_code))]
 fn synthesize(patch: Patch, key: u8, high_quality: bool) -> Loop {
     let frames = if high_quality { LOOP * 2 } else { LOOP };
     let base = if high_quality { RATE * 2.0 } else { RATE };
@@ -307,7 +305,6 @@ fn inverse_fft(real: &mut [f64], imaginary: &mut [f64]) {
 }
 
 /// Envelope and brightness of one key, as SF2 generators for three velocity ranges.
-#[cfg_attr(feature = "recorded-reeds", allow(dead_code))]
 fn synthesized_zones(key: u8) -> [((u8, u8), BTreeMap<u16, u16>); 3] {
     let timecents = |seconds: f64| (1200.0 * seconds.log2()).round() as i16 as u16;
     let cents = |hz: f64| {

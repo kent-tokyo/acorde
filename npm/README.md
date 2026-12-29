@@ -105,6 +105,11 @@ acorde; keep this credit when you distribute them) rather than the SoundFont's s
 for the bandoneon and a single reed for the concertina. Pass `options: { reverb: 0.1 }`
 for a drier room, or `options: { sound: "dry" }` for the bare synthesis of earlier releases.
 
+The recordings are `reeds.bin` (1.1 MB), a separate file in the package so that apps which only
+show scores do not download it. `AcordePlayer` fetches it next to `player.js` when the score has
+such a part; pass `reeds` (a URL or the bytes) to serve it from elsewhere. If you use
+`ScoreSynth` yourself, call `load_reed_recordings(bytes)` first, or those parts are synthesized.
+
 ### SoundFonts
 
 No SoundFont is bundled. For a sound close to MuseScore's default playback, use its

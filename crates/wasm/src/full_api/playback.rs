@@ -158,6 +158,28 @@ pub fn compare_playback_timing(
         .map_err(|e| js_err(format!("playback comparison serialization failed: {e}")))
 }
 
+/// Give the synthesizer the recorded accordion reeds (the npm package's `reeds.bin`, CC BY 4.0).
+/// They are not part of the WebAssembly binary; without them accordion, bandoneon and
+/// concertina parts are synthesized. `AcordePlayer` loads them by itself. Call it before
+/// creating a `ScoreSynth`; loading twice is harmless.
+#[cfg(feature = "soundfont")]
+#[wasm_bindgen]
+pub fn load_reed_recordings(bytes: Vec<u8>) -> Result<(), JsValue> {
+    acorde_soundfont::load_reed_recordings(bytes)
+        .map_err(|_| js_err("not acorde's reeds.bin for this version"))
+}
+
+/// Whether playing the score would use the reed recordings: it has an accordion, bandoneon or
+/// concertina part.
+#[cfg(feature = "soundfont")]
+#[wasm_bindgen]
+pub fn score_uses_free_reeds(score_json: &str) -> Result<bool, JsValue> {
+    let score = score_from_json(score_json)?;
+    let events =
+        acorde_core::to_playback_events_bounded(&score, &Default::default()).map_err(js_err)?;
+    Ok(!acorde_core::free_reed_voices(&score, &events).is_empty())
+}
+
 /// A built-in SF2 synthesizer that plays a score in the browser.
 ///
 /// It renders the same schedule as `acorde audio-render --full-sf2`: dynamics, articulations,

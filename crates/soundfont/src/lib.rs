@@ -32,6 +32,8 @@ mod effects;
 mod prepare;
 #[cfg(feature = "full-sf2")]
 mod reeds;
+#[cfg(any(feature = "recorded-reeds", feature = "loadable-reeds"))]
+pub use reeds::recorded::load_reed_recordings;
 mod sf2;
 use sf2::*;
 mod decode;

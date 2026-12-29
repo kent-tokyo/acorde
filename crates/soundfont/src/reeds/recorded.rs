@@ -11,7 +11,44 @@ use acorde_core::FreeReedKind;
 use super::{Patch, Reed, ReedZone, Source, beat_hz};
 use crate::Error;
 
-const ASSET: &[u8] = include_bytes!("../../assets/reeds.bin");
+/// SHA-256 of `assets/reeds.bin`; loaded bytes must be exactly this file.
+#[cfg_attr(feature = "recorded-reeds", allow(dead_code))]
+const ASSET_SHA256: &str = "dd2a8420882ef7a6bbf26e7e05a77ec7c21ece40b959d3554c5f8051928e1c50";
+
+#[cfg(feature = "recorded-reeds")]
+fn asset() -> &'static [u8] {
+    include_bytes!("../../assets/reeds.bin")
+}
+
+#[cfg(not(feature = "recorded-reeds"))]
+static LOADED: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+
+#[cfg(not(feature = "recorded-reeds"))]
+fn asset() -> &'static [u8] {
+    LOADED.get().map_or(&[], Vec::as_slice)
+}
+
+/// Whether there are recordings to play.
+pub(crate) fn available() -> bool {
+    !asset().is_empty()
+}
+
+/// Play free reeds with the recordings in `bytes`, this crate's `assets/reeds.bin`. Nothing
+/// else is accepted. With the `recorded-reeds` feature they are built in and this only checks
+/// the bytes.
+pub fn load_reed_recordings(bytes: Vec<u8>) -> Result<(), Error> {
+    use sha2::{Digest, Sha256};
+    let digest: String = Sha256::digest(&bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    if digest != ASSET_SHA256 {
+        return Err(Error::InvalidSample);
+    }
+    #[cfg(not(feature = "recorded-reeds"))]
+    let _ = LOADED.set(bytes);
+    Ok(())
+}
 const HEADER: usize = 12;
 const ENTRY: usize = 24;
 /// Velocity from which the loudly played takes sound.
@@ -30,7 +67,8 @@ struct Recording {
 }
 
 fn word(at: usize) -> u32 {
-    u32::from_le_bytes([ASSET[at], ASSET[at + 1], ASSET[at + 2], ASSET[at + 3]])
+    let data = asset();
+    u32::from_le_bytes([data[at], data[at + 1], data[at + 2], data[at + 3]])
 }
 
 fn sample_rate() -> u32 {
@@ -38,7 +76,7 @@ fn sample_rate() -> u32 {
 }
 
 fn count() -> usize {
-    usize::from(u16::from_le_bytes([ASSET[6], ASSET[7]]))
+    usize::from(u16::from_le_bytes([asset()[6], asset()[7]]))
 }
 
 fn recording(number: usize) -> Recording {
@@ -49,8 +87,8 @@ fn recording(number: usize) -> Recording {
             .map(|n| word(HEADER + n * ENTRY + 12) as usize)
             .sum::<usize>();
     Recording {
-        key: ASSET[at],
-        loud: ASSET[at + 1] == 1,
+        key: asset()[at],
+        loud: asset()[at + 1] == 1,
         loop_start: word(at + 4) as usize,
         loop_end: word(at + 8) as usize,
         data: (start, start + word(at + 12) as usize),
@@ -258,7 +296,7 @@ pub(super) fn sample(
     _high_quality: bool,
 ) -> Result<Reed, Error> {
     let take = recording(number);
-    let decoded = crate::prepare::decode_vorbis(&ASSET[take.data.0..take.data.1])?;
+    let decoded = crate::prepare::decode_vorbis(&asset()[take.data.0..take.data.1])?;
     let rate = sample_rate();
     let mut samples: Vec<f64> = decoded.iter().map(|&x| f64::from(x)).collect();
     let level = |x: &[f64]| (x.iter().map(|v| v * v).sum::<f64>() / x.len().max(1) as f64).sqrt();
@@ -292,8 +330,19 @@ mod tests {
         FreeReedKind::Concertina,
     ];
 
+    fn load() {
+        load_reed_recordings(include_bytes!("../../assets/reeds.bin").to_vec()).unwrap();
+    }
+
+    #[test]
+    fn only_the_shipped_recordings_load() {
+        load();
+        assert!(load_reed_recordings(vec![0; 64]).is_err());
+    }
+
     #[test]
     fn every_recording_decodes_with_a_loop_and_leaves_headroom() {
+        load();
         for number in 0..count() {
             for kind in KINDS {
                 let reed = sample(number, kind, false).unwrap();
@@ -306,6 +355,7 @@ mod tests {
 
     #[test]
     fn each_key_plays_takes_recorded_nearby_and_stays_in_tune() {
+        load();
         for loud in [false, true] {
             for key in 28..=108 {
                 let take = recording(nearest(key, loud));
@@ -321,6 +371,7 @@ mod tests {
 
     #[test]
     fn registers_choose_the_reeds() {
+        load();
         let patch = |kind, low, middle, high| Patch {
             kind,
             low,

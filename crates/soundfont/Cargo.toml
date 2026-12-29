@@ -29,6 +29,9 @@ sf3-vorbis = ["dep:lewton"]
 full-sf2 = ["dep:rustysynth"]
 # Accordion, bandoneon and concertina play recorded reeds (CC BY 4.0 data, see assets/).
 recorded-reeds = ["full-sf2", "sf3-vorbis"]
+# The same recordings, handed in at run time with `load_reed_recordings` instead of compiled
+# in; until then the reeds are synthesized. Keeps 1.1 MB out of a WebAssembly binary.
+loadable-reeds = ["full-sf2", "sf3-vorbis"]
 
 [lints]
 workspace = true
