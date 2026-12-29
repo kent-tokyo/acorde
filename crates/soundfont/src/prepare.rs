@@ -799,7 +799,7 @@ pub(crate) fn prepare(
         };
         let mut rate = reed.rate;
         // Synthesized loops are already made at twice the rate.
-        if high_quality && cfg!(feature = "recorded-reeds") {
+        if high_quality && !matches!(source, reeds::Source::Synthesized { .. }) {
             sample = oversample(&sample);
             rate = rate.saturating_mul(2);
         }

@@ -2,11 +2,48 @@
 
 use acorde_core::{Clef, Duration, Lyric, Measure, Note, Part, Pitch, Score, Staff, Step};
 use acorde_layout::PrintConfig;
-use acorde_render_svg::{
-    MeasuredEngravingError, TextFont, engrave_print_pages, render_print_page_svgs,
-};
+use acorde_render_svg::{MeasuredEngravingError, MeasuredPrintOutput, PrintRenderError, TextFont};
+
+#[path = "support/paths.rs"]
+mod paths;
+use paths::absolute_paths;
 
 const FONT: &[u8] = include_bytes!("fixtures/Tuffy.ttf");
+
+// The engravers, with the compact outline paths written out: these tests measure ink.
+fn engrave_print_pages(
+    score: &Score,
+    config: &PrintConfig,
+    font: &[u8],
+) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    let mut output = acorde_render_svg::engrave_print_pages(score, config, font)?;
+    for page in &mut output.pages {
+        *page = absolute_paths(page);
+    }
+    Ok(output)
+}
+
+fn engrave_print_preview_pages(
+    score: &Score,
+    config: &PrintConfig,
+    font: &[u8],
+    fallbacks: &[&[u8]],
+) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    let mut output =
+        acorde_render_svg::engrave_print_preview_pages(score, config, font, fallbacks)?;
+    for page in &mut output.pages {
+        *page = absolute_paths(page);
+    }
+    Ok(output)
+}
+
+fn render_print_page_svgs(
+    score: &Score,
+    layout: &acorde_layout::PrintLayoutResult,
+) -> Result<Vec<String>, PrintRenderError> {
+    let pages = acorde_render_svg::render_print_page_svgs(score, layout)?;
+    Ok(pages.iter().map(|page| absolute_paths(page)).collect())
+}
 
 #[test]
 fn aloha_measured_print_has_two_pages_and_preserves_second_verse() {
@@ -9133,7 +9170,8 @@ fn a_long_text_block_runs_on_across_the_system() {
 
 #[test]
 fn fallback_fonts_print_what_the_text_font_lacks() {
-    const BRAVURA: &[u8] = include_bytes!("../../render-svg/fonts/bravura-text/BravuraText.otf");
+    const BRAVURA: &[u8] =
+        include_bytes!("../../render-svg/fonts/bravura-text/AcordeMusicText.otf");
     let xml = r#"<score-partwise><work><work-title>Lied &#x2669; Lied</work-title></work><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><rest measure="yes"/><duration>4</duration><voice>1</voice></note></measure></part></score-partwise>"#;
     let score = acorde_io::parse_musicxml(xml).unwrap();
     let engrave = |fallbacks: &[&[u8]]| {
@@ -9627,9 +9665,7 @@ fn wedge_over_a_rising_arpeggio_clears_its_slur() {
 fn preview_engraving_matches_the_full_one_for_a_single_system() {
     let score = acorde_core::Score::new("preview", 120, 4, 4, 0, 2);
     let full = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
-    let preview =
-        acorde_render_svg::engrave_print_preview_pages(&score, &PrintConfig::default(), FONT, &[])
-            .unwrap();
+    let preview = engrave_print_preview_pages(&score, &PrintConfig::default(), FONT, &[]).unwrap();
     assert_eq!(preview.pages, full.pages);
     assert_eq!(preview.layout, full.layout);
 }

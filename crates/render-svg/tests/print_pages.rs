@@ -1,4 +1,7 @@
 use acorde_core::{Score, TimeSignature, TimeSymbol};
+#[path = "support/paths.rs"]
+mod paths;
+
 use acorde_layout::{
     GlyphResourcePolicy, PrintConfig, PrintSystemBreakStrategy, compute_print_layout,
 };
@@ -72,7 +75,7 @@ fn chord_lyric_and_dynamic_clear_their_neighboring_ink() {
     .unwrap();
     let layout = compute_print_layout(&score, &PrintConfig::default()).unwrap();
     let pages = render_print_page_svgs(&score, &layout).unwrap();
-    let svg = &pages[0];
+    let svg = &paths::absolute_paths(&pages[0]);
     let element = |class: &str| {
         svg.split_once(&format!("class=\"acorde-{class}\""))
             .unwrap()
@@ -792,7 +795,8 @@ fn dense_piano_opening_gets_room_for_clef_key_and_meter() {
         staff_lines[4] - (tempo_y + 0.25 * tempo_size) >= 16.0,
         "tempo text too close to first staff: {tempo_y}, {staff_lines:?}"
     );
-    let brace = pages[0]
+    let page = paths::absolute_paths(&pages[0]);
+    let brace = page
         .split_once(r#"class="acorde-staff-brace""#)
         .expect("grand-staff brace")
         .1;

@@ -51,6 +51,10 @@ if (typeof web.ScoreSynth === "function") {
   const { AcordePlayer } = await import("acorde-wasm/player");
   assert.equal(typeof AcordePlayer.create, "function");
   const soundfont = readFileSync("${join(root, "tests", "fixtures", "UprightPianoKW-small-20190703.sf2").replaceAll("\\", "/")}");
+  if (typeof web.load_reed_recordings === "function") {
+    web.load_reed_recordings(readFileSync(require.resolve("acorde-wasm/reeds.bin")));
+    assert.equal(web.score_uses_free_reeds(web.parse_abc(abc)), false);
+  }
   const synth = new web.ScoreSynth(web.parse_abc(abc), "", soundfont, 16000);
   const left = new Float32Array(4096);
   const right = new Float32Array(4096);

@@ -92,12 +92,11 @@ pub(super) fn key_and_clef_ink(doc: &roxmltree::Document<'_>, rows: &Rows<'_>, a
         .flat_map(|n| n.descendants())
         .filter(|n| n.has_tag_name("path"))
     {
-        let values: Vec<f32> = accidental
-            .attribute("d")
-            .unwrap_or("")
-            .split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
-            .filter_map(|v| v.parse::<f32>().ok())
-            .collect();
+        let values: Vec<f32> =
+            crate::path_data::path_points(accidental.attribute("d").unwrap_or(""))
+                .into_iter()
+                .flat_map(|(x, y, _)| [x, y])
+                .collect();
         if values.len() < 2 || values.iter().any(|v| !v.is_finite()) {
             continue;
         }
@@ -1061,13 +1060,12 @@ pub(super) fn rests(doc: &roxmltree::Document<'_>, rows: &Rows<'_>, acc: &mut Pa
             };
             let pad = number("stroke-width").unwrap_or(0.0) / 2.0;
             if ink.has_tag_name("path") {
-                let values: Vec<f32> = ink
-                    .attribute("d")
-                    .unwrap_or("")
-                    .split(|c: char| c == ',' || c.is_whitespace() || c.is_ascii_alphabetic())
-                    .filter_map(|v| v.parse::<f32>().ok())
-                    .filter(|v| v.is_finite())
-                    .collect();
+                let values: Vec<f32> =
+                    crate::path_data::path_points(ink.attribute("d").unwrap_or(""))
+                        .into_iter()
+                        .flat_map(|(x, y, _)| [x, y])
+                        .filter(|v| v.is_finite())
+                        .collect();
                 for point in values.as_chunks::<2>().0 {
                     l = l.min(point[0] - pad);
                     r = r.max(point[0] + pad);

@@ -107,9 +107,10 @@ const manifest = {
       default: "./player.js",
     },
     "./acorde_wasm_bg.wasm": "./web/acorde_wasm_bg.wasm",
+    "./reeds.bin": "./reeds.bin",
     "./package.json": "./package.json",
   },
-  files: ["web", "node", "player.js", "player.d.ts", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "LICENSE-LELAND-OFL", "ATTRIBUTION-REEDS.md"],
+  files: ["web", "node", "player.js", "player.d.ts", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "LICENSE-LELAND-OFL", "ATTRIBUTION-REEDS.md", "reeds.bin"],
   engines: { node: ">=18" },
 };
 
@@ -126,6 +127,10 @@ copyFileSync(
   join(root, "crates/render-svg/fonts/leland-outlines/LICENSE.txt"),
   join(out, "LICENSE-LELAND-OFL"),
 );
-// The recorded accordion reeds inside the WebAssembly are CC BY 4.0.
+// The recorded accordion reeds, loaded by the player at run time, are CC BY 4.0.
+// Tags made before `reeds.bin` was split out have it compiled into the WebAssembly.
+if (existsSync(join(root, "crates/soundfont/assets/reeds.bin"))) {
+  copyFileSync(join(root, "crates/soundfont/assets/reeds.bin"), join(out, "reeds.bin"));
+}
 copyFileSync(join(root, "crates/soundfont/assets/ATTRIBUTION.md"), join(out, "ATTRIBUTION-REEDS.md"));
 console.log(`acorde-wasm ${version} package ready in ${out}`);

@@ -849,6 +849,15 @@ fn fragment_y_extent(fragment: &str) -> Option<(f32, f32)> {
         }
         // Absolute path commands: `A` carries seven values with y last, the others x,y pairs.
         for name in [ExtentAttribute::D, ExtentAttribute::Points] {
+            // Outlines of built-in symbols use relative commands.
+            if let Some(d) = attribute(name)
+                .filter(|d| matches!(name, ExtentAttribute::D) && d.contains(['c', 'l']))
+            {
+                for (_, y, _) in crate::path_data::path_points(d) {
+                    add(y, y);
+                }
+                continue;
+            }
             let (mut arity, mut y_slot, mut slot) = (2, 1, 0);
             for token in attribute(name)
                 .into_iter()

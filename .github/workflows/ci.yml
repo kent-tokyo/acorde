@@ -259,7 +259,9 @@ jobs:
           # before/after build; main measured 12,475,566.
           # The recorded accordion reeds (crates/soundfont/assets/reeds.bin) add
           # 1.13 MB of Vorbis data on top of main's 12,798,238.
-          test "$size" -le 14000000
+          # Since the reeds became a separate file and the music text face a subset,
+          # the profile measures about 10,550,000.
+          test "$size" -le 10750000
 
       - name: Check WASM artifact budget
         shell: bash
@@ -418,7 +420,8 @@ jobs:
           # -O3 instead of -Oz adds raw bytes, under 1% gzipped; CI measured
           # 8,136,679, so the earlier bound still holds.
           # Recorded accordion reeds add 1.13 MB: 9,852,786 measured with them.
-          test "$size" -le 10000000
+          # They are loaded at run time since 3.7.1: about 8,850,000.
+          test "$size" -le 9000000
 
   browser:
     # One job builds once and runs the wasm-bindgen browser tests for all three

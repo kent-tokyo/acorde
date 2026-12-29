@@ -1,6 +1,9 @@
 //! A span that starts on one system and ends on a later one is drawn on every system it
 //! crosses: a start segment, one continuation per middle system and an end segment.
 
+#[path = "support/paths.rs"]
+mod paths;
+
 use acorde_core::{Duration, HairpinKind, Note, OttavaKind, Pitch, Score, Step};
 use acorde_render_svg::{SvgRenderOptions, render_svg};
 
@@ -133,6 +136,7 @@ fn a_trill_line_is_a_level_wave_over_the_staff_and_its_notes() {
             a.trill_line_start = true;
             b.trill_line_end = true;
         });
+        let svg = paths::absolute_paths(&svg);
         let points = |class: &str| -> Vec<(f32, f32)> {
             let rest = svg.split(&format!(r#"class="{class}""#)).nth(1).unwrap();
             let d = rest.split(" d=\"").nth(1).unwrap();

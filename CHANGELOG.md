@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Measured print bundles a subset of Bravura Text, renamed "Acorde Music Text", instead of the
+  whole font: the WebAssembly build with `measured-print` is about 2.4 MB smaller. The
+  staff-position characters U+EB90–EB9F are no longer set.
+- The recorded accordion reeds are no longer compiled into the WebAssembly build (1.1 MB). The
+  npm package ships them as `reeds.bin` and `AcordePlayer` loads them when a score has a
+  free-reed part, so playback sounds the same. If you create a `ScoreSynth` yourself, call
+  `load_reed_recordings` first. Rust, Python and the CLI are unchanged.
+- Glyph outlines in rendered SVG are written as relative path commands, which makes files about
+  7-10% smaller. The geometry is the same; code that reads the coordinates of `d` attributes must
+  handle `c` and `l`.
+
 ## 3.7.0 - 2026-12-29
 
 No source-breaking change in the stable Rust API. The sound of `acorde audio-render` and the

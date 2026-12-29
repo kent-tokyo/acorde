@@ -128,24 +128,85 @@ fn outline_run(
     Some(svg)
 }
 
-/// Path data of an outline with absolute coordinates: print preflight and the PDF writer read
-/// the ink of a symbol from them.
+/// Path data of an outline: print preflight and the PDF writer read the ink of a symbol from
+/// it. Moves are absolute, lines and curves relative to the current point and repeated
+/// commands are left out, which halves the size. Every point is rounded to two decimals
+/// first, so the points are exactly those of absolute two-decimal coordinates.
 fn write_outline(d: &mut String, glyph: &Outline, place: impl Fn(f32, f32) -> (f32, f32)) {
+    let hundredths = |v: f32| (f64::from(v) * 100.0).round_ties_even() as i64;
     let mut points = glyph.points.iter();
-    for (index, command) in glyph.commands.chars().enumerate() {
-        if index > 0 {
-            d.push(' ');
-        }
-        d.push(command);
+    let (mut current, mut start) = ((0, 0), (0, 0));
+    let mut previous = ' ';
+    for command in glyph.commands.chars() {
         let count = match command {
             'C' => 3,
             'Z' => 0,
             _ => 1,
         };
-        for &(px, py) in points.by_ref().take(count) {
+        let mut pairs = [(0, 0); 3];
+        for (pair, &(px, py)) in pairs.iter_mut().zip(points.by_ref().take(count)) {
             let (px, py) = place(f32::from(px), f32::from(py));
-            let _ = write!(d, " {},{}", f(px), f(py));
+            *pair = (hundredths(px), hundredths(py));
         }
+        let letter = match command {
+            'M' | 'Z' => command,
+            other => other.to_ascii_lowercase(),
+        };
+        // A number needs a separator only when it does not start with a minus sign.
+        let mut needs_space = letter == previous && !matches!(letter, 'M' | 'Z');
+        if !needs_space {
+            d.push(letter);
+        }
+        for &(x, y) in pairs.iter().take(count) {
+            let (x, y) = if letter == 'M' {
+                (x, y)
+            } else {
+                (x - current.0, y - current.1)
+            };
+            if letter == 'M' {
+                d.push(' ');
+                push_hundredths(d, x);
+                d.push(',');
+                push_hundredths(d, y);
+            } else {
+                for value in [x, y] {
+                    if needs_space && value >= 0 {
+                        d.push(' ');
+                    }
+                    push_hundredths(d, value);
+                    needs_space = true;
+                }
+            }
+        }
+        match command {
+            'Z' => current = start,
+            _ => {
+                current = pairs[count - 1];
+                if command == 'M' {
+                    start = current;
+                }
+            }
+        }
+        previous = letter;
+    }
+}
+
+/// `value` hundredths as the shortest decimal.
+fn push_hundredths(d: &mut String, value: i64) {
+    if value < 0 {
+        d.push('-');
+    }
+    let value = value.unsigned_abs();
+    let (whole, fraction) = (value / 100, value % 100);
+    if whole > 0 || fraction == 0 {
+        let _ = write!(d, "{whole}");
+    }
+    if fraction > 0 {
+        let _ = if fraction % 10 == 0 {
+            write!(d, ".{}", fraction / 10)
+        } else {
+            write!(d, ".{fraction:02}")
+        };
     }
 }
 
@@ -536,4 +597,83 @@ pub(crate) fn articulation(
         (below, y - centre * space)
     };
     glyph(&class, cp, x, baseline, space, true)
+}
+#[cfg(test)]
+pub(crate) mod path_tests {
+    use super::*;
+
+    /// The points of the relative form must be exactly the two-decimal points of the outline.
+    #[test]
+    fn relative_paths_keep_every_point() {
+        for code_point in ['\u{E050}', '\u{E062}', '\u{E0A3}', '\u{E520}', '\u{E000}'] {
+            let glyph = outline(code_point).unwrap();
+            let place = |px: f32, py: f32| (123.45 + px * 0.0371, 67.89 + py * 0.0371);
+            let mut d = String::new();
+            write_outline(&mut d, glyph, place);
+            let expected: Vec<(i64, i64)> = glyph
+                .points
+                .iter()
+                .map(|&(px, py)| {
+                    let (x, y) = place(f32::from(px), f32::from(py));
+                    let h = |v: f32| (f64::from(v) * 100.0).round_ties_even() as i64;
+                    (h(x), h(y))
+                })
+                .collect();
+            let read = absolute_points(&d);
+            assert_eq!(read, expected, "{code_point:?}");
+        }
+    }
+
+    /// Every point of path data as `write_outline` writes it, in hundredths, absolute.
+    pub(crate) fn absolute_points(d: &str) -> Vec<(i64, i64)> {
+        let (mut points, mut current, mut start) = (Vec::new(), (0, 0), (0, 0));
+        let mut rest = d;
+        while let Some(command) = rest.chars().next() {
+            let end = rest[1..]
+                .find(|c: char| c.is_ascii_alphabetic())
+                .map_or(rest.len(), |i| i + 1);
+            let mut numbers = Vec::new();
+            let text = &rest[1..end];
+            let mut from = 0;
+            let bytes = text.as_bytes();
+            for i in 1..=bytes.len() {
+                let split = i == bytes.len()
+                    || matches!(bytes[i], b' ' | b',' | b'-')
+                    || (bytes[i] == b'.' && text[from..i].contains('.'));
+                if split {
+                    let piece = text[from..i].trim_matches([' ', ',']);
+                    if !piece.is_empty() {
+                        let value: f64 = piece.parse().unwrap();
+                        numbers.push((value * 100.0).round() as i64);
+                    }
+                    from = i;
+                }
+            }
+            match command {
+                'M' => {
+                    current = (numbers[0], numbers[1]);
+                    start = current;
+                    points.push(current);
+                }
+                'l' => {
+                    for pair in numbers.chunks(2) {
+                        current = (current.0 + pair[0], current.1 + pair[1]);
+                        points.push(current);
+                    }
+                }
+                'c' => {
+                    for six in numbers.chunks(6) {
+                        for pair in six.chunks(2) {
+                            points.push((current.0 + pair[0], current.1 + pair[1]));
+                        }
+                        current = (current.0 + six[4], current.1 + six[5]);
+                    }
+                }
+                'Z' => current = start,
+                other => panic!("unexpected command {other}"),
+            }
+            rest = &rest[end..];
+        }
+        points
+    }
 }
