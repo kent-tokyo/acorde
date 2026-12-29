@@ -51,7 +51,7 @@ fn divisions_for(score: &Score) -> u32 {
         .flatten()
         .filter_map(|note| note.tuplet.as_ref())
         .map(|tuplet| u32::from(tuplet.actual_notes))
-        .filter(|&actual| actual > 0 && BASE_DIVISIONS % actual != 0)
+        .filter(|&actual| actual > 0 && !BASE_DIVISIONS.is_multiple_of(actual))
         .fold(BASE_DIVISIONS, |ticks, actual| {
             let needed = ticks / gcd(ticks, actual) * actual;
             if needed > MAX_DIVISIONS {
