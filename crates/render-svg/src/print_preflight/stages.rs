@@ -1,6 +1,9 @@
 //! The stages of `resolve`.
 use super::*;
 
+/// Edits to one page's SVG.
+pub(super) type Replacements = Vec<(std::ops::Range<usize>, String)>;
+
 /// Where each staff of each system stands, and which system a measure is on.
 pub(super) struct RowFrames {
     pub(super) tops: Vec<Vec<f32>>,
@@ -139,7 +142,7 @@ pub(super) fn collect_ink(
         collect::note_groups(doc, rows, geometry, acc)?;
     }
     for &ink in &acc.note_bounds {
-        reserve_ink(&mut acc.upper_ink, &mut acc.lower_ink, &tops, &bottoms, ink);
+        reserve_ink(&mut acc.upper_ink, &mut acc.lower_ink, tops, bottoms, ink);
     }
     Ok(())
 }
@@ -352,7 +355,7 @@ pub(super) fn place_marks(
     geometry: &mut [MeasuredRowGeometry],
     acc: &mut collect::PageInk,
     ottava_shifts: &[(usize, std::ops::Range<usize>, f32)],
-) -> Result<Vec<Vec<(std::ops::Range<usize>, String)>>, Error> {
+) -> Result<Vec<Replacements>, Error> {
     let old_rows = geometry.len();
     let mut page_replacements = Vec::with_capacity(docs.len());
     for (page_index, (svg, doc)) in pages.iter().zip(docs).enumerate() {
