@@ -607,7 +607,11 @@ fn render_column_barlines(
         for (si_idx, change) in courtesy_keys.iter().enumerate() {
             let Some((old, new)) = *change else { continue };
             let bottom_y = staff_y[si_idx] + staff_heights_u[si_idx] * space;
-            let clef = &cursor.row_clefs[si_idx];
+            // A clef that changes at the same barline already applies to it.
+            let clef = barline_clefs
+                .get(si_idx)
+                .and_then(Option::as_ref)
+                .unwrap_or(&cursor.row_clefs[si_idx]);
             let key_x = bar_x + 0.3 * space;
             body.push_str(r#"<g class="acorde-courtesy-key">"#);
             let width = write_key_cancellations(body, clef, old, new, key_x, bottom_y, space);
