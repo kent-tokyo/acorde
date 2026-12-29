@@ -28,6 +28,14 @@
 
 ### Fixed
 
+- MSCX/MSCZ import beams notes by the metre, as MuseScore does, and keeps authored beams and
+  `BeamMode` `no`. `Score::apply_auto_beams_to_unmarked` does the same for any score (#838).
+- MSCX import reads the title frame's title, subtitle, composer and lyricist into the score
+  metadata, and export writes a printed title back to the frame. Other frame texts are reported
+  as `mscx.unplaced-frame-text`, and print pages no longer fail on a score with text in
+  `Score::texts` (#836).
+- MSCX import reports a hand-moved or restyled chord symbol as `mscx.harmony-position` (Info)
+  instead of a lost element (#837).
 - A quoted NoteWorthy Composer field that ends in an escaped quote (a title or lyric such as
   `"say \"hi\""`) no longer keeps a stray backslash.
 - A MusicXML round trip keeps quarter-tone accidental names (they were written as natural or

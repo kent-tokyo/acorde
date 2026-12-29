@@ -1552,8 +1552,7 @@ fn print_resources_without_a_reproducible_renderer_are_refused_by_name() {
         "x_mm": 1.0, "y_mm": 1.0, "width_mm": 5.0, "height_mm": 5.0});
     let frame = serde_json::json!({"x_mm": 1.0, "y_mm": 1.0, "width_mm": 5.0,
         "height_mm": 5.0, "stroke_width_mm": 0.2});
-    let text = serde_json::json!({"style": "Expression", "text": "free"});
-    let cases: [(&str, &str, serde_json::Value); 7] = [
+    let cases: [(&str, &str, serde_json::Value); 6] = [
         (
             "color_policy",
             "color preservation",
@@ -1580,11 +1579,6 @@ fn print_resources_without_a_reproducible_renderer_are_refused_by_name() {
             serde_json::json!([frame]),
         ),
         (
-            "publication/score_texts",
-            "unpositioned score text",
-            serde_json::json!([text]),
-        ),
-        (
             "publication/title",
             "invalid XML publication text",
             serde_json::json!("a\u{1}"),
@@ -1609,6 +1603,20 @@ fn print_resources_without_a_reproducible_renderer_are_refused_by_name() {
     empty.pages.clear();
     let error = render_print_page_svgs(&score, &empty).unwrap_err();
     assert!(error.to_string().contains("page"), "{error}");
+}
+
+/// Frame texts have no page position, so pages leave them in the layout data and still render.
+#[test]
+fn unpositioned_score_text_does_not_fail_the_page() {
+    let mut score =
+        acorde_io::parse_musicxml(include_str!("../../../tests/fixtures/simple.musicxml")).unwrap();
+    score.texts.push(acorde_core::StyledText::new(
+        acorde_core::TextStyle::Generic,
+        "Frame note".to_string(),
+    ));
+    let layout = compute_print_layout(&score, &PrintConfig::default()).unwrap();
+    assert_eq!(layout.pages[0].publication.score_texts, score.texts);
+    assert!(!render_print_page_svgs(&score, &layout).unwrap().is_empty());
 }
 
 /// Each print error names what it refuses, so a host can show it as is.

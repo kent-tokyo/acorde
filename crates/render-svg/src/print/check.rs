@@ -97,12 +97,6 @@ fn check_page(
             kind: "publication frame",
         });
     }
-    if !page.publication.score_texts.is_empty() {
-        return Err(PrintRenderError::UnsupportedResource {
-            page_index: page.page_index,
-            kind: "unpositioned score text",
-        });
-    }
     if page
         .publication
         .text_blocks
