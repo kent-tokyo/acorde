@@ -148,3 +148,39 @@ fn accidental_marks_and_pluck_letters_survive_a_round_trip() {
     let written = acorde_io::serialize_musicxml(&score).unwrap();
     assert_eq!(marks(&written), expected);
 }
+
+#[test]
+fn mid_bar_keys_rehearsal_parts_and_extreme_dynamics_survive_a_round_trip() {
+    let note = r#"<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><type>quarter</type></note>"#;
+    let key = |fifths: i8| format!("<attributes><key><fifths>{fifths}</fifths></key></attributes>");
+    let xml = format!(
+        r#"<score-partwise><part-list><score-part id="P1"><part-name>A</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>2</fifths></key></attributes><direction><direction-type><rehearsal>12</rehearsal><rehearsal>bis</rehearsal></direction-type></direction><direction><direction-type><dynamics><ppppp/></dynamics></direction-type></direction>{note}{note}{}{note}{note}</measure><measure number="2">{note}{}{note}{note}{note}</measure></part></score-partwise>"#,
+        key(-1),
+        key(3)
+    );
+    let check = |score: &acorde_core::Score| {
+        let bars = &score.parts[0].staves[0].measures;
+        let keys = |i: usize| {
+            bars[i]
+                .mid_keys
+                .iter()
+                .map(|change| (change.position_beats, change.key.fifths))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(keys(0), [(0.0, 2), (2.0, -1)]);
+        assert_eq!(keys(1), [(1.0, 3)]);
+        assert_eq!(bars[0].key_sig.as_ref().unwrap().fifths, -1);
+        assert_eq!(bars[1].key_sig.as_ref().unwrap().fifths, 3);
+        assert_eq!(bars[0].rehearsal_parts, ["12", "bis"]);
+        assert_eq!(
+            bars[0].timed_dynamics[0].components,
+            [acorde_core::DynamicDirectionComponent::Written(
+                "ppppp".into()
+            )]
+        );
+    };
+    let score = acorde_io::parse_musicxml(&xml).unwrap();
+    check(&score);
+    let written = acorde_io::serialize_musicxml(&score).unwrap();
+    check(&acorde_io::parse_musicxml(&written).unwrap());
+}

@@ -32,7 +32,9 @@ pub(super) fn validate_score_content(score: &Score) -> Result<(), RenderError> {
                         });
                     }
                     for component in &direction.components {
-                        if let acorde_core::DynamicDirectionComponent::Text(text) = component {
+                        if let acorde_core::DynamicDirectionComponent::Text(text)
+                        | acorde_core::DynamicDirectionComponent::Written(text) = component
+                        {
                             validate_score_text(text)?;
                         }
                     }

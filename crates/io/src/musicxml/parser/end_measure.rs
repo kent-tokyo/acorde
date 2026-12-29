@@ -233,6 +233,13 @@ impl MusicXmlReader<'_> {
     /// `<measure>` closed.
     pub(super) fn end_measure(&mut self) -> Result<(), Error> {
         self.cursor.measure_ordinal += 1;
+        let bar_keys = std::mem::take(&mut self.attrs.bar_keys);
+        if bar_keys.iter().any(|change| change.position_beats > 0.0)
+            && let Some(pi) = self.part_index
+            && let Some(measure) = self.score.parts[pi].staves[0].measures.last_mut()
+        {
+            measure.mid_keys = bar_keys;
+        }
         if !self.harmony.pending_figured_groups.is_empty() {
             if let Some(pi) = self.part_index
                 && let Some(measure) = self.score.parts[pi].staves[0].measures.last_mut()

@@ -14,6 +14,8 @@ pub(super) struct AttrsState {
     pub(super) current_time_hidden: bool,
     pub(super) current_key: KeySignature,
     pub(super) current_key_steps: Vec<acorde_core::KeyStep>,
+    /// The open bar's unnumbered keys, with their positions in beats.
+    pub(super) bar_keys: Vec<acorde_core::MidMeasureKey>,
     pub(super) pending_key_step: Option<String>,
     /// `<key number="n">` of a lower staff: the key to restore and the staff to give it to.
     pub(super) staff_key: Option<(usize, KeySignature, bool)>,
@@ -85,6 +87,7 @@ impl Default for AttrsState {
             current_time_hidden: false,
             current_key: KeySignature::default(),
             current_key_steps: Vec::new(),
+            bar_keys: Vec::new(),
             pending_key_step: None,
             staff_key: None,
             staff_keys: Vec::new(),
@@ -484,6 +487,7 @@ pub(super) struct DirectionState {
     pub(super) pending_tempo_text: Option<String>,
     pub(super) pending_expression_text: Option<String>,
     pub(super) pending_rehearsal: Option<String>,
+    pub(super) pending_rehearsal_parts: Vec<String>,
     pub(super) pending_navigation: Option<String>,
     /// The words that named the pending navigation ("D.S."), kept for a bar's second jump.
     pub(super) pending_navigation_words: Option<String>,
@@ -535,6 +539,7 @@ impl Default for DirectionState {
             pending_tempo_text: None,
             pending_expression_text: None,
             pending_rehearsal: None,
+            pending_rehearsal_parts: Vec::new(),
             pending_navigation: None,
             pending_navigation_words: None,
             pending_section_break: false,
