@@ -60,7 +60,8 @@ rendering output is unchanged when the option is omitted.
 
 `render_offline_wav_with_options` and `ScheduledSynth::with_options` take `SynthOptions`.
 The default reads SF2 and SF3 (with `sf3-vorbis`), decodes only the samples the notes use,
-oversamples them by two, adds a room reverb and a peak limiter, plays a missing instrument
+oversamples them by two, applies the SoundFont's note-on velocity and key modulators (without
+which fonts such as MS Basic sound muffled), adds a room reverb and a peak limiter, plays a missing instrument
 with a relative (reported as a `PresetSubstitution`), uses more than 16 channels when needed,
 and applies `acorde_core::note_swells` hairpins to sustaining instruments when they are passed
 in `SynthOptions::swells`. `SynthOptions::dry()` is the bare synthesis described above, and the

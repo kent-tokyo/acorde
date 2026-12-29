@@ -65,7 +65,7 @@ export class AcordePlayer {
     this.countIn = false;
   }
 
-  /** Length in seconds, including the release and reverb tails. */
+  /** Length in seconds, including a one-second release tail. */
   get duration() {
     return this.synth.duration_secs();
   }

@@ -28,6 +28,8 @@ const MAX_SYNTHS: u16 = 8;
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub struct SynthOptions {
+    /// Output gain over the bare synthesis, 0–8.
+    pub gain: f32,
     /// Reverb level added to the direct sound, 0–1; 0 leaves the room out.
     pub reverb_level: f32,
     /// Seconds the reverb takes to decay by 60 dB, 0.1–10.
@@ -50,6 +52,7 @@ pub struct SynthOptions {
 impl Default for SynthOptions {
     fn default() -> Self {
         Self {
+            gain: 2.0,
             reverb_level: 0.22,
             reverb_time_secs: 2.0,
             high_quality: true,
@@ -66,6 +69,7 @@ impl SynthOptions {
     /// No reverb, no resampling and no substitutions.
     pub fn dry() -> Self {
         Self {
+            gain: 1.0,
             reverb_level: 0.0,
             reverb_time_secs: 2.0,
             high_quality: false,
@@ -77,10 +81,13 @@ impl SynthOptions {
         }
     }
 
-    /// Frames of reverb tail added after the schedule.
-    fn tail_frames(&self, sample_rate: u32) -> usize {
+    /// Frames added after the schedule so the reverb can fade: whatever the schedule's
+    /// release tail lacks of one second (or of a shorter reverb time).
+    fn tail_frames(&self, manifest: &OfflineRenderManifest) -> usize {
         if self.reverb_level > 0.0 {
-            (self.reverb_time_secs.clamp(0.1, 10.0) * sample_rate as f32) as usize
+            let secs = self.reverb_time_secs.clamp(0.1, 1.0);
+            let wanted = (secs * manifest.sample_rate_hz as f32) as u64;
+            wanted.saturating_sub(manifest.release_tail_frames) as usize
         } else {
             0
         }
@@ -211,7 +218,7 @@ pub fn render_offline_wav_full_sf2(
 /// [`render_offline_wav_full_sf2`] with the sound chosen by `options`, also returning the
 /// instruments that had to be substituted.
 ///
-/// Reverb adds its decay time to the end of the output.
+/// With reverb, a schedule with less than a second of release tail is lengthened to it.
 pub fn render_offline_wav_with_options(
     manifest: &OfflineRenderManifest,
     soundfont_bytes: &[u8],
@@ -225,7 +232,7 @@ pub fn render_offline_wav_with_options(
     }
     let frames = usize::try_from(manifest.duration_frames)
         .map_err(|_| Error::OfflineOutputTooLarge(MAX_OFFLINE_WAV_BYTES))?
-        .saturating_add(options.tail_frames(manifest.sample_rate_hz));
+        .saturating_add(options.tail_frames(manifest));
     let channels = usize::from(manifest.channels);
     let pcm_bytes = frames
         .checked_mul(channels)
@@ -303,6 +310,7 @@ pub struct ScheduledSynth {
     /// One synthesizer per 16 channels.
     synths: Vec<Synthesizer>,
     reverb: Option<Reverb>,
+    gain: f32,
     limiter: Option<Limiter>,
     /// Scratch output of one synthesizer while several are mixed.
     mix: (Vec<f32>, Vec<f32>),
@@ -344,7 +352,7 @@ impl ScheduledSynth {
             substitutions,
         } = prepare(manifest, soundfont_bytes, options)?;
         let rate = manifest.sample_rate_hz;
-        let frames = frames.saturating_add(options.tail_frames(rate));
+        let frames = frames.saturating_add(options.tail_frames(manifest));
         let mut actions: Vec<(usize, Vec<Action>)> = actions.into_iter().collect();
         for (_, list) in &mut actions {
             list.sort_by_key(|action| action.priority());
@@ -359,6 +367,11 @@ impl ScheduledSynth {
                 )
             }),
             limiter: options.limiter.then(|| Limiter::new(rate)),
+            gain: if options.gain.is_finite() {
+                options.gain.clamp(0.0, 8.0)
+            } else {
+                1.0
+            },
             mix: (Vec::new(), Vec::new()),
             substitutions,
             actions,
@@ -511,6 +524,11 @@ impl ScheduledSynth {
             );
             written += count;
             self.position += count as f64 * self.rate;
+        }
+        if self.gain != 1.0 {
+            for sample in left[..written].iter_mut().chain(&mut right[..written]) {
+                *sample *= self.gain;
+            }
         }
         if let Some(reverb) = &mut self.reverb {
             reverb.process(&mut left[..written], &mut right[..written]);
@@ -1138,6 +1156,7 @@ fn prepare(
                 channel,
                 program,
                 key,
+                velocity,
                 ..
             } = *action
             {
@@ -1145,7 +1164,9 @@ fn prepare(
                 wanted
                     .entry((bank, u16::from(program)))
                     .or_default()
-                    .insert(key);
+                    .entry(key)
+                    .or_default()
+                    .insert(velocity);
             }
         }
         Some(
@@ -1839,7 +1860,8 @@ mod tests {
         let (wav, substitutions) =
             render_offline_wav_with_options(&schedule, SF3, &rich()).expect("SF3 WAV");
         assert!(substitutions.is_empty());
-        let tail = (rich().reverb_time_secs * schedule.sample_rate_hz as f32) as usize;
+        assert_eq!(schedule.release_tail_frames, 0);
+        let tail = schedule.sample_rate_hz as usize;
         assert_eq!(
             wav.len(),
             44 + (schedule.duration_frames as usize + tail) * 2

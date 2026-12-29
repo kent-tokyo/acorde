@@ -22,7 +22,7 @@ export declare class AcordePlayer {
   onposition: ((seconds: number, notes: string[]) => void) | null;
   /** Called once when playback reaches the end. */
   onend: (() => void) | null;
-  /** Length in seconds, including the release and reverb tails. */
+  /** Length in seconds, including a one-second release tail. */
   readonly duration: number;
   readonly playing: boolean;
   /** Playback position in seconds. */

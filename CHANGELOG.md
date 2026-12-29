@@ -6,7 +6,8 @@
 
 - Playback sounds richer. `AcordePlayer` and `acorde audio-render` now add a room reverb,
   oversample the SoundFont's samples, limit peaks, swell held notes under hairpins on
-  sustaining instruments, substitute missing instruments and accept SF3 SoundFonts such as
+  sustaining instruments, apply the SoundFont's velocity and key modulators, substitute
+  missing instruments and accept SF3 SoundFonts such as
   MuseScore's MS Basic. The new default changes the audio of `acorde audio-render`; use
   `--full-sf2` for the earlier full synthesis, `--basic` for the earlier default sampler, or
   `options.sound: "dry"` in the player.
