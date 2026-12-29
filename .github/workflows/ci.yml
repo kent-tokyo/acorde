@@ -257,7 +257,9 @@ jobs:
           # The richer synthesizer sound (SF3 Vorbis decoding, SoundFont
           # rebuilding, reverb and limiter) adds about 252 KB in a local
           # before/after build; main measured 12,475,566.
-          test "$size" -le 12850000
+          # The recorded accordion reeds (crates/soundfont/assets/reeds.bin) add
+          # 1.13 MB of Vorbis data on top of main's 12,798,238.
+          test "$size" -le 14000000
 
       - name: Check WASM artifact budget
         shell: bash

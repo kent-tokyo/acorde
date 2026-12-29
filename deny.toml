@@ -21,6 +21,8 @@ allow = [
   "Unlicense",
   "Zlib",
 ]
+# acorde-soundfont ships recorded accordion reeds (TinySOL, CC BY 4.0).
+exceptions = [{ allow = ["CC-BY-4.0"], crate = "acorde-soundfont" }]
 
 [sources]
 unknown-registry = "deny"

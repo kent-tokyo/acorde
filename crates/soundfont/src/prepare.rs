@@ -480,8 +480,9 @@ struct Preset {
 }
 
 /// The preset of each free-reed patch, its samples numbered from `first_sample`.
-fn reed_presets(patches: &Patches, first_sample: usize) -> (Vec<Preset>, Vec<(reeds::Patch, u8)>) {
-    let mut samples = Vec::new();
+fn reed_presets(patches: &Patches, first_sample: usize) -> (Vec<Preset>, Vec<reeds::Source>) {
+    let mut sources = Vec::new();
+    let mut numbers = BTreeMap::new();
     let presets = patches
         .iter()
         .map(|(program, patch, keys)| {
@@ -490,23 +491,24 @@ fn reed_presets(patches: &Patches, first_sample: usize) -> (Vec<Preset>, Vec<(re
             header[20..22].copy_from_slice(&u16::from(*program).to_le_bytes());
             let zones = keys
                 .iter()
-                .flat_map(|&key| {
-                    let sample = first_sample + samples.len();
-                    samples.push((*patch, key));
-                    reeds::zones(key)
-                        .into_iter()
-                        .map(move |(velocities, generators)| FlatZone {
-                            keys: (key, key),
-                            velocities,
-                            sample,
-                            generators,
-                        })
+                .flat_map(|&key| reeds::zones(*patch, key).into_iter().map(move |z| (key, z)))
+                .map(|(key, zone)| {
+                    let sample = *numbers.entry(zone.source).or_insert_with(|| {
+                        sources.push(zone.source);
+                        first_sample + sources.len() - 1
+                    });
+                    FlatZone {
+                        keys: (key, key),
+                        velocities: zone.velocities,
+                        sample,
+                        generators: zone.generators,
+                    }
                 })
                 .collect();
             Preset { header, zones }
         })
         .collect();
-    (presets, samples)
+    (presets, sources)
 }
 
 /// The `pdta` tables naming each found preset after one instrument of its flat zones.
@@ -633,7 +635,7 @@ fn decode(chunks: &Chunks<'_>, shdr: &[u8], at: usize) -> Result<Sample, Error> 
 }
 
 #[cfg(feature = "sf3-vorbis")]
-fn decode_vorbis(stream: &[u8]) -> Result<Vec<i16>, Error> {
+pub(crate) fn decode_vorbis(stream: &[u8]) -> Result<Vec<i16>, Error> {
     let error = |_| Error::Decode("invalid SF3 Vorbis stream".to_string());
     let mut reader =
         lewton::inside_ogg::OggStreamReader::new(std::io::Cursor::new(stream)).map_err(error)?;
@@ -651,7 +653,7 @@ fn decode_vorbis(stream: &[u8]) -> Result<Vec<i16>, Error> {
 }
 
 #[cfg(not(feature = "sf3-vorbis"))]
-fn decode_vorbis(_stream: &[u8]) -> Result<Vec<i16>, Error> {
+pub(crate) fn decode_vorbis(_stream: &[u8]) -> Result<Vec<i16>, Error> {
     Err(Error::UnsupportedCompression(
         crate::SampleCompression::Vorbis,
     ))
@@ -788,22 +790,37 @@ pub(crate) fn prepare(
     let first_reed = shdr.len() / SHDR;
     let (reed_presets, reed_samples) = reed_presets(patches, first_reed);
     presets.extend(reed_presets);
-    for (number, &(patch, key)) in reed_samples.iter().enumerate() {
-        let reed = reeds::synthesize(patch, key, high_quality);
-        let start = smpl.len() / 2;
-        if start + reed.pcm.len() + GUARD > MAX_PREPARED_FRAMES {
-            return Err(Error::SampleTooLarge(start + reed.pcm.len()));
+    for (number, &source) in reed_samples.iter().enumerate() {
+        let reed = reeds::sample(source, high_quality)?;
+        let mut sample = Sample {
+            pcm: reed.pcm,
+            loop_start: reed.loop_start,
+            loop_end: reed.loop_end,
+        };
+        let mut rate = reed.rate;
+        // Synthesized loops are already made at twice the rate.
+        if high_quality && cfg!(feature = "recorded-reeds") {
+            sample = oversample(&sample);
+            rate = rate.saturating_mul(2);
         }
-        smpl.extend(reed.pcm.iter().flat_map(|value| value.to_le_bytes()));
+        let start = smpl.len() / 2;
+        if start + sample.pcm.len() + GUARD > MAX_PREPARED_FRAMES {
+            return Err(Error::SampleTooLarge(start + sample.pcm.len()));
+        }
+        smpl.extend(sample.pcm.iter().flat_map(|value| value.to_le_bytes()));
         smpl.resize(smpl.len() + GUARD * 2, 0);
-        let end = start + reed.pcm.len();
         let mut header = [0_u8; SHDR];
         header[..11].copy_from_slice(b"acorde reed");
-        for (offset, value) in [(20, start), (24, end), (28, start), (32, end)] {
+        for (offset, value) in [
+            (20, start),
+            (24, start + sample.pcm.len()),
+            (28, start + sample.loop_start),
+            (32, start + sample.loop_end),
+        ] {
             header[offset..offset + 4].copy_from_slice(&(value as u32).to_le_bytes());
         }
-        header[36..40].copy_from_slice(&reed.rate.to_le_bytes());
-        header[40] = key;
+        header[36..40].copy_from_slice(&rate.to_le_bytes());
+        header[40] = reed.root;
         header[44] = 1;
         index.insert(
             first_reed + number,
