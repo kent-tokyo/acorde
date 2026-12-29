@@ -2,8 +2,21 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Playback sounds richer. `AcordePlayer` and `acorde audio-render` now add a room reverb,
+  oversample the SoundFont's samples, limit peaks, swell held notes under hairpins on
+  sustaining instruments, apply the SoundFont's velocity and key modulators, substitute
+  missing instruments and accept SF3 SoundFonts such as
+  MuseScore's MS Basic. The new default changes the audio of `acorde audio-render`; use
+  `--full-sf2` for the earlier full synthesis, `--basic` for the earlier default sampler, or
+  `options.sound: "dry"` in the player.
+
 ### Added
 
+- New `SynthOptions`, `PresetSubstitution`, `render_offline_wav_with_options` and
+  `ScheduledSynth::with_options` in `acorde-soundfont`; `NoteSwell` and `note_swells` in
+  `acorde-core`. Existing functions produce the same audio as before.
 - `engrave_print_preview_pages` (Rust, and `acorde-wasm` with `measured-print`): measured print
   for an editing view. It engraves once, without the search for better breaks, and is about 2.5
   to 4 times faster on long scores (#769).
@@ -32,6 +45,10 @@
   breaks, bracket types are read correctly (0 bracket, 1 brace, 2 square), a lone instrument's
   name is hidden, plain eighths in 4/4 are beamed by the half bar, and a last bar without a
   written barline ends with a final barline (#841).
+- A MusicXML round trip keeps several chord symbols on one note, different noteheads within a
+  chord, unnumbered endings, and the spiccato, stress, unstress, soft-accent, delayed and vertical
+  turn, schleifer and thumb-position marks. New fields: `Note::additional_chord_symbols`,
+  `Note::pitch_note_heads`, `Note::extra_notations` and `Measure::volta_unnumbered` (#834).
 - MSCX/MSCZ import beams notes by the metre, as MuseScore does, and keeps authored beams and
   `BeamMode` `no`. `Score::apply_auto_beams_to_unmarked` does the same for any score (#838).
 - MSCX import reads the title frame's title, subtitle, composer and lyricist into the score

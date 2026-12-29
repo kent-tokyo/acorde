@@ -186,6 +186,25 @@ impl MusicXmlReader<'_> {
                 self.note.note_marcato_down = attr_str(e, "type").as_deref() == Some("down");
                 self.note.pending_articulations.push(Articulation::Marcato)
             }
+            "spiccato"
+            | "stress"
+            | "unstress"
+            | "soft-accent"
+            | "delayed-turn"
+            | "delayed-inverted-turn"
+            | "vertical-turn"
+            | "inverted-vertical-turn"
+            | "schleifer"
+            | "thumb-position"
+                if self.note.in_notations =>
+            {
+                if let Some(mark) = EXTRA_NOTATIONS
+                    .iter()
+                    .find(|mark| mark.split_once('/').is_some_and(|(_, name)| name == tag))
+                {
+                    self.note.note_extra_notations.push((*mark).to_string());
+                }
+            }
             "trill-mark" if self.note.in_ornament_block => {
                 self.note.pending_articulations.push(Articulation::Trill)
             }

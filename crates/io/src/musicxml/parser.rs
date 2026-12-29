@@ -1591,6 +1591,32 @@ fn words_to_navigation(text: &str) -> Option<String> {
 
 /// Record a MusicXML `<ending>` on the part's current bar: a start at the left barline
 /// begins a volta, a stop or discontinue ends one, and both in one bar make a one-bar volta.
+/// The `<notehead>` text of a head the model has a variant for.
+fn musicxml_notehead_name(head: &NoteHead) -> &'static str {
+    match head {
+        NoteHead::Diamond => "diamond",
+        NoteHead::X => "x",
+        NoteHead::Slash => "slash",
+        NoteHead::Cross => "cross",
+        NoteHead::Triangle => "triangle",
+        _ => "normal",
+    }
+}
+
+/// Notation marks with no model variant, kept by name in [`Note::extra_notations`].
+pub(crate) const EXTRA_NOTATIONS: [&str; 10] = [
+    "articulations/spiccato",
+    "articulations/stress",
+    "articulations/unstress",
+    "articulations/soft-accent",
+    "ornaments/delayed-turn",
+    "ornaments/delayed-inverted-turn",
+    "ornaments/vertical-turn",
+    "ornaments/inverted-vertical-turn",
+    "ornaments/schleifer",
+    "technical/thumb-position",
+];
+
 fn apply_musicxml_ending(
     score: &mut Score,
     part_index: Option<usize>,
@@ -1604,6 +1630,7 @@ fn apply_musicxml_ending(
         .as_deref()
         .map(VoltaBracket::parse_passes)
         .unwrap_or_default();
+    let unnumbered = number.as_deref().is_some_and(|text| text.trim().is_empty());
     let ending_num: u8 = passes.first().copied().unwrap_or(1);
     let numbers = if passes.len() > 1 { passes } else { Vec::new() };
     let kind = match ending_type.as_deref().unwrap_or_default() {
@@ -1624,6 +1651,7 @@ fn apply_musicxml_ending(
         if matches!(kind, "begin" | "begin_end") {
             m.volta_hidden = hidden;
         }
+        m.volta_unnumbered = unnumbered;
         m.volta = Some(VoltaBracket {
             number: ending_num,
             kind: kind.to_string(),

@@ -254,7 +254,10 @@ jobs:
           # #784) on top of PR #782 measures 12,560,069.
           # The learned harmony model (58 KB, compiled in) and its reader add
           # 89,245 bytes in a local before/after build.
-          test "$size" -le 12720000
+          # The richer synthesizer sound (SF3 Vorbis decoding, SoundFont
+          # rebuilding, reverb and limiter) adds about 252 KB in a local
+          # before/after build; main measured 12,475,566.
+          test "$size" -le 12850000
 
       - name: Check WASM artifact budget
         shell: bash

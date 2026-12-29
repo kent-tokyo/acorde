@@ -33,7 +33,11 @@ pub fn transpose(score: &Score, semitones: i8) -> Score {
                                 transpose_spelled_pitch(pitch, semitones, source_key, target_key);
                         }
                     }
-                    if let Some(chord) = &mut note.chord_symbol {
+                    for chord in note
+                        .chord_symbol
+                        .iter_mut()
+                        .chain(&mut note.additional_chord_symbols)
+                    {
                         if let Some(root) =
                             transpose_chord_name(&chord.root, semitones, source_key, target_key)
                         {
@@ -93,15 +97,20 @@ pub fn transpose_checked(score: &Score, semitones: i8) -> Result<Score, Error> {
                             "transposition requires fret remapping".into(),
                         ));
                     }
-                    if let Some(chord) = &note.chord_symbol
-                        && ((!chord.root.is_empty()
-                            && chord.kind != "none"
-                            && chord_name_pitch(&chord.root).is_none())
-                            || chord
-                                .bass
-                                .as_ref()
-                                .is_some_and(|bass| chord_name_pitch(bass).is_none()))
-                    {
+                    let unsupported = note
+                        .chord_symbol
+                        .iter()
+                        .chain(&note.additional_chord_symbols)
+                        .any(|chord| {
+                            (!chord.root.is_empty()
+                                && chord.kind != "none"
+                                && chord_name_pitch(&chord.root).is_none())
+                                || chord
+                                    .bass
+                                    .as_ref()
+                                    .is_some_and(|bass| chord_name_pitch(bass).is_none())
+                        });
+                    if unsupported {
                         return Err(Error::InvalidCommand(
                             "unsupported chord root or slash bass spelling".into(),
                         ));

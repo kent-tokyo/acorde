@@ -313,6 +313,10 @@ pub struct Measure {
     /// The ending that closes here has no downward jog (MusicXML `discontinue`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub volta_discontinue: bool,
+    /// The ending at this measure has no number (MusicXML `number=""`);
+    /// [`VoltaBracket::number`] then only says which pass plays it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub volta_unnumbered: bool,
     /// Right barline style [`Barline`] has no variant for, such as `heavy`; kept for interchange
     /// and used only while `barline_right` is normal or final.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -481,6 +485,7 @@ impl Measure {
             time_symbol: None,
             time_display: None,
             volta_discontinue: false,
+            volta_unnumbered: false,
             barline_right_style: None,
             key_sig: None,
             clef: None,
