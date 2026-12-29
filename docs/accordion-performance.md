@@ -118,9 +118,9 @@ acorde accordion-edition melody.musicxml request.json edition.musicxml
 
 Patterns are `bass-pulse`, `alternating-bass`, `offbeat-chords`, `waltz-bass`,
 `waltz-alternating-bass`, `march`, `tango`, `habanera` and `bass-line`;
-`profiled_accompaniment_capabilities` lists the meters of each. The first three cover 2/4,
-3/4, 4/4, 5/4, 6/4, 7/4, 2/2, 3/2, 6/8, 9/8, 12/8, the other meters of one to eight eighths
-or quarters, and the sixteenth meters, so a piece may change meter from bar to bar. A bass
+`profiled_accompaniment_capabilities` lists the meters of each. The first three cover 1/4 to
+7/4, 2/2, 3/2, 1/8 to 9/8, 12/8, and 2/16 to 7/16, 9/16 and 12/16, so a piece may change
+meter from bar to bar. A bass
 starts each group: 5 is 3+2, 7 is 2+2+3 and 8 is 3+3+2. Chords may change between beats. A
 pickup bar takes the end of a full bar. The right hand may hold chords.
 
