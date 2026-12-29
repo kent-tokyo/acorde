@@ -7,9 +7,19 @@
 - Engraving closer to MuseScore: runs of grace
   notes are beamed, rests move away from notes of another voice, unison heads of two voices are
   shared on screen too, and hairpin lines are heavier.
+- Playback sounds richer. `AcordePlayer` and `acorde audio-render` now add a room reverb,
+  oversample the SoundFont's samples, limit peaks, swell held notes under hairpins on
+  sustaining instruments, apply the SoundFont's velocity and key modulators, substitute
+  missing instruments and accept SF3 SoundFonts such as
+  MuseScore's MS Basic. The new default changes the audio of `acorde audio-render`; use
+  `--full-sf2` for the earlier full synthesis, `--basic` for the earlier default sampler, or
+  `options.sound: "dry"` in the player.
 
 ### Added
 
+- New `SynthOptions`, `PresetSubstitution`, `render_offline_wav_with_options` and
+  `ScheduledSynth::with_options` in `acorde-soundfont`; `NoteSwell` and `note_swells` in
+  `acorde-core`. Existing functions produce the same audio as before.
 - `engrave_print_preview_pages` (Rust, and `acorde-wasm` with `measured-print`): measured print
   for an editing view. It engraves once, without the search for better breaks, and is about 2.5
   to 4 times faster on long scores (#769).

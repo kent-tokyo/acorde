@@ -552,6 +552,8 @@ fn run(cli: &Cli) -> Result<(), String> {
             channels,
             release_tail_ms,
             full_sf2,
+            basic,
+            reverb,
             realize_ornaments,
             normalize_peak_dbfs,
         } => cmd_audio_render(
@@ -563,6 +565,8 @@ fn run(cli: &Cli) -> Result<(), String> {
                 channels: *channels,
                 release_tail_ms: *release_tail_ms,
                 full_sf2: *full_sf2,
+                basic: *basic,
+                reverb: *reverb,
                 realize_ornaments: *realize_ornaments,
                 normalize_peak_dbfs: *normalize_peak_dbfs,
             },

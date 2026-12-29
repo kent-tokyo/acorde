@@ -208,7 +208,26 @@ impl ScoreSynth {
         } else {
             parse_json(options_json, "options", MAX_OPTIONS_JSON_BYTES)?
         };
+        // `sound` and `reverb` choose the synthesizer's sound; the rest are playback options.
+        let mut dry = false;
+        let mut reverb = None;
         if let Some(object) = value.as_object_mut() {
+            if let Some(sound) = object.remove("sound") {
+                dry = match sound.as_str() {
+                    Some("rich") => false,
+                    Some("dry") => true,
+                    _ => return Err(js_err("invalid options: sound is \"rich\" or \"dry\"")),
+                };
+            }
+            if let Some(level) = object.remove("reverb") {
+                reverb = Some(
+                    level
+                        .as_f64()
+                        .filter(|level| (0.0..=1.0).contains(level))
+                        .ok_or_else(|| js_err("invalid options: reverb is between 0 and 1"))?
+                        as f32,
+                );
+            }
             object
                 .entry("realization_profile")
                 .or_insert_with(|| serde_json::json!("ornament-arpeggio-v2"));
@@ -221,7 +240,17 @@ impl ScoreSynth {
         request.release_tail_millis = 1_000;
         let manifest = acorde_core::build_offline_render_manifest(&score, &options, &request)
             .map_err(js_err)?;
-        let player = acorde_soundfont::ScheduledSynth::new(&manifest, soundfont)
+        let mut sound = if dry {
+            acorde_soundfont::SynthOptions::dry()
+        } else {
+            let mut sound = acorde_soundfont::SynthOptions::default();
+            sound.swells = acorde_core::note_swells(&score, &manifest.events);
+            sound
+        };
+        if let Some(level) = reverb {
+            sound.reverb_level = level;
+        }
+        let player = acorde_soundfont::ScheduledSynth::with_options(&manifest, soundfont, &sound)
             .map_err(|error| js_err(format!("cannot prepare synthesis: {error}")))?;
         let notes = manifest
             .events

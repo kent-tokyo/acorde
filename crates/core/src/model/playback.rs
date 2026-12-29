@@ -21,6 +21,8 @@ mod tab_performance;
 pub use tab_performance::*;
 mod dynamics;
 pub use dynamics::*;
+mod swell;
+pub use swell::*;
 mod events;
 pub use events::*;
 mod tone;

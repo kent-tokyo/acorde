@@ -5,6 +5,8 @@ pub(super) struct AudioRenderOptions {
     pub(super) channels: u8,
     pub(super) release_tail_ms: u32,
     pub(super) full_sf2: bool,
+    pub(super) basic: bool,
+    pub(super) reverb: Option<f32>,
     pub(super) realize_ornaments: bool,
     pub(super) normalize_peak_dbfs: Option<f32>,
 }
@@ -31,16 +33,24 @@ pub(super) fn cmd_audio_render(
             Ok(10_f32.powf(dbfs / 20.0))
         })
         .transpose()?;
+    if options
+        .reverb
+        .is_some_and(|level| !(0.0..=1.0).contains(&level))
+    {
+        return Err("reverb level must be between 0 and 1".to_string());
+    }
     let score = parse_score(input)?;
+    // The synthesizer needs at least 16 kHz; below that only the basic sampler can render.
+    let basic = options.basic || (!options.full_sf2 && options.sample_rate < 16_000);
     let request = {
         let mut value = acorde_core::OfflineRenderRequest::default();
         value.sample_rate_hz = options.sample_rate;
         value.channels = options.channels;
         value.release_tail_millis = options.release_tail_ms;
-        value.provider_identity = Some(if options.full_sf2 {
-            "acorde-rustysynth-sf2-v1".to_string()
-        } else {
+        value.provider_identity = Some(if basic {
             "acorde-native-sf2-v1".to_string()
+        } else {
+            "acorde-rustysynth-sf2-v1".to_string()
         });
         value
     };
@@ -66,10 +76,33 @@ pub(super) fn cmd_audio_render(
     }
     let asset = std::fs::read(soundfont)
         .map_err(|error| format!("cannot read '{}': {error}", soundfont.display()))?;
-    let mut wav = if options.full_sf2 {
-        acorde_soundfont::render_offline_wav_full_sf2(&manifest, &asset)
-    } else {
+    let mut wav = if basic {
         acorde_soundfont::render_offline_wav(&manifest, &asset)
+    } else {
+        let mut sound = if options.full_sf2 {
+            acorde_soundfont::SynthOptions::dry()
+        } else {
+            let mut sound = acorde_soundfont::SynthOptions::default();
+            sound.swells = acorde_core::note_swells(&score, &manifest.events);
+            sound
+        };
+        if let Some(level) = options.reverb {
+            sound.reverb_level = level;
+        }
+        acorde_soundfont::render_offline_wav_with_options(&manifest, &asset, &sound).map(
+            |(wav, substitutions)| {
+                for substitution in substitutions {
+                    eprintln!(
+                        "warning: the SoundFont lacks bank {} program {}; played with bank {} program {}",
+                        substitution.requested.0,
+                        substitution.requested.1,
+                        substitution.used.0,
+                        substitution.used.1,
+                    );
+                }
+                wav
+            },
+        )
     }
     .map_err(|error| format!("cannot render WAV: {error}"))?;
     if let Some(target_peak) = target_peak {
