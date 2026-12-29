@@ -7066,7 +7066,7 @@ fn a_rest_moves_away_from_a_note_of_the_other_voice() {
         vec![Note::new(Pitch::new(Step::B, 4), Duration::Quarter)];
     let crowded = render_svg(&score, &opts()).unwrap();
     let rest = |svg: &str| {
-        svg.split("acorde-rest")
+        svg.split(r#"data-note-addr="0:0:0:0:0">"#)
             .nth(1)
             .and_then(|tail| tail.split("</g>").next())
             .map(str::to_owned)
