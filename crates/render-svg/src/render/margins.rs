@@ -214,11 +214,7 @@ pub(super) fn note_annotation_margins(note: &Note, voice_stem_up: bool) -> (f32,
                 bottom = bottom.max(7.2);
             }
         } else if note.fingering.is_some() || !note.fingerings.is_empty() {
-            if note.stem_up.unwrap_or(voice_stem_up) {
-                bottom = bottom.max(5.2);
-            } else {
-                top = top.max(7.6);
-            }
+            top = top.max(0.5 + 1.5 * crate::annotations::finger_labels(note).len() as f32);
         } else {
             top = top.max(2.6);
         }

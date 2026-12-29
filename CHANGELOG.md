@@ -4,6 +4,15 @@
 
 ### Fixed
 
+- Engraving, screen and measured print:
+  - Fingerings stack over the staff (under it for a lower voice or a keyboard part's last staff)
+    and clear stems, beams, tuplet numbers and staccato dots.
+  - A string number is drawn in a circle, and MuseScore's `string_number` fingerings are read
+    and written as `Note::string_number`.
+  - Chord symbols are upright, start at their note, use ♭ and ♯, and stay by their own staff.
+  - Rehearsal marks and tempo marks are bold, and larger on screen. A brace is a filled shape.
+  - A key or time signature after a forward repeat clears the repeat dots, and an ending bracket
+    stands over the fingerings under it.
 - MuseScore files with multi-measure rests no longer gain an extra long bar (which made a MusicXML
   export that could not be read back), and Guitar Pro 6 notes written as a tone and octave
   (instruments without strings) are no longer dropped.

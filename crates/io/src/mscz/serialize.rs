@@ -1588,6 +1588,23 @@ fn write_note(
         for fingering in own {
             write!(xml, "<Fingering><text>{fingering}</text></Fingering>").map_err(fmt_error)?;
         }
+        // A string number stands on the chord member without a fingering of its own.
+        if let Some(string) = note.string_number
+            && note.tab_position.is_none()
+            && note.tab_positions.is_empty()
+            && pitch_index
+                == note
+                    .pitch_fingerings
+                    .iter()
+                    .position(Option::is_none)
+                    .unwrap_or(0)
+        {
+            write!(
+                xml,
+                "<Fingering><style>string_number</style><text>{string}</text></Fingering>"
+            )
+            .map_err(fmt_error)?;
+        }
         match note.guitar_technique {
             Some(acorde_core::GuitarTechnique::Bend) => xml.push_str("<Bend/>"),
             Some(acorde_core::GuitarTechnique::Slide) => xml.push_str("<Slide/>"),

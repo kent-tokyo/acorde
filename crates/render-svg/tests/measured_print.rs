@@ -5025,7 +5025,12 @@ fn outlined_text_box(text: roxmltree::Node<'_, '_>) -> (f32, f32, f32, f32) {
     let shift_x = translated_x(text);
     let word = text.attribute("data-text").unwrap();
     let size: f32 = text.attribute("data-font-size").unwrap().parse().unwrap();
-    let ink = TextFont::new(FONT, 0).unwrap().measure(word, size).unwrap();
+    // The text font has no accidentals; the letters they stand for are as large.
+    let word = word.replace('♭', "b").replace('♯', "#");
+    let ink = TextFont::new(FONT, 0)
+        .unwrap()
+        .measure(&word, size)
+        .unwrap();
     let origin: Vec<f32> = text
         .descendants()
         .find_map(|n| n.attribute("transform"))
@@ -6221,7 +6226,7 @@ fn successive_metronome_marks_in_a_bar_print_as_one_range_without_stray_decimals
     let output = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
     let page = &output.pages[0];
     assert_eq!(page.matches(r#"class="acorde-metronome""#).count(), 1);
-    assert!(page.contains(r#"data-text="=46.7–66.7""#), "{page}");
+    assert!(page.contains(r#"data-text="= 46.7–66.7""#), "{page}");
     for stray in [".3", ".7"] {
         assert!(
             !page.contains(&format!(r#"data-text="{stray}""#)),

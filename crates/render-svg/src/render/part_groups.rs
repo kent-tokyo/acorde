@@ -148,23 +148,38 @@ pub(super) fn write_group_connector(
         acorde_core::PartGroupSymbol::Line => "line",
         _ => "none",
     };
+    let middle = (top + bottom) / 2.0;
+    let tip = x - 1.6 * space;
     let path = match symbol {
         acorde_core::PartGroupSymbol::Brace => format!(
-            "M {},{} C {},{} {},{} {},{} C {},{} {},{} {},{}",
+            "M {},{} C {},{} {},{} {},{} C {},{} {},{} {},{} C {},{} {},{} {},{} C {},{} {},{} {},{}",
             f(x),
             f(top),
-            f(x - 1.8 * space),
+            f(x - 1.6 * space),
             f(top + 1.0 * space),
-            f(x - 1.8 * space),
-            f((top + bottom) / 2.0 - 1.0 * space),
-            f(x + 0.25 * space),
-            f((top + bottom) / 2.0),
-            f(x - 1.8 * space),
-            f((top + bottom) / 2.0 + 1.0 * space),
-            f(x - 1.8 * space),
+            f(x - 1.6 * space),
+            f(middle - 1.0 * space),
+            f(tip),
+            f(middle),
+            f(x - 1.6 * space),
+            f(middle + 1.0 * space),
+            f(x - 1.6 * space),
             f(bottom - 1.0 * space),
             f(x),
-            f(bottom)
+            f(bottom),
+            // Back up the inner side: the brace swells between its tips and its point.
+            f(x - 1.1 * space),
+            f(bottom - 1.0 * space),
+            f(x - 1.4 * space),
+            f(middle + 1.0 * space),
+            f(tip),
+            f(middle),
+            f(x - 1.4 * space),
+            f(middle - 1.0 * space),
+            f(x - 1.1 * space),
+            f(top + 1.0 * space),
+            f(x),
+            f(top)
         ),
         acorde_core::PartGroupSymbol::Bracket => format!(
             "M {},{} Q {},{} {},{} L {},{} Q {},{} {},{}",
@@ -196,10 +211,11 @@ pub(super) fn write_group_connector(
     };
     let _ = write!(
         body,
-        r#"<path class="acorde-{}-{}" d="{}" fill="none" stroke="black" stroke-width="{}"/>"#,
+        r#"<path class="acorde-{}-{}" d="{}" fill="{}" stroke="black" stroke-width="{}"/>"#,
         kind,
         class,
         path,
+        if class == "brace" { "black" } else { "none" },
         f(match symbol {
             acorde_core::PartGroupSymbol::None => return,
             acorde_core::PartGroupSymbol::Bracket => 0.16 * space,

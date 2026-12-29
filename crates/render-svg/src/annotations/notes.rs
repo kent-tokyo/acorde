@@ -1,6 +1,116 @@
 use super::*;
 
 impl<'a> BarAnnotations<'a> {
+    /// Fingerings stack outside the staff on one side of the note, as MuseScore sets
+    /// them: above, or below for a lower voice and for the lowest staff of an instrument.
+    pub(super) fn push_fingerings(
+        &self,
+        collected: &mut Collected<'a>,
+        placed: &PlacedNote<'a>,
+        several_voices: bool,
+    ) {
+        let &BarAnnotations {
+            part,
+            staff,
+            measure_idx,
+            space,
+            ..
+        } = self;
+        let &PlacedNote {
+            note,
+            voice_idx,
+            note_idx,
+            x,
+            anchor_y,
+            band,
+            lower_voice,
+            ..
+        } = placed;
+        let below = if several_voices {
+            lower_voice
+        } else {
+            self.fingering_below
+        };
+        let scale = if note.is_grace || note.is_cue {
+            crate::render::GRACE_SCALE
+        } else {
+            1.0
+        };
+        // A small note's stem and heads are scaled about its anchor.
+        let top = anchor_y + (placed.top - anchor_y) * scale;
+        let bottom = anchor_y + (placed.bottom - anchor_y) * scale;
+        let size_u = FINGERING_FONT_SIZE_U * scale;
+        let size = size_u * space;
+        let mut labels = finger_labels(note);
+        if labels.is_empty() {
+            return;
+        }
+        let number_top = tuplet_number_top_over(
+            placed.voice,
+            part,
+            staff,
+            measure_idx,
+            voice_idx,
+            note_idx,
+            x,
+            self.note_points,
+            self.stem_tips,
+            band.top_y,
+            space,
+        );
+        if below {
+            labels.reverse();
+        }
+        for (index, label) in labels.into_iter().enumerate() {
+            let (rise, drop, half) = if label.circled {
+                (
+                    (STRING_RING_CENTRE_EM + STRING_RING_EM) * size,
+                    (STRING_RING_EM - STRING_RING_CENTRE_EM) * size,
+                    STRING_RING_EM * size,
+                )
+            } else {
+                let digits = label.number.to_string().len() as f32;
+                (0.72 * size, 0.02 * size, 0.29 * digits * size)
+            };
+            // A beam is drawn round the stem tips: clear its thickness too.
+            let gap = if note.beam == acorde_core::BeamState::None {
+                0.35
+            } else {
+                0.6
+            } * space;
+            let top = number_top.map_or(top, |number| top.min(number));
+            let y = if below {
+                (band.bottom_y + gap).max(bottom + gap) + rise
+            } else {
+                (band.top_y - gap).min(top - gap) - drop
+            };
+            collected
+                .annotations
+                .push(SemanticAnnotation::Fingering { label, x, size_u });
+            let mut value = GlyphPlacement::default();
+            value.resource_key =
+                format!("fingering:{part}:{staff}:{measure_idx}:{voice_idx}:{note_idx}:{index}");
+            let mut metrics = GlyphMetrics::default();
+            metrics.left_mm = -half;
+            metrics.top_mm = -rise;
+            metrics.width_mm = 2.0 * half;
+            metrics.height_mm = rise + drop;
+            value.metrics = metrics;
+            value.x_mm = x;
+            value.y_mm = y;
+            value.priority = FINGERING_PRIORITY;
+            collected.owner.push(
+                value,
+                GlyphCollisionClass::Annotation,
+                if below {
+                    GlyphCollisionDirection::Down
+                } else {
+                    GlyphCollisionDirection::Up
+                },
+            );
+        }
+    }
+
     pub(super) fn push_dynamic_and_chord(
         &self,
         collected: &mut Collected<'a>,
@@ -37,7 +147,9 @@ impl<'a> BarAnnotations<'a> {
             ),
             (
                 "acorde-chord-symbol",
-                note.chord_symbol.as_ref().map(|value| value.display_text()),
+                note.chord_symbol
+                    .as_ref()
+                    .map(|value| engraved_chord_text(&value.display_text())),
                 true,
                 2,
             ),
@@ -52,23 +164,43 @@ impl<'a> BarAnnotations<'a> {
                 }
                 _ => (band.top_y - 2.8 * space).min(note_top - 1.5 * space),
             };
+            let chord = class == "acorde-chord-symbol";
+            // A chord symbol reads from the left edge of its note, or from the first
+            // beat when it stands over a rest centred in the bar.
+            let x = if !chord {
+                x
+            } else if note.is_rest && placed.voice.len() == 1 {
+                x.min(self.start_x) - 0.6 * space
+            } else {
+                x - 0.6 * space
+            };
             collected.annotations.push(SemanticAnnotation::Text {
                 class,
                 text: text.clone(),
                 x,
-                italic: true,
+                italic: !chord,
             });
             let size = if class == "acorde-chord-symbol" {
                 chord_size_u
             } else {
                 crate::render::annotation_font_size_u()
             };
-            let width = crate::render::annotation_text_width_u(&text) * space + 0.6 * space;
+            let width = if chord {
+                crate::render::chord_text_width_u(&text)
+            } else {
+                crate::render::annotation_text_width_u(&text)
+            } * space
+                + 0.6 * space;
             let (left, top, width, height) = (class == "acorde-dynamic")
                 .then(|| crate::glyphs::dynamic_extents(&text))
                 .flatten()
                 .map(|(l, t, w, h)| (l * space, t * space, w * space, h * space))
-                .unwrap_or((-width / 2.0, -size * space, width, 1.25 * size * space));
+                .unwrap_or((
+                    if chord { 0.0 } else { -width / 2.0 },
+                    -size * space,
+                    width,
+                    1.25 * size * space,
+                ));
             collected.owner.push(
                 {
                     let mut value = GlyphPlacement::default();
@@ -213,12 +345,10 @@ impl<'a> BarAnnotations<'a> {
                             };
                             value.x_mm = x;
                             value.y_mm = y;
-                            // In print a mark at the notehead keeps its place over the
-                            // note: a chord symbol or dynamic above moves clear of it, so
-                            // text never comes between a staccato and its note.
-                            value.priority = if articulation_at_notehead(articulation)
-                                && crate::render::measured_print_active()
-                            {
+                            // A mark at the notehead keeps its place over the note: a
+                            // fingering, chord symbol or dynamic above moves clear of it,
+                            // so text never comes between a staccato and its note.
+                            value.priority = if articulation_at_notehead(articulation) {
                                 NOTEHEAD_ARTICULATION_PRIORITY
                             } else {
                                 1

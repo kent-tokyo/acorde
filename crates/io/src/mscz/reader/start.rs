@@ -310,6 +310,7 @@ impl MscxReader {
                 self.chord.chord_ghosts.clear();
                 self.chord.chord_pitch_fingerings.clear();
                 self.chord.chord_fingerings.clear();
+                self.chord.chord_string_number = None;
                 self.chord.chord_tie_ends.clear();
                 self.chord.chord_partial_incoming.clear();
                 self.chord.chord_tie_sources.clear();
@@ -400,6 +401,7 @@ impl MscxReader {
                 self.note.note_tab_string = None;
                 self.note.note_tab_fret = None;
                 self.note.note_fingerings.clear();
+                self.note.note_string_number = None;
                 self.note.note_technique = None;
             }
             "acciaccatura" | "grace8" | "grace16" | "grace32" | "grace64"
@@ -430,6 +432,7 @@ impl MscxReader {
             "Fingering" if self.note.in_note_elem => {
                 self.note.in_fingering = true;
                 self.note.fingering_text.clear();
+                self.note.fingering_is_string = false;
             }
             "Accidental" if self.note.in_note_elem => {
                 self.note.in_accidental = true;

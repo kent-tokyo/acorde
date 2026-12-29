@@ -789,7 +789,7 @@ pub(super) fn page_text(
             .filter(|n| {
                 matches!(
                     n.attribute("class"),
-                    Some("acorde-metronome" | "acorde-navigation-sign")
+                    Some("acorde-metronome" | "acorde-navigation-sign" | "acorde-string-number")
                 )
             });
         if let Some(mark) = mark {
@@ -928,7 +928,21 @@ pub(super) fn page_text(
         // was set under the bass staff).
         let ornament = text
             .attribute("class")
-            .is_some_and(|c| c.contains("acorde-trill") || c.contains("acorde-ornament"));
+            .is_some_and(|c| c.contains("acorde-trill") || c.contains("acorde-ornament"))
+            // So do a fingering and a chord symbol.
+            || matches!(
+                text.attribute("class"),
+                Some("acorde-fingering" | "acorde-chord-symbol")
+            );
+        // A chord symbol between the staves of its instrument marks its own beat: in a
+        // gap too narrow for it the gap opens, rather than the name moving beside the
+        // ink of the staff above.
+        let gap_chord = text.attribute("class") == Some("acorde-chord-symbol")
+            && !under
+            && staff > 0
+            && rows.refs[staff - 1].0 == p;
+        // A fingering stands over its own note, never beside another mark's.
+        let fingering = text.attribute("class") == Some("acorde-fingering");
         // A dynamic set above the lower staff of its instrument, or moved into the
         // gap from below it, belongs to the lower staff: it opens the gap instead
         // of escaping past either staff (a bass "p" was set over the treble staff,
@@ -1115,7 +1129,11 @@ pub(super) fn page_text(
                     unbarred_blocked,
                 )
             });
-            let next = next.filter(|&next| !pedal_sign || (next - left).abs() <= 1.5 * SPACE);
+            let next = next.filter(|&next| {
+                (!pedal_sign || (next - left).abs() <= 1.5 * SPACE)
+                    && (!fingering || (next - left).abs() <= 0.001)
+                    && (!gap_chord || beside_neighbour_slur || (next - left).abs() <= SPACE)
+            });
             if let Some(next) = next {
                 shift_x += next - left;
                 left = next;
@@ -1454,7 +1472,7 @@ pub(super) fn page_text(
                 && y + metrics.bottom_mm + CLEARANCE > rows.tops[row][staff + 1]
             {
                 y = rows.bottoms[row][staff] + CLEARANCE - metrics.top_mm;
-            } else if staff_scoped_text
+            } else if (staff_scoped_text || gap_chord)
                 && !under
                 && staff > 0
                 && rows.refs[staff - 1].0 == p
@@ -1482,6 +1500,36 @@ pub(super) fn page_text(
                             .map(|(low, _)| low),
                     )
                     .fold(rows.tops[row][staff], f32::min);
+                let ink_top = if gap_chord {
+                    row_ink
+                        .stems
+                        .iter()
+                        .filter(|&&(r, s, x, ..)| {
+                            r == row && s == staff && left < x + CLEARANCE && right > x - CLEARANCE
+                        })
+                        .map(|&(.., t, _)| t)
+                        .fold(ink_top, f32::min)
+                } else {
+                    ink_top
+                };
+                // The marks at those notes count with them: a chord name stands over
+                // a staccato dot, not on it.
+                let ink_top = if gap_chord {
+                    let mut marks: Vec<(f32, f32)> = row_ink
+                        .ink_obstacles
+                        .iter()
+                        .filter(|&&(r, l, h, _, _)| {
+                            r == row && left < h + CLEARANCE && right > l - CLEARANCE
+                        })
+                        .map(|&(.., t, b)| (t, b))
+                        .collect();
+                    marks.sort_by(|a, b| b.1.total_cmp(&a.1));
+                    marks.into_iter().fold(ink_top, |top, (t, b)| {
+                        if t < top && b > top - SPACE { t } else { top }
+                    })
+                } else {
+                    ink_top
+                };
                 y = ink_top - CLEARANCE - metrics.bottom_mm;
             } else if !staff_scoped_text
                 && !ornament
