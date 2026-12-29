@@ -2828,7 +2828,15 @@ fn openscore_lieder_cc0_fixture_parses_as_external_smoke_corpus() {
             .count(),
         2
     );
-    assert_eq!(report.diagnostics.len(), 63);
+    assert_eq!(
+        report
+            .diagnostics
+            .iter()
+            .filter(|d| d.code == "mscx.unplaced-frame-text")
+            .count(),
+        2
+    );
+    assert_eq!(report.diagnostics.len(), 65);
     assert!(acorde_core::validate(&report.score).is_valid());
     let notes: Vec<&acorde_core::Note> = report
         .score

@@ -726,7 +726,16 @@ fn engrave_print_pages_with(
             let key =
                 crate::pass_cache::PassKey::new(&layout, &geometry, &applied_u, &system_insets_mm);
             let before = geometry.clone();
-            let pass = match pass_cache.get(&key) {
+            // Once a gap has grown to its limit, a changed pass can still be the last one:
+            // its growth is undone below, and its pages are the result.
+            let may_settle = gap_growth
+                .iter()
+                .flatten()
+                .any(|count| *count >= GAP_GROWTH_LIMIT);
+            let cached = pass_cache
+                .get(&key)
+                .filter(|pass| !(pass.changed && may_settle && pass.pages.is_empty()));
+            let pass = match cached {
                 Some(pass) => {
                     geometry.clone_from(&pass.geometry);
                     pass
@@ -749,7 +758,7 @@ fn engrave_print_pages_with(
                         &font,
                         &system_insets_mm,
                     )?;
-                    if changed {
+                    if changed && !may_settle {
                         pages = Vec::new();
                     }
                     let pass = crate::pass_cache::Pass {

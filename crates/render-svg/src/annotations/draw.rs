@@ -57,6 +57,50 @@ impl BarAnnotations<'_> {
                     body.push_str("</g>");
                 }
             }
+            SemanticAnnotation::Fingering { label, x, size_u } => {
+                let print = crate::render::measured_print_active();
+                if print {
+                    let address = placement
+                        .resource_key
+                        .split(':')
+                        .skip(1)
+                        .take(5)
+                        .collect::<Vec<_>>()
+                        .join(":");
+                    let _ = write!(
+                        body,
+                        "<g data-part=\"{part}\" data-staff=\"{staff}\" data-measure=\"{measure_idx}\" data-note-addr=\"{address}\">"
+                    );
+                }
+                let y = placement.y_mm;
+                write_annotation_text_sized(
+                    body,
+                    "acorde-fingering",
+                    &label.number.to_string(),
+                    x,
+                    y,
+                    space,
+                    false,
+                    size_u,
+                );
+                if label.circled {
+                    let size = size_u * space;
+                    let (radius, centre) =
+                        (STRING_RING_EM * size, y - STRING_RING_CENTRE_EM * size);
+                    let _ = write!(
+                        body,
+                        "<g class=\"acorde-string-number\" data-print-left=\"{}\" data-print-right=\"{}\" data-print-top=\"{}\" data-print-bottom=\"{}\"><circle cx=\"{x:.4}\" cy=\"{centre:.4}\" r=\"{radius:.4}\" fill=\"none\" stroke=\"black\" stroke-width=\"{:.4}\"/></g>",
+                        x - radius,
+                        x + radius,
+                        centre - radius,
+                        centre + radius,
+                        0.06 * size
+                    );
+                }
+                if print {
+                    body.push_str("</g>");
+                }
+            }
             SemanticAnnotation::Articulation {
                 articulation,
                 x,

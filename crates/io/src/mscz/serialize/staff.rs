@@ -310,6 +310,9 @@ pub(super) fn write_voice(
         Vec::new()
     };
     let mut placed = placed.iter().peekable();
+    // Acorde beams unmarked notes on import, as MuseScore does, so a voice with authored
+    // beams has to say which of its short notes are flagged.
+    let authored_beams = voice.iter().any(|note| note.beam != BeamState::None);
     for (note_index, note) in voice.iter().enumerate() {
         while let Some((at, markup)) =
             placed.next_if(|(at, _)| *at < beats + note.beats() - 1e-9 && !note.is_grace)
@@ -365,9 +368,24 @@ pub(super) fn write_voice(
         if let Some(marks) = marks {
             xml.push_str(&marks.before);
         }
+        let flagged = authored_beams
+            && note.beam == BeamState::None
+            && !note.is_rest
+            && !note.is_grace
+            && !note.explicit_unbeamed
+            && note.beats() < 1.0;
+        let flagged_note;
+        let written = if flagged {
+            let mut copy = note.clone();
+            copy.explicit_unbeamed = true;
+            flagged_note = copy;
+            &flagged_note
+        } else {
+            note
+        };
         write_note(
             xml,
-            note,
+            written,
             melisma,
             marks,
             (staff_in_part, clef_middle_step(clef_in_effect)),

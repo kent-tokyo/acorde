@@ -78,7 +78,11 @@ impl PrintTextScope {
                 .technique_text
                 .clone()
                 .into_iter()
-                .chain(note.chord_symbol.as_ref().map(|c| c.display_text()))
+                .chain(
+                    note.chord_symbol
+                        .as_ref()
+                        .map(|c| crate::annotations::engraved_chord_text(&c.display_text())),
+                )
                 .chain(
                     note.dynamic
                         .as_ref()

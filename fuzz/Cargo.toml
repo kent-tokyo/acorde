@@ -14,7 +14,7 @@ acorde-core = { path = "../crates/core" }
 acorde-io = { path = "../crates/io", features = ["musicxml", "midi", "abc", "mei", "mscz", "gp", "humdrum", "pae", "mnx", "capella", "nwc", "musedata", "bww"] }
 acorde-layout = { path = "../crates/layout" }
 acorde-render-svg = { path = "../crates/render-svg" }
-acorde-soundfont = { path = "../crates/soundfont" }
+acorde-soundfont = { path = "../crates/soundfont", features = ["full-sf2", "sf3-vorbis"] }
 
 [[bin]]
 name = "musicxml"

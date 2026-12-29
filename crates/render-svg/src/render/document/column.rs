@@ -173,8 +173,18 @@ fn render_inline_signatures(
         clef_lead_u = 0.4 + width / space * 0.75;
         cursor.row_clefs[si_idx] = change.clone();
     }
+    // The dots of a forward repeat stand between the barline and the signatures; the
+    // bar's lead already holds room for them.
+    let repeat_u = if matches!(
+        staff_ref.measures[measure_idx].barline_left,
+        acorde_core::Barline::RepeatStart | acorde_core::Barline::RepeatBoth
+    ) {
+        0.8
+    } else {
+        0.0
+    };
     if let Some((old, new)) = inline_keys[col][si_idx] {
-        let key_x = cursor.mx + (clef_lead_u + 0.4) * space;
+        let key_x = cursor.mx + (clef_lead_u + repeat_u + 0.4) * space;
         let width = write_key_cancellations(
             body,
             &cursor.row_clefs[si_idx],
@@ -194,7 +204,7 @@ fn render_inline_signatures(
         )?;
     }
     if let Some((time, symbol)) = inline_meters[col][si_idx].as_ref() {
-        let time_x = cursor.mx + (clef_lead_u + inline_key_widths_u[col] + 0.4) * space;
+        let time_x = cursor.mx + (clef_lead_u + repeat_u + inline_key_widths_u[col] + 0.4) * space;
         let _ = write!(
             body,
             r#"<g class="acorde-time-sig-change" data-part="{pi}" data-staff="{si}" data-measure="{measure_idx}">"#
@@ -359,12 +369,7 @@ fn render_column_staff(
         lyric_above_baseline_y: state.upper_lyric_baselines.get(&(pi, si, row_idx)).copied(),
         lyric_baselines: &state.lyric_baselines,
         upper_lyric_baselines: &state.upper_lyric_baselines,
-        // Print chord names share the 3.24 mm expression-text floor.
-        chord_size_u: if print_placement.is_some() {
-            annotation_font_size_u().max(1.8)
-        } else {
-            annotation_font_size_u()
-        },
+        chord_size_u: CHORD_FONT_SIZE_U,
         interactive: options.interactive,
         mandatory,
         courtesy,
@@ -640,7 +645,13 @@ fn render_bar_number(
         let measured = measured_print_active();
         let beside = measured && left_margin_u > annotation_text_width_u(&label) + 1.0;
         let number_x = (left_margin_u - if beside { 0.45 } else { 0.0 }) * space;
-        let number_y = system_top_y - if measured && !beside { 3.5 } else { 1.2 } * space;
+        let number_y = system_top_y
+            - match (measured, beside) {
+                (true, false) => 3.5,
+                (true, true) => 1.2,
+                // Over the clef, which rises about two spaces above the staff.
+                (false, _) => 2.2,
+            } * space;
         let _ = write!(
             body,
             r#"<text class="acorde-measure-number" data-part="{}" data-staff="{}" data-measure="{}" x="{}" y="{}" text-anchor="{}" font-family="serif" font-style="italic" font-size="{}">{label}</text>"#,
