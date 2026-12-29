@@ -108,7 +108,7 @@ acorde validate input.musicxml --strict
 acorde mcp --root ./scores
 acorde compatibility-report source.musicxml candidate.musicxml --fail-on-differences
 acorde playback-report input.musicxml --bpm 120
-acorde audio-render input.musicxml "MS Basic.sf3" output.wav   # accordion, bandoneon and concertina use synthesized reeds
+acorde audio-render input.musicxml "MS Basic.sf3" output.wav   # accordion, bandoneon and concertina use recorded reeds (CC BY 4.0, see Licence)
 acorde performance-midi input.gp output.mid
 acorde omr printed-score.png draft.mscz --report draft.omr.json
 acorde omr scan-1.jpg draft.mscz --draft --next-page scan-2.jpg
@@ -173,4 +173,6 @@ see [crates/analysis/MODELS.md](crates/analysis/MODELS.md).
 
 MIT OR Apache-2.0, at your option. The built-in music symbols are outlines of the Leland font,
 © MuseScore BVBA, under the [SIL Open Font License 1.1](crates/render-svg/fonts/leland-outlines/LICENSE.txt);
-scores you render are not affected by it.
+scores you render are not affected by it. The accordion reed recordings in `acorde-soundfont`
+(`recorded-reeds`, built into the CLI and the browser package) are from TinySOL under
+[CC BY 4.0](crates/soundfont/assets/ATTRIBUTION.md); keep that credit when you distribute them.

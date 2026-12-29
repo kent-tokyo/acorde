@@ -68,8 +68,10 @@ in `SynthOptions::swells`. `SynthOptions::dry()` is the bare synthesis described
 functions without options keep producing it byte for byte.
 
 `SynthOptions::free_reeds` (from `acorde_core::free_reed_voices`) plays accordion, bandoneon and
-concertina notes with synthesized reeds instead of the SoundFont's samples: one period-exact
-loop per key, built from the reed's harmonics and the case's resonances.
+concertina notes with free reeds instead of the SoundFont's samples. With the `recorded-reeds`
+feature they are single-reed recordings of a concert accordion from TinySOL, licensed
+[CC BY 4.0](assets/ATTRIBUTION.md): software that distributes them must keep the credit. Without
+the feature each key is synthesized.
 
 `acorde audio-render score.musicxml "MS Basic.sf3" output.wav` uses the rich sound.
 `--reverb 0.1` sets the room, `--full-sf2` renders dry, and `--basic` uses the native sampler

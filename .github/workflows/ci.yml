@@ -257,7 +257,9 @@ jobs:
           # The richer synthesizer sound (SF3 Vorbis decoding, SoundFont
           # rebuilding, reverb and limiter) adds about 252 KB in a local
           # before/after build; main measured 12,475,566.
-          test "$size" -le 12850000
+          # The recorded accordion reeds (crates/soundfont/assets/reeds.bin) add
+          # 1.13 MB of Vorbis data on top of main's 12,798,238.
+          test "$size" -le 14000000
 
       - name: Check WASM artifact budget
         shell: bash
@@ -415,7 +417,8 @@ jobs:
           # plus 139,848 measured print increment, with 53,522 bytes of margin.
           # -O3 instead of -Oz adds raw bytes, under 1% gzipped; CI measured
           # 8,136,679, so the earlier bound still holds.
-          test "$size" -le 8900000
+          # Recorded accordion reeds add 1.13 MB: 9,852,786 measured with them.
+          test "$size" -le 10000000
 
   browser:
     # One job builds once and runs the wasm-bindgen browser tests for all three

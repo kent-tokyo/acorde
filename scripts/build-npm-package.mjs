@@ -76,7 +76,7 @@ const manifest = {
   version,
   description:
     "WebAssembly bindings for acorde: parse MusicXML, MIDI, ABC, MEI, MuseScore and Guitar Pro scores, render SVG, analyze and play them, in the browser and Node.js",
-  license: "MIT OR Apache-2.0",
+  license: "(MIT OR Apache-2.0) AND CC-BY-4.0",
   author: "kent-tokyo",
   homepage: "https://github.com/kent-tokyo/acorde/blob/main/docs/without-rust.md",
   repository: {
@@ -109,7 +109,7 @@ const manifest = {
     "./acorde_wasm_bg.wasm": "./web/acorde_wasm_bg.wasm",
     "./package.json": "./package.json",
   },
-  files: ["web", "node", "player.js", "player.d.ts", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "LICENSE-LELAND-OFL"],
+  files: ["web", "node", "player.js", "player.d.ts", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "LICENSE-LELAND-OFL", "ATTRIBUTION-REEDS.md"],
   engines: { node: ">=18" },
 };
 
@@ -126,4 +126,6 @@ copyFileSync(
   join(root, "crates/render-svg/fonts/leland-outlines/LICENSE.txt"),
   join(out, "LICENSE-LELAND-OFL"),
 );
+// The recorded accordion reeds inside the WebAssembly are CC BY 4.0.
+copyFileSync(join(root, "crates/soundfont/assets/ATTRIBUTION.md"), join(out, "ATTRIBUTION-REEDS.md"));
 console.log(`acorde-wasm ${version} package ready in ${out}`);

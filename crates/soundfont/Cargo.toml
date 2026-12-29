@@ -5,7 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 homepage.workspace = true
 documentation = "https://docs.rs/acorde-soundfont"
-license.workspace = true
+# The code is MIT OR Apache-2.0; assets/reeds.bin is CC BY 4.0 (see assets/ATTRIBUTION.md).
+license = "(MIT OR Apache-2.0) AND CC-BY-4.0"
 authors.workspace = true
 repository.workspace = true
 description = "Bounded, provider-neutral SoundFont playback boundary for acorde"
@@ -26,6 +27,8 @@ rustysynth = { version = "=1.3.8", optional = true }
 default = []
 sf3-vorbis = ["dep:lewton"]
 full-sf2 = ["dep:rustysynth"]
+# Accordion, bandoneon and concertina play recorded reeds (CC BY 4.0 data, see assets/).
+recorded-reeds = ["full-sf2", "sf3-vorbis"]
 
 [lints]
 workspace = true
