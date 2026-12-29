@@ -417,7 +417,8 @@ jobs:
           # plus 139,848 measured print increment, with 53,522 bytes of margin.
           # -O3 instead of -Oz adds raw bytes, under 1% gzipped; CI measured
           # 8,136,679, so the earlier bound still holds.
-          test "$size" -le 8900000
+          # Recorded accordion reeds add 1.13 MB: 9,852,786 measured with them.
+          test "$size" -le 10000000
 
   browser:
     # One job builds once and runs the wasm-bindgen browser tests for all three
