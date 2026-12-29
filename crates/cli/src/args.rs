@@ -679,7 +679,7 @@ pub(super) enum Commands {
         #[arg(long, requires = "loop_start")]
         loop_end: Option<usize>,
     },
-    /// Render a supported score to PCM16 WAV with a caller-supplied SF2 SoundFont
+    /// Render a supported score to PCM16 WAV with a caller-supplied SF2 or SF3 SoundFont
     AudioRender {
         /// Input score file
         input: PathBuf,
@@ -696,9 +696,16 @@ pub(super) enum Commands {
         /// Extra space for SoundFont note-release decay, in milliseconds
         #[arg(long, default_value_t = 1_000)]
         release_tail_ms: u32,
-        /// Use complete SF2 synthesis (filters, modulation and envelopes); requires 16–192 kHz
+        /// Synthesize without reverb, oversampling, limiting or instrument substitution (the
+        /// output of earlier releases' --full-sf2)
         #[arg(long)]
         full_sf2: bool,
+        /// Use the simple built-in sampler instead of the SF2 synthesizer
+        #[arg(long, conflicts_with = "full_sf2")]
+        basic: bool,
+        /// Reverb level, 0 to 1
+        #[arg(long, value_name = "LEVEL", conflicts_with_all = ["basic", "full_sf2"])]
+        reverb: Option<f32>,
         /// Realize written trills, turns and related ornaments as deterministic note attacks
         #[arg(long)]
         realize_ornaments: bool,
