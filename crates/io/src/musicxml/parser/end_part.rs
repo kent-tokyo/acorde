@@ -7,6 +7,15 @@ impl MusicXmlReader<'_> {
             let key = std::mem::take(&mut self.attrs.first_bar_key);
             let time = std::mem::take(&mut self.attrs.first_bar_time);
             let clefs = std::mem::take(&mut self.attrs.first_bar_clefs);
+            for (si, index, staff_key) in std::mem::take(&mut self.attrs.staff_keys) {
+                if let Some(measure) = self.score.parts[pi]
+                    .staves
+                    .get_mut(si)
+                    .and_then(|staff| staff.measures.get_mut(index))
+                {
+                    measure.key_sig = Some(staff_key);
+                }
+            }
             for (si, staff) in self.score.parts[pi].staves.iter_mut().enumerate() {
                 if let Some(measure) = staff.measures.first_mut() {
                     measure.key_unwritten = !key;

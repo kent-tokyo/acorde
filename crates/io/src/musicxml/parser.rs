@@ -1604,7 +1604,7 @@ fn musicxml_notehead_name(head: &NoteHead) -> &'static str {
 }
 
 /// Notation marks with no model variant, kept by name in [`Note::extra_notations`].
-pub(crate) const EXTRA_NOTATIONS: [&str; 10] = [
+pub(crate) const EXTRA_NOTATIONS: [&str; 18] = [
     "articulations/spiccato",
     "articulations/stress",
     "articulations/unstress",
@@ -1615,6 +1615,14 @@ pub(crate) const EXTRA_NOTATIONS: [&str; 10] = [
     "ornaments/inverted-vertical-turn",
     "ornaments/schleifer",
     "technical/thumb-position",
+    "technical/double-tongue",
+    "technical/triple-tongue",
+    "ornaments/haydn",
+    "technical/harmonic>natural",
+    "technical/harmonic>artificial",
+    "technical/harmonic>base-pitch",
+    "technical/harmonic>touching-pitch",
+    "technical/harmonic>sounding-pitch",
 ];
 
 fn apply_musicxml_ending(

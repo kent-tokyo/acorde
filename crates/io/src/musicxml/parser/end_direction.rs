@@ -4,6 +4,26 @@ impl MusicXmlReader<'_> {
     /// `<metronome>` closed.
     pub(super) fn end_metronome(&mut self) -> Result<(), Error> {
         self.direction.in_metronome = false;
+        if let Some((left, left_dots)) = self.direction.metronome_left.take() {
+            if let Some(right) = self.direction.metronome_beat_unit.take()
+                && let Some(pi) = self.part_index
+                && let Some(measure) = self.score.parts[pi].staves[0].measures.last_mut()
+            {
+                let mut equation = acorde_core::MetronomeEquation::new(
+                    left,
+                    left_dots,
+                    right,
+                    self.direction.metronome_dots,
+                );
+                equation.parentheses = self.direction.metronome_parentheses;
+                equation.position_beats = self
+                    .direction
+                    .pending_direction_position_beats
+                    .filter(|position| *position > 1e-9);
+                measure.metronome_equation = Some(equation);
+            }
+            return Ok(());
+        }
         if let (Some(beat_unit), Some(per_minute)) = (
             self.direction.metronome_beat_unit.take(),
             self.direction.metronome_per_minute.take(),

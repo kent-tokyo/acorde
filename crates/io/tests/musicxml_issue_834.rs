@@ -77,3 +77,52 @@ fn marks_without_a_model_variant_are_kept_by_name() {
         assert!(out.contains(&format!("<{mark}/>")), "{mark}\n{out}");
     }
 }
+
+#[test]
+fn keys_that_differ_between_staves_survive() {
+    let attributes = r#"<attributes><key number="1"><fifths>0</fifths></key><key number="2"><fifths>2</fifths></key><staves>2</staves></attributes>"#;
+    let xml = score(
+        &(attributes.to_string()
+            + &note("<staff>1</staff>", false, "C")
+            + "<backup><duration>4</duration></backup>"
+            + &note("<staff>2</staff>", false, "C")),
+    );
+    let first = parse_musicxml(&xml).unwrap();
+    let again = parse_musicxml(&serialize_musicxml(&first).unwrap()).unwrap();
+    for score in [&first, &again] {
+        let fifths: Vec<i8> = score.parts[0]
+            .staves
+            .iter()
+            .map(|staff| staff.measures[0].key_sig.as_ref().unwrap().fifths)
+            .collect();
+        assert_eq!(fifths, [0, 2]);
+    }
+}
+
+#[test]
+fn non_traditional_keys_and_metronome_equations_survive() {
+    let xml = score(
+        r#"<attributes><key><key-step>F</key-step><key-alter>1</key-alter></key></attributes><direction><direction-type><metronome><beat-unit>quarter</beat-unit><beat-unit-dot/><beat-unit>half</beat-unit></metronome></direction-type></direction>"#,
+    );
+    let out = serialize_musicxml(&parse_musicxml(&xml).unwrap()).unwrap();
+    assert!(
+        out.contains("<key-step>F</key-step><key-alter>1</key-alter>"),
+        "{out}"
+    );
+    assert!(
+        out.contains("<beat-unit>quarter</beat-unit><beat-unit-dot/><beat-unit>half</beat-unit>"),
+        "{out}"
+    );
+}
+
+#[test]
+fn harmonic_children_survive() {
+    let notations = "<notations><technical><harmonic><natural/><touching-pitch/></harmonic><double-tongue/></technical></notations>";
+    let out =
+        serialize_musicxml(&parse_musicxml(&score(&note(notations, false, "C"))).unwrap()).unwrap();
+    assert!(
+        out.contains("<harmonic><natural/><touching-pitch/></harmonic>"),
+        "{out}"
+    );
+    assert!(out.contains("<double-tongue/>"), "{out}");
+}

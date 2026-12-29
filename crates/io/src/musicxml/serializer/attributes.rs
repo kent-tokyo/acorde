@@ -148,13 +148,25 @@ fn push_key_and_time(xml: &mut String, bar: &Bar<'_>, measure_time: &TimeSignatu
             .key_sig
             .as_ref()
             .unwrap_or(&score.settings.key_signature);
-        xml.push_str("        <key>\n");
-        xml.push_str(&format!("          <fifths>{}</fifths>\n", key.fifths));
-        xml.push_str(&format!(
-            "          <mode>{}</mode>\n",
-            escape_xml(&key.mode)
-        ));
-        xml.push_str("        </key>\n");
+        // Keys that differ between the staves of one part are numbered by staff.
+        let staff_keys: Vec<&acorde_core::KeySignature> = bar
+            .part
+            .staves
+            .iter()
+            .skip(1)
+            .filter_map(|staff| staff.measures.get(i)?.key_sig.as_ref())
+            .collect();
+        let numbered = staff_keys.iter().any(|other| *other != key);
+        push_key(xml, key, &measure.key_steps, numbered.then_some(1));
+        if numbered {
+            for (index, staff) in bar.part.staves.iter().enumerate().skip(1) {
+                let other = staff.measures.get(i);
+                if let Some(other_key) = other.and_then(|m| m.key_sig.as_ref()) {
+                    let steps = other.map_or(&[][..], |m| &m.key_steps);
+                    push_key(xml, other_key, steps, Some(index + 1));
+                }
+            }
+        }
     }
     if (i == 0 || measure.time_sig.is_some() || measure.time_symbol.is_some()) && !skip_time {
         let ts = measure_time;
@@ -352,4 +364,32 @@ fn push_transpose(xml: &mut String, bar: &Bar<'_>) {
         }
         xml.push_str("        </transpose>\n");
     }
+}
+
+fn push_key(
+    xml: &mut String,
+    key: &acorde_core::KeySignature,
+    steps: &[acorde_core::KeyStep],
+    staff: Option<usize>,
+) {
+    match staff {
+        Some(number) => xml.push_str(&format!("        <key number=\"{number}\">\n")),
+        None => xml.push_str("        <key>\n"),
+    }
+    if key.fifths == 0 && !steps.is_empty() {
+        for step in steps {
+            xml.push_str(&format!(
+                "          <key-step>{}</key-step><key-alter>{}</key-alter>\n",
+                escape_xml(&step.step),
+                escape_xml(&step.alter)
+            ));
+        }
+    } else {
+        xml.push_str(&format!("          <fifths>{}</fifths>\n", key.fifths));
+        xml.push_str(&format!(
+            "          <mode>{}</mode>\n",
+            escape_xml(&key.mode)
+        ));
+    }
+    xml.push_str("        </key>\n");
 }

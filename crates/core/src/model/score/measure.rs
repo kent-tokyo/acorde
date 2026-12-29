@@ -164,6 +164,57 @@ impl TempoChange {
     }
 }
 
+/// A printed equivalence between two note values, such as `quarter. = half` (MusicXML
+/// `<metronome>` with two beat units). Kept for interchange; it is not drawn and sets no tempo.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct MetronomeEquation {
+    pub left: Duration,
+    #[serde(default)]
+    pub left_dots: u8,
+    pub right: Duration,
+    #[serde(default)]
+    pub right_dots: u8,
+    #[serde(default)]
+    pub parentheses: bool,
+    /// Quarter-note beats from the start of the bar; `None` at its start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position_beats: Option<f64>,
+}
+
+impl MetronomeEquation {
+    pub fn new(left: Duration, left_dots: u8, right: Duration, right_dots: u8) -> Self {
+        Self {
+            left,
+            left_dots,
+            right,
+            right_dots,
+            parentheses: false,
+            position_beats: None,
+        }
+    }
+}
+
+/// One altered step of a non-traditional key signature (MusicXML `<key-step>` and
+/// `<key-alter>`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct KeyStep {
+    /// Step letter, `A` to `G`.
+    pub step: String,
+    /// Alteration in semitones as written, such as `1`, `-1` or `0.5`.
+    pub alter: String,
+}
+
+impl KeyStep {
+    pub fn new(step: impl Into<String>, alter: impl Into<String>) -> Self {
+        Self {
+            step: step.into(),
+            alter: alter.into(),
+        }
+    }
+}
+
 /// A written MusicXML metronome mark, distinct from the playback tempo.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
@@ -322,6 +373,13 @@ pub struct Measure {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub barline_right_style: Option<String>,
     pub key_sig: Option<KeySignature>,
+    /// The altered steps of a non-traditional key. Used only while [`Measure::key_sig`] has no
+    /// fifths; neither drawn nor played.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub key_steps: Vec<KeyStep>,
+    /// A printed note-value equivalence at this bar.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metronome_equation: Option<MetronomeEquation>,
     pub clef: Option<Clef>,
     /// The sign and line written for [`Measure::clef`] where `Clef` loses them (a percussion
     /// clef with a line, a TAB clef).
@@ -488,6 +546,8 @@ impl Measure {
             volta_unnumbered: false,
             barline_right_style: None,
             key_sig: None,
+            key_steps: Vec::new(),
+            metronome_equation: None,
             clef: None,
             clef_display: None,
             mid_clefs: Vec::new(),

@@ -127,6 +127,17 @@ impl MusicXmlReader<'_> {
             "senza-misura" => self.attrs.pending_senza_misura = true,
             // A key without `<mode>` does not inherit the previous key's.
             "key" => {
+                if let Some(staff) = attr_str(e, "number")
+                    .and_then(|number| number.parse::<usize>().ok())
+                    .filter(|number| (2..=16).contains(number))
+                {
+                    self.attrs.staff_key = Some((
+                        staff - 1,
+                        self.attrs.current_key.clone(),
+                        self.attrs.key_written,
+                    ));
+                }
+                self.attrs.current_key_steps.clear();
                 self.attrs.key_written = true;
                 self.attrs.current_key.mode = KeySignature::default().mode;
             }
@@ -329,6 +340,7 @@ impl MusicXmlReader<'_> {
             "metronome" if self.direction.in_direction_type => {
                 self.direction.in_metronome = true;
                 self.direction.metronome_beat_unit = None;
+                self.direction.metronome_left = None;
                 self.direction.metronome_dots = 0;
                 self.direction.metronome_per_minute = None;
                 self.direction.metronome_words_before = self
@@ -436,6 +448,13 @@ impl MusicXmlReader<'_> {
             // `<harmonic>` may carry `<natural/>` or `<artificial/>` children.
             "harmonic" if self.note.in_technical_block => {
                 self.note.pending_articulations.push(Articulation::Harmonic)
+            }
+            // The second beat unit of `quarter. = half` starts: keep the first.
+            "beat-unit" if self.direction.in_metronome => {
+                if let Some(first) = self.direction.metronome_beat_unit.take() {
+                    self.direction.metronome_left = Some((first, self.direction.metronome_dots));
+                    self.direction.metronome_dots = 0;
+                }
             }
             "slide" => {
                 self.note.slide_is_stop = attr_str(e, "type").as_deref() == Some("stop");
