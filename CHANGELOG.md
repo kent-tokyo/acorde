@@ -23,7 +23,7 @@
 - `acorde_omr::page::read_pages` and `acorde omr <page> draft.mscz --draft`: a draft score
   (clefs, key and time signatures, notes, chords, rests) read from page images, with a list of
   the measures whose lengths did not fit the meter. It uses a small symbol detector trained only
-  on synthetic images. On 40 held-out benchmark scores the note F1 was 0.67 (pitch only 0.77),
+  on synthetic images. On 40 held-out benchmark scores the note F1 was 0.71 (pitch only 0.80),
   so a draft needs to be checked against the page.
 - New `SynthOptions`, `PresetSubstitution`, `render_offline_wav_with_options` and
   `ScheduledSynth::with_options` in `acorde-soundfont`; `NoteSwell` and `note_swells` in

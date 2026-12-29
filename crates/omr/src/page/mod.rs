@@ -140,7 +140,10 @@ pub fn read_pages(pages: &[&[u8]]) -> Result<Draft, Error> {
                 .enumerate()
                 .map(|(index, trace)| {
                     let mut found = detect::symbols(&net, &page.gray, trace, SYMBOL_THRESHOLD);
-                    found.retain(|s| belongs(&page.binary, &page.traces, index, s));
+                    found.retain(|s| {
+                        (s.class > 2 || s.score >= HEAD_THRESHOLD)
+                            && belongs(&page.binary, &page.traces, index, s)
+                    });
                     found
                 })
                 .collect()
@@ -184,9 +187,10 @@ fn belongs(
     let trace = &traces[index];
     let y = trace.top(symbol.x) + symbol.position * trace.pitch / 2.0;
     let distance = |t: &staff::Trace| (y - t.top(symbol.x) - 2.0 * t.pitch).abs();
+    // Ledger notes between two staves can sit a little nearer the other one.
     let nearest = traces
         .iter()
-        .all(|other| distance(trace) <= distance(other) + 0.5);
+        .all(|other| distance(trace) <= distance(other) + 2.0 * trace.pitch);
     // Whole notes far from the staff are usually text.
     let plausible =
         symbol.class != 2 || (-4.0..=12.0).contains(&symbol.position) && symbol.score > 0.6;
@@ -232,6 +236,8 @@ fn belongs(
 
 /// Minimum probability for a detected symbol.
 const SYMBOL_THRESHOLD: f32 = 0.35;
+/// Noteheads need more: paper marks and text pass for them at low scores.
+const HEAD_THRESHOLD: f32 = 0.55;
 
 fn analyze(data: &[u8]) -> Result<Analysis, Error> {
     let gray = image::decode(data)?;

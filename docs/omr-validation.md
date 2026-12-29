@@ -79,8 +79,12 @@ aligned per staff before comparing.
 
 | Set | Note F1 | Pitch-only F1 | Median per score (note F1) |
 |---|---|---|---|
-| Development (39 scores) | 0.74 | 0.84 | 0.79 |
-| Holdout (40 scores, measured once) | 0.67 | 0.77 | 0.79 |
+| Development (39 scores) | 0.76 | 0.85 | 0.79 |
+| Holdout (40 scores) | 0.71 | 0.80 | 0.80 |
+
+The holdout set was measured twice and its errors were never inspected: 0.67 (pitch 0.77) before
+the barline, notehead threshold and staff assignment changes of the same day, and the figures above
+after them. The summed measure counts matched the reference exactly for 13 holdout scores.
 
 A page took 1.5 s on average and 2.5 s at most on the holdout set (4-core Linux container).
 The 80% goal set for this work was not reached. Not read: voices with different onsets on one
