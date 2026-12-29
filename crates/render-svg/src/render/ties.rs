@@ -322,6 +322,7 @@ pub(super) fn tied_pitch_pairs(current: &Note, next: &Note) -> Vec<(usize, usize
 /// Preserve an authored outgoing tie whose matching destination is absent.
 /// The short open crescent is confined to the remaining horizontal lane; it
 /// never asserts a connection to an unrelated pitch or a rest.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn render_outgoing_partial_ties(
     body: &mut String,
     note: &Note,
@@ -330,6 +331,7 @@ pub(super) fn render_outgoing_partial_ties(
     pitch_indices: &[usize],
     right_limit: f32,
     space: f32,
+    shared: bool,
 ) {
     let (x, y, stem_up, _) = point;
     let head = glyphs::NOTEHEAD_RX_U * space;
@@ -349,7 +351,9 @@ pub(super) fn render_outgoing_partial_ties(
             .filter(|other| other.to_midi() < pitch.to_midi())
             .count();
         let doubled = 2 * rank + 1;
-        let above = if count > 1 && doubled != count {
+        let above = if shared {
+            stem_up
+        } else if count > 1 && doubled != count {
             doubled > count
         } else {
             !stem_up
@@ -359,6 +363,17 @@ pub(super) fn render_outgoing_partial_ties(
             + if above { -0.45 } else { 0.45 } * space;
         write_tie_curve(body, start_x, baseline, end_x, baseline, above, space);
     }
+}
+
+/// Whether several voices sound in the bar. Ties then curve to the stem side of their own
+/// voice, away from the other one, for every note of a chord.
+fn shares_staff(measure: &Measure) -> bool {
+    measure
+        .voices
+        .iter()
+        .filter(|voice| voice.iter().any(|note| !note.is_rest && !note.hidden))
+        .count()
+        > 1
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -419,6 +434,7 @@ pub(super) fn render_ties(
             for voice in 0..4 {
                 for measure in 0..s.measures.len() {
                     let notes = &s.measures[measure].voices[voice];
+                    let shared = shares_staff(&s.measures[measure]);
                     for (note, current) in notes.iter().enumerate() {
                         // A hidden note sounds through its tie; nothing is drawn for it.
                         if !current.tie_start || current.is_rest || current.hidden {
@@ -528,6 +544,7 @@ pub(super) fn render_ties(
                                     &started,
                                     row_edges[a.3].1,
                                     space,
+                                    shared,
                                 );
                             }
                             continue;
@@ -554,7 +571,7 @@ pub(super) fn render_ties(
                         };
                         if pairs.is_empty() && !measured_print_active() {
                             // Preserve the legacy respelled-chord fallback.
-                            draw(body, a, b, None);
+                            draw(body, a, b, shared.then_some(a.2));
                             continue;
                         }
                         // In a chord, ties on the upper notes bow up and on the lower notes down.
@@ -571,7 +588,11 @@ pub(super) fn render_ties(
                             let dy1 = from_offsets.get(from).copied().unwrap_or(0.0);
                             let dy2 = to_offsets.get(to).copied().unwrap_or(0.0);
                             let doubled = 2 * rank(from) + 1;
-                            let above = (count > 1 && doubled != count).then_some(doubled > count);
+                            let above = if shared {
+                                Some(a.2)
+                            } else {
+                                (count > 1 && doubled != count).then_some(doubled > count)
+                            };
                             draw(
                                 body,
                                 (a.0, a.1 + dy1, a.2, a.3),
@@ -635,6 +656,7 @@ pub(super) fn render_ties(
                                         &[from],
                                         partial_right_limit,
                                         space,
+                                        shared,
                                     );
                                 }
                                 continue;
@@ -645,7 +667,11 @@ pub(super) fn render_ties(
                                 .copied()
                                 .unwrap_or(0.0);
                             let doubled = 2 * rank(from) + 1;
-                            let above = (count > 1 && doubled != count).then_some(doubled > count);
+                            let above = if shared {
+                                Some(a.2)
+                            } else {
+                                (count > 1 && doubled != count).then_some(doubled > count)
+                            };
                             draw(
                                 body,
                                 (a.0, a.1 + dy1, a.2, a.3),
@@ -661,6 +687,7 @@ pub(super) fn render_ties(
     for (part, p) in score.parts.iter().enumerate() {
         for (staff, s) in p.staves.iter().enumerate() {
             for (measure, bar) in s.measures.iter().enumerate() {
+                let shared = shares_staff(bar);
                 for (voice, notes) in bar.voices.iter().enumerate() {
                     for (index, note) in notes.iter().enumerate() {
                         if note.is_rest || !note.pitch_incoming_partial_ties.contains(&true) {
@@ -691,7 +718,9 @@ pub(super) fn render_ties(
                                 })
                                 .count();
                             let doubled = 2 * rank + 1;
-                            let above = if note.pitches.len() > 1 && doubled != note.pitches.len() {
+                            let above = if shared {
+                                stem_up
+                            } else if note.pitches.len() > 1 && doubled != note.pitches.len() {
                                 doubled > note.pitches.len()
                             } else {
                                 !stem_up

@@ -199,7 +199,81 @@ pub(super) fn plan_measure_beams(
             beam_svg.push_str(&plan.svg);
         }
     }
+    plan_grace_beams(
+        notes,
+        xs,
+        up,
+        own_bottoms,
+        bottom_y,
+        cross_frames,
+        space,
+        (&mut beam_tips, &mut beam_svg),
+    );
     (beam_tips, beam_svg, stem_dirs)
+}
+
+/// Beam each run of two or more flagged grace notes, at the grace size. Layout beam groups
+/// leave grace notes out, which left a run as a pile of single flags.
+#[allow(clippy::too_many_arguments)]
+fn plan_grace_beams(
+    notes: &[Note],
+    xs: &[f32],
+    up: bool,
+    own_bottoms: &[i32],
+    bottom_y: f32,
+    cross_frames: &HashMap<usize, CrossFrame>,
+    space: f32,
+    (beam_tips, beam_svg): (&mut HashMap<usize, f32>, &mut String),
+) {
+    let beamable = |note: &Note| {
+        note.is_grace
+            && !note.hidden
+            && !note.is_rest
+            && !note.pitches.is_empty()
+            && !matches!(
+                note.duration,
+                Duration::Longa
+                    | Duration::Breve
+                    | Duration::Whole
+                    | Duration::Half
+                    | Duration::Quarter
+            )
+    };
+    let mut start = 0;
+    while start < notes.len() {
+        let end = start + notes[start..].iter().take_while(|n| beamable(n)).count();
+        if end - start >= 2 {
+            let stem_up = notes[start].stem_up.unwrap_or(up);
+            let frame =
+                |i: usize| note_staff_frame(notes, i, (own_bottoms[i], bottom_y), cross_frames);
+            let durations: Vec<Duration> = notes[start..end]
+                .iter()
+                .map(|n| n.duration.clone())
+                .collect();
+            let heads: Vec<f32> = (start..end)
+                .map(|i| {
+                    let (clef_bottom, bottom) = frame(i);
+                    note_beam_head_y(&notes[i], clef_bottom, stem_up, bottom, space)
+                })
+                .collect();
+            let plan = beams::plan_beam_group(
+                &durations,
+                &xs[start..end],
+                &heads,
+                stem_up,
+                space * GRACE_SCALE,
+            );
+            for (local, tip) in plan.tips {
+                let i = start + local;
+                let (clef_bottom, bottom) = frame(i);
+                let anchor = note_anchor_y(&notes[i], clef_bottom, stem_up, bottom, space, None);
+                // The note group is scaled about its anchor, so hand it the unscaled tip.
+                beam_tips.insert(i, anchor + (tip - anchor) / GRACE_SCALE);
+            }
+            beam_svg.push_str(&plan.svg);
+        }
+        start = end.max(start + 1);
+    }
 }
 
 /// Stem tips by note index, the beams' SVG, and the stem directions a kneed beam imposes.

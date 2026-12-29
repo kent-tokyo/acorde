@@ -118,6 +118,23 @@ pub(super) fn content_lead(
         + repeat_lead_u
         + arpeggio_lead_u
         + partial_tie_lead_u;
+    // Grace notes before the first beat stand left of it: keep them off the clef and meter.
+    let grace_lead_u = score
+        .parts
+        .iter()
+        .flat_map(|part| &part.staves)
+        .filter_map(|staff| staff.measures.get(measure_idx))
+        .flat_map(|bar| &bar.voices)
+        .filter(|voice| voice.first().is_some_and(|note| note.is_grace))
+        .map(|voice| {
+            voice
+                .iter()
+                .take_while(|note| note.is_grace)
+                .map(|note| CONSECUTIVE_GRACE_CLEARANCE_U + grace_accidental_u(note))
+                .sum::<f32>()
+        })
+        .fold(0.0_f32, f32::max);
+    let lead_u = lead_u + grace_lead_u;
     let columns = measured_print_active()
         .then(|| measured_columns(score, measure_idx, total_beats, mandatory, courtesy));
     let lead_u = columns.as_ref().map_or(lead_u, |plan| {

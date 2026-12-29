@@ -7034,6 +7034,46 @@ fn long_lyric_verses_get_fewer_bars_per_system_and_their_own_lines() {
     );
 }
 
+#[test]
+fn consecutive_grace_notes_are_beamed() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step};
+    let mut score = Score::new("grace run", 120, 2, 4, 0, 1);
+    let grace = |step| {
+        let mut note = Note::new(Pitch::new(step, 4), Duration::Sixteenth);
+        note.is_grace = true;
+        note
+    };
+    let voice = vec![
+        grace(Step::E),
+        grace(Step::D),
+        Note::new(Pitch::new(Step::E, 4), Duration::Quarter),
+        Note::new(Pitch::new(Step::G, 4), Duration::Quarter),
+    ];
+    score.parts[0].staves[0].measures[0].voices[0] = voice;
+    let svg = render_svg(&score, &opts()).unwrap();
+    assert!(svg.contains("acorde-beam"), "grace run should be beamed");
+    assert!(!svg.contains("acorde-flag"), "beamed graces keep no flags");
+}
+
+#[test]
+fn a_rest_moves_away_from_a_note_of_the_other_voice() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step};
+    let mut score = Score::new("rest beside voice", 120, 4, 4, 0, 1);
+    let measure = &mut score.parts[0].staves[0].measures[0];
+    measure.voices[0] = vec![Note::rest(Duration::Quarter)];
+    let alone = render_svg(&score, &opts()).unwrap();
+    score.parts[0].staves[0].measures[0].voices[1] =
+        vec![Note::new(Pitch::new(Step::B, 4), Duration::Quarter)];
+    let crowded = render_svg(&score, &opts()).unwrap();
+    let rest = |svg: &str| {
+        svg.split(r#"data-note-addr="0:0:0:0:0">"#)
+            .nth(1)
+            .and_then(|tail| tail.split("</g>").next())
+            .map(str::to_owned)
+    };
+    assert_ne!(rest(&alone), rest(&crowded));
+}
+
 fn text_position(svg: &str, class: &str, text: &str) -> (f32, f32) {
     let tag = svg
         .split("<text ")
@@ -7155,4 +7195,76 @@ fn an_ending_bracket_stands_over_the_fingerings_under_it() {
         read("cy") - read("r") > number,
         "ring over the ending's number"
     );
+}
+
+#[test]
+fn ties_of_two_voices_curve_away_from_each_other() {
+    use acorde_core::{Duration, Note, Pitch, Score, Step};
+    let tied = |pitches: &[(Step, i8)], duration: Duration| {
+        let mut first = Note::new(
+            Pitch::new(pitches[0].0.clone(), pitches[0].1),
+            duration.clone(),
+        );
+        for (step, octave) in &pitches[1..] {
+            first.pitches.push(Pitch::new(step.clone(), *octave));
+        }
+        let mut second = first.clone();
+        first.tie_start = true;
+        second.tie_end = true;
+        vec![first, second]
+    };
+    // Each tie's direction: true when it arches upwards.
+    let sides = |upper: Vec<Note>, lower: Vec<Note>| -> Vec<bool> {
+        let mut score = Score::new("ties", 120, 4, 4, 0, 1);
+        let measure = &mut score.parts[0].staves[0].measures[0];
+        measure.voices[0] = upper;
+        measure.voices[1] = lower;
+        render_svg(&score, &opts())
+            .unwrap()
+            .split("class=\"acorde-tie\" d=\"M ")
+            .skip(1)
+            .map(|path| {
+                let numbers: Vec<f32> = path
+                    .split('"')
+                    .next()
+                    .unwrap()
+                    .split([' ', ','])
+                    .filter_map(|word| word.parse().ok())
+                    .collect();
+                numbers[3] < numbers[1]
+            })
+            .collect()
+    };
+    let a = [(Step::A, 4)];
+    let e = [(Step::E, 4)];
+    let half = Duration::Half;
+    assert_eq!(sides(tied(&a, half.clone()), vec![]), [false]);
+    assert_eq!(
+        sides(tied(&a, half.clone()), tied(&e, half.clone())),
+        [true, false]
+    );
+    let high = [(Step::A, 4), (Step::C, 5), (Step::E, 5)];
+    let low = [(Step::C, 4), (Step::E, 4)];
+    assert_eq!(
+        sides(tied(&high, half.clone()), tied(&low, half.clone())),
+        [true, true, true, false, false]
+    );
+    // A whole note has no stem but still belongs to its voice.
+    let mut whole = tied(&a, Duration::Whole);
+    whole.truncate(1);
+    let mut score = Score::new("whole", 120, 4, 4, 0, 2);
+    let measures = &mut score.parts[0].staves[0].measures;
+    measures[0].voices[0] = whole;
+    measures[0].voices[1] = tied(&e, half.clone());
+    measures[1].voices[0] = tied(&a, Duration::Whole).split_off(1);
+    let svg = render_svg(&score, &opts()).unwrap();
+    let first = svg.split("class=\"acorde-tie\" d=\"M ").nth(1).unwrap();
+    let numbers: Vec<f32> = first
+        .split('"')
+        .next()
+        .unwrap()
+        .split([' ', ','])
+        .filter_map(|word| word.parse().ok())
+        .collect();
+    assert!(numbers[3] < numbers[1], "the upper voice's tie arches up");
 }
