@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- A MusicXML round trip keeps quarter-tone accidental names (they were written as natural or
+  flat), and `long`, `breve`, `32nd` and `64th` beat units in metronome marks (#768).
 - MusicXML export writes septuplets, nonuplets and other tuplets that do not divide 480 with
   exact durations, by using a finer `<divisions>` for that file. Their notes used to drift off
   their beats (#768).

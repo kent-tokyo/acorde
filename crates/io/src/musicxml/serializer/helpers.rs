@@ -1548,12 +1548,20 @@ pub(super) fn push_accidental(
         AccidentalDisplay::Editorial => "editorial",
         _ => "",
     };
-    let name = match pitch.alter {
-        ..=-2 => "flat-flat",
-        -1 => "flat",
-        0 => "natural",
-        1 => "sharp",
-        _ => "double-sharp",
+    // Quarter tones have their own names; other microtones keep the semitone's sign.
+    let cents = i32::from(pitch.alter) * 100 + i32::from(pitch.microtone_cents);
+    let name = match cents {
+        -150 => "three-quarters-flat",
+        -50 => "quarter-flat",
+        50 => "quarter-sharp",
+        150 => "three-quarters-sharp",
+        _ => match pitch.alter {
+            ..=-2 => "flat-flat",
+            -1 => "flat",
+            0 => "natural",
+            1 => "sharp",
+            _ => "double-sharp",
+        },
     };
     if attribute.is_empty() {
         xml.push_str(&format!("        <accidental>{name}</accidental>\n"));
