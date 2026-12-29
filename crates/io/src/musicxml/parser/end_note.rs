@@ -483,6 +483,29 @@ fn merge_chord_member(
         state.note_arpeggio_undirected,
         state.note_arpeggio_number.take(),
     );
+    for mark in std::mem::take(&mut state.note_extra_notations) {
+        if !last.extra_notations.contains(&mark) {
+            last.extra_notations.push(mark);
+        }
+    }
+    let member_head = state.note_head_name.take().unwrap_or_else(|| {
+        musicxml_notehead_name(
+            state
+                .pending_note_head
+                .as_ref()
+                .unwrap_or(&NoteHead::Normal),
+        )
+        .into()
+    });
+    let heads = if last.pitch_note_heads.len() == last.pitches.len() {
+        last.pitch_note_heads.clone()
+    } else {
+        let principal = last
+            .notehead_name
+            .clone()
+            .unwrap_or_else(|| musicxml_notehead_name(&last.note_head).into());
+        vec![principal; last.pitches.len()]
+    };
     merge_musicxml_chord_note(
         last,
         &note,
@@ -506,6 +529,10 @@ fn merge_chord_member(
             stem_up: state.note_stem_up,
         },
     );
+    if heads.iter().any(|head| *head != member_head) {
+        last.pitch_note_heads = heads;
+        last.pitch_note_heads.push(member_head);
+    }
     if note.is_unpitched
         && let (Some(pi), Some(id), Some(pitch)) = (
             part_index,
@@ -634,6 +661,7 @@ fn apply_note_state(
     }
     if let Some(cs) = harmony.pending_chord.take() {
         note.chord_symbol = Some(cs);
+        note.additional_chord_symbols = std::mem::take(&mut harmony.pending_extra_chords);
     }
     if let Some(ok) = spans.pending_ottava_start.take() {
         note.ottava_start = Some(ok);
@@ -681,6 +709,7 @@ fn apply_note_state(
     note.technique_stop = state.note_technique_stop;
     note.notehead_name = state.note_head_name.take();
     note.non_arpeggiate = state.note_non_arpeggiate.take();
+    note.extra_notations = std::mem::take(&mut state.note_extra_notations);
     note.detached_legato = state.note_detached_legato;
     note.marcato_down = state.note_marcato_down;
     note.beam = state.note_beam;

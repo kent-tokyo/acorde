@@ -548,6 +548,7 @@ pub(super) fn serialize_visible_notations(
         && !has_artic
         && !has_arp
         && !has_technical
+        && note.extra_notations.is_empty()
     {
         return;
     }
@@ -869,6 +870,22 @@ pub(super) fn serialize_visible_notations(
             xml.truncate(technical_start);
         } else {
             xml.push_str("          </technical>\n");
+        }
+    }
+    for group in ["ornaments", "technical", "articulations"] {
+        // Only names the reader itself writes reach the file.
+        let names: Vec<&str> = note
+            .extra_notations
+            .iter()
+            .filter(|mark| crate::musicxml::parser::EXTRA_NOTATIONS.contains(&mark.as_str()))
+            .filter_map(|mark| mark.strip_prefix(group)?.strip_prefix('/'))
+            .collect();
+        if !names.is_empty() {
+            xml.push_str(&format!("          <{group}>\n"));
+            for name in names {
+                xml.push_str(&format!("            <{name}/>\n"));
+            }
+            xml.push_str(&format!("          </{group}>\n"));
         }
     }
     xml.push_str("        </notations>\n");

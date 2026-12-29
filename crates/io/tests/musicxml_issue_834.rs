@@ -1,0 +1,79 @@
+//! MusicXML round trip of marks that needed new model fields (#834).
+
+use acorde_io::{parse_musicxml, serialize_musicxml};
+
+fn score(measure: &str) -> String {
+    format!(
+        r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>{measure}</measure></part></score-partwise>"#
+    )
+}
+
+fn note(extra: &str, chord: bool, step: &str) -> String {
+    let chord = if chord { "<chord/>" } else { "" };
+    format!(
+        "<note>{chord}<pitch><step>{step}</step><octave>4</octave></pitch><duration>4</duration><type>whole</type>{extra}</note>"
+    )
+}
+
+#[test]
+fn several_chord_symbols_on_one_note_survive() {
+    let harmony = |step| {
+        format!("<harmony><root><root-step>{step}</root-step></root><kind>major</kind></harmony>")
+    };
+    let xml = score(&(harmony("C") + &harmony("D") + &note("", false, "C")));
+    let first = parse_musicxml(&xml).unwrap();
+    let again = parse_musicxml(&serialize_musicxml(&first).unwrap()).unwrap();
+    for score in [&first, &again] {
+        let note = &score.parts[0].staves[0].measures[0].voices[0][0];
+        assert_eq!(note.chord_symbol.as_ref().unwrap().root, "C");
+        assert_eq!(note.additional_chord_symbols.len(), 1);
+        assert_eq!(note.additional_chord_symbols[0].root, "D");
+    }
+    let up = acorde_core::transpose(&first, 2);
+    let note = &up.parts[0].staves[0].measures[0].voices[0][0];
+    assert_eq!(note.additional_chord_symbols[0].root, "E");
+}
+
+#[test]
+fn chord_members_keep_their_own_noteheads() {
+    let head = |name| format!("<notehead>{name}</notehead>");
+    let xml = score(
+        &(note(&head("triangle"), false, "C")
+            + &note(&head("square"), true, "E")
+            + &note("", true, "G")),
+    );
+    let first = parse_musicxml(&xml).unwrap();
+    let out = serialize_musicxml(&first).unwrap();
+    for name in ["triangle", "square", "normal"] {
+        assert!(
+            out.contains(&format!("<notehead>{name}</notehead>")),
+            "{name}\n{out}"
+        );
+    }
+    let again = parse_musicxml(&out).unwrap();
+    assert_eq!(
+        again.parts[0].staves[0].measures[0].voices[0][0].pitch_note_heads,
+        ["triangle", "square", "normal"]
+    );
+}
+
+#[test]
+fn unnumbered_endings_stay_unnumbered() {
+    let xml = score(
+        &(r#"<barline location="left"><ending number="" type="start"/></barline>"#.to_string()
+            + &note("", false, "C")
+            + r#"<barline location="right"><ending number="" type="stop"/></barline>"#),
+    );
+    let out = serialize_musicxml(&parse_musicxml(&xml).unwrap()).unwrap();
+    assert_eq!(out.matches(r#"<ending number="" "#).count(), 2, "{out}");
+}
+
+#[test]
+fn marks_without_a_model_variant_are_kept_by_name() {
+    let notations = "<notations><ornaments><schleifer/><vertical-turn/></ornaments><articulations><spiccato/></articulations><technical><thumb-position/></technical></notations>";
+    let out =
+        serialize_musicxml(&parse_musicxml(&score(&note(notations, false, "C"))).unwrap()).unwrap();
+    for mark in ["schleifer", "vertical-turn", "spiccato", "thumb-position"] {
+        assert!(out.contains(&format!("<{mark}/>")), "{mark}\n{out}");
+    }
+}

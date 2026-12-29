@@ -38,6 +38,9 @@ pub(super) fn push_note_starts(
 
     if let Some(cs) = &note.chord_symbol {
         push_harmony(xml, cs);
+        for extra in &note.additional_chord_symbols {
+            push_harmony(xml, extra);
+        }
     }
     // Dynamic
     if let Some(dyn_val) = &note.dynamic {

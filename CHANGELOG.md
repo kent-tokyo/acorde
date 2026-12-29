@@ -41,6 +41,10 @@
 
 ### Fixed
 
+- A MusicXML round trip keeps several chord symbols on one note, different noteheads within a
+  chord, unnumbered endings, and the spiccato, stress, unstress, soft-accent, delayed and vertical
+  turn, schleifer and thumb-position marks. New fields: `Note::additional_chord_symbols`,
+  `Note::pitch_note_heads`, `Note::extra_notations` and `Measure::volta_unnumbered` (#834).
 - MSCX/MSCZ import beams notes by the metre, as MuseScore does, and keeps authored beams and
   `BeamMode` `no`. `Score::apply_auto_beams_to_unmarked` does the same for any score (#838).
 - MSCX import reads the title frame's title, subtitle, composer and lyricist into the score
