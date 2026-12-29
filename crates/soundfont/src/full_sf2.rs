@@ -1,5 +1,7 @@
 //! Full SF2 synthesis on the core's frame schedule, using RustySynth.
 
+use crate::reeds::{Patch, Patches};
+use acorde_core::FreeReedVoice;
 use std::{
     collections::{BTreeMap, BTreeSet},
     io::Cursor,
@@ -47,6 +49,9 @@ pub struct SynthOptions {
     /// Level changes during held notes, from [`acorde_core::note_swells`] over the
     /// manifest's events. Applied to sustaining instruments only.
     pub swells: Vec<NoteSwell>,
+    /// Notes played with synthesized free reeds instead of the SoundFont, from
+    /// [`acorde_core::free_reed_voices`] over the manifest's events.
+    pub free_reeds: Vec<FreeReedVoice>,
 }
 
 impl Default for SynthOptions {
@@ -61,6 +66,7 @@ impl Default for SynthOptions {
             unlimited_voices: true,
             sf3: true,
             swells: Vec::new(),
+            free_reeds: Vec::new(),
         }
     }
 }
@@ -78,6 +84,7 @@ impl SynthOptions {
             unlimited_voices: false,
             sf3: false,
             swells: Vec::new(),
+            free_reeds: Vec::new(),
         }
     }
 
@@ -175,6 +182,8 @@ enum Action {
         velocity: u8,
         /// Score part the note belongs to; `METRONOME` for click events.
         part: usize,
+        /// Free-reed patch that replaces `program`, chosen once every program is known.
+        reed: Option<Patch>,
     },
 }
 
@@ -799,6 +808,21 @@ fn prepare(
             OfflineRenderSemanticEventKind::Controller { controller: 11, .. }
         )
     });
+    let reed_voices: BTreeMap<usize, Patch> = options
+        .free_reeds
+        .iter()
+        .map(|voice| {
+            (
+                voice.event_index,
+                Patch {
+                    kind: voice.kind,
+                    low: voice.low,
+                    middle: voice.middle.min(3),
+                    high: voice.high,
+                },
+            )
+        })
+        .collect();
     let bend_step = (manifest.sample_rate_hz as usize / 200).max(8);
     let mut active_keys = BTreeMap::<(u16, u8), usize>::new();
     let mut collision_channels = BTreeMap::<(usize, u8), BTreeSet<u16>>::new();
@@ -955,12 +979,17 @@ fn prepare(
             })
             .unwrap_or(event.program);
         let bank = if channel % 16 == 9 { 128 } else { 0 };
-        let program = presets.resolve(bank, program)?;
+        let reed = reed_voices.get(&event_index).copied().filter(|_| bank == 0);
+        // A reed note needs no preset from the SoundFont.
+        let program = match reed {
+            Some(_) => program,
+            None => presets.resolve(bank, program)?,
+        };
         let mut velocity = event.velocity;
         let mut channel = channel;
-        let swell = swells
-            .get(&event_index)
-            .filter(|_| !lent && bank == 0 && !authored_expression && sustains(program));
+        let swell = swells.get(&event_index).filter(|_| {
+            !lent && bank == 0 && !authored_expression && (reed.is_some() || sustains(program))
+        });
         if let Some(swell) = swell {
             let key = (
                 event.part_index,
@@ -1034,6 +1063,7 @@ fn prepare(
             key: event.pitch_midi,
             velocity,
             part: event.part_index,
+            reed,
         });
         actions.entry(end).or_default().push(Action::NoteOff {
             channel,
@@ -1149,7 +1179,9 @@ fn prepare(
     }
     actions.entry(0).or_default().splice(0..0, setup);
 
-    let rebuilt = if options.high_quality || options.sf3 {
+    let patches = assign_reed_programs(&mut actions);
+
+    let rebuilt = if options.high_quality || options.sf3 || !patches.is_empty() {
         let mut wanted = Wanted::new();
         for action in actions.values().flatten() {
             if let Action::NoteOn {
@@ -1157,6 +1189,7 @@ fn prepare(
                 program,
                 key,
                 velocity,
+                reed: None,
                 ..
             } = *action
             {
@@ -1170,10 +1203,10 @@ fn prepare(
             }
         }
         Some(
-            match prepare_soundfont(soundfont_bytes, &wanted, options.high_quality) {
+            match prepare_soundfont(soundfont_bytes, &wanted, options.high_quality, &patches) {
                 // A full orchestra may only fit without oversampling.
                 Err(Error::SampleTooLarge(_)) if options.high_quality => {
-                    prepare_soundfont(soundfont_bytes, &wanted, false)?
+                    prepare_soundfont(soundfont_bytes, &wanted, false, &patches)?
                 }
                 prepared => prepared?,
             },
@@ -1204,6 +1237,49 @@ fn prepare(
         frames,
         substitutions: presets.substitutions,
     })
+}
+
+/// Give every free-reed patch a program no other melodic note uses, and point its notes at it.
+fn assign_reed_programs(actions: &mut BTreeMap<usize, Vec<Action>>) -> Patches {
+    let taken: BTreeSet<u8> = actions
+        .values()
+        .flatten()
+        .filter_map(|action| match *action {
+            Action::NoteOn {
+                channel,
+                program,
+                reed: None,
+                ..
+            } if channel % 16 != 9 => Some(program),
+            _ => None,
+        })
+        .collect();
+    let mut free = (0..128_u8).rev().filter(|program| !taken.contains(program));
+    let mut patches = BTreeMap::<Patch, (u8, BTreeSet<u8>)>::new();
+    for action in actions.values_mut().flatten() {
+        if let Action::NoteOn {
+            program,
+            key,
+            reed: reed @ Some(_),
+            ..
+        } = action
+            && let Some(patch) = *reed
+        {
+            let entry = match patches.entry(patch) {
+                std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+                std::collections::btree_map::Entry::Vacant(entry) => match free.next() {
+                    Some(number) => entry.insert((number, BTreeSet::new())),
+                    None => continue,
+                },
+            };
+            entry.1.insert(*key);
+            *program = entry.0;
+        }
+    }
+    patches
+        .into_iter()
+        .map(|(patch, (program, keys))| (program, patch, keys))
+        .collect()
 }
 
 /// The velocity that, played at `level / peak` expression, sounds like `velocity` at `level`.

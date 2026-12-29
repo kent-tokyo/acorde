@@ -7,6 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::reeds::{self, Patches};
 use crate::{Error, MAX_DECODED_FRAMES};
 
 /// Total decoded frames (after oversampling) a rebuilt SoundFont may hold: 256 MiB of PCM16.
@@ -389,11 +390,7 @@ fn bands(struck: &BTreeSet<u8>) -> Vec<(u8, u8, u8)> {
 
 /// The zones that sound the wanted notes of each preset found, by `phdr` index.
 /// Velocities are grouped `step` apart.
-fn zones(
-    chunks: &Chunks<'_>,
-    wanted: &Wanted,
-    step: u8,
-) -> Result<Vec<(usize, Vec<FlatZone>)>, Error> {
+fn zones(chunks: &Chunks<'_>, wanted: &Wanted, step: u8) -> Result<Vec<Preset>, Error> {
     let phdr = chunks.table(b"phdr", PHDR)?;
     let inst = chunks.table(b"inst", INST)?;
     let preset_level = Level {
@@ -468,9 +465,48 @@ fn zones(
                 }
             }
         }
-        found.push((preset, flat));
+        found.push(Preset {
+            header: phdr[at..at + PHDR].to_vec(),
+            zones: flat,
+        });
     }
     Ok(found)
+}
+
+/// A preset of the rebuilt SoundFont: its `phdr` record and zones.
+struct Preset {
+    header: Vec<u8>,
+    zones: Vec<FlatZone>,
+}
+
+/// The preset of each free-reed patch, its samples numbered from `first_sample`.
+fn reed_presets(patches: &Patches, first_sample: usize) -> (Vec<Preset>, Vec<(reeds::Patch, u8)>) {
+    let mut samples = Vec::new();
+    let presets = patches
+        .iter()
+        .map(|(program, patch, keys)| {
+            let mut header = vec![0; PHDR];
+            header[..11].copy_from_slice(b"acorde reed");
+            header[20..22].copy_from_slice(&u16::from(*program).to_le_bytes());
+            let zones = keys
+                .iter()
+                .flat_map(|&key| {
+                    let sample = first_sample + samples.len();
+                    samples.push((*patch, key));
+                    reeds::zones(key)
+                        .into_iter()
+                        .map(move |(velocities, generators)| FlatZone {
+                            keys: (key, key),
+                            velocities,
+                            sample,
+                            generators,
+                        })
+                })
+                .collect();
+            Preset { header, zones }
+        })
+        .collect();
+    (presets, samples)
 }
 
 /// The `pdta` tables naming each found preset after one instrument of its flat zones.
@@ -490,13 +526,7 @@ fn record(table: &mut Vec<u8>, fields: &[u16]) {
 }
 
 /// `index` maps the original sample numbers to the rebuilt ones.
-fn tables(
-    chunks: &Chunks<'_>,
-    presets: &[(usize, Vec<FlatZone>)],
-    index: &BTreeMap<usize, u16>,
-    factor: i32,
-) -> Result<Tables, Error> {
-    let phdr = chunks.table(b"phdr", PHDR)?;
+fn tables(presets: &[Preset], index: &BTreeMap<usize, u16>, factor: i32) -> Result<Tables, Error> {
     let mut out = Tables {
         phdr: Vec::new(),
         pbag: Vec::new(),
@@ -506,10 +536,8 @@ fn tables(
         igen: Vec::new(),
     };
     let short = |value: usize| u16::try_from(value).map_err(|_| Error::TooManyZones(value));
-    for (number, (preset, zones)) in presets.iter().enumerate() {
-        let original = phdr
-            .get(preset * PHDR..(preset + 1) * PHDR)
-            .ok_or(Error::Truncated)?;
+    for (number, Preset { header, zones }) in presets.iter().enumerate() {
+        let original = header.as_slice();
         out.phdr.extend_from_slice(&original[..24]);
         record(&mut out.phdr, &[short(number)?]);
         out.phdr.extend_from_slice(&original[26..]);
@@ -691,7 +719,12 @@ fn push_chunk(out: &mut Vec<u8>, id: &[u8; 4], body: &[u8]) {
 
 /// An SF2 holding what the `wanted` notes use: samples decoded and, with `high_quality`,
 /// oversampled, and every zone flattened with the SoundFont's note-on modulators applied.
-pub(crate) fn prepare(data: &[u8], wanted: &Wanted, high_quality: bool) -> Result<Vec<u8>, Error> {
+pub(crate) fn prepare(
+    data: &[u8],
+    wanted: &Wanted,
+    high_quality: bool,
+    patches: &Patches,
+) -> Result<Vec<u8>, Error> {
     let chunks = parse(data)?;
     let mut fallback = Wanted::new();
     let wanted = if wanted.is_empty() {
@@ -703,7 +736,7 @@ pub(crate) fn prepare(data: &[u8], wanted: &Wanted, high_quality: bool) -> Resul
     };
     // A large score may not fit the 16-bit tables with every velocity kept apart.
     let mut step = 1;
-    let presets = loop {
+    let mut presets = loop {
         match zones(&chunks, wanted, step) {
             Err(Error::TooManyZones(_)) if step < 64 => step *= 8,
             found => break found?,
@@ -713,7 +746,7 @@ pub(crate) fn prepare(data: &[u8], wanted: &Wanted, high_quality: bool) -> Resul
     let shdr = chunks.table(b"shdr", SHDR)?;
     let used: BTreeSet<usize> = presets
         .iter()
-        .flat_map(|(_, zones)| zones.iter().map(|zone| zone.sample))
+        .flat_map(|preset| preset.zones.iter().map(|zone| zone.sample))
         .collect();
     let mut index = BTreeMap::new();
     let mut headers = Vec::new();
@@ -752,8 +785,34 @@ pub(crate) fn prepare(data: &[u8], wanted: &Wanted, high_quality: bool) -> Resul
         );
         headers.extend_from_slice(&header);
     }
+    let first_reed = shdr.len() / SHDR;
+    let (reed_presets, reed_samples) = reed_presets(patches, first_reed);
+    presets.extend(reed_presets);
+    for (number, &(patch, key)) in reed_samples.iter().enumerate() {
+        let reed = reeds::synthesize(patch, key, high_quality);
+        let start = smpl.len() / 2;
+        if start + reed.pcm.len() + GUARD > MAX_PREPARED_FRAMES {
+            return Err(Error::SampleTooLarge(start + reed.pcm.len()));
+        }
+        smpl.extend(reed.pcm.iter().flat_map(|value| value.to_le_bytes()));
+        smpl.resize(smpl.len() + GUARD * 2, 0);
+        let end = start + reed.pcm.len();
+        let mut header = [0_u8; SHDR];
+        header[..11].copy_from_slice(b"acorde reed");
+        for (offset, value) in [(20, start), (24, end), (28, start), (32, end)] {
+            header[offset..offset + 4].copy_from_slice(&(value as u32).to_le_bytes());
+        }
+        header[36..40].copy_from_slice(&reed.rate.to_le_bytes());
+        header[40] = key;
+        header[44] = 1;
+        index.insert(
+            first_reed + number,
+            u16::try_from(index.len()).map_err(|_| Error::InvalidSample)?,
+        );
+        headers.extend_from_slice(&header);
+    }
     headers.extend_from_slice(&[0; SHDR]);
-    let tables = tables(&chunks, &presets, &index, factor)?;
+    let tables = tables(&presets, &index, factor)?;
 
     let mut sdta = b"sdta".to_vec();
     push_chunk(&mut sdta, b"smpl", &smpl);
@@ -821,7 +880,7 @@ mod tests {
 
     #[test]
     fn malformed_tables_are_errors() {
-        assert!(prepare(b"RIFF\0\0\0\0sfbk", &Wanted::new(), true).is_err());
+        assert!(prepare(b"RIFF\0\0\0\0sfbk", &Wanted::new(), true, &Patches::new()).is_err());
         assert!(available_presets(b"nope").is_err());
     }
 

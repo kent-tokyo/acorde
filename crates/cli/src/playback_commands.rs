@@ -84,6 +84,7 @@ pub(super) fn cmd_audio_render(
         } else {
             let mut sound = acorde_soundfont::SynthOptions::default();
             sound.swells = acorde_core::note_swells(&score, &manifest.events);
+            sound.free_reeds = acorde_core::free_reed_voices(&score, &manifest.events);
             sound
         };
         if let Some(level) = options.reverb {

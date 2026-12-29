@@ -30,6 +30,8 @@ pub use full_sf2::{
 mod effects;
 #[cfg(feature = "full-sf2")]
 mod prepare;
+#[cfg(feature = "full-sf2")]
+mod reeds;
 
 pub const PLAYBACK_CONTRACT_VERSION: u16 = 1;
 /// Version of the provider capability/decoder/renderer adapter contract.

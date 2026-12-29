@@ -378,15 +378,15 @@ pub use model::phrase_melody::{
 };
 pub use model::pitch::{Pitch, Step};
 pub use model::playback::{
-    DynamicTimeline, MAX_PLAYBACK_COMPARISON_EVENTS, MAX_TAB_PERFORMANCE_EVENTS, MetronomeConfig,
-    NoteSwell, OFFLINE_RENDER_CONTRACT_VERSION, ORNAMENT_NOTES_PER_SEC, OfflineRenderDiagnostic,
-    OfflineRenderDiagnosticKind, OfflineRenderFormat, OfflineRenderFrameEvent,
-    OfflineRenderManifest, OfflineRenderMeasureAddress, OfflineRenderNavigationPolicy,
-    OfflineRenderPitchExpression, OfflineRenderRequest, OfflineRenderResult, OfflineRenderScope,
-    OfflineRenderSemanticEventKind, OfflineRenderSemanticFrameEvent,
-    PLAYBACK_COMPARISON_CONTRACT_VERSION, PLAYBACK_ROUTING_CONTRACT_VERSION,
-    PLAYBACK_TIMING_CORPUS_CONTRACT_VERSION, PlaybackAuxSend, PlaybackBusRoute,
-    PlaybackEffectRoute, PlaybackEvent, PlaybackOptions, PlaybackPosition,
+    DynamicTimeline, FreeReedKind, FreeReedVoice, MAX_PLAYBACK_COMPARISON_EVENTS,
+    MAX_TAB_PERFORMANCE_EVENTS, MetronomeConfig, NoteSwell, OFFLINE_RENDER_CONTRACT_VERSION,
+    ORNAMENT_NOTES_PER_SEC, OfflineRenderDiagnostic, OfflineRenderDiagnosticKind,
+    OfflineRenderFormat, OfflineRenderFrameEvent, OfflineRenderManifest,
+    OfflineRenderMeasureAddress, OfflineRenderNavigationPolicy, OfflineRenderPitchExpression,
+    OfflineRenderRequest, OfflineRenderResult, OfflineRenderScope, OfflineRenderSemanticEventKind,
+    OfflineRenderSemanticFrameEvent, PLAYBACK_COMPARISON_CONTRACT_VERSION,
+    PLAYBACK_ROUTING_CONTRACT_VERSION, PLAYBACK_TIMING_CORPUS_CONTRACT_VERSION, PlaybackAuxSend,
+    PlaybackBusRoute, PlaybackEffectRoute, PlaybackEvent, PlaybackOptions, PlaybackPosition,
     PlaybackRealizationProfile, PlaybackRoutingConfig, PlaybackRoutingManifest, PlaybackTimingCase,
     PlaybackTimingCaseReport, PlaybackTimingCorpusReport, PlaybackTimingMismatch,
     PlaybackTimingReport, PlaybackTimingTolerance, SharedUnisonPlaybackEvent,
@@ -394,7 +394,7 @@ pub use model::playback::{
     TablaturePerformanceDiagnostic, TablaturePerformanceEvent, TablaturePerformanceReport,
     TablatureRoundTripDiagnostic, TablatureRoundTripReport, build_offline_render_manifest,
     build_playback_routing_manifest, coalesce_shared_unisons, compare_playback_timing,
-    compute_playback_position, evaluate_playback_timing_corpus, note_swells,
+    compute_playback_position, evaluate_playback_timing_corpus, free_reed_voices, note_swells,
     playback_fermata_pauses, project_tablature_performance, tablature_round_trip_report,
     to_playback_events, to_playback_events_bounded, to_tone_midi_json,
 };
