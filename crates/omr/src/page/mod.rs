@@ -177,7 +177,28 @@ fn belongs(
     };
     let hanging = symbol.class > 1
         || (symbol.position > -2.5 || ledger(-2.0)) && (symbol.position < 10.5 || ledger(10.0));
-    nearest && plausible && hanging && symbol.x > trace.left as f32 - trace.pitch * 0.3
+    // A dot is a small blob with paper around it, unlike a beam end or a stem.
+    let isolated = symbol.class != assemble::DOT || {
+        let reach = trace.pitch * 0.4;
+        let dark = [
+            (1.0, 0.0),
+            (-1.0, 0.0),
+            (0.0, 1.0),
+            (0.0, -1.0),
+            (0.7, 0.7),
+            (-0.7, 0.7),
+            (0.7, -0.7),
+            (-0.7, -0.7),
+        ]
+        .iter()
+        .filter(|&&(dx, dy): &&(f32, f32)| {
+            let (x, y) = (symbol.x + dx * reach, y + dy * reach);
+            x >= 0.0 && y >= 0.0 && binary.get(x as usize, y as usize)
+        })
+        .count();
+        dark <= 2
+    };
+    nearest && plausible && hanging && isolated && symbol.x > trace.left as f32 - trace.pitch * 0.3
 }
 
 /// Minimum probability for a detected symbol.

@@ -20,7 +20,7 @@ const F_CLEF: usize = 12;
 const C_CLEF: usize = 13;
 const FLAG_8: usize = 14;
 const FLAG_16: usize = 15;
-const DOT: usize = 16;
+pub(super) const DOT: usize = 16;
 const DIGIT: usize = 17;
 const COMMON: usize = 24;
 const BEAM_1: usize = 25;
@@ -209,9 +209,12 @@ fn events(staff: &StaffInput<'_>, symbols: &[&Symbol], state: &StaffState) -> Ve
             .filter(|s| s.class == DOT)
             .filter(|s| {
                 let dx = s.x - first.x;
-                dx > space * 0.7
+                dx > space * 0.9
                     && dx < space * 2.6
-                    && chord.iter().any(|h| (h.position - s.position).abs() < 1.6)
+                    // It sits in a space, level with the head or just above it.
+                    && chord
+                        .iter()
+                        .any(|h| (-1.5..0.6).contains(&(s.position - h.position)))
             })
             .count()
             .min(1) as u8;
@@ -442,6 +445,38 @@ fn meter_from_content(pages: &[PageInput<'_>]) -> Option<TimeSignature> {
         })
 }
 
+/// The part staff each staff of a system belongs to. A system can hide silent
+/// staves, so the order is kept and the printed clefs decide which are missing.
+fn staff_slots(system: &SystemInput<'_>, states: &[StaffState]) -> Vec<usize> {
+    let shown = system.staves.len();
+    if shown >= states.len() {
+        return (0..shown).collect();
+    }
+    let clefs: Vec<Option<Clef>> = system
+        .staves
+        .iter()
+        .map(|staff| {
+            staff
+                .symbols
+                .iter()
+                .find(|s| (G_CLEF..=C_CLEF).contains(&s.class) && s.score > 0.7)
+                .map(|s| clef_of(s))
+        })
+        .collect();
+    let mut slot = 0;
+    let mut slots = Vec::with_capacity(shown);
+    for (index, clef) in clefs.iter().enumerate() {
+        // Leave room for the staves below.
+        let last = states.len() - (shown - index);
+        let found = (slot..=last)
+            .find(|&i| clef.as_ref().is_none_or(|c| states[i].clef == *c))
+            .unwrap_or(slot);
+        slots.push(found);
+        slot = found + 1;
+    }
+    slots
+}
+
 /// Build one score from the pages in reading order.
 pub(crate) fn score(pages: &[PageInput<'_>]) -> Score {
     let mut counts = std::collections::BTreeMap::new();
@@ -452,7 +487,14 @@ pub(crate) fn score(pages: &[PageInput<'_>]) -> Score {
         .iter()
         .max_by_key(|(_, n)| **n)
         .map_or(1, |(&staves, _)| staves)
-        .max(1);
+        // The first system shows every staff, even the ones hidden later.
+        .max(
+            pages
+                .iter()
+                .flat_map(|p| &p.systems)
+                .next()
+                .map_or(1, |s| s.staves.len()),
+        );
     let mut states = vec![
         StaffState {
             clef: Clef::Treble,
@@ -478,6 +520,7 @@ pub(crate) fn score(pages: &[PageInput<'_>]) -> Score {
     let mut number = 0;
     for page in pages {
         for system in &page.systems {
+            let slots = staff_slots(system, &states);
             for (index, &(from, to)) in without_empty_lead(system).iter().enumerate() {
                 number += 1;
                 // The meter printed on any staff applies to all of them.
@@ -504,7 +547,11 @@ pub(crate) fn score(pages: &[PageInput<'_>]) -> Score {
                     if meter_changed && number > 1 {
                         measure.time_sig = Some(meter.clone());
                     }
-                    if let Some(staff) = system.staves.get(staff_index) {
+                    let staff = slots
+                        .iter()
+                        .position(|&slot| slot == staff_index)
+                        .map(|found| &system.staves[found]);
+                    if let Some(staff) = staff {
                         let inside: Vec<&Symbol> = staff
                             .symbols
                             .iter()
