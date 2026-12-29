@@ -613,6 +613,9 @@ pub(super) fn note_content_eq(a: &Note, b: &Note) -> bool {
         && a.tuplet == b.tuplet
         && a.tuplet_display == b.tuplet_display
         && a.chord_symbol == b.chord_symbol
+        && a.additional_chord_symbols == b.additional_chord_symbols
+        && a.pitch_note_heads == b.pitch_note_heads
+        && a.extra_notations == b.extra_notations
         && a.is_grace == b.is_grace
         && a.grace_slash == b.grace_slash
         && a.ottava_start == b.ottava_start

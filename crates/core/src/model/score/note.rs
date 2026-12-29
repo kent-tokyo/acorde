@@ -203,6 +203,18 @@ pub struct Note {
     /// A bracket saying the chord is not arpeggiated: `top` or `bottom` of its span.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub non_arpeggiate: Option<String>,
+    /// Chord symbols after the first where several stand on this note, in source order;
+    /// the first is [`Note::chord_symbol`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub additional_chord_symbols: Vec<ChordSymbol>,
+    /// The notehead of each chord pitch, by MusicXML name, where members differ. Aligned with
+    /// [`Note::pitches`]; used only while it still agrees with [`Note::note_head`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pitch_note_heads: Vec<String>,
+    /// MusicXML marks acorde keeps for interchange but neither draws nor plays, written as
+    /// `group/element`, such as `ornaments/schleifer`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extra_notations: Vec<String>,
     /// The staccato and tenuto in [`Note::articulations`] were written as one
     /// MusicXML `<detached-legato/>`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -334,6 +346,9 @@ impl Note {
             technique_stop: false,
             notehead_name: None,
             non_arpeggiate: None,
+            additional_chord_symbols: Vec::new(),
+            pitch_note_heads: Vec::new(),
+            extra_notations: Vec::new(),
             detached_legato: false,
             marcato_down: false,
             trill_line_end: false,
@@ -415,6 +430,9 @@ impl Note {
             technique_stop: false,
             notehead_name: None,
             non_arpeggiate: None,
+            additional_chord_symbols: Vec::new(),
+            pitch_note_heads: Vec::new(),
+            extra_notations: Vec::new(),
             detached_legato: false,
             marcato_down: false,
             trill_line_end: false,
@@ -449,6 +467,7 @@ impl Note {
         copy.lyric = None;
         copy.additional_lyrics.clear();
         copy.chord_symbol = None;
+        copy.additional_chord_symbols.clear();
         copy.dynamic = None;
         copy
     }

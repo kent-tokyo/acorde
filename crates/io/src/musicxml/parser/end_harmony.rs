@@ -17,7 +17,7 @@ impl MusicXmlReader<'_> {
                     self.harmony.harmony_bass_alter,
                 ))
             };
-            self.harmony.pending_chord = Some({
+            let chord = {
                 let mut value = ChordSymbol::default();
                 value.root = root;
                 value.kind = self.harmony.harmony_kind.clone();
@@ -29,7 +29,12 @@ impl MusicXmlReader<'_> {
                 .then(|| Box::new(std::mem::take(&mut self.harmony.harmony_written)));
                 value.degrees = std::mem::take(&mut self.harmony.harmony_degrees);
                 value
-            });
+            };
+            if self.harmony.pending_chord.is_some() {
+                self.harmony.pending_extra_chords.push(chord);
+            } else {
+                self.harmony.pending_chord = Some(chord);
+            }
         }
         Ok(())
     }

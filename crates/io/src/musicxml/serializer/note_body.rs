@@ -216,7 +216,12 @@ impl NoteParts<'_> {
             ));
         }
         let parenthesized = note.is_parenthesized(pitch_index);
-        if note.note_head != NoteHead::Normal || parenthesized || note.notehead_name.is_some() {
+        let member_head = per_pitch_notehead(note, pitch_index);
+        if member_head.is_some()
+            || note.note_head != NoteHead::Normal
+            || parenthesized
+            || note.notehead_name.is_some()
+        {
             let nh_str = match note.note_head {
                 NoteHead::Diamond => "diamond",
                 NoteHead::X => "x",
@@ -230,6 +235,7 @@ impl NoteParts<'_> {
                 Some(name) if note.note_head == NoteHead::Normal => escape_xml(name),
                 _ => nh_str.into(),
             };
+            let nh_str = member_head.map_or(nh_str, escape_xml);
             let attrs = if parenthesized {
                 " parentheses=\"yes\""
             } else {
@@ -343,4 +349,25 @@ fn push_chord_member_notations(
         }
         xml.push_str("        </notations>\n");
     }
+}
+
+/// This pitch's own notehead, unless the note's head was edited after the import.
+fn per_pitch_notehead(note: &acorde_core::Note, pitch_index: usize) -> Option<&str> {
+    let heads = &note.pitch_note_heads;
+    let chord_head = match note.note_head {
+        NoteHead::Diamond => "diamond",
+        NoteHead::X => "x",
+        NoteHead::Slash => "slash",
+        NoteHead::Cross => "cross",
+        NoteHead::Triangle => "triangle",
+        _ => "normal",
+    };
+    if heads.len() != note.pitches.len()
+        || !heads
+            .iter()
+            .any(|head| head == chord_head || Some(head) == note.notehead_name.as_ref())
+    {
+        return None;
+    }
+    heads.get(pitch_index).map(String::as_str)
 }

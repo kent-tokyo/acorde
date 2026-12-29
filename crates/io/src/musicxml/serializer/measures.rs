@@ -47,7 +47,11 @@ pub(super) fn push_measure_start(xml: &mut String, bar: &Bar<'_>) {
         {
             xml.push_str(&format!(
                 "        <ending number=\"{}\" type=\"start\"{}/>\n",
-                musicxml_ending_number(v),
+                if measure.volta_unnumbered {
+                    String::new()
+                } else {
+                    musicxml_ending_number(v).to_string()
+                },
                 if measure.volta_hidden {
                     " print-object=\"no\""
                 } else {
@@ -249,7 +253,11 @@ pub(super) fn push_right_barline(xml: &mut String, measure: &acorde_core::Measur
         {
             xml.push_str(&format!(
                 "        <ending number=\"{}\" type=\"{}\"/>\n",
-                musicxml_ending_number(v),
+                if measure.volta_unnumbered {
+                    String::new()
+                } else {
+                    musicxml_ending_number(v).to_string()
+                },
                 if measure.volta_discontinue {
                     "discontinue"
                 } else {

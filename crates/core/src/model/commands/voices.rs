@@ -422,6 +422,7 @@ pub(super) fn clear_derived_chord_note_notation(note: &mut Note) {
     note.hairpin_above = None;
     note.hairpin_end = false;
     note.chord_symbol = None;
+    note.additional_chord_symbols.clear();
     note.ottava_start = None;
     note.ottava_end = false;
     note.lyric = None;

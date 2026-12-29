@@ -647,6 +647,7 @@ impl MusicXmlReader<'_> {
         self.note.note_slide_stop = false;
         self.note.note_technique_stop = false;
         self.note.note_head_name = None;
+        self.note.note_extra_notations.clear();
         self.note.note_non_arpeggiate = None;
         self.note.note_detached_legato = false;
         self.note.note_marcato_down = false;
