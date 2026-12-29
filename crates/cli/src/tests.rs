@@ -1,10 +1,25 @@
 use super::*;
 use std::process::Command as ProcessCommand;
 
+/// Runs `work` with the same stack as `main`: unoptimized argument parsing and
+/// dispatch need more than the 2 MiB that test threads get by default.
+fn on_cli_stack<T: Send>(work: impl FnOnce() -> T + Send) -> T {
+    std::thread::scope(|scope| {
+        std::thread::Builder::new()
+            .stack_size(CLI_STACK_BYTES)
+            .spawn_scoped(scope, work)
+            .expect("CLI thread starts")
+            .join()
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    })
+}
+
 fn invoke(args: &[&str]) -> Result<(), String> {
-    let cli = Cli::try_parse_from(std::iter::once("acorde").chain(args.iter().copied()))
-        .expect("CLI arguments parse");
-    run(&cli)
+    on_cli_stack(|| {
+        let cli = Cli::try_parse_from(std::iter::once("acorde").chain(args.iter().copied()))
+            .expect("CLI arguments parse");
+        run(&cli)
+    })
 }
 
 fn set_black(pixels: &mut [u8], width: u32, x: u32, y: u32) {
@@ -1041,9 +1056,13 @@ fn cli_runs_each_analysis_report_with_its_options() {
         invoke(&args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
     }
     // Non-overlapping windows need a window size.
-    assert!(
-        Cli::try_parse_from(["acorde", "analyze-key-profile", motion, "--no-overlap"]).is_err()
-    );
+    assert!(on_cli_stack(|| Cli::try_parse_from([
+        "acorde",
+        "analyze-key-profile",
+        motion,
+        "--no-overlap"
+    ])
+    .is_err()));
 }
 
 #[test]
