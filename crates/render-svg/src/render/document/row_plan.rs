@@ -21,6 +21,8 @@ pub(super) struct RowPlan<'a> {
     pub(super) inline_meter_widths_u: Vec<f32>,
     pub(super) courtesy_clefs: Vec<Option<Clef>>,
     pub(super) courtesy_clef_width_u: f32,
+    pub(super) courtesy_keys: Vec<Option<(i8, i8)>>,
+    pub(super) courtesy_key_width_u: f32,
     pub(super) measure_widths: Vec<f32>,
     pub(super) staff_y: Vec<f32>,
     pub(super) staff_line_ranges: Vec<(f32, f32)>,
@@ -197,6 +199,8 @@ pub(super) fn plan_row<'a>(
     // reserves its room in measured spacing.
     let mut courtesy_clefs: Vec<Option<Clef>> = vec![None; staff_refs.len()];
     let mut courtesy_clef_width_u = 0.0_f32;
+    let mut courtesy_keys = vec![None; staff_refs.len()];
+    let mut courtesy_key_width_u = 0.0_f32;
     if measured_print_active()
         && print_placement.is_some()
         && layout.rows.get(row_idx + 1).is_some()
@@ -206,10 +210,14 @@ pub(super) fn plan_row<'a>(
             if row_staff_visible[si_idx] {
                 courtesy_clefs[si_idx] =
                     courtesy_clef_after(&score.parts[pi].staves[si], last).cloned();
+                courtesy_keys[si_idx] = courtesy_key_after(score, pi, si, last);
             }
         }
         if courtesy_clefs.iter().any(Option::is_some) {
             courtesy_clef_width_u = courtesy_clef_reserve_u(score, last);
+        }
+        if courtesy_keys.iter().any(Option::is_some) {
+            courtesy_key_width_u = courtesy_key_reserve_u(score, last);
         }
     }
     let rhythmic_area_width = measure_area_width
@@ -428,6 +436,8 @@ pub(super) fn plan_row<'a>(
         inline_meter_widths_u,
         courtesy_clefs,
         courtesy_clef_width_u,
+        courtesy_keys,
+        courtesy_key_width_u,
         measure_widths,
         staff_y,
         staff_line_ranges,
