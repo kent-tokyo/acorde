@@ -2,20 +2,11 @@
 
 ## [Unreleased]
 
-### Changed
+## 3.7.0 - 2026-12-29
 
-- Engraving closer to MuseScore: runs of grace
-  notes are beamed, rests move away from notes of another voice, unison heads of two voices are
-  shared on screen too, and hairpin lines are heavier.
-- Dynamics no longer push the voices of a chord apart, rolled-chord lines are heavier, and tempo
-  words with a low source position stay above the staff on screen.
-- Playback sounds richer. `AcordePlayer` and `acorde audio-render` now add a room reverb,
-  oversample the SoundFont's samples, limit peaks, swell held notes under hairpins on
-  sustaining instruments, apply the SoundFont's velocity and key modulators, substitute
-  missing instruments and accept SF3 SoundFonts such as
-  MuseScore's MS Basic. The new default changes the audio of `acorde audio-render`; use
-  `--full-sf2` for the earlier full synthesis, `--basic` for the earlier default sampler, or
-  `options.sound: "dry"` in the player.
+No source-breaking change in the stable Rust API. The sound of `acorde audio-render` and the
+markup of rendered SVG change by default; see the
+[migration notes](docs/migrations.md#v370-richer-default-sound-and-new-svg-markup).
 
 ### Added
 
@@ -26,7 +17,6 @@
   concert accordion from TinySOL (CC BY 4.0, keep the credit in `crates/soundfont/assets/`
   when you distribute them), behind the `recorded-reeds` feature of `acorde-soundfont`; without
   it they are synthesized. `--full-sf2` and `sound: "dry"` keep the SoundFont's own samples.
-
 - `acorde_omr::page::analyze_page`: page layout analysis of PNG or JPEG scans. It removes skew,
   copes with stains, shadows and pale lines, and returns the staves, systems and barlines of a
   page. `recognize_png` is unchanged.
@@ -57,6 +47,41 @@
   `to_lilypond`, `to_kern` and `to_mxl`, and `acorde-wasm` has them behind the opt-in
   `export-formats` feature.
 
+### Changed
+
+- Engraving closer to MuseScore: runs of grace
+  notes are beamed, rests move away from notes of another voice, unison heads of two voices are
+  shared on screen too, and hairpin lines are heavier.
+- Dynamics no longer push the voices of a chord apart, rolled-chord lines are heavier, and tempo
+  words with a low source position stay above the staff on screen.
+- Playback sounds richer. `AcordePlayer` and `acorde audio-render` now add a room reverb,
+  oversample the SoundFont's samples, limit peaks, swell held notes under hairpins on
+  sustaining instruments, apply the SoundFont's velocity and key modulators, substitute
+  missing instruments and accept SF3 SoundFonts such as
+  MuseScore's MS Basic. The new default changes the audio of `acorde audio-render`; use
+  `--full-sf2` for the earlier full synthesis, `--basic` for the earlier default sampler, or
+  `options.sound: "dry"` in the player.
+- MusicXML parsing is faster, mostly on piano scores: 13 to 29% less time on the test scores
+  (#744). Only the bars that can hold a voice written off its own staff are read a second time.
+- Scores look much closer to MuseScore. Clefs, accidentals, flags, rests, open noteheads, time
+  signatures, dynamics, tuplet numbers, fermatas, turns, mordents and braces are now drawn with
+  the outlines of Leland, MuseScore's music font, instead of simple strokes; staff lines,
+  barlines, ledger lines, ties, slurs and dots are heavier to match. Output stays plain SVG paths
+  and needs no font. The start of a system is about one staff space wider, and SVG files are about
+  30% larger. The outlines are under the SIL Open Font License 1.1, included with every package.
+- Accents, marcatos, tenutos, staccatissimos, trills, shakes, breath marks, caesuras, bowing and
+  other playing signs, segnos and codas use the Leland outlines too. A trill's extension is a
+  level wavy line after its "tr", over the staff and the notes it covers; it was a thin curve
+  from notehead to notehead. An accent and a trill on one note no longer overlap on screen.
+- SVG markup: a drawn trill is a `<g class="acorde-articulation acorde-trill">` with
+  `data-x`/`data-baseline` instead of a `<text>`, tenuto and the marks above are filled paths,
+  and `acorde-trill-line` is a filled outline.
+- SVG markup: open noteheads are `<path>` elements that keep the `cx`, `cy`, `rx` and `ry`
+  attributes of the black ones, all flags of a note are one `acorde-flag` path, and a short rest
+  is one `acorde-rest-short` path (`acorde-rest-flag` is gone).
+- Screen rendering (`render_svg`) builds note groups and rest glyphs with fewer temporary
+  strings: about 16% fewer instructions to render a 1,000-measure score. Output is unchanged.
+- Measured print is about 5% faster: coordinates are formatted without a heap allocation, flags and noteheads build fewer temporary strings, and page edits after layout are applied in one pass. Output is unchanged.
 - Measured print reuses a reflow pass it has already drawn and checked, with byte-identical
   pages: a dense four-staff song engraves in about half the time (native release build).
 
@@ -117,7 +142,6 @@
   (instruments without strings) are no longer dropped.
 - A rest without a written type that fills the bar reads as a full-measure rest, and an untyped
   right-aligned first-page credit is read as the composer.
-
 - A MusicXML round trip keeps a dynamic written at the end of a bar in that bar, lyrics on rests,
   the printed form of a navigation mark ("Da Capo", "D.S. al Fine."; the new
   `Measure::navigation_text`), the opening clef of a staff that changes clef later in the same bar,
@@ -131,30 +155,6 @@
   a hidden dotted rest instead of a hidden tuplet, so it adds no tuplet mark.
 - Accordion accompaniment presets play a diminished seventh chord (the diminished button in
   standard bass); they rejected it as a chord that could not be realized.
-
-### Changed
-
-- MusicXML parsing is faster, mostly on piano scores: 13 to 29% less time on the test scores
-  (#744). Only the bars that can hold a voice written off its own staff are read a second time.
-- Scores look much closer to MuseScore. Clefs, accidentals, flags, rests, open noteheads, time
-  signatures, dynamics, tuplet numbers, fermatas, turns, mordents and braces are now drawn with
-  the outlines of Leland, MuseScore's music font, instead of simple strokes; staff lines,
-  barlines, ledger lines, ties, slurs and dots are heavier to match. Output stays plain SVG paths
-  and needs no font. The start of a system is about one staff space wider, and SVG files are about
-  30% larger. The outlines are under the SIL Open Font License 1.1, included with every package.
-- Accents, marcatos, tenutos, staccatissimos, trills, shakes, breath marks, caesuras, bowing and
-  other playing signs, segnos and codas use the Leland outlines too. A trill's extension is a
-  level wavy line after its "tr", over the staff and the notes it covers; it was a thin curve
-  from notehead to notehead. An accent and a trill on one note no longer overlap on screen.
-- SVG markup: a drawn trill is a `<g class="acorde-articulation acorde-trill">` with
-  `data-x`/`data-baseline` instead of a `<text>`, tenuto and the marks above are filled paths,
-  and `acorde-trill-line` is a filled outline.
-- SVG markup: open noteheads are `<path>` elements that keep the `cx`, `cy`, `rx` and `ry`
-  attributes of the black ones, all flags of a note are one `acorde-flag` path, and a short rest
-  is one `acorde-rest-short` path (`acorde-rest-flag` is gone).
-- Screen rendering (`render_svg`) builds note groups and rest glyphs with fewer temporary
-  strings: about 16% fewer instructions to render a 1,000-measure score. Output is unchanged.
-- Measured print is about 5% faster: coordinates are formatted without a heap allocation, flags and noteheads build fewer temporary strings, and page edits after layout are applied in one pass. Output is unchanged.
 
 ## 3.6.0 - 2026-12-26
 
