@@ -14,7 +14,7 @@ keywords = ["music", "notation", "omr", "sheet-music"]
 categories = ["multimedia::images", "multimedia::audio"]
 
 [dependencies]
-acorde-core = { path = "../core", version = "3.6.0" }
+acorde-core = { path = "../core", version = "3.7.0" }
 png = "0.18"
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
@@ -25,5 +25,5 @@ zune-jpeg = "0.5"
 workspace = true
 
 [dev-dependencies]
-acorde-io = { path = "../io", version = "3.6.0", features = ["mscz"] }
+acorde-io = { path = "../io", version = "3.7.0", features = ["mscz"] }
 serde_json = "1"

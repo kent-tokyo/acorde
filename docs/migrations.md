@@ -6,6 +6,25 @@ This page lists changes that can require consumer action. Release history is in
 otherwise, so stored score JSON remains readable. Rust consumers that use exhaustive `match` or
 struct literals must still update for added variants and fields.
 
+## v3.7.0: richer default sound and new SVG markup
+
+No stable Rust item was removed or changed incompatibly, and stored score JSON stays readable.
+What differs from 3.6.0:
+
+- **Sound:** `acorde audio-render` and `AcordePlayer` add a room reverb and a peak limiter,
+  resample the SoundFont's samples more finely, and play accordion, bandoneon and concertina
+  parts with their own reeds. For the earlier audio, pass `--basic` (the earlier CLI default) or
+  `--full-sf2`, or `options: { sound: "dry" }` in the player. Existing `acorde-soundfont` functions
+  produce the same audio as before.
+- **Reed recordings:** the CLI and `acorde-wasm` contain recordings from TinySOL under CC BY 4.0.
+  Keep the [credit](../crates/soundfont/assets/ATTRIBUTION.md) when you redistribute them. In Rust
+  they are behind the `recorded-reeds` feature, off by default.
+- **SVG markup:** music symbols are Leland outlines. Open noteheads are `<path>` elements (they
+  keep `cx`, `cy`, `rx` and `ry`), a trill is a `<g class="acorde-articulation acorde-trill">`
+  instead of a `<text>`, all flags of a note are one `acorde-flag` path, and
+  `acorde-rest-flag` is replaced by one `acorde-rest-short` path. Update CSS selectors, scripts and
+  stored snapshots that depend on them. Files are about 30% larger.
+
 ## v3.6.0: learned models are optional
 
 The models trained on DCML data (CC BY-NC-SA 4.0) are no longer in default builds; see
