@@ -98,7 +98,10 @@ player.metronomeVolume = 0.5;                // with options: { metronome: {} }
 Part volume scales note velocity, so it applies from the next note.
 
 The sound has a room reverb, oversampled samples, a peak limiter and, on sustaining
-instruments, level changes during held notes under a hairpin. Pass `options: { reverb: 0.1 }`
+instruments, level changes during held notes under a hairpin. Accordion, bandoneon and concertina
+parts (recognized by name or General MIDI program 21 and 23) play with synthesized free reeds
+rather than the SoundFont's samples: accordion register switches, octave reeds without beating
+for the bandoneon and a single clear reed for the concertina. Pass `options: { reverb: 0.1 }`
 for a drier room, or `options: { sound: "dry" }` for the bare synthesis of earlier releases.
 
 ### SoundFonts

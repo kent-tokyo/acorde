@@ -19,6 +19,12 @@
 
 ### Added
 
+- Accordion, bandoneon and concertina parts play with synthesized free reeds in `AcordePlayer`
+  and `acorde audio-render`, whatever the SoundFont holds: period-exact loops per key, reed and
+  case resonances, the accordion's register switches and tremolo, the bandoneon's octave reeds
+  without beating, and a clear single reed for the concertina (`acorde_core::free_reed_voices`,
+  `SynthOptions::free_reeds`). `--full-sf2` and `sound: "dry"` keep the SoundFont's own samples.
+
 - `acorde_omr::page::analyze_page`: page layout analysis of PNG or JPEG scans. It removes skew,
   copes with stains, shadows and pale lines, and returns the staves, systems and barlines of a
   page. `recognize_png` is unchanged.

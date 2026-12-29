@@ -21,6 +21,8 @@ mod tab_performance;
 pub use tab_performance::*;
 mod dynamics;
 pub use dynamics::*;
+mod free_reeds;
+pub use free_reeds::*;
 mod swell;
 pub use swell::*;
 mod events;

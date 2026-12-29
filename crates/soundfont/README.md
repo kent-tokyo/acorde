@@ -67,6 +67,10 @@ and applies `acorde_core::note_swells` hairpins to sustaining instruments when t
 in `SynthOptions::swells`. `SynthOptions::dry()` is the bare synthesis described above, and the
 functions without options keep producing it byte for byte.
 
+`SynthOptions::free_reeds` (from `acorde_core::free_reed_voices`) plays accordion, bandoneon and
+concertina notes with synthesized reeds instead of the SoundFont's samples: one period-exact
+loop per key, built from the reed's harmonics and the case's resonances.
+
 `acorde audio-render score.musicxml "MS Basic.sf3" output.wav` uses the rich sound.
 `--reverb 0.1` sets the room, `--full-sf2` renders dry, and `--basic` uses the native sampler
 (also chosen below 16 kHz). MuseScore's `MS Basic.sf3` is MIT licensed and not bundled.

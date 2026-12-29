@@ -22,4 +22,7 @@ static SCHEDULE: LazyLock<OfflineRenderManifest> = LazyLock::new(|| {
 fuzz_target!(|input: &[u8]| {
     let _ = load_materialized(input, "fuzz");
     let _ = render_offline_wav_with_options(&SCHEDULE, input, &SynthOptions::default());
+    let mut reeds = SynthOptions::default();
+    reeds.free_reeds = vec![acorde_core::FreeReedVoice::new(0, acorde_core::FreeReedKind::Accordion, true, 3, true)];
+    let _ = render_offline_wav_with_options(&SCHEDULE, input, &reeds);
 });
