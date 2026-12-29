@@ -122,6 +122,25 @@ pub fn engrave_print_pages(
         .map_err(|error| js_err(format!("measured print serialization failed: {error}")))
 }
 
+/// A faster [`engrave_print_pages`] for an editing view: the score is engraved once, without
+/// the search for better system and page breaks, so breaks can differ from the full
+/// engraving. The JSON has the same fields.
+#[cfg(feature = "measured-print")]
+#[wasm_bindgen]
+pub fn engrave_print_preview_pages(
+    score_json: &str,
+    config_json: &str,
+    font_bytes: &[u8],
+) -> Result<String, JsValue> {
+    let score = score_from_json(score_json)?;
+    let config: acorde_layout::PrintConfig =
+        parse_json(config_json, "print config", MAX_OPTIONS_JSON_BYTES)?;
+    let result = acorde_render_svg::engrave_print_preview_pages(&score, &config, font_bytes, &[])
+        .map_err(js_err)?;
+    serde_json::to_string(&result)
+        .map_err(|error| js_err(format!("measured print serialization failed: {error}")))
+}
+
 /// Export page-scoped semantic render trees using the same print configuration.
 ///
 /// The result carries canonical score addresses for notes/rests plus page-owned

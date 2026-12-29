@@ -35,9 +35,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .transpose()?
         .unwrap_or_default();
     let fallbacks = fallbacks.iter().map(Vec::as_slice).collect::<Vec<_>>();
-    let rendered = acorde_render_svg::engrave_print_pages_with_fallback_fonts(
-        &score, &config, &font, &fallbacks,
-    )?;
+    // ACORDE_PRINT_PREVIEW selects the faster engraving for an editing view.
+    let engrave = if std::env::var_os("ACORDE_PRINT_PREVIEW").is_some() {
+        acorde_render_svg::engrave_print_preview_pages
+    } else {
+        acorde_render_svg::engrave_print_pages_with_fallback_fonts
+    };
+    let rendered = engrave(&score, &config, &font, &fallbacks)?;
     let elapsed_ms = start.elapsed().as_secs_f64() * 1000.0;
     let evidence = serde_json::json!({
         "score": score, "config": config, "rendered": rendered, "elapsed_ms": elapsed_ms,
