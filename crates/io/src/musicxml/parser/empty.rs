@@ -34,9 +34,12 @@ impl MusicXmlReader<'_> {
                 Some(dynamic) if self.note.in_note => self.note.note_inline_dynamic = Some(dynamic),
                 Some(dynamic) => {
                     self.direction.pending_direction_dynamic = Some(dynamic);
-                    self.direction
-                        .pending_dynamic_components
-                        .push(acorde_core::DynamicDirectionComponent::Dynamic(dynamic));
+                    let component = if dynamic.to_musicxml_str() == tag {
+                        acorde_core::DynamicDirectionComponent::Dynamic(dynamic)
+                    } else {
+                        acorde_core::DynamicDirectionComponent::Written(tag.clone())
+                    };
+                    self.direction.pending_dynamic_components.push(component);
                 }
                 None => {
                     let mut diagnostic = crate::Diagnostic::warning(

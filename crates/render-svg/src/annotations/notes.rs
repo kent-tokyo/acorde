@@ -408,7 +408,8 @@ impl<'a> BarAnnotations<'a> {
                         acorde_core::DynamicDirectionComponent::Dynamic(dynamic) => {
                             dynamic.to_musicxml_str().to_owned()
                         }
-                        acorde_core::DynamicDirectionComponent::Text(text) => text.clone(),
+                        acorde_core::DynamicDirectionComponent::Text(text)
+                        | acorde_core::DynamicDirectionComponent::Written(text) => text.clone(),
                         _ => String::new(),
                     })
                     .collect::<Vec<_>>()

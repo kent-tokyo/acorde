@@ -143,7 +143,8 @@ fn push_key_and_time(xml: &mut String, bar: &Bar<'_>, measure_time: &TimeSignatu
         && measure.time_symbol.is_none()
         && measure_time.numerator == 4
         && measure_time.denominator == 4;
-    if (i == 0 || measure.key_sig.is_some()) && !skip_key {
+    // Keys with positions inside the bar are written among its notes.
+    if (i == 0 || measure.key_sig.is_some()) && !skip_key && written_mid_keys(measure).is_empty() {
         let key = measure
             .key_sig
             .as_ref()
@@ -366,7 +367,7 @@ fn push_transpose(xml: &mut String, bar: &Bar<'_>) {
     }
 }
 
-fn push_key(
+pub(super) fn push_key(
     xml: &mut String,
     key: &acorde_core::KeySignature,
     steps: &[acorde_core::KeyStep],

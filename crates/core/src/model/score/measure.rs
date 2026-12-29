@@ -134,6 +134,28 @@ impl MeasureLength {
     }
 }
 
+/// A key signature written inside a bar; see [`Measure::mid_keys`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct MidMeasureKey {
+    /// Quarter-note beats from the start of the bar.
+    pub position_beats: f64,
+    pub key: KeySignature,
+    /// The steps of a non-traditional key written here; see [`Measure::key_steps`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub steps: Vec<KeyStep>,
+}
+
+impl MidMeasureKey {
+    pub fn new(position_beats: f64, key: KeySignature) -> Self {
+        Self {
+            position_beats,
+            key,
+            steps: Vec::new(),
+        }
+    }
+}
+
 /// A clef change partway through a staff's measure. `offset` is the time from the start of
 /// the bar at which the new clef takes effect, as a fraction of a whole note (`1/4` = one
 /// quarter-note beat). A change at the barline itself is [`Measure::clef`] instead.
@@ -287,6 +309,9 @@ pub struct TimedPedalDirection {
 pub enum DynamicDirectionComponent {
     Dynamic(Dynamic),
     Text(String),
+    /// A level beyond [`Dynamic`]'s range as the source wrote it (`ppppp`, `rf`); the
+    /// direction's `dynamic` holds the nearest supported one.
+    Written(String),
 }
 
 /// A clef written again although it was already in effect.
@@ -389,6 +414,14 @@ pub struct Measure {
     /// bar's start and before its end. Notes from an offset on are read in that clef.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mid_clefs: Vec<MidMeasureClef>,
+    /// Every key signature written in this bar, in order, when at least one of them stands
+    /// after the barline. [`Self::key_sig`] is the last of them, which is what drawing and
+    /// playback use; this list only keeps the written positions for MusicXML export.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mid_keys: Vec<MidMeasureKey>,
+    /// The `<rehearsal>` components of [`Self::rehearsal`] when the source wrote several.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rehearsal_parts: Vec<String>,
     /// Clefs the source wrote that repeat the one already in effect, at `offset` beats into the
     /// bar (0 at its start). They are written back but neither drawn nor otherwise used.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -551,6 +584,8 @@ impl Measure {
             clef: None,
             clef_display: None,
             mid_clefs: Vec::new(),
+            mid_keys: Vec::new(),
+            rehearsal_parts: Vec::new(),
             repeated_clefs: Vec::new(),
             tempo: None,
             metronome_mark: None,

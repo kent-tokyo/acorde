@@ -284,7 +284,10 @@ pub(super) fn append_mei_control_events(
                         acorde_core::DynamicDirectionComponent::Dynamic(dynamic) => {
                             Some(dynamic.to_musicxml_str().to_string())
                         }
-                        acorde_core::DynamicDirectionComponent::Text(text) => Some(text.clone()),
+                        acorde_core::DynamicDirectionComponent::Text(text)
+                        | acorde_core::DynamicDirectionComponent::Written(text) => {
+                            Some(text.clone())
+                        }
                         _ => None,
                     })
                     .collect::<Vec<_>>()

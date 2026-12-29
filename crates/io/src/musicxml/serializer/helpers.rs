@@ -21,6 +21,32 @@ pub(super) fn push_due_mid_clefs<'a>(
     }
 }
 
+/// The bar's written keys, while they still end at its key signature; an edit that changes
+/// the key leaves them behind.
+pub(super) fn written_mid_keys(measure: &acorde_core::Measure) -> &[acorde_core::MidMeasureKey] {
+    match (measure.mid_keys.last(), measure.key_sig.as_ref()) {
+        (Some(last), Some(key)) if last.key == *key => &measure.mid_keys,
+        _ => &[],
+    }
+}
+
+/// Write each pending key that starts at or before `tick` as `<attributes>`.
+pub(super) fn push_due_mid_keys<'a>(
+    xml: &mut String,
+    keys: &mut std::iter::Peekable<impl Iterator<Item = &'a acorde_core::MidMeasureKey>>,
+    tick: u32,
+) {
+    while let Some(change) = keys.next_if(|change| mid_key_tick(change) <= tick) {
+        xml.push_str("      <attributes>\n");
+        push_key(xml, &change.key, &change.steps, None);
+        xml.push_str("      </attributes>\n");
+    }
+}
+
+pub(super) fn mid_key_tick(change: &acorde_core::MidMeasureKey) -> u32 {
+    (change.position_beats.max(0.0) * f64::from(divisions())).round() as u32
+}
+
 /// Remove from `pending` the mid-bar clefs this voice can carry — those falling exactly on one of
 /// its note onsets — so each is written once, in the first voice reaching it.
 pub(super) fn take_hostable_mid_clefs<'a>(
