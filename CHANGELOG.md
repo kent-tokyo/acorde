@@ -60,6 +60,7 @@
 
 ### Fixed
 
+- A MusicXML round trip keeps `<accidental-mark>` and the letter of `<pluck>` (#834).
 - MSCX import keeps fingerings and dynamics moved by hand (`Note::fingering_offsets`,
   `Note::dynamic_offset`), MSCX export writes them back, and rendering applies them (#841).
 - A MusicXML round trip also keeps keys that differ between the staves of a part,

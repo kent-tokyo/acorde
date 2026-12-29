@@ -835,6 +835,19 @@ impl MusicXmlReader<'_> {
                     }
                 }
             }
+            "accidental-mark" | "pluck" if self.note.in_notations => {
+                let group = match tag.as_str() {
+                    "pluck" => "technical",
+                    _ if self.note.in_ornament_block => "ornaments",
+                    _ => "notations",
+                };
+                let text = self.current_text.trim();
+                if !text.is_empty() && text.len() <= 32 {
+                    self.note
+                        .note_extra_notations
+                        .push(format!("{group}/{tag}={text}"));
+                }
+            }
             "other-dynamics" if self.direction.in_dynamics => {
                 let text = self.current_text.trim();
                 let preserved = self.direction.in_direction_type && !text.is_empty();

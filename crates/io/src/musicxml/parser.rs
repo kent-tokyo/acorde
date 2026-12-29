@@ -1625,6 +1625,13 @@ pub(crate) const EXTRA_NOTATIONS: [&str; 18] = [
     "technical/harmonic>sounding-pitch",
 ];
 
+/// Marks whose text is kept too, as `name=text` in [`Note::extra_notations`].
+pub(crate) const VALUED_NOTATIONS: [&str; 3] = [
+    "notations/accidental-mark",
+    "ornaments/accidental-mark",
+    "technical/pluck",
+];
+
 fn apply_musicxml_ending(
     score: &mut Score,
     part_index: Option<usize>,
