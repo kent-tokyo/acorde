@@ -28,6 +28,8 @@
 
 ### Fixed
 
+- A quoted NoteWorthy Composer field that ends in an escaped quote (a title or lyric such as
+  `"say \"hi\""`) no longer keeps a stray backslash.
 - A MusicXML round trip keeps quarter-tone accidental names (they were written as natural or
   flat), and `long`, `breve`, `32nd` and `64th` beat units in metronome marks (#768).
 - MusicXML export writes septuplets, nonuplets and other tuplets that do not divide 480 with
