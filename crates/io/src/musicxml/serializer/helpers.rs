@@ -689,108 +689,7 @@ pub(super) fn serialize_visible_notations(
     }
 
     if has_artic {
-        let mut tags: Vec<&str> = Vec::new();
-        let mut fermata = false;
-        let mut trill = false;
-        let mut mordent = false;
-        let mut inverted_mordent = false;
-        let mut turn = false;
-        let mut inverted_turn = false;
-        let mut shake = false;
-        let mut tremolo_n: Option<u8> = None;
-        for a in &note.articulations {
-            match a {
-                Articulation::Staccato => tags.push("staccato"),
-                Articulation::Staccatissimo => tags.push("staccatissimo"),
-                Articulation::Accent => tags.push("accent"),
-                Articulation::Tenuto => tags.push("tenuto"),
-                Articulation::Marcato => tags.push("strong-accent"),
-                Articulation::Fermata => fermata = true,
-                Articulation::Trill => trill = true,
-                Articulation::Mordent => mordent = true,
-                Articulation::InvertedMordent => inverted_mordent = true,
-                Articulation::Turn => turn = true,
-                Articulation::InvertedTurn => inverted_turn = true,
-                Articulation::Shake => shake = true,
-                Articulation::Tremolo(n) => tremolo_n = Some(*n),
-                Articulation::BreathMark => tags.push("breath-mark"),
-                Articulation::Caesura => tags.push("caesura"),
-                Articulation::Scoop => tags.push("scoop"),
-                Articulation::Plop => tags.push("plop"),
-                Articulation::Doit => tags.push("doit"),
-                Articulation::Falloff => tags.push("falloff"),
-                // Written inside <technical> below.
-                Articulation::UpBow
-                | Articulation::DownBow
-                | Articulation::Harmonic
-                | Articulation::OpenString
-                | Articulation::Stopped
-                | Articulation::SnapPizzicato
-                | Articulation::Tap
-                | Articulation::LeftHandTap
-                | Articulation::Vibrato => {}
-                _ => {}
-            }
-        }
-        if note.detached_legato && tags.contains(&"staccato") && tags.contains(&"tenuto") {
-            tags.retain(|tag| !matches!(*tag, "staccato" | "tenuto"));
-            tags.push("detached-legato");
-        }
-        if !tags.is_empty() {
-            xml.push_str("          <articulations>\n");
-            for t in tags {
-                let t = match t {
-                    "strong-accent" if note.marcato_down => "strong-accent type=\"down\"",
-                    other => other,
-                };
-                xml.push_str(&format!("            <{}/>\n", t));
-            }
-            xml.push_str("          </articulations>\n");
-        }
-        let has_ornaments = trill
-            || mordent
-            || inverted_mordent
-            || turn
-            || inverted_turn
-            || shake
-            || tremolo_n.is_some();
-        if has_ornaments {
-            xml.push_str("          <ornaments>\n");
-            if trill {
-                xml.push_str("            <trill-mark/>\n");
-            }
-            if mordent {
-                xml.push_str("            <mordent/>\n");
-            }
-            if inverted_mordent {
-                xml.push_str("            <inverted-mordent/>\n");
-            }
-            if turn {
-                xml.push_str("            <turn/>\n");
-            }
-            if inverted_turn {
-                xml.push_str("            <inverted-turn/>\n");
-            }
-            if shake {
-                xml.push_str("            <shake/>\n");
-            }
-            if let Some(n) = tremolo_n {
-                let kind = match note.tremolo_pair.as_deref() {
-                    Some("start") => " type=\"start\"",
-                    Some("stop") => " type=\"stop\"",
-                    _ => "",
-                };
-                xml.push_str(&format!("            <tremolo{kind}>{n}</tremolo>\n"));
-            }
-            xml.push_str("          </ornaments>\n");
-        }
-        if fermata {
-            xml.push_str(if note.fermata_inverted {
-                "          <fermata type=\"inverted\"/>\n"
-            } else {
-                "          <fermata/>\n"
-            });
-        }
+        write_articulation_groups(xml, note);
     }
     if note.pitch_arpeggiated(0) {
         write_arpeggiate(xml, note);
@@ -802,146 +701,9 @@ pub(super) fn serialize_visible_notations(
         ));
     }
     if has_technical {
-        if note.slide_stop {
-            xml.push_str("          <slide type=\"stop\" number=\"1\"/>\n");
-        }
-        if note.guitar_technique == Some(GuitarTechnique::Slide) {
-            xml.push_str("          <slide type=\"start\" number=\"1\"/>\n");
-        }
-        let technical_start = xml.len();
-        xml.push_str("          <technical>\n");
-        for articulation in &note.articulations {
-            let tag = match articulation {
-                Articulation::UpBow => "up-bow",
-                Articulation::DownBow => "down-bow",
-                Articulation::Harmonic => "harmonic",
-                Articulation::OpenString => "open-string",
-                Articulation::Stopped => "stopped",
-                Articulation::SnapPizzicato => "snap-pizzicato",
-                Articulation::Tap => "tap",
-                Articulation::LeftHandTap => "tap hand=\"left\"",
-                // MusicXML has no vibrato mark; MuseScore shows the words.
-                Articulation::Vibrato => {
-                    xml.push_str("            <other-technical>vibrato</other-technical>\n");
-                    continue;
-                }
-                _ => continue,
-            };
-            let children: String = note
-                .extra_notations
-                .iter()
-                .filter(|mark| crate::musicxml::parser::EXTRA_NOTATIONS.contains(&mark.as_str()))
-                .filter_map(|mark| mark.strip_prefix("technical/harmonic>"))
-                .map(|child| format!("<{child}/>"))
-                .collect();
-            if tag == "harmonic" && !children.is_empty() {
-                xml.push_str(&format!("            <harmonic>{children}</harmonic>\n"));
-            } else {
-                xml.push_str(&format!("            <{tag}/>\n"));
-            }
-        }
-        if note.pitches.len() > 1 && !note.pitch_fingerings.is_empty() {
-            // Per-member fingerings: this note's own; the others go on their chord notes.
-            if let Some(f) = note.pitch_fingering(0) {
-                xml.push_str(&format!("            <fingering>{}</fingering>\n", f));
-            }
-        } else if note.fingerings.is_empty() {
-            if let Some(f) = note.fingering {
-                xml.push_str(&format!("            <fingering>{}</fingering>\n", f));
-            }
-        } else {
-            for f in &note.fingerings {
-                xml.push_str(&format!("            <fingering>{}</fingering>\n", f));
-            }
-        }
-        if let Some(s) = note.string_number {
-            xml.push_str(&format!(
-                "            <string>{}</string>\n",
-                musicxml_tab_string_from_internal(s, tab_lines)
-            ));
-        }
-        if let Some(tab) = &note.tab_position {
-            if note.string_number.is_none() {
-                xml.push_str(&format!(
-                    "            <string>{}</string>\n",
-                    musicxml_tab_string_from_internal(tab.string, tab_lines)
-                ));
-            }
-            xml.push_str(&format!("            <fret>{}</fret>\n", tab.fret));
-        }
-        if let Some(ref t) = note.technique_text {
-            xml.push_str(&format!(
-                "            <other-technical>{}</other-technical>\n",
-                escape_xml(t)
-            ));
-        }
-        if let Some(ref gt) = note.guitar_technique {
-            match gt {
-                GuitarTechnique::Bend => {
-                    let bend_alter = note.guitar_bend_alter_cents.map_or_else(
-                        || "0".to_string(),
-                        |cents| format!("{:.2}", cents as f32 / 100.0),
-                    );
-                    xml.push_str(&format!(
-                        "            <bend><bend-alter>{bend_alter}</bend-alter></bend>\n"
-                    ));
-                }
-                // <slide> is a <notations> child, written before <technical>.
-                GuitarTechnique::Slide => {}
-                GuitarTechnique::HammerOn => {
-                    let (kind, text) = technique_end(note, "H");
-                    xml.push_str(&format!(
-                        "            <hammer-on type=\"{kind}\" number=\"1\">{text}</hammer-on>\n"
-                    ));
-                }
-                GuitarTechnique::PullOff => {
-                    let (kind, text) = technique_end(note, "P");
-                    xml.push_str(&format!(
-                        "            <pull-off type=\"{kind}\" number=\"1\">{text}</pull-off>\n"
-                    ));
-                }
-                _ => {}
-            }
-        }
-        if xml.len() == technical_start + "          <technical>\n".len() {
-            xml.truncate(technical_start);
-        } else {
-            xml.push_str("          </technical>\n");
-        }
+        write_technical(xml, note, tab_lines);
     }
-    for group in ["ornaments", "technical", "articulations", "notations"] {
-        // Only names the reader itself writes reach the file.
-        let marks: Vec<String> = note
-            .extra_notations
-            .iter()
-            .filter_map(|mark| {
-                use crate::musicxml::parser::{EXTRA_NOTATIONS, VALUED_NOTATIONS};
-                let (key, value) = match mark.split_once('=') {
-                    Some((key, value)) if VALUED_NOTATIONS.contains(&key) => (key, Some(value)),
-                    None if EXTRA_NOTATIONS.contains(&mark.as_str()) => (mark.as_str(), None),
-                    _ => return None,
-                };
-                let name = key.strip_prefix(group)?.strip_prefix('/')?;
-                (!name.contains('>')).then(|| match value {
-                    Some(value) => format!("<{name}>{}</{name}>", escape_xml(value)),
-                    None => format!("<{name}/>"),
-                })
-            })
-            .collect();
-        if !marks.is_empty() {
-            // `<notations>` children need no wrapper of their own.
-            let wrapped = group != "notations";
-            if wrapped {
-                xml.push_str(&format!("          <{group}>\n"));
-            }
-            for mark in marks {
-                xml.push_str(&format!("            {mark}\n"));
-            }
-            if wrapped {
-                xml.push_str(&format!("          </{group}>\n"));
-            }
-        }
-    }
+    merge_groups(xml, note);
     xml.push_str("        </notations>\n");
 }
 
@@ -1743,6 +1505,259 @@ pub(super) fn push_repeated_opening_clefs(
             xml.push_str("      <attributes>\n");
             xml.push_str(&musicxml_clef(Some(staff_number), &repeat.clef, None));
             xml.push_str("      </attributes>\n");
+        }
+    }
+}
+
+/// The `<ornaments>`, `<technical>` and `<articulations>` groups of the marks.
+fn write_articulation_groups(xml: &mut String, note: &Note) {
+    let mut tags: Vec<&str> = Vec::new();
+    let mut fermata = false;
+    let mut trill = false;
+    let mut mordent = false;
+    let mut inverted_mordent = false;
+    let mut turn = false;
+    let mut inverted_turn = false;
+    let mut shake = false;
+    let mut tremolo_n: Option<u8> = None;
+    for a in &note.articulations {
+        match a {
+            Articulation::Staccato => tags.push("staccato"),
+            Articulation::Staccatissimo => tags.push("staccatissimo"),
+            Articulation::Accent => tags.push("accent"),
+            Articulation::Tenuto => tags.push("tenuto"),
+            Articulation::Marcato => tags.push("strong-accent"),
+            Articulation::Fermata => fermata = true,
+            Articulation::Trill => trill = true,
+            Articulation::Mordent => mordent = true,
+            Articulation::InvertedMordent => inverted_mordent = true,
+            Articulation::Turn => turn = true,
+            Articulation::InvertedTurn => inverted_turn = true,
+            Articulation::Shake => shake = true,
+            Articulation::Tremolo(n) => tremolo_n = Some(*n),
+            Articulation::BreathMark => tags.push("breath-mark"),
+            Articulation::Caesura => tags.push("caesura"),
+            Articulation::Scoop => tags.push("scoop"),
+            Articulation::Plop => tags.push("plop"),
+            Articulation::Doit => tags.push("doit"),
+            Articulation::Falloff => tags.push("falloff"),
+            // Written inside <technical> below.
+            Articulation::UpBow
+            | Articulation::DownBow
+            | Articulation::Harmonic
+            | Articulation::OpenString
+            | Articulation::Stopped
+            | Articulation::SnapPizzicato
+            | Articulation::Tap
+            | Articulation::LeftHandTap
+            | Articulation::Vibrato => {}
+            _ => {}
+        }
+    }
+    if note.detached_legato && tags.contains(&"staccato") && tags.contains(&"tenuto") {
+        tags.retain(|tag| !matches!(*tag, "staccato" | "tenuto"));
+        tags.push("detached-legato");
+    }
+    if !tags.is_empty() {
+        xml.push_str("          <articulations>\n");
+        for t in tags {
+            let t = match t {
+                "strong-accent" if note.marcato_down => "strong-accent type=\"down\"",
+                other => other,
+            };
+            xml.push_str(&format!("            <{}/>\n", t));
+        }
+        xml.push_str("          </articulations>\n");
+    }
+    let has_ornaments = trill
+        || mordent
+        || inverted_mordent
+        || turn
+        || inverted_turn
+        || shake
+        || tremolo_n.is_some();
+    if has_ornaments {
+        xml.push_str("          <ornaments>\n");
+        if trill {
+            xml.push_str("            <trill-mark/>\n");
+        }
+        if mordent {
+            xml.push_str("            <mordent/>\n");
+        }
+        if inverted_mordent {
+            xml.push_str("            <inverted-mordent/>\n");
+        }
+        if turn {
+            xml.push_str("            <turn/>\n");
+        }
+        if inverted_turn {
+            xml.push_str("            <inverted-turn/>\n");
+        }
+        if shake {
+            xml.push_str("            <shake/>\n");
+        }
+        if let Some(n) = tremolo_n {
+            let kind = match note.tremolo_pair.as_deref() {
+                Some("start") => " type=\"start\"",
+                Some("stop") => " type=\"stop\"",
+                _ => "",
+            };
+            xml.push_str(&format!("            <tremolo{kind}>{n}</tremolo>\n"));
+        }
+        xml.push_str("          </ornaments>\n");
+    }
+    if fermata {
+        xml.push_str(if note.fermata_inverted {
+            "          <fermata type=\"inverted\"/>\n"
+        } else {
+            "          <fermata/>\n"
+        });
+    }
+}
+
+/// The `<technical>` group of fingerings, strings, frets and guitar techniques.
+fn write_technical(xml: &mut String, note: &Note, tab_lines: Option<u8>) {
+    if note.slide_stop {
+        xml.push_str("          <slide type=\"stop\" number=\"1\"/>\n");
+    }
+    if note.guitar_technique == Some(GuitarTechnique::Slide) {
+        xml.push_str("          <slide type=\"start\" number=\"1\"/>\n");
+    }
+    let technical_start = xml.len();
+    xml.push_str("          <technical>\n");
+    for articulation in &note.articulations {
+        let tag = match articulation {
+            Articulation::UpBow => "up-bow",
+            Articulation::DownBow => "down-bow",
+            Articulation::Harmonic => "harmonic",
+            Articulation::OpenString => "open-string",
+            Articulation::Stopped => "stopped",
+            Articulation::SnapPizzicato => "snap-pizzicato",
+            Articulation::Tap => "tap",
+            Articulation::LeftHandTap => "tap hand=\"left\"",
+            // MusicXML has no vibrato mark; MuseScore shows the words.
+            Articulation::Vibrato => {
+                xml.push_str("            <other-technical>vibrato</other-technical>\n");
+                continue;
+            }
+            _ => continue,
+        };
+        let children: String = note
+            .extra_notations
+            .iter()
+            .filter(|mark| crate::musicxml::parser::EXTRA_NOTATIONS.contains(&mark.as_str()))
+            .filter_map(|mark| mark.strip_prefix("technical/harmonic>"))
+            .map(|child| format!("<{child}/>"))
+            .collect();
+        if tag == "harmonic" && !children.is_empty() {
+            xml.push_str(&format!("            <harmonic>{children}</harmonic>\n"));
+        } else {
+            xml.push_str(&format!("            <{tag}/>\n"));
+        }
+    }
+    if note.pitches.len() > 1 && !note.pitch_fingerings.is_empty() {
+        // Per-member fingerings: this note's own; the others go on their chord notes.
+        if let Some(f) = note.pitch_fingering(0) {
+            xml.push_str(&format!("            <fingering>{}</fingering>\n", f));
+        }
+    } else if note.fingerings.is_empty() {
+        if let Some(f) = note.fingering {
+            xml.push_str(&format!("            <fingering>{}</fingering>\n", f));
+        }
+    } else {
+        for f in &note.fingerings {
+            xml.push_str(&format!("            <fingering>{}</fingering>\n", f));
+        }
+    }
+    if let Some(s) = note.string_number {
+        xml.push_str(&format!(
+            "            <string>{}</string>\n",
+            musicxml_tab_string_from_internal(s, tab_lines)
+        ));
+    }
+    if let Some(tab) = &note.tab_position {
+        if note.string_number.is_none() {
+            xml.push_str(&format!(
+                "            <string>{}</string>\n",
+                musicxml_tab_string_from_internal(tab.string, tab_lines)
+            ));
+        }
+        xml.push_str(&format!("            <fret>{}</fret>\n", tab.fret));
+    }
+    if let Some(ref t) = note.technique_text {
+        xml.push_str(&format!(
+            "            <other-technical>{}</other-technical>\n",
+            escape_xml(t)
+        ));
+    }
+    if let Some(ref gt) = note.guitar_technique {
+        match gt {
+            GuitarTechnique::Bend => {
+                let bend_alter = note.guitar_bend_alter_cents.map_or_else(
+                    || "0".to_string(),
+                    |cents| format!("{:.2}", cents as f32 / 100.0),
+                );
+                xml.push_str(&format!(
+                    "            <bend><bend-alter>{bend_alter}</bend-alter></bend>\n"
+                ));
+            }
+            // <slide> is a <notations> child, written before <technical>.
+            GuitarTechnique::Slide => {}
+            GuitarTechnique::HammerOn => {
+                let (kind, text) = technique_end(note, "H");
+                xml.push_str(&format!(
+                    "            <hammer-on type=\"{kind}\" number=\"1\">{text}</hammer-on>\n"
+                ));
+            }
+            GuitarTechnique::PullOff => {
+                let (kind, text) = technique_end(note, "P");
+                xml.push_str(&format!(
+                    "            <pull-off type=\"{kind}\" number=\"1\">{text}</pull-off>\n"
+                ));
+            }
+            _ => {}
+        }
+    }
+    if xml.len() == technical_start + "          <technical>\n".len() {
+        xml.truncate(technical_start);
+    } else {
+        xml.push_str("          </technical>\n");
+    }
+}
+
+/// A note writes each of these groups once, however many sources filled it.
+fn merge_groups(xml: &mut String, note: &Note) {
+    for group in ["ornaments", "technical", "articulations", "notations"] {
+        // Only names the reader itself writes reach the file.
+        let marks: Vec<String> = note
+            .extra_notations
+            .iter()
+            .filter_map(|mark| {
+                use crate::musicxml::parser::{EXTRA_NOTATIONS, VALUED_NOTATIONS};
+                let (key, value) = match mark.split_once('=') {
+                    Some((key, value)) if VALUED_NOTATIONS.contains(&key) => (key, Some(value)),
+                    None if EXTRA_NOTATIONS.contains(&mark.as_str()) => (mark.as_str(), None),
+                    _ => return None,
+                };
+                let name = key.strip_prefix(group)?.strip_prefix('/')?;
+                (!name.contains('>')).then(|| match value {
+                    Some(value) => format!("<{name}>{}</{name}>", escape_xml(value)),
+                    None => format!("<{name}/>"),
+                })
+            })
+            .collect();
+        if !marks.is_empty() {
+            // `<notations>` children need no wrapper of their own.
+            let wrapped = group != "notations";
+            if wrapped {
+                xml.push_str(&format!("          <{group}>\n"));
+            }
+            for mark in marks {
+                xml.push_str(&format!("            {mark}\n"));
+            }
+            if wrapped {
+                xml.push_str(&format!("          </{group}>\n"));
+            }
         }
     }
 }
