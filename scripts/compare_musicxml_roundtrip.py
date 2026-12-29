@@ -75,10 +75,14 @@ def items(root):
     c = collections.Counter()
     for pi, part in enumerate(root.findall("part")):
         div = 1
+        hidden = set()
         for mi, m in enumerate(part.findall("measure")):
             cur = last = F(0)
 
             def add(k, *v):
+                # Some files round triplet durations to their divisions, so a later
+                # onset reads 683/1024 where it means 2/3.
+                v = tuple(F(round(x * 192), 192) if isinstance(x, F) else x for x in v)
                 c[(k, pi, mi) + v] += 1
 
             for e in m:
@@ -143,6 +147,22 @@ def items(root):
                         add("accidental", on, k, t(e, "accidental"))
                     for n in e.findall("notations"):
                         for x in n:
+                            if x.tag == "tuplet":
+                                # A hidden start prints nothing, and neither does the
+                                # stop that ends it, however the file spells that.
+                                pair = (pi, t(e, "voice", "1"), x.get("number") or "1")
+                                if x.get("type") == "start" and (
+                                    n.get("print-object") == "no"
+                                    or (
+                                        x.get("bracket") == "no"
+                                        and x.get("show-number") == "none"
+                                    )
+                                ):
+                                    hidden.add(pair)
+                                    continue
+                                if x.get("type") == "stop" and pair in hidden:
+                                    hidden.discard(pair)
+                                    continue
                             if x.tag in ("articulations", "ornaments", "technical"):
                                 for y in x:
                                     add(
@@ -167,12 +187,6 @@ def items(root):
                                             else y.tag
                                         ),
                                     )
-                            elif (
-                                x.tag == "tuplet"
-                                and x.get("bracket") == "no"
-                                and x.get("show-number") == "none"
-                            ):
-                                pass  # prints nothing; <time-modification> carries the ratio
                             elif x.tag in (
                                 "slur",
                                 "tied",

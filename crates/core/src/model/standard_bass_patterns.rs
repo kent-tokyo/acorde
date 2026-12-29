@@ -38,17 +38,33 @@ const PATTERNS: &[(&str, &[(u8, u8)])] = &[
     ("bass-line", PULSE_METERS),
 ];
 const PULSE_METERS: &[(u8, u8)] = &[
+    (1, 4),
     (2, 4),
     (3, 4),
     (4, 4),
     (5, 4),
     (6, 4),
+    (7, 4),
     (2, 2),
     (3, 2),
+    (1, 8),
+    (2, 8),
     (3, 8),
+    (4, 8),
+    (5, 8),
     (6, 8),
+    (7, 8),
+    (8, 8),
     (9, 8),
     (12, 8),
+    (2, 16),
+    (3, 16),
+    (4, 16),
+    (5, 16),
+    (6, 16),
+    (7, 16),
+    (9, 16),
+    (12, 16),
 ];
 /// Patterns and meters whose timing comes from the built-in presets.
 const PRESET_PATTERNS: &[&str] = &[

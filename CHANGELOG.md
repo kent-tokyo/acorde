@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- Accompaniment patterns with a steady pulse (`bass-pulse`, `alternating-bass`,
+  `offbeat-chords`, `bass-line`, and so `arrange_accordion_solo`) also play 1/4, 7/4, 1/8,
+  2/8, 4/8, 5/8, 7/8, 8/8 and the sixteenth meters. A bass starts each group: 5 is 3+2,
+  7 is 2+2+3 and 8 is 3+3+2.
+
 ### Changed
 
 - Measured print bundles a subset of Bravura Text, renamed "Acorde Music Text", instead of the
