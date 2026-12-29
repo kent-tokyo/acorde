@@ -69,15 +69,47 @@ pub fn engrave_print_pages_with_fallback_fonts(
     font_bytes: &[u8],
     fallback_fonts: &[&[u8]],
 ) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    engrave(score, config, font_bytes, fallback_fonts, Effort::Full)
+}
+
+/// A faster engraving for an editing view, with fallback fonts as for
+/// [`engrave_print_pages_with_fallback_fonts`]. It engraves the score once: it does not
+/// relax lines into more systems, nor close lines up to save a page. Every page is still
+/// measured and checked for collisions, but system and page breaks can differ from the
+/// full engraving, so export with [`engrave_print_pages`].
+pub fn engrave_print_preview_pages(
+    score: &Score,
+    config: &PrintConfig,
+    font_bytes: &[u8],
+    fallback_fonts: &[&[u8]],
+) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
+    engrave(score, config, font_bytes, fallback_fonts, Effort::Preview)
+}
+
+/// How far to search for better system and page breaks.
+#[derive(Clone, Copy, PartialEq)]
+enum Effort {
+    Full,
+    Preview,
+}
+
+fn engrave(
+    score: &Score,
+    config: &PrintConfig,
+    font_bytes: &[u8],
+    fallback_fonts: &[&[u8]],
+    effort: Effort,
+) -> Result<MeasuredPrintOutput, MeasuredEngravingError> {
     if config.scale != 1.0 {
         if !(crate::print_scale::MIN_SCALE..1.0).contains(&config.scale) {
             return Err(MeasuredEngravingError::UnsupportedScale);
         }
-        let mut output = engrave_print_pages_with_fallback_fonts(
+        let mut output = engrave(
             score,
             &crate::print_scale::enlarged_sheet(config),
             font_bytes,
             fallback_fonts,
+            effort,
         )?;
         crate::print_scale::shrink_to_paper(&mut output, config.scale);
         return Ok(output);
@@ -108,6 +140,9 @@ pub fn engrave_print_pages_with_fallback_fonts(
         }
         None => score,
     };
+    if effort == Effort::Preview {
+        return Ok(engrave_print_pages_with(score, config, fonts, false, 1.0)?.0);
+    }
     // Lines relaxed into more systems are kept only when they need no more pages than
     // the fewest systems; the system-count estimate behind them can be wrong.
     let (relaxed, changed) = engrave_print_pages_with(score, config, fonts, true, 1.0)?;

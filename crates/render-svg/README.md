@@ -23,6 +23,10 @@ lyrics and instrument names. Pass the returned layout and pages to `acorde_pdf::
 for matching PDF geometry. See [the qualification protocol](../../docs/engraving-parity.md)
 for evidence and remaining limits; this feature does not yet carry an overall parity claim.
 
+For an editing view, `engrave_print_preview_pages` engraves the score once, without the
+search for better system and page breaks. It is about 2.5 to 4 times faster on long scores;
+export with `engrave_print_pages`.
+
 Inline SMuFL and Unicode music symbols in measured print text use the bundled,
 unmodified Bravura Text 1.482 face. Ordinary text uses the caller's face; missing
 glyphs still return a typed error. The font is outlined into SVG/PDF and requires

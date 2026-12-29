@@ -9590,3 +9590,14 @@ fn wedge_over_a_rising_arpeggio_clears_its_slur() {
         "the wedge (bottom {wedge_bottom}) crosses the slur (top {slur_top_under_wedge})"
     );
 }
+
+#[test]
+fn preview_engraving_matches_the_full_one_for_a_single_system() {
+    let score = acorde_core::Score::new("preview", 120, 4, 4, 0, 2);
+    let full = engrave_print_pages(&score, &PrintConfig::default(), FONT).unwrap();
+    let preview =
+        acorde_render_svg::engrave_print_preview_pages(&score, &PrintConfig::default(), FONT, &[])
+            .unwrap();
+    assert_eq!(preview.pages, full.pages);
+    assert_eq!(preview.layout, full.layout);
+}

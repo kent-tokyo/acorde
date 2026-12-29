@@ -73,7 +73,7 @@ pub use font_metrics::{FontMetricsError, TextFont, TextRunMetrics};
 #[cfg(feature = "font-metrics")]
 pub use measured_print::{
     MeasuredEngravingError, MeasuredPrintOutput, engrave_print_pages,
-    engrave_print_pages_with_fallback_fonts,
+    engrave_print_pages_with_fallback_fonts, engrave_print_preview_pages,
 };
 #[cfg(feature = "font-metrics")]
 pub use outline_text::OutlineTextError;

@@ -4,6 +4,9 @@
 
 ### Added
 
+- `engrave_print_preview_pages` (Rust, and `acorde-wasm` with `measured-print`): measured print
+  for an editing view. It engraves once, without the search for better breaks, and is about 2.5
+  to 4 times faster on long scores (#769).
 - Import of MuseData (`.md`/`.musedata`, the `musedata` feature, `parse_musedata`) and bagpipe
   tunes (`.bww`, the `bww` feature, `parse_bww`), with the same CLI, Python and opt-in
   `acorde-wasm` support.
