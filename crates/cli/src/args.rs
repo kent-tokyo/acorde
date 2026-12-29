@@ -32,10 +32,16 @@ pub(super) enum Commands {
     },
     /// Recognize the supported printed-PNG subset and write a reviewed MuseScore .mscz draft
     Omr {
-        /// Input high-contrast PNG score image
+        /// Input high-contrast PNG score image; with --draft, a PNG or JPEG page
         input: PathBuf,
         /// Output MuseScore .mscz file; not written when review diagnostics are present
         output: PathBuf,
+        /// Read whole pages and always write the draft, listing the measures to check
+        #[arg(long)]
+        draft: bool,
+        /// With --draft, a further page image in reading order; may be repeated
+        #[arg(long, requires = "draft")]
+        next_page: Vec<PathBuf>,
         /// Minimum proposal confidence required for automatic application
         #[arg(long, default_value_t = 0.9)]
         minimum_confidence: f32,

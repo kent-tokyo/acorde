@@ -150,6 +150,16 @@ fn run(cli: &Cli) -> Result<(), String> {
         Commands::Omr {
             input,
             output,
+            draft: true,
+            next_page,
+            report,
+            ..
+        } => cmd_omr_draft(input, next_page, output, report.as_deref()),
+        Commands::Omr {
+            input,
+            output,
+            draft: false,
+            next_page: _,
             minimum_confidence,
             darkness_threshold,
             minimum_staff_line_coverage,
