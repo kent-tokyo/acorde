@@ -379,6 +379,7 @@ pub use model::phrase_melody::{
 pub use model::pitch::{Pitch, Step};
 pub use model::playback::{
     DynamicTimeline, MAX_PLAYBACK_COMPARISON_EVENTS, MAX_TAB_PERFORMANCE_EVENTS, MetronomeConfig,
+    NoteSwell, note_swells,
     OFFLINE_RENDER_CONTRACT_VERSION, ORNAMENT_NOTES_PER_SEC, OfflineRenderDiagnostic,
     OfflineRenderDiagnosticKind, OfflineRenderFormat, OfflineRenderFrameEvent,
     OfflineRenderManifest, OfflineRenderMeasureAddress, OfflineRenderNavigationPolicy,

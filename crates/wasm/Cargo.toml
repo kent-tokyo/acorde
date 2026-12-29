@@ -37,7 +37,7 @@ musicxml = ["acorde-io/musicxml"]
 midi = ["acorde-io/midi"]
 gp = ["acorde-io/gp"]
 mei = ["acorde-io/mei"]
-soundfont = ["dep:acorde-soundfont", "acorde-soundfont/full-sf2"]
+soundfont = ["dep:acorde-soundfont", "acorde-soundfont/full-sf2", "acorde-soundfont/sf3-vorbis"]
 # Opt-in writers for compressed MusicXML, LilyPond and Humdrum; not in the default binary.
 export-formats = ["musicxml", "acorde-io/lilypond", "acorde-io/humdrum"]
 # Opt-in MNX (W3C draft) import and export; experimental.
