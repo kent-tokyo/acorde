@@ -121,12 +121,10 @@ fn writes_spines_signatures_barlines_and_tokens() {
     let mut upper_bar = Measure::empty(4, 4);
     upper_bar.voices[0] = vec![note(Step::E, 5, Duration::Whole)];
     upper_bar.voices[1] = vec![note(Step::C, 5, Duration::Half)];
-    let mut score = score_of(vec![
-        vec![
-            staff(Clef::Treble, vec![upper_bar]),
-            staff(Clef::Bass, low),
-        ],
-    ]);
+    let mut score = score_of(vec![vec![
+        staff(Clef::Treble, vec![upper_bar]),
+        staff(Clef::Bass, low),
+    ]]);
     score.metadata.composer = "Me".into();
     score.metadata.lyricist = "You".into();
     score.metadata.title = "T\nU".into();

@@ -113,13 +113,48 @@ fn writes_every_note_attachment() {
     let report = serialize_lilypond_with_report(&one_part(vec![staff])).expect("writes");
     let text = report.output;
     for wanted in [
-        "-.", "-!", "->", "--", "-^", "\\fermata", "\\trill", "\\mordent", "\\prall", "\\turn",
-        "\\reverseturn", "\\upbow", "\\downbow", "\\flageolet", "\\open", "\\stopped",
-        "\\snappizzicato", "\\caesura", "\\breathe", ":32", "\\mf", "\\<", "\\>", "\\!",
-        "\\glissando", "\\startTrillSpan", "\\stopTrillSpan", "\\sustainOn", "\\sustainOff",
-        "\\arpeggio", "\\ottava #1", "\\ottava #-2", "\\ottava #-1", "\\ottava #0",
-        "#'harmonic", "#'cross", "\\hideNotes", "say \\\"hi\\\"", "Cm7/G", "<e'~ g'>",
-        "-3", "\\2",
+        "-.",
+        "-!",
+        "->",
+        "--",
+        "-^",
+        "\\fermata",
+        "\\trill",
+        "\\mordent",
+        "\\prall",
+        "\\turn",
+        "\\reverseturn",
+        "\\upbow",
+        "\\downbow",
+        "\\flageolet",
+        "\\open",
+        "\\stopped",
+        "\\snappizzicato",
+        "\\caesura",
+        "\\breathe",
+        ":32",
+        "\\mf",
+        "\\<",
+        "\\>",
+        "\\!",
+        "\\glissando",
+        "\\startTrillSpan",
+        "\\stopTrillSpan",
+        "\\sustainOn",
+        "\\sustainOff",
+        "\\arpeggio",
+        "\\ottava #1",
+        "\\ottava #-2",
+        "\\ottava #-1",
+        "\\ottava #0",
+        "#'harmonic",
+        "#'cross",
+        "\\hideNotes",
+        "say \\\"hi\\\"",
+        "Cm7/G",
+        "<e'~ g'>",
+        "-3",
+        "\\2",
     ] {
         assert!(text.contains(wanted), "{wanted} missing:\n{text}");
     }
@@ -178,11 +213,7 @@ fn writes_bars_lyrics_and_two_staves() {
     grace.grace_slash = true;
     let mut grace2 = note(Step::E, Duration::Eighth);
     grace2.is_grace = true;
-    bar2.voices[0] = vec![
-        grace,
-        note(Step::F, Duration::Half),
-        grace2,
-    ];
+    bar2.voices[0] = vec![grace, note(Step::F, Duration::Half), grace2];
     bar2.voices[1] = vec![note(Step::A, Duration::Quarter)];
 
     let mut bar3 = Measure::empty(3, 4);

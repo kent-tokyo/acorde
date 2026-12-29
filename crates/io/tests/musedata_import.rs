@@ -17,9 +17,7 @@ fn record(
     marks: &str,
     lyric: &str,
 ) -> String {
-    format!(
-        "{pitch:<5}{duration:>3}{tie:<8}{kind}{dot:<2}{ratio:<4}{staff:<8}{marks:<12}{lyric}"
-    )
+    format!("{pitch:<5}{duration:>3}{tie:<8}{kind}{dot:<2}{ratio:<4}{staff:<8}{marks:<12}{lyric}")
 }
 
 fn simple(pitch: &str, duration: u32, kind: &str) -> String {
@@ -99,8 +97,18 @@ fn reads_marks_grace_cue_tuplets_and_lyrics() {
     assert!(first.iter().any(|n| n.is_grace));
     assert!(first.iter().any(|n| n.is_cue));
     assert!(first.iter().any(|n| n.dot_count == 1));
-    assert!(staff.measures.iter().any(|m| m.barline_right == Barline::Double));
-    assert!(staff.measures.iter().any(|m| m.barline_left == Barline::RepeatStart));
+    assert!(
+        staff
+            .measures
+            .iter()
+            .any(|m| m.barline_right == Barline::Double)
+    );
+    assert!(
+        staff
+            .measures
+            .iter()
+            .any(|m| m.barline_left == Barline::RepeatStart)
+    );
     assert!(staff.measures.iter().any(|m| m.volta.is_some()));
 
     let got: Vec<_> = report.diagnostics.iter().map(|d| d.code.as_str()).collect();
@@ -136,10 +144,7 @@ fn reads_dynamics_and_every_note_type() {
         ("f", Dynamic::F),
         ("ff", Dynamic::Ff),
     ];
-    let mut body: Vec<String> = kinds
-        .iter()
-        .map(|(k, _)| simple("C4", 1, k))
-        .collect();
+    let mut body: Vec<String> = kinds.iter().map(|(k, _)| simple("C4", 1, k)).collect();
     body.extend(
         dynamics
             .iter()
@@ -177,8 +182,16 @@ fn reads_dynamics_and_every_note_type() {
 
 #[test]
 fn reads_clefs_meters_and_keeps_voices_apart() {
-    for (code, clef) in [(4, Clef::Treble), (22, Clef::Bass), (13, Clef::Alto), (34, Clef::Treble8vb)] {
-        let data = file(&format!("$  Q:1   T:0/0   C:{code}"), &[simple("C4", 4, "w")]);
+    for (code, clef) in [
+        (4, Clef::Treble),
+        (22, Clef::Bass),
+        (13, Clef::Alto),
+        (34, Clef::Treble8vb),
+    ] {
+        let data = file(
+            &format!("$  Q:1   T:0/0   C:{code}"),
+            &[simple("C4", 4, "w")],
+        );
         let score = parse_musedata(&data).expect("parses");
         let staff = &score.parts[0].staves[0];
         assert_eq!(staff.clef, clef, "code {code}");
@@ -193,8 +206,7 @@ fn reads_clefs_meters_and_keeps_voices_apart() {
     body.push("measure 2".to_string());
     body.push(record("C3", 4, "", "w", "", "", "2", "", ""));
     body.push("forward 4".to_string());
-    let report =
-        parse_musedata_with_report(&file("$  Q:1   T:4/4", &body)).expect("parses");
+    let report = parse_musedata_with_report(&file("$  Q:1   T:4/4", &body)).expect("parses");
     assert!(
         report
             .diagnostics
@@ -208,8 +220,8 @@ fn reads_clefs_meters_and_keeps_voices_apart() {
 #[test]
 fn reports_bad_attributes() {
     let body = [simple("C4", 4, "w")];
-    let report = parse_musedata_with_report(&file("$  Q:1 T:5/3 C:99 K:99", &body))
-        .expect("parses");
+    let report =
+        parse_musedata_with_report(&file("$  Q:1 T:5/3 C:99 K:99", &body)).expect("parses");
     let got: Vec<_> = report.diagnostics.iter().map(|d| d.code.as_str()).collect();
     assert!(got.contains(&"musedata.unsupported-time"), "{got:?}");
     assert!(got.contains(&"musedata.unsupported-clef"), "{got:?}");

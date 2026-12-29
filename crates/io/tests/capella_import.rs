@@ -2,7 +2,7 @@
 #![cfg(feature = "capella")]
 
 use acorde_core::{Articulation, Barline, Clef, TimeSymbol, TupletBoundary};
-use acorde_io::{parse_capx_with_report, ImportReport};
+use acorde_io::{ImportReport, parse_capx_with_report};
 use std::io::{Cursor, Write};
 
 fn archive(entry: &str, bytes: &[u8]) -> Vec<u8> {
@@ -74,7 +74,11 @@ fn reads_every_sign_and_mark() {
     assert_eq!(part.midi_program, 40);
     let measures = &part.staves[0].measures;
     assert_eq!(measures[0].time_symbol, Some(TimeSymbol::Common));
-    assert!(measures.iter().any(|m| m.barline_left == Barline::RepeatStart));
+    assert!(
+        measures
+            .iter()
+            .any(|m| m.barline_left == Barline::RepeatStart)
+    );
     let bars: Vec<_> = measures.iter().map(|m| m.barline_right.clone()).collect();
     for wanted in [Barline::Double, Barline::Dashed, Barline::Final] {
         assert!(bars.contains(&wanted), "{wanted:?} in {bars:?}");
@@ -85,8 +89,14 @@ fn reads_every_sign_and_mark() {
     assert_eq!(notes[0].stem_up, Some(true));
     assert!(notes[0].articulations.contains(&Articulation::Staccato));
     assert!(notes[1].slur_end);
-    assert_eq!(notes[0].lyric.as_ref().map(|l| l.syllabic.as_str()), Some("begin"));
-    assert_eq!(notes[1].lyric.as_ref().map(|l| l.syllabic.as_str()), Some("end"));
+    assert_eq!(
+        notes[0].lyric.as_ref().map(|l| l.syllabic.as_str()),
+        Some("begin")
+    );
+    assert_eq!(
+        notes[1].lyric.as_ref().map(|l| l.syllabic.as_str()),
+        Some("end")
+    );
     assert!(notes[1].lyric.as_ref().is_some_and(|l| l.extend));
     assert_eq!(notes[0].additional_lyrics.len(), 1);
     assert!(notes[2].articulations.contains(&Articulation::Accent));
@@ -112,7 +122,10 @@ fn reads_clef_names_meters_and_systems() {
     }
     let first = format!(r#"<timeSign time="allaBreve"/>{}"#, chord("1/1", "C5", ""));
     let second = format!(r#"<timeSign time="3/4"/>{}"#, chord("1/2", "D5", ""));
-    let report = read("", &(system("x", &first) + &system("x", &second) + "<system/>"));
+    let report = read(
+        "",
+        &(system("x", &first) + &system("x", &second) + "<system/>"),
+    );
     let measures = &report.score.parts[0].staves[0].measures;
     assert_eq!(measures[0].time_symbol, Some(TimeSymbol::Cut));
     assert!(measures.len() >= 2);
@@ -121,7 +134,9 @@ fn reads_clef_names_meters_and_systems() {
 #[test]
 fn groups_tuplets_of_several_shapes() {
     let tuplet = |attrs: &str| {
-        format!(r#"<chord><duration base="1/8"><tuplet {attrs}/></duration><heads><head pitch="C5"/></heads></chord>"#)
+        format!(
+            r#"<chord><duration base="1/8"><tuplet {attrs}/></duration><heads><head pitch="C5"/></heads></chord>"#
+        )
     };
     let objects = [
         tuplet(r#"count="5""#),
@@ -142,9 +157,21 @@ fn groups_tuplets_of_several_shapes() {
         .iter()
         .flat_map(|m| &m.voices[0])
         .collect();
-    assert_eq!(notes[0].tuplet.as_ref().map(|t| (t.actual_notes, t.normal_notes)), Some((5, 4)));
+    assert_eq!(
+        notes[0]
+            .tuplet
+            .as_ref()
+            .map(|t| (t.actual_notes, t.normal_notes)),
+        Some((5, 4))
+    );
     assert_eq!(notes[4].tuplet_boundary, Some(TupletBoundary::Stop));
-    assert_eq!(notes[5].tuplet.as_ref().map(|t| (t.actual_notes, t.normal_notes)), Some((2, 3)));
+    assert_eq!(
+        notes[5]
+            .tuplet
+            .as_ref()
+            .map(|t| (t.actual_notes, t.normal_notes)),
+        Some((2, 3))
+    );
     assert!(notes[8].tuplet.is_none());
 }
 

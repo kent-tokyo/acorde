@@ -127,9 +127,18 @@ fn reads_every_construct_of_a_full_score() {
     assert_eq!(first.navigation.as_deref(), Some("Segno"));
     assert_eq!(first.mid_clefs.len(), 1);
     let volta = first.volta.as_ref().expect("volta");
-    assert_eq!((volta.kind.as_str(), volta.numbers.clone()), ("begin", vec![1, 2]));
+    assert_eq!(
+        (volta.kind.as_str(), volta.numbers.clone()),
+        ("begin", vec![1, 2])
+    );
     assert!(first.volta_discontinue);
-    assert_eq!(part.staves[0].measures[1].volta.as_ref().map(|v| v.kind.as_str()), Some("end"));
+    assert_eq!(
+        part.staves[0].measures[1]
+            .volta
+            .as_ref()
+            .map(|v| v.kind.as_str()),
+        Some("end")
+    );
 
     let measures = &part.staves[0].measures;
     let barlines: Vec<_> = measures.iter().map(|m| m.barline_right.clone()).collect();
@@ -178,16 +187,30 @@ fn reads_every_construct_of_a_full_score() {
     assert_eq!(voice[2].beam, BeamState::Continue);
     assert_eq!(voice[3].beam, BeamState::End);
     assert_eq!(loud.dynamic, Some(Dynamic::Mf));
-    assert!(voice.iter().any(|n| n.hairpin_start == Some(HairpinKind::Crescendo)));
-    assert!(voice.iter().any(|n| n.ottava_start == Some(OttavaKind::Va8)));
-    let tremolo: Vec<_> = voice.iter().filter_map(|n| n.tremolo_pair.as_deref()).collect();
+    assert!(
+        voice
+            .iter()
+            .any(|n| n.hairpin_start == Some(HairpinKind::Crescendo))
+    );
+    assert!(
+        voice
+            .iter()
+            .any(|n| n.ottava_start == Some(OttavaKind::Va8))
+    );
+    let tremolo: Vec<_> = voice
+        .iter()
+        .filter_map(|n| n.tremolo_pair.as_deref())
+        .collect();
     assert_eq!(tremolo, ["start", "stop"]);
     // A space is written as hidden rests.
     assert!(first.voices[1].iter().any(|n| n.hidden));
     let lower = &part.staves[1].measures;
     assert!(lower[0].voices[0][0].is_rest);
     assert!(lower[1].voices[0][0].is_unpitched);
-    assert_eq!(lower[1].voices[0][0].instrument_id.as_deref(), Some("snare"));
+    assert_eq!(
+        lower[1].voices[0][0].instrument_id.as_deref(),
+        Some("snare")
+    );
     assert_eq!(lower[1].voices[0][0].ottava_start, Some(OttavaKind::Mb15));
     assert_eq!(score.settings.tempo_bpm, 120);
 }
@@ -206,7 +229,10 @@ fn writes_and_reads_back_a_full_score_without_drift() {
     assert_eq!(value["parts"][0]["staves"], 2);
     assert_eq!(value["global"]["measures"][0]["repeatStart"], json!({}));
     assert_eq!(value["global"]["measures"][1]["repeatEnd"], json!({}));
-    assert_eq!(value["global"]["measures"][0]["ending"]["numbers"], json!([1, 2]));
+    assert_eq!(
+        value["global"]["measures"][0]["ending"]["numbers"],
+        json!([1, 2])
+    );
 }
 
 #[test]

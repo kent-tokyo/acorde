@@ -25,6 +25,9 @@
 
 ### Fixed
 
+- A quoted NoteWorthy Composer field that ends in an escaped quote (a title or lyric such as
+  `"say \"hi\""`) no longer keeps a stray backslash.
+
 - MuseScore files with multi-measure rests no longer gain an extra long bar (which made a MusicXML
   export that could not be read back), and Guitar Pro 6 notes written as a tone and octave
   (instruments without strings) are no longer dropped.

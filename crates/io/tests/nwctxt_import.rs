@@ -62,7 +62,9 @@ fn reads_staff_settings_bars_and_flow() {
         "|TimeSig|Signature:6/8",
     ]);
     for dynamic in ["ppp", "pp", "p", "mp", "f", "ff", "fff", "x"] {
-        lines.push(Box::leak(format!("|Dynamic|Style:{dynamic}").into_boxed_str()));
+        lines.push(Box::leak(
+            format!("|Dynamic|Style:{dynamic}").into_boxed_str(),
+        ));
         lines.push("|Note|Dur:8th|Pos:0");
     }
     let report = read(&lines);
@@ -85,7 +87,10 @@ fn reads_staff_settings_bars_and_flow() {
     assert_eq!(notes[2].tuplet_boundary, Some(TupletBoundary::Start));
     assert_eq!(notes[4].tuplet_boundary, Some(TupletBoundary::Stop));
     assert!(notes[4].slur_end);
-    let navigation: Vec<_> = measures.iter().filter_map(|m| m.navigation.as_deref()).collect();
+    let navigation: Vec<_> = measures
+        .iter()
+        .filter_map(|m| m.navigation.as_deref())
+        .collect();
     for wanted in [
         "Coda",
         "Fine",
@@ -100,11 +105,22 @@ fn reads_staff_settings_bars_and_flow() {
         assert!(navigation.contains(&wanted), "{wanted} in {navigation:?}");
     }
     for wanted in [Barline::Final, Barline::Dashed, Barline::RepeatEnd] {
-        assert!(measures.iter().any(|m| m.barline_right == wanted), "{wanted:?}");
+        assert!(
+            measures.iter().any(|m| m.barline_right == wanted),
+            "{wanted:?}"
+        );
     }
-    assert!(measures.iter().any(|m| m.barline_left == Barline::RepeatStart));
+    assert!(
+        measures
+            .iter()
+            .any(|m| m.barline_left == Barline::RepeatStart)
+    );
     assert!(measures.iter().any(|m| m.volta.is_some()));
-    assert!(measures.iter().any(|m| m.time_symbol == Some(TimeSymbol::Cut)));
+    assert!(
+        measures
+            .iter()
+            .any(|m| m.time_symbol == Some(TimeSymbol::Cut))
+    );
 }
 
 #[test]
@@ -132,7 +148,11 @@ fn reads_second_stems_and_hyphenated_lyrics() {
     let first = &report.score.parts[0].staves[0].measures[0];
     let text: Vec<_> = first.voices[0]
         .iter()
-        .filter_map(|n| n.lyric.as_ref().map(|l| (l.text.clone(), l.syllabic.clone(), l.extend)))
+        .filter_map(|n| {
+            n.lyric
+                .as_ref()
+                .map(|l| (l.text.clone(), l.syllabic.clone(), l.extend))
+        })
         .collect();
     assert_eq!(text[0], ("a".into(), "begin".into(), false));
     assert_eq!(text[1], ("b".into(), "middle".into(), false));
