@@ -1405,6 +1405,15 @@ fn write_note(
     } else {
         ""
     };
+    if let Some(dynamic) = &note.dynamic {
+        write!(
+            xml,
+            "<Dynamic><subtype>{}</subtype><velocity>{}</velocity></Dynamic>",
+            dynamic.to_musicxml_str(),
+            dynamic.to_velocity()
+        )
+        .map_err(fmt_error)?;
+    }
     if note.is_rest {
         write!(
             xml,
@@ -1448,15 +1457,6 @@ fn write_note(
             )
             .map_err(fmt_error)?,
         }
-    }
-    if let Some(dynamic) = &note.dynamic {
-        write!(
-            xml,
-            "<Dynamic><subtype>{}</subtype><velocity>{}</velocity></Dynamic>",
-            dynamic.to_musicxml_str(),
-            dynamic.to_velocity()
-        )
-        .map_err(fmt_error)?;
     }
     write!(
         xml,

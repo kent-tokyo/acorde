@@ -51,7 +51,7 @@ pub(super) fn push_attributes(
     {
         xml.push_str("      <attributes>\n");
         if i == 0 {
-            xml.push_str(&format!("        <divisions>{}</divisions>\n", DIVISIONS));
+            xml.push_str(&format!("        <divisions>{}</divisions>\n", divisions()));
         }
         push_key_and_time(xml, bar, measure_time);
         push_staves_and_symbol(xml, bar);

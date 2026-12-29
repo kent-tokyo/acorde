@@ -27,6 +27,13 @@
 
 - A quoted NoteWorthy Composer field that ends in an escaped quote (a title or lyric such as
   `"say \"hi\""`) no longer keeps a stray backslash.
+- A MusicXML round trip keeps quarter-tone accidental names (they were written as natural or
+  flat), and `long`, `breve`, `32nd` and `64th` beat units in metronome marks (#768).
+- MusicXML export writes septuplets, nonuplets and other tuplets that do not divide 480 with
+  exact durations, by using a finer `<divisions>` for that file. Their notes used to drift off
+  their beats (#768).
+- A dynamic that stands on a rest now takes effect in playback from the rest's onset, for every
+  voice of the staff and for `shared_dynamics`, and MSCX/MSCZ export keeps it (#812).
 - MuseScore files with multi-measure rests no longer gain an extra long bar (which made a MusicXML
   export that could not be read back), and Guitar Pro 6 notes written as a tone and octave
   (instruments without strings) are no longer dropped.
@@ -49,6 +56,8 @@
 
 ### Changed
 
+- MusicXML parsing is faster, mostly on piano scores: 13 to 29% less time on the test scores
+  (#744). Only the bars that can hold a voice written off its own staff are read a second time.
 - Scores look much closer to MuseScore. Clefs, accidentals, flags, rests, open noteheads, time
   signatures, dynamics, tuplet numbers, fermatas, turns, mordents and braces are now drawn with
   the outlines of Leland, MuseScore's music font, instead of simple strokes; staff lines,

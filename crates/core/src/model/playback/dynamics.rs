@@ -112,9 +112,10 @@ impl DynamicTimeline {
                         let shared_hairpin = shared.is_some_and(|(_, _, _, hairpins)| {
                             key.is_some_and(|key| hairpins.contains(&key))
                         });
+                        // A dynamic on a rest takes effect at the rest's onset, as a
+                        // timed direction does.
                         if (local || shared_dynamic)
                             && let Some(dynamic) = note.dynamic
-                            && !note.is_rest
                         {
                             marks.push((onset, DynamicMark::Marking(dynamic, local)));
                         }

@@ -21,10 +21,8 @@ pub(crate) fn read_event<'a>(
     let Event::Start(start) = event else {
         return Ok(event);
     };
-    if !empty_form(start.name().as_ref()) {
-        return Ok(Event::Start(start));
-    }
     let position = usize::try_from(reader.buffer_position()).unwrap_or(usize::MAX);
+    // The adjacency test is a few bytes and rarely holds; the name lookup runs only then.
     let closes_at_once = input
         .get(position..)
         .and_then(|rest| rest.strip_prefix(b"</"))
@@ -33,7 +31,8 @@ pub(crate) fn read_event<'a>(
             rest.iter()
                 .find(|byte| !byte.is_ascii_whitespace())
                 .is_some_and(|byte| *byte == b'>')
-        });
+        })
+        && empty_form(start.name().as_ref());
     if closes_at_once {
         reader.read_event()?;
         Ok(Event::Empty(start))

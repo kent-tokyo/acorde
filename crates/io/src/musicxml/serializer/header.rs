@@ -17,7 +17,7 @@ pub(super) fn check_exportable(score: &Score) -> Result<(), Error> {
         .flat_map(|measure| &measure.texts)
     {
         if let Some(beats) = styled.position_beats {
-            let ticks = beats * f64::from(DIVISIONS);
+            let ticks = beats * f64::from(divisions());
             if !ticks.is_finite() || ticks.abs() >= i64::MAX as f64 {
                 return Err(Error::Xml("measure direction beat is out of range".into()));
             }

@@ -348,6 +348,10 @@ impl MusicXmlReader<'_> {
                     "quarter" => Some(Duration::Quarter),
                     "eighth" => Some(Duration::Eighth),
                     "16th" => Some(Duration::Sixteenth),
+                    "32nd" => Some(Duration::ThirtySecond),
+                    "64th" => Some(Duration::SixtyFourth),
+                    "breve" => Some(Duration::Breve),
+                    "long" => Some(Duration::Longa),
                     _ => None,
                 };
             }
