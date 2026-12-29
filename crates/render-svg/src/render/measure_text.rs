@@ -269,7 +269,7 @@ pub(super) fn render_measure_text(
     for (text_index, placement) in placements.iter().skip(annotation_count).enumerate() {
         context.draw(body, text_index, placement, &mut used_figured_groups);
     }
-    context.draw_bar_metronome(body);
+    context.draw_bar_metronome(body, &placements);
     Ok(text_clear)
 }
 
@@ -357,7 +357,7 @@ pub(crate) fn metronome_equation(
     let mut equation = if value.is_empty() {
         String::new()
     } else {
-        format!("={value}")
+        format!("= {value}")
     };
     if let Some(end) = range_end {
         let (end_value, _) = metronome_value(end);
@@ -503,7 +503,7 @@ pub(super) fn render_metronome_mark_ink(
     let equation_x = x + parenthesis_width + (1.12 + 0.25 * f32::from(mark.beat_unit_dots)) * size;
     let _ = write!(
         body,
-        r#"<text x="{}" y="{}" font-family="serif" font-size="{}">{}</text>"#,
+        r#"<text x="{}" y="{}" font-family="serif" font-weight="bold" font-size="{}">{}</text>"#,
         f(equation_x),
         f(y),
         f(size),

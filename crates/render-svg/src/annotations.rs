@@ -33,6 +33,11 @@ enum SemanticAnnotation<'a> {
         x: f32,
         italic: bool,
     },
+    Fingering {
+        label: FingerLabel,
+        x: f32,
+        size_u: f32,
+    },
     Articulation {
         articulation: &'a Articulation,
         x: f32,
@@ -49,9 +54,83 @@ pub(crate) struct StaffBand {
     pub(crate) lyric_above_baseline_y: Option<f32>,
 }
 
-/// Collision priority of a mark at the notehead above the note in print: above the
+/// Collision priority of a mark at the notehead above the note: above the
 /// chord symbols' 2, so the text moves rather than the mark.
-const NOTEHEAD_ARTICULATION_PRIORITY: u8 = 3;
+const NOTEHEAD_ARTICULATION_PRIORITY: u8 = 4;
+
+/// Fingerings stand between the marks at the notehead and the chord symbols.
+const FINGERING_PRIORITY: u8 = 3;
+/// Font size of a fingering, in staff spaces: MuseScore's 8 pt on a 5 pt space.
+const FINGERING_FONT_SIZE_U: f32 = 1.6;
+
+/// Radius of the circle round a string number, and its height over the baseline, in ems.
+const STRING_RING_EM: f32 = 0.56;
+const STRING_RING_CENTRE_EM: f32 = 0.36;
+
+/// One fingering figure of a note; a string number is drawn in a circle.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) struct FingerLabel {
+    pub(crate) number: u8,
+    pub(crate) circled: bool,
+}
+
+/// The figures a note carries, from its lowest pitch to its highest.
+pub(crate) fn finger_labels(note: &acorde_core::Note) -> Vec<FingerLabel> {
+    let plain = |number: u8| FingerLabel {
+        number,
+        circled: false,
+    };
+    let mut labels: Vec<_> = if note.fingerings.is_empty() {
+        note.fingering.into_iter().map(plain).collect()
+    } else {
+        note.fingerings.iter().copied().map(plain).collect()
+    };
+    // On a tablature staff the string is already shown by the line of the fret.
+    if let Some(number) = note.string_number
+        && note.tab_position.is_none()
+        && note.tab_positions.is_empty()
+    {
+        // The string belongs to the chord member that has no finger of its own.
+        let at = note
+            .pitch_fingerings
+            .iter()
+            .position(Option::is_none)
+            .unwrap_or(0)
+            .min(labels.len());
+        labels.insert(
+            at,
+            FingerLabel {
+                number,
+                circled: true,
+            },
+        );
+    }
+    labels
+}
+
+/// A chord symbol as engraved, with real accidentals: `Bb7` reads B♭7 and `F#m7b5`
+/// F♯m7♭5. A Roman numeral's leading accidental is written the same way.
+pub(crate) fn engraved_chord_text(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    // Whether an accidental may stand here: after a root or bass letter, or another one.
+    let mut open = true;
+    for (index, &c) in chars.iter().enumerate() {
+        let before_degree = chars[index..]
+            .iter()
+            .find(|next| **next != c)
+            .is_some_and(|next| next.is_ascii_digit() || matches!(next, 'I' | 'V' | 'i' | 'v'));
+        let root =
+            matches!(c, 'A'..='G') && (index == 0 || matches!(chars[index - 1], '/' | ' ' | '('));
+        match c {
+            '#' => out.push('♯'),
+            'b' if (open && index > 0) || before_degree => out.push('♭'),
+            _ => out.push(c),
+        }
+        open = root || (open && index > 0 && matches!(c, 'b' | '#'));
+    }
+    out
+}
 
 /// Where an articulation belongs, following engraving practice: staccato, staccatissimo,
 /// tenuto and accent go at the notehead, away from the stem; fermatas, ornaments, marcato and
@@ -173,6 +252,10 @@ struct BarAnnotations<'a> {
     stem_tips: &'a NoteTipMap,
     has_lyrics: bool,
     end_anchor: (f64, f32),
+    /// Where the bar's first beat stands.
+    start_x: f32,
+    /// The lowest staff of an instrument with several carries its fingerings below.
+    fingering_below: bool,
 }
 
 /// One note with its drawn position and vertical extent.
@@ -230,6 +313,8 @@ pub(crate) fn render_measure_semantic_annotations(
     band: StaffBand,
     cross_bands: &HashMap<usize, StaffBand>,
     end_anchor: (f64, f32),
+    start_x: f32,
+    fingering_below: bool,
 ) -> Result<Vec<GlyphPlacement>, RenderError> {
     // In measured print a syllable's box starts at its tallest letters, not a whole
     // font size above the baseline (see `print_lyric_ascent_u`).
@@ -263,6 +348,8 @@ pub(crate) fn render_measure_semantic_annotations(
         stem_tips,
         has_lyrics,
         end_anchor,
+        start_x,
+        fingering_below,
     };
     let mut collected = Collected {
         annotations: Vec::new(),
@@ -330,6 +417,9 @@ pub(crate) fn render_measure_semantic_annotations(
                 top: note_top,
                 bottom: note_bottom,
             };
+            if kinds.articulations {
+                bar.push_fingerings(&mut collected, &placed, active_voices > 1);
+            }
             if kinds.dynamics_and_chords {
                 bar.push_dynamic_and_chord(&mut collected, &placed);
             }

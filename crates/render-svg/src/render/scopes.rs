@@ -212,6 +212,13 @@ pub(crate) fn annotation_font_size_u() -> f32 {
     }
 }
 
+/// Font size of chord symbols, in staff spaces, on the page and on screen.
+pub(crate) const CHORD_FONT_SIZE_U: f32 = 1.8;
+
+pub(crate) fn chord_text_width_u(text: &str) -> f32 {
+    annotation_text_width_u(text) * CHORD_FONT_SIZE_U / annotation_font_size_u()
+}
+
 pub(crate) fn annotation_text_width_u(text: &str) -> f32 {
     #[cfg(feature = "font-metrics")]
     if let Some(width) = crate::font_metrics::print_text_width(text, annotation_font_size_u()) {
@@ -244,7 +251,7 @@ pub(super) const VOICE_SEPARATION_U: f32 = 0.65; // minimum center-to-center sep
 // A second in a chord puts one head on the other side of the stem: one head width, less the
 // shared stem line.
 pub(super) const CHORD_SECOND_SHIFT_U: f32 = 2.0 * glyphs::NOTEHEAD_RX_U * 0.92;
-pub(super) const GRACE_SCALE: f32 = 0.68;
+pub(crate) const GRACE_SCALE: f32 = 0.68;
 // Grace notes are drawn at `GRACE_SCALE`, but still need their own horizontal
 // footprint.  Keeping only a visual nudge from their zero-duration anchor made
 // a grace head overlap the following full-size head.
