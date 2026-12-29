@@ -9133,7 +9133,7 @@ fn a_long_text_block_runs_on_across_the_system() {
 
 #[test]
 fn fallback_fonts_print_what_the_text_font_lacks() {
-    const BRAVURA: &[u8] = include_bytes!("../../render-svg/fonts/bravura-text/BravuraText.otf");
+    const BRAVURA: &[u8] = include_bytes!("../../render-svg/fonts/bravura-text/AcordeMusicText.otf");
     let xml = r#"<score-partwise><work><work-title>Lied &#x2669; Lied</work-title></work><part-list><score-part id="P1"><part-name></part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><rest measure="yes"/><duration>4</duration><voice>1</voice></note></measure></part></score-partwise>"#;
     let score = acorde_io::parse_musicxml(xml).unwrap();
     let engrave = |fallbacks: &[&[u8]]| {

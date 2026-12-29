@@ -279,7 +279,7 @@ impl<'a> TextFont<'a> {
             font.fallback_faces.push(face.face);
         }
         font.music_face = Some(
-            Face::from_slice(include_bytes!("../fonts/bravura-text/BravuraText.otf"), 0)
+            Face::from_slice(include_bytes!("../fonts/bravura-text/AcordeMusicText.otf"), 0)
                 .ok_or(FontMetricsError::InvalidFont { face_index: 0 })?,
         );
         Ok(font)
@@ -612,7 +612,7 @@ mod tests {
 
     #[test]
     fn print_fallback_faces_set_what_the_text_face_lacks() {
-        const BRAVURA: &[u8] = include_bytes!("../fonts/bravura-text/BravuraText.otf");
+        const BRAVURA: &[u8] = include_bytes!("../fonts/bravura-text/AcordeMusicText.otf");
         let plain = TextFont::for_print(FONT).unwrap();
         let text = "Andante \u{2669} = 60";
         assert!(matches!(

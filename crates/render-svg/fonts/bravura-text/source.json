@@ -3,7 +3,7 @@
   "version": "1.482",
   "commit": "37b194378b710cc40e406ab6c4b07608bb9548ae",
   "license": "OFL-1.1",
-  "modified": false,
+  "modified": true,
   "files": [
     {
       "file": "BravuraText.otf",
@@ -17,5 +17,11 @@
       "sha256": "bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf",
       "bytes": 4420
     }
-  ]
+  ],
+  "subset": {
+    "file": "AcordeMusicText.otf",
+    "script": "scripts/subset_music_font.py",
+    "sha256": "03220bda2f8c4c55dd737cf4fb011a51ae1d22ebde46cd210eac5e7f697b94fa",
+    "bytes": 656940
+  }
 }

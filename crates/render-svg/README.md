@@ -27,12 +27,14 @@ For an editing view, `engrave_print_preview_pages` engraves the score once, with
 search for better system and page breaks. It is about 2.5 to 4 times faster on long scores;
 export with `engrave_print_pages`.
 
-Inline SMuFL and Unicode music symbols in measured print text use the bundled,
-unmodified Bravura Text 1.482 face. Ordinary text uses the caller's face; missing
-glyphs still return a typed error. The font is outlined into SVG/PDF and requires
-no installed fonts. Its 3.06 MB source, pinned hash and SIL Open Font License are
-in [`fonts/bravura-text`](fonts/bravura-text). The public `TextFont::new` API stays
-strictly bound to its caller-supplied face.
+Inline SMuFL and Unicode music symbols in measured print text use the bundled
+"Acorde Music Text" face, a 0.66 MB subset of Bravura Text 1.482 made by
+`scripts/subset_music_font.py` (renamed as the SIL Open Font License requires). It leaves out
+Latin letters and the staff-position characters U+EB90–EB9F with their ligatures; those now
+return a missing-glyph error. Ordinary text uses the caller's face; missing glyphs still return
+a typed error. The font is outlined into SVG/PDF and requires no installed fonts. The pinned
+upstream hash and the license are in [`fonts/bravura-text`](fonts/bravura-text). The public
+`TextFont::new` API stays strictly bound to its caller-supplied face.
 
 The legacy APIs emit notation as font-independent geometry. Text, lyrics, chord symbols, and host annotation
 marks remain SVG text, so callers own font choice, font metrics, embedding, and publication

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Measured print bundles a subset of Bravura Text, renamed "Acorde Music Text", instead of the
+  whole font: the WebAssembly build with `measured-print` is about 2.4 MB smaller. The
+  staff-position characters U+EB90–EB9F are no longer set.
+
 ## 3.7.0 - 2026-12-29
 
 No source-breaking change in the stable Rust API. The sound of `acorde audio-render` and the
