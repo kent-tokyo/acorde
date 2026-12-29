@@ -588,6 +588,9 @@ impl TextContext<'_> {
         // Lane resolution can move text vertically into a notehead. Re-evaluate the
         // whole final lane against noteheads and other placed annotations.
         for index in annotation_count..placements.len() {
+            // Pulling voices apart cannot free the tempo words above the staff, so they do
+            // not count against the aligned columns.
+            let is_tempo = self.tempo_owner == Some(index - annotation_count);
             let text = &placements[index];
             let top = text.y_mm + text.metrics.top_mm;
             let bottom = top + text.metrics.height_mm;
@@ -638,10 +641,10 @@ impl TextContext<'_> {
                     {
                         placements[index].y_mm = candidate_y;
                     } else {
-                        text_clear = false;
+                        text_clear &= is_tempo;
                     }
                 } else {
-                    text_clear = false;
+                    text_clear &= is_tempo;
                 }
             }
         }
