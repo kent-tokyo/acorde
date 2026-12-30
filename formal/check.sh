@@ -43,6 +43,8 @@ if grep -rnwE 'sorry|axiom|native_decide' --include='*.lean' --exclude=Axioms.le
   echo "FAILED: unproved statement" >&2
   exit 1
 fi
-lake exe vectors >"$work/vectors.txt"
-diff -u ../../crates/core/tests/data/formal_vectors.txt "$work/vectors.txt"
+for crate in core io; do
+  lake exe vectors "$crate" >"$work/$crate.txt"
+  diff -u "../../crates/$crate/tests/data/formal_vectors.txt" "$work/$crate.txt"
+done
 echo "ok: Lean proofs and vectors"

@@ -142,3 +142,50 @@ fn hide_gap_tuplet(rest: &mut Note) {
         above: None,
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::append_gap_rests;
+    use acorde_core::{Duration, Note};
+
+    fn rest(note: &Note) -> String {
+        let value = [
+            Duration::Longa,
+            Duration::Breve,
+            Duration::Whole,
+            Duration::Half,
+            Duration::Quarter,
+            Duration::Eighth,
+            Duration::Sixteenth,
+            Duration::ThirtySecond,
+            Duration::SixtyFourth,
+            Duration::HundredTwentyEighth,
+        ]
+        .iter()
+        .position(|d| *d == note.duration)
+        .expect("a candidate value");
+        let (actual, normal) = note
+            .tuplet
+            .as_ref()
+            .map_or((1, 1), |t| (t.actual_notes, t.normal_notes));
+        format!("{value}:{}:{actual}:{normal}", note.dot_count)
+    }
+
+    #[test]
+    fn agrees_with_the_lean_model() {
+        let vectors = include_str!("../tests/data/formal_vectors.txt");
+        let mut checked = 0;
+        for line in vectors.lines().filter(|line| line.starts_with("gap ")) {
+            let words: Vec<&str> = line.split(' ').collect();
+            let number = |i: usize| words[i].parse::<u32>().expect("a number");
+            let mut voice = Vec::new();
+            let actual = match append_gap_rests(&mut voice, number(2), number(1)) {
+                Ok(()) => voice.iter().map(rest).collect::<Vec<_>>().join(","),
+                Err(_) => "none".into(),
+            };
+            assert_eq!(actual, words[3], "{line}");
+            checked += 1;
+        }
+        assert!(checked > 1000, "only {checked} vectors");
+    }
+}

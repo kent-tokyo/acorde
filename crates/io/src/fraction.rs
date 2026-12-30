@@ -126,6 +126,29 @@ impl Fraction {
 mod tests {
     use super::Fraction;
 
+    fn parse(text: &str) -> Fraction {
+        let (num, den) = text.split_once('/').expect("n/d");
+        Fraction {
+            num: num.parse().expect("numerator"),
+            den: den.parse().expect("denominator"),
+        }
+    }
+
+    #[test]
+    fn agrees_with_the_lean_model() {
+        let vectors = include_str!("../tests/data/formal_vectors.txt");
+        let mut checked = 0;
+        for line in vectors.lines().filter(|line| line.starts_with("length ")) {
+            let words: Vec<&str> = line.split(' ').collect();
+            let (a, b) = (parse(words[1]), parse(words[2]));
+            assert_eq!(a.add(b), parse(words[3]), "{line}");
+            assert_eq!(a.minus(b), parse(words[4]), "{line}");
+            assert_eq!(a.less_than(b), words[5] == "1", "{line}");
+            checked += 1;
+        }
+        assert!(checked > 100, "only {checked} vectors");
+    }
+
     #[test]
     fn many_unrelated_tuplets_in_one_bar_do_not_overflow() {
         let primes = [

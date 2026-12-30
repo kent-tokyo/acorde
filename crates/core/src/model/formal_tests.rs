@@ -6,6 +6,10 @@ use super::chord_plan::BeatFraction;
 use super::chordal_pad::emit_rest;
 use super::commands::split_beats;
 use super::duration::Duration;
+use super::notation::Barline;
+use super::pitch::{Pitch, Step};
+use super::repeat::measure_sequence;
+use super::score::{Measure, Score, VoltaBracket};
 
 const VECTORS: &str = include_str!("../../tests/data/formal_vectors.txt");
 
@@ -45,6 +49,81 @@ fn shown(value: Option<BeatFraction>) -> String {
     })
 }
 
+const STEPS: [Step; 7] = [
+    Step::C,
+    Step::D,
+    Step::E,
+    Step::F,
+    Step::G,
+    Step::A,
+    Step::B,
+];
+
+fn pitch(text: &str) -> Pitch {
+    let mut fields = text
+        .split(':')
+        .map(|field| field.parse::<i16>().expect("pitch"));
+    let mut field = || fields.next().expect("step:octave:alter");
+    Pitch::with_alter(
+        STEPS[field() as usize].clone(),
+        field() as i8,
+        field() as i8,
+    )
+}
+
+/// The bar `kind` stands for in `formal/lean/Vectors.lean`.
+fn bar(kind: u64) -> Measure {
+    let mut measure = Measure::empty(4, 4);
+    let ending = |number: u8, numbers: Vec<u8>, kind: &str| {
+        Some(VoltaBracket {
+            number,
+            kind: kind.into(),
+            numbers,
+        })
+    };
+    let navigation = |name: &str| Some(name.to_string());
+    match kind {
+        1 => measure.barline_left = Barline::RepeatStart,
+        2 => measure.barline_right = Barline::RepeatEnd,
+        3 => {
+            measure.barline_left = Barline::RepeatStart;
+            measure.barline_right = Barline::RepeatBoth;
+        }
+        4 => {
+            measure.volta = ending(1, Vec::new(), "begin_end");
+            measure.barline_right = Barline::RepeatEnd;
+        }
+        5 => measure.volta = ending(2, Vec::new(), "begin_end"),
+        6 => {
+            measure.volta = ending(1, vec![1, 2], "begin_end");
+            measure.barline_right = Barline::RepeatEnd;
+        }
+        7 => measure.volta = ending(3, Vec::new(), "begin"),
+        8 => measure.volta = ending(3, Vec::new(), "end"),
+        9 => measure.navigation = navigation("DaCapo"),
+        10 => measure.navigation = navigation("DaCapoAlFine"),
+        11 => measure.navigation = navigation("DaCapoAlCoda"),
+        12 => measure.navigation = navigation("DalSegnoAlCoda"),
+        13 => measure.navigation = navigation("Segno"),
+        14 => measure.navigation = navigation("Coda"),
+        15 => measure.navigation = navigation("ToCoda"),
+        16 => measure.navigation = navigation("Fine"),
+        _ => {}
+    }
+    measure
+}
+
+fn played(kinds: &str) -> String {
+    let mut score = Score::new("T", 120, 4, 4, 0, 0);
+    score.parts[0].staves[0].measures = kinds.split(',').map(|k| bar(number(k))).collect();
+    joined(measure_sequence(&score).into_iter().map(|i| i as f64))
+}
+
+fn spelled(p: &Pitch) -> String {
+    let step = STEPS.iter().position(|s| *s == p.step).expect("a step");
+    format!("{step}:{}:{}", p.octave, p.alter)
+}
+
 #[test]
 fn agrees_with_the_lean_model() {
     let mut checked = 0;
@@ -75,10 +154,16 @@ fn agrees_with_the_lean_model() {
                 let value = fraction(words[1]).add(fraction(words[2]));
                 (shown(value), words[3])
             }
+            "respell" => {
+                let original = pitch(words[2]);
+                (spelled(&original.respell(words[1] == "1")), words[3])
+            }
+            "next" => (spelled(&pitch(words[1]).next_enharmonic()), words[2]),
+            "sequence" => (played(words[1]), words.get(2).copied().unwrap_or("")),
             other => panic!("unknown vector {other}"),
         };
         assert_eq!(actual, expected, "{line}");
         checked += 1;
     }
-    assert!(checked > 800, "only {checked} vectors");
+    assert!(checked > 6000, "only {checked} vectors");
 }
