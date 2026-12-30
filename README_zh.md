@@ -9,13 +9,27 @@
 
 [English](README.md) · [日本語](README_ja.md) · 简体中文
 
-面向 Rust 和 WebAssembly 的跨平台乐谱基础库。
+**读取、转换、渲染和分析乐谱。** acorde 是一个开源库，支持 MusicXML、MuseScore、MIDI、ABC、MEI
+和 Guitar Pro 文件。它用 Rust 编写，可以从 Python、JavaScript、命令行和 AI 助手中使用，
+无需安装 MuseScore，也不需要图形界面，就能把乐谱渲染为 SVG。
 
-**无需编写 Rust 代码即可使用。** 可以通过 `acorde` 命令行工具、面向 AI 助手的本地 MCP 服务器、
-Python 包（`pip install acorde-py`），或供 JavaScript 调用的 WASM 绑定来使用 acorde。步骤见
-[无需编写 Rust 的使用方法](docs/without-rust.md)（英文）。命令行工具在
-[GitHub Releases](https://github.com/kent-tokyo/acorde/releases) 提供 macOS、Linux、Windows 的预编译可执行文件，
-无需 Rust 工具链（WASM 以 npm 包 `acorde-wasm` 发布，Python 以 PyPI 包 `acorde-py` 发布，用法见 [Python 使用说明](docs/python.md)（英文））。
+| 使用场景 | 安装方法 |
+|---|---|
+| Python | `pip install acorde-py` |
+| JavaScript（浏览器、Node.js） | `npm install acorde-wasm` |
+| 命令行 | [预编译可执行文件](https://github.com/kent-tokyo/acorde/releases)（macOS、Linux、Windows） |
+| AI 助手（MCP） | [MCP 服务器设置](docs/guides/sheet-music-mcp-server.md)（英文） |
+| Rust | `cargo add acorde acorde-render-svg` |
+
+常见任务（英文）：
+[MusicXML 转 SVG](docs/guides/render-musicxml-to-svg.md) ·
+[无需 MuseScore 转换 .mscz](docs/guides/convert-musescore-without-musescore.md) ·
+[Guitar Pro 转 MusicXML](docs/guides/guitar-pro-to-musicxml.md) ·
+[在 JavaScript 中把 ABC 渲染为 SVG](docs/guides/abc-to-svg-javascript.md) ·
+[用 Python 分析和弦与调性](docs/guides/analyze-chords-and-keys-python.md) ·
+[与 Verovio、alphaTab、music21 等的比较](docs/comparison.md)
+
+除 Rust 之外，无需编写任何 Rust 代码，请参阅[无需编写 Rust 的使用方法](docs/without-rust.md)（英文）。
 
 升级时请查阅[迁移说明](docs/migrations.md)，确认 Rust 源码及已保存编曲回放配置的变化。
 过去的 `SvgRenderOptions` 兼容性问题也记录在该页面。

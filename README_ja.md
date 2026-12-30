@@ -9,13 +9,27 @@
 
 [English](README.md) · [日本語](README_ja.md) · [简体中文](README_zh.md)
 
-プラットフォーム非依存の Rust / WebAssembly 楽譜基盤ライブラリです。
+**楽譜の読み込み・変換・描画・分析を行うライブラリです。** MusicXML、MuseScore、MIDI、ABC、MEI、
+Guitar Pro に対応し、Rust 製で、Python、JavaScript、コマンドライン、AI アシスタントから使えます。
+MuseScore や画面がなくても、SVG の楽譜を描画できます。
 
-**Rust を書かずに使えます。** `acorde` CLI、AI アシスタント向けのローカル MCP サーバー、
-Python パッケージ（`pip install acorde-py`）、JavaScript から呼べる WASM バインディングを用意しています。手順は
-[Rust を書かずに使う](docs/without-rust.md)（英語）を参照してください。CLI は macOS・Linux・Windows 向けの
-ビルド済み実行ファイルを [GitHub Releases](https://github.com/kent-tokyo/acorde/releases) に添付しているため、
-Rust ツールチェーンなしで使えます（WASM は npm の `acorde-wasm`、Python は PyPI の `acorde-py` で配布しています。Python の使い方は [Python から使う](docs/python.md)（英語））。
+| 使う場所 | 導入方法 |
+|---|---|
+| Python | `pip install acorde-py` |
+| JavaScript（ブラウザ、Node.js） | `npm install acorde-wasm` |
+| コマンドライン | [ビルド済み実行ファイル](https://github.com/kent-tokyo/acorde/releases)（macOS・Linux・Windows） |
+| AI アシスタント（MCP） | [MCP サーバーの設定](docs/guides/sheet-music-mcp-server.md)（英語） |
+| Rust | `cargo add acorde acorde-render-svg` |
+
+用途別ガイド（英語）:
+[MusicXML を SVG に](docs/guides/render-musicxml-to-svg.md) ·
+[MuseScore なしで .mscz を変換](docs/guides/convert-musescore-without-musescore.md) ·
+[Guitar Pro を MusicXML に](docs/guides/guitar-pro-to-musicxml.md) ·
+[JavaScript で ABC を SVG に](docs/guides/abc-to-svg-javascript.md) ·
+[Python で和音と調を分析](docs/guides/analyze-chords-and-keys-python.md) ·
+[Verovio・alphaTab・music21 などとの比較](docs/comparison.md)
+
+Rust 以外では Rust のコードを書く必要はありません。[Rust を書かずに使う](docs/without-rust.md)（英語）を参照してください。
 
 更新時は、Rust のソース互換性と保存済み編曲設定の変更を[移行メモ](docs/migrations.md)で確認してください。
 過去の `SvgRenderOptions` の互換性についても同じページに記録しています。

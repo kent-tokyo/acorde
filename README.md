@@ -9,13 +9,28 @@
 
 [English](README.md) · [日本語](README_ja.md) · [简体中文](README_zh.md)
 
-Platform-neutral Rust and WebAssembly score infrastructure.
+**Read, convert, render and analyze sheet music.** acorde is an open-source library for
+MusicXML, MuseScore, MIDI, ABC, MEI and Guitar Pro files, written in Rust and usable from
+Python, JavaScript, the command line and AI assistants. It draws SVG sheet music without
+MuseScore or a display.
 
-**Not a Rust developer?** You can use acorde without writing Rust: through the `acorde` CLI,
-a local MCP server for AI assistants, the Python package (`pip install acorde-py`), or WASM
-bindings for JavaScript. Prebuilt CLI executables
-for macOS, Linux, and Windows are attached to [GitHub Releases](https://github.com/kent-tokyo/acorde/releases).
-See [Using acorde without writing Rust](docs/without-rust.md).
+| Use it from | Install |
+|---|---|
+| Python | `pip install acorde-py` |
+| JavaScript (browser, Node.js) | `npm install acorde-wasm` |
+| Command line | [prebuilt executables](https://github.com/kent-tokyo/acorde/releases) for macOS, Linux, Windows |
+| AI assistant (MCP) | [MCP server setup](docs/guides/sheet-music-mcp-server.md) |
+| Rust | `cargo add acorde acorde-render-svg` |
+
+Common tasks:
+[MusicXML to SVG](docs/guides/render-musicxml-to-svg.md) ·
+[MuseScore to MusicXML without MuseScore](docs/guides/convert-musescore-without-musescore.md) ·
+[Guitar Pro to MusicXML](docs/guides/guitar-pro-to-musicxml.md) ·
+[ABC to SVG in JavaScript](docs/guides/abc-to-svg-javascript.md) ·
+[chord and key analysis in Python](docs/guides/analyze-chords-and-keys-python.md) ·
+[comparison with Verovio, alphaTab, music21 and others](docs/comparison.md)
+
+No Rust code is needed outside Rust: see [Using acorde without writing Rust](docs/without-rust.md).
 
 For upgrades, check the [migration notes](docs/migrations.md) for Rust source and saved
 arrangement replay changes. Earlier `SvgRenderOptions` compatibility history remains there.

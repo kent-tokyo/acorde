@@ -1,5 +1,8 @@
 # acorde-render-svg
 
+Draw sheet music as SVG without MuseScore or a display. Also usable from Python and JavaScript:
+see the [MusicXML to SVG guide](https://github.com/kent-tokyo/acorde/blob/main/docs/guides/render-musicxml-to-svg.md).
+
 Pure Rust/WASM SVG rendering driven by `acorde-core` and `acorde-layout`. The renderer is
 deterministic, has no browser or DOM dependency, and never reads font files. It exposes full-score,
 layout-aware, per-row, physical print-page, metadata, preflight, and annotation rendering APIs.

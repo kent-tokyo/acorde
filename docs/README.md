@@ -9,6 +9,13 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 
 | Task | Start here |
 |---|---|
+| Render MusicXML to SVG (CLI, Python, JavaScript, Rust) | [Guide](guides/render-musicxml-to-svg.md) |
+| Convert MuseScore `.mscz` without MuseScore | [Guide](guides/convert-musescore-without-musescore.md) |
+| Convert Guitar Pro to MusicXML or MIDI | [Guide](guides/guitar-pro-to-musicxml.md) |
+| Render ABC to SVG in JavaScript | [Guide](guides/abc-to-svg-javascript.md) |
+| Analyze chords and keys in Python | [Guide](guides/analyze-chords-and-keys-python.md) |
+| Let an AI assistant read and edit scores (MCP) | [Guide](guides/sheet-music-mcp-server.md) |
+| Choose between acorde, Verovio, alphaTab, music21 and others | [Comparison](comparison.md) |
 | See current benchmark results against Verovio, alphaTab and music21 | [Benchmark summary](benchmarks/README.md) |
 | Use acorde from a shell, an AI assistant, or JavaScript without writing Rust | [Using acorde without writing Rust](without-rust.md) |
 | Use acorde from Python (`pip install acorde-py`) | [Using acorde from Python](python.md) |
