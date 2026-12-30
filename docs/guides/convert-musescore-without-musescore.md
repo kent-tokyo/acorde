@@ -1,7 +1,7 @@
 # Convert MuseScore files without installing MuseScore
 
-acorde reads MuseScore `.mscz` and `.mscx` files itself, so you can convert them to MusicXML,
-MIDI or SVG on a server or in a script without MuseScore or a display.
+Installing MuseScore on a server just to convert a few files is a nuisance. acorde reads
+`.mscz` and `.mscx` itself and writes MusicXML, MIDI or SVG, with no display needed.
 
 ## Command line
 
@@ -34,7 +34,7 @@ acorde.save(score, "song.musicxml")
 acorde.save(score, "song.mid")
 ```
 
-## What to check
+## Check the result
 
 acorde supports a documented subset of the MuseScore format, not all of it. To see what was
 left out, run `acorde report song.mscz`, which prints the import warnings and losses as JSON.

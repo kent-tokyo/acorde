@@ -1,8 +1,7 @@
 # acorde-cli
 
-Convert, render, check and analyze sheet music from the command line: MusicXML, MuseScore
-(without installing MuseScore), MIDI, ABC, MEI and Guitar Pro. It also serves these tools to AI
-assistants as a local MCP server (`acorde mcp`). Part of [acorde](https://github.com/kent-tokyo/acorde).
+The `acorde` command converts, draws, checks and analyzes sheet music files, including
+MuseScore files when MuseScore isn't installed. `acorde mcp` lets an AI assistant do the same. Part of [acorde](https://github.com/kent-tokyo/acorde).
 
 Guides: [MuseScore conversion](https://github.com/kent-tokyo/acorde/blob/main/docs/guides/convert-musescore-without-musescore.md) ·
 [MCP server](https://github.com/kent-tokyo/acorde/blob/main/docs/guides/sheet-music-mcp-server.md).

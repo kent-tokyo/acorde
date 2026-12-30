@@ -1,7 +1,7 @@
 # Render MusicXML to SVG sheet music
 
-acorde turns a MusicXML or MXL file into SVG from the command line, Python, JavaScript or Rust.
-The output is deterministic: the same input and options give the same SVG.
+You have a MusicXML (or compressed `.mxl`) file and want to see it as sheet music. Pick the
+section for the language you use. The same file and options always produce the same SVG.
 
 ## Command line
 

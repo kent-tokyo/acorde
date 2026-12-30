@@ -9,27 +9,30 @@
 
 [English](README.md) · [日本語](README_ja.md) · 简体中文
 
-**读取、转换、渲染和分析乐谱。** acorde 是一个开源库，支持 MusicXML、MuseScore、MIDI、ABC、MEI
-和 Guitar Pro 文件。它用 Rust 编写，可以从 Python、JavaScript、命令行和 AI 助手中使用，
-无需安装 MuseScore，也不需要图形界面，就能把乐谱渲染为 SVG。
+acorde 可以读取乐谱文件（MusicXML、MuseScore、MIDI、ABC、MEI 和 Guitar Pro），进行格式转换、
+绘制成 SVG，或做和声分析。它用 Rust 编写，也可以在 Python、JavaScript、命令行或 AI 助手里使用。
+不需要事先安装 MuseScore。
 
-| 使用场景 | 安装方法 |
-|---|---|
-| Python | `pip install acorde-py` |
-| JavaScript（浏览器、Node.js） | `npm install acorde-wasm` |
-| 命令行 | [预编译可执行文件](https://github.com/kent-tokyo/acorde/releases)（macOS、Linux、Windows） |
-| AI 助手（MCP） | [MCP 服务器设置](docs/guides/sheet-music-mcp-server.md)（英文） |
-| Rust | `cargo add acorde acorde-render-svg` |
+```sh
+pip install acorde-py                  # Python
+npm install acorde-wasm                # JavaScript（浏览器和 Node.js）
+cargo add acorde acorde-render-svg     # Rust
+```
 
-常见任务（英文）：
-[MusicXML 转 SVG](docs/guides/render-musicxml-to-svg.md) ·
-[无需 MuseScore 转换 .mscz](docs/guides/convert-musescore-without-musescore.md) ·
-[Guitar Pro 转 MusicXML](docs/guides/guitar-pro-to-musicxml.md) ·
-[在 JavaScript 中把 ABC 渲染为 SVG](docs/guides/abc-to-svg-javascript.md) ·
-[用 Python 分析和弦与调性](docs/guides/analyze-chords-and-keys-python.md) ·
-[与 Verovio、alphaTab、music21 等的比较](docs/comparison.md)
+命令行用户可以从 [GitHub Releases](https://github.com/kent-tokyo/acorde/releases) 下载适用于
+macOS、Linux、Windows 的可执行文件。接入 AI 助手的方法见
+[MCP 服务器设置](docs/guides/sheet-music-mcp-server.md)。
 
-除 Rust 之外，无需编写任何 Rust 代码，请参阅[无需编写 Rust 的使用方法](docs/without-rust.md)（英文）。
+如果你已经知道要做什么，可以直接看下面的页面（英文）：
+
+- [把 MusicXML 转成 SVG](docs/guides/render-musicxml-to-svg.md)
+- [不装 MuseScore 也能转换 .mscz](docs/guides/convert-musescore-without-musescore.md)
+- [把 Guitar Pro 文件转成 MusicXML](docs/guides/guitar-pro-to-musicxml.md)
+- [在网页上显示 ABC 曲谱](docs/guides/abc-to-svg-javascript.md)
+- [用 Python 找出和弦与调性](docs/guides/analyze-chords-and-keys-python.md)
+
+还在和其他库比较？[比较页面](docs/comparison.md)里写明了哪些场合更适合用 Verovio、alphaTab 或
+music21。不写 Rust 的话，请参阅[无需编写 Rust 的使用方法](docs/without-rust.md)。
 
 升级时请查阅[迁移说明](docs/migrations.md)，确认 Rust 源码及已保存编曲回放配置的变化。
 过去的 `SvgRenderOptions` 兼容性问题也记录在该页面。

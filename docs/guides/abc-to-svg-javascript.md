@@ -1,7 +1,7 @@
 # Render ABC notation to SVG in JavaScript
 
-The `acorde-wasm` npm package draws ABC tunes as SVG in the browser or Node.js. No server and
-no Rust toolchain are needed.
+To put ABC tunes on a web page, install `acorde-wasm`. It draws the SVG right in the browser
+(or in Node.js), so you don't need a server.
 
 ```sh
 npm install acorde-wasm
