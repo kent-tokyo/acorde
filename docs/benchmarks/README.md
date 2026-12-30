@@ -91,6 +91,11 @@ independent expert labels. Each holdout was scored once. Default builds do not i
 | Global key, 12 scores | 10/11 | 10/11 | default; superiority gate **failed** |
 | Voice-leading rules, 30,861 chorale quartets | agrees on 30,837 | reference | agreement, not accuracy |
 
+Both harmony models on the same 180 DCML pieces (44,960 labels, re-measured on main on
+2026-12-30, root / root+quality / local key / all three): default 71.3 / 64.0 / 82.2 / 53.1 %,
+`learned-models` 80.9 / 75.1 / 84.7 / 64.1 %. These pieces had been scored before with the
+learned model, so this compares the two models and is not a new holdout result.
+
 The default harmony model later gained three analytic conventions: on another holdout
 (145 pieces) roots rise from 70.6 to 72.4 % and root+quality from 59.3 to 63.7 %. music21 was
 not run on that one ([report](../archive/analysis-free-harmony-holdout-v4.json)). Cadence

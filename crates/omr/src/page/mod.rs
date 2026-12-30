@@ -122,11 +122,28 @@ pub enum DoubtReason {
     Changed,
 }
 
+/// How sure the symbol detector was of one note or rest of a draft.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[non_exhaustive]
+pub struct NoteConfidence {
+    pub note: acorde_core::NoteAddr,
+    /// The detector's score, 0 to 1: the least certain head of a chord. It ranks notes for
+    /// review and is not a probability that the note is right; pitch and length can be
+    /// wrong where it is high.
+    pub confidence: f32,
+}
+
 /// Read the notes of a score from page images (PNG or JPEG) in reading order.
 ///
 /// The result is a draft: check it before relying on it. Measures that are not
 /// listed in `doubts` can still be wrong.
 pub fn read_pages(pages: &[&[u8]]) -> Result<Draft, Error> {
+    Ok(read_pages_with_confidence(pages)?.0)
+}
+
+/// As [`read_pages`], also scoring every note and rest that was read from a symbol. Rests
+/// that only fill a bar have no entry.
+pub fn read_pages_with_confidence(pages: &[&[u8]]) -> Result<(Draft, Vec<NoteConfidence>), Error> {
     let net = net::Net::load();
     let mut analyses = Vec::with_capacity(pages.len());
     for data in pages {

@@ -4,6 +4,13 @@
 
 ### Added
 
+- `acorde_analysis::classify_non_chord_tones` names the melody notes outside the written chord
+  symbol as passing, neighbor, suspension, anticipation, appoggiatura, escape or other. It
+  follows rules, not a trained model, and has not been measured against annotated scores.
+- `acorde_omr::page::read_pages_with_confidence` gives the symbol detector's score for every
+  note and rest of a draft, to show the least certain ones first. It is not a probability that
+  the note is right.
+
 - Accompaniment patterns with a steady pulse (`bass-pulse`, `alternating-bass`,
   `offbeat-chords`, `bass-line`, and so `arrange_accordion_solo`) also play 1/4, 7/4, 1/8,
   2/8, 4/8, 5/8, 7/8, 8/8 and the sixteenth meters. A bass starts each group: 5 is 3+2,
