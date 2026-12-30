@@ -19,7 +19,8 @@ fn validate(
     if soundfont_bytes.len() > MAX_ASSET_BYTES {
         return Err(Error::TooLarge(soundfont_bytes.len()));
     }
-    if load(soundfont_bytes, "acorde-full-sf2-v1")?.format != SoundFontFormat::Sf2 && !options.sf3 {
+    read_presets(soundfont_bytes, MAX_ASSET_BYTES)?;
+    if !options.sf3 && sample_format(soundfont_bytes) != SoundFontFormat::Sf2 {
         return Err(Error::UnsupportedOfflineFeature("SF3 sample decoding"));
     }
     for action in &manifest.semantic_events {

@@ -691,15 +691,31 @@ fn oversample(sample: &Sample) -> Sample {
         };
         sample.pcm.get(index).copied().map_or(0.0, f32::from)
     };
+    let wide: Vec<f32> = sample.pcm.iter().copied().map(f32::from).collect();
     let mut pcm = Vec::with_capacity(length * 2);
     for (centre, &original) in sample.pcm.iter().enumerate() {
         pcm.push(original);
+        let end = if loop_length >= 2 && centre < sample.loop_end {
+            sample.loop_end
+        } else {
+            length
+        };
         let mut between = 0.0_f32;
-        for (i, tap) in taps.iter().enumerate() {
-            let before = centre
-                .checked_sub(i)
-                .map_or(0.0, |index| read(index, centre));
-            between += tap * (before + read(centre + 1 + i, centre));
+        if centre + 1 >= TAPS && centre + TAPS < end {
+            // Away from both ends and the loop point every tap reads the sample itself.
+            let window: &[f32; 2 * TAPS] = wide[centre + 1 - TAPS..]
+                .first_chunk()
+                .expect("window inside the sample");
+            for (i, tap) in taps.iter().enumerate() {
+                between += tap * (window[TAPS - 1 - i] + window[TAPS + i]);
+            }
+        } else {
+            for (i, tap) in taps.iter().enumerate() {
+                let before = centre
+                    .checked_sub(i)
+                    .map_or(0.0, |index| read(index, centre));
+                between += tap * (before + read(centre + 1 + i, centre));
+            }
         }
         pcm.push(between.round().clamp(-32768.0, 32767.0) as i16);
     }

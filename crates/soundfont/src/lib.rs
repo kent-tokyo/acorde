@@ -1027,17 +1027,33 @@ pub fn load_with_limit(
     provider_version: impl Into<String>,
     max_bytes: usize,
 ) -> Result<SoundFontAsset, Error> {
+    let presets = read_presets(data, max_bytes)?;
+    let format = sample_format(data);
+    Ok(SoundFontAsset {
+        format,
+        checksum: fnv1a(data),
+        provider_version: provider_version.into(),
+        presets,
+    })
+}
+
+/// SF3 when the data holds an Ogg page anywhere.
+pub(crate) fn sample_format(data: &[u8]) -> SoundFontFormat {
+    if data.windows(4).any(|w| w == b"OggS") {
+        SoundFontFormat::Sf3
+    } else {
+        SoundFontFormat::Sf2
+    }
+}
+
+/// The presets of a SoundFont, with every check [`load_with_limit`] makes.
+pub(crate) fn read_presets(data: &[u8], max_bytes: usize) -> Result<Vec<SoundFontPreset>, Error> {
     if data.len() > effective_asset_limit(max_bytes) {
         return Err(Error::TooLarge(data.len()));
     }
     if data.len() < 12 || &data[0..4] != b"RIFF" || &data[8..12] != b"sfbk" {
         return Err(Error::InvalidHeader);
     }
-    let format = if data.windows(4).any(|w| w == b"OggS") {
-        SoundFontFormat::Sf3
-    } else {
-        SoundFontFormat::Sf2
-    };
     let mut presets = Vec::new();
     let mut pos = 12;
     while pos < data.len() {
@@ -1068,12 +1084,7 @@ pub fn load_with_limit(
     if presets.is_empty() {
         return Err(Error::NoPresets);
     }
-    Ok(SoundFontAsset {
-        format,
-        checksum: fnv1a(data),
-        provider_version: provider_version.into(),
-        presets,
-    })
+    Ok(presets)
 }
 
 /// Load a SoundFont and materialize the supported preset/instrument generator subset.
