@@ -82,6 +82,7 @@ export class AcordePlayer {
     this._queuedUntil = 0;
     this._position = 0;
     this._playing = false;
+    this._disposed = false;
     /** Counts pause, stop and dispose, which cancel a start that is still pending. */
     this._cancels = 0;
     /** Counts halts, so a running tick can tell a callback replaced its playback. */
@@ -100,7 +101,7 @@ export class AcordePlayer {
 
   /** Length in seconds, including a one-second release tail. */
   get duration() {
-    return this.synth.duration_secs();
+    return this._disposed ? 0 : this.synth.duration_secs();
   }
 
   get playing() {
@@ -128,7 +129,7 @@ export class AcordePlayer {
 
   set playbackRate(value) {
     const rate = Math.min(4, Math.max(0.25, Number(value)));
-    if (!Number.isFinite(rate) || rate === this._rate) return;
+    if (this._disposed || !Number.isFinite(rate) || rate === this._rate) return;
     this._restart(() => {
       this._rate = rate;
       this.synth.set_rate(rate);
@@ -141,6 +142,7 @@ export class AcordePlayer {
   }
 
   set playbackRange(range) {
+    if (this._disposed) return;
     this._restart(() => {
       const start = range ? Math.max(0, Math.min(range.start, this.duration)) : 0;
       const end = range ? Math.max(0, Math.min(range.end, this.duration)) : 0;
@@ -156,6 +158,7 @@ export class AcordePlayer {
   }
 
   set loop(value) {
+    if (this._disposed) return;
     this._loop = Boolean(value);
     this.synth.set_looping(this._loop);
   }
@@ -182,10 +185,12 @@ export class AcordePlayer {
 
   /** Volume of the metronome clicks enabled by the `metronome` option. */
   set metronomeVolume(volume) {
+    if (this._disposed) return;
     this.synth.set_metronome_gain(volume);
   }
 
   _applyPart(part) {
+    if (this._disposed) return;
     this._parts.add(part);
     const silent = this._muted.has(part) || (this._soloed.size > 0 && !this._soloed.has(part));
     this.synth.set_part_gain(part, silent ? 0 : (this._gains.get(part) ?? 1));
@@ -212,7 +217,7 @@ export class AcordePlayer {
   }
 
   async play() {
-    if (this._playing) return;
+    if (this._disposed || this._playing) return;
     const cancels = this._cancels;
     if (this.context.state === "suspended") await this.context.resume();
     if (this._playing || cancels !== this._cancels) return;
@@ -263,6 +268,7 @@ export class AcordePlayer {
   }
 
   stop() {
+    if (this._disposed) return;
     this._cancels += 1;
     this._halt();
     this._position = this._range ? this._range.start : 0;
@@ -271,6 +277,7 @@ export class AcordePlayer {
 
   /** Jump to `seconds`; playback continues from there if it was playing. */
   seek(seconds) {
+    if (this._disposed) return;
     const wasPlaying = this._playing;
     this._halt();
     this._position = Math.max(0, Math.min(seconds, this.duration));
@@ -282,12 +289,16 @@ export class AcordePlayer {
 
   /** Note addresses (`part:staff:measure:voice:note`) sounding at `seconds`. */
   soundingNotes(seconds = this.currentTime) {
+    if (this._disposed) return [];
     return JSON.parse(this.synth.sounding_notes_json(seconds));
   }
 
+  /** Release the synthesizer. Later calls on the player do nothing. */
   dispose() {
+    if (this._disposed) return;
     this._cancels += 1;
     this._halt();
+    this._disposed = true;
     this.output.disconnect();
     this.synth.free();
   }

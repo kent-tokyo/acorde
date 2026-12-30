@@ -1,5 +1,5 @@
 use super::notation::Barline;
-use super::score::Score;
+use super::score::{Measure, Score};
 
 /// Returns the ordered list of physical measure indices to play back,
 /// expanding repeat sections, volta brackets, and navigation marks.
@@ -43,8 +43,7 @@ pub fn measure_sequence(score: &Score) -> Vec<usize> {
     // playback round the same bars forever, growing the sequence until allocation failed.
     let mut repeat_jumps = vec![0u8; n];
     let mut jump_taken = vec![false; n];
-    // Backstop for any other unforeseen cycle: no real score plays a bar this many times.
-    let limit = n.saturating_mul(16).max(64);
+    let limit = sequence_limit(measures);
     let mut i = 0usize;
     let mut repeat_start = 0usize;
     let mut volta_pass: u8 = 1;
@@ -177,11 +176,31 @@ pub fn measure_sequence(score: &Score) -> Vec<usize> {
     seq
 }
 
+/// Longest sequence returned for marks that ask for more than any real score does.
+const MAX_SEQUENCE: usize = 1 << 17;
+
+/// Backstop on the playing order. The jumps above already end, but stray marks can make the
+/// order quadratic in the number of bars. A well-formed score plays each bar at most once per
+/// pass of its endings, plus once after a D.C. or D.S.
+fn sequence_limit(measures: &[Measure]) -> usize {
+    let n = measures.len();
+    let passes = measures
+        .iter()
+        .filter_map(|m| m.volta.as_ref())
+        .flat_map(|volta| volta.passes())
+        .max()
+        .map_or(2, usize::from);
+    n.saturating_mul(passes + 1)
+        .min(MAX_SEQUENCE)
+        .max(n.saturating_mul(16))
+        .max(64)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::model::notation::Barline;
-    use crate::model::score::{Measure, Score, VoltaBracket};
+    use crate::model::score::VoltaBracket;
 
     fn score_with_measures(measures: Vec<Measure>) -> Score {
         let mut score = Score::new("T", 120, 4, 4, 0, 0);
@@ -268,6 +287,29 @@ mod tests {
         ]);
         let sequence = measure_sequence(&score);
         assert!(sequence.len() < 20, "{sequence:?}");
+    }
+
+    #[test]
+    fn an_ending_for_many_passes_is_played_to_the_end() {
+        let mut body = plain(1);
+        body.barline_left = Barline::RepeatStart;
+        let mut first = plain(2);
+        first.volta = Some(VoltaBracket {
+            number: 1,
+            kind: "begin_end".into(),
+            numbers: (1..=40).collect(),
+        });
+        first.barline_right = Barline::RepeatEnd;
+        let mut last = plain(3);
+        last.volta = Some(VoltaBracket {
+            number: 41,
+            kind: "begin_end".into(),
+            numbers: Vec::new(),
+        });
+        let sequence = measure_sequence(&score_with_measures(vec![body, first, last]));
+        let mut expected: Vec<usize> = std::iter::repeat_n([0, 1], 40).flatten().collect();
+        expected.extend([0, 2]);
+        assert_eq!(sequence, expected);
     }
 
     #[test]
