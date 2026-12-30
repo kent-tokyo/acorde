@@ -230,7 +230,12 @@ impl Pitch {
     }
 
     pub fn respell(&self, prefer_flat: bool) -> Pitch {
-        let mut pitch = Pitch::from_midi(self.to_midi().clamp(0, 127) as u8, prefer_flat);
+        // Respell the written semitone: `to_midi` rounds the microtone into it, which would
+        // count an offset of 50 cents or more twice.
+        let semitone = (i16::from(self.octave) + 1) * 12
+            + i16::from(self.step.to_semitone())
+            + i16::from(self.alter);
+        let mut pitch = Pitch::from_midi(semitone.clamp(0, 127) as u8, prefer_flat);
         pitch.microtone_cents = self.microtone_cents;
         pitch
     }
@@ -524,5 +529,21 @@ mod tests {
             Pitch::with_microtone(Step::C, 4, 0, 100).microtone_cents,
             99
         );
+    }
+}
+
+#[cfg(test)]
+mod respell_microtone_tests {
+    use super::{Pitch, Step};
+
+    #[test]
+    fn respell_keeps_the_sounding_pitch_of_a_large_microtone() {
+        for cents in [-99, -60, -50, -1, 0, 1, 50, 60, 99] {
+            for prefer_flat in [false, true] {
+                let pitch = Pitch::with_microtone(Step::C, 4, 0, cents);
+                let respelled = pitch.respell(prefer_flat);
+                assert_eq!(respelled.to_midi_cents(), pitch.to_midi_cents(), "{cents}");
+            }
+        }
     }
 }

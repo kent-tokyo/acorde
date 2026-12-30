@@ -126,3 +126,22 @@ test("seek() keeps playing with one timer", async () => {
   assert.equal(player.playing, true);
   assert.equal(timers.size, 1);
 });
+
+test("calls after dispose() do nothing and never touch the freed synthesizer", async () => {
+  const { player } = setup();
+  await player.play();
+  player.dispose();
+  player.onposition = () => {};
+  player.stop();
+  player.pause();
+  player.seek(3);
+  await player.play();
+  player.playbackRate = 2;
+  player.playbackRange = { start: 1, end: 2 };
+  player.loop = true;
+  player.setPartVolume(0, 0.5);
+  player.setPartMuted(0, true);
+  player.dispose();
+  assert.equal(player.playing, false);
+  assert.equal(timers.size, 0);
+});
