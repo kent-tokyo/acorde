@@ -98,6 +98,21 @@ Dispose ==
     /\ stack' = Cancel(Stale(stack))
     /\ UNCHANGED suspended
 
+\* The playbackRate and playbackRange setters: _restart() halts, changes the
+\* synthesizer and starts again if it was playing. The loop setter only changes
+\* whether the end-of-range check halts, which "tickEnd" already leaves open.
+Restart ==
+    /\ CanCall
+    /\ IF playing
+         THEN IF Fixed
+                THEN /\ HasId /\ timers' = (timers \ {timerRef}) \cup {NewId}
+                     /\ timerRef' = NewId /\ playing' = TRUE
+                     /\ stack' = <<Frame("tick", FALSE)>> \o Stale(stack)
+                ELSE /\ playing' = TRUE /\ timers' = timers \ {timerRef} /\ timerRef' = 0
+                     /\ stack' = <<Frame("tick", FALSE), Frame("interval", FALSE)>> \o Stale(stack)
+         ELSE UNCHANGED <<playing, timers, timerRef, stack>>
+    /\ UNCHANGED <<disposed, suspended, pending, intent>>
+
 \* The context can be suspended by the browser between tasks.
 Suspend ==
     /\ stack = <<>> /\ ~suspended /\ suspended' = TRUE
@@ -148,7 +163,7 @@ SeekResume ==
          ELSE Start(Tail(stack)) /\ UNCHANGED pending
     /\ UNCHANGED <<disposed, suspended, intent>>
 
-Next == \/ Play \/ Pause \/ Stop \/ Seek \/ Dispose \/ Suspend \/ Resume \/ Fire
+Next == \/ Play \/ Pause \/ Stop \/ Seek \/ Restart \/ Dispose \/ Suspend \/ Resume \/ Fire
         \/ Step \/ SeekResume
 
 Spec == Init /\ [][Next]_vars

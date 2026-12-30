@@ -32,6 +32,16 @@
   7-10% smaller. The geometry is the same; code that reads the coordinates of `d` attributes must
   handle `c` and `l`.
 
+### Fixed
+
+- `Pitch::respell` (and so MIDI-style respelling of a score) no longer moves a pitch with a
+  microtone of 50 cents or more by a semitone.
+- Repeats with endings for many passes (such as `1-40`) are played to the end instead of being
+  cut off after 16 times the number of bars.
+- LilyPond, Humdrum, MNX, Capella, NoteWorthy and MuseData handling no longer overflows on a bar
+  holding many unrelated tuplets.
+- `AcordePlayer` calls after `dispose()` do nothing instead of using the freed synthesizer.
+
 ## 3.7.0 - 2026-12-29
 
 No source-breaking change in the stable Rust API. The sound of `acorde audio-render` and the

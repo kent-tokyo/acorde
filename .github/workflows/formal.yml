@@ -15,6 +15,10 @@ on:
       - "crates/core/src/model/chord_plan.rs"
       - "crates/core/src/model/chordal_pad.rs"
       - "crates/core/src/model/duration.rs"
+      - "crates/core/src/model/pitch.rs"
+      - "crates/core/src/model/repeat.rs"
+      - "crates/io/src/fraction.rs"
+      - "crates/io/src/gap.rs"
   push:
     branches: [main]
     paths:
@@ -28,6 +32,10 @@ on:
       - "crates/core/src/model/chord_plan.rs"
       - "crates/core/src/model/chordal_pad.rs"
       - "crates/core/src/model/duration.rs"
+      - "crates/core/src/model/pitch.rs"
+      - "crates/core/src/model/repeat.rs"
+      - "crates/io/src/fraction.rs"
+      - "crates/io/src/gap.rs"
   workflow_dispatch:
 
 concurrency:

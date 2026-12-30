@@ -38,12 +38,16 @@ const node = () => ({
 
 function setup({ suspended = false } = {}) {
   timers.clear();
-  let resume;
+  let waiting = [];
+  const resume = () => {
+    context.state = "running";
+    for (const done of waiting.splice(0)) done();
+  };
   const context = {
     state: suspended ? "suspended" : "running",
     currentTime: 0,
     sampleRate: 48000,
-    resume: () => new Promise((done) => (resume = () => ((context.state = "running"), done()))),
+    resume: () => new Promise((done) => waiting.push(done)),
     createGain: node,
     createBufferSource: node,
     createOscillator: node,
@@ -59,10 +63,14 @@ function setup({ suspended = false } = {}) {
     render: (left) => (use(), (position += left.length / 48000), left.length),
     sounding_notes_json: () => (use(), "[]"),
     set_looping: () => use(),
+    set_rate: () => use(),
+    set_range_secs: () => use(),
+    set_part_gain: () => use(),
+    set_metronome_gain: () => use(),
     free: () => (freed = true),
   };
   const player = new AcordePlayer(context, synth, {});
-  return { player, context, resume: () => resume() };
+  return { player, context, resume };
 }
 
 for (const halt of ["pause", "stop", "dispose"]) {
@@ -145,3 +153,57 @@ test("calls after dispose() do nothing and never touch the freed synthesizer", a
   assert.equal(player.playing, false);
   assert.equal(timers.size, 0);
 });
+
+// Every short sequence of calls, with one more call made from inside the first onposition that
+// follows. This checks the code itself for the properties Player.tla checks on its model.
+const CALLS = {
+  play: (p) => void p.play(),
+  pause: (p) => p.pause(),
+  stop: (p) => p.stop(),
+  seek: (p) => p.seek(5),
+  rate: (p) => (p.playbackRate = p.playbackRate === 1 ? 2 : 1),
+  range: (p) => (p.playbackRange = p.playbackRange ? null : { start: 1, end: 2 }),
+  loop: (p) => (p.loop = !p.loop),
+  dispose: (p) => p.dispose(),
+  resume: (_, resume) => resume(),
+  tick: (p) => timers.size && p._tick(),
+};
+const INTENT = { play: "play", pause: "halt", stop: "halt", dispose: "halt" };
+
+function* sequences(length) {
+  if (length === 0) return yield [];
+  for (const rest of sequences(length - 1)) for (const name in CALLS) yield [...rest, name];
+}
+
+for (const suspended of [false, true]) {
+  test(`every sequence of calls keeps the player consistent (suspended: ${suspended})`, async () => {
+    for (const calls of sequences(3)) {
+      for (const inner of [null, ...Object.keys(CALLS)]) {
+        const { player, resume, context } = setup({ suspended });
+        let intent = "halt";
+        let disposed = false;
+        let fired = false;
+        const call = (name) => {
+          // A call on a disposed player changes nothing.
+          if (name === "dispose") disposed = true;
+          if (!disposed || name === "dispose") intent = INTENT[name] ?? intent;
+          CALLS[name](player, () => context.state === "suspended" && resume());
+        };
+        player.onposition = () => {
+          if (fired || inner === null) return;
+          fired = true;
+          call(inner);
+        };
+        for (const name of [...calls, "resume", "tick"]) {
+          call(name);
+          await Promise.resolve();
+          await Promise.resolve();
+          const trace = `${calls} then ${inner}, at ${name}`;
+          assert.equal(timers.size, player.playing ? 1 : 0, trace);
+          if (intent === "halt") assert.equal(player.playing, false, trace);
+          if (disposed) assert.equal(player.playing, false, trace);
+        }
+      }
+    }
+  });
+}

@@ -28,6 +28,8 @@ tlc Player Player holds
 tlc Player PlayerBeforeFix fails
 tlc EditSession EditSession holds
 tlc EditSession EditSessionNoGuards fails
+tlc Sessions Sessions holds
+tlc Sessions SessionsNoIdCheck fails
 
 cd lean
 lake build
