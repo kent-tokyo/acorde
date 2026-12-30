@@ -124,6 +124,7 @@ pub enum DoubtReason {
 
 /// How sure the symbol detector was of one note or rest of a draft.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[non_exhaustive]
 pub struct NoteConfidence {
     pub note: acorde_core::NoteAddr,
     /// The detector's score, 0 to 1: the least certain head of a chord. It ranks notes for
