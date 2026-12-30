@@ -2,7 +2,7 @@
 //!
 //! The default free-bass preset supplies timing only. Every generated attack is
 //! replaced by a supplied button; nothing falls back to the default model.
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, btree_map::Entry};
 
 use serde::{Deserialize, Serialize};
 
@@ -490,6 +490,7 @@ pub(super) fn arrange_profiled_from(
     restore_chord_symbols(&mut output, &options.selection.chords);
     let mut silenced = BTreeSet::new();
     let mut current: Option<CurrentHarmony> = None;
+    let mut chosen = BTreeMap::new();
     let mut actions = Vec::new();
     let Some(left) = output
         .parts
@@ -526,17 +527,37 @@ pub(super) fn arrange_profiled_from(
                         return fail(options, "unsupported-chord", error, Some(measure_index));
                     }
                 };
-                let mut candidates = match standard_bass_candidates(&options.profile, &request) {
-                    Ok(candidates) => candidates,
-                    Err(error) => {
-                        return fail(options, "invalid-profile", error, Some(measure_index));
+                // A song repeats its chords, so each search is made once.
+                let root = accordion_pitch_class(&chord.root);
+                let key = (
+                    request.pitch_classes.clone(),
+                    request.bass_pitch_class,
+                    request.allow_omissions,
+                    request.allow_additions,
+                    root,
+                );
+                let found = match chosen.entry(key) {
+                    Entry::Occupied(entry) => entry.into_mut(),
+                    Entry::Vacant(entry) => {
+                        let mut candidates =
+                            match standard_bass_candidates(&options.profile, &request) {
+                                Ok(candidates) => candidates,
+                                Err(error) => {
+                                    return fail(
+                                        options,
+                                        "invalid-profile",
+                                        error,
+                                        Some(measure_index),
+                                    );
+                                }
+                            };
+                        if let Some(root) = root {
+                            candidates.sort_by_key(|candidate| idiom_rank(root, candidate));
+                        }
+                        entry.insert(candidates.into_iter().find(candidate_fits_generated_range))
                     }
                 };
-                if let Some(root) = accordion_pitch_class(&chord.root) {
-                    candidates.sort_by_key(|candidate| idiom_rank(root, candidate));
-                }
-                let Some(candidate) = candidates.into_iter().find(candidate_fits_generated_range)
-                else {
+                let Some(candidate) = found.clone() else {
                     return fail(
                         options,
                         "no-standard-bass-candidate",

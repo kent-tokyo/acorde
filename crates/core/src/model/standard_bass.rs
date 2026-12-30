@@ -177,6 +177,15 @@ pub(crate) fn validate_standard_bass_profile(profile: &StandardBassProfile) -> R
     Ok(())
 }
 
+fn pitch_class_mask(classes: impl Iterator<Item = u8>) -> u16 {
+    classes.fold(0, |mask, class| mask | 1 << class)
+}
+
+/// The classes of a mask, lowest first.
+fn pitch_classes_of(mask: u16) -> Vec<u8> {
+    (0..12).filter(|class| mask & 1 << class != 0).collect()
+}
+
 /// Find combinations from the supplied inventory, without changing a score.
 ///
 /// This models simultaneous sound only. It does not imply that an alternating
@@ -196,7 +205,8 @@ pub fn standard_bass_candidates(
             "pitch classes must be between 0 and 11 and the target must not be empty".into(),
         );
     }
-    let target: BTreeSet<u8> = request.pitch_classes.iter().copied().collect();
+    // Pitch-class sets as bit masks; most button pairs are rejected without allocating.
+    let target = pitch_class_mask(request.pitch_classes.iter().copied());
     let mut candidates = Vec::new();
     for bass in &profile.bass_buttons {
         if bass.midi % 12 != request.bass_pitch_class {
@@ -209,13 +219,11 @@ pub fn standard_bass_candidates(
             {
                 continue;
             }
-            let sounding: BTreeSet<u8> = std::iter::once(bass.midi % 12)
-                .chain(chord.midi.iter().map(|pitch| pitch % 12))
-                .collect();
-            let omitted: Vec<_> = target.difference(&sounding).copied().collect();
-            let added: Vec<_> = sounding.difference(&target).copied().collect();
-            if (!request.allow_omissions && !omitted.is_empty())
-                || (!request.allow_additions && !added.is_empty())
+            let chord_mask = pitch_class_mask(chord.midi.iter().map(|pitch| pitch % 12));
+            let sounding = chord_mask | 1 << (bass.midi % 12);
+            let (omitted, added) = (target & !sounding, sounding & !target);
+            if (!request.allow_omissions && omitted != 0)
+                || (!request.allow_additions && added != 0)
             {
                 continue;
             }
@@ -236,9 +244,9 @@ pub fn standard_bass_candidates(
                 bass_midi: bass.midi,
                 chord_midi: chord.midi.clone(),
                 distance: distance as u16,
-                retained_pitch_classes: target.intersection(&sounding).copied().collect(),
-                omitted_pitch_classes: omitted,
-                added_pitch_classes: added,
+                retained_pitch_classes: pitch_classes_of(target & sounding),
+                omitted_pitch_classes: pitch_classes_of(omitted),
+                added_pitch_classes: pitch_classes_of(added),
                 requires_performer_review: true,
             });
         }

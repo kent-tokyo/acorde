@@ -19,9 +19,9 @@ use schedule::prepare;
 use crate::{
     Error, MAX_ASSET_BYTES, MAX_OFFLINE_WAV_BYTES, MAX_POLYPHONY, SoundFontFormat,
     effects::{Limiter, Reverb},
-    load,
     offline::pedal_intervals,
     prepare::{Wanted, available_presets, prepare as prepare_soundfont},
+    read_presets, sample_format,
 };
 
 /// Most synthesizers (of 16 MIDI channels each) one schedule may need.

@@ -119,7 +119,7 @@ pub(crate) fn symbols(net: &Net, gray: &Gray, trace: &Trace, threshold: f32) -> 
         for row in 0..ROWS {
             input.extend_from_slice(&full[row * total + from..row * total + to]);
         }
-        let output = net.run(input, width, ROWS);
+        let output = net.run(input, width, ROWS, threshold);
         let area = output.width * output.height;
         for class in 0..CLASSES {
             let plane = &output.values[class * area..(class + 1) * area];
