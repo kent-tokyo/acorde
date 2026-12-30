@@ -89,6 +89,17 @@ The [CLI README](../crates/cli/README.md) lists all commands.
 
 ## 3. Local MCP server for AI assistants
 
+### One-file bundle
+
+`acorde-<version>.mcpb` on [GitHub Releases](https://github.com/kent-tokyo/acorde/releases) is an
+[MCP bundle](https://github.com/anthropics/mcpb) with the executables for macOS, Linux, and
+Windows inside. Open it in a client that supports MCP bundles, such as Claude Desktop, and choose
+the folder that holds your scores. The bundle is read-only: it can preview edits but not save
+files. The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
+`io.github.kent-tokyo/acorde`.
+
+### Any MCP client
+
 After installing the CLI, `acorde mcp` serves score tools to an MCP client over stdio. It does not
 open a network port. Add it to your MCP client's configuration, for example:
 

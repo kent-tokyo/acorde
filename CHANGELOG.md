@@ -4,6 +4,9 @@
 
 ### Added
 
+- Releases carry an MCP bundle, `acorde-<version>.mcpb`, which installs the read-only MCP server on
+  macOS, Linux and Windows without a Rust toolchain, and are listed in the MCP Registry as
+  `io.github.kent-tokyo/acorde`.
 - `acorde_analysis::classify_non_chord_tones` names the melody notes outside the written chord
   symbol as passing, neighbor, suspension, anticipation, appoggiatura, escape or other. It
   follows rules, not a trained model, and has not been measured against annotated scores.
