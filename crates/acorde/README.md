@@ -1,6 +1,13 @@
 # acorde
 
-Umbrella crate for the acorde score library.
+Read, convert, render and analyze sheet music in Rust: MusicXML/MXL and MIDI by default, ABC,
+MEI, MuseScore (MSCZ/MSCX) and Guitar Pro with features. This is the umbrella crate of acorde.
+
+The same library is available for Python (`pip install acorde-py`), JavaScript
+(`npm install acorde-wasm`), the command line and as an
+[MCP server for AI assistants](https://github.com/kent-tokyo/acorde/blob/main/docs/guides/sheet-music-mcp-server.md).
+Guides: [MusicXML to SVG](https://github.com/kent-tokyo/acorde/blob/main/docs/guides/render-musicxml-to-svg.md) ·
+[comparison with other libraries](https://github.com/kent-tokyo/acorde/blob/main/docs/comparison.md).
 
 It re-exports `acorde-core`, `acorde-io`, and `acorde-layout` as `acorde::core`, `acorde::io`, and
 `acorde::layout`. Default I/O is `musicxml` and `midi`; enable `abc`, `mei`, `mscz`, or `gp` as

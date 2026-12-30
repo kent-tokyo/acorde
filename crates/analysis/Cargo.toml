@@ -8,9 +8,9 @@ documentation = "https://docs.rs/acorde-analysis"
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Deterministic, explainable music analysis for acorde scores"
+description = "Music analysis for scores: chords, keys, Roman numerals, cadences and voice leading"
 readme = "README.md"
-keywords = ["music", "analysis", "chords", "notation"]
+keywords = ["music", "analysis", "chords", "music-theory", "harmony"]
 categories = ["multimedia::audio"]
 
 [features]

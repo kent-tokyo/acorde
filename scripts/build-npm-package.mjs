@@ -75,7 +75,7 @@ const manifest = {
   name: "acorde-wasm",
   version,
   description:
-    "WebAssembly bindings for acorde: parse MusicXML, MIDI, ABC, MEI, MuseScore and Guitar Pro scores, render SVG, analyze and play them, in the browser and Node.js",
+    "Sheet music in JavaScript: parse MusicXML, MIDI, ABC, MEI, MuseScore and Guitar Pro, render SVG, analyze and play, in the browser and Node.js (WebAssembly)",
   license: "(MIT OR Apache-2.0) AND CC-BY-4.0",
   author: "kent-tokyo",
   homepage: "https://github.com/kent-tokyo/acorde/blob/main/docs/without-rust.md",
@@ -85,7 +85,10 @@ const manifest = {
     directory: "crates/wasm",
   },
   bugs: "https://github.com/kent-tokyo/acorde/issues",
-  keywords: ["music", "notation", "sheet-music", "musicxml", "midi", "abc", "svg", "wasm"],
+  keywords: [
+    "music", "notation", "sheet-music", "music-notation", "score", "musicxml", "mxl", "midi", "abc", "abc-notation",
+    "musescore", "mscz", "guitar-pro", "mei", "svg", "wasm", "webassembly", "music-player", "music-analysis",
+  ],
   main: "./node/acorde_wasm.js",
   module: "./web/acorde_wasm.js",
   types: "./web/acorde_wasm.d.ts",

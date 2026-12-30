@@ -8,9 +8,9 @@ documentation = "https://docs.rs/acorde-io"
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "MusicXML / MIDI / ABC / MSCZ parsers and serializer for acorde-core"
+description = "Parse and write MusicXML, MIDI, ABC, MEI and MuseScore scores; import Guitar Pro (interchange layer of acorde)"
 readme = "README.md"
-keywords = ["musicxml", "midi", "abc-notation", "music", "parser"]
+keywords = ["musicxml", "midi", "musescore", "abc-notation", "guitar-pro"]
 categories = ["parser-implementations", "multimedia::encoding"]
 
 [features]

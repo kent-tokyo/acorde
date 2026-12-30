@@ -5,13 +5,16 @@ build-backend = "maturin"
 [project]
 name = "acorde-py"
 dynamic = ["version"]
-description = "Python bindings for acorde: parse, render (SVG), convert and analyze music scores (MusicXML, MIDI, ABC, MuseScore, MEI, Guitar Pro)"
+description = "Read, render (SVG), convert and analyze sheet music: MusicXML, MIDI, ABC, MuseScore, MEI, Guitar Pro. No MuseScore needed"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE", "LICENSE-LELAND-OFL"]
 authors = [{ name = "kent-tokyo" }]
-keywords = ["music", "musicxml", "midi", "abc", "notation", "sheet-music", "svg", "music-analysis"]
+keywords = [
+  "music", "musicxml", "mxl", "midi", "abc", "musescore", "mscz", "guitar-pro", "mei", "notation",
+  "sheet-music", "svg", "music-analysis", "music-theory", "chords",
+]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
