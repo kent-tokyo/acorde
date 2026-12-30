@@ -1,6 +1,9 @@
 //! Accordion solos of real pieces at every level and bass count, and of changing meters.
 
-use acorde_core::{AccordionSoloLevel, AccordionSoloOptions, Score, arrange_accordion_solo};
+use acorde_core::{
+    AccordionSoloLevel, AccordionSoloOptions, BellowsProposalOptions, Score,
+    arrange_accordion_solo, propose_bellows_marks,
+};
 
 const PIECES: [&str; 10] = [
     "chorale_excerpt.krn",
@@ -43,10 +46,20 @@ fn failures(name: &str, score: &Score) -> Vec<String> {
                 ..Default::default()
             };
             let result = arrange_accordion_solo(score, &options);
-            if result.edition.score.is_none() {
+            let Some(arranged) = result.edition.score else {
                 failures.push(format!(
                     "{name} {level:?} {bass_buttons}: {:?}",
                     result.edition.diagnostics
+                ));
+                continue;
+            };
+            // Every solo can be given bellows strokes that fit the air of one direction.
+            let bellows = propose_bellows_marks(&arranged, 0, &BellowsProposalOptions::default())
+                .unwrap_or_else(|e| panic!("{name}: {e}"));
+            if !bellows.overlong_measures.is_empty() {
+                failures.push(format!(
+                    "{name} {level:?} {bass_buttons}: no reversal fits in {:?}",
+                    bellows.overlong_measures
                 ));
             }
         }
