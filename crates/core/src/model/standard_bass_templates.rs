@@ -54,14 +54,16 @@ fn slot(start: u32, length: u32, role: Role) -> Slot {
 /// The attacks of one full bar. `basses` counts bass notes so that they alternate.
 fn bar_slots(pattern: &str, meter: (u8, u8), basses: &mut u32) -> Option<Vec<Slot>> {
     let (numerator, denominator) = (u32::from(meter.0), meter.1);
-    let compound = denominator == 8 && numerator >= 6 && numerator.is_multiple_of(3);
+    let compound = matches!(denominator, 8 | 16) && numerator >= 6 && numerator.is_multiple_of(3);
+    let eighth_or_sixteenth = if denominator == 8 { 32 } else { 16 };
     let (pulse, count) = match denominator {
         2 => (128, numerator),
         4 => (64, numerator),
-        8 if compound => (96, numerator / 3),
-        8 if numerator == 3 => (32, 3),
+        8 | 16 if compound => (eighth_or_sixteenth * 3, numerator / 3),
+        8 | 16 => (eighth_or_sixteenth, numerator),
         _ => return None,
     };
+    // A bass starts each group: 5 beats are 3+2, 7 are 2+2+3 and 8 are 3+3+2.
     let groups: &[u32] = match count {
         1 => &[1],
         2 => &[2],
@@ -69,6 +71,8 @@ fn bar_slots(pattern: &str, meter: (u8, u8), basses: &mut u32) -> Option<Vec<Slo
         4 => &[2, 2],
         5 => &[3, 2],
         6 => &[3, 3],
+        7 => &[2, 2, 3],
+        8 => &[3, 3, 2],
         _ => return None,
     };
     let mut next_bass = |strict: bool| {
@@ -87,7 +91,7 @@ fn bar_slots(pattern: &str, meter: (u8, u8), basses: &mut u32) -> Option<Vec<Slo
         "offbeat-chords" => {
             for index in 0..count {
                 let start = index * pulse;
-                let rest = if compound { 32 } else { pulse / 2 };
+                let rest = if compound { pulse / 3 } else { pulse / 2 };
                 slots.push(slot(start, rest, Role::Rest));
                 slots.push(slot(start + rest, pulse - rest, Role::Chord));
             }
@@ -212,12 +216,9 @@ fn notes_for(role: Role, bass_class: u8, ticks: u32) -> Option<Vec<Note>> {
 /// button on each beat while it holds. Without a source bass, the chord's bass starts the
 /// bar.
 fn line_slots(meter: (u8, u8), ticks: u32, attacks: Option<&[(u32, u8)]>) -> Vec<Slot> {
-    let compound = meter.1 == 8 && meter.0 >= 6 && meter.0.is_multiple_of(3);
-    let pulse = if compound {
-        96
-    } else {
-        (256 / u32::from(meter.1.max(1))).max(16)
-    };
+    let compound = matches!(meter.1, 8 | 16) && meter.0 >= 6 && meter.0.is_multiple_of(3);
+    let beat = (256 / u32::from(meter.1.max(1))).max(16);
+    let pulse = if compound { beat * 3 } else { beat };
     let attacks = attacks.unwrap_or_default();
     let mut starts: Vec<u32> = (0..ticks).step_by(pulse as usize).collect();
     starts.extend(attacks.iter().map(|&(t, _)| t).filter(|&t| t < ticks));
