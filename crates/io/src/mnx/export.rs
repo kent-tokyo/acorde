@@ -104,7 +104,11 @@ impl Writer {
                 "/score/metadata".to_string(),
             );
         }
-        json!({ "mnx": mnx, "global": global, "parts": parts })
+        object([
+            ("mnx", mnx),
+            ("global", Value::Object(global)),
+            ("parts", Value::Array(parts)),
+        ])
     }
 
     fn global_measures(&mut self, score: &Score) -> Vec<Value> {
@@ -576,11 +580,11 @@ impl Writer {
                 let events: Vec<Value> = (index..end)
                     .map(|i| self.event(flat, start + i, semitones, location))
                     .collect();
-                content.push(json!({
-                    "type": "grace",
-                    "slash": note.grace_slash,
-                    "content": events,
-                }));
+                content.push(object([
+                    ("type", json!("grace")),
+                    ("slash", json!(note.grace_slash)),
+                    ("content", Value::Array(events)),
+                ]));
                 index = end;
                 continue;
             }
@@ -591,12 +595,12 @@ impl Writer {
                     .collect();
                 match tuplet_ratio(&voice[first..=last]) {
                     Some((inner, outer)) => {
-                        let mut tuplet = json!({
-                            "type": "tuplet",
-                            "inner": inner,
-                            "outer": outer,
-                            "content": events,
-                        });
+                        let mut tuplet = object([
+                            ("type", json!("tuplet")),
+                            ("inner", inner),
+                            ("outer", outer),
+                            ("content", Value::Array(events)),
+                        ]);
                         if let Some(staff) = staff {
                             tuplet["staff"] = json!(staff);
                         }
@@ -640,7 +644,7 @@ impl Writer {
         if note.dot_count > 0 {
             duration["dots"] = json!(note.dot_count);
         }
-        let mut event = json!({ "id": ids.event, "duration": duration });
+        let mut event = object([("id", json!(ids.event)), ("duration", duration)]);
         if note.is_rest || note.pitches.is_empty() {
             event["rest"] = json!({});
         } else {
@@ -664,7 +668,7 @@ impl Writer {
                             location.to_string(),
                         );
                     }
-                    let mut object = json!({ "id": ids.notes[i], "pitch": value });
+                    let mut object = object([("id", json!(ids.notes[i])), ("pitch", value)]);
                     let tied = note
                         .pitch_tie_starts
                         .get(i)
@@ -774,7 +778,7 @@ impl Writer {
             self.lyric_lines.insert(verse);
         }
         if !lines.is_empty() {
-            event["lyrics"] = json!({ "lines": lines });
+            event["lyrics"] = object([("lines", Value::Object(lines))]);
         }
         if note.chord_symbol.is_some() || note.technique_text.is_some() {
             self.loss(
@@ -785,6 +789,16 @@ impl Writer {
         }
         event
     }
+}
+
+/// A JSON object that takes its values: `json!` would copy a whole subtree at each level.
+fn object<const N: usize>(fields: [(&str, Value); N]) -> Value {
+    Value::Object(
+        fields
+            .into_iter()
+            .map(|(key, value)| (key.to_string(), value))
+            .collect(),
+    )
 }
 
 fn push_all(object: &mut Map<String, Value>, key: &str, values: Vec<Value>) {
@@ -813,7 +827,7 @@ fn clef_object(clef: &Clef, staff: Option<usize>, position: Option<Fraction>) ->
     if clef.octave_change() != 0 {
         inner["octave"] = json!(clef.octave_change());
     }
-    let mut object = json!({ "clef": inner });
+    let mut object = object([("clef", inner)]);
     if let Some(staff) = staff {
         object["staff"] = json!(staff);
     }
