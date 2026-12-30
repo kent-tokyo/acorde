@@ -141,11 +141,25 @@ struct Layer {
 }
 
 impl Layer {
-    fn apply(&self, nonzero: impl Iterator<Item = (usize, f32)>) -> Vec<f32> {
+    fn row(&self, input: usize) -> &[f32] {
+        &self.weights[input * self.outputs..][..self.outputs]
+    }
+
+    /// The bias plus one weighted row per input, added in the order given.
+    fn apply(&self, nonzero: &[(usize, f32)]) -> Vec<f32> {
         let mut out = self.bias.clone();
-        for (input, value) in nonzero {
-            let row = &self.weights[input * self.outputs..][..self.outputs];
-            for (o, w) in out.iter_mut().zip(row) {
+        // Four rows at a time, so the sums are stored a quarter as often.
+        let (groups, rest) = nonzero.as_chunks::<4>();
+        for &[(a, va), (b, vb), (c, vc), (d, vd)] in groups {
+            let n = out.len();
+            let (ra, rb) = (&self.row(a)[..n], &self.row(b)[..n]);
+            let (rc, rd) = (&self.row(c)[..n], &self.row(d)[..n]);
+            for i in 0..n {
+                out[i] = out[i] + va * ra[i] + vb * rb[i] + vc * rc[i] + vd * rd[i];
+            }
+        }
+        for &(input, value) in rest {
+            for (o, w) in out.iter_mut().zip(self.row(input)) {
                 *o += value * w;
             }
         }
@@ -211,27 +225,29 @@ fn forward(inputs: &[f32]) -> [[f32; OUTPUTS]; 12] {
         .enumerate()
         .filter(|&(_, value)| value != 0.0)
         .collect();
+    let mut rotated = Vec::with_capacity(nonzero.len());
+    let mut active = Vec::new();
     std::array::from_fn(|root| {
-        let rotated = nonzero.iter().map(|&(index, value)| {
+        rotated.clear();
+        rotated.extend(nonzero.iter().map(|&(index, value)| {
             if index < ROWS * 12 {
                 let class = index % 12;
                 (index - class + (class + 12 - root) % 12, value)
             } else {
                 (index, value)
             }
-        });
-        let mut hidden = layers[0].apply(rotated);
+        }));
+        let mut hidden = layers[0].apply(&rotated);
         for layer in &layers[1..] {
-            for value in &mut hidden {
-                *value = value.max(0.0);
-            }
-            hidden = layer.apply(
+            active.clear();
+            active.extend(
                 hidden
                     .iter()
-                    .copied()
+                    .map(|v| v.max(0.0))
                     .enumerate()
                     .filter(|&(_, v)| v != 0.0),
             );
+            hidden = layer.apply(&active);
         }
         std::array::from_fn(|i| hidden[i])
     })
@@ -240,8 +256,9 @@ fn forward(inputs: &[f32]) -> [[f32; OUTPUTS]; 12] {
 fn log_softmax(values: &mut [f32]) {
     let max = values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
     let total: f32 = values.iter().map(|v| (v - max).exp()).sum();
+    let shift = max + total.ln();
     for value in values {
-        *value -= max + total.ln();
+        *value -= shift;
     }
 }
 
