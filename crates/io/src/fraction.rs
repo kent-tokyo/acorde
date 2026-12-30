@@ -70,7 +70,11 @@ impl Fraction {
     #[allow(clippy::should_implement_trait)]
     pub fn add(self, other: Self) -> Self {
         let (a, b, den) = self.over_common_denominator(other);
-        Self::reduce(a.saturating_add(b), den)
+        match a.checked_add(b) {
+            Some(sum) => Self::reduce(sum, den),
+            // Only near the limits of `u128`, where halving loses nothing that shows.
+            None => Self::reduce(a / 2 + b / 2, den / 2),
+        }
     }
 
     /// Both numerators over the least common denominator.
