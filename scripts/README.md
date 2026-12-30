@@ -35,6 +35,7 @@ them with the `wasm-pack` commands in the `wasm` job of
 | `validate_interoperability_manifest.py` | **CI.** Validate the external-interoperability corpus contract. |
 | `validate_print_corpus.py` | **CI.** Validate print fixtures and deterministic logical-layout reports. |
 | `check_doc_links.py` | **CI.** Check relative links and heading anchors in tracked Markdown. |
+| `build_site.py` | Build the documentation site, sitemap and `llms.txt` from tracked Markdown (needs `markdown-it-py`; used by the Pages workflow). |
 | `check-wasm-playback-profile.mjs` | **CI.** Check full, viewer, and playback-only WASM packages. |
 | `check-wasm-arrangement-plan.mjs` | **CI.** Check arrangement-plan replay through WASM. |
 | `check-wasm-arrangement-plan-shuffle.mjs` | **CI.** Check seeded arrangement-plan selection through WASM. |
