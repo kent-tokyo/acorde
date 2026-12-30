@@ -1,9 +1,9 @@
 # Let an AI assistant read and edit sheet music (MCP server)
 
-acorde includes a local [Model Context Protocol](https://modelcontextprotocol.io) server. An
-assistant such as Claude can then read notes measure by measure, check a file, estimate keys
-and chords, draw an SVG preview, and propose edits to MusicXML, MuseScore, MIDI, ABC and other
-score files. It runs on your computer over stdio and opens no network port.
+With acorde's [Model Context Protocol](https://modelcontextprotocol.io) server, you can ask an
+assistant such as Claude about your own score files: what is in bar 12, which key a passage is
+in, or to change a note. It works with MusicXML, MuseScore, MIDI, ABC and more, and runs
+entirely on your computer without opening a network port.
 
 ## Install
 

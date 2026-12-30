@@ -1,7 +1,7 @@
 # Analyze chords, keys and Roman numerals in Python
 
-`acorde-py` reads a score file and returns chords, key candidates and Roman numerals as plain
-dictionaries. Wheels are prebuilt for Linux, macOS and Windows (CPython 3.10 or later).
+Load a score and ask what key it is in or which chords it uses. The answers come back as
+ordinary Python dictionaries. You need Python 3.10 or later on Linux, macOS or Windows.
 
 ```sh
 pip install acorde-py

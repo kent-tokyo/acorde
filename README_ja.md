@@ -9,27 +9,31 @@
 
 [English](README.md) · [日本語](README_ja.md) · [简体中文](README_zh.md)
 
-**楽譜の読み込み・変換・描画・分析を行うライブラリです。** MusicXML、MuseScore、MIDI、ABC、MEI、
-Guitar Pro に対応し、Rust 製で、Python、JavaScript、コマンドライン、AI アシスタントから使えます。
-MuseScore や画面がなくても、SVG の楽譜を描画できます。
+acorde は楽譜ファイル（MusicXML、MuseScore、MIDI、ABC、MEI、Guitar Pro）を読み込んで、変換したり、
+SVG で描いたり、分析したりできるライブラリです。Rust で書かれていますが、Python、JavaScript、
+コマンドライン、AI アシスタントからも使えます。MuseScore が入っていなくても動きます。
 
-| 使う場所 | 導入方法 |
-|---|---|
-| Python | `pip install acorde-py` |
-| JavaScript（ブラウザ、Node.js） | `npm install acorde-wasm` |
-| コマンドライン | [ビルド済み実行ファイル](https://github.com/kent-tokyo/acorde/releases)（macOS・Linux・Windows） |
-| AI アシスタント（MCP） | [MCP サーバーの設定](docs/guides/sheet-music-mcp-server.md)（英語） |
-| Rust | `cargo add acorde acorde-render-svg` |
+```sh
+pip install acorde-py                  # Python
+npm install acorde-wasm                # JavaScript（ブラウザ、Node.js）
+cargo add acorde acorde-render-svg     # Rust
+```
 
-用途別ガイド（英語）:
-[MusicXML を SVG に](docs/guides/render-musicxml-to-svg.md) ·
-[MuseScore なしで .mscz を変換](docs/guides/convert-musescore-without-musescore.md) ·
-[Guitar Pro を MusicXML に](docs/guides/guitar-pro-to-musicxml.md) ·
-[JavaScript で ABC を SVG に](docs/guides/abc-to-svg-javascript.md) ·
-[Python で和音と調を分析](docs/guides/analyze-chords-and-keys-python.md) ·
-[Verovio・alphaTab・music21 などとの比較](docs/comparison.md)
+コマンドラインで使うなら、[GitHub Releases](https://github.com/kent-tokyo/acorde/releases) から
+macOS・Linux・Windows 向けの実行ファイルをダウンロードしてください。AI アシスタントから使う方法は
+[MCP サーバーの設定](docs/guides/sheet-music-mcp-server.md)にあります。
 
-Rust 以外では Rust のコードを書く必要はありません。[Rust を書かずに使う](docs/without-rust.md)（英語）を参照してください。
+やりたいことが決まっていれば、次のページから始めると早いです（英語）。
+
+- [MusicXML を SVG にする](docs/guides/render-musicxml-to-svg.md)
+- [MuseScore を使わずに .mscz を変換する](docs/guides/convert-musescore-without-musescore.md)
+- [Guitar Pro のファイルを MusicXML にする](docs/guides/guitar-pro-to-musicxml.md)
+- [ABC の曲を Web ページに表示する](docs/guides/abc-to-svg-javascript.md)
+- [Python で和音と調を調べる](docs/guides/analyze-chords-and-keys-python.md)
+
+ほかのライブラリと迷っている場合は[比較ページ](docs/comparison.md)を見てください。Verovio や alphaTab、
+music21 の方が向いている場面も書いています。Rust を書かない方は
+[Rust を書かずに使う](docs/without-rust.md)もどうぞ。
 
 更新時は、Rust のソース互換性と保存済み編曲設定の変更を[移行メモ](docs/migrations.md)で確認してください。
 過去の `SvgRenderOptions` の互換性についても同じページに記録しています。

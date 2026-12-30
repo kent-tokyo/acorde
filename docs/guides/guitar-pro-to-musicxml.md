@@ -1,7 +1,8 @@
 # Convert Guitar Pro files to MusicXML or MIDI
 
-acorde reads Guitar Pro 3–8 files (`.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp`) and writes MusicXML,
-MIDI and SVG. Guitar Pro is an input format only: acorde does not write it.
+If you have tabs in Guitar Pro 3–8 (`.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp`) and need them
+somewhere else, acorde can write them out as MusicXML, MIDI or SVG. It only reads Guitar Pro
+files; it cannot create them.
 
 ## Command line
 
@@ -28,7 +29,7 @@ acorde.save(score, "song.musicxml")
 acorde.save(score, "song.mid")
 ```
 
-## What to check
+## Check the result
 
 Support is a documented subset. Run `acorde report song.gp5` to see what was not imported, and
 keep the original file. See the [notation coverage matrix](../notation-coverage.md). To play

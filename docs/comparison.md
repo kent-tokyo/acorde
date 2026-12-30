@@ -1,8 +1,8 @@
 # acorde and other music notation libraries
 
-Which tool to use depends on the job. This page says where another tool is the better choice.
-Licences and features of other projects are as their package pages described them on
-2026-12-30; check them again before you rely on them. Measured results are only in the
+There are several good music notation libraries, and acorde is not always the one to pick.
+What this page says about other projects comes from their own package pages as of 2026-12-30,
+so check there before you decide. For measured numbers, see the
 [benchmark summary](benchmarks/README.md).
 
 | Tool | Main job | Language | Licence | Choose it when |
@@ -16,7 +16,7 @@ Licences and features of other projects are as their package pages described the
 | [MuseScore](https://musescore.org) command line | Converting and exporting with the desktop application | C++ | GPL-3.0 | Output must match MuseScore exactly and you can install it |
 | [music21](https://www.music21.org/music21docs/) | Computational musicology | Python | BSD-3-Clause | You need its wide analysis toolkit and corpus |
 
-## Limits of acorde
+## Where acorde falls short
 
 - Format support is a documented subset. See the [notation coverage matrix](notation-coverage.md).
 - Engraving is not independently reviewed, and long scores are slower than in Verovio in the
