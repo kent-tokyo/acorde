@@ -2,6 +2,12 @@
 
 pub(crate) fn numbers(text: &str) -> Vec<f32> {
     let mut values = Vec::new();
+    read_numbers(text, &mut values);
+    values
+}
+
+/// Append the numbers in `text` to `values`.
+fn read_numbers(text: &str, values: &mut Vec<f32>) {
     let bytes = text.as_bytes();
     let mut index = 0;
     while index < bytes.len() {
@@ -10,14 +16,27 @@ pub(crate) fn numbers(text: &str) -> Vec<f32> {
         if c == b'-' || c == b'+' || c == b'.' || c.is_ascii_digit() {
             index += 1;
             let mut seen_dot = c == b'.';
+            let mut mantissa = u32::from(c.wrapping_sub(b'0'));
+            let mut digits = u32::from(c.is_ascii_digit());
+            if digits == 0 {
+                mantissa = 0;
+            }
+            let mut decimals = 0;
+            let mut exponent = false;
             while index < bytes.len() {
                 let d = bytes[index];
                 if d.is_ascii_digit() {
                     index += 1;
+                    digits += 1;
+                    if digits <= EXACT_DIGITS {
+                        mantissa = mantissa * 10 + u32::from(d - b'0');
+                        decimals += u32::from(seen_dot);
+                    }
                 } else if d == b'.' && !seen_dot {
                     seen_dot = true;
                     index += 1;
                 } else if (d == b'e' || d == b'E') && index + 1 < bytes.len() {
+                    exponent = true;
                     index += 1;
                     if bytes[index] == b'-' || bytes[index] == b'+' {
                         index += 1;
@@ -26,36 +45,43 @@ pub(crate) fn numbers(text: &str) -> Vec<f32> {
                     break;
                 }
             }
-            if let Ok(value) = text[start..index].parse::<f32>() {
+            if !exponent && (1..=EXACT_DIGITS).contains(&digits) {
+                // Both operands are exact, so the one division rounds correctly: the same
+                // value `str::parse` gives, without its cost.
+                let value = mantissa as f32 / POWERS[decimals as usize];
+                values.push(if c == b'-' { -value } else { value });
+            } else if let Ok(value) = text[start..index].parse::<f32>() {
                 values.push(value);
             }
         } else {
             index += 1;
         }
     }
-    values
 }
+
+/// Digits whose integer value an `f32` always holds exactly.
+const EXACT_DIGITS: u32 = 7;
+const POWERS: [f32; 8] = [1.0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7];
 
 /// Control points of a path. Curves lie inside the hull of their control points,
 /// and each arc is padded by its radii, so the box is conservative.
 pub(crate) fn path_points(d: &str) -> Vec<(f32, f32, f32)> {
     let mut points = Vec::new();
-    let mut tokens: Vec<(char, Vec<f32>)> = Vec::new();
-    let mut start = None;
-    for (index, c) in d.char_indices() {
-        if c.is_ascii_alphabetic() && c != 'e' && c != 'E' {
-            if let Some((command, from)) = start {
-                tokens.push((command, numbers(&d[from..index])));
-            }
-            start = Some((c, index + c.len_utf8()));
-        }
-    }
-    if let Some((command, from)) = start {
-        tokens.push((command, numbers(&d[from..])));
-    }
+    // The arguments of one command at a time.
+    let mut args = Vec::new();
+    let bytes = d.as_bytes();
+    let is_command = |b: &u8| b.is_ascii_alphabetic() && *b != b'e' && *b != b'E';
+    let mut next = bytes.iter().position(is_command);
     let (mut x, mut y) = (0.0_f32, 0.0_f32);
     let (mut sx, mut sy) = (0.0_f32, 0.0_f32);
-    for (command, args) in tokens {
+    while let Some(at) = next {
+        let command = char::from(bytes[at]);
+        next = bytes[at + 1..]
+            .iter()
+            .position(is_command)
+            .map(|offset| at + 1 + offset);
+        args.clear();
+        read_numbers(&d[at + 1..next.unwrap_or(d.len())], &mut args);
         let relative = command.is_ascii_lowercase();
         match command.to_ascii_uppercase() {
             'M' | 'L' | 'T' => {
@@ -114,4 +140,42 @@ pub(crate) fn path_points(d: &str) -> Vec<(f32, f32, f32)> {
         }
     }
     points
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbers_read_the_same_values_as_str_parse() {
+        let mut texts = Vec::new();
+        for n in 0..200_000_u32 {
+            let spread = n.wrapping_mul(2_654_435_761);
+            for scale in [1, 10, 100, 1000] {
+                let value = spread % 3_000_000;
+                texts.push(format!("-{}.{:0w$}", value / scale, value % scale, w = 2));
+            }
+            texts.push(format!("{}.{}", spread % 100_000, spread % 997));
+        }
+        for text in [
+            "0",
+            "-0",
+            ".5",
+            "-.5",
+            "+3.",
+            "1e3",
+            "-2.5E-2",
+            "123456789.25",
+            "0000001.5",
+        ] {
+            texts.push(text.to_string());
+        }
+        for text in texts {
+            let expected: f32 = text.parse().expect("number");
+            let read = numbers(&text);
+            assert_eq!(read.len(), 1, "{text}");
+            assert_eq!(read[0].to_bits(), expected.to_bits(), "{text}");
+        }
+        assert!(numbers("- . + -.").is_empty());
+    }
 }
