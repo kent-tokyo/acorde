@@ -144,21 +144,28 @@ pub(crate) fn binarize(gray: &Gray) -> Binary {
     let mut ink = vec![false; gray.width * gray.height];
     let last_col = cols.saturating_sub(1);
     let last_row = rows.saturating_sub(1);
+    // Where each column lies between the block centres; the same for every row.
+    let columns: Vec<(usize, usize, f32)> = (0..gray.width)
+        .map(|x| {
+            let fx = ((x as f32 - BLOCK as f32 / 2.0) / BLOCK as f32).max(0.0);
+            let x0 = (fx as usize).min(last_col);
+            let x1 = (x0 + 1).min(last_col);
+            (x0, x1, (fx - x0 as f32).clamp(0.0, 1.0))
+        })
+        .collect();
     for y in 0..gray.height {
         let fy = ((y as f32 - BLOCK as f32 / 2.0) / BLOCK as f32).max(0.0);
         let y0 = (fy as usize).min(last_row);
         let y1 = (y0 + 1).min(last_row);
         let ty = (fy - y0 as f32).clamp(0.0, 1.0);
-        for x in 0..gray.width {
-            let fx = ((x as f32 - BLOCK as f32 / 2.0) / BLOCK as f32).max(0.0);
-            let x0 = (fx as usize).min(last_col);
-            let x1 = (x0 + 1).min(last_col);
-            let tx = (fx - x0 as f32).clamp(0.0, 1.0);
+        let pixels = &gray.pixels[y * gray.width..][..gray.width];
+        let target = &mut ink[y * gray.width..][..gray.width];
+        for (x, &(x0, x1, tx)) in columns.iter().enumerate() {
             let top = paper[y0 * cols + x0] * (1.0 - tx) + paper[y0 * cols + x1] * tx;
             let bottom = paper[y1 * cols + x0] * (1.0 - tx) + paper[y1 * cols + x1] * tx;
             let level = (top * (1.0 - ty) + bottom * ty).max(60.0);
-            let value = f32::from(gray.pixels[y * gray.width + x]);
-            ink[y * gray.width + x] =
+            let value = f32::from(pixels[x]);
+            target[x] =
                 value < level * INK_RATIO || (value < level * 0.96 && faint_line(gray, x, y));
         }
     }

@@ -258,13 +258,15 @@ const HEAD_THRESHOLD: f32 = 0.55;
 
 fn analyze(data: &[u8]) -> Result<Analysis, Error> {
     let gray = image::decode(data)?;
-    let skew = geometry::skew(&image::binarize(&gray));
-    let gray = if skew.abs() > 0.05 {
-        geometry::rotate(&gray, skew)
-    } else {
-        gray
-    };
     let binary = image::binarize(&gray);
+    let skew = geometry::skew(&binary);
+    let (gray, binary) = if skew.abs() > 0.05 {
+        let gray = geometry::rotate(&gray, skew);
+        let binary = image::binarize(&gray);
+        (gray, binary)
+    } else {
+        (gray, binary)
+    };
     let mut layout = PageLayout {
         width: gray.width as u32,
         height: gray.height as u32,
