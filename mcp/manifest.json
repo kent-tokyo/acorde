@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "acorde",
+  "display_name": "acorde",
+  "version": "0.0.0",
+  "description": "Read, check, analyze and edit music scores (MusicXML, MuseScore, MIDI, ABC, MEI) on your computer",
+  "long_description": "acorde lets an assistant read scores in a folder you choose: list notes measure by measure, validate a file, report import losses, estimate keys, chords and cadences, and draw an SVG preview. Edits are previewed and applied in memory, and this bundle never writes files. To let the assistant save scores, run the acorde command-line tool with `acorde mcp --allow-write` instead. Everything runs locally and no network port is opened.",
+  "author": { "name": "kent-tokyo", "url": "https://github.com/kent-tokyo" },
+  "repository": { "type": "git", "url": "https://github.com/kent-tokyo/acorde" },
+  "homepage": "https://github.com/kent-tokyo/acorde",
+  "documentation": "https://github.com/kent-tokyo/acorde/blob/main/docs/without-rust.md",
+  "support": "https://github.com/kent-tokyo/acorde/issues",
+  "license": "MIT OR Apache-2.0",
+  "keywords": ["music", "score", "musicxml", "midi", "abc", "musescore", "music theory"],
+  "tools_generated": true,
+  "server": {
+    "type": "binary",
+    "entry_point": "server/launch.sh",
+    "mcp_config": {
+      "command": "/bin/sh",
+      "args": ["${__dirname}/server/launch.sh", "mcp", "--root", "${user_config.scores_directory}"],
+      "platform_overrides": {
+        "win32": {
+          "command": "${__dirname}/server/acorde-x86_64-pc-windows-msvc.exe",
+          "args": ["mcp", "--root", "${user_config.scores_directory}"]
+        }
+      }
+    }
+  },
+  "compatibility": { "platforms": ["darwin", "linux", "win32"] },
+  "user_config": {
+    "scores_directory": {
+      "type": "directory",
+      "title": "Scores folder",
+      "description": "The assistant can read score files in this folder and its subfolders, and nowhere else.",
+      "required": true
+    }
+  }
+}

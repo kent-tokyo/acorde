@@ -1,0 +1,106 @@
+name: MCP Registry
+
+# Packs the released CLI executables into one MCP bundle (.mcpb), attaches it to the GitHub
+# Release, and lists that version in the MCP Registry as io.github.kent-tokyo/acorde.
+# release-binaries.yml calls this after a release's archives are attached; a manual run can
+# add or resume an existing release. Pull requests build and check without publishing.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag with CLI archives (for example v3.7.0)"
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - ".github/workflows/mcp-registry.yml"
+      - "mcp/**"
+      - "scripts/build_mcpb.py"
+      - "scripts/check_mcpb.py"
+
+permissions:
+  contents: read
+
+env:
+  MCP_PUBLISHER_VERSION: v1.8.28
+  MCP_PUBLISHER_SHA256: 8ba42ca239ce11eea875c006dd258e7992ee0bbac2ebc8adcb3a5aeeb9493943
+
+jobs:
+  bundle:
+    name: Build and check the bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build from the release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          # Pull requests have no tag: use the latest release.
+          tag="${TAG:-$(gh release view --json tagName --jq .tagName)}"
+          gh release download "$tag" --dir archives --pattern 'acorde-*.tar.gz*' --pattern 'acorde-*.zip*'
+          python3 -B scripts/build_mcpb.py --tag "$tag" --archives archives --out dist
+      - name: Validate the manifest
+        run: |
+          unzip -p dist/*.mcpb manifest.json > manifest.json
+          npx --yes @anthropic-ai/mcpb@2.1.2 validate manifest.json
+      - name: Start the server from the bundle
+        run: python3 -B scripts/check_mcpb.py dist/*.mcpb
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mcpb
+          path: dist
+          if-no-files-found: error
+
+  # Can write to the release and the registry; it runs no project or npm code.
+  publish:
+    name: Publish to the MCP Registry
+    needs: bundle
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write # Proves the io.github.kent-tokyo namespace to the registry
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mcpb
+      - name: Install mcp-publisher
+        run: |
+          archive=mcp-publisher_linux_amd64.tar.gz
+          curl -fsSLO "https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION/$archive"
+          echo "$MCP_PUBLISHER_SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" mcp-publisher
+      - name: Validate the registry entry
+        run: ./mcp-publisher validate server.json
+      - name: Skip a version that is already listed
+        id: listed
+        run: |
+          # Listed versions cannot change, so neither may the bundle their hash names.
+          version=$(jq -r .version server.json)
+          url="https://registry.modelcontextprotocol.io/v0/servers/io.github.kent-tokyo%2Facorde/versions/$version"
+          status=$(curl -sS -o /dev/null -w '%{http_code}' "$url")
+          echo "registry answered $status for $version"
+          case "$status" in
+            200) echo "publish=false" >> "$GITHUB_OUTPUT" ;;
+            404) echo "publish=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+      - name: Attach the bundle to the GitHub Release
+        if: steps.listed.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" ./*.mcpb --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Publish
+        if: steps.listed.outputs.publish == 'true'
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json
