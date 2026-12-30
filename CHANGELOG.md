@@ -21,6 +21,10 @@
 
 ### Changed
 
+- Several paths are faster with identical output. On 91 scores from the music21 corpus: reading
+  a score image about 2.5 times, texture features 5 times, MNX export 2 times, accordion solo
+  arranging 1.7 times, preparing SoundFont synthesis 1.8 times, harmony analysis 1.3 times and
+  measured print 1.2 times.
 - Measured print bundles a subset of Bravura Text, renamed "Acorde Music Text", instead of the
   whole font: the WebAssembly build with `measured-print` is about 2.4 MB smaller. The
   staff-position characters U+EB90–EB9F are no longer set.

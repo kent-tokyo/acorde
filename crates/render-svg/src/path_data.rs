@@ -1,5 +1,6 @@
 //! Reading SVG path data. Used with and without measured print.
 
+#[cfg(feature = "font-metrics")]
 pub(crate) fn numbers(text: &str) -> Vec<f32> {
     let mut values = Vec::new();
     read_numbers(text, &mut values);
@@ -172,10 +173,13 @@ mod tests {
         }
         for text in texts {
             let expected: f32 = text.parse().expect("number");
-            let read = numbers(&text);
+            let mut read = Vec::new();
+            read_numbers(&text, &mut read);
             assert_eq!(read.len(), 1, "{text}");
             assert_eq!(read[0].to_bits(), expected.to_bits(), "{text}");
         }
-        assert!(numbers("- . + -.").is_empty());
+        let mut read = Vec::new();
+        read_numbers("- . + -.", &mut read);
+        assert!(read.is_empty());
     }
 }
