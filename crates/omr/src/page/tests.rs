@@ -389,3 +389,55 @@ mod assembly {
         assert!(confidences.iter().any(|c| c.note.staff == 1));
     }
 }
+
+/// A filled oval about one staff space high.
+fn head(canvas: &mut Canvas, x: usize, y: usize) {
+    for dy in -9i32..=9 {
+        for dx in -12i32..=12 {
+            if (dx * dx) as f32 / 144.0 + (dy * dy) as f32 / 81.0 <= 1.0 {
+                canvas.fill((x as i32 + dx) as usize, (y as i32 + dy) as usize, 1, 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn drawn_pages_are_read_into_a_draft_with_one_bar_per_measure() {
+    let mut canvas = page();
+    for x in [200, 300, 500, 850] {
+        head(&mut canvas, x, 140);
+        canvas.fill(x + 10, 70, 3, 70);
+        head(&mut canvas, x, 540);
+        canvas.fill(x + 10, 470, 3, 70);
+    }
+    let png = png_of(&canvas.0);
+    let (draft, confidences) = read_pages_with_confidence(&[&png, &png]).expect("read");
+    let measures = draft.score.parts[0].staves[0].measures.len();
+    assert_eq!(measures, 10);
+    assert!(confidences.iter().all(|c| (0.0..=1.0).contains(&c.confidence)));
+    assert_eq!(read_pages(&[&png]).expect("read").score.parts[0].staves[0].measures.len(), 5);
+}
+
+#[test]
+fn blank_and_unreadable_pages_are_refused() {
+    let blank = png_of(&Canvas::new().0);
+    assert!(matches!(read_pages(&[&blank]), Err(Error::NoStaff)));
+    assert!(matches!(analyze_page(&[]), Err(Error::Empty)));
+    assert!(matches!(analyze_page(&[0xFF, 0xD8, 0, 0]), Err(Error::Jpeg(_))));
+}
+
+#[test]
+fn an_oversized_page_is_shrunk_before_it_is_read() {
+    let side = 4500usize;
+    let pixels = vec![235u8; side * side];
+    let mut bytes = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut bytes, side as u32, side as u32);
+        encoder.set_color(png::ColorType::Grayscale);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header().expect("header");
+        writer.write_image_data(&pixels).expect("pixels");
+    }
+    let gray = image::decode(&bytes).expect("decode");
+    assert!(gray.width < side && gray.width * gray.height == gray.pixels.len());
+}
