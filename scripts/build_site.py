@@ -30,6 +30,7 @@ PAGES = [
     ("docs/guides/convert-musescore-without-musescore.md", "guides/convert-musescore-without-musescore", "Convert MuseScore files without MuseScore", "en"),
     ("docs/guides/guitar-pro-to-musicxml.md", "guides/guitar-pro-to-musicxml", "Convert Guitar Pro to MusicXML or MIDI", "en"),
     ("docs/guides/abc-to-svg-javascript.md", "guides/abc-to-svg-javascript", "Render ABC notation to SVG in JavaScript", "en"),
+    ("docs/guides/abc-to-midi-rust.md", "guides/abc-to-midi-rust", "Convert ABC notation to MIDI in Rust", "en"),
     ("docs/guides/analyze-chords-and-keys-python.md", "guides/analyze-chords-and-keys-python", "Analyze chords and keys in Python", "en"),
     ("docs/guides/sheet-music-mcp-server.md", "guides/sheet-music-mcp-server", "Sheet music MCP server for AI assistants", "en"),
     ("docs/comparison.md", "comparison", "acorde compared with other music notation libraries", "en"),

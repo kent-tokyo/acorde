@@ -29,6 +29,7 @@ If you have a particular job in mind, start with one of these:
 - [Convert MuseScore files without MuseScore](docs/guides/convert-musescore-without-musescore.md)
 - [Convert Guitar Pro files to MusicXML](docs/guides/guitar-pro-to-musicxml.md)
 - [Show ABC tunes on a web page](docs/guides/abc-to-svg-javascript.md)
+- [Turn ABC tunes into MIDI in Rust](docs/guides/abc-to-midi-rust.md)
 - [Find chords and keys in Python](docs/guides/analyze-chords-and-keys-python.md)
 
 Not sure acorde is the right tool? [The comparison page](docs/comparison.md) says when Verovio,

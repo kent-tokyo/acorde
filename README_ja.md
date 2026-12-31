@@ -29,6 +29,7 @@ macOS・Linux・Windows 向けの実行ファイルをダウンロードして�
 - [MuseScore を使わずに .mscz を変換する](docs/guides/convert-musescore-without-musescore.md)
 - [Guitar Pro のファイルを MusicXML にする](docs/guides/guitar-pro-to-musicxml.md)
 - [ABC の曲を Web ページに表示する](docs/guides/abc-to-svg-javascript.md)
+- [Rust で ABC の曲を MIDI にする](docs/guides/abc-to-midi-rust.md)
 - [Python で和音と調を調べる](docs/guides/analyze-chords-and-keys-python.md)
 
 ほかのライブラリと迷っている場合は[比較ページ](docs/comparison.md)を見てください。Verovio や alphaTab、
