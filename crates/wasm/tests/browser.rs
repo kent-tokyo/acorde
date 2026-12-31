@@ -27,6 +27,7 @@ mod arrangement_proposals;
 mod bass_line;
 #[path = "binding_parity.rs"]
 mod binding_parity;
+mod binding_surface;
 #[path = "chord_progression.rs"]
 mod chord_progression;
 #[path = "chordal_pad.rs"]

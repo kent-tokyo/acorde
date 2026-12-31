@@ -263,3 +263,337 @@ fn a_symbol_belongs_to_the_nearest_staff_it_hangs_on() {
     }
     assert!(!keep(&binary, symbol(assemble::DOT, 300.0, 3.0)));
 }
+
+/// Draft assembly from hand-placed symbols, without the image and the network.
+mod assembly {
+    use super::super::assemble::{PageInput, StaffInput, SystemInput, score};
+    use super::super::detect::Symbol;
+    use super::super::staff::Trace;
+    use super::super::{DoubtReason, Draft};
+    use acorde_core::{Clef, Duration, Note, Step};
+
+    const BLACK: usize = 0;
+    const HALF: usize = 1;
+    const WHOLE: usize = 2;
+    const SHARP: usize = 3;
+    const FLAT: usize = 4;
+    const NATURAL: usize = 5;
+    const REST_QUARTER: usize = 6;
+    const REST_BLOCK: usize = 10;
+    const G_CLEF: usize = 11;
+    const F_CLEF: usize = 12;
+    const C_CLEF: usize = 13;
+    const FLAG_8: usize = 14;
+    const FLAG_16: usize = 15;
+    const DOT: usize = 16;
+    const DIGIT: usize = 17;
+    const COMMON: usize = 24;
+    const BEAM_1: usize = 25;
+
+    fn trace() -> Trace {
+        Trace {
+            points: vec![(0.0, 100.0), (2000.0, 100.0)],
+            pitch: 20.0,
+            left: 0,
+            right: 2000,
+        }
+    }
+
+    fn at(class: usize, x: f32, position: f32) -> Symbol {
+        Symbol {
+            class,
+            x,
+            position,
+            score: 0.9,
+        }
+    }
+
+    fn staff(trace: &Trace, mut symbols: Vec<Symbol>) -> StaffInput<'_> {
+        symbols.sort_by(|a, b| a.x.total_cmp(&b.x));
+        StaffInput { trace, symbols }
+    }
+
+    fn one_staff(trace: &Trace, symbols: Vec<Symbol>, measures: &[(f32, f32)]) -> Draft {
+        let page = PageInput {
+            systems: vec![SystemInput {
+                staves: vec![staff(trace, symbols)],
+                measures: measures.to_vec(),
+            }],
+        };
+        score(&[page]).0
+    }
+
+    fn bar(draft: &Draft, part: usize, staff: usize, measure: usize) -> &[Note] {
+        &draft.score.parts[part].staves[staff].measures[measure].voices[0]
+    }
+
+    fn lengths(notes: &[Note]) -> Vec<(Duration, u8, bool)> {
+        notes
+            .iter()
+            .map(|n| (n.duration.clone(), n.dot_count, n.is_rest))
+            .collect()
+    }
+
+    #[test]
+    fn printed_signatures_clefs_and_accidentals_set_the_pitches() {
+        let trace = trace();
+        let draft = one_staff(
+            &trace,
+            vec![
+                at(G_CLEF, 10.0, 6.0),
+                at(SHARP, 40.0, 0.0),
+                at(DIGIT + 3, 70.0, 2.0),
+                at(DIGIT + 3, 70.0, 6.0),
+                // F in G major, then F natural, which lasts for the bar.
+                at(HALF, 150.0, 0.0),
+                at(NATURAL, 270.0, 0.0),
+                at(HALF, 300.0, 0.0),
+                // The next bar starts again from the key.
+                at(WHOLE, 500.0, 0.0),
+                // A new clef and a flat in a later bar.
+                at(F_CLEF, 710.0, 2.0),
+                at(FLAT, 760.0, 4.0),
+                at(WHOLE, 800.0, 4.0),
+                at(C_CLEF, 910.0, 4.0),
+                at(WHOLE, 1000.0, 4.0),
+                at(C_CLEF, 1110.0, 2.0),
+                at(WHOLE, 1200.0, 2.0),
+            ],
+            &[
+                (0.0, 400.0),
+                (400.0, 700.0),
+                (700.0, 900.0),
+                (900.0, 1100.0),
+                (1100.0, 1300.0),
+            ],
+        );
+        let pitch = |m: usize, n: usize| {
+            let p = &bar(&draft, 0, 0, m)[n].pitches[0];
+            (p.step.clone(), p.alter)
+        };
+        assert_eq!(pitch(0, 0), (Step::F, 1));
+        assert_eq!(pitch(0, 1), (Step::F, 0));
+        assert_eq!(pitch(1, 0), (Step::F, 1));
+        assert_eq!(pitch(2, 0).1, -1);
+        let measures = &draft.score.parts[0].staves[0].measures;
+        assert_eq!(measures[2].clef, Some(Clef::Bass));
+        assert_eq!(measures[3].clef, Some(Clef::Alto));
+        assert_eq!(measures[4].clef, Some(Clef::Tenor));
+        assert_eq!(draft.score.settings.key_signature.fifths, 1);
+    }
+
+    #[test]
+    fn flags_beams_dots_chords_and_rests_give_the_lengths() {
+        let trace = trace();
+        let draft = one_staff(
+            &trace,
+            vec![
+                at(COMMON, 40.0, 4.0),
+                // Dotted quarter chord, then a flagged eighth.
+                at(BLACK, 100.0, 4.0),
+                at(BLACK, 110.0, 5.0),
+                at(DOT, 135.0, 3.0),
+                at(BLACK, 200.0, 4.0),
+                at(FLAG_8, 215.0, 0.0),
+                // Two beamed eighths, stems up.
+                at(BLACK, 300.0, 6.0),
+                at(BEAM_1, 311.0, -1.0),
+                at(BLACK, 370.0, 6.0),
+                at(BEAM_1, 381.0, -1.0),
+                // A quarter rest closes the bar.
+                at(REST_QUARTER, 450.0, 4.0),
+                // Sixteenths by flag and by two beams, stems down, then shorter rests.
+                at(BLACK, 600.0, 2.0),
+                at(FLAG_16, 610.0, 2.0),
+                at(BLACK, 660.0, 2.0),
+                at(BEAM_1 + 1, 649.0, 9.0),
+                at(8, 700.0, 4.0),
+                at(9, 730.0, 4.0),
+                at(9, 760.0, 4.0),
+                at(7, 790.0, 4.0),
+                at(DOT, 815.0, 3.0),
+                at(REST_BLOCK, 850.0, 3.5),
+                // A rest that fills its bar.
+                at(REST_BLOCK, 1000.0, 2.0),
+            ],
+            &[(0.0, 500.0), (500.0, 900.0), (900.0, 1100.0)],
+        );
+        use Duration::{Eighth, Half, Quarter, Sixteenth, Whole};
+        assert_eq!(
+            lengths(bar(&draft, 0, 0, 0)),
+            [
+                (Quarter, 1, false),
+                (Eighth, 0, false),
+                (Eighth, 0, false),
+                (Eighth, 0, false),
+                (Quarter, 0, true),
+            ]
+        );
+        assert_eq!(bar(&draft, 0, 0, 0)[0].pitches.len(), 2);
+        assert_eq!(bar(&draft, 0, 0, 0)[2].stem_up, Some(true));
+        let second = lengths(bar(&draft, 0, 0, 1));
+        assert_eq!(second[0], (Sixteenth, 0, false));
+        assert_eq!(second[1], (Sixteenth, 0, false));
+        assert!(second.contains(&(Half, 0, true)), "{second:?}");
+        assert_eq!(lengths(bar(&draft, 0, 0, 2)), [(Whole, 0, true)]);
+    }
+
+    #[test]
+    fn a_meter_is_read_from_the_bars_when_none_is_printed() {
+        let trace = trace();
+        let symbols = vec![
+            at(BLACK, 100.0, 4.0),
+            at(BLACK, 200.0, 4.0),
+            at(BLACK, 300.0, 4.0),
+            at(HALF, 500.0, 4.0),
+            at(BLACK, 600.0, 4.0),
+            // Too long for three beats: the last note is cut to what is left.
+            at(HALF, 800.0, 4.0),
+            at(HALF, 900.0, 4.0),
+        ];
+        let draft = one_staff(
+            &trace,
+            symbols,
+            &[(0.0, 400.0), (400.0, 700.0), (700.0, 1000.0)],
+        );
+        assert_eq!(draft.score.settings.time_signature.numerator, 3);
+        assert_eq!(bar(&draft, 0, 0, 2).len(), 2);
+        assert!(!draft.doubts.is_empty());
+    }
+
+    #[test]
+    fn hidden_staves_and_an_empty_lead_bar_keep_each_part_in_place() {
+        let trace = trace();
+        let full = SystemInput {
+            staves: vec![
+                staff(
+                    &trace,
+                    vec![
+                        at(G_CLEF, 10.0, 6.0),
+                        at(DIGIT + 1, 60.0, 2.0),
+                        at(DIGIT + 3, 60.0, 6.0),
+                        at(HALF, 200.0, 4.0),
+                    ],
+                ),
+                staff(&trace, vec![at(G_CLEF, 10.0, 6.0), at(HALF, 200.0, 4.0)]),
+                staff(&trace, vec![at(F_CLEF, 10.0, 2.0), at(HALF, 200.0, 4.0)]),
+            ],
+            // Only a clef and a signature stand before the first barline.
+            measures: vec![(0.0, 100.0), (100.0, 400.0)],
+        };
+        let reduced = SystemInput {
+            staves: vec![staff(
+                &trace,
+                vec![
+                    at(F_CLEF, 10.0, 2.0),
+                    at(FLAT, 40.0, 4.0),
+                    // A new meter, three digits wide at most two are read.
+                    at(DIGIT + 2, 70.0, 2.0),
+                    at(DIGIT + 3, 70.0, 6.0),
+                    at(HALF, 200.0, 4.0),
+                    at(DOT, 230.0, 3.0),
+                ],
+            )],
+            measures: vec![(0.0, 400.0)],
+        };
+        let page = PageInput {
+            systems: vec![full, reduced],
+        };
+        let (draft, confidences) = score(&[page]);
+        assert_eq!(draft.score.parts.len(), 3);
+        let bass = &draft.score.parts[2].staves[0];
+        assert_eq!(bass.measures.len(), 2);
+        assert_eq!(bass.clef, Clef::Bass);
+        assert_eq!(bass.measures[1].voices[0][0].dot_count, 1);
+        assert!(bass.measures[1].key_sig.is_some());
+        assert!(bass.measures[1].time_sig.is_some());
+        assert!(
+            confidences
+                .iter()
+                .any(|c| c.note.part == 2 && c.note.measure == 1)
+        );
+        assert!(draft.doubts.iter().all(|d| d.reason != DoubtReason::Long));
+    }
+
+    #[test]
+    fn two_staves_make_one_piano_part() {
+        let trace = trace();
+        let page = PageInput {
+            systems: vec![SystemInput {
+                staves: vec![
+                    staff(&trace, vec![at(WHOLE, 100.0, 4.0)]),
+                    staff(&trace, vec![at(BLACK, 100.0, 4.0), at(BLACK, 200.0, 4.0)]),
+                ],
+                measures: vec![(0.0, 400.0)],
+            }],
+        };
+        let (draft, confidences) = score(&[page]);
+        assert_eq!(draft.score.parts.len(), 1);
+        assert_eq!(draft.score.parts[0].staves.len(), 2);
+        assert!(confidences.iter().any(|c| c.note.staff == 1));
+    }
+}
+
+/// A filled oval about one staff space high.
+fn head(canvas: &mut Canvas, x: usize, y: usize) {
+    for dy in -9i32..=9 {
+        for dx in -12i32..=12 {
+            if (dx * dx) as f32 / 144.0 + (dy * dy) as f32 / 81.0 <= 1.0 {
+                canvas.fill((x as i32 + dx) as usize, (y as i32 + dy) as usize, 1, 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn drawn_pages_are_read_into_a_draft_with_one_bar_per_measure() {
+    let mut canvas = page();
+    for x in [200, 300, 500, 850] {
+        head(&mut canvas, x, 140);
+        canvas.fill(x + 10, 70, 3, 70);
+        head(&mut canvas, x, 540);
+        canvas.fill(x + 10, 470, 3, 70);
+    }
+    let png = png_of(&canvas.0);
+    let (draft, confidences) = read_pages_with_confidence(&[&png, &png]).expect("read");
+    let measures = draft.score.parts[0].staves[0].measures.len();
+    assert_eq!(measures, 10);
+    assert!(
+        confidences
+            .iter()
+            .all(|c| (0.0..=1.0).contains(&c.confidence))
+    );
+    assert_eq!(
+        read_pages(&[&png]).expect("read").score.parts[0].staves[0]
+            .measures
+            .len(),
+        5
+    );
+}
+
+#[test]
+fn blank_and_unreadable_pages_are_refused() {
+    let blank = png_of(&Canvas::new().0);
+    assert!(matches!(read_pages(&[&blank]), Err(Error::NoStaff)));
+    assert!(matches!(analyze_page(&[]), Err(Error::Empty)));
+    assert!(matches!(
+        analyze_page(&[0xFF, 0xD8, 0, 0]),
+        Err(Error::Jpeg(_))
+    ));
+}
+
+#[test]
+fn an_oversized_page_is_shrunk_before_it_is_read() {
+    let side = 4500usize;
+    let pixels = vec![235u8; side * side];
+    let mut bytes = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut bytes, side as u32, side as u32);
+        encoder.set_color(png::ColorType::Grayscale);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header().expect("header");
+        writer.write_image_data(&pixels).expect("pixels");
+    }
+    let gray = image::decode(&bytes).expect("decode");
+    assert!(gray.width < side && gray.width * gray.height == gray.pixels.len());
+}
