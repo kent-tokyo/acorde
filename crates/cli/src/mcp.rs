@@ -1073,9 +1073,13 @@ mod tests {
     use super::*;
 
     fn server(allow_write: bool) -> (AcordeMcp, PathBuf) {
+        // Tests run in parallel: each needs its own root, or one copies the fixture over a
+        // file another is reading, which Windows refuses.
+        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
-            "acorde-mcp-unit-{allow_write}-{}",
-            std::process::id()
+            "acorde-mcp-unit-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));
         std::fs::create_dir_all(&root).expect("root");
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
@@ -1245,7 +1249,9 @@ mod tests {
                 .unwrap_err()
                 .contains("does not exist")
         );
-        assert!(write("/tmp/x.musicxml", false).is_err_and(|e| e.contains("outside")));
+        let outside = std::env::temp_dir().join("x.musicxml");
+        let outside = outside.to_str().expect("UTF-8 temp dir");
+        assert!(write(outside, false).is_err_and(|e| e.contains("outside")));
         assert!(server.close_session(&id).is_ok());
         assert!(
             server
