@@ -56,7 +56,12 @@ fn every_preset_arranges_replays_and_shuffles() {
         let result = arrange_accordion_preset(&score, selection.clone(), &preset.id);
         if let Some(config) = result.resolved_config {
             let replay = arrange_from_resolved_preset(&score, config);
-            assert_eq!(replay.score.is_some(), result.score.is_some(), "{}", preset.id);
+            assert_eq!(
+                replay.score.is_some(),
+                result.score.is_some(),
+                "{}",
+                preset.id
+            );
         }
     }
 }
@@ -79,17 +84,29 @@ fn preset_requests_are_refused_by_name() {
 
     let mut old = config.clone();
     old.contract_version = 9;
-    assert_eq!(code(&arrange_from_resolved_preset(&score, old.clone())), "unsupported-version");
+    assert_eq!(
+        code(&arrange_from_resolved_preset(&score, old.clone())),
+        "unsupported-version"
+    );
     let mut garbled = config.clone();
     garbled.input_fingerprint = "zz".into();
-    assert_eq!(code(&arrange_from_resolved_preset(&score, garbled)), "unsupported-version");
+    assert_eq!(
+        code(&arrange_from_resolved_preset(&score, garbled)),
+        "unsupported-version"
+    );
     let mut legacy = config.clone();
     legacy.input_fingerprint = "0123456789abcdef".into();
     legacy.engine_version = "1.3.4+arrangement-presets.1".into();
-    assert_eq!(code(&arrange_from_resolved_preset(&score, legacy)), "input-mismatch");
+    assert_eq!(
+        code(&arrange_from_resolved_preset(&score, legacy)),
+        "input-mismatch"
+    );
     let mut swapped = config.clone();
     swapped.preset_id = ids[ids.len() - 1].clone();
-    assert_eq!(code(&arrange_from_resolved_preset(&score, swapped)), "invalid-configuration");
+    assert_eq!(
+        code(&arrange_from_resolved_preset(&score, swapped)),
+        "invalid-configuration"
+    );
 
     let request = AccordionShuffleOptions {
         selection: selection.clone(),
@@ -98,19 +115,31 @@ fn preset_requests_are_refused_by_name() {
         seed: "7".into(),
         previous_config: Some(config.clone()),
     };
-    assert_eq!(code(&shuffle_accordion_preset(&score, request.clone())), "accepted");
+    assert_eq!(
+        code(&shuffle_accordion_preset(&score, request.clone())),
+        "accepted"
+    );
     let mut bad = request.clone();
     bad.seed = "-1".into();
     assert_eq!(code(&shuffle_accordion_preset(&score, bad)), "invalid-seed");
     let mut bad = request.clone();
     bad.alternative_selections = vec![selection.clone(); 4];
-    assert_eq!(code(&shuffle_accordion_preset(&score, bad)), "input-too-large");
+    assert_eq!(
+        code(&shuffle_accordion_preset(&score, bad)),
+        "input-too-large"
+    );
     let mut bad = request.clone();
     bad.allowed_preset_ids = vec!["nope".into()];
-    assert_eq!(code(&shuffle_accordion_preset(&score, bad)), "unknown-preset");
+    assert_eq!(
+        code(&shuffle_accordion_preset(&score, bad)),
+        "unknown-preset"
+    );
     let mut bad = request.clone();
     bad.previous_config = Some(old);
-    assert_eq!(code(&shuffle_accordion_preset(&score, bad)), "previous-mismatch");
+    assert_eq!(
+        code(&shuffle_accordion_preset(&score, bad)),
+        "previous-mismatch"
+    );
     let mut bad = request.clone();
     bad.allowed_preset_ids = Vec::new();
     assert_ne!(code(&shuffle_accordion_preset(&score, bad)), "accepted");
@@ -141,20 +170,32 @@ fn layer_requests_are_refused_by_name() {
     assert!(replay.score.is_some());
     let mut old = config.clone();
     old.contract_version = 9;
-    assert_eq!(code(&arrange_from_resolved_layers(&score, old.clone())), "unsupported-version");
+    assert_eq!(
+        code(&arrange_from_resolved_layers(&score, old.clone())),
+        "unsupported-version"
+    );
     let mut other = config.clone();
     other.input_fingerprint = "v2:0123456789abcdef".into();
-    assert_eq!(code(&arrange_from_resolved_layers(&score, other)), "input-mismatch");
+    assert_eq!(
+        code(&arrange_from_resolved_layers(&score, other)),
+        "input-mismatch"
+    );
 
     let mut bad = request.clone();
     bad.seed = "x".into();
     assert_eq!(code(&shuffle_accordion_layers(&score, bad)), "invalid-seed");
     let mut bad = request.clone();
     bad.allowed_swing_policies = vec![AccordionSwingPolicy::Straight; 3];
-    assert_eq!(code(&shuffle_accordion_layers(&score, bad)), "input-too-large");
+    assert_eq!(
+        code(&shuffle_accordion_layers(&score, bad)),
+        "input-too-large"
+    );
     let mut bad = request.clone();
     bad.previous_config = Some(AccordionPreviousConfig::Layers(old));
-    assert_eq!(code(&shuffle_accordion_layers(&score, bad)), "previous-mismatch");
+    assert_eq!(
+        code(&shuffle_accordion_layers(&score, bad)),
+        "previous-mismatch"
+    );
     let mut bad = request;
     bad.allowed_melodic_voices = Vec::new();
     assert_ne!(code(&shuffle_accordion_layers(&score, bad)), "accepted");

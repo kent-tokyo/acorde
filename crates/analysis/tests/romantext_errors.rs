@@ -36,7 +36,14 @@ fn unreadable_files_say_which_line_and_why() {
 
 #[test]
 fn minor_degree_rules_are_read_from_the_header() {
-    for rule in ["flat", "sharp", "quality", "courtesy", "cautionary", "harmonic"] {
+    for rule in [
+        "flat",
+        "sharp",
+        "quality",
+        "courtesy",
+        "cautionary",
+        "harmonic",
+    ] {
         for tag in ["Sixth Minor", "Seventh Minor", "SixthMinor", "SeventhMinor"] {
             let analysis = reads_back(&format!("{tag}: {rule}\nm1 a: vi b3 vii\n"));
             assert_eq!(analysis.measures.len(), 1, "{tag} {rule}");
@@ -46,7 +53,9 @@ fn minor_degree_rules_are_read_from_the_header() {
 
 #[test]
 fn meters_group_their_beats() {
-    for written in ["4/4", "3/8", "6/8", "fast 3/4", "slow 6/8", "2+3/8", "x/4", "4/0"] {
+    for written in [
+        "4/4", "3/8", "6/8", "fast 3/4", "slow 6/8", "2+3/8", "x/4", "4/0",
+    ] {
         let analysis = reads_back(&format!(
             "Time Signature: {written}\nm1 C: I\nm2 I b1.5 V\n"
         ));
@@ -64,8 +73,20 @@ fn copies_gaps_pivots_pickups_and_marks_are_read() {
     );
     let numbers: Vec<i64> = analysis.measures.iter().map(|m| m.number).collect();
     assert_eq!(numbers, (0..=14).collect::<Vec<_>>());
-    assert!(analysis.measures[1].events[0].chord.as_ref().unwrap().pivot.is_some());
-    assert!(analysis.measures[3].events.iter().any(|e| e.chord.is_none()));
+    assert!(
+        analysis.measures[1].events[0]
+            .chord
+            .as_ref()
+            .unwrap()
+            .pivot
+            .is_some()
+    );
+    assert!(
+        analysis.measures[3]
+            .events
+            .iter()
+            .any(|e| e.chord.is_none())
+    );
 }
 
 #[test]

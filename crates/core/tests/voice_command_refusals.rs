@@ -24,13 +24,19 @@ fn refused(command: Value) {
     let before = serde_json::to_value(&engine.score).expect("json");
     let parsed: Command = serde_json::from_value(command.clone()).expect("command");
     assert!(engine.apply(parsed).is_err(), "{command}");
-    assert_eq!(before, serde_json::to_value(&engine.score).expect("json"), "{command}");
+    assert_eq!(
+        before,
+        serde_json::to_value(&engine.score).expect("json"),
+        "{command}"
+    );
 }
 
 /// Refuse every variant made by replacing one field of a command that is accepted.
 fn check(valid: Value, variants: &[(&str, Value)]) {
     let parsed: Command = serde_json::from_value(valid.clone()).expect("command");
-    engine().apply(parsed).unwrap_or_else(|error| panic!("{valid}: {error}"));
+    engine()
+        .apply(parsed)
+        .unwrap_or_else(|error| panic!("{valid}: {error}"));
     for (field, value) in variants {
         let mut command = valid.clone();
         command[*field] = value.clone();
@@ -56,9 +62,7 @@ fn exchange_voices() {
 
 #[test]
 fn move_or_copy_voice_range() {
-    let at = |part, staff, measure, voice| {
-        json!({"part":part,"staff":staff,"measure":measure,"voice":voice,"note":0})
-    };
+    let at = |part, staff, measure, voice| json!({"part":part,"staff":staff,"measure":measure,"voice":voice,"note":0});
     check(
         json!({"type":"move_or_copy_voice_range","source_start":at(0,0,0,0),
                "source_end":at(0,0,0,0),"target":at(0,1,1,0),"move_source":true}),
@@ -84,12 +88,11 @@ fn implode_and_explode() {
                "target_staves":[0,1],"start_measure":0,"end_measure":0}),
     ] {
         let parsed: Command = serde_json::from_value(command.clone()).expect("command");
-        implodable.apply(parsed).unwrap_or_else(|error| panic!("{command}: {error}"));
+        implodable
+            .apply(parsed)
+            .unwrap_or_else(|error| panic!("{command}: {error}"));
     }
-    let bad_ranges = [
-        ("part_index", json!(9)),
-        ("end_measure", json!(9)),
-    ];
+    let bad_ranges = [("part_index", json!(9)), ("end_measure", json!(9))];
     for (kind, list, anchor) in [
         ("implode_staves", "source_staves", "target_staff"),
         ("explode_voices", "target_staves", "source_staff"),

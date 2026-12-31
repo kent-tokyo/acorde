@@ -129,7 +129,7 @@ mod assembly {
     use super::super::assemble::{PageInput, StaffInput, SystemInput, score};
     use super::super::detect::Symbol;
     use super::super::staff::Trace;
-    use super::super::{Draft, DoubtReason};
+    use super::super::{DoubtReason, Draft};
     use acorde_core::{Clef, Duration, Note, Step};
 
     const BLACK: usize = 0;
@@ -367,7 +367,11 @@ mod assembly {
         assert_eq!(bass.measures[1].voices[0][0].dot_count, 1);
         assert!(bass.measures[1].key_sig.is_some());
         assert!(bass.measures[1].time_sig.is_some());
-        assert!(confidences.iter().any(|c| c.note.part == 2 && c.note.measure == 1));
+        assert!(
+            confidences
+                .iter()
+                .any(|c| c.note.part == 2 && c.note.measure == 1)
+        );
         assert!(draft.doubts.iter().all(|d| d.reason != DoubtReason::Long));
     }
 
@@ -414,8 +418,17 @@ fn drawn_pages_are_read_into_a_draft_with_one_bar_per_measure() {
     let (draft, confidences) = read_pages_with_confidence(&[&png, &png]).expect("read");
     let measures = draft.score.parts[0].staves[0].measures.len();
     assert_eq!(measures, 10);
-    assert!(confidences.iter().all(|c| (0.0..=1.0).contains(&c.confidence)));
-    assert_eq!(read_pages(&[&png]).expect("read").score.parts[0].staves[0].measures.len(), 5);
+    assert!(
+        confidences
+            .iter()
+            .all(|c| (0.0..=1.0).contains(&c.confidence))
+    );
+    assert_eq!(
+        read_pages(&[&png]).expect("read").score.parts[0].staves[0]
+            .measures
+            .len(),
+        5
+    );
 }
 
 #[test]
@@ -423,7 +436,10 @@ fn blank_and_unreadable_pages_are_refused() {
     let blank = png_of(&Canvas::new().0);
     assert!(matches!(read_pages(&[&blank]), Err(Error::NoStaff)));
     assert!(matches!(analyze_page(&[]), Err(Error::Empty)));
-    assert!(matches!(analyze_page(&[0xFF, 0xD8, 0, 0]), Err(Error::Jpeg(_))));
+    assert!(matches!(
+        analyze_page(&[0xFF, 0xD8, 0, 0]),
+        Err(Error::Jpeg(_))
+    ));
 }
 
 #[test]

@@ -8,6 +8,8 @@
     feature = "midi",
     feature = "unstable-arrangement"
 ))]
+// The older entry points stay callable until they are removed.
+#![allow(deprecated)]
 
 use acorde_wasm as wasm;
 use serde_json::{Value, json};
@@ -29,15 +31,31 @@ fn abc_and_midi_bindings_round_trip() {
     assert!(abc.contains("K:C"), "{abc}");
     assert!(value(&wasm::serialize_abc_report(&score).unwrap()).is_object());
     assert!(value(&wasm::parse_abc_report(TUNE).unwrap()).is_object());
-    assert!(wasm::parse_abc_render_svg(TUNE, "{}").unwrap().contains("<svg"));
+    assert!(
+        wasm::parse_abc_render_svg(TUNE, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
     let midi = wasm::serialize_midi(&score).unwrap();
     assert!(midi.starts_with(b"MThd"));
     assert!(value(&wasm::parse_midi(&midi).unwrap())["parts"].is_array());
     assert!(value(&wasm::parse_midi_report(&midi).unwrap()).is_object());
-    assert!(wasm::parse_midi_render_svg(&midi, "{}").unwrap().contains("<svg"));
+    assert!(
+        wasm::parse_midi_render_svg(&midi, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
     assert!(value(&wasm::serialize_midi_report(&score).unwrap()).is_object());
-    assert!(wasm::serialize_midi_region(&score, 1, 2).unwrap().starts_with(b"MThd"));
-    assert!(wasm::serialize_performance_midi(&score, "{}").unwrap().starts_with(b"MThd"));
+    assert!(
+        wasm::serialize_midi_region(&score, 1, 2)
+            .unwrap()
+            .starts_with(b"MThd")
+    );
+    assert!(
+        wasm::serialize_performance_midi(&score, "{}")
+            .unwrap()
+            .starts_with(b"MThd")
+    );
 }
 
 #[test]
@@ -46,8 +64,16 @@ fn compressed_and_export_only_formats_round_trip() {
     let mxl = wasm::serialize_mxl(&score).unwrap();
     assert!(value(&wasm::parse_mxl(&mxl).unwrap())["parts"].is_array());
     assert!(value(&wasm::parse_mxl_report(&mxl).unwrap()).is_object());
-    assert!(wasm::parse_mxl_render_svg(&mxl, "{}").unwrap().contains("<svg"));
-    assert!(wasm::parse_mxl_preview_svg(&mxl, "{}").unwrap().contains("<svg"));
+    assert!(
+        wasm::parse_mxl_render_svg(&mxl, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
+    assert!(
+        wasm::parse_mxl_preview_svg(&mxl, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
     assert!(value(&wasm::serialize_lilypond_report(&score).unwrap()).is_object());
     assert!(value(&wasm::serialize_kern_report(&score).unwrap()).is_object());
     let mnx = value(&wasm::serialize_mnx_report(&score).unwrap());
@@ -55,7 +81,11 @@ fn compressed_and_export_only_formats_round_trip() {
     assert!(value(&wasm::parse_mnx(text).unwrap())["parts"].is_array());
     let mscz = wasm::serialize_mscz(&score).unwrap();
     assert!(value(&wasm::parse_mscz_report(&mscz).unwrap()).is_object());
-    assert!(wasm::parse_mscz_preview_svg(&mscz, "{}").unwrap().contains("<svg"));
+    assert!(
+        wasm::parse_mscz_preview_svg(&mscz, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
     let mscx = wasm::serialize_mscx(&score).unwrap();
     assert!(value(&wasm::parse_mscx_report(&mscx).unwrap()).is_object());
     assert!(value(&wasm::serialize_mscx_report(&score).unwrap()).is_object());
@@ -69,7 +99,11 @@ fn playback_bindings_schedule_the_score() {
     assert!(!value(&events).as_array().unwrap().is_empty());
     assert!(value(&wasm::to_playback_events_ex(&score, "{}").unwrap()).is_array());
     assert!(!wasm::to_tone_midi_json(&score, "{}").unwrap().is_empty());
-    assert!(!wasm::to_playback_events_shared_unisons(&score, "{}").unwrap().is_empty());
+    assert!(
+        !wasm::to_playback_events_shared_unisons(&score, "{}")
+            .unwrap()
+            .is_empty()
+    );
     let request = serde_json::to_string(&acorde_core::OfflineRenderRequest::default()).unwrap();
     let manifest = wasm::build_offline_render_manifest(&score, "{}", &request).unwrap();
     wasm::validate_offline_render_manifest(&manifest).unwrap();
@@ -84,8 +118,16 @@ fn playback_bindings_schedule_the_score() {
     assert!(value(&report).is_object());
     assert!(!wasm::score_uses_free_reeds(&score).unwrap());
     assert!(value(&wasm::tablature_round_trip_report(&score).unwrap()).is_object());
-    assert!(!wasm::project_tablature_performance(&score, "{}").unwrap().is_empty());
-    assert!(!wasm::compute_playback_position(&score, "{}", 0.5).unwrap().is_empty());
+    assert!(
+        !wasm::project_tablature_performance(&score, "{}")
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        !wasm::compute_playback_position(&score, "{}", 0.5)
+            .unwrap()
+            .is_empty()
+    );
 }
 
 #[test]
@@ -127,7 +169,11 @@ fn score_operation_bindings_edit_and_compare() {
     assert!(merged.is_object());
     assert!(!wasm::diff_scores(&score, &up).unwrap().is_empty());
     assert!(!wasm::compatibility_report(&score, &up).unwrap().is_empty());
-    assert!(!wasm::compare_musical_positions(&score, &up, "{}").unwrap().is_empty());
+    assert!(
+        !wasm::compare_musical_positions(&score, &up, "{}")
+            .unwrap()
+            .is_empty()
+    );
     let patches = wasm::score_patch(&score, &up).unwrap();
     assert!(value(&wasm::apply_score_patch(&score, &patches).unwrap()).is_object());
     let command = json!({"type": "set_tempo", "bpm": 90}).to_string();
@@ -139,22 +185,60 @@ fn score_operation_bindings_edit_and_compare() {
 fn analysis_bindings_describe_the_harmony() {
     let score = score();
     let analysis = wasm::analyze_score(&score).unwrap();
-    assert!(value(&wasm::analyze_voice_leading_quartets(&score).unwrap()).is_object()
-        || value(&wasm::analyze_voice_leading_quartets(&score).unwrap()).is_array());
-    assert!(!wasm::analyze_roman_numerals(&score, "C major", -1, false).unwrap().is_empty());
-    assert!(!wasm::analyze_roman_numerals(&score, "", 2, true).unwrap().is_empty());
-    assert!(!wasm::realize_roman_numeral("V7", "C major").unwrap().is_empty());
-    assert!(!wasm::scale_pitches("major", "C4", "", "", "").unwrap().is_empty());
+    assert!(
+        value(&wasm::analyze_voice_leading_quartets(&score).unwrap()).is_object()
+            || value(&wasm::analyze_voice_leading_quartets(&score).unwrap()).is_array()
+    );
+    assert!(
+        !wasm::analyze_roman_numerals(&score, "C major", -1, false)
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        !wasm::analyze_roman_numerals(&score, "", 2, true)
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        !wasm::realize_roman_numeral("V7", "C major")
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        !wasm::scale_pitches("major", "C4", "", "", "")
+            .unwrap()
+            .is_empty()
+    );
     assert!(!wasm::analyze_melody(&score).unwrap().is_empty());
     assert!(value(&wasm::chordify_score(&score).unwrap())["parts"].is_array());
-    assert!(!wasm::estimate_keys_with_aarden_essen_profile(&score).unwrap().is_empty());
+    assert!(
+        !wasm::estimate_keys_with_aarden_essen_profile(&score)
+            .unwrap()
+            .is_empty()
+    );
     assert!(!wasm::analysis_cache_key(&score).unwrap().is_empty());
-    assert!(!wasm::diff_analysis(&analysis, &analysis).unwrap().is_empty());
+    assert!(
+        !wasm::diff_analysis(&analysis, &analysis)
+            .unwrap()
+            .is_empty()
+    );
     let address = json!({"part": 0, "staff": 0, "measure": 0, "voice": 0, "note": 0}).to_string();
-    assert!(!wasm::analysis_provenance(&analysis, &address).unwrap().is_empty());
-    assert!(!wasm::explain_analysis_change(&analysis, &analysis, &address).unwrap().is_empty());
+    assert!(
+        !wasm::analysis_provenance(&analysis, &address)
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        !wasm::explain_analysis_change(&analysis, &analysis, &address)
+            .unwrap()
+            .is_empty()
+    );
     let hint = json!({"scope": "Global", "layout_dirty": true, "playback_dirty": true}).to_string();
-    assert!(!wasm::affected_analysis_categories(&hint).unwrap().is_empty());
+    assert!(
+        !wasm::affected_analysis_categories(&hint)
+            .unwrap()
+            .is_empty()
+    );
     assert!(!wasm::analysis_refresh_plan(&hint).unwrap().is_empty());
 }
 
@@ -162,23 +246,64 @@ fn analysis_bindings_describe_the_harmony() {
 fn layout_and_render_bindings_draw_the_score() {
     let score = score();
     let layout = wasm::compute_layout(&score, 4, false).unwrap();
-    assert!(!wasm::compute_layout_ex(&score, &serde_json::to_string(&acorde_layout::LayoutConfig::default()).unwrap()).unwrap().is_empty());
-    assert!(wasm::render_score_svg_with_layout(&score, &layout, "{}").unwrap().contains("<svg"));
-    assert!(wasm::render_score_svg_row(&score, &layout, 0, "{}").unwrap().contains("<svg"));
-    assert!(!wasm::render_score_metadata(&score, &layout, "{}").unwrap().is_empty());
+    assert!(
+        !wasm::compute_layout_ex(
+            &score,
+            &serde_json::to_string(&acorde_layout::LayoutConfig::default()).unwrap()
+        )
+        .unwrap()
+        .is_empty()
+    );
+    assert!(
+        wasm::render_score_svg_with_layout(&score, &layout, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
+    assert!(
+        wasm::render_score_svg_row(&score, &layout, 0, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
+    assert!(
+        !wasm::render_score_metadata(&score, &layout, "{}")
+            .unwrap()
+            .is_empty()
+    );
     let print = serde_json::to_string(&acorde_layout::PrintConfig::default()).unwrap();
     let pages = wasm::compute_print_layout(&score, &print).unwrap();
-    assert!(!wasm::render_print_page_svgs(&score, &pages).unwrap().is_empty());
+    assert!(
+        !wasm::render_print_page_svgs(&score, &pages)
+            .unwrap()
+            .is_empty()
+    );
     let trees = wasm::export_page_render_trees(&score, &print).unwrap();
     wasm::validate_page_render_trees(&score, &trees).unwrap();
     assert!(value(&wasm::render_preflight(&score).unwrap()).is_array());
-    assert!(wasm::render_score_svg(&score, r#"{"staff_gap":40.0,"auto_beam_unmarked":true}"#)
-        .unwrap()
-        .contains("<svg"));
-    assert!(wasm::render_score_preview_svg(&score, "{}").unwrap().contains("<svg"));
-    assert!(wasm::parse_abc_preview_svg(TUNE, "{}").unwrap().contains("<svg"));
+    assert!(
+        wasm::render_score_svg(&score, r#"{"staff_gap":40.0,"auto_beam_unmarked":true}"#)
+            .unwrap()
+            .contains("<svg")
+    );
+    assert!(
+        wasm::render_score_preview_svg(&score, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
+    assert!(
+        wasm::parse_abc_preview_svg(TUNE, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
     let xml = wasm::serialize_musicxml(&score).unwrap();
-    assert!(wasm::parse_musicxml_preview_svg(&xml, "{}").unwrap().contains("<svg"));
+    assert!(
+        wasm::parse_musicxml_preview_svg(&xml, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
     let midi = wasm::serialize_midi(&score).unwrap();
-    assert!(wasm::parse_midi_preview_svg(&midi, "{}").unwrap().contains("<svg"));
+    assert!(
+        wasm::parse_midi_preview_svg(&midi, "{}")
+            .unwrap()
+            .contains("<svg")
+    );
 }

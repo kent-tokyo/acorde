@@ -1,8 +1,6 @@
 //! One score carrying many kinds of marks, sent through every writer, renderer and player.
 
-use acorde_core::{
-    Articulation, Barline, Clef, Duration, NoteHead, PlaybackOptions, Score,
-};
+use acorde_core::{Articulation, Barline, Clef, Duration, NoteHead, PlaybackOptions, Score};
 use serde_json::json;
 
 const TUNE: &str = "X:1\nT:Dense\nC:Anon\nM:4/4\nL:1/8\nK:D\n\
@@ -12,10 +10,34 @@ DEFG ABcd | [DFA]2 [EG]2 z2 d2 | (3ABc (3def g2 a2 | d8 |]\n";
 fn dense(variant: usize) -> Score {
     let mut score = acorde_io::parse_abc(TUNE).expect("abc");
     let articulations: Vec<Articulation> = [
-        "Staccato", "Staccatissimo", "Accent", "Tenuto", "Marcato", "Fermata", "Trill", "Mordent",
-        "InvertedMordent", "Turn", "InvertedTurn", "Shake", "Tremolo", "BreathMark", "Caesura",
-        "UpBow", "DownBow", "Harmonic", "OpenString", "Stopped", "SnapPizzicato", "Tap",
-        "LeftHandTap", "Vibrato", "Scoop", "Plop", "Doit", "Falloff",
+        "Staccato",
+        "Staccatissimo",
+        "Accent",
+        "Tenuto",
+        "Marcato",
+        "Fermata",
+        "Trill",
+        "Mordent",
+        "InvertedMordent",
+        "Turn",
+        "InvertedTurn",
+        "Shake",
+        "Tremolo",
+        "BreathMark",
+        "Caesura",
+        "UpBow",
+        "DownBow",
+        "Harmonic",
+        "OpenString",
+        "Stopped",
+        "SnapPizzicato",
+        "Tap",
+        "LeftHandTap",
+        "Vibrato",
+        "Scoop",
+        "Plop",
+        "Doit",
+        "Falloff",
     ]
     .iter()
     .filter_map(|name| serde_json::from_value(json!(name)).ok())
@@ -63,20 +85,20 @@ fn dense(variant: usize) -> Score {
         for note in measure.voices.iter_mut().flatten() {
             index += 1;
             note.articulations = vec![articulations[index % articulations.len()].clone()];
-            if index % 3 == 0 {
+            if index.is_multiple_of(3) {
                 note.articulations
                     .push(articulations[(index * 5) % articulations.len()].clone());
             }
-            note.fermata_inverted = index % 4 == 0;
-            note.tie_start = index % 9 == 0 && !note.is_rest;
+            note.fermata_inverted = index.is_multiple_of(4);
+            note.tie_start = index.is_multiple_of(9) && !note.is_rest;
             note.tie_end = index % 9 == 1 && !note.is_rest;
-            if index % 5 == 0 && !note.is_rest {
+            if index.is_multiple_of(5) && !note.is_rest {
                 note.note_head = heads[index % heads.len()].clone();
             }
-            if index % 6 == 0 {
+            if index.is_multiple_of(6) {
                 note.dot_count = 1 + (index % 2) as u8;
             }
-            if index % 11 == 0 {
+            if index.is_multiple_of(11) {
                 note.duration = [
                     Duration::Breve,
                     Duration::Longa,
@@ -120,7 +142,7 @@ fn dense(variant: usize) -> Score {
                     4 => ("expression_text", json!("dolce")),
                     5 => ("guitar_technique", json!(kinds[seen % kinds.len()])),
                     6 => ("chord_symbol", json!("F#m7b5/C")),
-                    7 => ("stem_up", json!(seen % 2 == 0)),
+                    7 => ("stem_up", json!(seen.is_multiple_of(2))),
                     _ => ("cue", json!(true)),
                 };
                 let mut changed = note.clone();
@@ -137,7 +159,11 @@ fn dense(variant: usize) -> Score {
 }
 
 /// Sets one field of a note or measure, keeping it only when the model accepts it.
-fn set<T: serde::de::DeserializeOwned>(target: &mut serde_json::Value, key: &str, value: serde_json::Value) {
+fn set<T: serde::de::DeserializeOwned>(
+    target: &mut serde_json::Value,
+    key: &str,
+    value: serde_json::Value,
+) {
     let mut changed = target.clone();
     changed[key] = value;
     if serde_json::from_value::<T>(changed.clone()).is_ok() {
@@ -154,8 +180,16 @@ fn spanning_marks(value: &mut serde_json::Value, variant: usize) {
     let mut seen = variant * 5;
     for (number, measure) in measures.iter_mut().enumerate() {
         match (number + variant) % 6 {
-            0 => set::<Measure>(measure, "volta", json!({"number": 1, "kind": "start", "numbers": [1, 2]})),
-            1 => set::<Measure>(measure, "figured_bass", json!([{"number": 6}, {"number": 4, "prefix": "#"}])),
+            0 => set::<Measure>(
+                measure,
+                "volta",
+                json!({"number": 1, "kind": "start", "numbers": [1, 2]}),
+            ),
+            1 => set::<Measure>(
+                measure,
+                "figured_bass",
+                json!([{"number": 6}, {"number": 4, "prefix": "#"}]),
+            ),
             2 => set::<Measure>(measure, "multi_rest_count", json!(4)),
             3 => set::<Measure>(measure, "system_break", json!(true)),
             4 => set::<Measure>(measure, "page_break", json!(true)),
@@ -167,24 +201,43 @@ fn spanning_marks(value: &mut serde_json::Value, variant: usize) {
             for note in voice.as_array_mut().expect("voice") {
                 seen += 1;
                 let marks: &[(&str, serde_json::Value)] = &match seen % 8 {
-                    0 => [("hairpin_start", json!("Crescendo")), ("slur_start", json!(true))],
+                    0 => [
+                        ("hairpin_start", json!("Crescendo")),
+                        ("slur_start", json!(true)),
+                    ],
                     1 => [("ottava_start", json!("Va8")), ("pedal_start", json!(true))],
-                    2 => [("glissando_start", json!(true)), ("trill_line_start", json!(true))],
-                    3 => [("lyric", json!({"text": "la", "syllabic": "begin", "extend": true})), ("arpeggiate", json!(true))],
+                    2 => [
+                        ("glissando_start", json!(true)),
+                        ("trill_line_start", json!(true)),
+                    ],
+                    3 => [
+                        (
+                            "lyric",
+                            json!({"text": "la", "syllabic": "begin", "extend": true}),
+                        ),
+                        ("arpeggiate", json!(true)),
+                    ],
                     4 => [("hairpin_end", json!(true)), ("slur_end", json!(true))],
                     5 => [("ottava_end", json!(true)), ("pedal_end", json!(true))],
-                    6 => [("glissando_end", json!(true)), ("trill_line_end", json!(true))],
+                    6 => [
+                        ("glissando_end", json!(true)),
+                        ("trill_line_end", json!(true)),
+                    ],
                     _ => [("is_grace", json!(true)), ("grace_slash", json!(true))],
                 };
                 for (key, mark) in marks {
                     set::<Note>(note, key, mark.clone());
                 }
-                if seen % 7 == 0 {
-                    set::<Note>(note, "additional_lyrics", json!([{"verse": 2, "lyric": {"text": "lo", "syllabic": "end", "extend": false}}]));
+                if seen.is_multiple_of(7) {
+                    set::<Note>(
+                        note,
+                        "additional_lyrics",
+                        json!([{"verse": 2, "lyric": {"text": "lo", "syllabic": "end", "extend": false}}]),
+                    );
                     set::<Note>(note, "detached_legato", json!(true));
                     set::<Note>(note, "non_arpeggiate", json!("top"));
                 }
-                if seen % 10 == 0 {
+                if seen.is_multiple_of(10) {
                     set::<Note>(note, "guitar_bend_alter_cents", json!(200));
                     set::<Note>(note, "trill_interval_semitones", json!(2));
                 }
@@ -215,12 +268,18 @@ fn every_writer_and_renderer_accepts_a_densely_marked_score() {
         acorde_io::parse_mei(&mei.output).expect("mei reads back");
         let mscz = acorde_io::serialize_mscz_with_report(&score).expect("mscz");
         acorde_io::parse_mscz(&mscz.output).expect("mscz reads back");
-        assert!(acorde_io::serialize_midi(&score).expect("midi").starts_with(b"MThd"));
+        assert!(
+            acorde_io::serialize_midi(&score)
+                .expect("midi")
+                .starts_with(b"MThd")
+        );
         acorde_io::serialize_performance_midi_with_options(&score, &Default::default())
             .expect("performance");
-        let mut options = acorde_render_svg::SvgRenderOptions::default();
-        options.width = 2000.0;
-        options.measures_per_system = 2 + variant % 3;
+        let options = acorde_render_svg::SvgRenderOptions {
+            width: 2000.0,
+            measures_per_system: 2 + variant % 3,
+            ..Default::default()
+        };
         assert!(
             acorde_render_svg::render_svg(&score, &options)
                 .expect("svg")

@@ -768,8 +768,15 @@ fn every_analysis_kind_edit_and_refusal_answers() {
     let (scratch, root) = scratch_root("surface");
     let mut client = Client::start_with(&root, &["--allow-write"]);
     for kind in [
-        "summary", "roman_numerals", "cadences", "local_keys", "set_classes", "melody",
-        "voice_leading", "harmony", "learned_cadences",
+        "summary",
+        "roman_numerals",
+        "cadences",
+        "local_keys",
+        "set_classes",
+        "melody",
+        "voice_leading",
+        "harmony",
+        "learned_cadences",
     ] {
         let result = client.call(
             "analyze_score",
@@ -802,14 +809,26 @@ fn every_analysis_kind_edit_and_refusal_answers() {
         json!({"type": "add_note", "part_index": 0, "staff_index": 0, "measure_index": 0, "voice": 0, "pitch": "D5", "duration": "w"}),
     ];
     for command in edits {
-        let preview = client.call("preview_edit", json!({ "session_id": id, "command": command }));
+        let preview = client.call(
+            "preview_edit",
+            json!({ "session_id": id, "command": command }),
+        );
         if preview["isError"] == json!(true) {
             continue;
         }
-        let proposal = ok(&preview)["proposal_id"].as_str().unwrap_or_default().to_string();
-        client.call("apply_edit", json!({ "session_id": id, "proposal_id": proposal }));
+        let proposal = ok(&preview)["proposal_id"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
+        client.call(
+            "apply_edit",
+            json!({ "session_id": id, "proposal_id": proposal }),
+        );
     }
-    let measures = client.call("read_measures", json!({ "session_id": id, "start_measure": 0, "end_measure": 4, "part_index": 0 }));
+    let measures = client.call(
+        "read_measures",
+        json!({ "session_id": id, "start_measure": 0, "end_measure": 4, "part_index": 0 }),
+    );
     ok(&measures);
     for command in [
         json!({"type": "delete_part", "part_index": 0}),
@@ -825,17 +844,35 @@ fn every_analysis_kind_edit_and_refusal_answers() {
         json!({"type": "set_voice_notes", "part_index": 0, "staff_index": 0, "measure_index": 0, "voice": 0, "notes": ["C99/4"]}),
         json!({"type": "set_voice_notes", "part_index": 0, "staff_index": 0, "measure_index": 0, "voice": 0, "notes": ["C4/5"]}),
     ] {
-        error_text(&client.call("preview_edit", json!({ "session_id": id, "command": command })));
+        error_text(&client.call(
+            "preview_edit",
+            json!({ "session_id": id, "command": command }),
+        ));
     }
-    error_text(&client.call("apply_edit", json!({ "session_id": id, "proposal_id": "none" })));
-    error_text(&client.call("read_measures", json!({ "session_id": id, "start_measure": 9000 })));
-    error_text(&client.call("read_measures", json!({ "session_id": id, "start_measure": 0, "end_measure": 500 })));
-    error_text(&client.call("read_measures", json!({ "session_id": id, "part_index": 40 })));
+    error_text(&client.call(
+        "apply_edit",
+        json!({ "session_id": id, "proposal_id": "none" }),
+    ));
+    error_text(&client.call(
+        "read_measures",
+        json!({ "session_id": id, "start_measure": 9000 }),
+    ));
+    error_text(&client.call(
+        "read_measures",
+        json!({ "session_id": id, "start_measure": 0, "end_measure": 500 }),
+    ));
+    error_text(&client.call(
+        "read_measures",
+        json!({ "session_id": id, "part_index": 40 }),
+    ));
     error_text(&client.call("redo_edit", json!({ "session_id": id })));
     client.call("undo_edit", json!({ "session_id": id }));
     client.call("redo_edit", json!({ "session_id": id }));
     ok(&client.call("session_diff", json!({ "session_id": id })));
-    client.call("render_svg_preview", json!({ "session_id": id, "width": 500.0 }));
+    client.call(
+        "render_svg_preview",
+        json!({ "session_id": id, "width": 500.0 }),
+    );
     for bad in [
         json!({ "session_id": id, "output": "nowhere/x.musicxml" }),
         json!({ "session_id": id, "output": "../x.musicxml" }),
@@ -845,8 +882,14 @@ fn every_analysis_kind_edit_and_refusal_answers() {
     ] {
         error_text(&client.call("write_score", bad));
     }
-    ok(&client.call("write_score", json!({ "session_id": id, "output": "edited.musicxml" })));
-    ok(&client.call("write_score", json!({ "session_id": id, "output": "edited.musicxml", "overwrite": true })));
+    ok(&client.call(
+        "write_score",
+        json!({ "session_id": id, "output": "edited.musicxml" }),
+    ));
+    ok(&client.call(
+        "write_score",
+        json!({ "session_id": id, "output": "edited.musicxml", "overwrite": true }),
+    ));
     ok(&client.call("close_session", json!({ "session_id": id })));
     error_text(&client.call("session_diff", json!({ "session_id": id })));
     drop(client);

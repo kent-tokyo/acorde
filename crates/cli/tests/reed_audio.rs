@@ -23,8 +23,8 @@ fn render(score: &Score, sound: &SynthOptions, font: &[u8]) -> Vec<u8> {
     let mut sound = sound.clone();
     sound.swells = acorde_core::note_swells(score, &manifest.events);
     sound.free_reeds = acorde_core::free_reed_voices(score, &manifest.events);
-    let (wav, _) = acorde_soundfont::render_offline_wav_with_options(&manifest, font, &sound)
-        .expect("wav");
+    let (wav, _) =
+        acorde_soundfont::render_offline_wav_with_options(&manifest, font, &sound).expect("wav");
     wav
 }
 
@@ -51,8 +51,8 @@ fn many_parts_in_unison_take_spare_channels() {
     let voices: String = (1..=10)
         .map(|voice| format!("V:{voice}\nC2 C2 |\n"))
         .collect();
-    let score = acorde_io::parse_abc(&format!("X:1\nM:4/4\nL:1/4\nQ:1/4=240\nK:C\n{voices}"))
-        .expect("abc");
+    let score =
+        acorde_io::parse_abc(&format!("X:1\nM:4/4\nL:1/4\nQ:1/4=240\nK:C\n{voices}")).expect("abc");
     assert!(render(&score, &SynthOptions::default(), &font).starts_with(b"RIFF"));
     assert!(render(&score, &SynthOptions::dry(), &font).starts_with(b"RIFF"));
 }

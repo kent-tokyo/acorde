@@ -19,13 +19,25 @@ fn oversized_and_unusable_pages_are_refused() {
     assert!(width < height);
     let huge = " ".repeat(MAX_SVG_BYTES + 1);
     let options = PdfRenderOptions::new(FONT);
-    assert!(matches!(export_svg_pdf(&huge, &options), Err(PdfError::SvgTooLarge { .. })));
-    assert!(matches!(normalize_svg_for_harumi(&huge), Err(PdfError::SvgTooLarge { .. })));
+    assert!(matches!(
+        export_svg_pdf(&huge, &options),
+        Err(PdfError::SvgTooLarge { .. })
+    ));
+    assert!(matches!(
+        normalize_svg_for_harumi(&huge),
+        Err(PdfError::SvgTooLarge { .. })
+    ));
     let mut bad_size = PdfRenderOptions::new(FONT);
     bad_size.page_size_pt = Some([0.0, f32::NAN]);
-    assert!(matches!(export_svg_pdf(&svg(""), &bad_size), Err(PdfError::InvalidPageSize)));
+    assert!(matches!(
+        export_svg_pdf(&svg(""), &bad_size),
+        Err(PdfError::InvalidPageSize)
+    ));
     assert!(export_svg_pages_pdf(&[], FONT).is_err());
-    let page = |svg| SvgPdfPage { svg, page_size_pt: [100.0, 100.0] };
+    let page = |svg| SvgPdfPage {
+        svg,
+        page_size_pt: [100.0, 100.0],
+    };
     let small = svg("");
     let many = vec![page(small.as_str()); 257];
     assert!(export_svg_pages_pdf(&many, FONT).is_err());
@@ -49,17 +61,35 @@ fn every_path_command_is_flattened_or_refused() {
     let flat = normalize_svg_for_harumi(&drawn).expect("normalized");
     assert!(!flat.contains("acorde-hidden"));
     for data in [
-        "", "L1 1", "M1", "M1 1 L2", "M a b", "M1 1 X2 2", "M1 1 L1e999 0", "M1 1 A1 1 0 2 0 3 3",
-        "M1 1 L1.2.3.4 - 1", "M1 1 Z 5",
+        "",
+        "L1 1",
+        "M1",
+        "M1 1 L2",
+        "M a b",
+        "M1 1 X2 2",
+        "M1 1 L1e999 0",
+        "M1 1 A1 1 0 2 0 3 3",
+        "M1 1 L1.2.3.4 - 1",
+        "M1 1 Z 5",
     ] {
         let _ = normalize_svg_for_harumi(&svg(&format!(r#"<path d="{data}"/>"#)));
     }
-    for transform in ["rotate(a)", "rotate(1 2)", "scale(2)", "rotate(1e999)", "rotate(1"] {
+    for transform in [
+        "rotate(a)",
+        "rotate(1 2)",
+        "scale(2)",
+        "rotate(1e999)",
+        "rotate(1",
+    ] {
         let _ = normalize_svg_for_harumi(&svg(&format!(
             r#"<ellipse cx="1" cy="1" rx="1" ry="1" transform="{transform}"/>"#
         )));
     }
-    for ellipse in ["<ellipse rx='x'/>", "<ellipse rx='1e999' ry='1'/>", "<ellipse/>"] {
+    for ellipse in [
+        "<ellipse rx='x'/>",
+        "<ellipse rx='1e999' ry='1'/>",
+        "<ellipse/>",
+    ] {
         let _ = normalize_svg_for_harumi(&svg(ellipse));
     }
     let many = "L1 1 ".repeat(100_001);

@@ -1,6 +1,8 @@
 //! Sends every score fixture through each writer, reads the result back, and runs the layout,
 //! SVG, playback and analysis passes on it.
 
+#![allow(clippy::field_reassign_with_default)]
+
 use acorde_core::{PlaybackOptions, Score};
 use std::path::Path;
 
