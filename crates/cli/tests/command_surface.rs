@@ -283,3 +283,106 @@ fn omr_commands_refuse_input_they_cannot_read() {
     }
     assert!(!dir.0.join("out.mscz").exists());
 }
+
+/// Two measures with one whole note each, which the recognizer reads without doubts.
+fn whole_note_png() -> Vec<u8> {
+    let (width, height) = (240usize, 100usize);
+    let mut pixels = vec![255u8; width * height];
+    for y in [30, 40, 50, 60, 70] {
+        pixels[y * width + 10..=y * width + 230].fill(0);
+    }
+    for x in [10, 120, 230] {
+        for y in 30..=70 {
+            pixels[y * width + x] = 0;
+        }
+    }
+    for center in [65usize, 175] {
+        for y in 52..=58usize {
+            for x in center - 5..=center + 5 {
+                let (dx, dy) = (x as i32 - center as i32, y as i32 - 55);
+                if dx * dx * 2 + dy * dy * 5 <= 45 {
+                    pixels[y * width + x] = 0;
+                }
+            }
+        }
+    }
+    let mut bytes = Vec::new();
+    let mut encoder = png::Encoder::new(&mut bytes, width as u32, height as u32);
+    encoder.set_color(png::ColorType::Grayscale);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder.write_header().expect("header");
+    writer.write_image_data(&pixels).expect("pixels");
+    drop(writer);
+    bytes
+}
+
+#[test]
+fn omr_commands_write_a_draft_for_a_clean_page() {
+    let dir = Dir::new("omr-ok");
+    dir.write("page.png", whole_note_png());
+    dir.ok(&["omr", "page.png", "out.mscz", "--report", "r.json"]);
+    assert!(dir.0.join("out.mscz").exists());
+    dir.ok(&["omr-evaluate", "page.png", "out.mscz", "--report", "e.json"]);
+    dir.fails(&["omr-evaluate", "page.png", "tune.abc"], "differs");
+    dir.run(&["omr", "page.png", "draft.mscz", "--draft", "--next-page", "page.png", "--report", "d.json"]);
+    let report = acorde_omr::recognize_png(&whole_note_png(), &Default::default()).expect("report");
+    dir.write("recognized.json", serde_json::to_string(&report).expect("json"));
+    dir.ok(&["omr-apply-report", "recognized.json", "applied.mscz", "--report", "a.json"]);
+    dir.fails(
+        &["omr-apply-report", "recognized.json", "strict.mscz", "--minimum-confidence", "1.0"],
+        "requires review",
+    );
+    dir.fails(&["omr", "page.png", "strict.mscz", "--minimum-confidence", "1.0"], "requires review");
+    dir.fails(
+        &["omr-evaluate", "page.png", "tune.abc", "--minimum-confidence", "1.0"],
+        "requires review",
+    );
+}
+
+#[test]
+fn figured_bass_scales_and_counts_read_their_options() {
+    let dir = Dir::new("music21-options");
+    let line = "C3 F3:6,4 G2:7 C3";
+    let mut args = vec!["realize-figured-bass", line, "--key", "C", "--limit", "2"];
+    for rule in [
+        "forbidIncompletePossibilities=true", "forbidVoiceCrossing=1", "forbidParallelFifths=false",
+        "forbidParallelOctaves=0", "forbidHiddenFifths=true", "forbidHiddenOctaves=true",
+        "forbidVoiceOverlap=true", "upperPartsRemainSame=false", "resolveDominantSeventhProperly=true",
+        "resolveDiminishedSeventhProperly=true", "resolveAugmentedSixthProperly=true",
+        "doubledRootInDim7=false", "applySinglePossibRulesToResolution=false",
+        "restrictDoublingsInItalianA6Resolution=true", "upperPartsMaxSemitoneSeparation=none",
+        "upperPartsMaxSemitoneSeparation=12", "partMovementLimits=1:4,2:5",
+    ] {
+        args.extend(["--rule", rule]);
+    }
+    dir.json(&args);
+    for (rule, message) in [
+        ("noEquals", "name=value"),
+        ("forbidVoiceCrossing=maybe", "true or false"),
+        ("upperPartsMaxSemitoneSeparation=wide", "number or none"),
+        ("partMovementLimits=1", "part:semitones"),
+        ("somethingElse=1", "unknown figured-bass rule"),
+    ] {
+        dir.fails(&["realize-figured-bass", line, "--rule", rule], message);
+    }
+    for attribute in ["name", "name-with-octave", "step", "octave", "pitch-class", "midi"] {
+        dir.json(&["count-pitches", "tune.abc", "--attribute", attribute]);
+    }
+    dir.fails(&["count-pitches", "tune.abc", "--attribute", "colour"], "unknown pitch attribute");
+    dir.json(&["count-lengths", "tune.abc"]);
+    dir.json(&["most-common-rhythms", "tune.abc"]);
+    dir.json(&["search-melody", "tune.abc", "--pattern", "C E", "--names", "--encodings"]);
+    for direction in ["asc", "desc", "bi"] {
+        dir.ok(&["scale", "major", "C4", "--min", "C3", "--max", "C6", "--direction", direction]);
+    }
+    dir.fails(&["scale", "nope", "C4"], "unknown scale kind");
+    dir.fails(&["scale", "major", "H"], "unrecognized pitch name");
+    dir.json(&["derive-scale", "major", "C4", "E4", "G4"]);
+    dir.json(&["realize-roman", "V65/V", "--key", "C major"]);
+    dir.fails(&["realize-roman", "V", "--key", "H"], "unrecognized key");
+    dir.json(&["realize-chord-symbol", "Cmaj7/E"]);
+    for method in ["notes", "no-rhythm", "only-rhythm", "weighted"] {
+        dir.json(&["similar-melodies", "tune.abc", "tune.abc", "--method", method]);
+    }
+    dir.json(&["segment-similarity", "tune.abc", "tune.abc", "--diatonic", "--minimum-length", "4", "--length", "8", "--overlap", "2"]);
+}
