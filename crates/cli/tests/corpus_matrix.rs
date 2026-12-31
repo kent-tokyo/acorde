@@ -209,3 +209,29 @@ fn every_fixture_can_be_drawn_in_print_variants() {
         let _ = acorde_core::transpose(score, -5);
     }
 }
+
+#[test]
+fn short_fixtures_engrave_with_measured_text() {
+    let font = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../render-svg/tests/fixtures/Tuffy.ttf"
+    ))
+    .expect("font");
+    let mut engraved = 0;
+    for (_, score) in &corpus() {
+        let bars = score.statistics().measure_count;
+        if bars == 0 || bars > 40 {
+            continue;
+        }
+        let config = acorde_layout::PrintConfig::default();
+        let full = acorde_render_svg::engrave_print_pages(score, &config, &font);
+        engraved += usize::from(full.is_ok());
+        let mut small = serde_json::to_value(&config).unwrap();
+        small["measures_per_system"] = 2.into();
+        small["content_scale"] = 0.8.into();
+        if let Ok(small) = serde_json::from_value(small) {
+            let _ = acorde_render_svg::engrave_print_preview_pages(score, &small, &font, &[]);
+        }
+    }
+    assert!(engraved > 0);
+}
