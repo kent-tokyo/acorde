@@ -38,6 +38,9 @@ use lyrics::*;
 const MAX_LINES: usize = 10_000;
 const MAX_NOTES: usize = 100_000;
 const MAX_DIAGNOSTICS: usize = 1_024;
+const MAX_TUNES: usize = 10_000;
+/// A longer tunebook default is ignored, since it is repeated for every tune.
+const MAX_DEFAULT_FIELD_BYTES: usize = 256;
 type AbcChord = Vec<AbcParsedPitch>;
 
 /// One pitch as it appears in ABC, before key and bar accidentals are applied.
@@ -85,11 +88,28 @@ impl AbcAccidentalScope {
 /// comments remain lossless by definition because they are not score semantics.
 pub fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
+    let mut tunes = 0usize;
     for (line_index, raw_line) in text.lines().enumerate() {
         let line_number = line_index + 1;
         let line = raw_line.split('%').next().unwrap_or_default();
-        if line.len() >= 2 && line.as_bytes().get(1) == Some(&b':') {
+        // `|:` opening a music line is a repeat, not a field.
+        if line.as_bytes().first().is_some_and(u8::is_ascii_alphabetic)
+            && line.as_bytes().get(1) == Some(&b':')
+        {
             let field = &line[0..1];
+            if field == "X" {
+                tunes += 1;
+                if tunes == 2 {
+                    let mut diagnostic = Diagnostic::warning(
+                        "abc.multiple-tunes",
+                        "ABC input holds several tunes and only the last one is read; \
+                         split it with split_abc_tunes first",
+                    );
+                    diagnostic.source_location = Some(format!("/line/{line_number}/header/X"));
+                    diagnostic.preserved_value = Some(line[2..].trim().to_string());
+                    diagnostics.push(diagnostic);
+                }
+            }
             if !matches!(field, "X" | "T" | "C" | "M" | "L" | "Q" | "K" | "V" | "w") {
                 let mut diagnostic = Diagnostic::warning(
                     "abc.unsupported-header",
@@ -182,6 +202,82 @@ pub fn loss_diagnostics(text: &str) -> Vec<Diagnostic> {
     diagnostics
 }
 
+/// Split an ABC tunebook into its tunes, each a text [`parse_abc`] can read by itself.
+///
+/// A tune starts at an `X:` line and ends at the first empty line after its `K:` field (ABC 2.1
+/// §2.2), so notes between tunes are left out. `C:`, `L:` and `M:` fields before the first tune
+/// are defaults for every tune and are repeated in front of each one. Text without an `X:` line
+/// gives an empty list.
+pub fn split_abc_tunes(text: &str) -> Result<Vec<String>, Error> {
+    if text.len() > MAX_INPUT_BYTES {
+        return Err(Error::TooLarge(text.len()));
+    }
+    let mut defaults: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut tunes: Vec<String> = Vec::new();
+    let mut in_body = false;
+    let mut ended = false;
+    for line in text.lines() {
+        if line.starts_with("X:") {
+            if tunes.len() >= MAX_TUNES {
+                return Err(Error::Abc(format!("input exceeds {MAX_TUNES} tunes")));
+            }
+            let mut tune = String::new();
+            for default in defaults.values() {
+                tune.push_str(default);
+                tune.push('\n');
+            }
+            tunes.push(tune);
+            in_body = false;
+            ended = false;
+        }
+        let Some(tune) = tunes.last_mut() else {
+            if let Some(field @ ("C:" | "L:" | "M:")) = line.get(..2)
+                && line.len() <= MAX_DEFAULT_FIELD_BYTES
+            {
+                defaults.insert(field, line);
+            }
+            continue;
+        };
+        ended |= in_body && line.trim().is_empty();
+        if ended {
+            continue;
+        }
+        in_body |= line.starts_with("K:");
+        tune.push_str(line);
+        tune.push('\n');
+    }
+    Ok(tunes)
+}
+
+/// Cut a music line at its inline `[V:id]` fields, giving each `V:id` field (`true`) and each
+/// stretch of music (`false`) in order. Quoted text is left alone.
+fn split_inline_voices(line: &str) -> Vec<(bool, &str)> {
+    let mut pieces = Vec::new();
+    let mut start = 0;
+    let mut quoted = false;
+    for (index, ch) in line.char_indices() {
+        if ch == '"' {
+            quoted = !quoted;
+        }
+        if index < start || quoted || !line[index..].starts_with("[V:") {
+            continue;
+        }
+        let Some(length) = line[index..].find(']') else {
+            break;
+        };
+        pieces.push((false, &line[start..index]));
+        pieces.push((true, &line[index + 1..index + length]));
+        start = index + length + 1;
+    }
+    pieces.push((false, &line[start..]));
+    pieces.retain(|(is_field, piece)| *is_field || !piece.trim().is_empty());
+    pieces
+}
+
+/// Read one ABC tune.
+///
+/// Given a tunebook, this keeps the music of the last tune only. Use [`split_abc_tunes`] to read
+/// all of them.
 pub fn parse_abc(text: &str) -> Result<Score, Error> {
     parse_abc_with_grouping_diagnostics(text).map(|(score, _)| score)
 }
@@ -301,80 +397,103 @@ pub(super) fn parse_abc_with_grouping_diagnostics(
             continue;
         }
 
-        let was_header = in_header;
-        let is_key_field = line.starts_with("K:");
-        if parse_abc_header_line(
-            line,
-            AbcHeaderContext {
-                score: &mut score,
-                unit_den: &mut unit_den,
-                time: &mut time,
-                current_measure_number: &mut current_measure_number,
-                current_part_index: &mut current_part_index,
-                in_header: &mut in_header,
-                lyric_lines: &mut lyric_lines,
-                pending_tie_end: &mut pending_tie_end,
-                pending_slur_start: &mut pending_slur_start,
-                grace_group_active: &mut grace_group_active,
-                voice_ids: &mut voice_ids,
-                voice_stems: &mut voice_stems,
-            },
-        )? {
-            while part_states.len() <= current_part_index {
-                part_states.push(AbcPartParseState::new(score.settings.key_signature.clone()));
+        // `[V:id]` inside a music line changes voice there; each piece is read as its own line.
+        let pieces = if !in_header && line.contains("[V:") {
+            split_inline_voices(line)
+        } else {
+            vec![(true, line)]
+        };
+        // Voices whose first note on this line is already known, for the `w:` lines below it.
+        let mut started: Vec<usize> = Vec::new();
+        for (is_field, line) in pieces {
+            let was_header = in_header;
+            let is_key_field = line.starts_with("K:");
+            let (previous_part, open_tie) = (current_part_index, pending_tie_end);
+            if is_field
+                && parse_abc_header_line(
+                    line,
+                    AbcHeaderContext {
+                        score: &mut score,
+                        unit_den: &mut unit_den,
+                        time: &mut time,
+                        current_measure_number: &mut current_measure_number,
+                        current_part_index: &mut current_part_index,
+                        in_header: &mut in_header,
+                        lyric_lines: &mut lyric_lines,
+                        pending_tie_end: &mut pending_tie_end,
+                        pending_slur_start: &mut pending_slur_start,
+                        grace_group_active: &mut grace_group_active,
+                        voice_ids: &mut voice_ids,
+                        voice_stems: &mut voice_stems,
+                    },
+                )?
+            {
+                while part_states.len() <= current_part_index {
+                    part_states.push(AbcPartParseState::new(score.settings.key_signature.clone()));
+                }
+                if line.starts_with("V:") {
+                    part_states[previous_part].open_tie = open_tie;
+                    pending_tie_end = std::mem::take(&mut part_states[current_part_index].open_tie);
+                } else if line.starts_with("X:") {
+                    for state in &mut part_states {
+                        state.open_tie = false;
+                    }
+                }
+                if is_key_field {
+                    let key = if was_header {
+                        score.settings.key_signature.clone()
+                    } else {
+                        score
+                            .parts
+                            .get(current_part_index)
+                            .and_then(|part| part.staves.first())
+                            .and_then(|staff| staff.measures.last())
+                            .and_then(|measure| measure.key_sig.clone())
+                            .unwrap_or_else(|| score.settings.key_signature.clone())
+                    };
+                    part_states[current_part_index].set_key(key);
+                }
+                continue;
             }
-            if is_key_field {
-                let key = if was_header {
-                    score.settings.key_signature.clone()
-                } else {
-                    score
-                        .parts
-                        .get(current_part_index)
-                        .and_then(|part| part.staves.first())
-                        .and_then(|staff| staff.measures.last())
-                        .and_then(|measure| measure.key_sig.clone())
-                        .unwrap_or_else(|| score.settings.key_signature.clone())
-                };
-                part_states[current_part_index].set_key(key);
-            }
-            continue;
-        }
 
-        if !in_header {
-            let part = current_part_index;
-            if line_starts.len() <= part {
-                line_starts.resize(part + 1, 0);
-                next_verse.resize(part + 1, 1);
+            if !in_header {
+                let part = current_part_index;
+                if line_starts.len() <= part {
+                    line_starts.resize(part + 1, 0);
+                    next_verse.resize(part + 1, 1);
+                }
+                if !started.contains(&part) {
+                    started.push(part);
+                    line_starts[part] = score
+                        .parts
+                        .get(part)
+                        .and_then(|p| p.staves.first())
+                        .map_or(0, |staff| {
+                            staff
+                                .measures
+                                .iter()
+                                .flat_map(|measure| measure.voices[0].iter())
+                                .filter(|note| !note.is_rest)
+                                .count()
+                        });
+                    next_verse[part] = 1;
+                }
+                parse_body_line(
+                    line,
+                    AbcBodyContext {
+                        score: &mut score,
+                        unit_den: &mut unit_den,
+                        time: &mut time,
+                        current_measure_number: &mut current_measure_number,
+                        note_count: &mut note_count,
+                        pending_tie_end: &mut pending_tie_end,
+                        pending_slur_start: &mut pending_slur_start,
+                        grace_group_active: &mut grace_group_active,
+                        part_index: current_part_index,
+                        key_state: &mut part_states[current_part_index],
+                    },
+                )?;
             }
-            line_starts[part] =
-                score
-                    .parts
-                    .get(part)
-                    .and_then(|p| p.staves.first())
-                    .map_or(0, |staff| {
-                        staff
-                            .measures
-                            .iter()
-                            .flat_map(|measure| measure.voices[0].iter())
-                            .filter(|note| !note.is_rest)
-                            .count()
-                    });
-            next_verse[part] = 1;
-            parse_body_line(
-                line,
-                AbcBodyContext {
-                    score: &mut score,
-                    unit_den: &mut unit_den,
-                    time: &mut time,
-                    current_measure_number: &mut current_measure_number,
-                    note_count: &mut note_count,
-                    pending_tie_end: &mut pending_tie_end,
-                    pending_slur_start: &mut pending_slur_start,
-                    grace_group_active: &mut grace_group_active,
-                    part_index: current_part_index,
-                    key_state: &mut part_states[current_part_index],
-                },
-            )?;
         }
     }
 

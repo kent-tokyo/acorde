@@ -35,9 +35,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-If you don't need the diagnostics, `acorde::io::parse_abc` returns the score directly. At the
-moment they include a false alarm: a line that starts with `|:` is reported as an unknown header,
-although the repeat is read correctly.
+If you don't need the diagnostics, `acorde::io::parse_abc` returns the score directly. acorde
+3.7.0 has a false alarm here: it reports a line that starts with `|:` as an unknown header,
+although it reads the repeat correctly.
 
 There are two MIDI writers, and for listening you want the first:
 
@@ -53,8 +53,8 @@ you the notes as a list of timed events.
 
 ### Files with several tunes
 
-`parse_abc` reads one tune at a time. Given a tunebook, it keeps only the last tune and does not
-warn you, so split the file at each `X:` line first:
+`parse_abc` reads one tune at a time. Given a tunebook, it keeps only the last tune, so split the
+file at each `X:` line first:
 
 ```rust
 fn split_tunes(book: &str) -> Vec<String> {
@@ -71,6 +71,11 @@ fn split_tunes(book: &str) -> Vec<String> {
     tunes
 }
 ```
+
+Releases after 3.7.0 have this built in as `acorde::io::split_abc_tunes`, which also skips text
+between tunes and applies `M:`, `L:` and `C:` lines from the top of the file to every tune. They
+also warn you in the diagnostics when a file holds more than one tune. In JavaScript,
+`book.split(/^(?=X:)/m)` is enough for most files.
 
 ## JavaScript
 
@@ -115,7 +120,7 @@ acorde audio-render tune.abc soundfont.sf2 tune.wav --realize-ornaments
 
 ## What gets played, and what doesn't
 
-We checked this list by converting small tunes with acorde 3.7.0 and reading the notes back.
+We checked these lists by converting small tunes with acorde 3.7.0 and reading the notes back.
 
 These come out as written: repeats, `[1` and `[2` endings, ties, tuplets, broken rhythm (`>` and
 `<`), chords, key signatures and modes, accidentals, pickup bars, multi-bar rests (`Z2`), `&`
@@ -123,14 +128,22 @@ overlays, tempo from `Q:` (including `3/8=80`), key, meter and tempo changes, dy
 `!f!`, crescendos, `!staccato!` and `!fermata!`. Voices written with `V:` on a line of its own each
 get a track.
 
+Endings played on several passes (`[1,3`) work too, as long as the last ending before the final
+pass closes with `:|`.
+
 These need a change to the ABC first:
 
 | In your file | What happens now | Write this instead |
 |---|---|---|
+| `.C`, `TC` | Played as plain notes | `!staccato!C`, `!trill!C` |
+
+In 3.7.0 and earlier, three more things go wrong. They are fixed for the next release:
+
+| In your file | What 3.7.0 does | Write this instead |
+|---|---|---|
 | `\|1 ... :\|2 ...` | The first ending is played on both passes, then the second | `\|[1 ... :\|[2 ...` |
 | `[V:1] C D E F` | Notes are lost or put in the wrong voice | `V:1` on its own line, then the music |
-| `[1,3 ...` | Read as ending 1 only | Write the repeats out |
-| `.C`, `TC` | Played as plain notes | `!staccato!C`, `!trill!C` |
+| A tie held over while another voice is written | The note is struck again | Write each voice through to the end before starting the next |
 
 And these are not played at all:
 
@@ -143,7 +156,7 @@ And these are not played at all:
 - `transpose=` and the octave in clefs like `treble-8`. Notes sound at the pitch written.
 - Quarter tones such as `^/C`.
 
-`D.C.`, `D.S.`, `!fine!`, `P:` and `[1,3` show up in the diagnostics. The others pass silently, so
+`D.C.`, `D.S.`, `!fine!` and `P:` show up in the diagnostics. The others pass silently, so
 listen to a few of your own tunes before you convert a large collection.
 
 If you only work with ABC in JavaScript, [abcjs](https://abcjs.net) covers more of the language

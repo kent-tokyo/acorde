@@ -19,6 +19,10 @@
   2/8, 4/8, 5/8, 7/8, 8/8 and the sixteenth meters. A bass starts each group: 5 is 3+2,
   7 is 2+2+3 and 8 is 3+3+2.
 
+- `acorde_io::split_abc_tunes` splits an ABC tunebook into tunes that `parse_abc` can read one by
+  one. `parse_abc` still returns the last tune of a tunebook, and `parse_abc_with_report` now
+  warns about it (`abc.multiple-tunes`).
+
 ### Changed
 
 - Several paths are faster with identical output. On 91 scores from the music21 corpus: reading
@@ -38,6 +42,10 @@
 
 ### Fixed
 
+- ABC import reads endings written without the bracket (`|1 ... :|2 ...`), which used to play the
+  first ending on every pass, and inline voice fields (`[V:1] C D E F`), whose notes were lost or
+  went to another voice. A tie held while another voice is written is kept, and a line opening
+  with `|:` is no longer reported as an unknown header.
 - `Pitch::respell` (and so MIDI-style respelling of a score) no longer moves a pitch with a
   microtone of 50 cents or more by a semitone.
 - Repeats with endings for many passes (such as `1-40`) are played to the end instead of being

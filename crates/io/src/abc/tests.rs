@@ -1288,3 +1288,125 @@ fn abc_voice_clefs_round_trip_in_a_multipart_score() {
         .collect();
     assert_eq!(read, clefs);
 }
+
+fn tune(body: &str) -> String {
+    format!("X:1\nT:Test\nM:4/4\nL:1/4\nK:C\n{body}\n")
+}
+
+/// Every sounding pitch of a part in playback order, repeats played out.
+fn played(score: &Score, part: usize) -> Vec<i16> {
+    acorde_core::measure_sequence(score)
+        .into_iter()
+        .filter_map(|index| score.parts[part].staves[0].measures.get(index))
+        .flat_map(|measure| &measure.voices[0])
+        .filter(|note| !note.is_rest)
+        .map(|note| note.pitches[0].to_midi())
+        .collect()
+}
+
+#[test]
+fn endings_next_to_a_barline_may_drop_the_bracket() {
+    let long = parse_abc(&tune("|: C4 |[1 D4 :|[2 E4 |]")).unwrap();
+    assert_eq!(played(&long, 0), [60, 62, 60, 64]);
+    for body in ["|: C4 |1 D4 :|2 E4 |]", "|: C4 |1 D4 :|\n|2 E4 |]"] {
+        let short = parse_abc(&tune(body)).unwrap();
+        assert_eq!(played(&short, 0), played(&long, 0), "{body}");
+    }
+    let passes = parse_abc(&tune("|: C4 |1,3 D4 :|2 E4 :|")).unwrap();
+    let volta = passes.parts[0].staves[0].measures[1].volta.as_ref();
+    assert_eq!(volta.unwrap().numbers, [1, 3]);
+}
+
+#[test]
+fn inline_voice_fields_change_voice() {
+    let lines = parse_abc(&tune("V:1\nC4 | D4 |\nV:2\nE,4 | F,4 |")).unwrap();
+    for body in [
+        "V:1\nV:2\n[V:1] C4 | D4 |\n[V:2] E,4 | F,4 |",
+        "[V:1] C4 |\n[V:2] E,4 |\n[V:1] D4 |\n[V:2] F,4 |",
+        "[V:1] C4 | [V:2] E,4 |\n[V:1] D4 | [V:2] F,4 |",
+    ] {
+        let inline = parse_abc(&tune(body)).unwrap();
+        assert_eq!(inline.parts.len(), 2, "{body}");
+        for part in 0..2 {
+            assert_eq!(played(&inline, part), played(&lines, part), "{body}");
+        }
+    }
+}
+
+#[test]
+fn inline_voice_pieces_keep_repeats_quotes_and_lyrics() {
+    // `A:|` right after the field is a note and a repeat, not an `A:` field.
+    let repeat = parse_abc(&tune("[V:1]A:|")).unwrap();
+    assert_eq!(played(&repeat, 0), [69, 69]);
+
+    let quoted = parse_abc(&tune("\"^[V:2]\"C D")).unwrap();
+    assert_eq!(quoted.parts.len(), 1);
+    assert_eq!(played(&quoted, 0), [60, 62]);
+
+    let sung = parse_abc(&tune(
+        "[V:1] C D | [V:2] E, F, | [V:1] E F |\n[V:1]\nw: a b c d",
+    ))
+    .unwrap();
+    let words: Vec<_> = sung.parts[0].staves[0]
+        .measures
+        .iter()
+        .flat_map(|measure| &measure.voices[0])
+        .filter_map(|note| note.lyric.as_ref().map(|lyric| lyric.text.clone()))
+        .collect();
+    assert_eq!(words, ["a", "b", "c", "d"]);
+
+    // An unclosed field must not loop or panic.
+    assert!(parse_abc(&tune("C D [V:2 E F")).is_ok());
+}
+
+#[test]
+fn tunebooks_are_split_and_reported() {
+    let book = "M:3/4\nL:1/4\n\nX:1\nT:One\nK:C\nC D E |\n\nA note between tunes.\n\
+                X:2\nT:Two\nM:4/4\nK:G\nG A B c |\n";
+    let tunes = split_abc_tunes(book).unwrap();
+    assert_eq!(tunes.len(), 2);
+    let first = parse_abc(&tunes[0]).unwrap();
+    assert_eq!(first.metadata.title, "One");
+    assert_eq!(first.settings.time_signature.numerator, 3);
+    assert_eq!(played(&first, 0), [60, 62, 64]);
+    let second = parse_abc(&tunes[1]).unwrap();
+    assert_eq!(second.metadata.title, "Two");
+    assert_eq!(second.settings.time_signature.numerator, 4);
+    assert_eq!(played(&second, 0), [67, 69, 71, 72]);
+
+    let warnings = loss_diagnostics(book);
+    assert_eq!(warnings.len(), 1);
+    assert_eq!(warnings[0].code, "abc.multiple-tunes");
+    assert_eq!(
+        warnings[0].source_location.as_deref(),
+        Some("/line/10/header/X")
+    );
+    assert!(loss_diagnostics(&tunes[0]).is_empty());
+
+    assert!(split_abc_tunes("C D E").unwrap().is_empty());
+    assert!(split_abc_tunes(&"X:1\n".repeat(MAX_TUNES + 1)).is_err());
+}
+
+#[test]
+fn a_line_opening_with_a_repeat_is_not_reported_as_a_field() {
+    assert!(loss_diagnostics(&tune("|: C D E F :|")).is_empty());
+}
+
+#[test]
+fn ties_survive_a_change_of_voice() {
+    for body in [
+        "V:1\nC4-|\nV:2\nE4|\nV:1\nC4|\nV:2\nE4|",
+        "[V:1] C4-|\n[V:2] E4|\n[V:1] C4|\n[V:2] E4|",
+    ] {
+        let score = parse_abc(&tune(body)).unwrap();
+        let ties = |part: usize| {
+            let measures = &score.parts[part].staves[0].measures;
+            (
+                measures[0].voices[0][0].tie_start,
+                measures[1].voices[0][0].tie_end,
+            )
+        };
+        assert_eq!(ties(0), (true, true), "{body}");
+        assert_eq!(ties(1), (false, false), "{body}");
+    }
+}
