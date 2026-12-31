@@ -771,7 +771,10 @@ mod tests {
     }
 
     /// One system: each staff's symbols over the same measure intervals.
-    fn read(systems: Vec<(Vec<Vec<Symbol>>, Vec<(f32, f32)>)>) -> (Draft, Vec<NoteConfidence>) {
+    /// One system: the symbols of each staff and each barline position.
+    type System = (Vec<Vec<Symbol>>, Vec<(f32, f32)>);
+
+    fn read(systems: Vec<System>) -> (Draft, Vec<NoteConfidence>) {
         let trace = trace();
         let systems = systems
             .into_iter()

@@ -55,9 +55,9 @@ fn marked_score() -> Score {
     let mut index = 0;
     for (bar, measure) in score.parts[0].staves[0].measures.iter_mut().enumerate() {
         let mut voice = Vec::new();
-        for beat in 0..4 {
+        for (beat, step) in steps.iter().enumerate() {
             let octave = if (bar + beat) % 3 == 0 { 6 } else { 4 };
-            let mut n = note(steps[beat].clone(), octave, Duration::Quarter);
+            let mut n = note(step.clone(), octave, Duration::Quarter);
             n.articulations
                 .push(articulations[index % articulations.len()].clone());
             n.articulations
