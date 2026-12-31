@@ -194,21 +194,42 @@ fn chord_plans_name_what_they_could_not_read() {
     voice[0].duration = Duration::Breve;
     voice[1].chord_symbol = Some(chord("F", "major"));
 
-    for options in [
-        json!({"mode": "authored-symbols"}),
-        json!({"mode": "vertical-harmony"}),
-        json!({"mode": "authored-symbols", "part": 5}),
-        json!({"mode": "authored-symbols", "voices": [0, 9]}),
-    ] {
-        let mut full = serde_json::to_value(acorde_core::ChordPlanExtractionOptions::default())
-            .unwrap();
-        for (key, value) in options.as_object().unwrap() {
+    let options = |edits: Value| {
+        let mut full =
+            serde_json::to_value(acorde_core::ChordPlanExtractionOptions::default()).unwrap();
+        for (key, value) in edits.as_object().unwrap() {
             full[key] = value.clone();
         }
-        if let Ok(options) = serde_json::from_value(full) {
-            let _ = extract_chord_plan(&source, &options);
-        }
+        serde_json::from_value::<acorde_core::ChordPlanExtractionOptions>(full).unwrap()
+    };
+    let notes = &mut source.parts[0].staves[0].measures[1].voices[0];
+    notes[1].is_cue = true;
+    let codes = |score: &Score, edits: Value| {
+        let result = extract_chord_plan(score, &options(edits));
+        serde_json::to_string(&result).unwrap()
+    };
+    let written = codes(&source, json!({"mode": "written-symbols", "voices": [0]}));
+    assert!(written.contains("unresolved-chord-position"), "{written}");
+    for edits in [
+        json!({"part": 5}),
+        json!({"staff": 5}),
+        json!({"voices": [0, 9]}),
+        json!({"voices": []}),
+        json!({"voices": [0, 0]}),
+        json!({"source_reference": "x".repeat(10_000)}),
+    ] {
+        assert!(codes(&source, edits.clone()).contains("diagnostics"), "{edits}");
     }
+    // A written cluster that names no chord is reported when accompaniment is analyzed.
+    let mut cluster = score(1);
+    cluster.parts[0].staves[0].measures[0].voices[0][0].pitches = vec![
+        Pitch::new(Step::C, 4),
+        Pitch::new(Step::D, 4),
+        Pitch::new(Step::E, 4),
+        Pitch::new(Step::F, 4),
+    ];
+    let analyzed = codes(&cluster, json!({"mode": "analyze-written-accompaniment", "voices": [0]}));
+    assert!(analyzed.contains("unrecognized-chord"), "{analyzed}");
     let mut chords = score(1);
     chords.parts[0].staves[0].measures[0].voices[0][0].pitches = vec![
         Pitch::new(Step::C, 4),
