@@ -1067,3 +1067,205 @@ pub(crate) fn serve(roots: &[PathBuf], allow_write: bool) -> Result<(), String> 
         Ok(())
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn server(allow_write: bool) -> (AcordeMcp, PathBuf) {
+        let root = std::env::temp_dir().join(format!(
+            "acorde-mcp-unit-{allow_write}-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&root).expect("root");
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
+        std::fs::copy(
+            fixtures.join("simple.musicxml"),
+            root.join("simple.musicxml"),
+        )
+        .expect("fixture");
+        (
+            AcordeMcp::new(std::slice::from_ref(&root), allow_write).expect("server"),
+            root,
+        )
+    }
+
+    fn request<T: serde::de::DeserializeOwned>(value: Value) -> T {
+        serde_json::from_value(value).expect("request")
+    }
+
+    #[test]
+    fn roots_and_requested_paths_are_checked() {
+        assert!(AcordeMcp::new(&[], false).is_err());
+        let (server, root) = server(false);
+        let file = root.join("simple.musicxml");
+        let error = AcordeMcp::new(std::slice::from_ref(&file), false)
+            .err()
+            .expect("a file is not a root");
+        assert!(error.contains("is not a directory"), "{error}");
+        assert!(server.resolve("missing.xml").is_err());
+        assert!(
+            server
+                .resolve(".")
+                .unwrap_err()
+                .contains("not a regular file")
+        );
+        assert!(
+            server
+                .resolve("/etc/hostname")
+                .is_err_and(|e| e.contains("outside") || e.contains("does not exist"))
+        );
+    }
+
+    #[test]
+    fn every_analysis_kind_answers_and_bad_ones_are_named() {
+        let (server, _) = server(false);
+        for kind in [
+            "summary",
+            "roman_numerals",
+            "harmony",
+            "cadences",
+            "local_keys",
+            "set_classes",
+            "melody",
+            "voice_leading",
+        ] {
+            let result = server.analyze(&request(json!({
+                "path": "simple.musicxml", "kind": kind, "start_measure": 0, "chordify": true,
+                "parts": [0], "voices": [0]
+            })));
+            assert!(result.is_ok(), "{kind}: {result:?}");
+        }
+        let error = server
+            .analyze(&request(
+                json!({ "path": "simple.musicxml", "kind": "tea_leaves" }),
+            ))
+            .unwrap_err();
+        assert!(error.contains("unknown analysis kind"), "{error}");
+        let error = server
+            .analyze(&request(json!({
+                "path": "simple.musicxml", "kind": "roman_numerals", "key": "H major"
+            })))
+            .unwrap_err();
+        assert!(error.contains("unrecognized key"), "{error}");
+        let preview = server
+            .svg_preview(&request(json!({ "path": "simple.musicxml", "width": 1e9 })))
+            .expect("svg");
+        assert_eq!(preview["width"], 4000.0);
+    }
+
+    #[test]
+    fn sessions_refuse_stale_unknown_and_malformed_edits() {
+        let (server, _) = server(true);
+        let opened = server.open_session("simple.musicxml").expect("session");
+        let id = opened["session_id"].as_str().expect("id").to_string();
+        assert!(server.close_session("nope").is_err());
+        assert!(
+            server
+                .undo(&id, false)
+                .unwrap_err()
+                .contains("nothing to undo")
+        );
+        assert!(
+            server
+                .undo(&id, true)
+                .unwrap_err()
+                .contains("nothing to redo")
+        );
+        assert!(
+            server
+                .apply_edit(&id, "p99")
+                .unwrap_err()
+                .contains("not the current proposal")
+        );
+        let at = json!({
+            "part_index": 0, "staff_index": 0, "measure_index": 0, "voice": 0
+        });
+        let edit = |extra: Value| {
+            let mut command = at.clone();
+            for (key, value) in extra.as_object().expect("object") {
+                command[key] = value.clone();
+            }
+            server.preview_edit(&id, command)
+        };
+        for (extra, expected) in [
+            (json!({ "type": "explode" }), "not exposed"),
+            (json!({ "type": "batch" }), "missing commands"),
+            (json!({ "type": "batch", "commands": [] }), "a batch holds"),
+            (
+                json!({ "type": "batch", "commands": [{ "type": "batch" }] }),
+                "cannot be nested",
+            ),
+            (
+                json!({ "type": "set_voice_notes", "voice": 7 }),
+                "voice must be 0-3",
+            ),
+            (json!({ "type": "set_voice_notes" }), "missing notes"),
+            (
+                json!({ "type": "set_voice_notes", "notes": [1] }),
+                "token string",
+            ),
+            (
+                json!({ "type": "delete_note", "note_index": 99 }),
+                "no note",
+            ),
+        ] {
+            let error = edit(extra).unwrap_err();
+            assert!(error.contains(expected), "{error}");
+        }
+        let proposal = edit(json!({ "type": "set_voice_notes", "notes": ["C4/2~", "C4/2"] }))
+            .expect("preview");
+        let proposal_id = proposal["proposal_id"].as_str().expect("proposal");
+        let applied = server.apply_edit(&id, proposal_id).expect("apply");
+        assert_eq!(applied["applied"], true);
+        assert!(server.session_diff(&id).is_ok());
+        assert!(server.undo(&id, false).is_ok());
+        assert!(server.undo(&id, true).is_ok());
+
+        let write = |output: &str, overwrite: bool| {
+            server.write_score(&request(json!({
+                "session_id": id, "output": output, "overwrite": overwrite
+            })))
+        };
+        assert!(
+            write("simple.musicxml", true)
+                .unwrap_err()
+                .contains("source file")
+        );
+        assert!(write("out.musicxml", false).is_ok());
+        assert!(
+            write("out.musicxml", false)
+                .unwrap_err()
+                .contains("already exists")
+        );
+        assert!(write("out.musicxml", true).is_ok());
+        assert!(write(".", true).is_err());
+        assert!(
+            write("no/such/dir.xml", false)
+                .unwrap_err()
+                .contains("does not exist")
+        );
+        assert!(write("/tmp/x.musicxml", false).is_err_and(|e| e.contains("outside")));
+        assert!(server.close_session(&id).is_ok());
+        assert!(
+            server
+                .session_diff(&id)
+                .unwrap_err()
+                .contains("unknown session")
+        );
+    }
+
+    #[test]
+    fn writing_needs_permission_and_sessions_are_limited() {
+        let (server, _) = server(false);
+        let error = server
+            .write_score(&request(json!({ "session_id": "s1", "output": "x.xml" })))
+            .unwrap_err();
+        assert!(error.contains("--allow-write"), "{error}");
+        for _ in 0..MAX_SESSIONS {
+            server.open_session("simple.musicxml").expect("session");
+        }
+        let error = server.open_session("simple.musicxml").unwrap_err();
+        assert!(error.contains("sessions are open"), "{error}");
+    }
+}
