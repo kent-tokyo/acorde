@@ -46,6 +46,8 @@
   first ending on every pass, and inline voice fields (`[V:1] C D E F`), whose notes were lost or
   went to another voice. A tie held while another voice is written is kept, and a line opening
   with `|:` is no longer reported as an unknown header.
+- MIDI import rounds the tempo to the nearest BPM instead of down, so a 121 BPM file written as
+  495,868 microseconds per beat no longer reads as 120.
 - `Pitch::respell` (and so MIDI-style respelling of a score) no longer moves a pitch with a
   microtone of 50 cents or more by a semitone.
 - Repeats with endings for many passes (such as `1-40`) are played to the end instead of being

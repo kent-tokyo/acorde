@@ -715,9 +715,10 @@ fn collect_meta_changes(track: &[midly::TrackEvent]) -> MidiMetaChanges {
         match &event.kind {
             TrackEventKind::Meta(MetaMessage::Tempo(value)) => {
                 let micros = u64::from(value.as_int());
-                if let Some(bpm) = 60_000_000_u64
+                // Nearest, not down: a tempo rounded up to the next microsecond is still its BPM.
+                if let Some(bpm) = (60_000_000 + micros / 2)
                     .checked_div(micros)
-                    .map(|bpm| (bpm as u16).clamp(1, 999))
+                    .map(|bpm| bpm.clamp(1, 999) as u16)
                 {
                     tempo_changes.push((tick, bpm));
                 }
@@ -1193,5 +1194,33 @@ mod tests {
         let p = midi_to_pitch(69);
         assert_eq!(p.step, Step::A);
         assert_eq!(p.octave, 4);
+    }
+
+    #[test]
+    fn tempo_rounds_to_the_nearest_bpm() {
+        // Writers round 60,000,000 / bpm either way: 121 BPM is 495,867.77 microseconds.
+        // One microsecond per beat is far above the supported range and must not wrap.
+        for (micros, expected) in [
+            (495_867_u32, 121_u16),
+            (495_868, 121),
+            (500_000, 120),
+            (1, 999),
+            (16_777_215, 4),
+        ] {
+            let tempo = MetaMessage::Tempo(midly::num::u24::new(micros));
+            let track = [midly::TrackEvent {
+                delta: 0.into(),
+                kind: TrackEventKind::Meta(tempo),
+            }];
+            assert_eq!(collect_meta_changes(&track).0, [(0, expected)], "{micros}");
+        }
+        for bpm in 4..=999_u32 {
+            let micros = (60_000_000 + bpm / 2) / bpm;
+            let track = [midly::TrackEvent {
+                delta: 0.into(),
+                kind: TrackEventKind::Meta(MetaMessage::Tempo(midly::num::u24::new(micros))),
+            }];
+            assert_eq!(collect_meta_changes(&track).0, [(0, bpm as u16)]);
+        }
     }
 }
