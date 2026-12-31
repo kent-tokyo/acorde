@@ -64,7 +64,16 @@ pub fn arrange_ensemble_form_development(
     source: &Score,
     request: &EnsembleFormDevelopmentRequest,
 ) -> Result<EnsembleFormDevelopmentResult, EnsembleFormDevelopmentError> {
-    arrange_ensemble_form_development_internal(source, request, None)
+    arrange_ensemble_form_development_internal(source, request, None, None)
+}
+
+/// As [`arrange_ensemble_form_development`], when the fingerprint of `source` is known.
+pub(crate) fn arrange_ensemble_form_development_of(
+    source: &Score,
+    request: &EnsembleFormDevelopmentRequest,
+    source_fingerprint: &str,
+) -> Result<EnsembleFormDevelopmentResult, EnsembleFormDevelopmentError> {
+    arrange_ensemble_form_development_internal(source, request, None, Some(source_fingerprint))
 }
 
 /// Keep each countermelody phrase entry within the requested semitone distance
@@ -75,13 +84,14 @@ pub fn arrange_ensemble_form_development_with_phrase_joins(
     request: &EnsembleFormDevelopmentRequest,
     max_leap_semitones: u8,
 ) -> Result<EnsembleFormDevelopmentResult, EnsembleFormDevelopmentError> {
-    arrange_ensemble_form_development_internal(source, request, Some(max_leap_semitones))
+    arrange_ensemble_form_development_internal(source, request, Some(max_leap_semitones), None)
 }
 
 fn arrange_ensemble_form_development_internal(
     source: &Score,
     request: &EnsembleFormDevelopmentRequest,
     phrase_entry_max_leap_semitones: Option<u8>,
+    source_fingerprint: Option<&str>,
 ) -> Result<EnsembleFormDevelopmentResult, EnsembleFormDevelopmentError> {
     if phrase_entry_max_leap_semitones.is_some_and(|limit| limit > 24) {
         return Err(EnsembleFormDevelopmentError::InvalidPhraseJoinLimit);
@@ -100,6 +110,7 @@ fn arrange_ensemble_form_development_internal(
         &request.form,
         request.countermelody_kind,
         phrase_entry_max_leap_semitones,
+        source_fingerprint,
     );
     if let Some(problem) = result.diagnostics.first() {
         return Err(EnsembleFormDevelopmentError::Form(problem.clone()));
@@ -148,6 +159,7 @@ pub fn replay_ensemble_form_development(
             countermelody_kind: resolved.countermelody_kind,
         },
         resolved.phrase_entry_max_leap_semitones,
+        None,
     )?
     .score)
 }

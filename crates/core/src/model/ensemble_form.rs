@@ -314,7 +314,16 @@ fn compile(
 /// Input parts are preserved exactly. Invalid input returns no partial score,
 /// replay contract, dynamic mark or measure report.
 pub fn arrange_ensemble_form(score: &Score, request: &EnsembleFormRequest) -> EnsembleFormResult {
-    arrange_ensemble_form_internal(score, request, None)
+    arrange_ensemble_form_internal(score, request, None, None)
+}
+
+/// As [`arrange_ensemble_form`], when the fingerprint of `score` is already known.
+pub(crate) fn arrange_ensemble_form_of(
+    score: &Score,
+    request: &EnsembleFormRequest,
+    source_fingerprint: &str,
+) -> EnsembleFormResult {
+    arrange_ensemble_form_internal(score, request, None, Some(source_fingerprint))
 }
 
 pub(crate) fn arrange_ensemble_form_with_development(
@@ -322,14 +331,21 @@ pub(crate) fn arrange_ensemble_form_with_development(
     request: &EnsembleFormRequest,
     kind: CountermelodyDevelopmentKind,
     phrase_entry_max_leap: Option<u8>,
+    source_fingerprint: Option<&str>,
 ) -> EnsembleFormResult {
-    arrange_ensemble_form_internal(score, request, Some((kind, phrase_entry_max_leap)))
+    arrange_ensemble_form_internal(
+        score,
+        request,
+        Some((kind, phrase_entry_max_leap)),
+        source_fingerprint,
+    )
 }
 
 fn arrange_ensemble_form_internal(
     score: &Score,
     request: &EnsembleFormRequest,
     development: Option<(CountermelodyDevelopmentKind, Option<u8>)>,
+    source_fingerprint: Option<&str>,
 ) -> EnsembleFormResult {
     let count = match check_source(score) {
         Ok(count) => count,
@@ -339,7 +355,10 @@ fn arrange_ensemble_form_internal(
         Ok(plan) => plan,
         Err(issue) => return failure(issue),
     };
-    let Some(source_fingerprint) = fingerprint(score) else {
+    let Some(source_fingerprint) = source_fingerprint
+        .map(str::to_owned)
+        .or_else(|| fingerprint(score))
+    else {
         return failure(diagnostic("invalid-form-source", None, None));
     };
     let arranged = if let Some((kind, phrase_entry_max_leap)) = development {

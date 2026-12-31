@@ -18,7 +18,7 @@ use super::harmony_comping::{HarmonyCompingFailure, HarmonyCompingOptions, sched
 use super::harmony_expansion::expand_harmony;
 use super::harmony_voicing::{
     HarmonyRootPolicy, HarmonyVoicingEdge, HarmonyVoicingError, HarmonyVoicingNode,
-    HarmonyVoicingRequest, HarmonyVoicingResult, plan_harmony_voicings,
+    HarmonyVoicingRequest, HarmonyVoicingResult, VoicingCache, plan_harmony_voicings_with,
 };
 use super::notation::{Articulation, Clef, OttavaKind};
 use super::pitch::Pitch;
@@ -513,6 +513,23 @@ pub fn arrange_harmony_voicings(
     score: &Score,
     request: &HarmonyArrangementRequest,
 ) -> Result<HarmonyArrangementResult, Error> {
+    arrange_harmony_voicings_with(score, request, &mut SearchCache::default())
+}
+
+/// What a search over many arrangements of one source score keeps between them, so that
+/// each new variant costs only what it changes. Never use one for two scores.
+#[derive(Default)]
+pub(super) struct SearchCache {
+    voicings: VoicingCache,
+    source_fingerprint: Option<String>,
+}
+
+/// As [`arrange_harmony_voicings`], reusing what `cache` holds from earlier variants.
+pub(super) fn arrange_harmony_voicings_with(
+    score: &Score,
+    request: &HarmonyArrangementRequest,
+    cache: &mut SearchCache,
+) -> Result<HarmonyArrangementResult, Error> {
     bounds(score, request)?;
     if !super::validate::validate(score).is_valid() {
         return Err(Error::InvalidScore);
@@ -687,7 +704,7 @@ pub fn arrange_harmony_voicings(
         max_leap_semitones: request.max_leap_semitones,
         parallel_perfect_penalty: request.parallel_perfect_penalty,
     };
-    let voicings = plan_harmony_voicings(&context)?;
+    let voicings = plan_harmony_voicings_with(&context, &mut cache.voicings)?;
     let channel = free_channel(score).ok_or(Error::NoChannel)?;
     let added_part = score.parts.len();
     let mut staff = Staff::new(if request.center_midi < 60 {
@@ -768,10 +785,17 @@ pub fn arrange_harmony_voicings(
     if !super::validate::validate(&output).is_valid() {
         return Err(Error::InvalidScore);
     }
+    let source_fingerprint = match &cache.source_fingerprint {
+        Some(known) => known.clone(),
+        None => {
+            let new = input_fingerprint(score).map_err(|_| Error::InvalidScore)?;
+            cache.source_fingerprint.insert(new).clone()
+        }
+    };
     let resolved = ResolvedHarmonyArrangement {
         contract_version: HARMONY_ARRANGEMENT_CONTRACT_VERSION,
         engine_version: ENGINE.into(),
-        source_fingerprint: input_fingerprint(score).map_err(|_| Error::InvalidScore)?,
+        source_fingerprint,
         request: request.clone(),
     };
     Ok(HarmonyArrangementResult {

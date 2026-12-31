@@ -9,7 +9,8 @@ use serde::{Deserialize, Serialize};
 use super::arrange_presets::input_fingerprint;
 use super::harmony_arrangement::{
     HarmonyArrangementError, HarmonyArrangementRequest, HarmonyArrangementResult,
-    ResolvedHarmonyArrangement, arrange_harmony_voicings, bounds, replay_harmony_arrangement,
+    ResolvedHarmonyArrangement, SearchCache, arrange_harmony_voicings,
+    arrange_harmony_voicings_with, bounds, replay_harmony_arrangement,
 };
 use super::harmony_comping::{
     HarmonyAnticipation, HarmonyAnticipationJoin, HarmonyAnticipationLead, HarmonyCompingAccent,
@@ -18,7 +19,7 @@ use super::harmony_comping::{
 use super::harmony_expansion::expand_harmony;
 use super::harmony_voicing::{HarmonyRootPolicy, HarmonyVoicingError, RootVoicingDecision};
 use super::notation::ChordDegree;
-use super::playback::to_playback_events;
+use super::playback::{PlaybackEvent, to_playback_events};
 use super::score::Score;
 
 pub const HARMONY_GROOVE_CONTRACT_VERSION: u16 = 1;
@@ -350,13 +351,15 @@ fn ticks(value: f64) -> u64 {
     (value * 960_000.0).round() as u64
 }
 fn signature(result: &HarmonyArrangementResult) -> Signature {
-    let mut events = to_playback_events(&result.score, &Default::default())
-        .into_iter()
-        .filter(|e| {
-            e.source
-                .as_ref()
-                .is_some_and(|s| s.part == result.added_part)
-        })
+    added_sound(
+        &to_playback_events(&result.score, &Default::default()),
+        result.added_part,
+    )
+}
+fn added_sound(events: &[PlaybackEvent], added_part: usize) -> Signature {
+    let mut events = events
+        .iter()
+        .filter(|e| e.source.as_ref().is_some_and(|s| s.part == added_part))
         .map(|e| {
             (
                 ticks(e.time_beats),
@@ -384,10 +387,11 @@ fn pitches(signature: &Signature) -> Vec<(u64, u8)> {
 fn quality(
     result: &HarmonyArrangementResult,
     melody_ref: super::harmony_arrangement::HarmonyStaffRef,
+    events: &[PlaybackEvent],
     sound: &Signature,
 ) -> HarmonyGrooveQuality {
-    let melody = to_playback_events(&result.score, &Default::default())
-        .into_iter()
+    let melody = events
+        .iter()
         .filter(|e| {
             e.source
                 .as_ref()
@@ -436,18 +440,30 @@ pub(super) fn arrangement_quality(
     result: &HarmonyArrangementResult,
     melody: super::harmony_arrangement::HarmonyStaffRef,
 ) -> HarmonyGrooveQuality {
-    quality(result, melody, &signature(result))
+    let events = to_playback_events(&result.score, &Default::default());
+    quality(
+        result,
+        melody,
+        &events,
+        &added_sound(&events, result.added_part),
+    )
+}
+
+/// A candidate with what its added part sounds, which every comparison needs.
+struct Heard {
+    candidate: HarmonyGrooveCandidate,
+    sound: Signature,
 }
 
 fn candidate(
-    source: &Score,
     request: &HarmonyGrooveRequest,
     profile: HarmonyGrooveProfile,
     additions: Additions,
     arrangement: HarmonyArrangementResult,
-) -> Result<HarmonyGrooveCandidate, Error> {
-    let sound = signature(&arrangement);
-    let quality = quality(&arrangement, request.base.melody, &sound);
+) -> Heard {
+    let events = to_playback_events(&arrangement.score, &Default::default());
+    let sound = added_sound(&events, arrangement.added_part);
+    let quality = quality(&arrangement, request.base.melody, &events, &sound);
     let unique = |values: Vec<usize>| {
         values
             .into_iter()
@@ -491,26 +507,30 @@ fn candidate(
     let resolved = ResolvedHarmonyGrooveArrangement {
         contract_version: HARMONY_GROOVE_CONTRACT_VERSION,
         engine_version: ENGINE.into(),
-        source_fingerprint: input_fingerprint(source)
-            .map_err(|_| Error::Arrangement(HarmonyArrangementError::InvalidScore))?,
+        // Of the same source, taken when it was arranged.
+        source_fingerprint: arrangement.resolved.source_fingerprint.clone(),
         request: request.clone(),
         profile,
         additions,
         arrangement: arrangement.resolved.clone(),
     };
-    Ok(HarmonyGrooveCandidate {
-        profile,
-        arrangement,
-        resolved,
-        quality,
-        difference,
-    })
+    Heard {
+        candidate: HarmonyGrooveCandidate {
+            profile,
+            arrangement,
+            resolved,
+            quality,
+            difference,
+        },
+        sound,
+    }
 }
 
 struct Search<'a> {
     source: &'a Score,
     request: &'a HarmonyGrooveRequest,
     result: HarmonyGrooveResult,
+    cache: SearchCache,
 }
 impl Search<'_> {
     fn attempt(
@@ -518,22 +538,16 @@ impl Search<'_> {
         profile: HarmonyGrooveProfile,
         additions: Additions,
         arrangement: HarmonyArrangementRequest,
-    ) -> Result<Option<HarmonyGrooveCandidate>, Error> {
+    ) -> Result<Option<Heard>, Error> {
         if self.result.realizations >= self.request.max_realizations {
             self.result.realization_limit_reached = true;
             return Ok(None);
         }
         self.result.realizations += 1;
-        match arrange_harmony_voicings(self.source, &arrangement) {
+        match arrange_harmony_voicings_with(self.source, &arrangement, &mut self.cache) {
             Ok(result) => {
                 self.result.voicing_search_limited |= result.voicings.search_limited;
-                Ok(Some(candidate(
-                    self.source,
-                    self.request,
-                    profile,
-                    additions,
-                    result,
-                )?))
+                Ok(Some(candidate(self.request, profile, additions, result)))
             }
             Err(error) => {
                 let (reason, limited, chord_entry, voicing_node) = match error {
@@ -605,9 +619,9 @@ fn rank(candidate: &HarmonyGrooveCandidate) -> (u64, u32, u64, usize, u64) {
         ),
     )
 }
-fn keep(pool: &mut Vec<HarmonyGrooveCandidate>, candidate: HarmonyGrooveCandidate) {
+fn keep(pool: &mut Vec<Heard>, candidate: Heard) {
     pool.push(candidate);
-    pool.sort_by_key(rank);
+    pool.sort_by_key(|heard| rank(&heard.candidate));
     pool.truncate(POOL);
 }
 
@@ -633,14 +647,14 @@ pub fn suggest_harmony_groove_arrangements(
             voicing_search_limited: false,
             rejections: Vec::new(),
         },
+        cache: SearchCache::default(),
     };
     let plain = search.attempt(
         HarmonyGrooveProfile::Plain,
         Vec::new(),
         request.base.clone(),
     )?;
-    let plain_sound = plain.as_ref().map(|c| signature(&c.arrangement));
-    let mut colors = Vec::new();
+    let mut colors: Vec<Heard> = Vec::new();
     let color_budget = (request.max_realizations - 1) / 2;
     let mut color_attempts = 0;
     let roots = if request.allow_rootless {
@@ -663,20 +677,16 @@ pub fn suggest_harmony_groove_arrangements(
             if let Some(color) =
                 search.attempt(HarmonyGrooveProfile::Color, additions.clone(), base)?
             {
-                let sound = signature(&color.arrangement);
-                if plain_sound
+                if plain
                     .as_ref()
-                    .is_some_and(|p| pitches(p) == pitches(&sound))
+                    .is_some_and(|p| pitches(&p.sound) == pitches(&color.sound))
                 {
                     search.reject(
                         HarmonyGrooveProfile::Color,
                         HarmonyGrooveRejectionReason::NoPitchDifference,
                         false,
                     );
-                } else if colors
-                    .iter()
-                    .any(|c: &HarmonyGrooveCandidate| signature(&c.arrangement) == sound)
-                {
+                } else if colors.iter().any(|c| c.sound == color.sound) {
                     search.reject(
                         HarmonyGrooveProfile::Color,
                         HarmonyGrooveRejectionReason::Duplicate,
@@ -694,9 +704,12 @@ pub fn suggest_harmony_groove_arrangements(
         Some(colors.remove(0))
     };
     let anchor = color.as_ref().or(plain.as_ref());
-    let mut rhythms = Vec::new();
+    let mut rhythms: Vec<Heard> = Vec::new();
     if let Some(anchor) = anchor {
-        let anchor_sound = signature(&anchor.arrangement);
+        let Heard {
+            candidate: anchor,
+            sound: anchor_sound,
+        } = anchor;
         let mut specs = Vec::new();
         if request.allow_offbeats {
             let mut base = anchor.arrangement.resolved.request.clone();
@@ -758,17 +771,13 @@ pub fn suggest_harmony_groove_arrangements(
                 anchor.resolved.additions.clone(),
                 spec,
             )? {
-                let sound = signature(&rhythmic.arrangement);
-                if rhythm(&sound) == rhythm(&anchor_sound) {
+                if rhythm(&rhythmic.sound) == rhythm(anchor_sound) {
                     search.reject(
                         HarmonyGrooveProfile::Rhythm,
                         HarmonyGrooveRejectionReason::NoRhythmDifference,
                         false,
                     );
-                } else if rhythms
-                    .iter()
-                    .any(|c: &HarmonyGrooveCandidate| signature(&c.arrangement) == sound)
-                {
+                } else if rhythms.iter().any(|c| c.sound == rhythmic.sound) {
                     search.reject(
                         HarmonyGrooveProfile::Rhythm,
                         HarmonyGrooveRejectionReason::Duplicate,
@@ -780,28 +789,21 @@ pub fn suggest_harmony_groove_arrangements(
             }
         }
     }
-    for candidate in [plain, color].into_iter().flatten() {
-        search.result.candidates.push(candidate);
-    }
+    let mut chosen: Vec<Heard> = [plain, color].into_iter().flatten().collect();
     if !rhythms.is_empty() {
-        search.result.candidates.push(rhythms.remove(0));
+        chosen.push(rhythms.remove(0));
     }
     colors.extend(rhythms);
-    colors.sort_by_key(rank);
+    colors.sort_by_key(|heard| rank(&heard.candidate));
     for extra in colors {
-        if search.result.candidates.len() >= usize::from(request.count) {
+        if chosen.len() >= usize::from(request.count) {
             break;
         }
-        let sound = signature(&extra.arrangement);
-        if !search
-            .result
-            .candidates
-            .iter()
-            .any(|c| signature(&c.arrangement) == sound)
-        {
-            search.result.candidates.push(extra);
+        if !chosen.iter().any(|c| c.sound == extra.sound) {
+            chosen.push(extra);
         }
     }
+    search.result.candidates = chosen.into_iter().map(|heard| heard.candidate).collect();
     search.result.missing_profiles = [
         HarmonyGrooveProfile::Plain,
         HarmonyGrooveProfile::Color,
@@ -936,11 +938,11 @@ pub fn replay_harmony_groove_arrangement(
             return Err(Error::ReplaySelection);
         }
     }
-    candidate(
-        source,
+    Ok(candidate(
         request,
         resolved.profile,
         resolved.additions.clone(),
         arrangement,
     )
+    .candidate)
 }

@@ -208,7 +208,7 @@ pub fn arrange_countermelody_development(
     source: &Score,
     request: &CountermelodyDevelopmentRequest,
 ) -> Result<CountermelodyDevelopmentResult, CountermelodyDevelopmentError> {
-    arrange_countermelody_development_internal(source, request, None, None)
+    arrange_countermelody_development_internal(source, request, None, None, true)
 }
 
 pub(crate) fn arrange_countermelody_development_with_activity(
@@ -222,7 +222,25 @@ pub(crate) fn arrange_countermelody_development_with_activity(
         request,
         Some(activity),
         phrase_entry_max_leap,
+        true,
     )
+}
+
+/// The score alone, without the source fingerprint a saved contract needs.
+pub(crate) fn develop_countermelody_score(
+    source: &Score,
+    request: &CountermelodyDevelopmentRequest,
+    activity: &[bool],
+    phrase_entry_max_leap: Option<u8>,
+) -> Result<Score, CountermelodyDevelopmentError> {
+    arrange_countermelody_development_internal(
+        source,
+        request,
+        Some(activity),
+        phrase_entry_max_leap,
+        false,
+    )
+    .map(|result| result.score)
 }
 
 fn arrange_countermelody_development_internal(
@@ -230,12 +248,16 @@ fn arrange_countermelody_development_internal(
     request: &CountermelodyDevelopmentRequest,
     activity: Option<&[bool]>,
     phrase_entry_max_leap: Option<u8>,
+    with_fingerprint: bool,
 ) -> Result<CountermelodyDevelopmentResult, CountermelodyDevelopmentError> {
     if phrase_entry_max_leap.is_some_and(|limit| limit > 24) {
         return Err(CountermelodyDevelopmentError::InvalidPhraseJoinLimit);
     }
-    let source_fingerprint =
-        fingerprint(source).ok_or(CountermelodyDevelopmentError::InvalidSource)?;
+    let source_fingerprint = if with_fingerprint {
+        fingerprint(source).ok_or(CountermelodyDevelopmentError::InvalidSource)?
+    } else {
+        String::new()
+    };
     let baseline = arrange_countermelody_with_activity(source, request.base.clone(), activity);
     if let Some(problem) = baseline.diagnostics.first() {
         return Err(CountermelodyDevelopmentError::Base(problem.clone()));

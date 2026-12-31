@@ -25,6 +25,10 @@
 
 ### Changed
 
+- Searches for arrangements no longer work out the same chords again for every candidate, with
+  identical results. On 32-bar excerpts of scores from the music21 corpus, harmony and groove
+  proposals are about 10 times faster, modulating phrase harmony 7 times, full-form proposals
+  2.6 times, and `arrange_accordion_solo` for 12 to 48 basses 3 times (whole scores).
 - Several paths are faster with identical output. On 91 scores from the music21 corpus: reading
   a score image about 2.5 times, texture features 5 times, MNX export 2 times, accordion solo
   arranging 1.7 times, preparing SoundFont synthesis 1.8 times, harmony analysis 1.3 times and
