@@ -66,6 +66,13 @@ source spelling can be reconciled.
 Repeated three-note interval motifs and explicit rest-terminated phrase boundaries are also
 reported with source spans.
 
+`find_repeated_motifs(score, &MotifSearchOptions::default())` is an opt-in search for repeated
+passages of any length (2 to 256 notes; 3 to 64 by default), built on a suffix array. It
+matches intervals (so transposed repeats count), written durations, or both, within each voice
+or across voices and parts, and counts only occurrences that share no note. The first result is
+the longest repeat. It reads written notes, so repeats and endings are not expanded, and a chord
+counts as its highest pitch. The three-note `motifs` of `analyze_score` are unchanged.
+
 ```rust
 use acorde_analysis::analyze_score;
 use acorde_core::Score;

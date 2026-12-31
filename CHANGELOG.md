@@ -4,6 +4,10 @@
 
 ### Added
 
+- `acorde_analysis::find_repeated_motifs` finds repeated melodic passages of any length, by
+  interval, rhythm or both, within a voice or across voices and parts. `analyze_score` and its
+  three-note motifs are unchanged.
+
 - Releases carry an MCP bundle, `acorde-<version>.mcpb`, which installs the read-only MCP server on
   macOS, Linux and Windows without a Rust toolchain, and are listed in the MCP Registry as
   `io.github.kent-tokyo/acorde`.
