@@ -4,14 +4,14 @@ use serde::{Deserialize, Serialize};
 
 use super::arrangement_proposals::{
     ArrangementProposalDiagnostic, ArrangementProposalRequest, ResolvedArrangementProposal,
-    suggest_arrangement_proposals,
+    suggest_arrangement_proposals, suggest_proposals,
 };
 use super::chord_plan::{ChordPlan, chord_plan_to_preset_selection};
 use super::chord_proposals::fingerprint;
 use super::developed_form_proposals::{
     DevelopedFormAxisDistance, DevelopedFormProposalError, ObservedAxes,
     ResolvedDevelopedFormProposal, observed_difference_codes, replay_developed_form_proposal,
-    suggest_developed_form_proposals,
+    suggest_developed_forms,
 };
 use super::ensemble_form_proposals::{
     EnsembleFormProposalRequest, FormProposalBoundary, signature,
@@ -130,17 +130,15 @@ fn base_search(
     ),
     CrossPlanFormError,
 > {
-    let mut last = Vec::new();
-    for count in (3..=5).rev() {
-        let mut attempt = request.clone();
-        attempt.count = count;
-        let result = suggest_arrangement_proposals(source, &attempt);
-        if !result.candidates.is_empty() {
-            return Ok((count, result.candidates));
-        }
-        last = result.diagnostics;
+    let attempt = ArrangementProposalRequest {
+        count: 5,
+        ..request.clone()
+    };
+    let result = suggest_proposals(source, &attempt, 3);
+    if result.candidates.is_empty() {
+        return Err(CrossPlanFormError::Base(result.diagnostics));
     }
-    Err(CrossPlanFormError::Base(last))
+    Ok((result.candidates.len() as u8, result.candidates))
 }
 
 fn form_request(
@@ -190,34 +188,22 @@ pub fn suggest_cross_plan_forms(
     let mut signatures = Vec::new();
     let mut rejections = Vec::new();
     for harmonic in base_by_plan {
-        let Some(mut form_request) = form_request(request, &harmonic.plan) else {
+        let Some(form_request) = form_request(request, &harmonic.plan) else {
             rejections.push(CrossPlanRejection {
                 harmony_candidate_id: harmonic.resolved.harmony_candidate_id.clone(),
                 code: "unusable-chord-plan".into(),
             });
             continue;
         };
-        let mut developed = None;
-        let mut last_error = None;
-        for count in (3..=5).rev() {
-            form_request.count = count;
-            match suggest_developed_form_proposals(source, &form_request) {
-                Ok(result) => {
-                    developed = Some(result);
-                    break;
-                }
-                Err(error) => last_error = Some(error),
+        let developed = match suggest_developed_forms(source, &form_request, 3) {
+            Ok(developed) => developed,
+            Err(error) => {
+                rejections.push(CrossPlanRejection {
+                    harmony_candidate_id: harmonic.resolved.harmony_candidate_id.clone(),
+                    code: format!("form-search-failed:{error}"),
+                });
+                continue;
             }
-        }
-        let Some(developed) = developed else {
-            rejections.push(CrossPlanRejection {
-                harmony_candidate_id: harmonic.resolved.harmony_candidate_id.clone(),
-                code: last_error.map_or_else(
-                    || "form-search-failed".into(),
-                    |error| format!("form-search-failed:{error}"),
-                ),
-            });
-            continue;
         };
         for candidate in developed.candidates {
             let event_signature = signature(&candidate.score, source.parts.len());

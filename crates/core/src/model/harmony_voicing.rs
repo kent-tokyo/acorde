@@ -5,6 +5,12 @@
 //! anticipated overlaps. Voice indices run from low to high and persist across
 //! every edge, including repeat returns; nearest-pitch set distance is not used.
 
+use std::{
+    collections::HashMap,
+    hash::{Hash, Hasher},
+    rc::Rc,
+};
+
 use serde::{Deserialize, Serialize};
 
 use super::harmony_expansion::{
@@ -19,7 +25,7 @@ const MAX_EDGES: usize = 512;
 const MAX_CANDIDATES: usize = 32;
 const BEAM_WIDTH: usize = 64;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum HarmonyRootPolicy {
     Include,
@@ -128,18 +134,88 @@ pub enum HarmonyVoicingError {
     NoPath { search_limited: bool },
 }
 
-#[derive(Clone)]
+const MAX_VOICES: usize = 5;
+
 struct Candidate {
     tones: Vec<VoicedHarmonyTone>,
+    /// MIDI pitch of each tone, low to high.
+    midi: Vec<i16>,
+    /// Whether each tone is a third or seventh, whose movement costs double.
+    guide: Vec<bool>,
     cost: u64,
 }
 
-fn candidate_key(candidate: &Candidate) -> Vec<(i16, u8)> {
-    candidate
-        .tones
-        .iter()
-        .map(|tone| (tone.pitch.to_midi(), tone.degree))
-        .collect()
+/// The voicings one node allows, best first, and how its root was decided.
+struct Domain {
+    candidates: Vec<Candidate>,
+    decision: RootVoicingDecision,
+    limited: bool,
+}
+
+/// What [`candidates`] reads besides the chord. The chord is compared separately.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct DomainKey {
+    bass: Option<u8>,
+    ceiling: Option<u8>,
+    floor: Option<u8>,
+    root_policy: HarmonyRootPolicy,
+    voices: u8,
+    low: u8,
+    high: u8,
+    center: u8,
+}
+
+/// The movement cost from every voicing of one node to every voicing of another. A row is
+/// filled the first time its voicing is reached.
+type MotionRows = Vec<Option<Vec<u32>>>;
+/// In a row, a move that leaps too far. Real costs stay far below it: at most five voices
+/// moving 24 semitones and ten parallels of `u16::MAX`.
+const FORBIDDEN: u32 = u32::MAX;
+
+/// Work kept between plans that differ in a few chords, so that only the changed nodes and
+/// the edges touching them are evaluated again. Results are the same as without it.
+#[derive(Default)]
+pub(super) struct VoicingCache {
+    /// Every distinct domain; its place in the list identifies it in `motions`.
+    domains: Vec<(ChordSymbol, DomainKey, Rc<Domain>)>,
+    by_hash: HashMap<u64, Vec<usize>>,
+    /// By (earlier domain, later domain, largest leap, parallel penalty).
+    motions: HashMap<(usize, usize, u8, u16), MotionRows>,
+}
+
+impl VoicingCache {
+    fn domain(
+        &mut self,
+        node: &HarmonyVoicingNode,
+        request: &HarmonyVoicingRequest,
+        index: usize,
+    ) -> Result<usize, HarmonyVoicingError> {
+        let key = DomainKey {
+            bass: node.bass_midi,
+            ceiling: node.melody_ceiling_midi,
+            floor: node.accompaniment_floor_midi,
+            root_policy: request.root_policy,
+            voices: request.voices,
+            low: request.low_midi,
+            high: request.high_midi,
+            center: request.center_midi,
+        };
+        let mut hasher = std::hash::DefaultHasher::new();
+        (key, &node.chord.root, &node.chord.kind).hash(&mut hasher);
+        let hash = hasher.finish();
+        if let Some(&found) = self.by_hash.get(&hash).and_then(|same| {
+            same.iter()
+                .find(|&&id| self.domains[id].1 == key && self.domains[id].0 == node.chord)
+        }) {
+            return Ok(found);
+        }
+        let domain = candidates(node, request, index)?;
+        let id = self.domains.len();
+        self.domains
+            .push((node.chord.clone(), key, Rc::new(domain)));
+        self.by_hash.entry(hash).or_default().push(id);
+        Ok(id)
+    }
 }
 
 fn mandatory(tone: &ExpandedHarmonyTone) -> bool {
@@ -169,7 +245,7 @@ fn candidates(
     node: &HarmonyVoicingNode,
     request: &HarmonyVoicingRequest,
     index: usize,
-) -> Result<(Vec<Candidate>, RootVoicingDecision, bool), HarmonyVoicingError> {
+) -> Result<Domain, HarmonyVoicingError> {
     let harmony = expand_harmony(&node.chord).map_err(|source| HarmonyVoicingError::Harmony {
         node: index,
         source,
@@ -261,52 +337,126 @@ fn candidates(
         }
         registers.push(pitches);
     }
-    fn visit(
-        registers: &[Vec<VoicedHarmonyTone>],
-        chosen: &mut Vec<VoicedHarmonyTone>,
-        out: &mut Vec<Candidate>,
-        center: u8,
-    ) {
-        let Some(choices) = registers.get(chosen.len()) else {
-            let mut tones = chosen.clone();
-            tones.sort_by_key(|tone| tone.pitch.to_midi());
-            if tones
-                .windows(2)
-                .any(|pair| pair[0].pitch.to_midi() == pair[1].pitch.to_midi())
-            {
-                return;
-            }
-            let center_cost = tones
+    // Pitches only while enumerating; the few voicings kept are spelled out afterwards.
+    let choices: Vec<Vec<(i16, u8)>> = registers
+        .iter()
+        .map(|tones| {
+            tones
                 .iter()
-                .map(|tone| u64::from((tone.pitch.to_midi() - i16::from(center)).unsigned_abs()))
+                .map(|tone| (tone.pitch.to_midi(), tone.degree))
+                .collect()
+        })
+        .collect();
+    // Low to high: pitch, degree, and the voice and octave it was chosen from.
+    type Voicing = [(i16, u8, u8, u8); MAX_VOICES];
+    let mut found: Vec<(u64, Voicing)> = Vec::new();
+    let mut picks = [0usize; MAX_VOICES];
+    'all: loop {
+        let mut voicing: Voicing = [(i16::MAX, 0, 0, 0); MAX_VOICES];
+        for (voice, tones) in choices.iter().enumerate() {
+            let (midi, degree) = tones[picks[voice]];
+            voicing[voice] = (midi, degree, voice as u8, picks[voice] as u8);
+        }
+        let voiced = &mut voicing[..count];
+        voiced.sort_unstable_by_key(|tone| tone.0);
+        if voiced.windows(2).all(|pair| pair[0].0 != pair[1].0) {
+            let cost = voiced
+                .iter()
+                .map(|tone| u64::from((tone.0 - i16::from(request.center_midi)).unsigned_abs()))
                 .sum();
-            out.push(Candidate {
-                tones,
-                cost: center_cost,
-            });
-            return;
-        };
-        for tone in choices {
-            chosen.push(tone.clone());
-            visit(registers, chosen, out, center);
-            chosen.pop();
+            found.push((cost, voicing));
+        }
+        // The next choice, the last voice changing fastest.
+        let mut voice = count;
+        loop {
+            let Some(previous) = voice.checked_sub(1) else {
+                break 'all;
+            };
+            voice = previous;
+            picks[voice] += 1;
+            if picks[voice] < choices[voice].len() {
+                break;
+            }
+            picks[voice] = 0;
         }
     }
-    let mut output = Vec::new();
-    visit(
-        &registers,
-        &mut Vec::new(),
-        &mut output,
-        request.center_midi,
-    );
-    output.sort_by_cached_key(|candidate| (candidate.cost, candidate_key(candidate)));
-    output.dedup_by(|a, b| candidate_key(a) == candidate_key(b));
-    let limited = output.len() > MAX_CANDIDATES;
-    output.truncate(MAX_CANDIDATES);
-    if output.is_empty() {
+    let sound = |voicing: &Voicing| voicing.map(|(midi, degree, ..)| (midi, degree));
+    // Stable: of voicings that sound the same, the first one enumerated is kept.
+    found.sort_by_key(|(cost, voicing)| (*cost, sound(voicing)));
+    found.dedup_by(|a, b| sound(&a.1) == sound(&b.1));
+    let limited = found.len() > MAX_CANDIDATES;
+    found.truncate(MAX_CANDIDATES);
+    if found.is_empty() {
         return Err(HarmonyVoicingError::NoVoicing { node: index });
     }
-    Ok((output, decision, limited))
+    let candidates = found
+        .into_iter()
+        .map(|(cost, voicing)| {
+            let tones: Vec<_> = voicing[..count]
+                .iter()
+                .map(|&(_, _, voice, pick)| {
+                    registers[usize::from(voice)][usize::from(pick)].clone()
+                })
+                .collect();
+            Candidate {
+                midi: voicing[..count].iter().map(|tone| tone.0).collect(),
+                guide: tones
+                    .iter()
+                    .map(|tone| {
+                        matches!(tone.role, HarmonyToneRole::Third | HarmonyToneRole::Seventh)
+                    })
+                    .collect(),
+                tones,
+                cost,
+            }
+        })
+        .collect();
+    Ok(Domain {
+        candidates,
+        decision,
+        limited,
+    })
+}
+
+/// The cost of moving every voice between two voicings, or [`FORBIDDEN`] when one leaps too far.
+/// It is the same in both directions, so one table serves every edge between two nodes.
+fn motion_cost(from: &Candidate, to: &Candidate, max_leap: u8, penalty: u16) -> u32 {
+    let mut cost = 0;
+    for (voice, (a, b)) in from.midi.iter().zip(&to.midi).enumerate() {
+        let leap = (b - a).unsigned_abs();
+        if leap > u16::from(max_leap) {
+            return FORBIDDEN;
+        }
+        let weight = if from.guide[voice] || to.guide[voice] {
+            2
+        } else {
+            1
+        };
+        cost += u32::from(leap) * weight;
+    }
+    if penalty != 0 {
+        cost += u32::from(parallel_perfects(&from.midi, &to.midi)) * u32::from(penalty);
+    }
+    cost
+}
+
+/// Pairs of voices moving the same way from a unison, fifth or octave to the same interval.
+fn parallel_perfects(from: &[i16], to: &[i16]) -> u16 {
+    let mut parallels = 0;
+    for low in 0..from.len() {
+        let moved = to[low] - from[low];
+        for high in low + 1..from.len() {
+            let before = (from[high] - from[low]).rem_euclid(12);
+            if moved != 0
+                && matches!(before, 0 | 7)
+                && moved.signum() == (to[high] - from[high]).signum()
+                && before == (to[high] - to[low]).rem_euclid(12)
+            {
+                parallels += 1;
+            }
+        }
+    }
+    parallels
 }
 
 fn transition(
@@ -328,24 +478,10 @@ fn transition(
             to_degree: b.degree,
         })
         .collect();
-    let mut parallels = 0;
-    for (index, a) in voices.iter().enumerate() {
-        for b in &voices[index + 1..] {
-            let before = (i16::from(b.from_midi) - i16::from(a.from_midi)).rem_euclid(12);
-            let after = (i16::from(b.to_midi) - i16::from(a.to_midi)).rem_euclid(12);
-            if a.semitones != 0
-                && a.semitones.signum() == b.semitones.signum()
-                && matches!(before, 0 | 7)
-                && before == after
-            {
-                parallels += 1;
-            }
-        }
-    }
     HarmonyVoicingTransition {
         edge: edge.clone(),
         voices,
-        parallel_perfects: parallels,
+        parallel_perfects: parallel_perfects(&from.midi, &to.midi),
     }
 }
 
@@ -353,6 +489,14 @@ fn transition(
 /// Invalid input or an unsatisfied constraint returns no partial result.
 pub fn plan_harmony_voicings(
     request: &HarmonyVoicingRequest,
+) -> Result<HarmonyVoicingResult, HarmonyVoicingError> {
+    plan_harmony_voicings_with(request, &mut VoicingCache::default())
+}
+
+/// As [`plan_harmony_voicings`], reusing what `cache` holds from earlier plans.
+pub(super) fn plan_harmony_voicings_with(
+    request: &HarmonyVoicingRequest,
+    cache: &mut VoicingCache,
 ) -> Result<HarmonyVoicingResult, HarmonyVoicingError> {
     let n = request.nodes.len();
     if n == 0
@@ -376,16 +520,24 @@ pub fn plan_harmony_voicings(
     {
         return Err(HarmonyVoicingError::InvalidRequest);
     }
-    let mut domains = Vec::new();
-    let mut decisions = Vec::new();
+    let mut ids = Vec::with_capacity(n);
     let mut limited = false;
     for (index, node) in request.nodes.iter().enumerate() {
-        let (choices, decision, pruned) = candidates(node, request, index)?;
-        domains.push(choices);
-        decisions.push(decision);
-        limited |= pruned;
+        let id = cache.domain(node, request, index)?;
+        limited |= cache.domains[id].2.limited;
+        ids.push(id);
     }
-    #[derive(Clone)]
+    let domains: Vec<Rc<Domain>> = ids.iter().map(|&id| cache.domains[id].2.clone()).collect();
+    // For each node, the earlier nodes it is joined to and by how many edges. An edge from
+    // a node to itself moves nothing.
+    let mut links: Vec<Vec<(usize, u64)>> = vec![Vec::new(); n];
+    for edge in request.edges.iter().filter(|edge| edge.from != edge.to) {
+        let (earlier, later) = (edge.from.min(edge.to), edge.from.max(edge.to));
+        match links[later].iter_mut().find(|(node, _)| *node == earlier) {
+            Some((_, count)) => *count += 1,
+            None => links[later].push((earlier, 1)),
+        }
+    }
     struct Path {
         choices: Vec<usize>,
         cost: u64,
@@ -395,76 +547,109 @@ pub fn plan_harmony_voicings(
         cost: 0,
     }];
     let mut evaluated = 0;
+    // Reached states as (cost, rank of the path, choice). No two paths have equal choices, so
+    // the rank orders them as comparing the choices themselves would.
+    let mut next: Vec<(u64, usize, usize)> = Vec::new();
+    let mut totals: Vec<Option<u64>> = Vec::new();
     for (index, domain) in domains.iter().enumerate() {
-        let mut next = Vec::new();
-        for path in &paths {
-            for (choice, candidate) in domain.iter().enumerate() {
-                evaluated += 1;
-                let mut cost = path.cost + candidate.cost;
-                let mut allowed = true;
-                for edge in request
-                    .edges
-                    .iter()
-                    .filter(|edge| edge.from.max(edge.to) == index)
-                {
-                    let at = |node: usize| {
-                        if node == index {
-                            candidate
-                        } else {
-                            &domains[node][path.choices[node]]
-                        }
-                    };
-                    let motion = transition(edge, at(edge.from), at(edge.to));
-                    if motion.voices.iter().any(|voice| {
-                        voice.semitones.unsigned_abs() > u16::from(request.max_leap_semitones)
-                    }) {
-                        allowed = false;
-                        break;
-                    }
-                    for (voice, movement) in motion.voices.iter().enumerate() {
-                        let guide = |tone: &VoicedHarmonyTone| {
-                            matches!(tone.role, HarmonyToneRole::Third | HarmonyToneRole::Seventh)
-                        };
-                        let weight = if guide(&at(edge.from).tones[voice])
-                            || guide(&at(edge.to).tones[voice])
-                        {
-                            2
-                        } else {
-                            1
-                        };
-                        cost += u64::from(movement.semitones.unsigned_abs()) * weight;
-                    }
-                    cost += u64::from(motion.parallel_perfects)
-                        * u64::from(request.parallel_perfect_penalty);
-                }
-                if allowed {
-                    let mut choices = path.choices.clone();
-                    choices.push(choice);
-                    next.push(Path { choices, cost });
-                }
+        for &(earlier, _) in &links[index] {
+            let rows = cache
+                .motions
+                .entry((
+                    ids[earlier],
+                    ids[index],
+                    request.max_leap_semitones,
+                    request.parallel_perfect_penalty,
+                ))
+                .or_insert_with(|| vec![None; domains[earlier].candidates.len()]);
+            for path in &paths {
+                let choice = path.choices[earlier];
+                rows[choice].get_or_insert_with(|| {
+                    let from = &domains[earlier].candidates[choice];
+                    domain
+                        .candidates
+                        .iter()
+                        .map(|to| {
+                            motion_cost(
+                                from,
+                                to,
+                                request.max_leap_semitones,
+                                request.parallel_perfect_penalty,
+                            )
+                        })
+                        .collect()
+                });
             }
         }
-        next.sort_by(|a, b| a.cost.cmp(&b.cost).then_with(|| a.choices.cmp(&b.choices)));
+        let tables: Vec<_> = links[index]
+            .iter()
+            .filter_map(|&(earlier, count)| {
+                let key = (
+                    ids[earlier],
+                    ids[index],
+                    request.max_leap_semitones,
+                    request.parallel_perfect_penalty,
+                );
+                Some((earlier, count, cache.motions.get(&key)?))
+            })
+            .collect();
+        paths.sort_unstable_by(|a, b| a.choices.cmp(&b.choices));
+        next.clear();
+        for (rank, path) in paths.iter().enumerate() {
+            evaluated += domain.candidates.len();
+            totals.clear();
+            totals.extend(domain.candidates.iter().map(|c| Some(path.cost + c.cost)));
+            for &(earlier, count, rows) in &tables {
+                let Some(row) = &rows[path.choices[earlier]] else {
+                    continue;
+                };
+                for (total, &motion) in totals.iter_mut().zip(row) {
+                    *total = total
+                        .filter(|_| motion != FORBIDDEN)
+                        .map(|total| total + u64::from(motion) * count);
+                }
+            }
+            next.extend(
+                totals
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(choice, total)| Some(((*total)?, rank, choice))),
+            );
+        }
         limited |= next.len() > BEAM_WIDTH;
-        next.truncate(BEAM_WIDTH);
+        if next.len() > BEAM_WIDTH {
+            next.select_nth_unstable(BEAM_WIDTH - 1);
+            next.truncate(BEAM_WIDTH);
+        }
         if next.is_empty() {
             return Err(HarmonyVoicingError::NoPath {
                 search_limited: limited,
             });
         }
-        paths = next;
+        paths = next
+            .iter()
+            .map(|&(cost, rank, choice)| {
+                let mut choices = Vec::with_capacity(n);
+                choices.extend_from_slice(&paths[rank].choices);
+                choices.push(choice);
+                Path { choices, cost }
+            })
+            .collect();
     }
-    let best = paths.first().ok_or(HarmonyVoicingError::NoPath {
-        search_limited: limited,
-    })?;
+    let best = paths
+        .iter()
+        .min_by(|a, b| (a.cost, &a.choices).cmp(&(b.cost, &b.choices)))
+        .ok_or(HarmonyVoicingError::NoPath {
+            search_limited: limited,
+        })?;
     let voicings = best
         .choices
         .iter()
         .enumerate()
         .map(|(index, &choice)| ResolvedHarmonyVoicing {
-            tones: domains[index][choice].tones.clone(),
-            root_decision: decisions[index],
-            candidates_considered: domains[index].len(),
+            tones: domains[index].candidates[choice].tones.clone(),
+            root_decision: domains[index].decision,
+            candidates_considered: domains[index].candidates.len(),
         })
         .collect();
     let transitions = request
@@ -473,8 +658,8 @@ pub fn plan_harmony_voicings(
         .map(|edge| {
             transition(
                 edge,
-                &domains[edge.from][best.choices[edge.from]],
-                &domains[edge.to][best.choices[edge.to]],
+                &domains[edge.from].candidates[best.choices[edge.from]],
+                &domains[edge.to].candidates[best.choices[edge.to]],
             )
         })
         .collect();
@@ -486,4 +671,81 @@ pub fn plan_harmony_voicings(
         search_states_evaluated: evaluated,
         search_limited: limited,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn node(root: &str, kind: &str, bass: Option<u8>) -> HarmonyVoicingNode {
+        HarmonyVoicingNode {
+            chord: serde_json::from_value(serde_json::json!({"root": root, "kind": kind}))
+                .expect("a chord"),
+            bass_midi: bass,
+            melody_ceiling_midi: Some(76),
+            accompaniment_floor_midi: None,
+        }
+    }
+
+    /// One cache serves requests that differ in every field a stored value could depend on,
+    /// and each plan is the one a fresh search makes.
+    #[test]
+    fn a_shared_cache_never_changes_a_plan() {
+        let edge = |from, to, repeat_boundary| HarmonyVoicingEdge {
+            from,
+            to,
+            repeat_boundary,
+        };
+        let base = HarmonyVoicingRequest {
+            nodes: vec![
+                node("C", "major-seventh", Some(36)),
+                node("A", "minor-seventh", Some(45)),
+                node("D", "minor-ninth", Some(38)),
+                node("G", "dominant", Some(43)),
+                node("C", "major-seventh", Some(36)),
+            ],
+            // A repeat back to the start, a skipped bar and a chord that follows itself.
+            edges: vec![
+                edge(0, 1, false),
+                edge(1, 2, false),
+                edge(2, 3, false),
+                edge(3, 0, true),
+                edge(3, 4, false),
+                edge(1, 3, false),
+                edge(2, 2, true),
+            ],
+            root_policy: HarmonyRootPolicy::Automatic,
+            voices: 4,
+            low_midi: 48,
+            high_midi: 84,
+            center_midi: 60,
+            max_leap_semitones: 12,
+            parallel_perfect_penalty: 0,
+        };
+        let changes: [fn(&mut HarmonyVoicingRequest); 12] = [
+            |_| {},
+            |r| r.parallel_perfect_penalty = 40,
+            |r| r.max_leap_semitones = 4,
+            |r| r.max_leap_semitones = 1,
+            |r| r.voices = 3,
+            |r| r.center_midi = 67,
+            |r| r.low_midi = 52,
+            |r| r.high_midi = 72,
+            |r| r.root_policy = HarmonyRootPolicy::Omit,
+            |r| r.nodes[2] = node("D", "dominant", None),
+            |r| r.nodes[1].melody_ceiling_midi = Some(64),
+            |r| r.nodes[3].accompaniment_floor_midi = Some(55),
+        ];
+        let mut cache = VoicingCache::default();
+        let mut planned = 0;
+        // Twice, so that the second round finds everything stored.
+        for change in changes.iter().chain(&changes) {
+            let mut request = base.clone();
+            change(&mut request);
+            let shared = plan_harmony_voicings_with(&request, &mut cache);
+            assert_eq!(shared, plan_harmony_voicings(&request));
+            planned += usize::from(shared.is_ok());
+        }
+        assert!(planned >= 16, "{planned}");
+    }
 }

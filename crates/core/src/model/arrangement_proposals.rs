@@ -381,6 +381,17 @@ pub fn suggest_arrangement_proposals(
     score: &Score,
     request: &ArrangementProposalRequest,
 ) -> ArrangementProposalResult {
+    suggest_proposals(score, request, request.count)
+}
+
+/// `request.count` proposals or, when fewer were realized, the most from `least` up. The
+/// pairings are tried in one order whatever the count, so a smaller set is the start of a
+/// larger one.
+pub(super) fn suggest_proposals(
+    score: &Score,
+    request: &ArrangementProposalRequest,
+    least: u8,
+) -> ArrangementProposalResult {
     let source_fingerprint = fingerprint(score).unwrap_or_default();
     let mut result = ArrangementProposalResult {
         contract_version: ARRANGEMENT_PROPOSAL_CONTRACT_VERSION,
@@ -501,7 +512,7 @@ pub fn suggest_arrangement_proposals(
             difference_codes: Vec::new(),
         });
     }
-    if result.candidates.len() < usize::from(request.count) {
+    if result.candidates.len() < usize::from(least) {
         result.candidates.clear();
         result
             .diagnostics

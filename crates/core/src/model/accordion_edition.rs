@@ -1,5 +1,7 @@
 //! A standard-bass accordion edition of a melody in one call: accompaniment on a built-in
 //! Stradella layout, then button notation, left-hand fingering, register and bellows marks.
+use std::{borrow::Cow, cell::OnceCell};
+
 use serde::{Deserialize, Serialize};
 
 use super::{
@@ -31,9 +33,10 @@ use super::{
     standard_bass_button_layout::LocatedStandardBassProfile,
     standard_bass_patterns::{
         BASS_ONLY_KINDS, ProfiledAccompanimentAction, ProfiledAccompanimentAttack,
-        ProfiledAccompanimentOptions, arrange_profiled_from,
+        ProfiledAccompanimentOptions, arrange_profiled_from, certainly_lacks_buttons,
     },
     standard_bass_preset::candidate_fits_generated_range,
+    standard_bass_templates::BassLine,
 };
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -532,10 +535,11 @@ fn playable_transpositions(
             melody: None,
             ..options.clone()
         };
-        if arrange(&shifted, &trial, false, Tweaks::default())
-            .score
-            .is_some()
-        {
+        if prepare(&shifted, &trial, false).is_ok_and(|prepared| {
+            arrange_prepared(&prepared, &trial, false, Tweaks::default(), true)
+                .score
+                .is_some()
+        }) {
             found.push(semitones);
             if found.len() == 3 {
                 break;
@@ -565,16 +569,43 @@ pub(super) struct Tweaks {
     pub(super) substitute: bool,
 }
 
+/// The right hand and the chords of an edition: everything that does not depend on the
+/// pattern, the instrument or the chord changes of [`Tweaks`]. Trying another pattern on the
+/// same score starts from here.
+pub(super) struct Prepared<'a> {
+    score: &'a Score,
+    line: Cow<'a, Score>,
+    /// The score was reduced to its melody.
+    reduced: bool,
+    selection: AccordionPresetSelection,
+    chord_source: AccordionChordSource,
+    octave_moves: Vec<AccordionOctaveMove>,
+    melody_handoffs: Vec<AccordionMelodyHandoff>,
+    bass_line: OnceCell<BassLine>,
+}
+
 pub(super) fn arrange(
     score: &Score,
     options: &AccordionEditionOptions,
     suggest_transpositions: bool,
     tweaks: Tweaks,
 ) -> AccordionEditionResult {
-    let instrument = match stradella_profile(options.bass_buttons) {
-        Ok(instrument) => instrument,
-        Err(error) => return issue("unknown-instrument-size", error),
-    };
+    // Reported before anything about the score.
+    if let Err(error) = stradella_profile(options.bass_buttons) {
+        return issue("unknown-instrument-size", error);
+    }
+    match prepare(score, options, tweaks.no_moving_voice) {
+        Ok(prepared) => arrange_prepared(&prepared, options, suggest_transpositions, tweaks, false),
+        Err(failure) => *failure,
+    }
+}
+
+/// `options.pattern` and `options.bass_buttons` are not read here.
+pub(super) fn prepare<'a>(
+    score: &'a Score,
+    options: &AccordionEditionOptions,
+    no_moving_voice: bool,
+) -> Result<Prepared<'a>, Box<AccordionEditionResult>> {
     // Anything but one line on one staff is first reduced to its melody.
     let several_lines = score.parts.len() != 1
         || score.parts[0].staves.len() != 1
@@ -585,12 +616,11 @@ pub(super) fn arrange(
     let reduced = several_lines || options.melody.is_some();
     let several_staves = score.parts.iter().map(|p| p.staves.len()).sum::<usize>() > 1;
     let mut melody_handoffs = Vec::new();
-    let reduction;
-    let line = if reduced {
+    let mut line = if reduced {
         let from = options.melody.unwrap_or_default();
         let mut melody = match melody_staff(score, from.part, from.staff) {
             Ok(melody) => melody,
-            Err(error) => return issue("unknown-melody-staff", error),
+            Err(error) => return Err(Box::new(issue("unknown-melody-staff", error))),
         };
         melody_handoffs = hand_over(&mut melody, score, from.part, from.staff)
             .into_iter()
@@ -603,10 +633,9 @@ pub(super) fn arrange(
         if several_staves {
             fill_rests(&mut melody, score, from.part, from.staff);
         }
-        reduction = melody;
-        &reduction
+        Cow::Owned(melody)
     } else {
-        score
+        Cow::Borrowed(score)
     };
     let range = options
         .right_hand_range
@@ -614,47 +643,40 @@ pub(super) fn arrange(
             lowest: 48,
             highest: 96,
         }));
-    let mut fitted;
     let mut octave_moves = Vec::new();
-    let mut line = line;
     if let Some(range) = range {
         if range.highest.saturating_sub(range.lowest) < 11 {
-            return issue(
+            return Err(Box::new(issue(
                 "invalid-right-hand-range",
                 "the range must hold at least an octave".into(),
-            );
+            )));
         }
-        fitted = line.clone();
-        octave_moves = fit_range(&mut fitted, range.lowest, range.highest)
+        octave_moves = fit_range(line.to_mut(), range.lowest, range.highest)
             .into_iter()
             .map(|(measure_index, semitones)| AccordionOctaveMove {
                 measure_index,
                 semitones,
             })
             .collect();
-        line = &fitted;
     }
     let harmony = options
         .right_hand_harmony
         .unwrap_or(if several_staves { 2 } else { 0 });
-    let thickened;
     if reduced && harmony > 0 {
-        let mut melody = line.clone();
+        let melody = line.to_mut();
         let (lowest, highest) = range.map_or((48, 96), |r| (r.lowest, r.highest));
-        if several_staves && !tweaks.no_moving_voice {
+        if several_staves && !no_moving_voice {
             let from = options.melody.unwrap_or_default();
-            add_moving_voice(&mut melody, score, from.part, from.staff, (lowest, highest));
+            add_moving_voice(melody, score, from.part, from.staff, (lowest, highest));
         }
-        thicken(&mut melody, score, harmony.min(4), lowest);
-        thickened = melody;
-        line = &thickened;
+        thicken(melody, score, harmony.min(4), lowest);
     }
     let mut selection = options.selection.clone();
     let mut chord_source = AccordionChordSource::Given;
     if selection.chords.is_empty() {
-        let (chords, source) = match find_chords(score, line, reduced) {
+        let (chords, source) = match find_chords(score, &line, reduced) {
             Ok(found) => found,
-            Err(diagnostic) => return failed(vec![diagnostic]),
+            Err(diagnostic) => return Err(Box::new(failed(vec![diagnostic]))),
         };
         selection.chords = chords;
         chord_source = source;
@@ -667,6 +689,40 @@ pub(super) fn arrange(
             });
         }
     }
+    Ok(Prepared {
+        score,
+        line,
+        reduced,
+        selection,
+        chord_source,
+        octave_moves,
+        melody_handoffs,
+        bass_line: OnceCell::new(),
+    })
+}
+
+/// Write the accompaniment and the marks over `prepared`. With `only_success`, the caller
+/// wants an arrangement or nothing: a chord without buttons is looked for first, and the
+/// reasons in a failed result are incomplete.
+pub(super) fn arrange_prepared(
+    prepared: &Prepared<'_>,
+    options: &AccordionEditionOptions,
+    suggest_transpositions: bool,
+    tweaks: Tweaks,
+    only_success: bool,
+) -> AccordionEditionResult {
+    let instrument = match stradella_profile(options.bass_buttons) {
+        Ok(instrument) => instrument,
+        Err(error) => return issue("unknown-instrument-size", error),
+    };
+    let Prepared {
+        score,
+        line,
+        reduced,
+        chord_source,
+        ..
+    } = prepared;
+    let mut selection = prepared.selection.clone();
     if tweaks.no_inversions {
         for placed in &mut selection.chords {
             placed.chord.bass = None;
@@ -681,24 +737,28 @@ pub(super) fn arrange(
     } else {
         vec![]
     };
-    let bass_line = (reduced && !tweaks.no_inversions && options.pattern == "bass-line")
-        .then(|| bass_attacks(score));
+    let accompaniment_options = ProfiledAccompanimentOptions {
+        pattern: options.pattern.clone(),
+        selection: selection.clone(),
+        profile: instrument.profile.clone(),
+        allow_chord_omissions: true,
+        allow_chord_additions: options.allow_chord_additions,
+        transition_policy: None,
+    };
+    if only_success && certainly_lacks_buttons(line, &accompaniment_options) {
+        return failed(vec![]);
+    }
+    let bass_line = (*reduced && !tweaks.no_inversions && options.pattern == "bass-line")
+        .then(|| prepared.bass_line.get_or_init(|| bass_attacks(score)));
     let accompaniment = arrange_profiled_from(
         line,
-        &ProfiledAccompanimentOptions {
-            pattern: options.pattern.clone(),
-            selection: selection.clone(),
-            profile: instrument.profile.clone(),
-            allow_chord_omissions: true,
-            allow_chord_additions: options.allow_chord_additions,
-            transition_policy: None,
-        },
+        &accompaniment_options,
         // Chords written or sounding in the score may start after its first beat.
         matches!(
             chord_source,
             AccordionChordSource::Written | AccordionChordSource::Sounding
         ),
-        bass_line.as_ref(),
+        bass_line,
     );
     let Some(mut output) = accompaniment.score else {
         let missing_button = accompaniment.diagnostics.iter().any(|d| {
@@ -778,12 +838,12 @@ pub(super) fn arrange(
         attacks: accompaniment.attacks,
         fingering,
         bellows: Some(bellows),
-        chord_source: Some(chord_source),
+        chord_source: Some(*chord_source),
         voicings,
         diagnostics: vec![],
         transpositions: vec![],
-        octave_moves,
-        melody_handoffs,
+        octave_moves: prepared.octave_moves.clone(),
+        melody_handoffs: prepared.melody_handoffs.clone(),
         substitutions,
         requires_performer_review: true,
     }

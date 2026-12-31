@@ -16,7 +16,7 @@ use super::{
     playback::to_playback_events_bounded,
     score::{NoteAddr, Score},
     standard_bass::{
-        StandardBassCandidate, StandardBassProfile, standard_bass_candidates,
+        StandardBassCandidate, StandardBassProfile, StandardBassRequest, standard_bass_candidates,
         standard_bass_request_for_chord,
     },
     standard_bass_preset::{ProfiledBassPulseActionKind, candidate_fits_generated_range},
@@ -220,6 +220,81 @@ struct CurrentHarmony {
     chord: ChordSymbol,
     /// Whether this harmony's bass has been played yet.
     bass_sounded: bool,
+}
+
+/// What a chord asks of the instrument, and whether only its bass can be played.
+fn chord_request(
+    chord: &ChordSymbol,
+    allow_omissions: bool,
+    allow_additions: bool,
+) -> Result<(StandardBassRequest, bool), String> {
+    let bass_only = allow_omissions && BASS_ONLY_KINDS.contains(&chord.kind.as_str());
+    let allow_additions = allow_additions || bass_only;
+    let request = if bass_only {
+        // A chordless chord borrows the major triad on its root to find the bass.
+        let mut playable = chord.clone();
+        playable.kind = "major".into();
+        standard_bass_request_for_chord(&playable, allow_omissions, allow_additions)
+    } else {
+        standard_bass_request_for_chord(chord, allow_omissions, allow_additions)
+    }?;
+    Ok((request, bass_only))
+}
+
+/// Whether [`arrange_profiled_from`] is certain to fail because a chord has no buttons,
+/// found from the chords alone. A search over keys uses it to pass over most of them without
+/// writing an accompaniment. `false` only means that it has to be tried.
+pub(super) fn certainly_lacks_buttons(
+    score: &Score,
+    options: &ProfiledAccompanimentOptions,
+) -> bool {
+    // The offbeat preset may start a chord on a rest, where a later chord can replace it.
+    if options.pattern == "offbeat-chords" {
+        return false;
+    }
+    let chords = &options.selection.chords;
+    // Ticks on which every template can start a chord.
+    let tick = |c: &PositionedAccordionChord| (c.offset_beats * 64.0).round();
+    if !chords.windows(2).all(|pair| {
+        (pair[0].measure_index, tick(&pair[0])) < (pair[1].measure_index, tick(&pair[1]))
+    }) {
+        return false;
+    }
+    // Only a chord the accompaniment is sure to announce counts: on the grid, clear of the
+    // end of its bar, and not taken for a repetition of the chord before it.
+    let announced = |index: usize, c: &PositionedAccordionChord| {
+        let ticks = c.offset_beats * 64.0;
+        ticks >= 0.0
+            && ticks % 4.0 == 0.0
+            && ticks + 4.0 <= score.playback_measure_beats(c.measure_index) * 64.0
+            && (ticks == 0.0
+                || index
+                    .checked_sub(1)
+                    .is_none_or(|before| chords[before].chord.root != c.chord.root))
+    };
+    let mut known: Vec<(&ChordSymbol, bool)> = Vec::new();
+    chords.iter().enumerate().any(|(index, placed)| {
+        let chord = &placed.chord;
+        let same = |other: &ChordSymbol| {
+            (&other.root, &other.kind, &other.bass, &other.degrees)
+                == (&chord.root, &chord.kind, &chord.bass, &chord.degrees)
+        };
+        let playable = match known.iter().find(|(other, _)| same(other)) {
+            Some(&(_, playable)) => playable,
+            None => {
+                let playable = chord_request(
+                    chord,
+                    options.allow_chord_omissions,
+                    options.allow_chord_additions,
+                )
+                .and_then(|(request, _)| standard_bass_candidates(&options.profile, &request))
+                .is_ok_and(|found| found.iter().any(candidate_fits_generated_range));
+                known.push((chord, playable));
+                playable
+            }
+        };
+        !playable && announced(index, placed)
+    })
 }
 
 type AddrKey = (usize, usize, usize, usize, usize);
@@ -510,17 +585,10 @@ pub(super) fn arrange_profiled_from(
         };
         for (note_index, note) in voice.iter_mut().enumerate() {
             if let Some(chord) = &note.chord_symbol {
-                let bass_only =
-                    options.allow_chord_omissions && BASS_ONLY_KINDS.contains(&chord.kind.as_str());
-                // A chordless chord borrows the major triad on its root to find the bass.
-                let mut playable = chord.clone();
-                if bass_only {
-                    playable.kind = "major".into();
-                }
-                let request = match standard_bass_request_for_chord(
-                    &playable,
+                let (request, bass_only) = match chord_request(
+                    chord,
                     options.allow_chord_omissions,
-                    options.allow_chord_additions || bass_only,
+                    options.allow_chord_additions,
                 ) {
                     Ok(request) => request,
                     Err(error) => {
@@ -908,4 +976,97 @@ fn expanded_attacks(
         ));
     }
     Ok(attacks)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::{
+        accordion_stradella::stradella_profile,
+        duration::Duration,
+        score::{Note, Score},
+    };
+
+    /// The early check may only pass over what the full arrangement refuses, wherever the
+    /// chord without buttons stands, on or off the grid, alone or after the same root.
+    #[test]
+    fn an_early_refusal_is_always_a_real_one() {
+        let (mut refused, mut arranged) = (0, 0);
+        for &(pattern, meters) in PATTERNS {
+            for &(numerator, denominator) in meters {
+                if !matches!(
+                    (numerator, denominator),
+                    (1, 4) | (2, 4) | (3, 4) | (4, 4) | (6, 8)
+                ) {
+                    continue;
+                }
+                let mut score = Score::new("t", 120, numerator, denominator, 0, 2);
+                for bar in &mut score.parts[0].staves[0].measures {
+                    bar.voices[0] = (0..u32::from(numerator) * 16 / u32::from(denominator))
+                        .map(|_| Note::new(Pitch::from_midi(84, false), Duration::Sixteenth))
+                        .collect();
+                }
+                let beats = f64::from(numerator) * 4.0 / f64::from(denominator);
+                for (root, kind) in [
+                    ("C", "major"),
+                    ("C", "minor"),
+                    ("C", "diminished"),
+                    ("F#", "major"),
+                    ("Db", "dominant"),
+                    ("B", "half-diminished"),
+                ] {
+                    for (measure, offset) in [
+                        (0, 0.0),
+                        (0, 0.25),
+                        (0, 0.03),
+                        (0, beats / 2.0),
+                        (0, beats - 0.25),
+                        (0, beats - 0.03),
+                        (1, 0.0),
+                    ] {
+                        let chord =
+                            |measure, offset, root: &str, kind: &str| PositionedAccordionChord {
+                                measure_index: measure,
+                                offset_beats: offset,
+                                chord: serde_json::from_value(
+                                    serde_json::json!({"root": root, "kind": kind}),
+                                )
+                                .expect("a chord"),
+                            };
+                        let mut chords = vec![chord(measure, offset, root, kind)];
+                        if (measure, offset) != (0, 0.0) {
+                            chords.insert(0, chord(0, 0.0, "C", "major"));
+                        }
+                        for buttons in [12, 48] {
+                            let options = ProfiledAccompanimentOptions {
+                                pattern: pattern.into(),
+                                selection: AccordionPresetSelection {
+                                    chords: chords.clone(),
+                                    alternative_chords: None,
+                                    inversion: None,
+                                    bass_mode: AccordionBassMode::StandardBass,
+                                },
+                                profile: stradella_profile(buttons).expect("a size").profile,
+                                allow_chord_omissions: true,
+                                allow_chord_additions: false,
+                                transition_policy: None,
+                            };
+                            let result = arrange_profiled_from(&score, &options, true, None);
+                            if certainly_lacks_buttons(&score, &options) {
+                                refused += 1;
+                                assert!(
+                                    result.score.is_none(),
+                                    "{pattern} {numerator}/{denominator} {root} {kind} at \
+                                     {measure}:{offset} with {buttons} buttons"
+                                );
+                            } else {
+                                arranged += usize::from(result.score.is_some());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(refused > 100 && arranged > 100, "{refused} {arranged}");
+    }
 }

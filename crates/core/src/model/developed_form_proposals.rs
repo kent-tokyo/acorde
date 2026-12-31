@@ -10,11 +10,11 @@ use super::countermelody_development::CountermelodyDevelopmentKind;
 use super::ensemble_form::{EnsembleFormDiagnostic, EnsembleFormMeasure, EnsembleFormSection};
 use super::ensemble_form_development::{
     EnsembleFormDevelopmentError, EnsembleFormDevelopmentRequest, ResolvedEnsembleFormDevelopment,
-    arrange_ensemble_form_development, replay_ensemble_form_development,
+    arrange_ensemble_form_development_of, replay_ensemble_form_development,
 };
 use super::ensemble_form_proposals::{
     EnsembleFormProposalRequest, FormProposalError, ResolvedFormProposal,
-    replay_ensemble_form_proposal, signature, suggest_ensemble_form_proposals,
+    replay_ensemble_form_proposal, signature, suggest_forms,
 };
 use super::ensemble_roles::{EnsembleRole, EnsembleRolePart};
 use super::playback::{PlaybackOptions, to_playback_events};
@@ -268,32 +268,27 @@ pub fn suggest_developed_form_proposals(
     source: &Score,
     request: &EnsembleFormProposalRequest,
 ) -> Result<DevelopedFormProposalResult, DevelopedFormProposalError> {
+    suggest_developed_forms(source, request, request.count)
+}
+
+/// `request.count` developed forms or, when the pool is smaller, as many as it holds from
+/// `least` up. The pool does not depend on the count.
+pub(crate) fn suggest_developed_forms(
+    source: &Score,
+    request: &EnsembleFormProposalRequest,
+    least: u8,
+) -> Result<DevelopedFormProposalResult, DevelopedFormProposalError> {
     if !(3..=5).contains(&request.count) {
         return Err(DevelopedFormProposalError::InvalidCount);
     }
     if request.ensemble.countermelody.is_none() {
         return Err(DevelopedFormProposalError::MissingCountermelody);
     }
-    let mut form_request = request.clone();
-    let mut first_error = None;
-    let mut forms = None;
-    for form_count in (3..=5).rev() {
-        form_request.count = form_count;
-        match suggest_ensemble_form_proposals(source, &form_request) {
-            Ok(proposed) => {
-                forms = Some(proposed);
-                break;
-            }
-            Err(error) => {
-                first_error.get_or_insert(error);
-            }
-        }
-    }
-    let forms = forms.ok_or_else(|| {
-        DevelopedFormProposalError::Form(
-            first_error.unwrap_or(FormProposalError::InsufficientDistinct { found: 0 }),
-        )
-    })?;
+    let form_request = EnsembleFormProposalRequest {
+        count: 5,
+        ..request.clone()
+    };
+    let forms = suggest_forms(source, &form_request, 3)?;
     let source_fingerprint = forms.source_fingerprint;
     let mut pool = Vec::new();
     let mut signatures = Vec::new();
@@ -316,12 +311,13 @@ pub fn suggest_developed_form_proposals(
             continue;
         }
         for kind in KINDS {
-            let result = arrange_ensemble_form_development(
+            let result = arrange_ensemble_form_development_of(
                 source,
                 &EnsembleFormDevelopmentRequest {
                     form: form.resolved.form.request.clone(),
                     countermelody_kind: kind,
                 },
+                &source_fingerprint,
             );
             let developed = match result {
                 Ok(developed) => developed,
@@ -381,8 +377,8 @@ pub fn suggest_developed_form_proposals(
             ));
         }
     }
-    let wanted = usize::from(request.count);
-    if pool.len() < wanted {
+    let wanted = usize::from(request.count).min(pool.len());
+    if wanted < usize::from(least) {
         return Err(DevelopedFormProposalError::InsufficientDistinct {
             found: pool.len(),
             rejections,

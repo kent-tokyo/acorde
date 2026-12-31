@@ -7,7 +7,7 @@ use super::chord_proposals::fingerprint;
 use super::chordal_pad::ChordalPadPattern;
 use super::ensemble_form::{
     EnsembleFormDiagnostic, EnsembleFormMeasure, EnsembleFormRequest, EnsembleFormSection,
-    FormBass, FormHarmony, ResolvedEnsembleForm, arrange_ensemble_form, replay_ensemble_form,
+    FormBass, FormHarmony, ResolvedEnsembleForm, arrange_ensemble_form_of, replay_ensemble_form,
 };
 use super::ensemble_roles::EnsembleRoleOptions;
 use super::notation::Dynamic;
@@ -293,6 +293,17 @@ pub fn suggest_ensemble_form_proposals(
     source: &Score,
     request: &EnsembleFormProposalRequest,
 ) -> Result<EnsembleFormProposalResult, FormProposalError> {
+    suggest_forms(source, request, request.count)
+}
+
+/// Exactly `request.count` forms or, when fewer were realized, the most from `least` up.
+/// The profiles are tried in one order whatever the count, so a smaller set is the start of
+/// a larger one and asking again with a smaller count would only repeat the work.
+pub(crate) fn suggest_forms(
+    source: &Score,
+    request: &EnsembleFormProposalRequest,
+    least: u8,
+) -> Result<EnsembleFormProposalResult, FormProposalError> {
     if !valid_request(source, request) {
         return Err(FormProposalError::InvalidRequest);
     }
@@ -335,7 +346,7 @@ pub fn suggest_ensemble_form_proposals(
         };
         let mut omitted = Vec::new();
         let built = loop {
-            let built = arrange_ensemble_form(source, &form);
+            let built = arrange_ensemble_form_of(source, &form, &source_fingerprint);
             if built.score.is_some() {
                 break built;
             }
@@ -383,7 +394,7 @@ pub fn suggest_ensemble_form_proposals(
             difference_codes: Vec::new(),
         });
     }
-    if candidates.len() < usize::from(request.count) {
+    if candidates.len() < usize::from(least) {
         return Err(
             first_failure.unwrap_or(FormProposalError::InsufficientDistinct {
                 found: candidates.len(),

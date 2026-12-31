@@ -5,9 +5,10 @@ use serde::{Deserialize, Serialize};
 use super::{
     accordion_edition::{
         AccordionEditionOptions, AccordionEditionResult, AccordionKeyRange, AccordionMelodySource,
-        AccordionRightHandKeyboard, Tweaks, arrange,
+        AccordionRightHandKeyboard, Prepared, Tweaks, arrange, arrange_prepared, prepare,
     },
     accordion_register::AccordionRegisterName,
+    accordion_stradella::stradella_profile,
     arrange::AccordionBassMode,
     arrange_presets::AccordionPresetSelection,
     notation::{BeamState, Clef},
@@ -173,13 +174,21 @@ pub fn arrange_accordion_solo(
             AccordionSoloLevel::Full => 2,
         }),
     };
-    let attempt = |source: &Score, pattern: &str, no_inversions: bool, substitute: bool| {
-        let tweaks = Tweaks {
-            no_moving_voice: level != AccordionSoloLevel::Full,
-            no_inversions,
-            substitute,
-        };
-        arrange(source, &edition_options(pattern), false, tweaks)
+    let no_moving_voice = level != AccordionSoloLevel::Full;
+    let tweaks = |no_inversions, substitute| Tweaks {
+        no_moving_voice,
+        no_inversions,
+        substitute,
+    };
+    // Another pattern or key, of which only a success is of use.
+    let attempt = |prepared: &Prepared, pattern: &str, no_inversions, substitute| {
+        arrange_prepared(
+            prepared,
+            &edition_options(pattern),
+            false,
+            tweaks(no_inversions, substitute),
+            true,
+        )
     };
     let done = |mut edition: AccordionEditionResult,
                 pattern: &str,
@@ -198,7 +207,23 @@ pub fn arrange_accordion_solo(
         }
     };
 
-    let first = attempt(score, &pattern, false, false);
+    let first_options = edition_options(&pattern);
+    // The right hand and the chords stay the same whatever the pattern.
+    let written = match stradella_profile(options.bass_buttons) {
+        Ok(_) => prepare(score, &first_options, no_moving_voice),
+        // `arrange` reports the unknown size.
+        Err(_) => Err(Box::new(arrange(
+            score,
+            &first_options,
+            false,
+            tweaks(false, false),
+        ))),
+    };
+    let written = match written {
+        Ok(written) => written,
+        Err(failure) => return done(*failure, &pattern, 0, false),
+    };
+    let first = arrange_prepared(&written, &first_options, false, tweaks(false, false), false);
     if first.score.is_some() || !lacks_a_button(&first) {
         return done(first, &pattern, 0, false);
     }
@@ -214,14 +239,19 @@ pub fn arrange_accordion_solo(
     };
     for &shift in shifts {
         let shifted;
+        let moved;
         let source = if shift == 0 {
-            score
+            &written
         } else {
-            let Ok(moved) = transpose_checked(score, shift) else {
+            let Ok(transposed) = transpose_checked(score, shift) else {
                 continue;
             };
-            shifted = moved;
-            &shifted
+            shifted = transposed;
+            let Ok(prepared) = prepare(&shifted, &first_options, no_moving_voice) else {
+                continue;
+            };
+            moved = prepared;
+            &moved
         };
         // In the written key the accompaniment as asked has already failed.
         let as_asked = (shift != 0).then_some((pattern.as_str(), false));
@@ -234,7 +264,7 @@ pub fn arrange_accordion_solo(
     }
     // No key has every button: keep the written one and play near chords instead.
     for &(pattern, _) in &fallbacks {
-        let edition = attempt(score, pattern, true, true);
+        let edition = attempt(&written, pattern, true, true);
         if edition.score.is_some() {
             return done(edition, pattern, 0, true);
         }

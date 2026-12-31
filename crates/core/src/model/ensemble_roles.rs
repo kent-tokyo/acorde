@@ -8,7 +8,7 @@ use super::chordal_pad::{ChordalPadOptions, arrange_chordal_pad, emit_rest, tick
 use super::countermelody::{CountermelodyOptions, arrange_countermelody_with_activity};
 use super::countermelody_development::{
     CountermelodyDevelopmentError, CountermelodyDevelopmentKind, CountermelodyDevelopmentRequest,
-    arrange_countermelody_development_with_activity,
+    develop_countermelody_score,
 };
 use super::notation::Dynamic;
 use super::score::{NoteAddr, Score};
@@ -356,13 +356,13 @@ fn arrange_ensemble_roles_internal(
                 base: countermelody,
                 kind,
             };
-            match arrange_countermelody_development_with_activity(
+            match develop_countermelody_score(
                 &output,
                 &request,
                 &counter_activity,
                 phrase_entry_max_leap,
             ) {
-                Ok(arranged) => arranged.score,
+                Ok(arranged) => arranged,
                 Err(error) => {
                     let (code, measure) = match &error {
                         CountermelodyDevelopmentError::Base(issue) => {

@@ -5,7 +5,7 @@ use crate::model::{
     chord_plan::{ChordPlan, ChordPlanOrigin, ChordPlanSource},
     harmony_arrangement::{
         HarmonyArrangementError, HarmonyArrangementRequest, HarmonyArrangementResult,
-        ResolvedHarmonyArrangement, arrange_harmony_voicings, bounds,
+        ResolvedHarmonyArrangement, SearchCache, arrange_harmony_voicings_with, bounds,
     },
     harmony_expansion::{HarmonyPitchClass, expand_harmony},
     harmony_groove_proposals::{HarmonyGrooveQuality, arrangement_quality},
@@ -638,6 +638,7 @@ fn realize(
     request: &PhraseHarmonyTargetRequest,
     choices: Vec<ResolvedModulationChoice>,
     fingerprint: &str,
+    cache: &mut SearchCache,
 ) -> Result<Result<PhraseHarmonyTargetCandidate, PhraseHarmonyTargetRejection>, Error> {
     let plan = build_plan(request, &choices)?;
     let changed = changed(request, &plan);
@@ -646,7 +647,7 @@ fn realize(
     }
     let mut base = request.base.clone();
     base.chords = plan;
-    let arrangement = match arrange_harmony_voicings(source, &base) {
+    let arrangement = match arrange_harmony_voicings_with(source, &base, cache) {
         Ok(a) => a,
         Err(HarmonyArrangementError::NoRegister { entry }) => {
             return Ok(Err(PhraseHarmonyTargetRejection::Register { entry }));
@@ -773,13 +774,14 @@ pub fn suggest_phrase_harmony_targets(
         }
         variants = next;
     }
+    let mut cache = SearchCache::default();
     for choices in variants {
         if result.realizations >= request.max_realizations {
             result.search_limited = true;
             break;
         }
         result.realizations += 1;
-        match realize(source, request, choices, &fingerprint)? {
+        match realize(source, request, choices, &fingerprint, &mut cache)? {
             Err(reason) => {
                 result.search_limited |= matches!(
                     reason,
@@ -838,6 +840,7 @@ pub fn replay_phrase_harmony_target(
         &resolved.request,
         resolved.modulations.clone(),
         &fingerprint,
+        &mut SearchCache::default(),
     )?
     .map_err(|_| Error::ReplaySelection)?;
     if candidate.resolved != *resolved {
