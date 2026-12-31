@@ -9,7 +9,7 @@ stable surface honest. The consumer-side changes are in the
 
 The per-type list is generated, not hand-written:
 [`api-extensibility.json`](api-extensibility.json) holds one row per publicly reachable struct or
-enum in the eight library crates (905 types at 3.0.0). Each row gives the path, the source location,
+enum in the eight library crates. Each row gives the path, the source location,
 the tier, the decision, the field or variant count, and whether a `Default` impl or a constructor
 exists. To change a decision, change the rules or the lists in
 [`scripts/api_extensibility_inventory.py`](../scripts/api_extensibility_inventory.py) and
@@ -31,20 +31,30 @@ at 3.0.0 every row is `already-non-exhaustive`, `closed`, `small-record` or `no-
 `non-exhaustive` or `non-exhaustive+constructor` row in that tier is a type that still needs the
 attribute.
 
-## Summary at 3.0.0
+## Summary after 3.7.0
+
+Regenerated on 2026-12-31 from `main` at `8dd1167` (1,017 types; it was 905 at 3.0.0).
 
 | Tier | Kind | Decision | Count |
 | --- | --- | --- | ---: |
-| stable | enum | already-non-exhaustive | 135 |
-| stable | enum | closed | 11 |
-| stable | struct | already-non-exhaustive | 159 |
-| stable | struct | small-record | 203 |
-| stable | struct | no-action | 16 |
-| experimental | enum | already-non-exhaustive | 9 |
-| experimental | enum | non-exhaustive | 69 |
-| experimental | struct | non-exhaustive | 7 |
-| experimental | struct | non-exhaustive+constructor | 122 |
-| experimental | struct | small-record | 174 |
+| stable | enum | already-non-exhaustive | 161 |
+| stable | enum | closed | 12 |
+| stable | enum | non-exhaustive | 2 |
+| stable | struct | already-non-exhaustive | 200 |
+| stable | struct | no-action | 20 |
+| stable | struct | non-exhaustive | 2 |
+| stable | struct | non-exhaustive+constructor | 1 |
+| stable | struct | small-record | 220 |
+| experimental | enum | already-non-exhaustive | 11 |
+| experimental | enum | non-exhaustive | 72 |
+| experimental | struct | non-exhaustive | 8 |
+| experimental | struct | non-exhaustive+constructor | 126 |
+| experimental | struct | small-record | 182 |
+
+The five stable `non-exhaustive` and `non-exhaustive+constructor` rows are types added since 3.0
+without the attribute. They shipped in 3.7.0, so adding it now has to wait for 4.0. They are listed,
+with the other changes held for the next major release, in
+[API changes to consider for 4.0](api-4-0-candidates.md).
 
 Structs that consumers build gained `Default` or a constructor in 3.0, for example
 `StyledText::new`, `NotationSpanner::new`, `MetronomeMark::new`, and `Default` on `ChordSymbol`,
