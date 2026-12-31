@@ -365,4 +365,46 @@ mod tests {
         assert!(notes[1].tie_end);
         assert!(!notes[3].tie_end);
     }
+
+    #[test]
+    fn every_duration_has_a_code_that_reads_back() {
+        for code in ["longa", "breve", "1", "2", "4", "8", "16", "32", "64", "128"] {
+            assert_eq!(duration_code(&parse_duration(code).expect(code)), code);
+        }
+        for (alias, code) in [("32nd", "32"), ("64th", "64"), ("128th", "128"), ("e", "8")] {
+            assert_eq!(duration_code(&parse_duration(alias).expect(alias)), code);
+        }
+        assert_eq!(pitch_name(&parse_pitch("F♯4").expect("sharp")), "F#4");
+        assert_eq!(pitch_name(&parse_pitch("Bn4").expect("natural")), "B4");
+        assert!(parse_pitch("C#").is_err());
+    }
+
+    #[test]
+    fn a_note_entry_lists_only_the_marks_it_has() {
+        let plain = parse_note_token("C4/4").expect("note");
+        let value = note_json(0, &plain);
+        assert_eq!(value.as_object().map(Map::len), Some(3), "{value}");
+        let mut marked = plain.clone();
+        marked.tie_end = true;
+        marked.is_grace = true;
+        marked.slur_start = true;
+        marked.slur_end = true;
+        marked.dynamic = Some(acorde_core::Dynamic::Mf);
+        marked.pitches[0].microtone_cents = 50;
+        marked.tuplet = serde_json::from_value(json!({
+            "actual_notes": 3, "normal_notes": 2
+        }))
+        .ok();
+        let value = note_json(1, &marked);
+        for (key, expected) in [
+            ("tie_end", json!(true)),
+            ("grace", json!(true)),
+            ("slur_start", json!(true)),
+            ("slur_end", json!(true)),
+            ("dynamic", json!(acorde_core::Dynamic::Mf)),
+            ("microtone_cents", json!(50)),
+        ] {
+            assert_eq!(value[key], expected, "{key}");
+        }
+    }
 }

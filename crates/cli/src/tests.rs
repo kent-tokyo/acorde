@@ -14,7 +14,7 @@ fn on_cli_stack<T: Send>(work: impl FnOnce() -> T + Send) -> T {
     })
 }
 
-fn invoke(args: &[&str]) -> Result<(), String> {
+pub(super) fn invoke(args: &[&str]) -> Result<(), String> {
     on_cli_stack(|| {
         let cli = Cli::try_parse_from(std::iter::once("acorde").chain(args.iter().copied()))
             .expect("CLI arguments parse");
@@ -26,7 +26,7 @@ fn set_black(pixels: &mut [u8], width: u32, x: u32, y: u32) {
     pixels[y as usize * width as usize + x as usize] = 0;
 }
 
-fn write_synthetic_omr_png(path: &Path) {
+pub(super) fn write_synthetic_omr_png(path: &Path) {
     let (width, height) = (240, 100);
     let mut pixels = vec![255; width as usize * height as usize];
     for y in [30, 40, 50, 60, 70] {
@@ -60,7 +60,7 @@ fn write_synthetic_omr_png(path: &Path) {
         .expect("PNG image data is writable");
 }
 
-fn fixture(name: &str) -> PathBuf {
+pub(super) fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../tests/fixtures")
         .join(name)
