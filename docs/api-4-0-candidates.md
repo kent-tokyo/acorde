@@ -1,7 +1,8 @@
 # API changes to consider for 4.0
 
-This is a list of source-breaking changes that would be worth making in the next major release. It
-is a proposal. Nothing here is scheduled, and no code has changed. It covers the stable tier of the
+This is a list of source-breaking changes that would be worth making in the next major release. The
+rule in section 2 was adopted on 2026-12-31. The rest is a proposal. Nothing here is scheduled, and
+no code has changed. It covers the stable tier of the
 eight library crates at `8dd1167` (just after 3.7.0), read from rustdoc JSON. The arrangement
 modules behind `unstable-arrangement` are left out because they carry no SemVer promise.
 
@@ -44,8 +45,9 @@ Several public functions exist only because a small options or result struct cou
 | `read_pages_with_confidence` returns `(Draft, Vec<NoteConfidence>)` | A field on `Draft` |
 | `Measure::key_steps` sits beside `Measure::key_sig` | A field on `KeySignature` |
 
-Proposed rule: a struct is exhaustive only if it is a value or an address whose meaning fixes its
-fields. Options, results, reports and notation records are `#[non_exhaustive]` at any size.
+Adopted rule: a struct is exhaustive only if it is a value or an address whose meaning fixes its
+fields. Options, results, reports, notation records and edit commands are `#[non_exhaustive]` at any size.
+New types follow it from now on. The existing types below wait for 4.0.
 
 **Results and reports.** Callers only read these, so the change costs them little.
 
