@@ -74,7 +74,7 @@ fn decode_jpeg(data: &[u8]) -> Result<Gray, Error> {
 }
 
 /// Box-average oversized pages down to the working pixel budget.
-fn shrink(image: Gray) -> Gray {
+pub(crate) fn shrink(image: Gray) -> Gray {
     let total = image.width as u64 * image.height as u64;
     if total <= MAX_IMAGE_PIXELS {
         return image;
