@@ -123,3 +123,143 @@ fn blank_and_broken_inputs_are_safe() {
     assert!(analyze_page(&[0xFF, 0xD8, 0xFF, 0x00]).is_err());
     assert!(analyze_page(b"not an image").is_err());
 }
+
+#[test]
+fn a_page_of_staves_becomes_a_draft_with_one_measure_per_bar() {
+    let png = png_of(&page().0);
+    let (draft, confidences) = read_pages_with_confidence(&[&png]).expect("draft");
+    let measures = draft.score.parts[0].staves[0].measures.len();
+    // Each system's silent lead (clef and signatures) is not counted as a measure.
+    assert_eq!(measures, 3);
+    // Empty staves hold no symbols to be sure of.
+    assert!(confidences.is_empty());
+    assert!(draft.doubts.is_empty());
+    assert_eq!(
+        read_pages(&[&png]).expect("draft").score.parts.len(),
+        draft.score.parts.len()
+    );
+    assert!(matches!(
+        read_pages(&[&png_of(&vec![255; WIDTH * HEIGHT])]),
+        Err(Error::NoStaff)
+    ));
+}
+
+#[test]
+fn oversized_pages_are_box_averaged_and_bad_jpegs_are_typed_errors() {
+    let (width, height) = (3000usize, 2000usize);
+    let mut bytes = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut bytes, width as u32, height as u32);
+        encoder.set_color(png::ColorType::Grayscale);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header().expect("header");
+        writer
+            .write_image_data(&vec![200; width * height])
+            .expect("pixels");
+    }
+    let gray = image::decode(&bytes).expect("decode");
+    assert!((gray.width * gray.height) as u64 <= crate::MAX_IMAGE_PIXELS);
+    assert_eq!(gray.pixels.len(), gray.width * gray.height);
+    assert!(gray.pixels.iter().all(|&p| p == 200));
+    assert!(matches!(
+        image::decode(&[0xFF, 0xD8, 0xFF]),
+        Err(Error::Jpeg(_))
+    ));
+    assert!(matches!(image::decode(&[]), Err(Error::Empty)));
+    assert!(matches!(
+        image::decode(&vec![0; crate::MAX_PNG_BYTES + 1]),
+        Err(Error::TooLarge(_))
+    ));
+}
+
+#[test]
+fn a_jpeg_scan_is_read_like_a_png() {
+    let layout = analyze_page(include_bytes!("testdata/staff.jpg")).expect("layout");
+    assert_eq!(layout.systems.len(), 1);
+    assert_eq!(layout.systems[0].staves.len(), 1);
+    assert_eq!(layout.systems[0].measure_count(), 2);
+}
+
+#[test]
+fn an_oversized_gray_image_is_averaged_down() {
+    let (width, height) = (5000usize, 4000usize);
+    let shrunk = image::shrink(image::Gray {
+        width,
+        height,
+        pixels: vec![200; width * height],
+    });
+    assert!((shrunk.width * shrunk.height) as u64 <= crate::MAX_IMAGE_PIXELS);
+    assert!(shrunk.width < width);
+    assert!(shrunk.pixels.iter().all(|&p| p == 200));
+}
+
+#[test]
+fn drawn_noteheads_are_read_as_notes_with_confidence() {
+    let mut canvas = page();
+    // Filled ellipses with up stems, one per beat of the first staff's second measure.
+    for x in [450usize, 530, 610, 690] {
+        for dy in -9i32..=9 {
+            let half = (13.0 * (1.0 - (dy as f32 / 10.0).powi(2)).sqrt()) as usize;
+            canvas.fill(x - half, (140 + dy) as usize, 2 * half, 1);
+        }
+        canvas.fill(x + 11, 80, 3, 60);
+    }
+    let (draft, confidences) = read_pages_with_confidence(&[&png_of(&canvas.0)]).expect("draft");
+    let found: usize = draft.score.parts[0].staves[0]
+        .measures
+        .iter()
+        .flat_map(|measure| &measure.voices[0])
+        .filter(|note| !note.pitches.is_empty() && !note.is_rest)
+        .count();
+    assert_eq!(found, 4);
+    assert!(
+        confidences
+            .iter()
+            .all(|c| c.confidence > 0.0 && c.confidence <= 1.0)
+    );
+    assert_eq!(confidences.len(), 4);
+}
+
+#[test]
+fn a_symbol_belongs_to_the_nearest_staff_it_hangs_on() {
+    let staff_at = |top: f32| staff::Trace {
+        points: vec![(0.0, top)],
+        pitch: 10.0,
+        left: 100,
+        right: 500,
+    };
+    let traces = [staff_at(100.0), staff_at(300.0)];
+    let mut binary = image::Binary {
+        width: 600,
+        height: 500,
+        ink: vec![false; 600 * 500],
+    };
+    let symbol = |class, x, position| detect::Symbol {
+        class,
+        x,
+        position,
+        score: 0.9,
+    };
+    let keep = |binary: &image::Binary, s| belongs(binary, &traces, 0, &s);
+    assert!(keep(&binary, symbol(0, 200.0, 4.0)));
+    // Left of where the staff starts.
+    assert!(!keep(&binary, symbol(0, 50.0, 4.0)));
+    // Closer to the lower staff.
+    assert!(!keep(&binary, symbol(0, 200.0, 36.0)));
+    // A whole note far from the staff is usually text.
+    assert!(!keep(&binary, symbol(2, 200.0, 16.0)));
+    // A low note needs its ledger line.
+    assert!(!keep(&binary, symbol(0, 200.0, 12.0)));
+    for x in 185..216 {
+        binary.ink[150 * 600 + x] = true;
+    }
+    assert!(keep(&binary, symbol(0, 200.0, 12.0)));
+    // A dot has paper around it.
+    assert!(keep(&binary, symbol(assemble::DOT, 300.0, 3.0)));
+    for y in 100..130 {
+        for x in 290..311 {
+            binary.ink[y * 600 + x] = true;
+        }
+    }
+    assert!(!keep(&binary, symbol(assemble::DOT, 300.0, 3.0)));
+}

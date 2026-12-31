@@ -743,4 +743,309 @@ mod tests {
         assert_eq!(confidences[..2], [Some(1.0), Some(0.6)]);
         assert!(confidences[2..].iter().all(Option::is_none));
     }
+
+    const SPACE: f32 = 10.0;
+
+    fn trace() -> Trace {
+        Trace {
+            points: vec![(0.0, 100.0)],
+            pitch: SPACE,
+            left: 0,
+            right: 1000,
+        }
+    }
+
+    fn sym(class: usize, x: f32, position: f32) -> Symbol {
+        Symbol {
+            class,
+            x,
+            position,
+            score: 0.9,
+        }
+    }
+
+    fn quarters(from: f32, count: usize) -> Vec<Symbol> {
+        (0..count)
+            .map(|i| sym(BLACK, from + 40.0 * i as f32, 4.0))
+            .collect()
+    }
+
+    /// One system: each staff's symbols over the same measure intervals.
+    /// One system: the symbols of each staff and each barline position.
+    type System = (Vec<Vec<Symbol>>, Vec<(f32, f32)>);
+
+    fn read(systems: Vec<System>) -> (Draft, Vec<NoteConfidence>) {
+        let trace = trace();
+        let systems = systems
+            .into_iter()
+            .map(|(staves, measures)| SystemInput {
+                staves: staves
+                    .into_iter()
+                    .map(|symbols| StaffInput {
+                        trace: &trace,
+                        symbols,
+                    })
+                    .collect(),
+                measures,
+            })
+            .collect();
+        score(&[PageInput { systems }])
+    }
+
+    fn one_bar(symbols: Vec<Symbol>) -> Draft {
+        read(vec![(vec![symbols], vec![(0.0, 1000.0)])]).0
+    }
+
+    fn notes(draft: &Draft, part: usize, staff: usize, measure: usize) -> &[Note] {
+        &draft.score.parts[part].staves[staff].measures[measure].voices[0]
+    }
+
+    fn pitch(note: &Note) -> (Step, i8, i8) {
+        let p = &note.pitches[0];
+        (p.step.clone(), p.octave, p.alter)
+    }
+
+    #[test]
+    fn heads_take_key_and_accidentals_until_the_bar_ends() {
+        let draft = one_bar(vec![
+            sym(G_CLEF, 10.0, 6.0),
+            sym(SHARP, 40.0, 0.0), // key signature: F sharp
+            sym(BLACK, 100.0, 0.0),
+            sym(NATURAL, 130.0, 0.0),
+            sym(BLACK, 150.0, 0.0),
+            sym(BLACK, 190.0, 0.0),
+            sym(FLAT, 215.0, 4.0),
+            sym(BLACK, 230.0, 4.0),
+        ]);
+        let found: Vec<_> = notes(&draft, 0, 0, 0).iter().map(pitch).collect();
+        assert_eq!(
+            found,
+            [
+                (Step::F, 5, 1),
+                (Step::F, 5, 0),
+                (Step::F, 5, 0),
+                (Step::B, 4, -1)
+            ]
+        );
+        assert_eq!(draft.score.settings.key_signature.fifths, 1);
+        assert!(draft.doubts.is_empty());
+    }
+
+    #[test]
+    fn clefs_decide_which_pitch_a_line_is() {
+        for (clef, position, step, octave) in [
+            (F_CLEF, 6.0, Step::A, 3),
+            (C_CLEF, 4.0, Step::C, 4),
+            (C_CLEF, 2.0, Step::A, 3),
+        ] {
+            let mut symbols = vec![sym(clef, 10.0, position)];
+            symbols.push(sym(WHOLE, 100.0, if clef == F_CLEF { 0.0 } else { 4.0 }));
+            let draft = one_bar(symbols);
+            let note = &notes(&draft, 0, 0, 0)[0];
+            assert_eq!(note.duration, Duration::Whole);
+            if clef == F_CLEF {
+                assert_eq!(pitch(note), (Step::A, 3, 0));
+            } else {
+                assert_eq!(
+                    (note.pitches[0].step.clone(), note.pitches[0].octave),
+                    (step, octave)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn chords_dots_flags_and_beams_set_lengths() {
+        let draft = one_bar(vec![
+            // A second chord with a dot.
+            sym(BLACK, 100.0, 6.0),
+            sym(BLACK, 111.0, 5.0),
+            sym(DOT, 121.0, 5.0),
+            // A flagged eighth.
+            sym(BLACK, 200.0, 6.0),
+            sym(FLAG_8, 208.0, 2.0),
+            // A flagged sixteenth.
+            sym(BLACK, 250.0, 6.0),
+            sym(FLAG_16, 258.0, 2.0),
+            // Up and down stems with beams.
+            sym(BLACK, 300.0, 6.0),
+            sym(BEAM_1 + 1, 305.5, -1.0),
+            sym(BLACK, 400.0, 2.0),
+            sym(BEAM_1, 394.5, 9.0),
+            sym(BLACK, 500.0, 4.0),
+        ]);
+        let notes = notes(&draft, 0, 0, 0);
+        assert_eq!(notes[0].pitches.len(), 2);
+        assert_eq!(
+            (notes[0].duration.clone(), notes[0].dot_count),
+            (Duration::Quarter, 1)
+        );
+        assert_eq!(notes[1].duration, Duration::Eighth);
+        assert_eq!(notes[2].duration, Duration::Sixteenth);
+        assert_eq!(notes[3].duration, Duration::Sixteenth);
+        assert_eq!(notes[3].stem_up, Some(true));
+        assert_eq!(notes[4].duration, Duration::Eighth);
+        assert_eq!(notes[4].stem_up, Some(false));
+    }
+
+    #[test]
+    fn every_rest_shape_has_its_own_length() {
+        let draft = one_bar(vec![
+            sym(REST_QUARTER, 100.0, 4.0),
+            sym(DOT, 110.0, 3.0),
+            sym(7, 200.0, 4.0),
+            sym(8, 300.0, 4.0),
+            sym(REST_32, 400.0, 4.0),
+            sym(REST_BLOCK, 500.0, 4.0),
+        ]);
+        let notes = notes(&draft, 0, 0, 0);
+        let lengths: Vec<_> = notes.iter().take(4).map(|n| n.duration.clone()).collect();
+        assert_eq!(
+            lengths,
+            [
+                Duration::Quarter,
+                Duration::Eighth,
+                Duration::Sixteenth,
+                Duration::ThirtySecond
+            ]
+        );
+        assert_eq!(notes[0].dot_count, 1);
+        assert!(notes.iter().all(|n| n.pitches.is_empty() || n.is_rest));
+        let whole = one_bar(vec![sym(REST_BLOCK, 500.0, 2.0)]);
+        assert_eq!(self::notes(&whole, 0, 0, 0)[0].duration, Duration::Whole);
+        assert!(whole.doubts.is_empty());
+    }
+
+    #[test]
+    fn a_bar_too_long_is_cut_and_reported() {
+        let mut symbols = quarters(100.0, 4);
+        symbols.push(sym(WHOLE, 300.0, 4.0));
+        let (draft, confidences) = read(vec![(vec![symbols], vec![(0.0, 1000.0)])]);
+        assert_eq!(draft.doubts[0].reason, DoubtReason::Long);
+        let total: f64 = notes(&draft, 0, 0, 0)
+            .iter()
+            .map(|n| n.duration.beats(n.dot_count))
+            .sum();
+        assert!((total - 4.0).abs() < 1e-9);
+        assert_eq!(confidences.len(), 4);
+        assert_eq!(confidences[3].note.note, 3);
+
+        // Three dotted quarters: no neighbour mends them, so the last is shortened.
+        let mut dotted = Vec::new();
+        for x in [100.0, 200.0, 300.0] {
+            dotted.push(sym(BLACK, x, 4.0));
+            dotted.push(sym(DOT, x + 12.0, 3.0));
+        }
+        let draft = one_bar(dotted);
+        let cut = notes(&draft, 0, 0, 0);
+        assert_eq!(draft.doubts[0].reason, DoubtReason::Long);
+        assert_eq!(cut.len(), 3);
+        assert_eq!(
+            (cut[2].duration.clone(), cut[2].dot_count),
+            (Duration::Quarter, 0)
+        );
+    }
+
+    #[test]
+    fn printed_meters_apply_and_changes_are_written_on_the_measure() {
+        let mut first = vec![sym(DIGIT + 2, 20.0, 2.0), sym(DIGIT + 3, 20.0, 6.0)];
+        first.extend(quarters(100.0, 3));
+        first.push(sym(DIGIT + 1, 520.0, 2.0));
+        first.push(sym(DIGIT + 3, 520.0, 6.0));
+        first.extend(quarters(600.0, 2));
+        let draft = read(vec![(vec![first], vec![(0.0, 500.0), (500.0, 1000.0)])]).0;
+        let measures = &draft.score.parts[0].staves[0].measures;
+        assert_eq!(draft.score.settings.time_signature.numerator, 3);
+        assert_eq!(draft.score.settings.time_signature.denominator, 4);
+        assert_eq!(
+            measures[1]
+                .time_sig
+                .as_ref()
+                .map(|t| (t.numerator, t.denominator)),
+            Some((2, 4))
+        );
+        assert!(draft.doubts.is_empty());
+
+        let mut common = vec![sym(COMMON, 20.0, 4.0)];
+        common.extend(quarters(100.0, 4));
+        assert_eq!(one_bar(common).score.settings.time_signature.numerator, 4);
+    }
+
+    #[test]
+    fn without_digits_the_meter_follows_the_content() {
+        let bars = vec![(0.0, 300.0), (300.0, 600.0), (600.0, 900.0)];
+        let mut symbols = Vec::new();
+        for from in [50.0, 350.0, 650.0] {
+            symbols.extend(quarters(from, 3));
+        }
+        let draft = read(vec![(vec![symbols], bars)]).0;
+        assert_eq!(draft.score.settings.time_signature.numerator, 3);
+        assert!(draft.doubts.is_empty());
+    }
+
+    #[test]
+    fn a_silent_lead_with_only_a_clef_is_not_a_measure() {
+        let mut symbols = vec![sym(G_CLEF, 10.0, 6.0)];
+        symbols.extend(quarters(100.0, 4));
+        let draft = read(vec![(vec![symbols], vec![(0.0, 50.0), (50.0, 500.0)])]).0;
+        assert_eq!(draft.score.parts[0].staves[0].measures.len(), 1);
+    }
+
+    #[test]
+    fn two_staves_form_a_piano_part_and_later_changes_are_marked() {
+        let upper = |x: f32| {
+            let mut v = vec![sym(G_CLEF, x + 10.0, 6.0)];
+            v.extend(quarters(x + 100.0, 4));
+            v
+        };
+        let lower = |x: f32, clef: usize, key: bool| {
+            let mut v = vec![sym(clef, x + 10.0, 4.0)];
+            if key {
+                v.push(sym(FLAT, x + 40.0, 4.0));
+            }
+            v.extend(quarters(x + 100.0, 4));
+            v
+        };
+        let draft = read(vec![
+            (
+                vec![upper(0.0), lower(0.0, F_CLEF, false)],
+                vec![(0.0, 500.0)],
+            ),
+            (
+                vec![upper(0.0), lower(0.0, G_CLEF, true)],
+                vec![(0.0, 500.0)],
+            ),
+        ])
+        .0;
+        assert_eq!(draft.score.parts.len(), 1);
+        assert_eq!(draft.score.parts[0].name, "Piano");
+        let second = &draft.score.parts[0].staves[1].measures[1];
+        assert_eq!(second.clef, Some(Clef::Treble));
+        assert_eq!(second.key_sig.as_ref().map(|k| k.fifths), Some(-1));
+    }
+
+    #[test]
+    fn a_hidden_staff_is_matched_by_its_clef() {
+        let staff = |clef: usize, x: f32| {
+            let mut v = vec![sym(clef, 10.0, 4.0)];
+            v.extend(quarters(x, 4));
+            v
+        };
+        let draft = read(vec![
+            (
+                vec![
+                    staff(G_CLEF, 100.0),
+                    staff(G_CLEF, 100.0),
+                    staff(F_CLEF, 100.0),
+                ],
+                vec![(0.0, 500.0)],
+            ),
+            (vec![staff(F_CLEF, 100.0)], vec![(0.0, 500.0)]),
+        ])
+        .0;
+        assert_eq!(draft.score.parts.len(), 3);
+        assert_eq!(notes(&draft, 0, 0, 1).len(), 1);
+        assert!(notes(&draft, 0, 0, 1)[0].is_rest);
+        assert_eq!(notes(&draft, 2, 0, 1).len(), 4);
+    }
 }
