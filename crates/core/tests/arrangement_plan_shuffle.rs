@@ -305,3 +305,50 @@ fn mixed_meter_allows_waltz_only_in_three_four_section() {
     }
     assert!(saw_waltz);
 }
+
+fn code(score: &Score, req: AccordionPlanShuffleRequest) -> String {
+    let result = shuffle_accordion_plan(score, req);
+    assert!(result.plan.score.is_none());
+    result
+        .plan
+        .diagnostics
+        .iter()
+        .map(|d| format!("{}: {}", d.code, d.message))
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+#[test]
+fn unusable_requests_are_rejected_with_the_reason() {
+    let score = source();
+
+    let mut two_parts = score.clone();
+    let part = two_parts.parts[0].clone();
+    two_parts.parts.push(part);
+    assert!(code(&two_parts, request()).contains("one melody part"));
+
+    let mut empty = score.clone();
+    empty.parts[0].staves[0].measures.clear();
+    assert!(code(&empty, request()).contains("no measures"));
+
+    let mut short = request();
+    short.sections.pop();
+    assert!(code(&score, short).contains("cover every written measure"));
+
+    let mut gap = request();
+    gap.sections[0].start_measure = 1;
+    assert!(code(&score, gap).contains("ordered, adjacent"));
+
+    let mut seed = request();
+    seed.seed = "-1".into();
+    assert!(code(&score, seed).contains("seed"));
+
+    let mut attempts = request();
+    attempts.max_attempts = 0;
+    assert!(code(&score, attempts).contains("budget"));
+
+    let mut long = score.clone();
+    let measure = long.parts[0].staves[0].measures[0].clone();
+    long.parts[0].staves[0].measures = vec![measure; 10_000];
+    assert!(code(&long, request()).contains("budget"));
+}

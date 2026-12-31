@@ -26,6 +26,13 @@ regenerate. The command is in the script's docstring.
 | Larger struct with only public fields, with neither | `non-exhaustive+constructor` | Add `Default` or a constructor in the same change if consumers build it. |
 | Struct with private fields, or unit struct | `no-action` | It already cannot be built with a literal. |
 
+**From 2026-12-31, new structs are decided by role, not by field count.** Options, results, reports,
+notation records and edit commands get `#[non_exhaustive]` at any size, with `Default` or a
+constructor if callers build them. Only values and addresses whose meaning fixes their fields, such
+as `Pitch` or `NoteAddr`, stay exhaustive. The script still applies the size rule above, so a new
+small struct without the attribute reads `small-record` and needs a human look. Existing small
+structs change in 4.0; see [the list](api-4-0-candidates.md#2-decide-by-role-not-by-field-count).
+
 A row whose type already carries the attribute reads `already-non-exhaustive`. In the stable tier
 at 3.0.0 every row is `already-non-exhaustive`, `closed`, `small-record` or `no-action`; a new
 `non-exhaustive` or `non-exhaustive+constructor` row in that tier is a type that still needs the

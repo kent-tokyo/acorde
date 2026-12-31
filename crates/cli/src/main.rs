@@ -608,3 +608,5 @@ fn run(cli: &Cli) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_commands;

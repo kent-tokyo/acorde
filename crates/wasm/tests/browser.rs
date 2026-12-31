@@ -100,6 +100,8 @@ mod issue_475_sectioned_notation;
 mod issues_399_400_melodic_context;
 #[path = "native_format_bindings.rs"]
 mod native_format_bindings;
+#[path = "native_surface.rs"]
+mod native_surface;
 #[path = "performer_editions.rs"]
 mod performer_editions;
 #[path = "phrase_harmony.rs"]

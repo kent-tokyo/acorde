@@ -310,3 +310,79 @@ fn abc_reports_ottava_lines_it_drops() {
             && diagnostic.preserved_value.as_deref() == Some("1")
     }));
 }
+
+/// The one-way and narrower writers accept every value: what they cannot write is skipped or
+/// reported, never a failure.
+#[cfg(all(feature = "lilypond", feature = "humdrum", feature = "mnx"))]
+#[test]
+fn narrow_writers_accept_every_value() {
+    let mut scores = Vec::new();
+    for articulation in ARTICULATIONS {
+        scores.push(one_note(|_, n| {
+            n.articulations = vec![articulation.clone()]
+        }));
+    }
+    for clef in CLEFS {
+        scores.push(one_note(|s, _| s.parts[0].staves[0].clef = clef.clone()));
+    }
+    for head in NOTE_HEADS {
+        scores.push(one_note(|_, n| n.note_head = head.clone()));
+    }
+    for barline in BARLINES {
+        scores.push(one_note(|s, _| {
+            s.parts[0].staves[0].measures[0].barline_left = barline.clone();
+            s.parts[0].staves[0].measures[0].barline_right = barline.clone();
+        }));
+    }
+    for duration in DURATIONS.into_iter().chain([
+        Duration::Longa,
+        Duration::Breve,
+        Duration::HundredTwentyEighth,
+    ]) {
+        scores.push(one_note(|_, n| n.duration = duration.clone()));
+    }
+    for dynamic in Dynamic::ALL {
+        scores.push(one_note(|_, n| n.dynamic = Some(dynamic)));
+    }
+    for cents in [-200, -150, -100, -50, 50, 100, 150, 200] {
+        scores.push(one_note(|_, n| n.pitches[0].microtone_cents = cents));
+    }
+    for octave in [0, 1, 7, 8] {
+        scores.push(one_note(|_, n| n.pitches[0].octave = octave));
+    }
+    for mode in [
+        "major",
+        "minor",
+        "dorian",
+        "phrygian",
+        "lydian",
+        "mixolydian",
+        "aeolian",
+        "locrian",
+        "ionian",
+    ] {
+        scores.push(one_note(|s, _| {
+            s.settings.key_signature.mode = mode.to_string();
+        }));
+    }
+    for score in &scores {
+        let lily = acorde_io::serialize_lilypond_with_report(score).expect("lilypond");
+        assert!(lily.output.contains("\\new Staff"), "{}", lily.output);
+        let kern = acorde_io::serialize_kern_with_report(score).expect("kern");
+        assert!(kern.output.contains("**kern"), "{}", kern.output);
+        let reread = acorde_io::parse_kern(&kern.output).expect("kern reads back");
+        assert_eq!(reread.parts.len(), 1);
+        let mnx = acorde_io::serialize_mnx_with_report(score).expect("mnx");
+        let reread = acorde_io::parse_mnx(&mnx.output).expect("mnx reads back");
+        assert_eq!(reread.parts.len(), 1);
+    }
+    for dynamic in Dynamic::ALL {
+        let score = one_note(|_, n| n.dynamic = Some(dynamic));
+        let lily = acorde_io::serialize_lilypond_with_report(&score).expect("lilypond");
+        assert!(
+            lily.output.contains('\\'),
+            "a dynamic is written or markup: {}",
+            lily.output
+        );
+    }
+}
