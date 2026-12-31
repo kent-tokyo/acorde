@@ -22,7 +22,7 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 | Use acorde from Python (`pip install acorde-py`) | [Using acorde from Python](python.md) |
 | Check supported notation and format loss | [Notation coverage](notation-coverage.md), [interchange evidence](interchange-evidence.md) |
 | Reject MusicXML that acorde cannot import fully | [Strict MusicXML import](../crates/io/README.md) (`MusicXmlParseOptions::with_strict`), [`acorde validate --strict`](../crates/cli/README.md) |
-| Upgrade an existing integration | [Migration notes](migrations.md), [changelog](../CHANGELOG.md), [3.0 type extensibility plan](api-extensibility.md) |
+| Upgrade an existing integration | [Migration notes](migrations.md), [changelog](../CHANGELOG.md), [3.0 type extensibility plan](api-extensibility.md), [API changes to consider for 4.0](api-4-0-candidates.md) |
 | Embed in a browser or reduce WASM size | [Browser contract](browser-rendering.md), [browser checks](browser-support.md), [viewer](wasm-viewer-profile.md) and [playback-only](wasm-playback-profile.md) profiles |
 | Generate print pages or PDFs | [Print layout](print-layout.md), [page SVG](print-svg-contract.md), [PDF export](pdf-export.md) |
 | Schedule playback or render audio | [Playback evidence](playback-evidence.md), [performance expression](performance-expression.md), [mix settings](mix-render.md), [soundfont crate](../crates/soundfont/README.md) |

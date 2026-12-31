@@ -30,13 +30,14 @@ from pathlib import Path
 CLOSED_ENUMS = {
     "acorde_core::model::pitch::Step",
     "acorde_core::model::interval::IntervalQuality",
-    "acorde_core::model::score::HarpPedalPosition",
+    "acorde_core::model::score::measure::HarpPedalPosition",
     "acorde_core::model::validate::SpannerEndpoint",
     "acorde_core::model::notation::HairpinKind",
     "acorde_analysis::key_profiles::KeyMode",
     "acorde_analysis::neo_riemannian::ChromaticMediant",
     "acorde_analysis::neo_riemannian::HexatonicSystem",
     "acorde_analysis::neo_riemannian::TriadQuality",
+    "acorde_analysis::scale::ScaleDirection",
     "acorde_analysis::serial::RowForm",
     "acorde_analysis::set_theory::SetOrientation",
 }
@@ -48,7 +49,7 @@ SMALL_RECORD_FIELDS = 5
 
 # Records at or above the size limit that still stay exhaustive.
 EXHAUSTIVE_RECORDS = {
-    "acorde_core::model::score::NoteAddr",
+    "acorde_core::model::score::note::NoteAddr",
 }
 
 # acorde-core modules behind the `unstable-arrangement` feature (#497). Their
