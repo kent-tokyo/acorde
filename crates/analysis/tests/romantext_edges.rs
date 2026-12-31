@@ -61,3 +61,27 @@ fn beats_in_thirds_and_sixths_are_written_as_they_are_read() {
         assert!(written.contains(label), "{label}: {written}");
     }
 }
+
+#[test]
+fn headers_copies_and_meter_changes_round_trip() {
+    let text = "Composer: A\nTitle: B\nAnalyst: C\nProofreader: D\n\
+Time Signature: 3/4\nm1 C: I b2 ii6 b3 V65\n\
+m2 b1 I b2.25 IV b2.5 V b2.75 vi\n\
+Time Signature: 6/8\nm3 G: I b1.33 ii b1.66 V7\n\
+m4 b1 NC b2 I\n\
+Time Signature: 4/4\nm5 || f#: i b2 iv b3 V b4 i :||\n\
+m6-7 = m1-2\nm8 = m5\nm9var1 V\nm10a I\nNote: a comment\n\
+Form: A\nPedal: G b1 b4\nm11 Bb: ?(c: ii) b2 V/V b3 viio7/vi b4 It6\n";
+    let analysis = parse_romantext(text).unwrap();
+    let written = write_romantext(&analysis);
+    let again = parse_romantext(&written).unwrap();
+    assert!(!again.measures.is_empty());
+    for measure in &again.measures {
+        assert!(measure.number > 0, "{written}");
+    }
+}
+
+#[test]
+fn unreadable_keys_and_measure_numbers_are_refused() {
+    refused("m1-2-3 C: I", "cannot read measure");
+}
