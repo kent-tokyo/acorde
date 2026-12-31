@@ -36,3 +36,5 @@ acorde supports a documented subset of ABC. If you only handle ABC and want the 
 support, [abcjs](https://abcjs.net) is made for that; acorde is useful when the same code must
 also read MusicXML, MIDI, MuseScore or Guitar Pro files. See
 [how acorde compares](../comparison.md).
+
+To hear a tune instead of drawing it, see [Convert ABC to MIDI](abc-to-midi-rust.md).

@@ -17,6 +17,8 @@ pub(super) struct AbcBodyContext<'a> {
 pub(super) struct AbcPartParseState {
     pub(super) key_signature: KeySignature,
     pub(super) accidentals: [AbcAccidentalScope; 4],
+    /// A tie left open when the music moved to another voice.
+    pub(super) open_tie: bool,
 }
 
 impl AbcPartParseState {
@@ -24,6 +26,7 @@ impl AbcPartParseState {
         Self {
             key_signature,
             accidentals: std::array::from_fn(|_| AbcAccidentalScope::default()),
+            open_tie: false,
         }
     }
 
@@ -334,10 +337,14 @@ pub(super) fn parse_body_line(line: &str, context: AbcBodyContext<'_>) -> Result
         }
 
         // Volta ending marker ([1, [2, ...). ABC commonly places it at the
-        // beginning of the ending measure, after the preceding barline.
-        if ch == '[' && chars.get(i + 1).is_some_and(char::is_ascii_digit) {
+        // beginning of the ending measure, after the preceding barline. Next to a barline the
+        // bracket may be left out: `|1`, `:|2` (ABC 2.1 §4.9).
+        let bracketed = ch == '[' && chars.get(i + 1).is_some_and(char::is_ascii_digit);
+        let shorthand = ch.is_ascii_digit() && i > 0 && chars[i - 1] == '|';
+        if bracketed || shorthand {
             // `[1`, or `[1,2` / `[1-3` for an ending played on several passes.
-            let mut cursor = i + 1;
+            let start = i + usize::from(bracketed);
+            let mut cursor = start;
             while chars
                 .get(cursor)
                 .is_some_and(|ch| ch.is_ascii_digit() || matches!(ch, ',' | '-'))
@@ -345,7 +352,7 @@ pub(super) fn parse_body_line(line: &str, context: AbcBodyContext<'_>) -> Result
                 cursor += 1;
             }
             let passes = acorde_core::VoltaBracket::parse_passes(
-                &chars[i + 1..cursor].iter().collect::<String>(),
+                &chars[start..cursor].iter().collect::<String>(),
             );
             if let Some(&number) = passes.first()
                 && number > 0

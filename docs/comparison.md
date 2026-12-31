@@ -31,5 +31,6 @@ so check there before you decide. For measured numbers, see the
 - [Convert MuseScore files without MuseScore](guides/convert-musescore-without-musescore.md)
 - [Convert Guitar Pro files](guides/guitar-pro-to-musicxml.md)
 - [Render ABC in JavaScript](guides/abc-to-svg-javascript.md)
+- [Convert ABC to MIDI in Rust](guides/abc-to-midi-rust.md)
 - [Analyze chords and keys in Python](guides/analyze-chords-and-keys-python.md)
 - [Sheet music MCP server for AI assistants](guides/sheet-music-mcp-server.md)

@@ -13,6 +13,7 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 | Convert MuseScore `.mscz` without MuseScore | [Guide](guides/convert-musescore-without-musescore.md) |
 | Convert Guitar Pro to MusicXML or MIDI | [Guide](guides/guitar-pro-to-musicxml.md) |
 | Render ABC to SVG in JavaScript | [Guide](guides/abc-to-svg-javascript.md) |
+| Convert ABC to MIDI in Rust (also JavaScript, Python, CLI) | [Guide](guides/abc-to-midi-rust.md) |
 | Analyze chords and keys in Python | [Guide](guides/analyze-chords-and-keys-python.md) |
 | Let an AI assistant read and edit scores (MCP) | [Guide](guides/sheet-music-mcp-server.md) |
 | Choose between acorde, Verovio, alphaTab, music21 and others | [Comparison](comparison.md) |

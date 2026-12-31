@@ -223,7 +223,7 @@ pub fn serialize_midi_with_report(
 }
 
 #[cfg(feature = "abc")]
-pub use abc::{parse_abc, serialize_abc};
+pub use abc::{parse_abc, serialize_abc, split_abc_tunes};
 
 #[cfg(feature = "abc")]
 pub fn parse_abc_with_report(text: &str) -> Result<ImportReport, Error> {

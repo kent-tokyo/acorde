@@ -29,6 +29,7 @@ macOS、Linux、Windows 的可执行文件。接入 AI 助手的方法见
 - [不装 MuseScore 也能转换 .mscz](docs/guides/convert-musescore-without-musescore.md)
 - [把 Guitar Pro 文件转成 MusicXML](docs/guides/guitar-pro-to-musicxml.md)
 - [在网页上显示 ABC 曲谱](docs/guides/abc-to-svg-javascript.md)
+- [用 Rust 把 ABC 曲谱转成 MIDI](docs/guides/abc-to-midi-rust.md)
 - [用 Python 找出和弦与调性](docs/guides/analyze-chords-and-keys-python.md)
 
 还在和其他库比较？[比较页面](docs/comparison.md)里写明了哪些场合更适合用 Verovio、alphaTab 或
