@@ -1,5 +1,13 @@
 //! Cut-off and damaged documents are answered with an error or a score, never a panic.
 
+#![cfg(all(
+    feature = "abc",
+    feature = "humdrum",
+    feature = "mei",
+    feature = "mnx",
+    feature = "mscz"
+))]
+
 use acorde_io::*;
 
 const ENSEMBLE: &str = include_str!("../../cli/tests/data/ensemble_marks.musicxml");
