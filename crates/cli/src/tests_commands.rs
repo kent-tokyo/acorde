@@ -300,3 +300,24 @@ fn print_and_strict_options_are_accepted_end_to_end() {
     let error = run_cli(&["validate", &dir.path("none.xml"), "--strict"]).unwrap_err();
     assert!(error.contains("cannot read"), "{error}");
 }
+
+#[test]
+fn audio_render_writes_wav_with_every_backend_option() {
+    let dir = Scratch::new();
+    let font = super::tests::fixture("UprightPianoKW-small-20190703.sf2")
+        .to_string_lossy()
+        .into_owned();
+    let input = simple();
+    let out = dir.path("out.wav");
+    for extra in [
+        &["--basic", "--normalize-peak-dbfs=-6"][..],
+        &["--full-sf2"][..],
+        &["--reverb", "0.5", "--sample-rate", "22050"][..],
+        &["--sample-rate", "8000", "--realize-ornaments"][..],
+    ] {
+        let mut args = vec!["audio-render", input.as_str(), font.as_str(), out.as_str()];
+        args.extend(extra);
+        run_cli(&args).unwrap_or_else(|error| panic!("{extra:?}: {error}"));
+        assert_eq!(&std::fs::read(&out).expect("wav")[..4], b"RIFF", "{extra:?}");
+    }
+}

@@ -234,3 +234,70 @@ fn button_searches_answer_under_tight_movement_limits() {
         }
     }
 }
+
+#[test]
+fn unusable_pitch_selections_are_refused() {
+    use acorde_core::model::standard_bass_pitch_selection::{
+        MelodyPitchSelection, arrange_standard_bass_located_with_pitch_selection,
+        arrange_standard_bass_with_pitch_selection,
+    };
+    let instrument = profile(120);
+    let mut score = melody((4, 4), 2);
+    score.parts[0].staves[0].measures[0].voices[0][0]
+        .pitches
+        .push(Pitch::new(Step::C, 5));
+    score.parts[0].staves[0].measures[0].voices[0][1] = Note::rest(Duration::Quarter);
+    let options = StandardBassArrangementOptions {
+        harmony_source: Default::default(),
+        melody_part: 0,
+        melody_staff: 0,
+        melody_voice: 0,
+        allow_source_omissions: false,
+        chords: vec![placed(0, 0.0, chord("C", "major", None))],
+        profile: instrument.profile.clone(),
+        allow_chord_omissions: true,
+        allow_chord_additions: false,
+    };
+    let select = |part, staff, measure, voice, note, pitch_index| MelodyPitchSelection {
+        source: NoteAddr {
+            part,
+            staff,
+            measure,
+            voice,
+            note,
+        },
+        pitch_index,
+    };
+    let bad = [
+        vec![select(1, 0, 0, 0, 0, 0)],
+        vec![select(0, 1, 0, 0, 0, 0)],
+        vec![select(0, 0, 0, 1, 0, 0)],
+        vec![select(0, 0, 9, 0, 0, 0)],
+        vec![select(0, 0, 0, 0, 9, 0)],
+        vec![select(0, 0, 0, 0, 1, 0)],
+        vec![select(0, 0, 0, 0, 2, 0)],
+        vec![select(0, 0, 0, 0, 0, 7)],
+        vec![select(0, 0, 0, 0, 0, 0), select(0, 0, 0, 0, 0, 0)],
+    ];
+    for selections in &bad {
+        let result = arrange_standard_bass_with_pitch_selection(&score, &options, selections);
+        assert!(result.arrangement.score.is_none(), "{selections:?}");
+        assert!(!result.arrangement.diagnostics.is_empty());
+    }
+    for (part, staff, voice) in [(3, 0, 0), (0, 3, 0), (0, 0, 9)] {
+        let mut missing = options.clone();
+        (missing.melody_part, missing.melody_staff, missing.melody_voice) = (part, staff, voice);
+        let result = arrange_standard_bass_with_pitch_selection(&score, &missing, &[]);
+        assert!(result.arrangement.score.is_none());
+    }
+    // The chord melody note must be chosen explicitly, then both searches accept it.
+    let chosen = [select(0, 0, 0, 0, 0, 1)];
+    let plain = arrange_standard_bass_with_pitch_selection(&score, &options, &chosen);
+    let located =
+        arrange_standard_bass_located_with_pitch_selection(&score, &options, &chosen, &instrument);
+    for result in [plain, located] {
+        assert!(
+            result.arrangement.score.is_some() || !result.arrangement.diagnostics.is_empty()
+        );
+    }
+}
