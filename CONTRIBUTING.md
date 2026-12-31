@@ -80,8 +80,9 @@ breaking change, either make the change compatible (for example, add a construct
 new required field) or hold it for the next major release. Prefer `#[non_exhaustive]` on new public
 error enums and on enums or structs that are expected to grow.
 
-Since 3.0, public enums and structs with five or more public fields are `#[non_exhaustive]`; follow
-the rules in [the extensibility page](docs/api-extensibility.md) for new types. Arrangement modules
+Since 3.0, public enums and structs with five or more public fields are `#[non_exhaustive]`. New
+options, results, reports, notation records and edit commands get it at any size; follow the rules
+in [the extensibility page](docs/api-extensibility.md) for new types. Arrangement modules
 are behind the `unstable-arrangement` feature and are outside this policy; see
 [the experimental tier](docs/api-extensibility.md#experimental-arrangement-tier-497). Run their tests
 with `cargo test --all-features` or `--features unstable-arrangement`.
