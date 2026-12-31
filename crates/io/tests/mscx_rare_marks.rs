@@ -21,8 +21,18 @@ fn chord(extra: &str) -> String {
 
 #[test]
 fn every_jump_and_marker_becomes_a_navigation_mark() {
-    let markers = ["segno", "varsegno", "codab", "varcoda", "codetta", "fine", "coda", "tocoda",
-        "tocodasym", "unknown"];
+    let markers = [
+        "segno",
+        "varsegno",
+        "codab",
+        "varcoda",
+        "codetta",
+        "fine",
+        "coda",
+        "tocoda",
+        "tocodasym",
+        "unknown",
+    ];
     let jumps = [
         ("start", "fine", ""),
         ("start", "coda", "codab"),
@@ -68,8 +78,10 @@ fn tempo_symbols_rehearsal_marks_clefs_and_stems_are_read() {
          <Tempo><tempo>2</tempo><text><sym>metNote8thUp</sym> = 120</text></Tempo>\
          <Tempo><tempo>2</tempo><text><sym>metNote16thUp</sym> = 200</text></Tempo>",
     );
-    for name in ["m", "7", "maj7", "maj", "min7", "min", "m7", "dim", "dim7", "aug", "sus2",
-        "sus4", "m7b5", "add9", "madd9", "6", "m6", "69"] {
+    for name in [
+        "m", "7", "maj7", "maj", "min7", "min", "m7", "dim", "dim7", "aug", "sus2", "sus4", "m7b5",
+        "add9", "madd9", "6", "m6", "69",
+    ] {
         voice += &format!("<Harmony><root>14</root><name>{name}</name></Harmony>");
         voice += &chord("");
     }
@@ -80,7 +92,13 @@ fn tempo_symbols_rehearsal_marks_clefs_and_stems_are_read() {
     voice += "<Breath><symbol>caesura</symbol></Breath><Breath><symbol>breathMarkComma</symbol></Breath>";
     voice += "<Beam><StemDirection>down</StemDirection></Beam>";
     voice += &chord("<BeamMode>end</BeamMode>");
-    for style in ["chord symbol", "rehearsal mark", "technique", "lyric", "other"] {
+    for style in [
+        "chord symbol",
+        "rehearsal mark",
+        "technique",
+        "lyric",
+        "other",
+    ] {
         voice += &format!("<StaffText><style>{style}</style><text>{style}</text></StaffText>");
     }
     let score = parse_mscx(&mscx(&voice, "")).unwrap();

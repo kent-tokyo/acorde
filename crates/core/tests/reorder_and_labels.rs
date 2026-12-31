@@ -31,7 +31,11 @@ fn orders_that_are_not_permutations_or_split_a_group_are_refused() {
         {"first_part": 0, "last_part": 1, "symbol": "Brace", "barlines_connect": true}
     ]))
     .unwrap();
-    assert!(reorder(&mut score, &[0, 2, 1]).unwrap_err().contains("split"));
+    assert!(
+        reorder(&mut score, &[0, 2, 1])
+            .unwrap_err()
+            .contains("split")
+    );
     reorder(&mut score, &[2, 1, 0]).unwrap();
     assert_eq!(score.part_groups[0].first_part, 1);
     assert_eq!(score.part_groups[0].last_part, 2);

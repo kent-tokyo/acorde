@@ -55,7 +55,10 @@ fn every_score_fixture_renders_with_finite_geometry() {
         if let Ok(svg) = render_svg(score, &SvgRenderOptions::default()) {
             assert_finite(name, &[svg]);
         }
-        let mut configs = vec![PrintPreset::A4Score.config(), PrintPreset::LetterScore.config()];
+        let mut configs = vec![
+            PrintPreset::A4Score.config(),
+            PrintPreset::LetterScore.config(),
+        ];
         if score.parts.len() > 1 {
             configs.push(PrintPreset::A4Part { part_index: 0 }.config());
         }
@@ -66,7 +69,10 @@ fn every_score_fixture_renders_with_finite_geometry() {
                 assert_finite(name, &pages);
             }
             // Measured engraving is the slow path: keep it to scores of modest length.
-            let measures = score.parts.first().map_or(0, |p| p.staves[0].measures.len());
+            let measures = score
+                .parts
+                .first()
+                .map_or(0, |p| p.staves[0].measures.len());
             if measures <= 80
                 && let Ok(output) = engrave_print_pages(score, config, FONT)
             {

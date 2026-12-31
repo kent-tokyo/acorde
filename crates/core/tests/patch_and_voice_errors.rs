@@ -45,8 +45,14 @@ fn every_addressed_patch_applies_in_range_and_rejects_out_of_range() {
         ("SetMeasureMetronomeMark", json!({"value": null})),
         ("SetMeasureTempoRamp", json!({"value": 100})),
         ("SetMeasureTempoChanges", json!({"value": []})),
-        ("AddNote", json!({"voice": 0, "note_index": 0, "note": note})),
-        ("ReplaceNote", json!({"voice": 0, "note_index": 0, "note": note})),
+        (
+            "AddNote",
+            json!({"voice": 0, "note_index": 0, "note": note}),
+        ),
+        (
+            "ReplaceNote",
+            json!({"voice": 0, "note_index": 0, "note": note}),
+        ),
         ("RemoveNote", json!({"voice": 0, "note_index": 0})),
     ];
     for (name, extra) in cases {
@@ -83,7 +89,10 @@ fn part_and_staff_patches_reject_missing_targets() {
             "SetPartMidiAutomation",
             json!({"pitch_bends": [], "control_changes": [], "program_changes": [], "aftertouch": []}),
         ),
-        ("SetStaffConfiguration", json!({"staff": 0, "clef": "Bass", "transpose_semitones": 2})),
+        (
+            "SetStaffConfiguration",
+            json!({"staff": 0, "clef": "Bass", "transpose_semitones": 2}),
+        ),
         ("SetTablatureConfig", json!({"staff": 0, "value": null})),
         (
             "SetStaffPresentation",
@@ -94,7 +103,10 @@ fn part_and_staff_patches_reject_missing_targets() {
         body["part"] = json!(0);
         apply_patch(&base, &[patch(name, body.clone())]).unwrap_or_else(|e| panic!("{name}: {e}"));
         body["part"] = json!(9);
-        assert!(apply_patch(&base, &[patch(name, body.clone())]).is_err(), "{name}");
+        assert!(
+            apply_patch(&base, &[patch(name, body.clone())]).is_err(),
+            "{name}"
+        );
         if body.get("staff").is_some() {
             body["part"] = json!(0);
             body["staff"] = json!(9);
@@ -158,15 +170,30 @@ fn voice_commands_refuse_impossible_requests() {
             "target": target, "move_source": move_source})
     };
     refused(
-        copy(address(0, 0, 0, 0), address(0, 0, 0, 1), address(0, 0, 1, 0), false),
+        copy(
+            address(0, 0, 0, 0),
+            address(0, 0, 0, 1),
+            address(0, 0, 1, 0),
+            false,
+        ),
         "share part",
     );
     refused(
-        copy(address(0, 0, 0, 4), address(0, 0, 0, 4), address(0, 0, 1, 0), false),
+        copy(
+            address(0, 0, 0, 4),
+            address(0, 0, 0, 4),
+            address(0, 0, 1, 0),
+            false,
+        ),
         "4",
     );
     refused(
-        copy(address(0, 0, 0, 0), address(0, 0, 1, 0), address(0, 0, 1, 0), true),
+        copy(
+            address(0, 0, 0, 0),
+            address(0, 0, 1, 0),
+            address(0, 0, 1, 0),
+            true,
+        ),
         "onto itself",
     );
 

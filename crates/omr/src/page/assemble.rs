@@ -843,7 +843,10 @@ mod tests {
             if clef == F_CLEF {
                 assert_eq!(pitch(note), (Step::A, 3, 0));
             } else {
-                assert_eq!((note.pitches[0].step.clone(), note.pitches[0].octave), (step, octave));
+                assert_eq!(
+                    (note.pitches[0].step.clone(), note.pitches[0].octave),
+                    (step, octave)
+                );
             }
         }
     }
@@ -870,7 +873,10 @@ mod tests {
         ]);
         let notes = notes(&draft, 0, 0, 0);
         assert_eq!(notes[0].pitches.len(), 2);
-        assert_eq!((notes[0].duration.clone(), notes[0].dot_count), (Duration::Quarter, 1));
+        assert_eq!(
+            (notes[0].duration.clone(), notes[0].dot_count),
+            (Duration::Quarter, 1)
+        );
         assert_eq!(notes[1].duration, Duration::Eighth);
         assert_eq!(notes[2].duration, Duration::Sixteenth);
         assert_eq!(notes[3].duration, Duration::Sixteenth);
@@ -931,7 +937,10 @@ mod tests {
         let cut = notes(&draft, 0, 0, 0);
         assert_eq!(draft.doubts[0].reason, DoubtReason::Long);
         assert_eq!(cut.len(), 3);
-        assert_eq!((cut[2].duration.clone(), cut[2].dot_count), (Duration::Quarter, 0));
+        assert_eq!(
+            (cut[2].duration.clone(), cut[2].dot_count),
+            (Duration::Quarter, 0)
+        );
     }
 
     #[test]
@@ -946,7 +955,10 @@ mod tests {
         assert_eq!(draft.score.settings.time_signature.numerator, 3);
         assert_eq!(draft.score.settings.time_signature.denominator, 4);
         assert_eq!(
-            measures[1].time_sig.as_ref().map(|t| (t.numerator, t.denominator)),
+            measures[1]
+                .time_sig
+                .as_ref()
+                .map(|t| (t.numerator, t.denominator)),
             Some((2, 4))
         );
         assert!(draft.doubts.is_empty());

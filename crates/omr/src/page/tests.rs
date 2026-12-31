@@ -134,7 +134,10 @@ fn a_page_of_staves_becomes_a_draft_with_one_measure_per_bar() {
     // Empty staves hold no symbols to be sure of.
     assert!(confidences.is_empty());
     assert!(draft.doubts.is_empty());
-    assert_eq!(read_pages(&[&png]).expect("draft").score.parts.len(), draft.score.parts.len());
+    assert_eq!(
+        read_pages(&[&png]).expect("draft").score.parts.len(),
+        draft.score.parts.len()
+    );
     assert!(matches!(
         read_pages(&[&png_of(&vec![255; WIDTH * HEIGHT])]),
         Err(Error::NoStaff)
@@ -158,7 +161,10 @@ fn oversized_pages_are_box_averaged_and_bad_jpegs_are_typed_errors() {
     assert!((gray.width * gray.height) as u64 <= crate::MAX_IMAGE_PIXELS);
     assert_eq!(gray.pixels.len(), gray.width * gray.height);
     assert!(gray.pixels.iter().all(|&p| p == 200));
-    assert!(matches!(image::decode(&[0xFF, 0xD8, 0xFF]), Err(Error::Jpeg(_))));
+    assert!(matches!(
+        image::decode(&[0xFF, 0xD8, 0xFF]),
+        Err(Error::Jpeg(_))
+    ));
     assert!(matches!(image::decode(&[]), Err(Error::Empty)));
     assert!(matches!(
         image::decode(&vec![0; crate::MAX_PNG_BYTES + 1]),
@@ -206,7 +212,11 @@ fn drawn_noteheads_are_read_as_notes_with_confidence() {
         .filter(|note| !note.pitches.is_empty() && !note.is_rest)
         .count();
     assert_eq!(found, 4);
-    assert!(confidences.iter().all(|c| c.confidence > 0.0 && c.confidence <= 1.0));
+    assert!(
+        confidences
+            .iter()
+            .all(|c| c.confidence > 0.0 && c.confidence <= 1.0)
+    );
     assert_eq!(confidences.len(), 4);
 }
 

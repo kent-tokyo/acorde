@@ -8,8 +8,19 @@ fn bad_figures_are_reported_in_words() {
     let tonic = Pitch::new(Step::C, 4);
     let bass = Pitch::new(Step::C, 3);
     for figures in [
-        "6,5,x", "99999999999999999999", "+++", "6\u{1d12a}", "bb6,##4", "triple-sharp3", "_", "5,_",
-        "1/4#3", "?", "quarter-flat", "#-#", "6 4 2 x",
+        "6,5,x",
+        "99999999999999999999",
+        "+++",
+        "6\u{1d12a}",
+        "bb6,##4",
+        "triple-sharp3",
+        "_",
+        "5,_",
+        "1/4#3",
+        "?",
+        "quarter-flat",
+        "#-#",
+        "6 4 2 x",
     ] {
         match figured_bass_pitch_names(&tonic, ScaleKind::Major, &bass, figures) {
             Ok(names) => assert!(!names.is_empty(), "{figures}"),

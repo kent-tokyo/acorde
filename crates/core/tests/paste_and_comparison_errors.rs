@@ -27,7 +27,11 @@ fn fragment(score: &Score) -> ScoreFragment {
     extract_score_fragment(score, std::slice::from_ref(&selection)).unwrap()
 }
 
-fn paste(fragment: Value, target: (usize, usize, usize, usize), policy: &str) -> Result<(), String> {
+fn paste(
+    fragment: Value,
+    target: (usize, usize, usize, usize),
+    policy: &str,
+) -> Result<(), String> {
     let mut score = score(3);
     let command: Command = serde_json::from_value(json!({
         "type": "paste_score_fragment",
@@ -62,7 +66,12 @@ fn a_fragment_that_does_not_fit_is_refused() {
 
     paste(good.clone(), (0, 0, 1, 0), "replace").unwrap();
     for (fragment, target, policy, expected) in [
-        (edit("/contract_version", json!(999)), (0, 0, 0, 0), "replace", "contract version"),
+        (
+            edit("/contract_version", json!(999)),
+            (0, 0, 0, 0),
+            "replace",
+            "contract version",
+        ),
         (edit("/voices", json!([])), (0, 0, 0, 0), "replace", "empty"),
         (good.clone(), (9, 0, 0, 0), "replace", ""),
         (good.clone(), (0, 9, 0, 0), "replace", ""),
@@ -218,7 +227,10 @@ fn chord_plans_name_what_they_could_not_read() {
         json!({"voices": [0, 0]}),
         json!({"source_reference": "x".repeat(10_000)}),
     ] {
-        assert!(codes(&source, edits.clone()).contains("diagnostics"), "{edits}");
+        assert!(
+            codes(&source, edits.clone()).contains("diagnostics"),
+            "{edits}"
+        );
     }
     // A written cluster that names no chord is reported when accompaniment is analyzed.
     let mut cluster = score(1);
@@ -228,7 +240,10 @@ fn chord_plans_name_what_they_could_not_read() {
         Pitch::new(Step::E, 4),
         Pitch::new(Step::F, 4),
     ];
-    let analyzed = codes(&cluster, json!({"mode": "analyze-written-accompaniment", "voices": [0]}));
+    let analyzed = codes(
+        &cluster,
+        json!({"mode": "analyze-written-accompaniment", "voices": [0]}),
+    );
     assert!(analyzed.contains("unrecognized-chord"), "{analyzed}");
     let mut chords = score(1);
     chords.parts[0].staves[0].measures[0].voices[0][0].pitches = vec![

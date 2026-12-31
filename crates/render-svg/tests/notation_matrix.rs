@@ -2,8 +2,8 @@
 //! printed pages, in every tablature fret style and system width.
 
 use acorde_core::{
-    Articulation, BeamState, Duration, Dynamic, Note, NoteHead, Pitch, Score,
-    StaffKind, Step, TabPosition, TablatureConfig, TablatureFretMarkStyle,
+    Articulation, BeamState, Duration, Dynamic, Note, NoteHead, Pitch, Score, StaffKind, Step,
+    TabPosition, TablatureConfig, TablatureFretMarkStyle,
 };
 use acorde_layout::{PrintConfig, compute_print_layout};
 use acorde_render_svg::{SvgRenderOptions, render_print_page_svgs, render_svg};
@@ -58,8 +58,10 @@ fn marked_score() -> Score {
         for beat in 0..4 {
             let octave = if (bar + beat) % 3 == 0 { 6 } else { 4 };
             let mut n = note(steps[beat].clone(), octave, Duration::Quarter);
-            n.articulations.push(articulations[index % articulations.len()].clone());
-            n.articulations.push(articulations[(index + 7) % articulations.len()].clone());
+            n.articulations
+                .push(articulations[index % articulations.len()].clone());
+            n.articulations
+                .push(articulations[(index + 7) % articulations.len()].clone());
             n.note_head = heads[index % heads.len()].clone();
             n.dynamic = (beat == 0).then_some(Dynamic::Mf);
             n.fingering = Some(1 + (index % 5) as u8);
@@ -185,7 +187,9 @@ fn every_fret_mark_style_renders_and_labels_differ() {
         TablatureFretMarkStyle::RomanUpper,
         TablatureFretMarkStyle::RomanLower,
     ] {
-        score.parts[0].staves[1].presentation.tablature_fret_mark_style = style;
+        score.parts[0].staves[1]
+            .presentation
+            .tablature_fret_mark_style = style;
         pages.push(render_svg(&score, &SvgRenderOptions::default()).unwrap());
     }
     assert_ne!(pages[0], pages[1]);

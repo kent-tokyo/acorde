@@ -16,13 +16,11 @@ fn every_unrepresentable_field_is_reported() {
     part["midi_channel"] = json!(2);
     part["midi_program"] = json!(5);
     part["midi_pitch_bends"] = json!([{"tick": 0, "channel": 0, "value": 1}]);
-    part["midi_control_changes"] =
-        json!([{"tick": 0, "channel": 0, "controller": 1, "value": 1}]);
+    part["midi_control_changes"] = json!([{"tick": 0, "channel": 0, "controller": 1, "value": 1}]);
     part["midi_program_changes"] = json!([{"tick": 0, "channel": 0, "program": 1}]);
     part["midi_aftertouch"] = json!([{"tick": 0, "channel": 0, "value": 1}]);
     part["staves"][0]["clef"] = json!("Treble8vb");
-    part["staves"][0]["tablature"] =
-        json!({"lines": 6, "tuning_midi": [64, 59, 55, 50, 45, 40]});
+    part["staves"][0]["tablature"] = json!({"lines": 6, "tuning_midi": [64, 59, 55, 50, 45, 40]});
     let measure = &mut part["staves"][0]["measures"][0];
     measure["time_sig_hidden"] = json!(true);
     measure["figured_bass_groups"] = json!([

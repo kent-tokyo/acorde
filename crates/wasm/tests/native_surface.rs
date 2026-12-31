@@ -6,7 +6,8 @@ use acorde_wasm as bindings;
 use serde_json::{Value, json};
 
 const XML: &str = include_str!("../../../tests/fixtures/simple.musicxml");
-const SOUNDFONT: &[u8] = include_bytes!("../../../tests/fixtures/UprightPianoKW-small-20190703.sf2");
+const SOUNDFONT: &[u8] =
+    include_bytes!("../../../tests/fixtures/UprightPianoKW-small-20190703.sf2");
 
 fn score_json() -> String {
     bindings::parse_musicxml(XML).expect("fixture parses")
@@ -40,20 +41,22 @@ fn analysis_bindings_report_the_scores_fingerprint_and_results() {
     assert!(
         value(bindings::estimate_keys_with_aarden_essen_profile(&score).expect("keys")).is_array()
     );
-    let selected = value(
-        bindings::select_score(&score, r#"{"parts":[0],"voices":[0]}"#).expect("selection"),
-    );
+    let selected =
+        value(bindings::select_score(&score, r#"{"parts":[0],"voices":[0]}"#).expect("selection"));
     assert_eq!(selected["parts"].as_array().map(Vec::len), Some(1));
     let chordified = value(bindings::chordify_score(&score).expect("chordify"));
     assert!(chordified["parts"].is_array());
-    assert!(!bindings::analysis_cache_key(&score).expect("key").is_empty());
+    assert!(
+        !bindings::analysis_cache_key(&score)
+            .expect("key")
+            .is_empty()
+    );
 
     let numeral = value(bindings::realize_roman_numeral("V7", "G major").expect("V7"));
     assert_eq!(numeral["pitches"], json!(["D5", "F#5", "A5", "C6"]));
     for direction in ["", "asc", "desc", "bi"] {
-        let scale = value(
-            bindings::scale_pitches("major", "D4", "D4", "D5", direction).expect("scale"),
-        );
+        let scale =
+            value(bindings::scale_pitches("major", "D4", "D4", "D5", direction).expect("scale"));
         assert_eq!(scale["kind"], "major");
         assert!(scale["pitches"].as_array().is_some_and(|p| p.len() >= 8));
     }
@@ -124,7 +127,10 @@ fn the_analysis_cache_counts_hits_and_reports_edits() {
 fn playback_bindings_schedule_validate_and_synthesize() {
     let score = score_json();
     let events = bindings::to_playback_events_ex(&score, "{}").expect("events");
-    let count = value(events.clone()).as_array().map(Vec::len).expect("array");
+    let count = value(events.clone())
+        .as_array()
+        .map(Vec::len)
+        .expect("array");
     assert!(count > 0);
     #[allow(deprecated)]
     let legacy = bindings::to_playback_events(&score, 0, "[]").expect("legacy");
@@ -134,8 +140,8 @@ fn playback_bindings_schedule_validate_and_synthesize() {
         value(bindings::to_playback_events_shared_unisons(&score, "{}").expect("unisons"))
             .is_array()
     );
-    let request = serde_json::to_string(&acorde_core::OfflineRenderRequest::default())
-        .expect("request");
+    let request =
+        serde_json::to_string(&acorde_core::OfflineRenderRequest::default()).expect("request");
     let manifest =
         bindings::build_offline_render_manifest(&score, "{}", &request).expect("manifest");
     bindings::validate_offline_render_manifest(&manifest).expect("valid");
@@ -153,21 +159,21 @@ fn playback_bindings_schedule_validate_and_synthesize() {
     assert_eq!(report["mismatches"], json!([]));
     assert!(value(bindings::project_tablature_performance(&score, "{}").expect("tab")).is_object());
     assert!(value(bindings::tablature_round_trip_report(&score).expect("round trip")).is_object());
-    assert!(value(bindings::compute_playback_position(&score, "{}", 0.0).expect("at 0")).is_object());
-    assert!(value(bindings::compute_playback_position(&score, "{}", -1.0).expect("before")).is_null());
+    assert!(
+        value(bindings::compute_playback_position(&score, "{}", 0.0).expect("at 0")).is_object()
+    );
+    assert!(
+        value(bindings::compute_playback_position(&score, "{}", -1.0).expect("before")).is_null()
+    );
     assert!(!bindings::score_uses_free_reeds(&score).expect("reeds"));
     assert!(
         value(bindings::soundfont_preset_snapshot(SOUNDFONT, "test", 0, 0).expect("snapshot"))
             .is_object()
     );
 
-    let mut synth = bindings::ScoreSynth::new(
-        &score,
-        r#"{"sound":"dry","reverb":0.2}"#,
-        SOUNDFONT,
-        22_050,
-    )
-    .expect("synth");
+    let mut synth =
+        bindings::ScoreSynth::new(&score, r#"{"sound":"dry","reverb":0.2}"#, SOUNDFONT, 22_050)
+            .expect("synth");
     assert!(synth.duration_secs() > 1.0);
     assert!(synth.count_in_beats() > 0 && synth.count_in_beat_secs() > 0.0);
     let (mut left, mut right) = (vec![0.0; 512], vec![0.0; 512]);

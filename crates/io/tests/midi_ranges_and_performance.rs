@@ -27,8 +27,16 @@ fn values_outside_midi_bounds_are_reported() {
     let cases = [
         ("midi_channel", json!(16), "channel 16"),
         ("midi_program", json!(128), "program 128"),
-        ("midi_pitch_bends", json!([{"tick": 0, "channel": 16, "value": 0}]), "channel 16"),
-        ("midi_pitch_bends", json!([{"tick": 0, "channel": 0, "value": 9000}]), "value 9000"),
+        (
+            "midi_pitch_bends",
+            json!([{"tick": 0, "channel": 16, "value": 0}]),
+            "channel 16",
+        ),
+        (
+            "midi_pitch_bends",
+            json!([{"tick": 0, "channel": 0, "value": 9000}]),
+            "value 9000",
+        ),
         (
             "midi_control_changes",
             json!([{"tick": 0, "channel": 0, "controller": 128, "value": 0}]),
@@ -46,7 +54,9 @@ fn values_outside_midi_bounds_are_reported() {
         ),
     ];
     for (field, value, expected) in cases {
-        let error = serialize_midi(&with_part(field, value)).unwrap_err().to_string();
+        let error = serialize_midi(&with_part(field, value))
+            .unwrap_err()
+            .to_string();
         assert!(error.contains(expected), "{field}: {error}");
     }
 }

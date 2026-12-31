@@ -58,8 +58,14 @@ fn a_score_survives_conversion_to_and_from_every_format() {
     }
     let lily = dir.path("out.ly");
     run_cli(&["convert", &simple(), &lily]).expect("ly");
-    assert!(std::fs::read_to_string(&lily).expect("ly").contains("\\relative")
-        || std::fs::read_to_string(&lily).expect("ly").contains("\\new"));
+    assert!(
+        std::fs::read_to_string(&lily)
+            .expect("ly")
+            .contains("\\relative")
+            || std::fs::read_to_string(&lily)
+                .expect("ly")
+                .contains("\\new")
+    );
     let error = run_cli(&["convert", &simple(), &dir.path("out.zzz")]).unwrap_err();
     assert!(error.contains("zzz"), "{error}");
     let missing = run_cli(&["convert", &simple(), &dir.path("no/dir.mid")]).unwrap_err();
@@ -100,7 +106,11 @@ fn playback_commands_check_their_arguments() {
         args.extend(extra);
         run_cli(&args)
     };
-    assert!(report(&["--reverb", "3"]).unwrap_err().contains("reverb level"));
+    assert!(
+        report(&["--reverb", "3"])
+            .unwrap_err()
+            .contains("reverb level")
+    );
     assert!(
         report(&["--normalize-peak-dbfs=1"])
             .unwrap_err()
@@ -114,8 +124,15 @@ fn playback_commands_check_their_arguments() {
     let error = run_cli(&["audio-render", &simple(), "f.sf2", &dir.path("x.mp3")]).unwrap_err();
     assert!(error.contains(".wav"), "{error}");
 
-    let error = run_cli(&["playback-report", &simple(), "--loop-start", "2", "--loop-end", "1"])
-        .unwrap_err();
+    let error = run_cli(&[
+        "playback-report",
+        &simple(),
+        "--loop-start",
+        "2",
+        "--loop-end",
+        "1",
+    ])
+    .unwrap_err();
     assert!(error.contains("--loop-start"), "{error}");
     let bad = dir.write("events.json", "{");
     let error = run_cli(&["playback-compare", &bad, &bad]).unwrap_err();
@@ -139,7 +156,15 @@ fn arranging_commands_write_a_score_or_say_why_not() {
     let out = dir.path("out.musicxml");
     let error = run_cli(&["accordion-solo", &simple(), &out, "--level", "hard"]).unwrap_err();
     assert!(error.contains("unknown level"), "{error}");
-    run_cli(&["accordion-solo", &simple(), &out, "--bass", "8", "--fingering"]).expect("solo");
+    run_cli(&[
+        "accordion-solo",
+        &simple(),
+        &out,
+        "--bass",
+        "8",
+        "--fingering",
+    ])
+    .expect("solo");
     assert!(parse_score(Path::new(&out)).is_ok());
     for command in ["performer-edition", "accordion-edition"] {
         let missing = run_cli(&[command, &simple(), &dir.path("none.json"), &out]).unwrap_err();
@@ -178,14 +203,20 @@ fn omr_inputs_are_bounded_and_need_review() {
     assert!(error.contains("requires review"), "{error}");
     let mut config = acorde_omr::RecognitionConfig::default();
     config.time_signature.numerator = 3;
-    let recognized = acorde_omr::recognize_png(&std::fs::read(&png).expect("png"), &config)
-        .expect("recognized");
+    let recognized =
+        acorde_omr::recognize_png(&std::fs::read(&png).expect("png"), &config).expect("recognized");
     let report = dir.write(
         "recognized.json",
         &serde_json::to_string(&recognized).expect("json"),
     );
-    let error = run_cli(&["omr-apply-report", &report, &output, "--report", &dir.path("a.json")])
-        .unwrap_err();
+    let error = run_cli(&[
+        "omr-apply-report",
+        &report,
+        &output,
+        "--report",
+        &dir.path("a.json"),
+    ])
+    .unwrap_err();
     assert!(error.contains("requires review"), "{error}");
     let bad = dir.write("bad.json", "{}");
     assert!(run_cli(&["omr-apply-report", &bad, &output]).is_err());
@@ -226,8 +257,13 @@ fn music21_style_commands_reject_bad_input_by_name() {
     }
     let error = run_cli(&[line[0], line[1], "--rule", "forbidParallelFifths"]).unwrap_err();
     assert!(error.contains("name=value"), "{error}");
-    let error = run_cli(&[line[0], line[1], "--rule", "upperPartsMaxSemitoneSeparation=x"])
-        .unwrap_err();
+    let error = run_cli(&[
+        line[0],
+        line[1],
+        "--rule",
+        "upperPartsMaxSemitoneSeparation=x",
+    ])
+    .unwrap_err();
     assert!(error.contains("number or none"), "{error}");
     let error = run_cli(&["realize-roman", "V", "--key", "H"]).unwrap_err();
     assert!(error.contains("unrecognized key"), "{error}");
@@ -318,6 +354,10 @@ fn audio_render_writes_wav_with_every_backend_option() {
         let mut args = vec!["audio-render", input.as_str(), font.as_str(), out.as_str()];
         args.extend(extra);
         run_cli(&args).unwrap_or_else(|error| panic!("{extra:?}: {error}"));
-        assert_eq!(&std::fs::read(&out).expect("wav")[..4], b"RIFF", "{extra:?}");
+        assert_eq!(
+            &std::fs::read(&out).expect("wav")[..4],
+            b"RIFF",
+            "{extra:?}"
+        );
     }
 }

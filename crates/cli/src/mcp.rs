@@ -1079,8 +1079,11 @@ mod tests {
         ));
         std::fs::create_dir_all(&root).expect("root");
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
-        std::fs::copy(fixtures.join("simple.musicxml"), root.join("simple.musicxml"))
-            .expect("fixture");
+        std::fs::copy(
+            fixtures.join("simple.musicxml"),
+            root.join("simple.musicxml"),
+        )
+        .expect("fixture");
         (
             AcordeMcp::new(std::slice::from_ref(&root), allow_write).expect("server"),
             root,
@@ -1101,7 +1104,12 @@ mod tests {
             .expect("a file is not a root");
         assert!(error.contains("is not a directory"), "{error}");
         assert!(server.resolve("missing.xml").is_err());
-        assert!(server.resolve(".").unwrap_err().contains("not a regular file"));
+        assert!(
+            server
+                .resolve(".")
+                .unwrap_err()
+                .contains("not a regular file")
+        );
         assert!(
             server
                 .resolve("/etc/hostname")
@@ -1129,7 +1137,9 @@ mod tests {
             assert!(result.is_ok(), "{kind}: {result:?}");
         }
         let error = server
-            .analyze(&request(json!({ "path": "simple.musicxml", "kind": "tea_leaves" })))
+            .analyze(&request(
+                json!({ "path": "simple.musicxml", "kind": "tea_leaves" }),
+            ))
             .unwrap_err();
         assert!(error.contains("unknown analysis kind"), "{error}");
         let error = server
@@ -1150,8 +1160,18 @@ mod tests {
         let opened = server.open_session("simple.musicxml").expect("session");
         let id = opened["session_id"].as_str().expect("id").to_string();
         assert!(server.close_session("nope").is_err());
-        assert!(server.undo(&id, false).unwrap_err().contains("nothing to undo"));
-        assert!(server.undo(&id, true).unwrap_err().contains("nothing to redo"));
+        assert!(
+            server
+                .undo(&id, false)
+                .unwrap_err()
+                .contains("nothing to undo")
+        );
+        assert!(
+            server
+                .undo(&id, true)
+                .unwrap_err()
+                .contains("nothing to redo")
+        );
         assert!(
             server
                 .apply_edit(&id, "p99")
@@ -1176,10 +1196,19 @@ mod tests {
                 json!({ "type": "batch", "commands": [{ "type": "batch" }] }),
                 "cannot be nested",
             ),
-            (json!({ "type": "set_voice_notes", "voice": 7 }), "voice must be 0-3"),
+            (
+                json!({ "type": "set_voice_notes", "voice": 7 }),
+                "voice must be 0-3",
+            ),
             (json!({ "type": "set_voice_notes" }), "missing notes"),
-            (json!({ "type": "set_voice_notes", "notes": [1] }), "token string"),
-            (json!({ "type": "delete_note", "note_index": 99 }), "no note"),
+            (
+                json!({ "type": "set_voice_notes", "notes": [1] }),
+                "token string",
+            ),
+            (
+                json!({ "type": "delete_note", "note_index": 99 }),
+                "no note",
+            ),
         ] {
             let error = edit(extra).unwrap_err();
             assert!(error.contains(expected), "{error}");
@@ -1198,15 +1227,32 @@ mod tests {
                 "session_id": id, "output": output, "overwrite": overwrite
             })))
         };
-        assert!(write("simple.musicxml", true).unwrap_err().contains("source file"));
+        assert!(
+            write("simple.musicxml", true)
+                .unwrap_err()
+                .contains("source file")
+        );
         assert!(write("out.musicxml", false).is_ok());
-        assert!(write("out.musicxml", false).unwrap_err().contains("already exists"));
+        assert!(
+            write("out.musicxml", false)
+                .unwrap_err()
+                .contains("already exists")
+        );
         assert!(write("out.musicxml", true).is_ok());
         assert!(write(".", true).is_err());
-        assert!(write("no/such/dir.xml", false).unwrap_err().contains("does not exist"));
+        assert!(
+            write("no/such/dir.xml", false)
+                .unwrap_err()
+                .contains("does not exist")
+        );
         assert!(write("/tmp/x.musicxml", false).is_err_and(|e| e.contains("outside")));
         assert!(server.close_session(&id).is_ok());
-        assert!(server.session_diff(&id).unwrap_err().contains("unknown session"));
+        assert!(
+            server
+                .session_diff(&id)
+                .unwrap_err()
+                .contains("unknown session")
+        );
     }
 
     #[test]

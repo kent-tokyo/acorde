@@ -368,7 +368,9 @@ mod tests {
 
     #[test]
     fn every_duration_has_a_code_that_reads_back() {
-        for code in ["longa", "breve", "1", "2", "4", "8", "16", "32", "64", "128"] {
+        for code in [
+            "longa", "breve", "1", "2", "4", "8", "16", "32", "64", "128",
+        ] {
             assert_eq!(duration_code(&parse_duration(code).expect(code)), code);
         }
         for (alias, code) in [("32nd", "32"), ("64th", "64"), ("128th", "128"), ("e", "8")] {

@@ -145,19 +145,28 @@ fn awkward_sources_are_answered_for_every_pattern() {
         let mut pickup = base.clone();
         pickup.parts[0].staves[0].measures[0].voices[0] =
             vec![Note::new(Pitch::new(Step::G, 4), Duration::Quarter)];
-        pickup.parts[0].staves[0].measures[0].actual_length = serde_json::from_value(serde_json::json!({"numerator": 1, "denominator": 4})).unwrap();
+        pickup.parts[0].staves[0].measures[0].actual_length =
+            serde_json::from_value(serde_json::json!({"numerator": 1, "denominator": 4})).unwrap();
         run(&pickup, &pattern.id, vec![placed(1, 0.0, c())], 120);
         run(&base, &pattern.id, vec![placed(0, 1.0, c())], 120);
         run(&base, &pattern.id, vec![placed(1, 0.0, c())], 120);
         for offset in [0.125, 0.5, 1.5, 0.3] {
-            let chords = vec![placed(0, 0.0, c()), placed(0, offset, chord("F", "minor", None))];
+            let chords = vec![
+                placed(0, 0.0, c()),
+                placed(0, offset, chord("F", "minor", None)),
+            ];
             run(&base, &pattern.id, chords, 120);
         }
         run(&base, &pattern.id, Vec::new(), 120);
         run(&base, &pattern.id, vec![placed(9, 0.0, c())], 120);
         run(&base, &pattern.id, vec![placed(0, 99.0, c())], 120);
         run(&base, &pattern.id, vec![placed(0, f64::NAN, c())], 120);
-        run(&base, &pattern.id, vec![placed(0, 0.0, chord("H", "major", None))], 120);
+        run(
+            &base,
+            &pattern.id,
+            vec![placed(0, 0.0, chord("H", "major", None))],
+            120,
+        );
 
         // Chorded melody with a second voice, a meter change and a multi-measure rest.
         let mut busy = base.clone();
@@ -183,7 +192,12 @@ fn awkward_sources_are_answered_for_every_pattern() {
         two_staves.parts[0].staves.push(staff);
         run(&two_staves, &pattern.id, vec![placed(0, 1.0, c())], 120);
     }
-    run(&melody((4, 4), 1), "no-such-pattern", vec![placed(0, 0.0, c())], 120);
+    run(
+        &melody((4, 4), 1),
+        "no-such-pattern",
+        vec![placed(0, 0.0, c())],
+        120,
+    );
 }
 
 fn staff_multi_rest(score: &mut Score) {
@@ -195,11 +209,16 @@ fn button_searches_answer_under_tight_movement_limits() {
     let mut score = melody((4, 4), 4);
     score.parts[0].staves[0].measures[0].barline_left = Barline::RepeatStart;
     score.parts[0].staves[0].measures[3].barline_right = Barline::RepeatEnd;
-    let chords: Vec<_> = [("C", "major"), ("F#", "minor"), ("Bb", "dominant"), ("E", "major")]
-        .iter()
-        .enumerate()
-        .map(|(bar, (root, kind))| placed(bar, 0.0, chord(root, kind, None)))
-        .collect();
+    let chords: Vec<_> = [
+        ("C", "major"),
+        ("F#", "minor"),
+        ("Bb", "dominant"),
+        ("E", "major"),
+    ]
+    .iter()
+    .enumerate()
+    .map(|(bar, (root, kind))| placed(bar, 0.0, chord(root, kind, None)))
+    .collect();
     for size in [48, 72, 120] {
         let instrument = profile(size);
         let options = StandardBassArrangementOptions {
@@ -286,7 +305,11 @@ fn unusable_pitch_selections_are_refused() {
     }
     for (part, staff, voice) in [(3, 0, 0), (0, 3, 0), (0, 0, 9)] {
         let mut missing = options.clone();
-        (missing.melody_part, missing.melody_staff, missing.melody_voice) = (part, staff, voice);
+        (
+            missing.melody_part,
+            missing.melody_staff,
+            missing.melody_voice,
+        ) = (part, staff, voice);
         let result = arrange_standard_bass_with_pitch_selection(&score, &missing, &[]);
         assert!(result.arrangement.score.is_none());
     }
@@ -296,8 +319,6 @@ fn unusable_pitch_selections_are_refused() {
     let located =
         arrange_standard_bass_located_with_pitch_selection(&score, &options, &chosen, &instrument);
     for result in [plain, located] {
-        assert!(
-            result.arrangement.score.is_some() || !result.arrangement.diagnostics.is_empty()
-        );
+        assert!(result.arrangement.score.is_some() || !result.arrangement.diagnostics.is_empty());
     }
 }

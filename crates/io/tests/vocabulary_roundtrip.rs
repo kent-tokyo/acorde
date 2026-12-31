@@ -318,7 +318,9 @@ fn abc_reports_ottava_lines_it_drops() {
 fn narrow_writers_accept_every_value() {
     let mut scores = Vec::new();
     for articulation in ARTICULATIONS {
-        scores.push(one_note(|_, n| n.articulations = vec![articulation.clone()]));
+        scores.push(one_note(|_, n| {
+            n.articulations = vec![articulation.clone()]
+        }));
     }
     for clef in CLEFS {
         scores.push(one_note(|s, _| s.parts[0].staves[0].clef = clef.clone()));
@@ -332,10 +334,11 @@ fn narrow_writers_accept_every_value() {
             s.parts[0].staves[0].measures[0].barline_right = barline.clone();
         }));
     }
-    for duration in DURATIONS
-        .into_iter()
-        .chain([Duration::Longa, Duration::Breve, Duration::HundredTwentyEighth])
-    {
+    for duration in DURATIONS.into_iter().chain([
+        Duration::Longa,
+        Duration::Breve,
+        Duration::HundredTwentyEighth,
+    ]) {
         scores.push(one_note(|_, n| n.duration = duration.clone()));
     }
     for dynamic in Dynamic::ALL {
@@ -348,7 +351,14 @@ fn narrow_writers_accept_every_value() {
         scores.push(one_note(|_, n| n.pitches[0].octave = octave));
     }
     for mode in [
-        "major", "minor", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian",
+        "major",
+        "minor",
+        "dorian",
+        "phrygian",
+        "lydian",
+        "mixolydian",
+        "aeolian",
+        "locrian",
         "ionian",
     ] {
         scores.push(one_note(|s, _| {

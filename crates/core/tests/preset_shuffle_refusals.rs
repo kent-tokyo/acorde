@@ -127,8 +127,8 @@ fn reductions_refuse_sources_they_cannot_keep_faithful() {
     assert_eq!(code(&spanned, options()), "unsupported-notation");
 
     let mut viewed = base();
-    viewed.views = serde_json::from_value(json!([{"id": "v", "name": "View", "parts": [0]}]))
-        .unwrap();
+    viewed.views =
+        serde_json::from_value(json!([{"id": "v", "name": "View", "parts": [0]}])).unwrap();
     assert!(!code(&viewed, options()).is_empty());
 
     // Parts left to the analysis: it picks the right hand and every other part.
