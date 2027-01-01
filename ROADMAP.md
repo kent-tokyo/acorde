@@ -74,10 +74,10 @@ Status: the maintainer recorded the engraving goal as met on 2026-12-17, on the 
 cohort ([engraving parity](docs/engraving-parity.md)). Earlier ten-score measurements are in the
 [Verovio engraving baseline](docs/verovio-engraving-baseline.md#roadmap-measurement-notes-moved-2026-11-28).
 
-Open work is speed and memory on long scores (a median 2.42 times Verovio's time on the 24-input
-set at 3.4.0; not re-measured since), the `just-for-today` extra page, and independent human
-review, which the recorded gates do not include. Current numbers are in the
-[benchmark summary](docs/benchmarks/README.md).
+Open work is speed and memory on long scores (a median 1.31 times Verovio's time on the 24-input
+set at 3.8.0, 2.81 times in total because of one 46-page chamber score), the `just-for-today` extra
+page, and independent human review, which the recorded gates do not include. Current numbers are in
+the [benchmark summary](docs/benchmarks/README.md).
 
 ### 2. Playback and audio: alphaTab 1.9.0
 

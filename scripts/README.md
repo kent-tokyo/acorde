@@ -58,7 +58,11 @@ See [engraving parity](../docs/engraving-parity.md) and the
 | `export_verovio_pages.mjs` | Render every page with a pinned Verovio package. |
 | `compare_print_corpus.py` | Measure Acorde print pages against Verovio on the same MusicXML. |
 | `bench_print_parity.mjs` | Time both engines in isolated processes on the same input. |
+| `bench_competitors.py` | Fetch pinned inputs and re-measure one release against Verovio and music21 (see the [benchmark summary](../docs/benchmarks/README.md)). |
 | `bench_release_print.py` | Benchmark a tagged release or commit against a pinned Verovio (see [performance](../docs/performance.md)). |
+| `summarize_release_print.py` | Turn release print reports into a Markdown table. |
+| `prepare_long_print_inputs.py` | Fetch the 24 retired holdout scores used for long-score speed and memory. |
+| `bench_omr.py` | Measure note reading on a fixed sample of the Muse OMR Benchmark. |
 | `freeze_print_holdout.py` | One-off script that wrote the v3 print-holdout freeze; its paths are pinned to that run. |
 | `fetch_print_holdout.py` | Fetch and verify pinned print-holdout sources. |
 | `prepare_print_holdout.py` | Prepare shared MusicXML for the holdout after a candidate freeze. |

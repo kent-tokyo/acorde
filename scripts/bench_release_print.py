@@ -39,7 +39,7 @@ DEFAULT_INPUTS = (
     "webern=tests/fixtures/openscore_lieder_webern_so_ich_traurig_bin.mxl",
 )
 FONT = "crates/pdf/tests/fixtures/Tuffy.ttf"
-# Matches the comparison protocol: A4 and at most four measures per system.
+# The default of the release record: A4 and at most four measures per system.
 CONFIG = {"measures_per_system": 4}
 
 
@@ -76,6 +76,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--verovio", default="6.5.0", help="pinned Verovio npm version")
     parser.add_argument("--cpu-label", required=True, help="CPU model recorded in the report")
     parser.add_argument("--rounds", type=int, default=9)
+    parser.add_argument("--measures-per-system", type=int, default=CONFIG["measures_per_system"],
+                        help="Acorde measure limit per system; 64 lets the engraver choose on long scores")
     parser.add_argument("--input", action="append", metavar="ID=PATH",
                         help="repository-relative MusicXML or MXL at the tag (default: four OpenScore lieder)")
     parser.add_argument("--work-dir", type=Path, help="reuse a build directory instead of a temporary one")
@@ -100,7 +102,8 @@ def main(argv: list[str] | None = None) -> int:
                         "--ignore-scripts", "--no-audit", "--no-fund"], check=True)
 
     config = work / "config.json"
-    config.write_text(json.dumps(CONFIG), encoding="utf-8")
+    settings = {**CONFIG, "measures_per_system": args.measures_per_system}
+    config.write_text(json.dumps(settings), encoding="utf-8")
     font = source / FONT
     bench = REPO / "scripts/bench_print_parity.mjs"
     env = {**os.environ, "VEROVIO_VERSION": args.verovio}
@@ -138,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
         },
         "execution": (f"isolated Node process per engine and input; engine order alternates by input; "
                       f"2 warmups and {args.rounds} measured parse/render operations"),
-        "config": CONFIG,
+        "config": settings,
         "artifact_hashes": {
             "acorde_wasm_bg.wasm": sha256(package / "acorde_wasm_bg.wasm"),
             FONT: sha256(font),
