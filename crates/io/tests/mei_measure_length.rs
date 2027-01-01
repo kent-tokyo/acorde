@@ -90,6 +90,26 @@ fn a_resting_part_takes_the_length_of_the_sounding_one() {
 }
 
 #[test]
+fn a_marked_bar_that_fills_the_meter_or_is_empty_has_no_length_of_its_own() {
+    for content in [
+        r#"<note pname="c" oct="4" dur="2" dots="1"/>"#,
+        "<mRest/>",
+        "",
+    ] {
+        let mei = serialize_mei(&score(3.0, vec![note(Duration::Half)])).unwrap();
+        let start = mei.find("<layer n=\"1\">").unwrap() + "<layer n=\"1\">".len();
+        let end = mei.find("</layer>").unwrap();
+        let mei = format!("{}{content}{}", &mei[..start], &mei[end..]).replacen(
+            "<measure n=\"1\"",
+            "<measure n=\"1\" metcon=\"false\"",
+            1,
+        );
+        assert!(mei.contains("metcon"));
+        assert_eq!(lengths(&parse_mei(&mei).unwrap()), [None, None]);
+    }
+}
+
+#[test]
 fn a_length_the_content_contradicts_is_reported() {
     let score = score(1.0, vec![note(Duration::Half)]);
     let losses = losses(&score);

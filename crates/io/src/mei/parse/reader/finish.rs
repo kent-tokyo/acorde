@@ -129,19 +129,9 @@ impl MeiReader {
             }
         }
         // Every staff has its meters now: a bar that fills its own staff's meter is regular there.
-        for &measure_index in &self.irregular_measures {
+        if !self.irregular_measures.is_empty() {
             for staff in &mut self.score.parts[0].staves {
-                let meter = staff
-                    .meter_at(measure_index, &self.score.settings.time_signature)
-                    .total_beats();
-                if let Some(measure) = staff.measures.get_mut(measure_index)
-                    && measure
-                        .actual_length
-                        .and_then(|length| length.beats())
-                        .is_some_and(|beats| (beats - meter).abs() < 1e-6)
-                {
-                    measure.actual_length = None;
-                }
+                clear_mei_regular_lengths(staff, &self.score.settings.time_signature);
             }
         }
         apply_pending_harm_symbols(

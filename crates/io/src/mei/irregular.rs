@@ -36,6 +36,23 @@ pub(super) fn set_mei_irregular_lengths(staves: &mut [Staff], measures: &[usize]
     }
 }
 
+/// Drop the lengths that equal the staff's own meter: those bars are regular.
+pub(super) fn clear_mei_regular_lengths(staff: &mut Staff, default: &TimeSignature) {
+    let mut meter_beats = default.total_beats();
+    for measure in &mut staff.measures {
+        if let Some(time) = &measure.time_sig {
+            meter_beats = time.total_beats();
+        }
+        if measure
+            .actual_length
+            .and_then(|length| length.beats())
+            .is_some_and(|beats| (beats - meter_beats).abs() < EPSILON)
+        {
+            measure.actual_length = None;
+        }
+    }
+}
+
 /// Authored bar lengths, in quarter-note beats, that differ from the meter.
 pub(super) fn mei_irregular_lengths(score: &Score) -> BTreeMap<usize, f64> {
     let mut lengths = BTreeMap::new();
