@@ -1,7 +1,9 @@
 use super::*;
 
 pub(super) fn attr(e: &BytesStart<'_>, key: &str) -> Option<String> {
+    // Only the first match is used, so checking for duplicate names would be wasted.
     e.attributes()
+        .with_checks(false)
         .filter_map(|value| value.ok())
         .find(|value| value.key.as_ref() == key)
         .map(|value| value.value.into_owned())

@@ -40,6 +40,7 @@ mei = ["dep:quick-xml"]
 gp = ["dep:quick-xml", "dep:zip", "dep:flate2"]
 
 [dependencies]
+memchr = "2"
 acorde-core = { path = "../core", version = "3.7.0" }
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"

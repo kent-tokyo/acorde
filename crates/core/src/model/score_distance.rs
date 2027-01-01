@@ -24,6 +24,7 @@ use super::musical_diff::{
     timed, unmatched_change, voice_at,
 };
 use super::score::{Measure, Score};
+use crate::canonical_json::to_vec_without;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -35,6 +36,8 @@ pub const SCORE_DISTANCE_CONTRACT_VERSION: u16 = 1;
 pub const SCORE_DISTANCE_MAX_CELLS: usize = 1_000_000;
 
 const EPSILON: f64 = 1e-8;
+/// The fields `canonical` removes.
+const ID_AND_OFFSET_FIELDS: [&str; 5] = ["id", "offset_x", "offset_y", "relative_x", "relative_y"];
 /// Note fields that only say how a note is engraved.
 const ENGRAVING_FIELDS: [&str; 6] = [
     "beam",
@@ -95,7 +98,7 @@ struct BarKey {
     /// `(voice, onset in 1/960 quarters, length, pitches)` of each timed note.
     sounds: BTreeMap<(VoiceAddr, i64, i64, Vec<i32>), usize>,
     /// Full written content, equal only for identical bars.
-    written: String,
+    written: Vec<u8>,
 }
 
 fn ticks(beats: f64) -> i64 {
@@ -141,18 +144,21 @@ fn bar_keys(score: &Score) -> Vec<BarKey> {
     (0..measure_count(score))
         .map(|index| {
             let mut sounds = BTreeMap::new();
-            let mut written = String::new();
+            let mut written = Vec::new();
             for (part, item) in score.parts.iter().enumerate() {
                 for (staff, content) in item.staves.iter().enumerate() {
                     let Some(measure) = content.measures.get(index) else {
                         continue;
                     };
-                    let mut value = serde_json::to_value(measure).unwrap_or(Value::Null);
-                    canonical(&mut value);
-                    if let Value::Object(fields) = &mut value {
-                        fields.remove("number");
-                    }
-                    written.push_str(&format!("{part}:{staff}:{value};"));
+                    // The bar as `canonical` leaves it, without its printed number and without
+                    // building a `Value` tree, which cost most of the comparison.
+                    written.extend_from_slice(format!("{part}:{staff}:").as_bytes());
+                    written.extend_from_slice(&to_vec_without(
+                        measure,
+                        &ID_AND_OFFSET_FIELDS,
+                        Some("number"),
+                    ));
+                    written.push(b';');
                     for (voice, notes) in measure.voices.iter().enumerate() {
                         let address = VoiceAddr { part, staff, voice };
                         for entry in timed(notes) {

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Performance
+
+- Faster, with unchanged output (measured on a string quartet): `analyze-voice-leading` by about 50%,
+  `score_distance` (`score-diff`) by 25%, `quality-report` by 18% and MusicXML `convert` by 10%.
+
 ### Added
 
 - `acorde_core::score_distance` compares two scores after aligning their bars, with a time distance,

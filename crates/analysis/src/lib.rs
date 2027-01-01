@@ -1,6 +1,13 @@
 //! Deterministic, explainable music analysis over [`acorde_core::Score`].
 
-mod canonical_json;
+use acorde_core::canonical_json;
+
+/// `serde_json::to_string_pretty(&serde_json::to_value(value))` without the intermediate
+/// tree, for the Acorde CLI. `None` when the value has no JSON form.
+#[doc(hidden)]
+pub fn to_sorted_pretty_json<T: serde::Serialize + ?Sized>(value: &T) -> Option<String> {
+    canonical_json::to_sorted_pretty(value)
+}
 mod chord_identity;
 mod chord_names_table;
 mod melodic;

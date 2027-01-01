@@ -138,12 +138,17 @@ pub(super) fn cmd_analyze_cadences(input: &Path, infer_key: bool) -> Result<(), 
 pub(super) fn cmd_analyze_voice_leading(input: &Path) -> Result<(), String> {
     let score = parse_score(input)?;
     let quartets = acorde_analysis::analyze_voice_leading_quartets(&score);
-    let output = serde_json::json!({
-        "score_fingerprint": acorde_analysis::score_fingerprint(&score),
-        "quartets": quartets,
-    });
-    let json = serde_json::to_string_pretty(&output)
-        .map_err(|error| format!("voice-leading serialization failed: {error}"))?;
+    // The quartets of a large score are many: write them without a `Value` tree first.
+    #[derive(serde::Serialize)]
+    struct Output<T> {
+        score_fingerprint: String,
+        quartets: T,
+    }
+    let json = acorde_analysis::to_sorted_pretty_json(&Output {
+        score_fingerprint: acorde_analysis::score_fingerprint(&score),
+        quartets,
+    })
+    .ok_or("voice-leading serialization failed")?;
     println!("{json}");
     Ok(())
 }
