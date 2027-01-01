@@ -26,6 +26,8 @@ mod parse;
 pub use parse::*;
 mod serialize;
 pub use serialize::*;
+mod irregular;
+use irregular::*;
 mod export_diagnostics;
 pub use export_diagnostics::*;
 
