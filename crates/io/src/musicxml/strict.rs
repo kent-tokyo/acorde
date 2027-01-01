@@ -389,7 +389,8 @@ impl<'a> LineIndex<'a> {
         }
         let line_starts = self.line_starts.get_or_init(|| {
             std::iter::once(0)
-                .chain(self.text.match_indices('\n').map(|(index, _)| index + 1))
+                // Lines of XML are short: a vectorised byte search beats a substring search.
+                .chain(memchr::memchr_iter(b'\n', self.text.as_bytes()).map(|index| index + 1))
                 .collect()
         });
         let line = line_starts.partition_point(|start| *start <= offset);

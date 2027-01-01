@@ -2,6 +2,8 @@
 //! and zero rendering. Pairs with [`acorde-io`](https://docs.rs/acorde-io) for MusicXML/MIDI/ABC
 //! parsing and [`acorde-layout`](https://docs.rs/acorde-layout) for logical score layout.
 
+#[doc(hidden)]
+pub mod canonical_json;
 pub mod model;
 
 #[cfg(feature = "unstable-arrangement")]

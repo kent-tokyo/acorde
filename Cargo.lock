@@ -60,6 +60,7 @@ version = "3.7.0"
 dependencies = [
  "acorde-core",
  "flate2",
+ "memchr",
  "midly",
  "quick-xml",
  "serde",

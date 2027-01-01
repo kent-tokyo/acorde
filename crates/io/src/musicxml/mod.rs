@@ -109,7 +109,9 @@ fn initial_mix_controller(part: &acorde_core::Part, controller: u8) -> Option<(u
 /// Report MusicXML elements that are currently outside the canonical score subset.
 pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
     let mut reader = quick_xml::reader::Reader::from_str(xml);
-    let mut path = Vec::new();
+    let mut path: Vec<String> = Vec::new();
+    // Names of closed elements, reused so that most elements allocate nothing.
+    let mut spare: Vec<String> = Vec::new();
     let mut diagnostics = Vec::new();
     let mut figured_bass: Option<(Vec<String>, bool, bool)> = None;
     let mut figured_bass_groups_in_measure = 0usize;
@@ -124,8 +126,12 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
         let before = diagnostics.len();
         match reader.read_event() {
             Ok(quick_xml::events::Event::Start(event)) => {
-                let name = event.name().as_ref().to_string();
-                path.push(name.clone());
+                let qname = event.name();
+                let name: &str = qname.as_ref();
+                let mut owned = spare.pop().unwrap_or_default();
+                owned.clear();
+                owned.push_str(name);
+                path.push(owned);
                 if name == "part" {
                     declared_staves = None;
                 }
@@ -158,29 +164,24 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                 } else if let Some((_, has_number, has_unsupported_child)) = figured_bass.as_mut() {
                     if name == "figure-number" {
                         *has_number = true;
-                    } else if !matches!(
-                        name.as_str(),
-                        "figure" | "figure-alter" | "prefix" | "suffix"
-                    ) {
+                    } else if !matches!(name, "figure" | "figure-alter" | "prefix" | "suffix") {
                         *has_unsupported_child = true;
                     }
                 }
                 if name == "degree" {
                     degree_context = Some((path.clone(), None, None));
                 }
-                push_technique_detail_diagnostic(&name, &event, &path, &mut diagnostics);
+                push_technique_detail_diagnostic(name, &event, &path, &mut diagnostics);
                 push_advanced_attribute_diagnostics(&event, &path, &mut diagnostics);
                 push_unsupported_notation_diagnostic(&path, &mut diagnostics);
             }
             Ok(quick_xml::events::Event::Empty(event)) => {
-                let name = event.name().as_ref().to_string();
+                let qname = event.name();
+                let name: &str = qname.as_ref();
                 if let Some((_, has_number, has_unsupported_child)) = figured_bass.as_mut() {
                     if name == "figure-number" {
                         *has_number = true;
-                    } else if !matches!(
-                        name.as_str(),
-                        "figure" | "figure-alter" | "prefix" | "suffix"
-                    ) {
+                    } else if !matches!(name, "figure" | "figure-alter" | "prefix" | "suffix") {
                         *has_unsupported_child = true;
                     }
                 }
@@ -190,15 +191,18 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                         "MusicXML figured-bass is empty and has no displayable figure-number text",
                     );
                     let mut element_path = path.clone();
-                    element_path.push(name.clone());
+                    element_path.push(name.to_string());
                     diagnostic.source_location = Some(format!("/{}", element_path.join("/")));
                     diagnostics.push(diagnostic);
                 }
-                push_technique_detail_diagnostic(&name, &event, &path, &mut diagnostics);
-                let mut element_path = path.clone();
-                element_path.push(name);
-                push_advanced_attribute_diagnostics(&event, &element_path, &mut diagnostics);
-                push_unsupported_notation_diagnostic(&element_path, &mut diagnostics);
+                push_technique_detail_diagnostic(name, &event, &path, &mut diagnostics);
+                let mut owned = spare.pop().unwrap_or_default();
+                owned.clear();
+                owned.push_str(name);
+                path.push(owned);
+                push_advanced_attribute_diagnostics(&event, &path, &mut diagnostics);
+                push_unsupported_notation_diagnostic(&path, &mut diagnostics);
+                spare.extend(path.pop());
             }
             Ok(quick_xml::events::Event::End(event)) => {
                 if event.name().as_ref() == "figured-bass"
@@ -243,12 +247,13 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                         diagnostics.push(diagnostic);
                     }
                 }
-                path.pop();
+                spare.extend(path.pop());
             }
             Ok(quick_xml::events::Event::Text(event)) => {
-                let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
-                push_invalid_numeric_value_diagnostic(&path, value.trim(), &mut diagnostics);
-                if value.trim() == "maxima"
+                // Most text is indentation between elements: trim once for every check.
+                let trimmed = AsRef::<str>::as_ref(&event).trim();
+                push_invalid_numeric_value_diagnostic(&path, trimmed, &mut diagnostics);
+                if trimmed == "maxima"
                     && path.last().map(String::as_str) == Some("type")
                     && path.iter().rev().nth(1).map(String::as_str) == Some("note")
                 {
@@ -261,29 +266,29 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                     diagnostics.push(diagnostic);
                 }
                 if path.last().map(String::as_str) == Some("measure-repeat")
-                    && value.trim().parse::<u8>().is_ok_and(|count| count > 1)
+                    && trimmed.parse::<u8>().is_ok_and(|count| count > 1)
                 {
                     let mut diagnostic = crate::Diagnostic::warning(
                         "musicxml.unsupported-multi-measure-repeat",
                         "multi-measure repeat content is imported as written notes without the repeat sign",
                     );
                     diagnostic.source_location = Some(format!("/{}", path.join("/")));
-                    diagnostic.preserved_value = Some(value.trim().to_string());
+                    diagnostic.preserved_value = Some(trimmed.to_string());
                     diagnostics.push(diagnostic);
                 }
                 push_staff_reference_diagnostic(
                     &path,
-                    value.trim(),
+                    trimmed,
                     &mut declared_staves,
                     &mut diagnostics,
                 );
                 if let Some(field @ ("string" | "fret")) = path.last().map(String::as_str) {
-                    push_tablature_value_diagnostic(field, value.trim(), &path, &mut diagnostics);
+                    push_tablature_value_diagnostic(field, trimmed, &path, &mut diagnostics);
                 }
                 if path.iter().rev().nth(1).map(String::as_str) == Some("midi-instrument") {
                     let (field, supported) = match path.last().map(String::as_str) {
-                        Some("volume") => ("volume", volume_to_cc(value.trim()).is_some()),
-                        Some("pan") => ("pan", pan_to_cc(value.trim()).is_some()),
+                        Some("volume") => ("volume", volume_to_cc(trimmed).is_some()),
+                        Some("pan") => ("pan", pan_to_cc(trimmed).is_some()),
                         _ => ("", true),
                     };
                     if !supported {
@@ -294,21 +299,18 @@ pub fn loss_diagnostics(xml: &str) -> Vec<crate::Diagnostic> {
                             ),
                         );
                         diagnostic.source_location = Some(format!("/{}", path.join("/")));
-                        diagnostic.preserved_value = Some(value.trim().to_string());
+                        diagnostic.preserved_value = Some(trimmed.to_string());
                         diagnostics.push(diagnostic);
                     }
                 }
                 if path.last().map(String::as_str) == Some("alter")
                     && path.iter().rev().nth(1).map(String::as_str) == Some("pitch")
                 {
-                    let value = std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event));
-                    push_pitch_alter_diagnostic(value.trim(), &path, &mut diagnostics);
+                    push_pitch_alter_diagnostic(trimmed, &path, &mut diagnostics);
                 }
                 if path.last().map(String::as_str) == Some("function")
                     && path.iter().rev().nth(1).map(String::as_str) == Some("harmony")
-                    && std::borrow::Cow::Borrowed(AsRef::<str>::as_ref(&event))
-                        .trim()
-                        .is_empty()
+                    && trimmed.is_empty()
                 {
                     let mut diagnostic = crate::Diagnostic::warning(
                         "musicxml.invalid-harmony-function",
@@ -574,10 +576,10 @@ fn push_advanced_attribute_diagnostics(
         if key.starts_with("xmlns") {
             continue;
         }
-        let value = attribute.value.as_ref().to_string();
+        let value: &str = attribute.value.as_ref();
         let (code, message) = match key.as_ref() {
             "placement" if path.last().map(String::as_str) == Some("direction") => {
-                if matches!(value.as_str(), "above" | "below") {
+                if matches!(value, "above" | "below") {
                     continue;
                 }
                 (
@@ -613,7 +615,7 @@ fn push_advanced_attribute_diagnostics(
                 )
             }
             "print-object" if path.last().map(String::as_str) == Some("time") => {
-                if matches!(value.as_str(), "yes" | "no") {
+                if matches!(value, "yes" | "no") {
                     continue;
                 }
                 (
@@ -638,7 +640,7 @@ fn push_advanced_attribute_diagnostics(
         };
         let mut diagnostic = crate::Diagnostic::warning(code, message);
         diagnostic.source_location = Some(format!("/{}@{}", path.join("/"), key));
-        diagnostic.preserved_value = Some(value);
+        diagnostic.preserved_value = Some(value.to_string());
         diagnostics.push(diagnostic);
     }
 }
