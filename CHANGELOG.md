@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `propose_bellows_marks` no longer reports that no reversal fits after a slur that ends on a grace
+  note or that has no end before a rest.
+- Accompaniment patterns put the second bass of a five-beat bar on the third beat when the melody
+  is grouped 2+3.
+
 ## 3.8.0 - 2027-01-01
 
 No source-breaking change in the stable Rust API. Export MEI files with pickups or other irregular

@@ -36,8 +36,8 @@ written order, not the repeated playback order.
 `propose_bellows_marks(score, part, options)` estimates air use from duration, dynamic and
 the number of reeds in the written register. A stroke lasts eight seconds at mezzo-forte
 with one reed by default. It reverses at a rest, barline or slur end where it can, never
-inside a slur or tie, and reports bars where no reversal fits. It reads repeats and endings
-once. `apply_bellows_proposal` writes the marks on the first staff of the part.
+inside a slur or tie, and reports bars where no reversal fits. A rest, or an end on a grace
+note, closes a slur. It reads repeats and endings once. `apply_bellows_proposal` writes the marks on the first staff of the part.
 
 ## Registers
 
@@ -121,7 +121,8 @@ Patterns are `bass-pulse`, `alternating-bass`, `offbeat-chords`, `waltz-bass`,
 `profiled_accompaniment_capabilities` lists the meters of each. The first three cover 1/4 to
 7/4, 2/2, 3/2, 1/8 to 9/8, 12/8, and 2/16 to 7/16, 9/16 and 12/16, so a piece may change
 meter from bar to bar. A bass
-starts each group: 5 is 3+2, 7 is 2+2+3 and 8 is 3+3+2. Chords may change between beats. A
+starts each group: 5 is 3+2, or 2+3 where the melody attacks the third beat and not the
+fourth, 7 is 2+2+3 and 8 is 3+3+2. Chords may change between beats. A
 pickup bar takes the end of a full bar. The right hand may hold chords.
 
 Augmented and suspended chords have no Stradella chord button. With

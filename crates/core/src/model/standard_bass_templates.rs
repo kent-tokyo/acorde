@@ -51,8 +51,29 @@ fn slot(start: u32, length: u32, role: Role) -> Slot {
     }
 }
 
+/// Whether the melody of a five-beat bar attacks the third beat but not the fourth, the
+/// mark of a 2+3 grouping.
+fn two_then_three(melody: &[Note], pulse: u32) -> bool {
+    let mut beat = 0.0;
+    let mut attacks = [false; 2];
+    for note in melody.iter().filter(|note| !note.is_grace) {
+        if !note.is_rest && !note.tie_end {
+            for (found, index) in attacks.iter_mut().zip([2, 3]) {
+                *found |= (beat * GRID - f64::from(index * pulse)).abs() < 1.0;
+            }
+        }
+        beat += note.beats();
+    }
+    attacks == [true, false]
+}
+
 /// The attacks of one full bar. `basses` counts bass notes so that they alternate.
-fn bar_slots(pattern: &str, meter: (u8, u8), basses: &mut u32) -> Option<Vec<Slot>> {
+fn bar_slots(
+    pattern: &str,
+    meter: (u8, u8),
+    melody: &[Note],
+    basses: &mut u32,
+) -> Option<Vec<Slot>> {
     let (numerator, denominator) = (u32::from(meter.0), meter.1);
     let compound = matches!(denominator, 8 | 16) && numerator >= 6 && numerator.is_multiple_of(3);
     let eighth_or_sixteenth = if denominator == 8 { 32 } else { 16 };
@@ -63,12 +84,14 @@ fn bar_slots(pattern: &str, meter: (u8, u8), basses: &mut u32) -> Option<Vec<Slo
         8 | 16 => (eighth_or_sixteenth, numerator),
         _ => return None,
     };
-    // A bass starts each group: 5 beats are 3+2, 7 are 2+2+3 and 8 are 3+3+2.
+    // A bass starts each group: 5 beats are 3+2 (2+3 where the melody says so), 7 are 2+2+3
+    // and 8 are 3+3+2.
     let groups: &[u32] = match count {
         1 => &[1],
         2 => &[2],
         3 => &[3],
         4 => &[2, 2],
+        5 if two_then_three(melody, pulse) => &[2, 3],
         5 => &[3, 2],
         6 => &[3, 3],
         7 => &[2, 2, 3],
@@ -323,7 +346,7 @@ pub(super) fn meter_template(
         // Its slots are measured from the start of this bar, pickup or not.
         let follows = own_bass.is_some();
         let slots = own_bass
-            .or_else(|| bar_slots(pattern, meter, &mut basses))
+            .or_else(|| bar_slots(pattern, meter, &source_measure.voices[0], &mut basses))
             .ok_or_else(|| {
                 (
                     "unsupported-meter".into(),
@@ -336,7 +359,8 @@ pub(super) fn meter_template(
         let mut covered = nominal;
         let mut slots = slots;
         while covered < ticks && nominal > 0 {
-            let Some(again) = bar_slots(pattern, meter, &mut basses) else {
+            let Some(again) = bar_slots(pattern, meter, &source_measure.voices[0], &mut basses)
+            else {
                 break;
             };
             slots.extend(again.into_iter().map(|mut slot| {
