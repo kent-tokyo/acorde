@@ -60,9 +60,13 @@ pub(crate) const EDIT_COMMANDS: &[&str] = &[
     "batch",
 ];
 /// Workflow hint sent to clients at initialization.
-pub(crate) const INSTRUCTIONS: &str = "Acorde reads, checks and edits music scores (MusicXML, MIDI, ABC, MEI, MuseScore, …) inside the configured roots. To edit: open_session on a file, read_measures with the session_id to see notes as tokens (C4/4, [C4 E4 G4]/2~, r/8; indices are 0-based), preview_edit a command (set_voice_notes rewrites a voice of one measure from tokens; batch groups several commands), check the returned diff and validation, then apply_edit with the proposal_id. analyze_score and render_svg_preview also accept the session_id. write_score saves to a new file only when the server runs with --allow-write.";
+pub(crate) const INSTRUCTIONS: &str = "Acorde reads, checks and edits music scores (MusicXML, MIDI, ABC, MEI, MuseScore, …) inside the configured roots. To edit: open_session on a file, read_measures with the session_id to see notes as tokens (C4/4, [C4 E4 G4]/2~, r/8; indices are 0-based), preview_edit a command (set_voice_notes rewrites a voice of one measure from tokens; batch groups several commands), check the returned diff and validation, then apply_edit with the proposal_id. analyze_score, explain_passage and render_svg_preview also accept the session_id. compare_scores compares two files; explain_passage returns claims with their evidence notes, which render_svg_preview can highlight. write_score saves to a new file only when the server runs with --allow-write.";
 /// Largest number of commands in one `batch`.
 pub(crate) const MAX_BATCH_COMMANDS: usize = 256;
+/// Largest number of notes `render_svg_preview` highlights.
+pub(crate) const MAX_HIGHLIGHTS: usize = 2000;
+/// Largest number of measures one `explain_passage` call covers.
+pub(crate) const MAX_EXPLAIN_MEASURES: usize = 32;
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub(crate) struct ScorePath {
@@ -79,6 +83,30 @@ pub(crate) struct ComparePaths {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+pub(crate) struct ExplainRequest {
+    /// Score file path inside a configured root (or give session_id).
+    pub path: Option<String>,
+    /// Explain an editing session's current score instead of a file.
+    pub session_id: Option<String>,
+    /// First 0-based physical measure.
+    pub start_measure: usize,
+    /// Last 0-based physical measure, inclusive (default: start_measure; at most 32 measures).
+    pub end_measure: Option<usize>,
+    /// "all" (default), "harmony", "cadence", "key" (local key and modulation),
+    /// "difficulty" or "similar" (repeated passages).
+    pub focus: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub(crate) struct NoteRef {
+    pub part: usize,
+    pub staff: usize,
+    pub measure: usize,
+    pub voice: usize,
+    pub note: usize,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
 pub(crate) struct RenderPreview {
     /// Score file path inside a configured root (or give session_id).
     pub path: Option<String>,
@@ -90,6 +118,8 @@ pub(crate) struct RenderPreview {
     pub staff_size: Option<f32>,
     /// Measures per system (clamped to 1–16; default 4).
     pub measures_per_system: Option<usize>,
+    /// Notes to box, for example the evidence of an explain_passage claim (at most 2000).
+    pub highlights: Option<Vec<NoteRef>>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -319,6 +349,34 @@ impl AcordeMcp {
         to_value(&report)
     }
 
+    pub(crate) fn explain_passage(&self, request: &ExplainRequest) -> Result<Value, String> {
+        use acorde_analysis::EvidenceFocus;
+        let score = self.load_score(request.path.as_deref(), request.session_id.as_deref())?;
+        let focus: EvidenceFocus = match &request.focus {
+            Some(name) => serde_json::from_value(Value::String(name.clone()))
+                .map_err(|_| format!("unknown focus '{name}'"))?,
+            None => EvidenceFocus::All,
+        };
+        let end = request.end_measure.unwrap_or(request.start_measure);
+        if end.saturating_sub(request.start_measure) >= MAX_EXPLAIN_MEASURES {
+            return Err(format!("at most {MAX_EXPLAIN_MEASURES} measures per call"));
+        }
+        let claims = acorde_analysis::explain_passage(&score, request.start_measure, end, focus)
+            .map_err(|error| error.to_string())?;
+        Ok(json!({ "claims": claims }))
+    }
+
+    pub(crate) fn compare_scores(&self, source: &str, candidate: &str) -> Result<Value, String> {
+        let (source, candidate) = (self.resolve(source)?, self.resolve(candidate)?);
+        let distance = acorde_core::score_distance(
+            &super::parse_score(&source)?,
+            &super::parse_score(&candidate)?,
+        )
+        .map_err(|error| error.to_string())?;
+        let report = crate::build_quality_report(&source, Some(&candidate), None)?;
+        Ok(json!({ "distance": distance, "quality": report.quality }))
+    }
+
     /// Loads the score named by exactly one of a file path or an editing session.
     fn load_score(&self, path: Option<&str>, session_id: Option<&str>) -> Result<Score, String> {
         match (path, session_id) {
@@ -424,7 +482,26 @@ impl AcordeMcp {
             measures_per_system: request.measures_per_system.unwrap_or(4).clamp(1, 16),
             interactive: false,
         };
-        let svg = acorde_render_svg::render_svg(&score, &options)
+        let highlights = request.highlights.as_deref().unwrap_or_default();
+        if highlights.len() > MAX_HIGHLIGHTS {
+            return Err(format!("at most {MAX_HIGHLIGHTS} highlights"));
+        }
+        let highlights: Vec<_> = highlights
+            .iter()
+            .map(|h| {
+                acorde_render_svg::Highlight::new(
+                    acorde_core::NoteAddr {
+                        part: h.part,
+                        staff: h.staff,
+                        measure: h.measure,
+                        voice: h.voice,
+                        note: h.note,
+                    },
+                    Default::default(),
+                )
+            })
+            .collect();
+        let svg = acorde_render_svg::render_svg_with_highlights(&score, &options, &highlights)
             .map_err(|e| format!("SVG rendering failed: {e}"))?;
         Ok(json!({
             "width": options.width,
@@ -917,6 +994,30 @@ impl AcordeMcp {
         Parameters(p): Parameters<AnalyzeRequest>,
     ) -> Result<CallToolResult, ErrorData> {
         Ok(respond(self.analyze(&p)))
+    }
+
+    #[tool(
+        name = "explain_passage",
+        description = "Claims about measures start_measure..end_measure (0-based, inclusive, at most 32): harmony, cadences, local key and modulation, difficulty measurements and repeated passages. Each claim has its method, how certain it is (a probability, a correlation, a fixed rule or a measurement; do not present the others as probabilities) and the evidence notes. State only what the claims support, cite their bar numbers, and pass evidence to render_svg_preview highlights to show it.",
+        annotations(read_only_hint = true, open_world_hint = false)
+    )]
+    async fn tool_explain_passage(
+        &self,
+        Parameters(p): Parameters<ExplainRequest>,
+    ) -> Result<CallToolResult, ErrorData> {
+        Ok(respond(self.explain_passage(&p)))
+    }
+
+    #[tool(
+        name = "compare_scores",
+        description = "Compare two score files such as an original and an arrangement or conversion: aligned bars, changed notes, time and edit distance, a 0-100 similarity, and separately how much notation and symbolic playback were kept. It reports what changed, not why.",
+        annotations(read_only_hint = true, open_world_hint = false)
+    )]
+    async fn tool_compare_scores(
+        &self,
+        Parameters(p): Parameters<ComparePaths>,
+    ) -> Result<CallToolResult, ErrorData> {
+        Ok(respond(self.compare_scores(&p.source, &p.candidate)))
     }
 }
 

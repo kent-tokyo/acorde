@@ -24,6 +24,10 @@ pub use chord_symbol_figure::{
 };
 mod linear_segment;
 pub use linear_segment::ThreeNoteLinearSegment;
+mod analysis_evidence;
+pub use analysis_evidence::{
+    Certainty, Claim, ClaimKind, EvidenceError, EvidenceFocus, explain_passage,
+};
 mod non_chord_tones;
 pub use non_chord_tones::{NonChordTone, NonChordToneKind, classify_non_chord_tones};
 mod motifs;

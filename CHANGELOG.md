@@ -4,6 +4,14 @@
 
 ### Added
 
+- `acorde_core::score_distance` compares two scores after aligning their bars, with a time distance,
+  an edit distance and a similarity; `assess_quality` reports what a conversion kept, separately for
+  notation and for symbolic playback. CLI: `score-diff` and `quality-report`.
+- `acorde_analysis::explain_passage` returns claims about a range of bars, each with its method,
+  certainty and source notes. The MCP server adds `explain_passage` and `compare_scores`.
+- `acorde_render_svg::render_svg_with_highlights` boxes chosen notes, such as evidence or changes;
+  MCP `render_svg_preview` takes `highlights`. See [score comparison](docs/score-comparison.md).
+
 - `acorde_analysis::find_repeated_motifs` finds repeated melodic passages of any length, by
   interval, rhythm or both, within a voice or across voices and parts. `analyze_score` and its
   three-note motifs are unchanged.

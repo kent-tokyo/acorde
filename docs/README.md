@@ -26,7 +26,7 @@ For a release claim, check its tag, CI, registry, and artifacts separately.
 | Embed in a browser or reduce WASM size | [Browser contract](browser-rendering.md), [browser checks](browser-support.md), [viewer](wasm-viewer-profile.md) and [playback-only](wasm-playback-profile.md) profiles |
 | Generate print pages or PDFs | [Print layout](print-layout.md), [page SVG](print-svg-contract.md), [PDF export](pdf-export.md) |
 | Schedule playback or render audio | [Playback evidence](playback-evidence.md), [performance expression](performance-expression.md), [mix settings](mix-render.md), [soundfont crate](../crates/soundfont/README.md) |
-| Work with written or proposed chords | [Authored chords](authored-chords.md), [chord plans](chord-plans.md), [musical position comparison](musical-position-diff.md), [transposition](score-transposition.md) |
+| Work with written or proposed chords | [Authored chords](authored-chords.md), [chord plans](chord-plans.md), [musical position comparison](musical-position-diff.md), [score distance and conversion quality](score-comparison.md), [transposition](score-transposition.md) |
 | Find any arrangement or composition contract | [Arrangement documents](arrangement.md) |
 | Arrange for accordion | [Reduction](accordion-reduction.md), [guided arrangement](accordion-guided-arrangement.md), [layers](accordion-layered-arrangement.md), [performance marks](accordion-performance.md), [preset contract](accordion-preset-contract.md), [measure-range plans](arrangement-plans.md) |
 | Check standard-bass playability | [Exact harmony/groove screen](harmony-groove-standard-bass.md), [button profiles](standard-bass-simplified-arrangement.md), [three-staff migration](migrations.md#v1315-standard-bass-accompaniment-staves) |

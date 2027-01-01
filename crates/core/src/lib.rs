@@ -398,6 +398,13 @@ pub use model::playback::{
     playback_fermata_pauses, project_tablature_performance, tablature_round_trip_report,
     to_playback_events, to_playback_events_bounded, to_tone_midi_json,
 };
+pub use model::playback_similarity::{
+    PlaybackSimilarity, PlaybackSimilarityOptions, playback_similarity,
+};
+pub use model::quality::{
+    CategoryRetention, NotationCategory, QUALITY_REPORT_CONTRACT_VERSION, QualityError,
+    QualityReport, assess_quality,
+};
 #[cfg(feature = "unstable-arrangement")]
 pub use model::reharmonization::{
     REHARMONIZATION_CONTRACT_VERSION, REHARMONIZATION_MAX_CANDIDATES, REHARMONIZATION_MAX_ENTRIES,
@@ -425,6 +432,10 @@ pub use model::score::{
     respell_score_to_key, respell_staff_region, score_duration_secs, score_duration_secs_region,
     score_patch, staff_ottava_octave_shifts, suggested_stem_up, transpose, transpose_checked,
     transpose_fifths, transpose_staff_region_checked, tuplet_group_ranges, voice_duration_beats,
+};
+pub use model::score_distance::{
+    MeasureAlignment, MeasureChange, SCORE_DISTANCE_CONTRACT_VERSION, SCORE_DISTANCE_MAX_CELLS,
+    ScoreDistance, ScoreDistanceError, score_distance,
 };
 pub use model::structural_plan::{
     STRUCTURAL_CHANGE_PLAN_CONTRACT_VERSION, StructuralChangeDiagnostic,

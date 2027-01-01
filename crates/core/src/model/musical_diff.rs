@@ -15,7 +15,7 @@ pub enum StructurePolicy {
     IndexPrefix,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct VoiceAddr {
     pub part: usize,
     pub staff: usize,
@@ -90,13 +90,13 @@ pub struct MusicalComparisonResult {
     pub diagnostics: Vec<MusicalComparisonDiagnostic>,
 }
 
-struct Timed<'a> {
-    note: &'a Note,
-    index: usize,
-    onset: f64,
+pub(super) struct Timed<'a> {
+    pub(super) note: &'a Note,
+    pub(super) index: usize,
+    pub(super) onset: f64,
 }
 
-fn timed(voice: &[Note]) -> Vec<Timed<'_>> {
+pub(super) fn timed(voice: &[Note]) -> Vec<Timed<'_>> {
     let mut onset = 0.0;
     voice
         .iter()
@@ -109,7 +109,7 @@ fn timed(voice: &[Note]) -> Vec<Timed<'_>> {
         .collect()
 }
 
-fn voice_at(score: &Score, address: VoiceAddr, measure: usize) -> Option<&[Note]> {
+pub(super) fn voice_at(score: &Score, address: VoiceAddr, measure: usize) -> Option<&[Note]> {
     score
         .parts
         .get(address.part)?
@@ -131,7 +131,7 @@ fn voice_exists(score: &Score, address: VoiceAddr) -> bool {
             .is_some()
 }
 
-fn all_voices(score: &Score) -> Vec<VoiceAddr> {
+pub(super) fn all_voices(score: &Score) -> Vec<VoiceAddr> {
     score
         .parts
         .iter()
@@ -169,7 +169,7 @@ fn diagnostic(
     }
 }
 
-fn note_addr(voice: VoiceAddr, measure: usize, note: usize) -> NoteAddr {
+pub(super) fn note_addr(voice: VoiceAddr, measure: usize, note: usize) -> NoteAddr {
     NoteAddr {
         part: voice.part,
         staff: voice.staff,
@@ -179,7 +179,7 @@ fn note_addr(voice: VoiceAddr, measure: usize, note: usize) -> NoteAddr {
     }
 }
 
-fn canonical(value: &mut Value) {
+pub(super) fn canonical(value: &mut Value) {
     match value {
         Value::Object(fields) => {
             for name in ["id", "offset_x", "offset_y", "relative_x", "relative_y"] {
@@ -204,7 +204,7 @@ fn note_value(note: &Note) -> Value {
     value
 }
 
-fn cents(note: &Note) -> Vec<i32> {
+pub(super) fn cents(note: &Note) -> Vec<i32> {
     let mut pitches: Vec<_> = note
         .pitches
         .iter()
@@ -321,7 +321,11 @@ fn modified(
     })
 }
 
-fn unmatched_change(kind: MusicalChangeKind, address: NoteAddr, onset: f64) -> MusicalChange {
+pub(super) fn unmatched_change(
+    kind: MusicalChangeKind,
+    address: NoteAddr,
+    onset: f64,
+) -> MusicalChange {
     let (reference, current, reference_onset_beats, current_onset_beats) = match kind {
         MusicalChangeKind::Added => (None, Some(address), None, Some(onset)),
         MusicalChangeKind::Removed => (Some(address), None, Some(onset), None),
@@ -355,6 +359,103 @@ fn whole_voice_changes(
                 ));
             }
         }
+    }
+}
+
+/// Matches the notes of one voice in one measure of each score and records the differences.
+/// `measures` holds the physical measure index in the reference and current score.
+pub(super) fn compare_voice_measure(
+    reference: &Score,
+    current: &Score,
+    pair: &VoiceCorrespondence,
+    measures: (usize, usize),
+    note_pairs: &[NoteCorrespondence],
+    result: &mut MusicalComparisonResult,
+) {
+    let (measure, current_measure) = measures;
+    let a = timed(voice_at(reference, pair.reference, measure).unwrap_or(&[]));
+    let b = timed(voice_at(current, pair.current, current_measure).unwrap_or(&[]));
+    let mut used_a = vec![false; a.len()];
+    let mut used_b = vec![false; b.len()];
+    let mut matched = Vec::new();
+    for identity in note_pairs.iter().filter(|identity| {
+        identity.reference.measure == measure
+            && identity.reference.part == pair.reference.part
+            && identity.reference.staff == pair.reference.staff
+            && identity.reference.voice == pair.reference.voice
+            && identity.current.part == pair.current.part
+            && identity.current.staff == pair.current.staff
+            && identity.current.voice == pair.current.voice
+    }) {
+        let ri = identity.reference.note;
+        let ci = identity.current.note;
+        if ri >= a.len() || ci >= b.len() || used_a[ri] || used_b[ci] {
+            result.diagnostics.push(diagnostic(
+                "invalid-note-correspondence",
+                Some(pair.reference),
+                Some(pair.current),
+                Some(measure),
+            ));
+            continue;
+        }
+        used_a[ri] = true;
+        used_b[ci] = true;
+        matched.push((ri, ci));
+    }
+    match_unique(&a, &b, &mut used_a, &mut used_b, &mut matched, |x, y| {
+        same_onset(x, y) && note_value(x.note) == note_value(y.note)
+    });
+    match_unique(&a, &b, &mut used_a, &mut used_b, &mut matched, |x, y| {
+        same_onset(x, y) && same_sound_identity(x.note, y.note)
+    });
+    match_unique(&a, &b, &mut used_a, &mut used_b, &mut matched, |x, y| {
+        same_sound_identity(x.note, y.note)
+    });
+    match_unique(&a, &b, &mut used_a, &mut used_b, &mut matched, same_onset);
+    for (ri, ci) in matched {
+        if let Some(change) = modified(
+            &a[ri],
+            &b[ci],
+            note_addr(pair.reference, measure, a[ri].index),
+            note_addr(pair.current, current_measure, b[ci].index),
+        ) {
+            result.changes.push(change);
+        }
+    }
+    let unmatched_a: Vec<_> = used_a
+        .iter()
+        .enumerate()
+        .filter_map(|(i, used)| (!used).then_some(i))
+        .collect();
+    let unmatched_b: Vec<_> = used_b
+        .iter()
+        .enumerate()
+        .filter_map(|(i, used)| (!used).then_some(i))
+        .collect();
+    if !unmatched_a.is_empty()
+        && !unmatched_b.is_empty()
+        && (unmatched_a.len() > 1 || unmatched_b.len() > 1)
+    {
+        result.diagnostics.push(diagnostic(
+            "ambiguous-note-alignment",
+            Some(pair.reference),
+            Some(pair.current),
+            Some(measure),
+        ));
+    }
+    for ri in unmatched_a {
+        result.changes.push(unmatched_change(
+            MusicalChangeKind::Removed,
+            note_addr(pair.reference, measure, a[ri].index),
+            a[ri].onset,
+        ));
+    }
+    for ci in unmatched_b {
+        result.changes.push(unmatched_change(
+            MusicalChangeKind::Added,
+            note_addr(pair.current, current_measure, b[ci].index),
+            b[ci].onset,
+        ));
     }
 }
 
@@ -480,90 +581,14 @@ pub fn compare_musical_positions(
                 ));
                 continue;
             }
-            let a = timed(voice_at(reference, pair.reference, measure).unwrap_or(&[]));
-            let b = timed(voice_at(current, pair.current, measure).unwrap_or(&[]));
-            let mut used_a = vec![false; a.len()];
-            let mut used_b = vec![false; b.len()];
-            let mut matched = Vec::new();
-            for identity in options.note_pairs.iter().filter(|identity| {
-                identity.reference.measure == measure
-                    && identity.reference.part == pair.reference.part
-                    && identity.reference.staff == pair.reference.staff
-                    && identity.reference.voice == pair.reference.voice
-                    && identity.current.part == pair.current.part
-                    && identity.current.staff == pair.current.staff
-                    && identity.current.voice == pair.current.voice
-            }) {
-                let ri = identity.reference.note;
-                let ci = identity.current.note;
-                if ri >= a.len() || ci >= b.len() || used_a[ri] || used_b[ci] {
-                    result.diagnostics.push(diagnostic(
-                        "invalid-note-correspondence",
-                        Some(pair.reference),
-                        Some(pair.current),
-                        Some(measure),
-                    ));
-                    continue;
-                }
-                used_a[ri] = true;
-                used_b[ci] = true;
-                matched.push((ri, ci));
-            }
-            match_unique(&a, &b, &mut used_a, &mut used_b, &mut matched, |x, y| {
-                same_onset(x, y) && note_value(x.note) == note_value(y.note)
-            });
-            match_unique(&a, &b, &mut used_a, &mut used_b, &mut matched, |x, y| {
-                same_onset(x, y) && same_sound_identity(x.note, y.note)
-            });
-            match_unique(&a, &b, &mut used_a, &mut used_b, &mut matched, |x, y| {
-                same_sound_identity(x.note, y.note)
-            });
-            match_unique(&a, &b, &mut used_a, &mut used_b, &mut matched, same_onset);
-            for (ri, ci) in matched {
-                if let Some(change) = modified(
-                    &a[ri],
-                    &b[ci],
-                    note_addr(pair.reference, measure, a[ri].index),
-                    note_addr(pair.current, measure, b[ci].index),
-                ) {
-                    result.changes.push(change);
-                }
-            }
-            let unmatched_a: Vec<_> = used_a
-                .iter()
-                .enumerate()
-                .filter_map(|(i, used)| (!used).then_some(i))
-                .collect();
-            let unmatched_b: Vec<_> = used_b
-                .iter()
-                .enumerate()
-                .filter_map(|(i, used)| (!used).then_some(i))
-                .collect();
-            if !unmatched_a.is_empty()
-                && !unmatched_b.is_empty()
-                && (unmatched_a.len() > 1 || unmatched_b.len() > 1)
-            {
-                result.diagnostics.push(diagnostic(
-                    "ambiguous-note-alignment",
-                    Some(pair.reference),
-                    Some(pair.current),
-                    Some(measure),
-                ));
-            }
-            for ri in unmatched_a {
-                result.changes.push(unmatched_change(
-                    MusicalChangeKind::Removed,
-                    note_addr(pair.reference, measure, a[ri].index),
-                    a[ri].onset,
-                ));
-            }
-            for ci in unmatched_b {
-                result.changes.push(unmatched_change(
-                    MusicalChangeKind::Added,
-                    note_addr(pair.current, measure, b[ci].index),
-                    b[ci].onset,
-                ));
-            }
+            compare_voice_measure(
+                reference,
+                current,
+                pair,
+                (measure, measure),
+                &options.note_pairs,
+                &mut result,
+            );
         }
     }
     for voice in reference_voices {

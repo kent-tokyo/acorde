@@ -110,8 +110,10 @@ pub mod phrase_harmony;
 pub mod phrase_melody;
 pub mod pitch;
 pub mod playback;
+pub mod playback_similarity;
 #[cfg(feature = "unstable-arrangement")]
 pub mod profiled_chord_plan;
+pub mod quality;
 #[cfg(feature = "unstable-arrangement")]
 pub mod reharmonization;
 pub mod repeat;
@@ -121,6 +123,7 @@ pub mod rhythm_engraving;
 pub mod rhythm_section;
 pub mod scale;
 pub mod score;
+pub mod score_distance;
 #[cfg(feature = "unstable-arrangement")]
 pub mod standard_bass;
 #[cfg(feature = "unstable-arrangement")]
