@@ -207,7 +207,7 @@ fn retention(reference: &Items, candidate: &Items) -> Vec<CategoryRetention> {
                 total,
                 preserved,
                 added: found - preserved,
-                rate: (total > 0).then(|| preserved as f64 / total as f64),
+                rate: (total > 0).then_some(preserved as f64 / total as f64),
             }
         })
         .collect()

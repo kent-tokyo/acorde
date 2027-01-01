@@ -127,7 +127,7 @@ pub fn playback_similarity(
     } else {
         0.0
     };
-    let of_matched = |count: usize| (matched > 0).then(|| count as f64 / matched as f64);
+    let of_matched = |count: usize| (matched > 0).then_some(count as f64 / matched as f64);
     Ok(PlaybackSimilarity {
         reference_events,
         candidate_events,
