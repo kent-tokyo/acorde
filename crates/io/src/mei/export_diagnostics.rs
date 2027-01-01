@@ -28,6 +28,13 @@ pub fn export_loss_diagnostics(score: &Score) -> Vec<Diagnostic> {
             "dashes".to_string(),
         );
     }
+    for (measure_index, beats) in mei_lost_measure_lengths(score) {
+        push(
+            &mut diagnostics,
+            format!("/score/measure/{}/actual-length", measure_index + 1),
+            format!("{beats} beats"),
+        );
+    }
     for (part_index, part) in score.parts.iter().enumerate() {
         let part_path = format!("/score/part/{}", part_index + 1);
         let figured_group_measures = part

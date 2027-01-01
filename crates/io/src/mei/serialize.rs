@@ -1215,7 +1215,11 @@ pub(super) fn mei_volta_spans(staff: &Staff) -> Vec<(usize, usize, u8)> {
 /// Serialize the score subset understood by [`parse_mei`].
 pub fn serialize_mei(score: &Score) -> Result<String, Error> {
     // Export reads span endpoints from note flags; include spans held only as typed spanners.
-    let materialized = score.with_legacy_spanner_flags();
+    let mut materialized = score.with_legacy_spanner_flags();
+    let irregular = mei_irregular_lengths(&materialized);
+    if !irregular.is_empty() {
+        mei_fill_irregular_measures(materialized.to_mut(), &irregular);
+    }
     let score: &Score = &materialized;
     if score.parts.is_empty() || score.parts.iter().all(|part| part.staves.is_empty()) {
         return Err(Error::Empty);
@@ -1308,6 +1312,9 @@ pub fn serialize_mei(score: &Score) -> Result<String, Error> {
         write_score_def_change(&mut out, staves, measure_index, &staff_keys, &staff_times);
         open_ending(&mut out, staves, &volta_spans, measure_index);
         out.push_str(&format!("<measure n=\"{number}\""));
+        if irregular.contains_key(&measure_index) {
+            out.push_str(" metcon=\"false\"");
+        }
         if let Some(first) = staves
             .iter()
             .find_map(|staff| staff.measures.get(measure_index))

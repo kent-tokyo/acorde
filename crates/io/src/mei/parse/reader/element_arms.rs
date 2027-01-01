@@ -201,6 +201,10 @@ impl MeiReader {
             self.measure_changes
                 .push(self.score.parts[0].staves[0].measures.len());
         }
+        if attr(event, "metcon").as_deref() == Some("false") {
+            self.irregular_measures
+                .push(self.score.parts[0].staves[0].measures.len());
+        }
         measure.number = n;
         measure.voices[0].clear();
         self.score.parts[0].staves[self.current_staff]

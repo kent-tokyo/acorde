@@ -50,6 +50,9 @@
 
 ### Fixed
 
+- Pickups and other bars shorter or longer than the meter keep their length through MEI, so
+  later bars no longer play late or early. Export marks them `metcon="false"`, and import takes
+  the length of such a bar from its content.
 - ABC import reads endings written without the bracket (`|1 ... :|2 ...`), which used to play the
   first ending on every pass, and inline voice fields (`[V:1] C D E F`), whose notes were lost or
   went to another voice. A tie held while another voice is written is kept, and a line opening

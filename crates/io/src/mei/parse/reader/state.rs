@@ -129,6 +129,8 @@ pub(crate) struct MeiReader {
     pub(super) staff_time_measures: HashSet<usize>,
     pub(super) pending_clef_changes: Vec<(usize, Clef)>,
     pub(super) measure_changes: Vec<usize>,
+    /// Bars marked `@metcon="false"`: their content, not the meter, gives their length.
+    pub(super) irregular_measures: Vec<usize>,
     pub(crate) harm: HarmState,
     pub(super) layout: LayoutState,
     pub(super) note: NoteState,
@@ -279,6 +281,7 @@ impl MeiReader {
             staff_time_measures,
             pending_clef_changes,
             measure_changes,
+            irregular_measures: Vec::new(),
             harm: HarmState {
                 in_harm,
                 harm_text,

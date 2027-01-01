@@ -11,6 +11,8 @@ impl MeiReader {
         {
             return Err(Error::Empty);
         }
+        // Before the control events, whose `@tstamp` may lie past the meter in a long bar.
+        set_mei_irregular_lengths(&mut self.score.parts[0].staves, &self.irregular_measures);
         apply_mei_slurs(
             &mut self.score,
             &self.note.note_ids,
@@ -123,6 +125,22 @@ impl MeiReader {
                     {
                         measure.key_sig = key.clone();
                     }
+                }
+            }
+        }
+        // Every staff has its meters now: a bar that fills its own staff's meter is regular there.
+        for &measure_index in &self.irregular_measures {
+            for staff in &mut self.score.parts[0].staves {
+                let meter = staff
+                    .meter_at(measure_index, &self.score.settings.time_signature)
+                    .total_beats();
+                if let Some(measure) = staff.measures.get_mut(measure_index)
+                    && measure
+                        .actual_length
+                        .and_then(|length| length.beats())
+                        .is_some_and(|beats| (beats - meter).abs() < 1e-6)
+                {
+                    measure.actual_length = None;
                 }
             }
         }
