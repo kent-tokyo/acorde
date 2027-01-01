@@ -36,7 +36,8 @@ The server is listed in the [MCP Registry](https://registry.modelcontextprotocol
 | "Which key and chords are in bars 1–16?" | `analyze_score` |
 | "Show me the page" | `render_svg_preview` |
 | "Change the B in bar 3 to B-flat" | `open_session`, `preview_edit`, `apply_edit`, `undo_edit` |
-| "Did my re-export change anything?" | `compatibility_report` |
+| "Did my re-export change anything?" | `compatibility_report`, `compare_scores` |
+| "Why is this bar a dominant? Where is it hard?" | `explain_passage`, `render_svg_preview` with `highlights` |
 | "Save it" (needs `--allow-write`) | `write_score` |
 
 The server reads and writes only inside `--root`. Without `--allow-write` it never writes files.

@@ -622,3 +622,47 @@ fn figured_bass_scales_and_counts_read_their_options() {
         "2",
     ]);
 }
+
+#[test]
+fn quality_report_and_score_diff_answer() {
+    let dir = Dir::new("quality");
+    let same = dir.json(&["quality-report", "tune.abc", "tune.abc"]);
+    assert_eq!(same["quality"]["score_similarity"], 100.0);
+    assert_eq!(same["quality"]["playback"]["f1"], 1.0);
+    let via = dir.json(&["quality-report", "tune.abc", "--via", "musicxml"]);
+    assert_eq!(via["via"], "musicxml");
+    assert!(via["candidate_path"].is_null());
+    dir.fails(
+        &["quality-report", "tune.abc"],
+        "exactly one of a candidate file or --via",
+    );
+    dir.fails(
+        &["quality-report", "tune.abc", "--via", "pdf"],
+        "unsupported output format",
+    );
+    dir.fails(
+        &[
+            "quality-report",
+            "tune.abc",
+            "tune.abc",
+            "--min-playback",
+            "2",
+        ],
+        "between 0 and 1",
+    );
+    dir.write("other.abc", TUNE.replace("C E G c |", "D E G c |"));
+    dir.fails(
+        &[
+            "quality-report",
+            "tune.abc",
+            "other.abc",
+            "--min-notation",
+            "1",
+        ],
+        "below the minimum: pitch",
+    );
+    let diff = dir.json(&["score-diff", "tune.abc", "other.abc", "--svg", "diff.svg"]);
+    assert_eq!(diff["changes"].as_array().expect("changes").len(), 1);
+    let svg = std::fs::read_to_string(dir.0.join("diff.svg")).expect("svg");
+    assert!(svg.contains("acorde-highlight-modified"));
+}

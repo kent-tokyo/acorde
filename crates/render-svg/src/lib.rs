@@ -29,6 +29,8 @@
 mod annotations;
 mod beams;
 mod collision;
+mod diff_overlay;
+pub use diff_overlay::{Highlight, HighlightKind, diff_highlights, render_svg_with_highlights};
 #[cfg(feature = "font-metrics")]
 mod font_metrics;
 mod geometry;

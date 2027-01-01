@@ -763,6 +763,32 @@ pub(super) enum Commands {
         #[arg(long)]
         fail_on_loss: bool,
     },
+    /// Report how much notation and playback a conversion kept
+    QualityReport {
+        /// Source score file
+        source: PathBuf,
+        /// Converted or arranged file to compare with the source
+        candidate: Option<PathBuf>,
+        /// Round-trip the source through this format instead, such as mei or mid
+        #[arg(long, conflicts_with = "candidate")]
+        via: Option<String>,
+        /// Exit with status 1 when a notation category is kept below this rate (0 to 1)
+        #[arg(long)]
+        min_notation: Option<f64>,
+        /// Exit with status 1 when the playback match is below this rate (0 to 1)
+        #[arg(long)]
+        min_playback: Option<f64>,
+    },
+    /// Compare two scores with their bars aligned: changes, distances and similarity
+    ScoreDiff {
+        /// Earlier or original score file
+        reference: PathBuf,
+        /// Later or arranged score file
+        current: PathBuf,
+        /// Also write the current score as SVG with the changed notes boxed
+        #[arg(long)]
+        svg: Option<PathBuf>,
+    },
     /// Serve score inspection and reviewed-editing tools to an MCP client over stdio
     Mcp {
         /// Directory the tools may read from (and write to with --allow-write); repeatable

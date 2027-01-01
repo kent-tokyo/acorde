@@ -602,6 +602,24 @@ fn run(cli: &Cli) -> Result<(), String> {
             fail_on_differences,
             fail_on_loss,
         } => cmd_compatibility_report(source, candidate, *fail_on_differences, *fail_on_loss),
+        Commands::QualityReport {
+            source,
+            candidate,
+            via,
+            min_notation,
+            min_playback,
+        } => cmd_quality_report(
+            source,
+            candidate.as_deref(),
+            via.as_deref(),
+            *min_notation,
+            *min_playback,
+        ),
+        Commands::ScoreDiff {
+            reference,
+            current,
+            svg,
+        } => cmd_score_diff(reference, current, svg.as_deref()),
         Commands::Mcp { roots, allow_write } => mcp::serve(roots, *allow_write),
     }
 }

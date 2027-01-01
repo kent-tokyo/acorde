@@ -10,7 +10,9 @@ const FIXTURE: &str = "openscore_lieder_aloha_oe.mxl";
 const MSCX_FIXTURE: &str = "openscore_lieder_aloha_oe.mscx";
 const READ_ONLY_TOOLS: &[&str] = &[
     "analyze_score",
+    "compare_scores",
     "compatibility_report",
+    "explain_passage",
     "import_report",
     "open_session",
     "preview_edit",
@@ -203,6 +205,28 @@ fn tools_match_underlying_apis() {
         serde_json::to_value(&import.diagnostics).expect("diagnostics")
     );
     assert!(report.get("score").is_none(), "score must not be returned");
+
+    let explained = client.call(
+        "explain_passage",
+        json!({ "path": FIXTURE, "start_measure": 0, "end_measure": 3 }),
+    );
+    let claims = ok(&explained)["claims"].as_array().expect("claims").clone();
+    let evidence = claims[0]["evidence"].clone();
+    assert!(!evidence.as_array().expect("evidence").is_empty());
+    let highlighted = client.call(
+        "render_svg_preview",
+        json!({ "path": FIXTURE, "highlights": evidence }),
+    );
+    assert!(
+        ok(&highlighted)["svg"]
+            .as_str()
+            .is_some_and(|svg| svg.contains("acorde-highlight-focus"))
+    );
+    let compared = client.call(
+        "compare_scores",
+        json!({ "source": FIXTURE, "candidate": FIXTURE }),
+    );
+    assert_eq!(ok(&compared)["distance"]["similarity"], json!(100.0));
 
     let compat = client.call(
         "compatibility_report",

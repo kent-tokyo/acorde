@@ -51,6 +51,8 @@ async fn sdk_client_discovers_and_calls_tools() {
         "validate_score",
         "import_report",
         "compatibility_report",
+        "compare_scores",
+        "explain_passage",
         "render_svg_preview",
         "open_session",
         "preview_edit",

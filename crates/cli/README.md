@@ -21,6 +21,8 @@ acorde render input.mscz output.svg --auto-beams
 acorde preview input.abc preview.svg --measures 4 --width 320
 acorde print-report input.musicxml --preset a4-score --fail-on-issues
 acorde compatibility-report source.musicxml candidate.musicxml --fail-on-differences
+acorde quality-report source.musicxml --via mei
+acorde score-diff original.musicxml arranged.musicxml --svg changes.svg
 acorde mcp --root ./scores
 acorde analyze-vertical score.krn --infer-key
 acorde analyze-voice-leading score.musicxml
@@ -84,8 +86,8 @@ and [validation boundary](../../docs/omr-validation.md).
 
 `mcp` serves score tools to a local MCP client over stdio. Inspection tools are `score_info`,
 `validate_score`, `import_report` (diagnostics and renderer issues, not the score),
-`compatibility_report`, `render_svg_preview` (SVG returned inline), `read_measures`, and
-`analyze_score`. `read_measures` lists up to 32 measures per call, measure by measure and voice by
+`compatibility_report`, `compare_scores`, `render_svg_preview` (SVG returned inline, optionally
+with highlighted notes), `read_measures`, `analyze_score` and `explain_passage`. `read_measures` lists up to 32 measures per call, measure by measure and voice by
 voice, as compact note tokens with note indices and ids, plus dynamics, articulations, lyrics,
 chord symbols and slurs. A token is `pitch/duration`, with dots and an optional `~` tie:
 `C4/4`, `F#5/8.`, `[C4 E4 G4]/2~` (a chord), `r/4` (a rest); durations are `1 2 4 8 16 32 64
