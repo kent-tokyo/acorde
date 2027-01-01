@@ -2,10 +2,12 @@
 
 ## [Unreleased]
 
-### Performance
+## 3.8.0 - 2027-01-01
 
-- Faster, with unchanged output (measured on a string quartet): `analyze-voice-leading` by about 50%,
-  `score_distance` (`score-diff`) by 25%, `quality-report` by 18% and MusicXML `convert` by 10%.
+No source-breaking change in the stable Rust API. Export MEI files with pickups or other irregular
+bars again from their source, and see the
+[migration notes](docs/migrations.md#v380-irregular-mei-bars-and-a-separate-reed-file) for the
+smaller WebAssembly build.
 
 ### Added
 
@@ -16,11 +18,9 @@
   certainty and source notes. The MCP server adds `explain_passage` and `compare_scores`.
 - `acorde_render_svg::render_svg_with_highlights` boxes chosen notes, such as evidence or changes;
   MCP `render_svg_preview` takes `highlights`. See [score comparison](docs/score-comparison.md).
-
 - `acorde_analysis::find_repeated_motifs` finds repeated melodic passages of any length, by
   interval, rhythm or both, within a voice or across voices and parts. `analyze_score` and its
   three-note motifs are unchanged.
-
 - Releases carry an MCP bundle, `acorde-<version>.mcpb`, which installs the read-only MCP server on
   macOS, Linux and Windows without a Rust toolchain, and are listed in the MCP Registry as
   `io.github.kent-tokyo/acorde`.
@@ -30,12 +30,10 @@
 - `acorde_omr::page::read_pages_with_confidence` gives the symbol detector's score for every
   note and rest of a draft, to show the least certain ones first. It is not a probability that
   the note is right.
-
 - Accompaniment patterns with a steady pulse (`bass-pulse`, `alternating-bass`,
   `offbeat-chords`, `bass-line`, and so `arrange_accordion_solo`) also play 1/4, 7/4, 1/8,
   2/8, 4/8, 5/8, 7/8, 8/8 and the sixteenth meters. A bass starts each group: 5 is 3+2,
   7 is 2+2+3 and 8 is 3+3+2.
-
 - `acorde_io::split_abc_tunes` splits an ABC tunebook into tunes that `parse_abc` can read one by
   one. `parse_abc` still returns the last tune of a tunebook, and `parse_abc_with_report` now
   warns about it (`abc.multiple-tunes`).
@@ -60,6 +58,8 @@
 - Glyph outlines in rendered SVG are written as relative path commands, which makes files about
   7-10% smaller. The geometry is the same; code that reads the coordinates of `d` attributes must
   handle `c` and `l`.
+- Faster, with unchanged output (measured on a string quartet): `analyze-voice-leading` by about 50%,
+  `score_distance` (`score-diff`) by 25%, `quality-report` by 18% and MusicXML `convert` by 10%.
 
 ### Fixed
 

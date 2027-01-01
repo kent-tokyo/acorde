@@ -73,14 +73,14 @@ acorde 提供可序列化的乐谱模型、支持撤销和重做的编辑命令�
 
 ```toml
 [dependencies]
-acorde = "=3.7.0"
-acorde-render-svg = "=3.7.0"
+acorde = "=3.8.0"
+acorde-render-svg = "=3.8.0"
 ```
 
 默认启用的输入输出格式为 MusicXML 和 MIDI。其他格式需要显式启用对应功能：
 
 ```toml
-acorde = { version = "=3.7.0", features = ["abc", "mei", "mscz", "gp"] }
+acorde = { version = "=3.8.0", features = ["abc", "mei", "mscz", "gp"] }
 ```
 
 ```rust

@@ -6,6 +6,23 @@ This page lists changes that can require consumer action. Release history is in
 otherwise, so stored score JSON remains readable. Rust consumers that use exhaustive `match` or
 struct literals must still update for added variants and fields.
 
+## v3.8.0: irregular MEI bars and a separate reed file
+
+No stable Rust item was removed or changed incompatibly, and stored score JSON stays readable.
+What differs from 3.7.0:
+
+- **MEI:** pickups and other bars shorter or longer than the meter now keep their length. MEI files
+  written by 3.7.0 or earlier do not mark such bars, so they still read with the old timing. Export
+  them again from the original score.
+- **WebAssembly:** the recorded reeds are no longer inside the `.wasm` file. The npm package ships
+  them as `reeds.bin`, and `AcordePlayer` loads them when a score needs them. Make sure your
+  bundler or server serves that file, or pass `reeds` (a URL or the bytes). If you create a
+  `ScoreSynth` yourself, call `load_reed_recordings` first; without it those parts are synthesized.
+- **Measured print:** the bundled text font is a subset without the staff-position characters
+  U+EB90–EB9F.
+- **SVG markup:** glyph outlines use relative path commands. Code that reads the coordinates of `d`
+  attributes must handle `c` and `l`; update stored snapshots.
+
 ## v3.7.0: richer default sound and new SVG markup
 
 No stable Rust item was removed or changed incompatibly, and stored score JSON stays readable.

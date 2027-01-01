@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "acorde-analysis"
-version = "3.7.0"
+version = "3.8.0"
 dependencies = [
  "acorde-core",
  "serde",
@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "acorde-core"
-version = "3.7.0"
+version = "3.8.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -24,10 +24,11 @@ dependencies = [
 
 [[package]]
 name = "acorde-io"
-version = "3.7.0"
+version = "3.8.0"
 dependencies = [
  "acorde-core",
  "flate2",
+ "memchr",
  "midly",
  "quick-xml",
  "serde",
@@ -38,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "acorde-layout"
-version = "3.7.0"
+version = "3.8.0"
 dependencies = [
  "acorde-core",
  "serde",
@@ -47,7 +48,7 @@ dependencies = [
 
 [[package]]
 name = "acorde-python"
-version = "3.7.0"
+version = "3.8.0"
 dependencies = [
  "acorde-analysis",
  "acorde-core",
@@ -60,7 +61,7 @@ dependencies = [
 
 [[package]]
 name = "acorde-render-svg"
-version = "3.7.0"
+version = "3.8.0"
 dependencies = [
  "acorde-core",
  "acorde-layout",

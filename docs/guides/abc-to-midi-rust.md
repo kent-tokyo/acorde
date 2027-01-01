@@ -36,8 +36,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 If you don't need the diagnostics, `acorde::io::parse_abc` returns the score directly. acorde
-3.7.0 has a false alarm here: it reports a line that starts with `|:` as an unknown header,
-although it reads the repeat correctly.
+3.7.0 and earlier have a false alarm here, fixed in 3.8.0: they report a line that starts with
+`|:` as an unknown header, although they read the repeat correctly.
 
 There are two MIDI writers, and for listening you want the first:
 
@@ -72,7 +72,7 @@ fn split_tunes(book: &str) -> Vec<String> {
 }
 ```
 
-Releases after 3.7.0 have this built in as `acorde::io::split_abc_tunes`, which also skips text
+acorde 3.8.0 and later have this built in as `acorde::io::split_abc_tunes`, which also skips text
 between tunes and applies `M:`, `L:` and `C:` lines from the top of the file to every tune. They
 also warn you in the diagnostics when a file holds more than one tune. In JavaScript,
 `book.split(/^(?=X:)/m)` is enough for most files.
@@ -137,7 +137,7 @@ These need a change to the ABC first:
 |---|---|---|
 | `.C`, `TC` | Played as plain notes | `!staccato!C`, `!trill!C` |
 
-In 3.7.0 and earlier, three more things go wrong. They are fixed for the next release:
+In 3.7.0 and earlier, three more things go wrong. They are fixed in 3.8.0:
 
 | In your file | What 3.7.0 does | Write this instead |
 |---|---|---|
