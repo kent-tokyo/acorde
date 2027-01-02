@@ -7,7 +7,7 @@ so check there before you decide. For measured numbers, see the
 
 | Tool | Main job | Language | Licence | Choose it when |
 |---|---|---|---|---|
-| **acorde** | Read, convert, render, analyze and edit scores | Rust; Python, JavaScript (WASM), CLI, MCP | MIT or Apache-2.0 | You need one permissively licensed library for several formats and languages, undoable edits, or an MCP server |
+| **acorde** | Read, convert, render, analyze and edit scores | Pure Rust; Python, JavaScript (WASM), CLI, MCP | MIT or Apache-2.0 | You need one permissively licensed library for several formats and languages, undoable edits, or an MCP server |
 | [Verovio](https://www.verovio.org) | Engraving MEI (and MusicXML, Humdrum, ABC and more) to SVG | C++; JavaScript, Python | LGPL-3.0 | You work with MEI or want a mature engraver for scholarly editions |
 | [alphaTab](https://alphatab.net) | Interactive sheet music and tablature with playback | TypeScript; .NET, Android | MPL-2.0 | You are building a guitar tab player |
 | [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) | Showing MusicXML in the browser | TypeScript (on VexFlow) | BSD-3-Clause | You only display MusicXML in a web page |

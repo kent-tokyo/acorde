@@ -62,8 +62,9 @@ score or recording history.
 
 ## Pure Rust
 
-The published crates, the CLI, the WASM module and the Python extension contain no C or C++ code,
-and the workspace forbids `unsafe`. Choose dependencies, and their features, that keep it so (for
+On Linux, macOS and Windows, the published crates, the CLI, the WASM module and the Python
+extension build without compiling C or C++ code, and the workspace forbids `unsafe` in acorde's own
+crates (dependencies may use it). Choose dependencies, and their features, that keep it so (for
 example `flate2` with `rust_backend`). `cargo deny check bans` rejects the usual crates that
 compile or link native code, such as `cc`, `cmake`, `bindgen` and `pkg-config`; see `deny.toml`.
 

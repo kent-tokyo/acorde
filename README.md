@@ -10,8 +10,13 @@
 [English](README.md) · [日本語](README_ja.md) · [简体中文](README_zh.md)
 
 acorde reads sheet music files (MusicXML, MuseScore, MIDI, ABC, MEI and Guitar Pro), converts
-them, draws them as SVG and analyzes them. It is written in Rust, and you can also use it from
-Python, JavaScript, the command line or an AI assistant. You don't need MuseScore installed.
+them, draws them as SVG and analyzes them. You can use it from Rust, Python, JavaScript, the
+command line or an AI assistant. You don't need MuseScore installed.
+
+**acorde is pure Rust.** On Linux, macOS and Windows the library builds without compiling any C or
+C++ code, its own crates forbid `unsafe`, and CI rejects dependencies that would bring native code
+in. The language bindings add a thin layer on top; [Pure Rust](CONTRIBUTING.md#pure-rust) lists
+the exceptions.
 
 ```sh
 pip install acorde-py                  # Python

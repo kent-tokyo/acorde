@@ -1,6 +1,6 @@
 # acorde
 
-This is the main crate of acorde, a Rust library for working with sheet music files. It reads
+This is the main crate of acorde, a pure Rust library for working with sheet music files. It reads
 MusicXML/MXL and MIDI out of the box; turn on features for ABC, MEI, MuseScore (MSCZ/MSCX) and
 Guitar Pro.
 
