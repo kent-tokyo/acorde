@@ -87,3 +87,32 @@ fn changing_and_irregular_meters_arrange() {
     let all = failures("meters", &score);
     assert!(all.is_empty(), "{}", all.join("\n"));
 }
+
+#[test]
+fn a_five_eight_melody_chooses_where_the_second_bass_falls() {
+    let second_bass = |bar: &str| {
+        let abc = format!("X:1\nM:5/8\nL:1/8\nK:C\n\"C\" {bar} |]\n");
+        let score = acorde_io::parse_abc(&abc).unwrap();
+        let options = AccordionSoloOptions {
+            pattern: Some("bass-pulse".into()),
+            ..Default::default()
+        };
+        let arranged = arrange_accordion_solo(&score, &options)
+            .edition
+            .score
+            .unwrap();
+        let left = &arranged.parts[0].staves[1].measures[0].voices[0];
+        let mut beats = 0.0;
+        let mut basses = Vec::new();
+        for note in left {
+            // Bass buttons sound one note, chord buttons several.
+            if !note.is_rest && note.pitches.len() == 1 {
+                basses.push(beats);
+            }
+            beats += note.beats();
+        }
+        basses[1]
+    };
+    assert_eq!(second_bass("CD E2 F"), 1.0);
+    assert_eq!(second_bass("C2 D E2"), 1.5);
+}

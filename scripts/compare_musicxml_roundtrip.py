@@ -3,12 +3,17 @@
 
     scripts/compare_musicxml_roundtrip.py --acorde target/release/acorde FILE_OR_DIR...
 
-With --converted DIR the outputs of another tool are compared instead: each input `name`
-is read back from `DIR/name.musicxml`. Only the Python standard library is used.
+    scripts/compare_musicxml_roundtrip.py --music21 FILE_OR_DIR...
+
+With --music21 each input is converted by the installed music21 instead. With --converted DIR
+the outputs of another tool are compared: each input `name` is read back from
+`DIR/name.musicxml`. Only --music21 needs more than the Python standard library. --json FILE
+also writes the totals.
 """
 
 import argparse
 import collections
+import json
 import pathlib
 import subprocess
 import tempfile
@@ -349,11 +354,39 @@ def inputs(paths):
             yield path
 
 
+def music21_convert(source, out):
+    """Write `source` with music21 (120 s per file where the platform has alarms)."""
+    import signal
+    import warnings
+
+    from music21 import converter
+
+    def expired(*_):
+        raise TimeoutError
+
+    alarm = getattr(signal, "alarm", None)
+    if alarm:
+        signal.signal(signal.SIGALRM, expired)
+        alarm(120)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            converter.parse(str(source), forceSource=True).write("musicxml", fp=str(out))
+        return True
+    except Exception:
+        return False
+    finally:
+        if alarm:
+            alarm(0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--acorde", help="acorde binary used to convert each input")
     group.add_argument("--converted", help="directory holding another tool's outputs")
+    group.add_argument("--music21", action="store_true", help="convert each input with music21")
+    parser.add_argument("--json", help="write the totals to this file")
     parser.add_argument("paths", nargs="+")
     args = parser.parse_args()
     totals = collections.defaultdict(lambda: [0, 0, 0])
@@ -378,6 +411,10 @@ def main():
                     [args.acorde, "convert", str(source), str(out)], capture_output=True
                 )
                 if run.returncode:
+                    failed.append(path.name)
+            elif args.music21:
+                out = pathlib.Path(scratch, f"{count}.musicxml")
+                if not music21_convert(path, out):
                     failed.append(path.name)
             else:
                 out = pathlib.Path(args.converted, f"{path.name}.musicxml")
@@ -406,6 +443,10 @@ def main():
         sum(v[0] for v in totals.values()), sum(v[1] for v in totals.values()), extra_count
     )
     print(f"recall {recall:.5f} precision {precision:.5f} F1 {f1:.5f}")
+    if args.json:
+        report = {"files": count, "complete": full, "complete_nothing_added": exact,
+                  "failed": len(failed), "recall": recall, "precision": precision, "f1": f1}
+        pathlib.Path(args.json).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for kind, (kept, total, files) in sorted(
         totals.items(), key=lambda item: -item[1][2]
     ):

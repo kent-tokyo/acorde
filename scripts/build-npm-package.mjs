@@ -52,7 +52,12 @@ if (!skipBuild) {
         "acorde_wasm",
         ...(noOpt ? ["--no-opt"] : []),
       ],
-      { stdio: "inherit" },
+      {
+        stdio: "inherit",
+        // Whole-program optimization: about 5% smaller .wasm with identical output. Set
+        // here, not in Cargo.toml, so that it does not slow every release build in CI.
+        env: { ...process.env, CARGO_PROFILE_RELEASE_LTO: "fat", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1" },
+      },
     );
   }
 }

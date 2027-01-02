@@ -5,9 +5,60 @@ holds only for its own inputs, versions and settings; a lead on one corpus does 
 general compatibility, engraving, playback or analysis superiority. "Recorded" rows are
 copied from the dated evidence documents and were not re-run for this page.
 
-Last updated 2026-12-26. "Re-measured" rows were run that day on one shared cloud VM
+Last updated 2027-01-01. "Re-measured" rows were run on 2026-12-26 on one shared cloud VM
 (Intel Xeon @ 2.30GHz, 4 vCPU, Linux x86_64, Rust 1.100.1, Node 22.24.0), against release
 `v3.5.0` and `main` at `89a6add0`.
+
+## Competitor comparison for v3.8.0 (2027-01-01)
+
+Measured on one shared cloud VM (Intel Xeon @ 2.10GHz, 4 vCPU, Linux x86_64, Rust 1.100.1,
+Node 22.24.0, wasm-pack 0.15.0, wasm-opt 116) with
+[`bench_competitors.py`](../../scripts/bench_competitors.py) and the scripts it calls. Reports are
+in [`v3.8.0/`](v3.8.0/). Analysis rows re-measure sets that were already scored, so they are not
+new holdout results. Times are only comparable within one row's run.
+
+Print against Verovio 6.5.0, A4. "Ratio" is Acorde's time divided by Verovio's.
+
+| Inputs | Release | Total ms: Acorde / Verovio | Total ratio | Median ratio | Median peak MiB | Pages |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 4 short songs, 4 measures per system | 3.7.0 | 423 / 399 | 1.06 | 1.03 | 151 / 224 | 10 / 9 |
+| | 3.8.0 | 385 / 392 | 0.98 | 0.98 | 148 / 215 | 10 / 9 |
+| 24 long scores, up to 64 per system | 3.7.0 | 24,375 / 4,841 | 5.03 | 1.37 | 149 / 219 | 150 / 122 |
+| | 3.8.0 | 15,510 / 5,519 | 2.81 | 1.31 | 141 / 219 | 150 / 122 |
+
+One chamber score (`chamber-pdmx-QmXAYagk2vmZtYvB`, 9.8 s against 1.9 s, 46 pages against 35)
+accounts for most of the long-score total. The goal of a ratio of 1.2 or less is not met.
+
+MusicXML round trip, notated elements kept (music21 10.5.3). Both tools run on the same files.
+
+| Corpus | Tool | Files | Nothing lost | Nothing lost or added | Recall | Precision | F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| music21 bundled corpus | Acorde | 654 | 584 | 411 | 0.995 | 0.991 | 0.993 |
+| | music21 | 654 | 553 | 552 | 0.945 | 0.991 | 0.967 |
+| LilyPond MusicXML tests | Acorde | 167 | 150 | 145 | 0.982 | 0.983 | 0.983 |
+| | music21 | 167 | 123 | 111 | 0.957 | 0.969 | 0.963 |
+
+The comparison script changed after the 2026-12-26 run (rounded tuplet onsets and hidden tuplets
+are no longer counted as losses), so these figures are not comparable with older ones. Acorde
+still adds elements to more files of the music21 corpus than music21 does.
+
+Analysis against expert labels (music21 10.5.2), default build:
+
+| Task | Acorde | music21 |
+| --- | --- | --- |
+| Harmony, 180 pieces: root / root+quality / local key / all | 71.3 / 64.0 / 82.2 / 53.0 % | 71.2 / 47.0 / 72.8 / 34.5 % |
+| Local key, 10,480 positions | 76.4 % (`regions`) | 65.5 % (best window) |
+| Cadence F1, 706 labels | 0.318 (`phrase`) | 0.054 |
+| Cadence F1, 512 labels | 0.234 (`phrase`) | 0.038 |
+
+OMR, 40 scores of the Muse OMR Benchmark chosen by
+[`bench_omr.py`](../../scripts/bench_omr.py) (seed `acorde-omr-eval-v1`). The sample differs from
+the one in [OMR validation](../omr-validation.md), so compare releases only within this table.
+
+| Release | Note F1 | Pitch F1 | Median note F1 | Exact measure count | Mean s/page |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3.7.0 | 0.541 | 0.606 | 0.795 | 12/40 | 1.45 |
+| 3.8.0 | 0.541 | 0.606 | 0.795 | 12/40 | 0.76 |
 
 ## Print speed and memory (re-measured)
 

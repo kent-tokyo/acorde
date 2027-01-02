@@ -52,6 +52,16 @@ EXHAUSTIVE_RECORDS = {
     "acorde_core::model::score::note::NoteAddr",
 }
 
+# Stable types added after 3.0 without the attribute. Adding it breaks source compatibility, so
+# they wait for 4.0 (docs/api-4-0-candidates.md). Do not add to this list.
+MISSING_UNTIL_4_0 = {
+    "acorde_analysis::figured_bass::FiguredBassRules",
+    "acorde_analysis::scale::PitchComparison",
+    "acorde_core::model::score::measure::AccordionRegistration",
+    "acorde_omr::page::DoubtReason",
+    "acorde_omr::page::PageStaff",
+}
+
 # acorde-core modules behind the `unstable-arrangement` feature (#497). Their
 # items carry no SemVer promise. `harmony_expansion` stays stable because
 # acorde-io's chord labels use it.
@@ -170,12 +180,30 @@ def inventory(paths: list[Path]) -> list[dict]:
     return rows
 
 
+def missing_attribute(rows: list[dict]) -> list[str]:
+    """Stable types that should be `#[non_exhaustive]` and are not."""
+    return [
+        row["path"] for row in rows
+        if row["tier"] == "stable" and row["decision"].startswith("non-exhaustive")
+        and row["path"] not in MISSING_UNTIL_4_0
+    ]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("rustdoc_json", nargs="+", type=Path)
-    parser.add_argument("--output", type=Path, required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--output", type=Path, help="write the inventory here")
+    target.add_argument("--check", action="store_true",
+                        help="fail when a new stable type lacks #[non_exhaustive]")
     args = parser.parse_args(argv)
     rows = inventory(args.rustdoc_json)
+    if args.check:
+        missing = missing_attribute(rows)
+        for path in missing:
+            print(f"{path}: add #[non_exhaustive] (docs/api-extensibility.md)", file=sys.stderr)
+        print(f"{len(rows)} public types checked, {len(missing)} missing the attribute", file=sys.stderr)
+        return 1 if missing else 0
     summary = Counter((row["tier"], row["kind"], row["decision"]) for row in rows)
     report = {
         "schema_version": 1,

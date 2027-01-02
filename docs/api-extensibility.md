@@ -33,6 +33,9 @@ as `Pitch` or `NoteAddr`, stay exhaustive. The script still applies the size rul
 small struct without the attribute reads `small-record` and needs a human look. Existing small
 structs change in 4.0; see [the list](api-4-0-candidates.md#2-decide-by-role-not-by-field-count).
 
+CI runs the script with `--check` and fails when a stable type needs the attribute and lacks it.
+The five types that missed it after 3.0 are listed in the script until 4.0.
+
 A row whose type already carries the attribute reads `already-non-exhaustive`. In the stable tier
 at 3.0.0 every row is `already-non-exhaustive`, `closed`, `small-record` or `no-action`; a new
 `non-exhaustive` or `non-exhaustive+constructor` row in that tier is a type that still needs the

@@ -1,0 +1,42 @@
+{
+  "protocol": "analysis-dcml-local-key-protocol-v1.json",
+  "split": "holdout",
+  "results": {
+    "music21 window 1": {
+      "available": 10480,
+      "exact": 6572,
+      "pc_mode": 6652,
+      "positions": 10480
+    },
+    "music21 window 2": {
+      "available": 10480,
+      "exact": 6862,
+      "pc_mode": 6928,
+      "positions": 10480
+    },
+    "music21 window 4": {
+      "available": 10480,
+      "exact": 4431,
+      "pc_mode": 4483,
+      "positions": 10480
+    },
+    "music21 window 8": {
+      "available": 10480,
+      "exact": 4293,
+      "pc_mode": 4308,
+      "positions": 10480
+    },
+    "acorde path": {
+      "available": 10480,
+      "exact": 7433,
+      "pc_mode": 7545,
+      "positions": 10480
+    },
+    "acorde regions": {
+      "available": 10480,
+      "exact": 8010,
+      "pc_mode": 8070,
+      "positions": 10480
+    }
+  }
+}

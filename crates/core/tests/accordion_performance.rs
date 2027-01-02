@@ -974,3 +974,20 @@ fn a_chord_no_key_can_give_is_played_as_a_near_one() {
     assert_eq!(substitution.measure_index, 1);
     assert_ne!(substitution.written, substitution.played);
 }
+
+#[test]
+fn slurs_without_their_end_do_not_stop_the_bellows_reversing() {
+    // A slur that a rest interrupts, and one that ends on a grace note.
+    let mut score = melody(10);
+    let measures = &mut score.parts[0].staves[0].measures;
+    measures[0].voices[0][0].slur_start = true;
+    measures[1].voices[0] = vec![Note::rest(Duration::Whole)];
+    measures[5].voices[0][0].slur_start = true;
+    let mut end = Note::new(Pitch::new(Step::E, 5), Duration::Eighth);
+    end.is_grace = true;
+    end.slur_end = true;
+    measures[5].voices[0].push(end);
+    let proposal = propose_bellows_marks(&score, 0, &BellowsProposalOptions::default()).unwrap();
+    assert!(proposal.overlong_measures.is_empty());
+    assert!(proposal.marks.len() > 2);
+}

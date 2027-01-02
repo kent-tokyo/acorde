@@ -103,6 +103,8 @@ pub fn propose_bellows_marks(
         let mut beats = 0.0;
         for note in &measure.voices[0] {
             if note.is_grace || note.is_cue {
+                // A slur may end (or start) on an ornament note.
+                in_slur = (in_slur || note.slur_start) && !note.slur_end;
                 continue;
             }
             for mark in &measure.accordion_registrations {
@@ -131,6 +133,8 @@ pub fn propose_bellows_marks(
             if !note.is_rest {
                 air += seconds * level * reed_factor;
             }
+            // A rest closes a slur that the source or a reduction left without its end.
+            in_slur &= !note.is_rest;
             after_rest = note.is_rest;
             slur_ended = note.slur_end;
             if note.slur_start {

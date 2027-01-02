@@ -1,0 +1,39 @@
+{
+  "split": "holdout",
+  "acorde_sha256": "2bcb28fa8b021afe7d2020bbb54794ab1ba20d09491a16989177048bb968c4f8",
+  "summary": {
+    "pieces": 180,
+    "labels": 44960,
+    "systems": {
+      "acorde": {
+        "share": {
+          "root": 0.713,
+          "root+type": 0.6401,
+          "key": 0.8222,
+          "all": 0.5305
+        },
+        "weighted": {
+          "root": 0.7402,
+          "root+type": 0.669,
+          "key": 0.8211,
+          "all": 0.5534
+        }
+      },
+      "music21": {
+        "share": {
+          "root": 0.7121,
+          "root+type": 0.4701,
+          "key": 0.7276,
+          "all": 0.3446
+        },
+        "weighted": {
+          "root": 0.7196,
+          "root+type": 0.4834,
+          "key": 0.7236,
+          "all": 0.3524
+        }
+      }
+    }
+  },
+  "errors": {}
+}
