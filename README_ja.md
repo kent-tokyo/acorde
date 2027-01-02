@@ -10,8 +10,13 @@
 [English](README.md) · [日本語](README_ja.md) · [简体中文](README_zh.md)
 
 acorde は楽譜ファイル（MusicXML、MuseScore、MIDI、ABC、MEI、Guitar Pro）を読み込んで、変換したり、
-SVG で描いたり、分析したりできるライブラリです。Rust で書かれていますが、Python、JavaScript、
+SVG で描いたり、分析したりできるライブラリです。Rust のほか、Python、JavaScript、
 コマンドライン、AI アシスタントからも使えます。MuseScore が入っていなくても動きます。
+
+**acorde は pure Rust です。** Linux・macOS・Windows では、C/C++ のコードを一切コンパイルせずに
+ライブラリをビルドできます。acorde 自身のクレートは `unsafe` を禁止し、C/C++ を持ち込む依存は CI で
+拒否します。各言語向けのバインディングは薄い接続層です。例外は
+[Pure Rust の方針](CONTRIBUTING.md#pure-rust)（英語）にまとめています。
 
 ```sh
 pip install acorde-py                  # Python

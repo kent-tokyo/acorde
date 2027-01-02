@@ -1,7 +1,7 @@
 # acorde-py
 
 Python bindings for [acorde](https://github.com/kent-tokyo/acorde), a music score library
-written in Rust. Parse, render to SVG, convert, transpose and analyze scores from Python.
+written in pure Rust. Parse, render to SVG, convert, transpose and analyze scores from Python.
 Prebuilt wheels are published for Linux, macOS and Windows, so no Rust toolchain is needed.
 
 ```sh

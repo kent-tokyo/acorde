@@ -60,6 +60,24 @@ cancels the older run of the same pull request or of `main`. The free plan runs 
 at once (5 on macOS), so prefer adding steps to an existing job over adding a job. Keep commands transactional: invalid input must return a typed error without mutating the
 score or recording history.
 
+## Pure Rust
+
+On Linux, macOS and Windows, the published crates, the CLI, the WASM module and the Python
+extension build without compiling C or C++ code, and the workspace forbids `unsafe` in acorde's own
+crates (dependencies may use it). Choose dependencies, and their features, that keep it so (for
+example `flate2` with `rust_backend`). `cargo deny check bans` rejects the usual crates that
+compile or link native code, such as `cc`, `cmake`, `bindgen` and `pkg-config`; see `deny.toml`.
+
+Exceptions:
+
+- `iana-time-zone-haiku` compiles a small C++ file, on Haiku OS only. It comes from `chrono`, which
+  `lopdf`, `rmcp` and `schemars` use.
+- `minicov` compiles C for the WASM test runner. It is a dev-dependency and is never shipped.
+- The Python bindings need PyO3, whose generated code uses `unsafe`, and a short Python wrapper.
+- The npm package adds `player.js`, which connects the Rust synthesizer to Web Audio.
+- Fuzz targets (libFuzzer), and the Python and Node scripts for tests, comparisons and model
+  training, are development tools and are not part of the library.
+
 ## Compatibility policy
 
 The published crates follow [Cargo's SemVer rules](https://doc.rust-lang.org/cargo/reference/semver.html)

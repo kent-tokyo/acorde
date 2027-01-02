@@ -74,7 +74,10 @@ jobs:
           cargo audit -f crates/python/Cargo.lock
           cargo audit -f fuzz/Cargo.lock
       - name: Check advisories, licenses, sources, and dependency bans
-        run: cargo deny check advisories licenses sources bans
+        run: |
+          cargo deny check advisories licenses sources bans
+          # The Python bindings keep their own lockfile; hold them to the same bans.
+          cargo deny --manifest-path crates/python/Cargo.toml check --config deny.toml bans
 
       - name: Compare the public API with the latest published release
         # The release type is derived from the workspace version. While main

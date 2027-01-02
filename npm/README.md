@@ -1,7 +1,7 @@
 # acorde-wasm
 
 WebAssembly bindings for [acorde](https://github.com/kent-tokyo/acorde), a music notation
-library written in Rust. Parse MusicXML/MXL, MIDI, ABC, MEI, MuseScore (MSCZ/MSCX) and
+library written in pure Rust. Parse MusicXML/MXL, MIDI, ABC, MEI, MuseScore (MSCZ/MSCX) and
 Guitar Pro files, render them to SVG, analyze them, and compute playback events, in the
 browser or in Node.js. No Rust toolchain is needed.
 

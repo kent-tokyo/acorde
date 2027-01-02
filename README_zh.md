@@ -10,8 +10,12 @@
 [English](README.md) · [日本語](README_ja.md) · 简体中文
 
 acorde 可以读取乐谱文件（MusicXML、MuseScore、MIDI、ABC、MEI 和 Guitar Pro），进行格式转换、
-绘制成 SVG，或做和声分析。它用 Rust 编写，也可以在 Python、JavaScript、命令行或 AI 助手里使用。
+绘制成 SVG，或做和声分析。除了 Rust，也可以在 Python、JavaScript、命令行或 AI 助手里使用。
 不需要事先安装 MuseScore。
+
+**acorde 是纯 Rust 实现。** 在 Linux、macOS 和 Windows 上构建本库时，不需要编译任何 C/C++ 代码。
+acorde 自身的 crate 禁止使用 `unsafe`，CI 会拒绝引入 C/C++ 代码的依赖。各语言绑定只是一层薄薄的接口。
+例外情况见 [Pure Rust 说明](CONTRIBUTING.md#pure-rust)（英文）。
 
 ```sh
 pip install acorde-py                  # Python

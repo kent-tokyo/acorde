@@ -7,6 +7,21 @@ ignore = [
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# acorde is pure Rust: no dependency may compile or link C/C++ code. These crates are how a build
+# script does that, so ban them. Policy and exceptions: CONTRIBUTING.md, "Pure Rust".
+deny = [
+  # Only Haiku OS builds compile this C++ shim; chrono pulls it in through lopdf, rmcp and schemars.
+  # minicov compiles C for coverage of wasm-bindgen-test, a dev-dependency that is never shipped.
+  { crate = "cc", wrappers = ["iana-time-zone-haiku", "minicov"] },
+  { crate = "autotools" },
+  { crate = "bindgen" },
+  { crate = "cmake" },
+  { crate = "cxx-build" },
+  { crate = "nasm-rs" },
+  { crate = "pkg-config" },
+  { crate = "system-deps" },
+  { crate = "vcpkg" },
+]
 
 [licenses]
 version = 2
