@@ -64,10 +64,6 @@ jobs:
       - name: Add the target
         run: rustup target add ${{ matrix.target }}
 
-      - name: Install musl tools
-        if: contains(matrix.target, 'linux-musl')
-        run: sudo apt-get update && sudo apt-get install -y musl-tools
-
       - name: Build the CLI
         run: cargo build --release --locked -p acorde-cli --target ${{ matrix.target }}
 
