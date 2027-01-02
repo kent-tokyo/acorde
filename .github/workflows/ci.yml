@@ -88,6 +88,15 @@ jobs:
           cargo semver-checks -p acorde-wasm --only-explicit-features \
             --features musicxml,midi,gp,mei,soundfont,omr,measured-print
 
+      # A new public enum or large struct without #[non_exhaustive] cannot gain one later.
+      - name: Check extensibility of new public types
+        run: |
+          for crate in core layout io render-svg pdf analysis soundfont omr; do
+            RUSTC_BOOTSTRAP=1 cargo rustdoc -p "acorde-$crate" --all-features --lib --locked \
+              -- -Z unstable-options --output-format json
+          done
+          python3 -B scripts/api_extensibility_inventory.py target/doc/acorde_*.json --check
+
       - name: cargo package
         run: cargo package --workspace --locked
       - name: Record package provenance
