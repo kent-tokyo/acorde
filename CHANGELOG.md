@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The `acorde-wasm` npm package is built with link-time optimization, which makes the `.wasm` file
+  about 5% smaller with the same output.
+
 ### Fixed
 
 - `propose_bellows_marks` no longer reports that no reversal fits after a slur that ends on a grace
